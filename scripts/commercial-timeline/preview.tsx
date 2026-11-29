@@ -68,6 +68,16 @@ createRoot(document.getElementById('root')!).render(
 );
 
 Object.assign(window, {
+  // Exercise the same query notification as a refreshed inventory. This entry
+  // and its in-memory client are only used by the loopback browser fixture.
+  refreshFixtureLot: () => {
+    client.setQueryData<typeof map>(['commercial-map', 'full', user.id, org], (previous) => {
+      if (!previous) throw Error('Fixture inventory missing');
+      const lots = previous.lots.slice();
+      lots[0] = { ...lots[0], status: lots[0].status === 'AVAILABLE' ? 'SALE_OPEN' : 'AVAILABLE' };
+      return { ...previous, lots };
+    });
+  },
   timelineCameraPose: () => {
     const root = _roots.get(document.querySelector('canvas')!)?.store.getState();
     const orbit = root?.controls as unknown as { target: { toArray(): number[] } } | undefined;

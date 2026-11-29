@@ -1,6 +1,6 @@
 import type { CommercialHydrologicalNode, CommercialHydrologicalPipeSegment } from '../data/hydrologicalInfrastructure';
 import type { MapEntity } from '../types';
-import { buildHydrologicalPipeSpans, hydrologicalPipeRenderClass, resolveHydrologicalNodePlacements,
+import { hydrologicalPipeSpans, hydrologicalPipeRenderClass, indexHydrologicalSurfaces, placeHydrologicalNode,
   type HydrologicalPipeSpan, type ResolvedHydrologicalNodePlacement } from './hydrologicalInfrastructure';
 
 export interface HydrologyPreparationInput {
@@ -19,18 +19,37 @@ export interface PackedHydrologyPreparation {
 
 /** CPU-only. The worker returns doubles so official coordinate precision survives. */
 export function prepareHydrologyCoordinates(input: HydrologyPreparationInput): PackedHydrologyPreparation {
-  const spans = buildHydrologicalPipeSpans(input.segments, input.surfaces, input.reducedGraphics);
-  const placements = resolveHydrologicalNodePlacements(input.nodes, input.surfaces);
+  const steps = hydrologyPreparationSteps(input);
+  let result = steps.next();
+  while (!result.done) result = steps.next();
+  return result.value;
+}
+
+/** The worker drains these steps directly. On the UI thread we yield to input
+ * between slices, including while indexing surfaces and packing coordinates. */
+export function* hydrologyPreparationSteps(input: HydrologyPreparationInput): Generator<void, PackedHydrologyPreparation> {
+  const surfaces: ReturnType<typeof indexHydrologicalSurfaces> = [];
+  for (let i = 0; i < input.surfaces.length; i += 32) {
+    surfaces.push(...indexHydrologicalSurfaces(input.surfaces.slice(i, i + 32)));
+    yield;
+  }
+  const coordinates: number[] = [], indices: number[] = [], spanIds: string[] = [];
   const segmentIndices = new Map(input.segments.map((segment, index) => [segment.id, index]));
-  const spanCoordinates = new Float64Array(spans.length * 10);
-  const spanSegments = new Uint32Array(spans.length);
-  spans.forEach((span, index) => {
-    spanCoordinates.set([...span.start, ...span.end, span.length, span.activationStart, span.activationEnd, span.renderRadius], index * 10);
-    spanSegments[index] = segmentIndices.get(span.segment.id)!;
-  });
-  return { spanCoordinates, spanSegments, spanIds: spans.map((span) => span.id),
-    nodeElevations: Float64Array.from(placements, (placement) => placement.groundElevation),
-    nodeSurfaceIds: placements.map((placement) => placement.surfaceEntityId) };
+  for (const span of hydrologicalPipeSpans(input.segments, surfaces, input.reducedGraphics)) {
+    coordinates.push(...span.start, ...span.end, span.length, span.activationStart, span.activationEnd, span.renderRadius);
+    indices.push(segmentIndices.get(span.segment.id)!);
+    spanIds.push(span.id);
+    yield;
+  }
+  const nodeElevations = new Float64Array(input.nodes.length), nodeSurfaceIds: (string | null)[] = [];
+  for (const [index, node] of input.nodes.entries()) {
+    const placement = placeHydrologicalNode(node, surfaces);
+    nodeElevations[index] = placement.groundElevation;
+    nodeSurfaceIds.push(placement.surfaceEntityId);
+    yield;
+  }
+  return { spanCoordinates: Float64Array.from(coordinates), spanSegments: Uint32Array.from(indices), spanIds,
+    nodeElevations, nodeSurfaceIds };
 }
 
 export function unpackHydrologyCoordinates(input: HydrologyPreparationInput, packed: PackedHydrologyPreparation) {

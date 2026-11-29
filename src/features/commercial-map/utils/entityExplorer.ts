@@ -155,18 +155,26 @@ function buildLocation(
   return { locationLabel: null, locationDetail: null, locationFacets: facets };
 }
 
-export function buildEntityExplorerIndex(entities: MapEntity[], lots: CommercialLot[]): EntityExplorerItem[] {
+export type EntityExplorerItemCache = WeakMap<MapEntity, { item: EntityExplorerItem; structure?: MapEntity }>;
+
+export function buildEntityExplorerIndex(
+  entities: MapEntity[], lots: CommercialLot[], cache?: EntityExplorerItemCache,
+): EntityExplorerItem[] {
   const lotByEntity = new Map(lots.map((lot) => [lot.entityId, lot]));
   const entityById = new Map(entities.map((entity) => [entity.id, entity]));
   const segmentByEntity = buildCommercialMapSegmentIndex(entities, lots);
 
   return entities.map((entity) => {
     const lot = lotByEntity.get(entity.id);
-    const metadata = normalizeMapEntityMetadata(entity, lot);
     const segment = segmentByEntity.get(entity.id) ?? null;
-    const location = buildLocation(entity, lot, metadata);
     const structure = entity.classification === 'FOOD_POINT' && entity.parentEntityId
       ? entityById.get(entity.parentEntityId) : undefined;
+    const cached = cache?.get(entity);
+    if (cached && cached.item.lot === lot && cached.item.segment === segment && cached.structure === structure) {
+      return cached.item;
+    }
+    const metadata = normalizeMapEntityMetadata(entity, lot);
+    const location = buildLocation(entity, lot, metadata);
     if (structure) location.locationLabel = `${structure.name} · ${structure.publicIdentifier}`;
     const commercialStatus = lot?.status ?? 'NOT_COMMERCIAL';
     const statusLabel = lot ? STATUS_CONFIG[toCommercialPhase(lot.status)].label : 'Não comercial';
@@ -212,7 +220,7 @@ export function buildEntityExplorerIndex(entities: MapEntity[], lots: Commercial
       ...keywords,
     ])].join(' ');
 
-    return {
+    const item: EntityExplorerItem = {
       entity,
       lot,
       metadata,
@@ -233,6 +241,8 @@ export function buildEntityExplorerIndex(entities: MapEntity[], lots: Commercial
         haystack,
       },
     };
+    cache?.set(entity, { item, structure });
+    return item;
   });
 }
 

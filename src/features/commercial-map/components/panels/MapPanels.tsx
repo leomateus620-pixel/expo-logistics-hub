@@ -237,8 +237,8 @@ export function LayersPanel({
   }, {}), [entities]);
   const treeCount = useMemo(() => selectCommercialTreesForScene(entities, lots).length, [entities, lots]);
   const electricalInfrastructure = useMemo(
-    () => selectCommercialElectricalInfrastructureForScene(entities, lots),
-    [entities, lots],
+    () => selectCommercialElectricalInfrastructureForScene(entities),
+    [entities],
   );
   const poleCount = electricalInfrastructure.nodes.filter((node) => node.type === 'POLE').length;
   const transformerCount = electricalInfrastructure.nodes.length - poleCount;
