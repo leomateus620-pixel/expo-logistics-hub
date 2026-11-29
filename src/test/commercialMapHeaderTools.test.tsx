@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fetchPublicMapLinks, type PublicMapLinkOverview } from '@/features/commercial-map/public/publicMapAdminService';
 import { MemoryRouter } from 'react-router-dom';
 import { parse } from 'postcss';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,7 +14,8 @@ import { useSalesStore } from '@/features/commercial-map/sales/useSalesSelection
 import { useVisitStore } from '@/features/commercial-map/visit/useVisitStore';
 import { COMMERCIAL_MAP_COMPACT_QUERY } from '@/features/commercial-map/utils/compactLayout';
 
-vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ signOut: vi.fn() }) }));
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'gestor' }, signOut: vi.fn() }) }));
+vi.mock('@/features/commercial-map/public/publicMapAdminService', () => ({ fetchPublicMapLinks: vi.fn() }));
 
 beforeEach(() => {
   useVisitStore.getState().finishExit();
@@ -56,6 +59,89 @@ describe('cabeçalho compacto do mapa comercial', () => {
     fireEvent.keyDown(input, { key: 'Escape' });
     await waitFor(() => expect(screen.getByRole('button', { name: 'Buscar no mapa comercial' })).toHaveFocus());
     expect(useCommercialMapStore.getState()).toMatchObject({ search: '', activeSegmentId: 'exporural', statusFilters: ['BLOCKED'] });
+  });
+
+  it('abre somente links públicos ativos, consulta sob demanda e copia o mesmo destino', async () => {
+    const user = userEvent.setup();
+    const copy = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+    const link: PublicMapLinkOverview = { id: '1', slug: 'pavilhao-1', displayName: 'Pavilhão 1',
+      scopeKey: 'B1', scopeKind: 'PAVILION', isActive: true, hasToken: true, token: 'teste',
+      revokedAt: null, updatedAt: '', sortOrder: 1, tokenVersion: 1 };
+    vi.mocked(fetchPublicMapLinks).mockResolvedValue([
+      link,
+      { ...link, id: '2', slug: 'exporural', scopeKind: 'SEGMENT', displayName: 'Exporural' },
+      { ...link, id: '3', displayName: 'Inativo', isActive: false },
+      { ...link, id: '4', displayName: 'Revogado', revokedAt: '2026-11-01' },
+      { ...link, id: '5', displayName: 'Sem endereço', token: null },
+    ]);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const ui = (allowed: boolean) => <QueryClientProvider client={client}>
+      <CommercialMapHeaderTools onStartTimeline={vi.fn()} publicLinksAvailable={allowed} />
+    </QueryClientProvider>;
+    const view = render(ui(false));
+    expect(screen.queryByRole('button', { name: 'Links públicos' })).not.toBeInTheDocument();
+    view.rerender(ui(true));
+    const trigger = screen.getByRole('button', { name: 'Links públicos' });
+    expect(trigger.previousElementSibling).toBe(screen.getByRole('button', { name: 'Linha do tempo comercial' }));
+    expect(fetchPublicMapLinks).not.toHaveBeenCalled();
+    await user.click(trigger);
+    const dialog = within(await screen.findByRole('dialog', { name: 'Links públicos' }));
+    const pavilion = within(await dialog.findByRole('region', { name: 'Pavilhões' }));
+    const target = pavilion.getByRole('link', { name: /Abrir Pavilhão 1/ });
+    expect(target).toHaveAttribute('target', '_blank');
+    expect(target.getAttribute('href')).toMatch(/\/areas\/pavilhao-1\/teste$/);
+    expect(dialog.getAllByRole('link')).toHaveLength(2);
+    expect(dialog.getByRole('region', { name: 'Áreas externas' })).toHaveTextContent('Exporural');
+    expect(dialog.queryByText(/teste/)).not.toBeInTheDocument();
+    await user.click(pavilion.getByRole('button', { name: 'Copiar link de Pavilhão 1' }));
+    expect(copy).toHaveBeenCalledWith(target.getAttribute('href'));
+    await user.keyboard('{Escape}');
+    expect(trigger).toHaveFocus();
+    await user.click(trigger);
+    view.rerender(ui(false));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('amplia o mapa no viewport e restaura o foco com Escape, preservando o mapa montado', async () => {
+    render(<MemoryRouter><CommercialMapShell><div data-testid="mapa" /></CommercialMapShell></MemoryRouter>);
+    const map = screen.getByTestId('mapa');
+    const button = screen.getByRole('button', { name: 'Mapa em tela cheia' });
+    fireEvent.click(button);
+    expect(screen.getByRole('banner')).toHaveAttribute('data-map-expanded', 'true');
+    expect(button).toHaveAccessibleName('Sair da tela cheia');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(button).toHaveFocus();
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByTestId('mapa')).toBe(map);
+  });
+
+  it('sincroniza a saída nativa e encerra a tela cheia ao sair do módulo', async () => {
+    let element: Element | null = null;
+    const enter = vi.fn(async () => { element = document.documentElement; });
+    const exit = vi.fn(async () => { element = null; });
+    Object.defineProperties(document, {
+      fullscreenElement: { configurable: true, get: () => element },
+      fullscreenEnabled: { configurable: true, value: true },
+      exitFullscreen: { configurable: true, value: exit },
+    });
+    Object.defineProperty(document.documentElement, 'requestFullscreen', { configurable: true, value: enter });
+    try {
+      const view = render(<MemoryRouter><CommercialMapShell><div /></CommercialMapShell></MemoryRouter>);
+      const trigger = screen.getByRole('button', { name: 'Mapa em tela cheia' });
+      fireEvent.click(trigger);
+      await waitFor(() => expect(trigger).toHaveAttribute('aria-pressed', 'true'));
+      expect(enter).toHaveBeenCalledOnce();
+      element = null;
+      fireEvent(document, new Event('fullscreenchange'));
+      expect(trigger).toHaveAttribute('aria-pressed', 'false');
+      fireEvent.click(trigger);
+      await waitFor(() => expect(trigger).toHaveAttribute('aria-pressed', 'true'));
+      view.unmount();
+      expect(exit).toHaveBeenCalledOnce();
+    } finally {
+      for (const key of ['fullscreenElement', 'fullscreenEnabled', 'exitFullscreen']) Reflect.deleteProperty(document, key);
+      Reflect.deleteProperty(document.documentElement, 'requestFullscreen');
+    }
   });
 
   it('leva Lista para Gestão, preserva o contexto e devolve o foco ao fechar o popover', async () => {

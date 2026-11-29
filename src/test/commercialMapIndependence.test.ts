@@ -70,7 +70,7 @@ describe('arquitetura independente do Mapa Comercial', () => {
     expect(header).toContain('aria-pressed={managing}');
     expect(header).toContain("aria-pressed={mode === 'list'}");
     expect(header.indexOf('aria-label="Gestão"')).toBeLessThan(header.indexOf('aria-label="Lista e tabela"'));
-    expect(shell.indexOf('ref={setToolsHost}')).toBeLessThan(shell.indexOf('FENASOJA 2028'));
+    expect(shell.indexOf('FENASOJA 2028')).toBeLessThan(shell.indexOf('ref={setToolsHost}'));
     expect(page).toContain('Editar geometria');
     expect(page).toContain('Calibrar');
     expect(page).toContain('Implantar base 2026');
