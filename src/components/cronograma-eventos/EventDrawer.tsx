@@ -1,3 +1,4 @@
+import { EventMeetingEntry, EventMeetingHeading, useEventMeetingView } from './meeting-intelligence/EventMeetingEntry';
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { SubeventPlanRundown, subeventPlanSummary } from '@/components/cronograma-eventos/workspace/SubeventPlanRundown';
 import '@/styles/cronograma-plan-builder.css';
@@ -117,8 +118,10 @@ export function EventDrawer({
   const [deleting, setDeleting] = useState(false);
   // Recording belongs to the app-level provider: closing details never stops it.
   const meetingCapture = useOptionalMeetingCapture();
+  const meeting = useEventMeetingView(open, meetingIntelligence);
   const meetingCaptureActive = Boolean(
-    event?.id && meetingCapture?.isActive && meetingCapture.target?.eventId === event.id,
+    meetingIntelligence?.eventId && meetingCapture?.isActive && meetingCapture.target?.eventId === meetingIntelligence.eventId
+    && meetingCapture.target.orgId === meetingIntelligence.orgId,
   );
   const completionPendingRef = useRef(false);
 
@@ -239,6 +242,18 @@ export function EventDrawer({
             if (saving) escapeEvent.preventDefault();
           }}
         >
+          {meeting.active && meetingIntelligence ? (
+            <>
+              <div className="cronograma-drawer-header pr-14">
+                <SheetTitle className="sr-only">Fenasoja Meeting · {event.title}</SheetTitle>
+                <SheetDescription className="sr-only">Gravação, transcrição e relatório</SheetDescription>
+                <EventMeetingHeading title={event.title} onBack={meeting.back} />
+              </div>
+              <div ref={meeting.bodyRef} className="cronograma-drawer-body meeting-screen-body">
+                <LazyAgendaMeetingWorkspace {...meetingIntelligence} eventTitle={event.title} onStatusChange={meeting.setStatus} onBack={meeting.back} />
+              </div>
+            </>
+          ) : <>
           <div className="cronograma-drawer-header relative">
             <SheetHeader className="pr-11 text-left">
               <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -250,11 +265,15 @@ export function EventDrawer({
                   <CronogramaMetaBadge icon={Route} tone="green">Reunião central</CronogramaMetaBadge>
                 )}
               </div>
-              <SheetTitle className="cronograma-drawer-title">{event.title}</SheetTitle>
+              <div className="meeting-event-title">
+                <SheetTitle className="cronograma-drawer-title">{event.title}</SheetTitle>
+                {meetingIntelligence && (!editMode || !meetingIntelligence.persistedEvent) && <EventMeetingEntry status={meeting.status} context={meetingIntelligence} entryRef={meeting.entryRef} onOpen={meeting.enter} />}
+              </div>
               <SheetDescription className={editMode ? 'sr-only' : 'cronograma-drawer-description'}>
                 {editMode ? `Formulário de edição de ${event.title}.` : event.summary}
               </SheetDescription>
             </SheetHeader>
+            <div className="meeting-dock-slot" ref={meetingCapture?.setDockHost} />
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <CronogramaStatusIndicator status={event.status} />
               <CronogramaPriorityIndicator priority={event.priority} />
@@ -267,7 +286,7 @@ export function EventDrawer({
             </div>
           </div>
 
-          <div className="cronograma-drawer-body" data-testid="cronograma-drawer-scroll">
+          <div ref={meeting.bodyRef} className="cronograma-drawer-body" data-testid="cronograma-drawer-scroll">
             <CronogramaAgendaModeNotice event={event} />
             {saveError && !editMode && (
               <p className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-900" role="alert">
@@ -388,12 +407,7 @@ export function EventDrawer({
                   </section>
                 )}
 
-                {meetingIntelligence && (
-                  <LazyAgendaMeetingWorkspace
-                    {...meetingIntelligence}
-                    eventTitle={event.title}
-                  />
-                )}
+
 
                 {event.id && <EventoAnexosSection eventId={event.id} />}
 
@@ -528,6 +542,7 @@ export function EventDrawer({
 
             )}
           </div>
+          </>}
         </SheetContent>
       </Sheet>
 

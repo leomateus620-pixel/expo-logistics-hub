@@ -1,3 +1,4 @@
+import { EventMeetingEntry, EventMeetingHeading, useEventMeetingView } from '../meeting-intelligence/EventMeetingEntry';
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { toast } from 'sonner';
 import { useOptionalMeetingCapture } from '@/features/agenda-meeting-intelligence/provider/meetingCaptureContext';
@@ -95,8 +96,10 @@ export function MobileEventScreen({
   const [deleting, setDeleting] = useState(false);
   // The recording lives in the app-level provider: back/close only change the interface.
   const meetingCapture = useOptionalMeetingCapture();
+  const meeting = useEventMeetingView(open, meetingIntelligence);
   const meetingCaptureActive = Boolean(
-    event?.id && meetingCapture?.isActive && meetingCapture.target?.eventId === event.id,
+    meetingIntelligence?.eventId && meetingCapture?.isActive && meetingCapture.target?.eventId === meetingIntelligence.eventId
+    && meetingCapture.target.orgId === meetingIntelligence.orgId,
   );
   const workspaceTargetRef = useRef<CronogramaEvent | null>(null);
   const completionPendingRef = useRef(false);
@@ -120,6 +123,11 @@ export function MobileEventScreen({
   const overlayHistory = useMobileOverlayHistory({
     open: open && Boolean(event),
     dirty: (editMode && dirty) || saving,
+    onBackWithinOverlay: () => {
+      if (!meeting.active) return false;
+      meeting.back();
+      return true;
+    },
     onClose: () => {
       onOpenChange(false);
       if (meetingCaptureActive) toast.info(MEETING_COLLAPSE_NOTICE);
@@ -245,12 +253,14 @@ export function MobileEventScreen({
 
   const headerContent = (
     <>
+      <p className="cronograma-mobile-dialog-event-title">{event.title}</p>
+      {meetingIntelligence && (!editMode || !meetingIntelligence.persistedEvent) && <EventMeetingEntry status={meeting.status} context={meetingIntelligence} entryRef={meeting.entryRef} onOpen={meeting.enter} />}
       <div className="cronograma-mobile-event-header-meta">
         <CronogramaCategoryMarker category={event.category} />
         {event.isOfficial && <CronogramaMetaBadge icon={Sparkles} tone="gold">Oficial</CronogramaMetaBadge>}
         {event.isCentralMeeting && <CronogramaMetaBadge icon={Route} tone="green">Reunião central</CronogramaMetaBadge>}
       </div>
-      <p className="cronograma-mobile-dialog-event-title">{event.title}</p>
+      <div className="meeting-dock-slot" ref={meetingCapture?.setDockHost} />
       <div className="cronograma-mobile-event-statuses">
         <CronogramaStatusIndicator status={event.status} />
         <CronogramaPriorityIndicator priority={event.priority} />
@@ -263,9 +273,10 @@ export function MobileEventScreen({
     <>
       <MobileDialogFrame
         open={open}
-        title={event.title}
-        description={editMode ? `Formulário de edição de ${event.title}.` : event.summary}
-        headerContent={<>{headerContent}<CronogramaAgendaModeNotice event={event} /></>}
+        title={meeting.active ? `Fenasoja Meeting · ${event.title}` : event.title}
+        description={meeting.active ? 'Gravação, transcrição e relatório' : editMode ? `Formulário de edição de ${event.title}.` : event.summary}
+        bodyRef={meeting.bodyRef}
+        headerContent={meeting.active ? <EventMeetingHeading title={event.title} onBack={meeting.back} /> : <>{headerContent}<CronogramaAgendaModeNotice event={event} /></>}
         onRequestClose={() => {
           if (!saving) overlayHistory.requestClose();
         }}
@@ -273,7 +284,7 @@ export function MobileEventScreen({
         closeLabel="Fechar detalhes do evento"
         returnFocusRef={returnFocusRef}
         testId="cronograma-mobile-event-dialog"
-        footer={editMode ? (
+        footer={meeting.active ? null : editMode ? (
           <div className="cronograma-mobile-event-actions is-editing">
             <Button type="button" variant="outline" onClick={handleCancelEdit} disabled={saving} className="rounded-xl">
               <X className="h-4 w-4" />Cancelar
@@ -331,6 +342,7 @@ export function MobileEventScreen({
         )}
       >
 
+        {meeting.active && meetingIntelligence ? <LazyAgendaMeetingWorkspace {...meetingIntelligence} eventTitle={event.title} onStatusChange={meeting.setStatus} onBack={meeting.back} /> : <>
         {sourceUnavailable && (
           <p className="cronograma-mobile-event-error" role="alert">
             Este evento não está mais disponível. Suas alterações continuam neste formulário.
@@ -463,13 +475,7 @@ export function MobileEventScreen({
               </section>
             )}
 
-            {meetingIntelligence && (
-              <LazyAgendaMeetingWorkspace
-                {...meetingIntelligence}
-                className="cronograma-mobile-event-section"
-                eventTitle={event.title}
-              />
-            )}
+
 
             {event.id && <EventoAnexosSection eventId={event.id} className="cronograma-mobile-event-section" />}
 
@@ -520,6 +526,7 @@ export function MobileEventScreen({
             )}
           </div>
         )}
+        </>}
       </MobileDialogFrame>
 
       <MobileConfirmDialog

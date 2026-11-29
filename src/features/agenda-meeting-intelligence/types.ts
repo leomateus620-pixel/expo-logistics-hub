@@ -187,6 +187,9 @@ export interface AgendaMeetingCaptureController {
 }
 
 export interface AgendaMeetingWorkspaceProps {
+  onBack: () => void;
+  onStatusChange?: (status: string | null) => void;
+  className?: string;
   eventId: string | null;
   orgId: string | null;
   eventTitle: string;

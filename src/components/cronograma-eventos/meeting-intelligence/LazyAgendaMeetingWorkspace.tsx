@@ -1,25 +1,13 @@
 import { lazy, Suspense } from 'react';
 import { Loader2 } from 'lucide-react';
+import type { AgendaMeetingWorkspaceProps } from '@/features/agenda-meeting-intelligence/types';
 
 const AgendaMeetingWorkspace = lazy(async () => {
   const module = await import('./AgendaMeetingWorkspace');
   return { default: module.AgendaMeetingWorkspace };
 });
 
-export interface LazyAgendaMeetingWorkspaceProps {
-  eventId: string | null;
-  orgId: string | null;
-  eventTitle: string;
-  persistedEvent: boolean;
-  canRecord: boolean;
-  canReview: boolean;
-  canDelete: boolean;
-  onActiveCaptureChange?: (
-    active: boolean,
-    cancelForExit: (() => Promise<void>) | null,
-  ) => void;
-  className?: string;
-}
+export type LazyAgendaMeetingWorkspaceProps = AgendaMeetingWorkspaceProps;
 
 export type AgendaMeetingContext = Pick<
   LazyAgendaMeetingWorkspaceProps,

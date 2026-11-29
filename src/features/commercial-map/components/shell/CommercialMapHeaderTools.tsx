@@ -128,12 +128,11 @@ export function CommercialMapHeaderTools({
           onClick={onOpenDashboard}
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M3.5 4.5v15.75h17" />
-            <path d="m6.5 10 4-3 4 1.5 5-5" />
-            <path d="M16.5 3.5h3v3" />
-            <rect x="6.5" y="13.5" width="2.5" height="3.75" rx=".6" fill="currentColor" stroke="none" />
-            <rect x="11.5" y="11.5" width="2.5" height="5.75" rx=".6" fill="currentColor" stroke="none" />
-            <rect x="16.5" y="9.5" width="2.5" height="7.75" rx=".6" fill="currentColor" stroke="none" />
+            <path d="M3 20.5h18" />
+            <path d="M4.5 11.2a7.5 7.5 0 0 1 10.8-6.7" opacity=".65" />
+            <path d="m11 11 4-4 2 1.5 4-5" />
+            <path d="M18 3.5h3v3" />
+            <path fill="currentColor" stroke="none" d="M4.5 14H8v4.5H4.5zm5.8-1.9h3.5v6.4h-3.5zm5.8-1.9h3.5v8.3h-3.5z" />
           </svg>
           <span className="commercial-map-header-dashboard__label">Dashboard</span>
         </button>

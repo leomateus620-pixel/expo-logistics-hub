@@ -299,7 +299,7 @@ export default function CronogramaEventosPage() {
     if (selectedPresenceRef.current.id !== selectedEvent.id) {
       selectedPresenceRef.current = { id: selectedEvent.id, seenInData: false };
     }
-    const freshEvent = persistedEvents.find((event) => event.id === selectedEvent.id || event.sourceKey === selectedEvent.sourceKey);
+    const freshEvent = persistedEvents.find((event) => event.id === selectedEvent.id || (selectedEvent.sourceKey && event.sourceKey === selectedEvent.sourceKey));
     if (freshEvent) {
       selectedPresenceRef.current.seenInData = true;
       setSelectedSourceUnavailable(false);

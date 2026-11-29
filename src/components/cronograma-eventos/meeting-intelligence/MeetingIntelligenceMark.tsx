@@ -12,11 +12,6 @@ interface MeetingIntelligenceMarkProps {
   state?: MeetingIntelligenceMarkState;
 }
 
-/**
- * FENASOJA meeting mark: a single-weight soybean contour holding a microphone
- * capsule. Deliberately plain — no sparkles, no gradients, no decorative veins —
- * so it stays legible at 20-30px inside dense agenda surfaces.
- */
 export function MeetingIntelligenceMark({
   className,
   state = 'idle',
@@ -29,23 +24,9 @@ export function MeetingIntelligenceMark({
       focusable="false"
       viewBox="0 0 32 32"
     >
-      <path
-        className="agenda-meeting-mark__seed"
-        d="M24.4 7.6c3.4 3.4 3.4 9.4 0 12.8-3.4 3.4-9.4 3.4-12.8 0-3.4-3.4-3.4-9.4 0-12.8 3.4-3.4 9.4-3.4 12.8 0Z"
-        transform="translate(-2 2)"
-      />
-      <rect
-        className="agenda-meeting-mark__mic"
-        height="8"
-        rx="2.5"
-        width="5"
-        x="13.5"
-        y="10"
-      />
-      <path className="agenda-meeting-mark__stand" d="M11.6 16.2v.6a4.4 4.4 0 0 0 8.8 0v-.6" />
-      <path className="agenda-meeting-mark__stand" d="M16 21.2v2.4" />
-      <path className="agenda-meeting-mark__wave agenda-meeting-mark__wave--left" d="M8.9 13.4v3.2" />
-      <path className="agenda-meeting-mark__wave agenda-meeting-mark__wave--right" d="M23.1 13.4v3.2" />
+      <path fill="#265b44" d="M3 20C.7 13.8 4.8 6.7 11.3 4.5c4.3-1.5 10.1-1 14.7-2.2-1.2 5.3-5.3 8.6-11.1 9.7C9.4 13.1 5.8 15.7 3 20Z" />
+      <path fill="#b68223" d="M29 12c2.3 6.2-1.8 13.3-8.3 15.5-4.3 1.5-10.1 1-14.7 2.2 1.2-5.3 5.3-8.6 11.1-9.7 5.5-1.1 9.1-3.7 11.9-8Z" />
+      <path fill="none" stroke="#184731" strokeWidth="2.3" strokeLinecap="round" d="M10 17.5v2m4-5.4v5.4m4-7.8v6m4-6v2" />
     </svg>
   );
 }

@@ -55,6 +55,7 @@ export function MeetingCaptureProvider({ children }: { children: ReactNode }) {
   const [target, setTarget] = useState<MeetingCaptureTarget | null>(() => readStoredTarget());
   const [controller, setController] = useState<AgendaMeetingCaptureController | null>(null);
   const [pendingStart, setPendingStart] = useState<PendingMeetingStart | null>(null);
+  const [dockHost, setDockHost] = useState<HTMLElement | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const [visiblePanels, setVisiblePanels] = useState<ReadonlySet<string>>(() => new Set());
   const pendingIdRef = useRef(0);
@@ -164,8 +165,9 @@ export function MeetingCaptureProvider({ children }: { children: ReactNode }) {
     closePanel: () => setPanelOpen(false),
     panelOpen,
     registerVisiblePanel,
+    dockHost, setDockHost,
     visiblePanelEventIds: visiblePanels,
-  }), [controller, isActive, panelOpen, registerVisiblePanel, startFor, target, visiblePanels]);
+  }), [controller, dockHost, isActive, panelOpen, registerVisiblePanel, startFor, target, visiblePanels]);
 
   return (
     <MeetingCaptureContext.Provider value={value}>

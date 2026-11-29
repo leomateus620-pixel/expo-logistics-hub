@@ -181,3 +181,8 @@ export function serverStageOf(session: AgendaMeetingSessionSummary & {
   if (session.state === 'transcript_ready') return 'transcript_ready';
   return 'transcribing';
 }
+
+export function shortPreview(text: string, limit = 230) {
+  if (text.length <= limit) return text;
+  return text.slice(0, limit).replace(/\s+\S*$/, '').trimEnd() + '…';
+}
