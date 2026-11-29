@@ -2036,15 +2036,18 @@ export type Database = {
       }
       commercial_lots: {
         Row: {
-          cession_id: string | null
-          cession_value: number | null
-          cession_original_pricing: Json | null
           accessibility_notes: string | null
           archived_at: string | null
           area_validation_status: string
           block: string | null
           calculated_area_sqm: number | null
+          cession_id: string | null
+          cession_original_pricing: Json | null
+          cession_value: number | null
           commercial_notes: string | null
+          commercial_package_principal_lot_id: string | null
+          commercial_package_reconciliation_pending: boolean
+          commercial_package_role: string | null
           commercial_unit: string
           created_at: string
           created_by: string | null
@@ -2076,15 +2079,18 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
-          cession_id?: string | null
-          cession_value?: number | null
-          cession_original_pricing?: Json | null
           accessibility_notes?: string | null
           archived_at?: string | null
           area_validation_status?: string
           block?: string | null
           calculated_area_sqm?: number | null
+          cession_id?: string | null
+          cession_original_pricing?: Json | null
+          cession_value?: number | null
           commercial_notes?: string | null
+          commercial_package_principal_lot_id?: string | null
+          commercial_package_reconciliation_pending?: boolean
+          commercial_package_role?: string | null
           commercial_unit?: string
           created_at?: string
           created_by?: string | null
@@ -2116,15 +2122,18 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
-          cession_id?: string | null
-          cession_value?: number | null
-          cession_original_pricing?: Json | null
           accessibility_notes?: string | null
           archived_at?: string | null
           area_validation_status?: string
           block?: string | null
           calculated_area_sqm?: number | null
+          cession_id?: string | null
+          cession_original_pricing?: Json | null
+          cession_value?: number | null
           commercial_notes?: string | null
+          commercial_package_principal_lot_id?: string | null
+          commercial_package_reconciliation_pending?: boolean
+          commercial_package_role?: string | null
           commercial_unit?: string
           created_at?: string
           created_by?: string | null
@@ -2157,11 +2166,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "lot_cession_project_fk"
-            columns: ["cession_id", "project_id"]
+            foreignKeyName: "commercial_lots_commercial_package_principal_lot_id_fkey"
+            columns: ["commercial_package_principal_lot_id"]
             isOneToOne: false
-            referencedRelation: "commercial_space_cessions"
-            referencedColumns: ["id", "project_id"]
+            referencedRelation: "commercial_lot_pricing_2028"
+            referencedColumns: ["lot_id"]
+          },
+          {
+            foreignKeyName: "commercial_lots_commercial_package_principal_lot_id_fkey"
+            columns: ["commercial_package_principal_lot_id"]
+            isOneToOne: false
+            referencedRelation: "commercial_lots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "commercial_lots_commercial_package_principal_lot_id_fkey"
+            columns: ["commercial_package_principal_lot_id"]
+            isOneToOne: false
+            referencedRelation: "commercial_sale_eligibility"
+            referencedColumns: ["lot_id"]
           },
           {
             foreignKeyName: "commercial_lots_entity_id_fkey"
@@ -2204,6 +2227,136 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "commercial_sale_eligibility"
             referencedColumns: ["lot_id"]
+          },
+          {
+            foreignKeyName: "lot_cession_project_fk"
+            columns: ["cession_id", "project_id"]
+            isOneToOne: false
+            referencedRelation: "commercial_space_cessions"
+            referencedColumns: ["id", "project_id"]
+          },
+        ]
+      }
+      commercial_package_components: {
+        Row: {
+          component_lot_id: string
+          composition_amount: number
+          display_name: string
+          position: number
+          principal_lot_id: string
+        }
+        Insert: {
+          component_lot_id: string
+          composition_amount: number
+          display_name: string
+          position: number
+          principal_lot_id: string
+        }
+        Update: {
+          component_lot_id?: string
+          composition_amount?: number
+          display_name?: string
+          position?: number
+          principal_lot_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "commercial_package_components_component_lot_id_fkey"
+            columns: ["component_lot_id"]
+            isOneToOne: true
+            referencedRelation: "commercial_lot_pricing_2028"
+            referencedColumns: ["lot_id"]
+          },
+          {
+            foreignKeyName: "commercial_package_components_component_lot_id_fkey"
+            columns: ["component_lot_id"]
+            isOneToOne: true
+            referencedRelation: "commercial_lots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "commercial_package_components_component_lot_id_fkey"
+            columns: ["component_lot_id"]
+            isOneToOne: true
+            referencedRelation: "commercial_sale_eligibility"
+            referencedColumns: ["lot_id"]
+          },
+          {
+            foreignKeyName: "commercial_package_components_principal_lot_id_fkey"
+            columns: ["principal_lot_id"]
+            isOneToOne: false
+            referencedRelation: "commercial_lot_pricing_2028"
+            referencedColumns: ["lot_id"]
+          },
+          {
+            foreignKeyName: "commercial_package_components_principal_lot_id_fkey"
+            columns: ["principal_lot_id"]
+            isOneToOne: false
+            referencedRelation: "commercial_lots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "commercial_package_components_principal_lot_id_fkey"
+            columns: ["principal_lot_id"]
+            isOneToOne: false
+            referencedRelation: "commercial_sale_eligibility"
+            referencedColumns: ["lot_id"]
+          },
+        ]
+      }
+      commercial_package_order_components: {
+        Row: {
+          component_lot_id: string
+          composition_amount: number
+          display_name: string
+          order_item_id: string
+          position: number
+          public_identifier: string
+        }
+        Insert: {
+          component_lot_id: string
+          composition_amount: number
+          display_name: string
+          order_item_id: string
+          position: number
+          public_identifier: string
+        }
+        Update: {
+          component_lot_id?: string
+          composition_amount?: number
+          display_name?: string
+          order_item_id?: string
+          position?: number
+          public_identifier?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "commercial_package_order_components_component_lot_id_fkey"
+            columns: ["component_lot_id"]
+            isOneToOne: false
+            referencedRelation: "commercial_lot_pricing_2028"
+            referencedColumns: ["lot_id"]
+          },
+          {
+            foreignKeyName: "commercial_package_order_components_component_lot_id_fkey"
+            columns: ["component_lot_id"]
+            isOneToOne: false
+            referencedRelation: "commercial_lots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "commercial_package_order_components_component_lot_id_fkey"
+            columns: ["component_lot_id"]
+            isOneToOne: false
+            referencedRelation: "commercial_sale_eligibility"
+            referencedColumns: ["lot_id"]
+          },
+          {
+            foreignKeyName: "commercial_package_order_components_order_item_id_fkey"
+            columns: ["order_item_id"]
+            isOneToOne: false
+            referencedRelation: "lot_sale_order_items"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -2371,17 +2524,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "commercial_space_cessions_project_id_fkey"
-            columns: ["project_id"]
-            isOneToOne: false
-            referencedRelation: "map_projects"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "commercial_space_cessions_exhibitor_id_fkey"
             columns: ["exhibitor_id"]
             isOneToOne: false
             referencedRelation: "commercial_exhibitors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "commercial_space_cessions_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "map_projects"
             referencedColumns: ["id"]
           },
         ]
@@ -6380,8 +6533,8 @@ export type Database = {
       }
       lot_contracts: {
         Row: {
-          cession_id: string | null
           active_version: number
+          cession_id: string | null
           contract_number: string | null
           created_at: string
           created_by: string
@@ -6394,8 +6547,8 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          cession_id?: string | null
           active_version?: number
+          cession_id?: string | null
           contract_number?: string | null
           created_at?: string
           created_by: string
@@ -6408,8 +6561,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          cession_id?: string | null
           active_version?: number
+          cession_id?: string | null
           contract_number?: string | null
           created_at?: string
           created_by?: string
@@ -11709,8 +11862,6 @@ export type Database = {
     Views: {
       commercial_lot_pricing_2028: {
         Row: {
-          renovacao_table_total: number | null
-          segunda_table_total: number | null
           area_validation_status: string | null
           block: string | null
           commercial_unit: string | null
@@ -11728,6 +11879,7 @@ export type Database = {
           renovacao_price_per_sqm: number | null
           renovacao_rule_id: string | null
           renovacao_rule_label: string | null
+          renovacao_table_total: number | null
           renovacao_total: number | null
           resolution_status: string | null
           segunda_default_total: number | null
@@ -11735,6 +11887,7 @@ export type Database = {
           segunda_price_per_sqm: number | null
           segunda_rule_id: string | null
           segunda_rule_label: string | null
+          segunda_table_total: number | null
           segunda_total: number | null
           status: string | null
           unit_quantity: number | null
@@ -12236,16 +12389,6 @@ export type Database = {
       }
     }
     Functions: {
-      attach_cession_contract: {
-        Args: { p_id: string; p_expected_version: number; p_storage_path: string; p_original_name: string; p_mime_type: string; p_file_size: number }
-        Returns: Json
-      }
-      space_cession_detail: { Args: { p_id: string }; Returns: Json }
-      sign_cession_contract: { Args: { p_id: string; p_version: number }; Returns: undefined }
-      register_space_cession: {
-        Args: { p_id: string; p_project: string; p_beneficiary: string; p_exhibitor: string | null; p_purpose: string; p_lots: string[] }
-        Returns: string
-      }
       _cancel_sale_order_items_core: {
         Args: {
           p_actor: string
@@ -13048,6 +13191,17 @@ export type Database = {
         Args: { p_dry_run?: boolean; p_stage: string }
         Returns: Json
       }
+      attach_cession_contract: {
+        Args: {
+          p_expected_version: number
+          p_file_size: number
+          p_id: string
+          p_mime_type: string
+          p_original_name: string
+          p_storage_path: string
+        }
+        Returns: Json
+      }
       attach_commercial_sale_logo: {
         Args: { p_order_id: string; p_path: string }
         Returns: boolean
@@ -13145,10 +13299,6 @@ export type Database = {
         Args: { p_contract_event: boolean; p_state: Json }
         Returns: Json
       }
-      commercial_map_timeline: {
-        Args: { p_project_id: string }
-        Returns: Json
-      }
       commercial_map_lot_buyers: {
         Args: { _project_id: string }
         Returns: {
@@ -13161,6 +13311,15 @@ export type Database = {
       commercial_map_revision: {
         Args: { p_project_id: string }
         Returns: string
+      }
+      commercial_map_timeline: { Args: { p_project_id: string }; Returns: Json }
+      commercial_package_is_component_order: {
+        Args: { p_order_id: string }
+        Returns: boolean
+      }
+      commercial_package_revision_in_progress: {
+        Args: { p_id: string }
+        Returns: boolean
       }
       commercial_pavilion_occupancy: {
         Args: { p_pavilion_id: string; p_project_id: string }
@@ -13897,6 +14056,10 @@ export type Database = {
         Args: { p_storage_path: string }
         Returns: Json
       }
+      get_commercial_package_revision_review: {
+        Args: { p_order_id: string }
+        Returns: Json
+      }
       get_commercial_sale_attempt: {
         Args: {
           p_idempotency_key: string
@@ -14031,6 +14194,7 @@ export type Database = {
         }
         Returns: {
           active_version: number
+          cession_id: string | null
           contract_number: string | null
           created_at: string
           created_by: string
@@ -14427,6 +14591,17 @@ export type Database = {
             }
             Returns: string
           }
+      register_space_cession: {
+        Args: {
+          p_beneficiary: string
+          p_exhibitor: string
+          p_id: string
+          p_lots: string[]
+          p_project: string
+          p_purpose: string
+        }
+        Returns: string
+      }
       replace_lot_order_contract: {
         Args: {
           p_contract_id: string
@@ -14466,20 +14641,34 @@ export type Database = {
         Args: { _metadata: Json; _public_identifier: string }
         Returns: string
       }
-      revise_sale_order_items: {
-        Args: {
-          p_add_lot_ids?: string[]
-          p_expected_updated_at?: string
-          p_fee_admin?: number
-          p_fee_cleaning?: number
-          p_fee_ppci?: number
-          p_installment_count?: number
-          p_order_id: string
-          p_reason?: string
-          p_remove_item_ids?: string[]
-        }
-        Returns: Json
-      }
+      revise_sale_order_items:
+        | {
+            Args: {
+              p_add_lot_ids?: string[]
+              p_expected_updated_at?: string
+              p_fee_admin?: number
+              p_fee_cleaning?: number
+              p_fee_ppci?: number
+              p_installment_count?: number
+              p_order_id: string
+              p_reason?: string
+              p_remove_item_ids?: string[]
+            }
+            Returns: Json
+          }
+        | {
+            Args: {
+              p_expected_updated_at: string
+              p_file_size: number
+              p_installments: Json
+              p_mime_type: string
+              p_order_id: string
+              p_original_name: string
+              p_reconciliation_checked: boolean
+              p_storage_path: string
+            }
+            Returns: Json
+          }
       rollback_exporural_reference_2026: {
         Args: { p_org_id: string; p_reason: string; p_snapshot_id: string }
         Returns: Json
@@ -14530,6 +14719,10 @@ export type Database = {
       }
       set_transport_guests: {
         Args: { _guest_ids: string[]; _org_id: string; _transport_id: string }
+        Returns: undefined
+      }
+      sign_cession_contract: {
+        Args: { p_id: string; p_version: number }
         Returns: undefined
       }
       soja_store_access: {
@@ -15197,6 +15390,7 @@ export type Database = {
         }
         Returns: Json
       }
+      space_cession_detail: { Args: { p_id: string }; Returns: Json }
       split_commercial_lot: {
         Args: {
           p_first_geometry: Json
