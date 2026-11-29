@@ -81,7 +81,8 @@ describe('runtime de qualidade adaptativa do Mapa Comercial', () => {
       'src/features/commercial-map/components/canvas/CommercialMapAdaptiveQuality.tsx',
     );
 
-    expect(page).toContain("active={workspaceMode === '3d'}");
+    expect(page).toContain("const show3D = workspaceMode === '3d' || Boolean(replay)");
+    expect(page).toContain("active={show3D}");
     expect(canvas).toContain('<CommercialMapAdaptiveQualityController');
     expect(canvas).toContain("frameloop={presentationVisible ? 'demand' : 'never'}");
     expect(canvas).toContain('dpr={canvasState.current?.().viewport.dpr ?? initialPixelRatio}');

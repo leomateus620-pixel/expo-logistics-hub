@@ -13145,6 +13145,10 @@ export type Database = {
         Args: { p_contract_event: boolean; p_state: Json }
         Returns: Json
       }
+      commercial_map_timeline: {
+        Args: { p_project_id: string }
+        Returns: Json
+      }
       commercial_map_lot_buyers: {
         Args: { _project_id: string }
         Returns: {

@@ -1,3 +1,7 @@
+import type { TimelineView } from './timeline/timelineCamera';
+import { createReplaySession, type ReplaySession } from './timeline/replaySession';
+import { TIMELINE_PROJECT } from './timeline/timeline';
+import { TimelineControls } from './timeline/TimelineControls';
 import { commercialMapDiagnosticsEnabled } from './utils/performanceDiagnostics';
 import { CommercialMapBootLoader } from './components/CommercialMapBootLoader';
 import { useCommercialMapBootVisit } from './hooks/useCommercialMapBootVisit';
@@ -406,6 +410,19 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
     filtersActive: mapFilter.hasActiveCriteria,
   }), [activeSegmentId, interiorEntityId, mapFilter.matchingEntityIds, mapFilter.hasActiveCriteria]);
   const scenePresentation = useDeferredValue(presentation);
+  const timelineViewReader = useRef<(() => TimelineView | null) | null>(null);
+  const [timeline, setTimeline] = useState<{ owner: string; session: ReplaySession } | null>(null);
+  const canReplay = Boolean(user && data?.project.id === TIMELINE_PROJECT && data.source === 'database'
+    && !isPreview && permissions.canView && !isCommissionScope && webglAvailable && (workspaceMode === '3d' || workspaceMode === 'list')
+    && !visitEnabled && !checkoutOpen && !soyHarvestActive && !christmasSessionOpen
+    && !lunarCinematicUiActive && !interiorEntityId && !parkingInspectionOpen && !hydrologicalModeActive && !dashboardOpen && !saleResolution);
+  const replay = canReplay && timeline?.owner === user?.id ? timeline?.session : null;
+  const show3D = workspaceMode === '3d' || Boolean(replay);
+  const closeReplay = useCallback(() => {
+    setTimeline(null);
+    requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('[data-timeline-start]')?.focus());
+  }, []);
+  useEffect(() => { if (timeline && !replay) setTimeline(null); }, [timeline, replay]);
   const selectedEntity = scopedData.entities.find((entity) => entity.id === selectedEntityId) ?? null;
   const inspectingGastronomy = saleResolution?.groups.some((group) => group.kind === 'gastronomy'
     && group.spaces.some((space) => space.entityId === selectedEntityId || space.entityId === selectedEntity?.parentEntityId));
@@ -522,6 +539,10 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
 
   useEffect(() => {
     const shortcut = (event: KeyboardEvent) => {
+      if (replay) {
+        if (event.key === 'Escape') { event.preventDefault(); closeReplay(); }
+        return;
+      }
       if (useChristmasSession.getState().phase !== 'idle') return;
       const visit = useVisitStore.getState();
       if (visit.enabled) {
@@ -568,6 +589,8 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
     return () => window.removeEventListener('keydown', shortcut);
   }, [
     activePanel,
+    replay,
+    closeReplay,
     dashboardOpen,
     closeParkingInspection,
     closeDashboard,
@@ -841,11 +864,14 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
     <MapLotDeepLink lotId={searchParams.get('lote')} lots={scopedData.lots} onOpen={handleDashboardViewLot}
       onConsume={() => { const next = new URLSearchParams(searchParams); next.delete('lote'); setSearchParams(next, { replace: true }); }} />
     <section
-      className={`commercial-map-shell ${dashboardOpen ? 'is-dashboard-open' : ''} ${visitEnabled ? 'is-visit-mode' : ''} ${isCommissionScope ? 'is-commission-scope' : ''} ${isExporural ? 'is-exporural' : ''} ${areaScope === COMMERCIAL_MAP_SEGMENT_IDS.industry ? 'is-industry' : ''} ${hydrologicalModeActive ? 'is-hydrological-mode' : ''} ${parkingInspectionOpen ? 'is-parking-inspection' : ''} ${interiorEntityId ? 'is-interior' : ''} ${interiorKind === 'commercial-pavilion' ? 'is-commercial-pavilion-interior' : ''} ${interiorKind === 'livestock-pavilion' ? 'is-livestock-interior' : ''} ${interiorKind === 'mirante-pavilion' ? 'is-mirante-interior' : ''} ${selectedEntity ? 'has-selection' : ''} ${selectedKind === 'commercial-pavilion' || selectedKind === 'livestock-pavilion' || selectedKind === 'mirante-pavilion' ? 'has-architectural-selection' : ''} ${lunarCinematicUiActive ? 'is-lunar-launch-active' : ''} ${lunarLaunchReturnAvailable ? 'has-lunar-launch-return' : ''}`}
+      className={`commercial-map-shell ${replay ? 'is-timeline' : ''} ${dashboardOpen ? 'is-dashboard-open' : ''} ${visitEnabled ? 'is-visit-mode' : ''} ${isCommissionScope ? 'is-commission-scope' : ''} ${isExporural ? 'is-exporural' : ''} ${areaScope === COMMERCIAL_MAP_SEGMENT_IDS.industry ? 'is-industry' : ''} ${hydrologicalModeActive ? 'is-hydrological-mode' : ''} ${parkingInspectionOpen ? 'is-parking-inspection' : ''} ${interiorEntityId ? 'is-interior' : ''} ${interiorKind === 'commercial-pavilion' ? 'is-commercial-pavilion-interior' : ''} ${interiorKind === 'livestock-pavilion' ? 'is-livestock-interior' : ''} ${interiorKind === 'mirante-pavilion' ? 'is-mirante-interior' : ''} ${selectedEntity ? 'has-selection' : ''} ${selectedKind === 'commercial-pavilion' || selectedKind === 'livestock-pavilion' || selectedKind === 'mirante-pavilion' ? 'has-architectural-selection' : ''} ${lunarCinematicUiActive ? 'is-lunar-launch-active' : ''} ${lunarLaunchReturnAvailable ? 'has-lunar-launch-return' : ''}`}
       aria-label="Plataforma de gestão do mapa comercial"
       data-christmas-playing={christmasPlaying || undefined}
     >
-      <CommercialMapHeaderTools
+      {!replay && <CommercialMapHeaderTools
+        onStartTimeline={canReplay && rendererStatusForChristmas === 'ready' ? () => setTimeline({
+          owner: user!.id, session: createReplaySession(timelineViewReader.current?.()),
+        }) : undefined}
         managementActions={managementActions}
         dashboardOpen={dashboardOpen}
         dashboardAvailable={dashboardAvailable}
@@ -853,11 +879,11 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
         salesAvailable={webglAvailable && data.source === 'database' && permissions.canManageSales}
         visitAvailable={(areaScope === 'park' || isCommissionScope) && webglAvailable && !interiorEntity && !lunarCinematicUiActive && !soyHarvestActive && !christmasSessionOpen}
         visitEntityId={visitEntityId}
-      />
+      />}
 
       <div className="commercial-map-body">
         <div ref={dashboardDockRef} aria-hidden={dashboardOpen || undefined}
-          style={{ display: soyHarvestActive || (visitEnabled && !interiorEntity) ? 'none' : 'contents', pointerEvents: dashboardOpen ? 'none' : undefined }}
+          style={{ display: replay || soyHarvestActive || (visitEnabled && !interiorEntity) ? 'none' : 'contents', pointerEvents: dashboardOpen ? 'none' : undefined }}
           data-visit-preserved-dock>
         <CommercialMapDock
           entities={scopedData.entities}
@@ -890,12 +916,12 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
           className={`commercial-map-viewport${webglAvailable ? '' : ' is-webgl-fallback'}`}
           style={dashboardOpen ? { pointerEvents: 'none' } : undefined}>
 
-        {recoveredSalesAvailable && user && data.source === 'database' && <SaleAttemptsRecovery
+        {!replay && recoveredSalesAvailable && user && data.source === 'database' && <SaleAttemptsRecovery
           key={`${data.project.id}:${user.id}`} owner={{ projectId: data.project.id, operatorId: user.id }}
           onOpenOrder={openRecoveredOrder} labelOf={(id) => data.lots.find((lot) => lot.id === id)?.publicIdentifier ?? id} />}
         {webglAvailable && workspaceMode === '3d' && permissions.canManageSales
           && (!visitEnabled || workspaceBeforeVisit.current === '3d') && (
-          <div style={{ display: visitEnabled || soyHarvestActive ? 'none' : 'contents' }} data-visit-preserved-sales>
+          <div style={{ display: replay || visitEnabled || soyHarvestActive ? 'none' : 'contents' }} data-visit-preserved-sales>
           <SalesModeLayer onLocate={handleDashboardViewLot} key={`${data.project?.id}:${user?.id}`} canManageContracts={permissions.canManageContracts} projectId={data.project?.id ?? null} operatorId={user?.id} lots={data.lots} entities={data.entities}
             onOpenOrder={openRecoveredOrder} />
           </div>
@@ -904,15 +930,17 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
         {webglAvailable && (
           <>
             <div
-              className={`commercial-map-stage ${workspaceMode === '3d' ? '' : 'is-inactive'}`}
-              aria-hidden={workspaceMode !== '3d'}
+              className={`commercial-map-stage ${show3D ? '' : 'is-inactive'}`}
+              aria-hidden={!show3D}
               data-canvas-lifecycle="persistent"
             >
-              <Suspense fallback={<CommercialMapBootLoader force active={workspaceMode === '3d'} onOpenList={() => setWorkspaceMode('list')} />}>
+              <Suspense fallback={<CommercialMapBootLoader force active={show3D} onOpenList={() => setWorkspaceMode('list')} />}>
               <Profiler id="CommercialMapCanvas" onRender={recordCommercialMapProfiler}>
                 <CommercialMapCanvas
-                  active={workspaceMode === '3d'}
-                  presentationVisible={workspaceMode === '3d' && !dashboardOpen}
+                  replay={replay}
+                  timelineViewReader={timelineViewReader}
+                  active={show3D}
+                  presentationVisible={show3D && !dashboardOpen}
                   entities={commissionSceneEntities ?? scopedData.entities}
                   parkingOwnerEntities={commissionSceneEntities ?? data.entities}
                   siteEnvironmentEntities={commissionSceneEntities ?? data.entities}
@@ -929,7 +957,7 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
                   christmasEnabled={christmasEligible && !dashboardOpen}
                 />
               </Profiler>
-              <CommercialMapRendererStatus active={workspaceMode === '3d'} onOpenList={() => setWorkspaceMode('list')} />
+              <CommercialMapRendererStatus active={show3D} onOpenList={() => setWorkspaceMode('list')} />
               </Suspense>
               <VisitOverlay headquartersInterior={interiorKind === 'fenasoja-headquarters'} />
               {soyHarvestAvailable && <SoyHarvestOverlay />}
@@ -1017,7 +1045,7 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
               )}
             </div>
 
-            {!visitEnabled && workspaceMode === '3d' && !interiorEntityId && (activePanel === 'layers' || activePanel === 'details-layers') && (
+            {!replay && !visitEnabled && workspaceMode === '3d' && !interiorEntityId && (activePanel === 'layers' || activePanel === 'details-layers') && (
               <MapFeatureBoundary id="layers">
               <LayersPanel
                 layers={data.layers}
@@ -1027,8 +1055,8 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
               />
               </MapFeatureBoundary>
             )}
-            {!visitEnabled && workspaceMode === '3d' && !interiorEntityId && activePanel === 'results' && <MapFeatureBoundary id="results"><ResultsPanel explorer={mapFilter} /></MapFeatureBoundary>}
-            {workspaceMode === '3d' && !interiorEntityId
+            {!replay && !visitEnabled && workspaceMode === '3d' && !interiorEntityId && activePanel === 'results' && <MapFeatureBoundary id="results"><ResultsPanel explorer={mapFilter} /></MapFeatureBoundary>}
+            {!replay && workspaceMode === '3d' && !interiorEntityId
               && selectedEntity
               && (activePanel === 'details' || activePanel === 'details-layers' || lunarLaunchPreviousPanel === 'details')
               && (
@@ -1044,7 +1072,7 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
                   </MapPanelBoundary>
                 </div>
               )}
-            {!visitEnabled && workspaceMode === '3d' && !interiorEntityId && activePanel === 'calibration' && <MapFeatureBoundary id="calibration"><CalibrationPanel project={data.project} calibration={data.calibration} /></MapFeatureBoundary>}
+            {!replay && !visitEnabled && workspaceMode === '3d' && !interiorEntityId && activePanel === 'calibration' && <MapFeatureBoundary id="calibration"><CalibrationPanel project={data.project} calibration={data.calibration} /></MapFeatureBoundary>}
           </>
         )}
 
@@ -1074,7 +1102,7 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
             <MapFeatureBoundary id={selectedGeometryEntity.id}><GeometryEditor entity={selectedGeometryEntity} calibration={data.calibration} /></MapFeatureBoundary>
           </div>
         )}
-        {(workspaceMode === 'list' || (!webglAvailable && workspaceMode === '3d')) && (
+        {!replay && (workspaceMode === 'list' || (!webglAvailable && workspaceMode === '3d')) && (
           <div className="commercial-map-workspace-layer is-list-view">
             <MapFeatureBoundary id="list"><MapListView explorer={mapFilter} permissions={permissions}
               sceneAvailable={webglAvailable} canRetry3D={canRetryWebGL}
@@ -1098,6 +1126,7 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
             {webglAttempts > 0 && ` Verificação ${webglAttempts}/3: WebGL 2 continua indisponível.`}
           </span></div>
         )}
+        {replay && <TimelineControls session={replay} project={data.project.id} onClose={closeReplay}/>}
         <ChristmasOverlay viewportRef={dashboardViewportRef} />
         </div>
         {saleResolution && !dashboardOpen && !inspectingGastronomy && (
