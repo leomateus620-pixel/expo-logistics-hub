@@ -286,3 +286,7 @@
 - [ ] Mover a base 2026 do código do app para o servidor (somente leitura, com acesso financeiro).
 - [ ] Administração de categorias e campos complementares na interface.
 - Não publicar, não conceder acessos, não importar lançamentos reais.
+
+## Agenda — eventos sem data
+- [x] Eventos sem data listados dentro de Pendências (seção "Sem data"), sem menu separado.
+- [x] Filtro "Sem data", aviso na Linha do tempo e aviso ao salvar levam a Pendências › Sem data.

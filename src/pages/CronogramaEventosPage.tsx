@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, CalendarDays, Loader2, RefreshCw } from 'lucide-react';
+import { AlertTriangle, CalendarDays, CalendarOff, Loader2, RefreshCw } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { CalendarMonthView } from '@/components/cronograma-eventos/CalendarMonthView';
@@ -209,6 +209,13 @@ export default function CronogramaEventosPage() {
       return buildCronogramaViewSearchParams(current, activeView, view);
     }, { replace: true });
   };
+  const pendingSection = searchParams.get('pendencias') === 'sem-data' ? 'no_date' as const : 'overdue' as const;
+  /** Abre Pendências na seção indicada (eventos sem data ou atrasados). */
+  const openPendingSection = (section: 'overdue' | 'no_date') => {
+    setSearchParams((current) => (
+      buildCronogramaViewSearchParams(current, activeView, 'undated', section === 'no_date' ? 'sem-data' : undefined)
+    ), { replace: true });
+  };
 
   const persistedEvents = useMemo(
     () => cronograma.events.map((event) => adaptCronogramaEvent(event, todayKey)),
@@ -399,8 +406,16 @@ export default function CronogramaEventosPage() {
 
   const applyFilters = useCallback((next: CronogramaFilters) => {
     if (headerSearch && next.query !== headerSearch.query) headerSearch.setQuery(next.query);
+    // "Sem data" é uma visão própria: o recorte temporal leva até ela em vez de esvaziar a visão atual.
+    if (next.period === 'undated') {
+      setFilters({ ...next, period: 'all', month: 'all', fromDate: '', toDate: '' });
+      setSearchParams((current) => (
+        buildCronogramaViewSearchParams(current, activeView, 'undated', 'sem-data')
+      ), { replace: true });
+      return;
+    }
     setFilters(next);
-  }, [headerSearch]);
+  }, [activeView, headerSearch, setSearchParams]);
 
 
   const returnToFullCycle = useCallback(() => {
@@ -423,7 +438,9 @@ export default function CronogramaEventosPage() {
       scopeLabel: drilldown.label,
     });
     setSearchParams((current) => (
-      buildCronogramaViewSearchParams(current, activeView, drilldown.view)
+      drilldown.view === 'no_date'
+        ? buildCronogramaViewSearchParams(current, activeView, 'undated', 'sem-data')
+        : buildCronogramaViewSearchParams(current, activeView, drilldown.view)
     ), { replace: true });
   }, [activeView, setSearchParams]);
   const handleTimelinePositionChange = useCallback(({
@@ -608,6 +625,14 @@ export default function CronogramaEventosPage() {
     }, 230);
   }, [viewportIsMobilePresentation]);
 
+  const notifySavedWithoutDate = (event: { date?: string | null }) => {
+    if (event.date) return;
+    toast.success('Evento salvo sem data', {
+      description: 'Ele fica em Pendências › Sem data até receber uma data.',
+      action: { label: 'Ver em Pendências', onClick: () => openPendingSection('no_date') },
+    });
+  };
+
   const handleSave = async (nextEvent: CronogramaEvent) => {
     const sourceEvent = sourceById.get(nextEvent.id)
       || (nextEvent.sourceKey ? sourceById.get(nextEvent.sourceKey) : undefined);
@@ -616,13 +641,17 @@ export default function CronogramaEventosPage() {
         id: sourceEvent.id,
         updates: visualEventToSourceUpdates(nextEvent, sourceEvent),
       });
-      setSelectedEvent(adaptCronogramaEvent(updated, todayKey));
+      const updatedEvent = adaptCronogramaEvent(updated, todayKey);
+      setSelectedEvent(updatedEvent);
       if (updated.restaurantForwarding) toast.success(cronogramaSaveSuccessMessage(updated));
+      notifySavedWithoutDate(updatedEvent);
       return;
     }
     const created = await cronograma.create.mutateAsync(visualEventToDraft(nextEvent));
-    setSelectedEvent(adaptCronogramaEvent(created, todayKey));
+    const createdEvent = adaptCronogramaEvent(created, todayKey);
+    setSelectedEvent(createdEvent);
     if (created.restaurantForwarding) toast.success(cronogramaSaveSuccessMessage(created));
+    notifySavedWithoutDate(createdEvent);
   };
 
   const handleDeleteEvent = async (event: CronogramaEvent) => {
@@ -884,6 +913,7 @@ export default function CronogramaEventosPage() {
       onSuccess: (sourceEvent) => {
         const createdEvent = adaptCronogramaEvent(sourceEvent, todayKey);
         if (sourceEvent.restaurantForwarding) toast.success(cronogramaSaveSuccessMessage(sourceEvent));
+        notifySavedWithoutDate(createdEvent);
         overlayOpenRef.current.create = false;
         setCreateOpen(false);
         openEvent(createdEvent);
@@ -895,6 +925,7 @@ export default function CronogramaEventosPage() {
     const created = await cronograma.create.mutateAsync(visualEventToDraft(prepareNewEvent(event)));
     const createdEvent = adaptCronogramaEvent(created, todayKey);
     if (created.restaurantForwarding) toast.success(cronogramaSaveSuccessMessage(created));
+    notifySavedWithoutDate(createdEvent);
     setPendingCreatedEvent(createdEvent);
   };
 
@@ -1000,6 +1031,23 @@ export default function CronogramaEventosPage() {
             </Suspense>
           )}
 
+          {activeView === 'timeline' && eventBuckets.undated.length > 0 && (
+            <button
+              type="button"
+              onClick={() => openPendingSection('no_date')}
+              className="focus-ring mb-3 flex w-full items-center gap-3 rounded-xl border border-amber-900/15 bg-amber-50/80 px-4 py-2.5 text-left text-sm text-amber-950 transition-colors hover:bg-amber-100/80"
+            >
+              <CalendarOff className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="min-w-0 flex-1">
+                <strong>
+                  {eventBuckets.undated.length} {eventBuckets.undated.length === 1 ? 'evento sem data' : 'eventos sem data'}
+                </strong>
+                {' '}não {eventBuckets.undated.length === 1 ? 'aparece' : 'aparecem'} na linha do tempo
+              </span>
+              <span className="shrink-0 text-xs font-bold underline underline-offset-2">Ver em Pendências</span>
+            </button>
+          )}
+
           {activeView === 'timeline' && (
             contentIsMobilePresentation ? (
               <MobileCronogramaTimeline
@@ -1008,7 +1056,7 @@ export default function CronogramaEventosPage() {
                 onOpen={(event) => openEvent(event, false, true)}
                 onClearFilters={clearFilters}
                 onReturnToFullCycle={returnToFullCycle}
-                onOpenUndated={() => setActiveView('undated')}
+                onOpenUndated={() => openPendingSection('no_date')}
                 requestedYear={requestedTimelineYear}
                 requestedMonth={requestedTimelineMonth}
                 temporalFocusKey={mobileFocusKey}
@@ -1026,7 +1074,7 @@ export default function CronogramaEventosPage() {
                 onOpen={(event) => openEvent(event, false, true)}
                 onClearFilters={clearFilters}
                 onReturnToFullCycle={returnToFullCycle}
-                onOpenUndated={() => setActiveView('undated')}
+                onOpenUndated={() => openPendingSection('no_date')}
                 requestedYear={requestedTimelineYear}
                 requestedMonth={requestedTimelineMonth}
                 temporalFocusKey={temporalFocusKey}
@@ -1089,6 +1137,8 @@ export default function CronogramaEventosPage() {
             <UndatedBoard
               events={filteredEvents}
               todayKey={todayKey}
+              section={pendingSection}
+              onSectionChange={openPendingSection}
               onOpen={(event) => openEvent(event)}
               onEdit={openWorkspace}
             />

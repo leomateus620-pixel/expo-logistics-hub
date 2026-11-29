@@ -49,7 +49,7 @@ export interface CronogramaDashboardLog {
 }
 
 export interface DashboardDrilldown {
-  view: 'timeline' | 'completed' | 'undated';
+  view: 'timeline' | 'completed' | 'undated' | 'no_date';
   label: string;
   eventIds: string[];
   filterPatch?: Partial<CronogramaFilters>;
@@ -722,7 +722,7 @@ function commissionSegmentDrilldown(
   const view = segment === 'completed'
     ? 'completed'
     : segment === 'undated'
-      ? 'undated'
+      ? 'no_date'
       : 'timeline';
   const patch: Partial<CronogramaFilters> = { commission: commissionName };
   if (segment === 'completed') patch.status = 'completed';
@@ -1234,7 +1234,7 @@ export function buildCronogramaDashboardModel(
         label: 'Sem data definida',
         context: 'Decisões operacionais pendentes',
         tone: undated.length ? 'attention' : 'healthy',
-        drilldown: buildDrilldown('undated', 'Eventos sem data', undated, { period: 'undated' }),
+        drilldown: buildDrilldown('no_date', 'Eventos sem data', undated, { period: 'undated' }),
       },
     },
     plannedCompleted: buildPlannedCompleted(eligible, logs, todayKey),

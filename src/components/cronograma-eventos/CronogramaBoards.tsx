@@ -3,6 +3,7 @@ import {
   AlertCircle,
   AlertTriangle,
   CalendarCheck2,
+  CalendarOff,
   ChevronDown,
   ChevronRight,
   Layers3,
@@ -301,46 +302,93 @@ export function MeetingsBoard({
   );
 }
 
+export type CronogramaPendingSection = 'overdue' | 'no_date';
+
+/**
+ * Pendências: atrasados e eventos ainda sem data, alternados por um seletor
+ * interno para que nenhuma das listas empurre a outra para o fim da página.
+ */
 export function UndatedBoard({
   events,
   todayKey,
+  section = 'overdue',
+  onSectionChange,
   onOpen,
   onEdit,
 }: {
   events: CronogramaEvent[];
   todayKey: string;
+  section?: CronogramaPendingSection;
+  onSectionChange?: (section: CronogramaPendingSection) => void;
   onOpen: (event: CronogramaEvent) => void;
   onEdit: (event: CronogramaEvent) => void;
 }) {
+  const active = useMemo(
+    () => events.filter((event) => event.status !== 'completed' && event.status !== 'cancelled'),
+    [events],
+  );
   const overdue = useMemo(
-    () => events
-      .filter((event) => event.status !== 'completed' && event.status !== 'cancelled')
+    () => active
       .filter((event) => isCronogramaEventOverdue(event, todayKey))
       .sort(compareEventDates),
-    [events, todayKey],
+    [active, todayKey],
   );
+  const noDateGroups = useMemo(() => {
+    const byYear = new Map<number, CronogramaEvent[]>();
+    active
+      .filter((event) => !event.date)
+      .forEach((event) => {
+        byYear.set(event.year, [...(byYear.get(event.year) ?? []), event]);
+      });
+    return [...byYear.entries()]
+      .sort(([a], [b]) => b - a)
+      .map(([year, items]) => ({
+        year,
+        items: items.sort((a, b) => a.title.localeCompare(b.title, 'pt-BR')),
+      }));
+  }, [active]);
+  const noDateTotal = noDateGroups.reduce((sum, group) => sum + group.items.length, 0);
+  const sections: Array<{ value: CronogramaPendingSection; label: string; count: number; icon: LucideIcon }> = [
+    { value: 'overdue', label: 'Atrasados', count: overdue.length, icon: AlertTriangle },
+    { value: 'no_date', label: 'Sem data', count: noDateTotal, icon: CalendarOff },
+  ];
 
   return (
     <div className="space-y-4">
       <section className="cronograma-board-heading is-undated p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0">
-            <h2 className="text-2xl font-black tracking-tight">Pendências</h2>
-            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-              Eventos passados que ainda não foram concluídos nem cancelados.
-            </p>
-          </div>
-          <CronogramaMetaBadge icon={AlertTriangle} tone="gold">{overdue.length} atrasados</CronogramaMetaBadge>
+        <div className="min-w-0">
+          <h2 className="text-2xl font-black tracking-tight">Pendências</h2>
+          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+            Eventos passados ainda não concluídos e eventos salvos que aguardam uma data.
+          </p>
         </div>
-        <div className="mt-4 grid grid-cols-1 gap-2 text-center sm:max-w-[10rem]">
-          <div className="rounded-xl bg-red-50/80 px-2 py-2">
-            <p className="text-lg font-black leading-none text-red-800">{overdue.length}</p>
-            <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">atrasados</p>
-          </div>
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:max-w-sm" role="tablist" aria-label="Tipo de pendência">
+          {sections.map(({ value, label, count, icon: Icon }) => {
+            const selected = section === value;
+            return (
+              <button
+                key={value}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => onSectionChange?.(value)}
+                className={cn(
+                  'focus-ring flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left transition-colors',
+                  selected
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border/60 bg-white/70 text-foreground hover:bg-white',
+                )}
+              >
+                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="min-w-0 flex-1 text-xs font-bold uppercase tracking-[0.1em]">{label}</span>
+                <span className="font-mono text-base font-black leading-none">{count}</span>
+              </button>
+            );
+          })}
         </div>
       </section>
 
-      {overdue.length === 0 ? (
+      {section === 'overdue' && (overdue.length === 0 ? (
         <section className="cronograma-pending-empty" role="status">
           <Route aria-hidden="true" />
           <div>
@@ -357,7 +405,28 @@ export function UndatedBoard({
             ))}
           </div>
         </section>
-      )}
+      ))}
+
+      {section === 'no_date' && (noDateTotal === 0 ? (
+        <section className="cronograma-pending-empty" role="status">
+          <CalendarCheck2 aria-hidden="true" />
+          <div>
+            <h3>Nenhum evento sem data</h3>
+            <p>Todos os eventos deste recorte já têm data definida.</p>
+          </div>
+        </section>
+      ) : (
+        noDateGroups.map((group) => (
+          <section key={group.year} className="cronograma-pending-group" aria-label={`Sem data · ciclo ${group.year}`}>
+            <PendingSectionHeader icon={CalendarOff} title={`Sem data · ciclo ${group.year}`} count={group.items.length} tone="gold" />
+            <div className="divide-y divide-border/40">
+              {group.items.map((event, index) => (
+                <CronogramaEventCard key={event.id} event={event} index={index} onOpen={onOpen} onEdit={onEdit} />
+              ))}
+            </div>
+          </section>
+        ))
+      ))}
     </div>
   );
 }

@@ -415,7 +415,7 @@ function DataQuality({
               type="button"
               key={item.key}
               onClick={() => onDrilldown({
-                view: item.key === 'date' ? 'undated' : 'timeline',
+                view: item.key === 'date' ? 'no_date' : 'timeline',
                 label: `${item.label} ausente`,
                 eventIds: item.eventIds,
               })}

@@ -131,8 +131,12 @@ export function buildCronogramaViewSearchParams(
   current: URLSearchParams,
   currentView: CronogramaView,
   nextView: CronogramaView,
+  pendingSection?: 'sem-data',
 ) {
   const next = new URLSearchParams(current);
+  // Seção interna de Pendências; só sobrevive quando pedida explicitamente.
+  next.delete('pendencias');
+  if (nextView === 'undated' && pendingSection) next.set('pendencias', pendingSection);
   if (currentView !== nextView) {
     next.delete('timelineYear');
     next.delete('timelineMonth');
