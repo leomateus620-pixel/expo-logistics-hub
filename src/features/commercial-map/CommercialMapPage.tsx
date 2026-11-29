@@ -872,6 +872,7 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
         onStartTimeline={canReplay && rendererStatusForChristmas === 'ready' ? () => setTimeline({
           owner: user!.id, session: createReplaySession(timelineViewReader.current?.()),
         }) : undefined}
+        publicLinksAvailable={permissions.canViewMapAnalytics}
         managementActions={managementActions}
         dashboardOpen={dashboardOpen}
         dashboardAvailable={dashboardAvailable}

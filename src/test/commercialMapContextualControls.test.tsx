@@ -170,7 +170,7 @@ describe('integração dos controles contextuais', () => {
     expect(screen.queryByText('Filtro: Bloqueado')).not.toBeInTheDocument();
   });
 
-  it('publica ferramentas no cabeçalho antes da edição e preserva interior ao alternar lista/mapa', () => {
+  it('publica ferramentas no cabeçalho após a edição e preserva interior ao alternar lista/mapa', () => {
     const manage = vi.fn();
     useCommercialMapStore.getState().requestSegmentFocus(COMMERCIAL_MAP_SEGMENT_IDS.industry);
     useCommercialMapStore.getState().enterInterior(pavilion.id);
@@ -181,7 +181,7 @@ describe('integração dos controles contextuais', () => {
     const management = within(header).getByRole('button', { name: 'Gestão' });
     const edition = within(header).getByLabelText('FENASOJA 2028');
     expect(within(header).queryByRole('button', { name: 'Lista e tabela' })).not.toBeInTheDocument();
-    expect(management.compareDocumentPosition(edition) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(edition.compareDocumentPosition(management) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByRole('main').querySelector('.commercial-map-header-tools')).toBeNull();
 
     fireEvent.click(management);

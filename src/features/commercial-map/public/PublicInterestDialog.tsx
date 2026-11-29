@@ -15,10 +15,10 @@ import { toast } from '@/hooks/use-toast';
 import { publicAreaUrl } from './publicAreaRegistry';
 import {
   fetchPublicMapInterest,
-  fetchPublicMapLinks,
   interactionRate,
   setPublicMapLinkActive,
 } from './publicMapAdminService';
+import { usePublicMapLinks } from './usePublicMapLinks';
 import './public-interest.css';
 
 const SP_DATE = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' });
@@ -52,11 +52,7 @@ function PublicInterestContent() {
   const queryClient = useQueryClient();
   const { fromIso, toIso } = useMemo(rangeIso, [open]);
 
-  const links = useQuery({
-    queryKey: ['public-map-admin', 'links'],
-    queryFn: fetchPublicMapLinks,
-    enabled: open,
-  });
+  const links = usePublicMapLinks();
   const interest = useQuery({
     queryKey: ['public-map-admin', 'interest', fromIso, toIso],
     queryFn: () => fetchPublicMapInterest(fromIso, toIso),

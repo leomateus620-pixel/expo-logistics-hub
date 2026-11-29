@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ChevronLeft, Loader2, LogOut, MapPinned, Search, X } from 'lucide-react';
+import { ChevronLeft, Loader2, LogOut, MapPin, MapPinned, Scan, Search, Shrink, X } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FenasojaBrand } from '@/components/brand/FenasojaBrand';
-import { Button } from '@/components/ui/button';
+import fenasojaSymbol from '@/assets/brand/fenasoja-symbol-144.webp';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useAuth } from '@/hooks/useAuth';
 import { useCommercialMapStore } from '../../state/useCommercialMapStore';
+import { useMapFullscreen } from './useMapFullscreen';
 import { CommercialMapHeaderHost } from './headerHost';
 import './commercial-map-shell.css';
 
@@ -17,6 +18,8 @@ export function CommercialMapShell({ children }: { children: ReactNode }) {
   const [toolsHost, setToolsHost] = useState<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const searchTriggerRef = useRef<HTMLButtonElement>(null);
+  const fullscreen = useMapFullscreen();
+  const fullscreenLabel = fullscreen.expanded ? 'Sair da tela cheia' : 'Mapa em tela cheia';
   const search = useCommercialMapStore((state) => state.search);
   const setSearch = useCommercialMapStore((state) => state.setSearch);
   const setActivePanel = useCommercialMapStore((state) => state.setActivePanel);
@@ -52,7 +55,7 @@ export function CommercialMapShell({ children }: { children: ReactNode }) {
         Ir para o mapa comercial
       </a>
 
-      <header className={`commercial-map-module__bar ${isSearchOpen ? 'is-search-open' : ''}`} data-commercial-map-full-motion>
+      <header data-map-expanded={fullscreen.expanded || undefined} className={`commercial-map-module__bar ${isSearchOpen ? 'is-search-open' : ''}`} data-commercial-map-full-motion>
         <div className="commercial-map-module__leading">
           <Tooltip><TooltipTrigger asChild><Link
             to="/portal"
@@ -68,6 +71,7 @@ export function CommercialMapShell({ children }: { children: ReactNode }) {
             <FenasojaBrand
               compact
               markOnly
+              markSrc={fenasojaSymbol}
               tone="dark"
               className="commercial-map-module__brand"
             />
@@ -78,8 +82,15 @@ export function CommercialMapShell({ children }: { children: ReactNode }) {
               <span className="commercial-map-module__eyebrow">Gestão territorial</span>
               <strong>Mapa Comercial</strong>
             </span>
+            <span className="commercial-map-module__edition" aria-label="FENASOJA 2028">
+              <span>FENASOJA</span><strong>2028</strong>
+            </span>
           </div>
+        </div>
 
+        <div className="commercial-map-module__horizon" aria-hidden="true" />
+        <div className="commercial-map-module__actions">
+          <div ref={setToolsHost} className="commercial-map-module__tools-host" />
           {isSearchOpen ? (
             <form
               id="commercial-map-mobile-search"
@@ -127,18 +138,15 @@ export function CommercialMapShell({ children }: { children: ReactNode }) {
               <Search aria-hidden="true" />
             </button></TooltipTrigger><TooltipContent side="bottom">Buscar no mapa</TooltipContent></Tooltip>
           )}
-        </div>
-
-
-        <div className="commercial-map-module__actions">
-          <div ref={setToolsHost} className="commercial-map-module__tools-host" />
-          <span className="commercial-map-module__edition" aria-label="FENASOJA 2028">
-            <span>FENASOJA</span><strong>2028</strong>
-          </span>
-          <Button
+          <Tooltip><TooltipTrigger asChild>
+            <button ref={fullscreen.button} type="button" className="commercial-map-module__fullscreen"
+              aria-label={fullscreenLabel} aria-pressed={fullscreen.expanded}
+              onClick={() => { setIsSearchOpen(false); void fullscreen.toggle(); }}>
+              {fullscreen.expanded ? <Shrink aria-hidden="true" /> : <><Scan aria-hidden="true" /><MapPin aria-hidden="true" /></>}
+            </button>
+          </TooltipTrigger><TooltipContent side={fullscreen.expanded ? 'left' : 'bottom'}>{fullscreenLabel}</TooltipContent></Tooltip>
+          <button
             type="button"
-            variant="ghost"
-            size="sm"
             onClick={handleSignOut}
             disabled={isSigningOut}
             className="commercial-map-module__sign-out"
@@ -148,7 +156,7 @@ export function CommercialMapShell({ children }: { children: ReactNode }) {
               ? <Loader2 className="commercial-map-module__spinner" aria-hidden="true" />
               : <LogOut aria-hidden="true" />}
             <span>{isSigningOut ? 'Saindo…' : 'Sair'}</span>
-          </Button>
+          </button>
         </div>
       </header>
 

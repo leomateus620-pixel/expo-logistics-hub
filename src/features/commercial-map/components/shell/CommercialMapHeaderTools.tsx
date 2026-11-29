@@ -8,6 +8,7 @@ import { useCommercialMapStore } from '../../state/useCommercialMapStore';
 import { useSalesStore } from '../../sales/useSalesSelection';
 import { useVisitStore } from '../../visit/useVisitStore';
 import { isCommercialMapCompactLayout } from '../../utils/compactLayout';
+import { PublicMapLinksDialog } from '../../public/PublicMapLinksDialog';
 import { CommercialMapHeaderHost } from './headerHost';
 import './commercial-map-shell.css';
 
@@ -15,6 +16,7 @@ import './commercial-map-shell.css';
 export function CommercialMapHeaderTools({
   onStartTimeline,
   managementActions,
+  publicLinksAvailable = false,
   dashboardOpen = false,
   dashboardAvailable = false,
   onOpenDashboard,
@@ -24,6 +26,7 @@ export function CommercialMapHeaderTools({
 }: {
   onStartTimeline?: () => void;
   managementActions?: ReactNode;
+  publicLinksAvailable?: boolean;
   dashboardOpen?: boolean;
   dashboardAvailable?: boolean;
   onOpenDashboard?: () => void;
@@ -85,6 +88,7 @@ export function CommercialMapHeaderTools({
       {onStartTimeline && <Tooltip><TooltipTrigger asChild>
         <button type="button" onClick={onStartTimeline} data-timeline-start aria-label="Linha do tempo comercial"><History/></button>
       </TooltipTrigger><TooltipContent side="bottom">Linha do tempo comercial</TooltipContent></Tooltip>}
+      {publicLinksAvailable && !toolsUnavailable && <PublicMapLinksDialog />}
       {visitAvailable && <Tooltip><TooltipTrigger asChild>
         <button type="button" className="commercial-map-header-visit" aria-label="Modo Visita" disabled={!canStartVisit}
           onClick={() => startVisit()} data-commercial-map-visit-start>
