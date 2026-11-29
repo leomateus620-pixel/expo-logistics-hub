@@ -39,6 +39,8 @@ export interface MeetingCaptureContextValue {
   panelOpen: boolean;
   /** Event panels report visibility so the compact bar can hide when the panel is on screen. */
   registerVisiblePanel(eventId: string): () => void;
+  dockHost: HTMLElement | null;
+  setDockHost: (host: HTMLElement | null) => void;
   visiblePanelEventIds: ReadonlySet<string>;
 }
 

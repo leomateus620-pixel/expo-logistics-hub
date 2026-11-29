@@ -17,6 +17,7 @@ interface MobileDialogFrameProps {
   returnFocusRef?: RefObject<HTMLElement>;
   testId?: string;
   closeDisabled?: boolean;
+  bodyRef?: RefObject<HTMLDivElement>;
 }
 
 export function MobileDialogFrame({
@@ -32,6 +33,7 @@ export function MobileDialogFrame({
   returnFocusRef,
   testId,
   closeDisabled = false,
+  bodyRef,
 }: MobileDialogFrameProps) {
   const viewport = useMobileViewport();
   const viewportStyle = {
@@ -96,7 +98,7 @@ export function MobileDialogFrame({
             </button>
           </header>
 
-          <div className="cronograma-mobile-dialog-body" data-testid={testId ? `${testId}-scroll` : undefined}>
+          <div ref={bodyRef} className="cronograma-mobile-dialog-body" data-testid={testId ? `${testId}-scroll` : undefined}>
             {children}
           </div>
 

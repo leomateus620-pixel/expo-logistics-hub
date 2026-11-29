@@ -7,15 +7,19 @@ export function useMobileOverlayHistory({
   dirty,
   onClose,
   onDirtyClose,
+  onBackWithinOverlay,
 }: {
   open: boolean;
   dirty: boolean;
   onClose: () => void;
   onDirtyClose: () => void;
+  onBackWithinOverlay?: () => boolean;
 }) {
   const markerRef = useRef<string | null>(null);
   const activeRef = useRef(false);
   const closingRef = useRef(false);
+  const backWithinRef = useRef(onBackWithinOverlay);
+  useEffect(() => { backWithinRef.current = onBackWithinOverlay; }, [onBackWithinOverlay]);
   const dirtyRef = useRef(dirty);
   const onCloseRef = useRef(onClose);
   const onDirtyCloseRef = useRef(onDirtyClose);
@@ -38,6 +42,10 @@ export function useMobileOverlayHistory({
       // to this overlay's own marker, a child overlay closed and this parent must
       // remain active.
       if (event.state?.[HISTORY_KEY] === marker) return;
+      if (!closingRef.current && backWithinRef.current?.()) {
+        window.history.pushState({ ...(window.history.state ?? {}), [HISTORY_KEY]: marker }, '', window.location.href);
+        return;
+      }
       activeRef.current = false;
       closingRef.current = false;
       if (dirtyRef.current) {

@@ -2,13 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   AlertTriangle,
+  AudioLines,
   Check,
   CheckCircle2,
-  ChevronDown,
-  ChevronUp,
-  Clock3,
   Download,
   FileText,
+  History,
+  ListChecks,
   Loader2,
   Mic,
   RefreshCw,
@@ -55,10 +55,9 @@ import { useCurrentOrg } from '@/hooks/useCurrentOrg';
 import { cn } from '@/lib/utils';
 
 import { MeetingCapturePanel } from './MeetingCapturePanel';
-import { MeetingIntelligenceMark } from './MeetingIntelligenceMark';
+import { MeetingDisclosureSummary } from './MeetingDisclosureSummary';
 import { MeetingReportView, modelLabel } from './MeetingReportView';
 import {
-  COLLAPSE_NOTICE,
   errorCodeOf,
   formatClock,
   formatDateTime,
@@ -66,6 +65,7 @@ import {
   MEETING_CONSENT_VERSION,
   meetingErrorMessage,
   SERVER_STAGE_LABELS,
+  shortPreview,
   serverStageOf,
   type ServerStage,
 } from './meetingCopy';
@@ -76,7 +76,7 @@ type ConfirmIntent =
   | { kind: 'delete-report'; minutesVersionId: string; version: number }
   | { kind: 'partial-report'; transcriptVersionId: string }
   | { kind: 'accept-gaps'; sessionId: string }
-  | { kind: 'submit-revision' }
+  | { kind: 'submit-revision'; transcriptId: string }
   | null;
 
 const PROCESSING_STAGES = new Set<ServerStage>(['transcribing', 'generating_report', 'recording', 'paused']);
@@ -88,10 +88,6 @@ const REPORT_EMPTY_TEXT: Partial<Record<ServerStage, string>> = {
   generating_report: REPORT_PENDING_TEXT,
   partial_transcript: 'A transcrição está incompleta. Gere um relatório parcial somente se fizer sentido para a reunião.',
 };
-
-interface WorkspaceProps extends AgendaMeetingWorkspaceProps {
-  className?: string;
-}
 
 function SessionHistory({ sessions, selectedId, onSelect, loading }: {
   sessions: AgendaMeetingSessionSummary[];
@@ -187,9 +183,15 @@ function TranscriptRow({ segment, canEdit, editedText, onTextChange, highlighted
   onTextChange: (value: string) => void;
   highlighted: boolean;
 }) {
+  const rowRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!highlighted) return;
+    rowRef.current?.focus({ preventScroll: true });
+    rowRef.current?.scrollIntoView?.({ block: 'center' });
+  }, [highlighted]);
   const kind = segment.kind === 'gap' ? 'gap' : segment.text.trim() ? segment.kind : 'silence';
   return (
-    <div className="agenda-meeting__transcript-row" data-highlight={highlighted} data-kind={kind} id={`meeting-segment-${segment.id}`}>
+    <div className="agenda-meeting__transcript-row" ref={rowRef} tabIndex={-1} data-highlight={highlighted} data-kind={kind} id={`meeting-segment-${segment.id}`}>
       <span className="agenda-meeting__transcript-time">{formatClock(segment.captureStartMs)}</span>
       {kind === 'gap' ? (
         <p className="agenda-meeting__transcript-text">Lacuna de {formatClock(segment.captureStartMs)} a {formatClock(segment.captureEndMs)}: trecho sem transcrição. Nenhuma fala foi reconstruída.</p>
@@ -279,8 +281,9 @@ function StageBanner({ detail, stage, canReview, busyKey, onRun, onConfirm }: {
   );
 }
 
-function SessionDetail({ detail, canReview, canDelete, busyKey, members, onRun, onDownload, onConfirm, editing, setEditing, editedSegments, setEditedSegments }: {
+function SessionDetail({ detail, minutes, canReview, canDelete, busyKey, members, onRun, onDownload, onConfirm, editing, setEditing, editedSegments, setEditedSegments }: {
   detail: AgendaMeetingSessionDetail;
+  minutes: AgendaMeetingSessionDetail['minutesVersions'][number] | null;
   canReview: boolean;
   canDelete: boolean;
   busyKey: string | null;
@@ -297,28 +300,36 @@ function SessionDetail({ detail, canReview, canDelete, busyKey, members, onRun, 
   const [highlight, setHighlight] = useState<string | null>(null);
   const stage = serverStageOf(detail);
   const latestTranscript = detail.transcriptVersions[detail.transcriptVersions.length - 1] ?? null;
-  const visibleMinutes = detail.minutesVersions.filter((minutes) => minutes.state !== 'superseded');
-  const latestMinutes = visibleMinutes[visibleMinutes.length - 1] ?? detail.minutesVersions[detail.minutesVersions.length - 1] ?? null;
-  const [selectedMinutesId, setSelectedMinutesId] = useState<string | null>(null);
   const [selectedTranscriptId, setSelectedTranscriptId] = useState<string | null>(null);
-  const minutes = detail.minutesVersions.find((item) => item.id === selectedMinutesId) ?? latestMinutes;
+  const [transcriptExpanded, setTranscriptExpanded] = useState(false);
   const transcript = detail.transcriptVersions.find((item) => item.id === selectedTranscriptId) ?? latestTranscript;
   const minutesTranscript = minutes ? detail.transcriptVersions.find((item) => item.id === minutes.sourceTranscriptVersionId) ?? null : null;
-  const canonical = detail.transcriptVersions.find((item) => item.kind === 'canonical');
+  const evidenceSegments = useMemo(() => {
+    const segments = new Map<string, AgendaMeetingTranscriptSegment>();
+    for (const segment of minutesTranscript?.segments ?? []) {
+      segments.set(segment.id, segment);
+      if (segment.sourceSegmentId) segments.set(segment.sourceSegmentId, segment);
+    }
+    return segments;
+  }, [minutesTranscript]);
   const evidenceStarts = useMemo(() => new Map(
-    (canonical?.segments ?? []).map((segment) => [segment.id, segment.captureStartMs] as const),
-  ), [canonical]);
-  const pendingActions = detail.actionItems.filter((item) => minutes && item.status !== 'dismissed');
+    [...evidenceSegments].map(([id, segment]) => [id, segment.captureStartMs]),
+  ), [evidenceSegments]);
+  const pendingActions = minutes?.id === detail.minutesVersions[detail.minutesVersions.length - 1]?.id
+    ? detail.actionItems.filter((item) => item.status !== 'dismissed') : [];
   const isLegacy = detail.pipeline === 'legacy_pre_audio';
-  const transcriptHasSpeech = Boolean(transcript?.segments.some((segment) => segment.kind !== 'gap' && segment.text.trim()));
+  const transcriptHasSpeech = Boolean(latestTranscript?.segments.some((segment) => segment.kind !== 'gap' && segment.text.trim()));
 
   const openEvidence = (segmentId: string) => {
-    setSelectedTranscriptId(canonical?.id ?? null);
+    const segment = evidenceSegments.get(segmentId);
+    if (!segment || !minutesTranscript) return;
+    setEditing(false);
+    setEditedSegments(() => ({}));
+    setSelectedTranscriptId(minutesTranscript.id);
+    setTranscriptExpanded(true);
     setTab('transcript');
-    setHighlight(segmentId);
-    window.setTimeout(() => document.getElementById(`meeting-segment-${segmentId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+    setHighlight(segment.id);
   };
-
   const requestReport = (transcriptVersionId: string) => {
     const version = detail.transcriptVersions.find((item) => item.id === transcriptVersionId);
     if (version?.coverage === 'with_gaps' && !detail.partialAnalysisConfirmed) onConfirm({ kind: 'partial-report', transcriptVersionId });
@@ -327,32 +338,29 @@ function SessionDetail({ detail, canReview, canDelete, busyKey, members, onRun, 
 
   return (
     <section className="agenda-meeting__detail" aria-label="Resultado da reunião">
-      <StageBanner busyKey={busyKey} canReview={canReview} detail={detail} onConfirm={onConfirm} onRun={onRun} stage={stage} />
+      {(!minutes || stage !== 'report_ready' && stage !== 'reviewed') && <StageBanner busyKey={busyKey} canReview={canReview} detail={detail} onConfirm={onConfirm} onRun={onRun} stage={stage} />}
       {isLegacy && (
         <div className="agenda-meeting__notice">Registro anterior ao upgrade: o texto foi reconhecido pelo navegador durante a reunião e nenhum áudio foi guardado.</div>
       )}
 
       <Tabs onValueChange={(value) => setTab(value as DetailTab)} value={tab}>
-        <TabsList className="agenda-meeting__tabs">
-          <TabsTrigger className="agenda-meeting__tab" value="report">Relatório</TabsTrigger>
-          <TabsTrigger className="agenda-meeting__tab" value="transcript">Transcrição</TabsTrigger>
-          <TabsTrigger className="agenda-meeting__tab" value="history">Histórico</TabsTrigger>
+        <TabsList aria-label="Conteúdo da reunião" className="agenda-meeting__tabs">
+          <TabsTrigger className="agenda-meeting__tab" value="report">
+            <FileText size={16} aria-hidden="true" />Relatório
+          </TabsTrigger>
+          <TabsTrigger className="agenda-meeting__tab" value="transcript">
+            <AudioLines size={16} aria-hidden="true" />Transcrição
+          </TabsTrigger>
+          <TabsTrigger className="agenda-meeting__tab" value="history">
+            <History size={16} aria-hidden="true" />Histórico
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent className="agenda-meeting__tab-panel" value="report">
           {minutes ? (
             <>
-              {detail.minutesVersions.length > 1 && (
-                <label className="agenda-meeting__device-field">
-                  <span>Versão do relatório</span>
-                  <select onChange={(event) => setSelectedMinutesId(event.target.value)} value={minutes.id}>
-                    {[...detail.minutesVersions].reverse().map((item) => (
-                      <option key={item.id} value={item.id}>Versão {item.version} · {formatDateTime(item.createdAt)}{item.state === 'superseded' ? ' · substituída' : ''}</option>
-                    ))}
-                  </select>
-                </label>
-              )}
               <MeetingReportView
+                key={minutes.id}
                 eventTitle={detail.eventSnapshot.title || 'Reunião'}
                 evidenceStarts={evidenceStarts}
                 meetingDate={detail.startedAt ?? detail.createdAt}
@@ -360,36 +368,34 @@ function SessionDetail({ detail, canReview, canDelete, busyKey, members, onRun, 
                 onOpenEvidence={openEvidence}
                 outdated={Boolean(latestTranscript && minutes.sourceTranscriptVersionId !== latestTranscript.id)}
                 transcriptVersionNumber={minutesTranscript?.version ?? null}
-              />
-              <div className="agenda-meeting__downloads">
-                <button className="agenda-meeting__button" disabled={busyKey !== null} onClick={() => onDownload('report_pdf', minutes.id)} type="button">
-                  {busyKey === `download:report_pdf:${minutes.id}` ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}Baixar relatório em PDF
-                </button>
-                {canReview && minutes.state === 'ai_draft' && (
-                  <button className="agenda-meeting__button agenda-meeting__button--primary" disabled={busyKey !== null} onClick={() => onRun('review_minutes', { minutesVersionId: minutes.id, decision: 'approve' }, 'review')} type="button">
-                    <ShieldCheck className="h-4 w-4" />Confirmar revisão humana
-                  </button>
-                )}
-                {canReview && latestTranscript && transcriptHasSpeech && !detail.reportQueued && (
-                  <button className="agenda-meeting__button" disabled={busyKey !== null} onClick={() => requestReport(latestTranscript.id)} type="button">
-                    <Sparkles className="h-4 w-4" />Gerar nova versão do relatório
-                  </button>
-                )}
-                {canDelete && (
-                  <button className="agenda-meeting__button agenda-meeting__button--danger" disabled={busyKey !== null} onClick={() => onConfirm({ kind: 'delete-report', minutesVersionId: minutes.id, version: minutes.version })} type="button">
-                    <Trash2 className="h-4 w-4" />Excluir relatório
-                  </button>
-                )}
-              </div>
+              >
+                <div className="agenda-meeting__downloads">
+                  {canReview && minutes.state === 'ai_draft' && (
+                    <button className="agenda-meeting__button" disabled={busyKey !== null} onClick={() => onRun('review_minutes', { minutesVersionId: minutes.id, decision: 'approve' }, 'review')} type="button">
+                      <ShieldCheck className="h-4 w-4" />Confirmar revisão humana
+                    </button>
+                  )}
+                  {canReview && latestTranscript && transcriptHasSpeech && !detail.reportQueued && (
+                    <button className="agenda-meeting__button" disabled={busyKey !== null} onClick={() => requestReport(latestTranscript.id)} type="button">
+                      <Sparkles className="h-4 w-4" />Gerar nova versão do relatório
+                    </button>
+                  )}
+                </div>
+              </MeetingReportView>
               {pendingActions.length > 0 && canReview && (
-                <details className="agenda-meeting__content-card">
-                  <summary>Revisar encaminhamentos ({pendingActions.length})</summary>
+                <details className="meeting-disclosure">
+                  <MeetingDisclosureSummary icon={ListChecks} label="Revisar encaminhamentos" count={pendingActions.length} />
                   <p className="agenda-meeting__session-meta">A IA apenas propõe. Responsáveis e prazos só valem depois de confirmados por uma pessoa; nenhuma tarefa é criada automaticamente.</p>
                   {pendingActions.map((action) => (
                     <ActionCard action={action} busy={busyKey === `action:${action.id}`} canReview={canReview} key={action.id} members={members}
                       onUpdate={(update) => onRun('update_action', { ...update }, `action:${update.actionId}`)} />
                   ))}
                 </details>
+              )}
+              {canDelete && (
+                <button className="agenda-meeting__button agenda-meeting__button--danger" disabled={busyKey !== null} onClick={() => onConfirm({ kind: 'delete-report', minutesVersionId: minutes.id, version: minutes.version })} type="button">
+                  <Trash2 className="h-4 w-4" />Excluir relatório
+                </button>
               )}
             </>
           ) : (
@@ -414,11 +420,18 @@ function SessionDetail({ detail, canReview, canDelete, busyKey, members, onRun, 
                   Versão {transcript.version} · {transcript.kind === 'normalized_manual' ? 'correção humana' : isLegacy ? 'texto do navegador' : 'Gemini 3.5 Transcribe'} · {transcript.coverage === 'with_gaps' ? 'com lacunas' : 'completa'}
                 </span>
                 {detail.transcriptVersions.length > 1 && (
-                  <select aria-label="Versão da transcrição" onChange={(event) => setSelectedTranscriptId(event.target.value)} value={transcript.id}>
+                  <select aria-label="Versão da transcrição" onChange={(event) => { setEditing(false); setEditedSegments(() => ({})); setHighlight(null); setSelectedTranscriptId(event.target.value); }} value={transcript.id}>
                     {[...detail.transcriptVersions].reverse().map((item) => <option key={item.id} value={item.id}>Versão {item.version}</option>)}
                   </select>
                 )}
               </div>
+              {!transcriptExpanded && (
+                <p className="agenda-meeting__preview">{shortPreview(transcript.segments.find((segment) => segment.text.trim())?.text || 'Nenhuma fala identificada nos trechos disponíveis.')}</p>
+              )}
+              <button className="agenda-meeting__button" type="button" aria-expanded={transcriptExpanded} onClick={() => setTranscriptExpanded(!transcriptExpanded)}>
+                {transcriptExpanded ? 'Recolher transcrição' : 'Ver transcrição completa'}
+              </button>
+              {transcriptExpanded && <>
               <div className="agenda-meeting__downloads">
                 <button className="agenda-meeting__button" disabled={busyKey !== null} onClick={() => onDownload('transcript_txt', transcript.id)} type="button">
                   {busyKey === `download:transcript_txt:${transcript.id}` ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}Baixar TXT
@@ -427,7 +440,7 @@ function SessionDetail({ detail, canReview, canDelete, busyKey, members, onRun, 
                   {busyKey === `download:transcript_pdf:${transcript.id}` ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}Baixar PDF
                 </button>
                 {canReview && (
-                  <button className="agenda-meeting__button" onClick={() => setEditing(!editing)} type="button">{editing ? 'Descartar correção' : 'Corrigir transcrição'}</button>
+                  <button className="agenda-meeting__button" onClick={() => { setEditedSegments(() => ({})); setEditing(!editing); }} type="button">{editing ? 'Descartar correção' : 'Corrigir transcrição'}</button>
                 )}
               </div>
               <div className="agenda-meeting__transcript">
@@ -435,7 +448,7 @@ function SessionDetail({ detail, canReview, canDelete, busyKey, members, onRun, 
                   <TranscriptRow
                     canEdit={editing && segment.kind !== 'gap' && Boolean(segment.text.trim())}
                     editedText={editedSegments[segment.id] ?? segment.text}
-                    highlighted={highlight === segment.id || highlight === segment.sourceSegmentId}
+                    highlighted={highlight === segment.id}
                     key={segment.id}
                     onTextChange={(value) => setEditedSegments((current) => ({ ...current, [segment.id]: value }))}
                     segment={segment}
@@ -444,11 +457,12 @@ function SessionDetail({ detail, canReview, canDelete, busyKey, members, onRun, 
               </div>
               {editing && (
                 <div className="agenda-meeting__controls agenda-meeting__controls--inline">
-                  <button className="agenda-meeting__button agenda-meeting__button--primary" disabled={busyKey !== null} onClick={() => onConfirm({ kind: 'submit-revision' })} type="button">
+                  <button className="agenda-meeting__button agenda-meeting__button--primary" disabled={busyKey !== null} onClick={() => onConfirm({ kind: 'submit-revision', transcriptId: transcript.id })} type="button">
                     <CheckCircle2 className="h-4 w-4" />Salvar como nova versão
                   </button>
                 </div>
               )}
+              </>}
             </>
           ) : (
             <div className="agenda-meeting__empty">A transcrição completa aparece aqui depois que todas as partes de áudio forem transcritas e consolidadas.</div>
@@ -496,7 +510,7 @@ function SessionDetail({ detail, canReview, canDelete, busyKey, members, onRun, 
   );
 }
 
-function PersistedMeetingWorkspace({ eventId, orgId, eventTitle, canRecord, canReview, canDelete, onCollapse }: WorkspaceProps & { eventId: string; orgId: string; onCollapse: () => void }) {
+function PersistedMeetingWorkspace({ eventId, orgId, eventTitle, canRecord, canReview, canDelete, onCollapse, onStatusChange }: Omit<AgendaMeetingWorkspaceProps, 'onBack'> & { eventId: string; orgId: string; onCollapse: () => void }) {
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const { myRole } = useCurrentOrg();
@@ -530,8 +544,20 @@ function PersistedMeetingWorkspace({ eventId, orgId, eventTitle, canRecord, canR
       return stage === 'transcribing' || stage === 'generating_report' ? 4_000 : ownsMeeting ? 10_000 : false;
     },
   });
-  const detail = detailQuery.data ?? null;
-  const currentTranscript = detail?.transcriptVersions[detail.transcriptVersions.length - 1] ?? null;
+  const result = detailQuery.data;
+  const detail = result && result.id === currentSessionId && result.eventId === eventId && result.orgId === orgId ? result : null;
+  const [selectedMinutesId, setSelectedMinutesId] = useState<string | null>(null);
+  const versions = detail?.minutesVersions ?? [];
+  const minutes = versions.find((version) => version.id === selectedMinutesId)
+    ?? [...versions].reverse().find((version) => version.state !== 'superseded') ?? versions[versions.length - 1] ?? null;
+  // Only publish status confirmed for the most recent session of this open event.
+  const latestSession = sessionsQuery.data?.[0];
+  const latestStage = detail && detail.id === latestSession?.id && !detailQuery.isError && !sessionsQuery.isError
+    ? serverStageOf(detail) : null;
+  const latestStatus = !minutes && (latestStage === 'report_ready' || latestStage === 'reviewed') ? null : latestStage;
+  useEffect(() => {
+    onStatusChange?.(latestStatus === 'reviewed' ? 'Relatório revisado' : latestStatus ? SERVER_STAGE_LABELS[latestStatus] : null);
+  }, [latestStatus, onStatusChange]);
   const previousOwned = useRef(ownsMeeting);
 
   useEffect(() => {
@@ -549,10 +575,11 @@ function PersistedMeetingWorkspace({ eventId, orgId, eventTitle, canRecord, canR
   }, [ownsMeeting, queryClient]);
 
   useEffect(() => {
-    if (currentTranscript && !editing) {
-      setEditedSegments(Object.fromEntries(currentTranscript.segments.map((segment) => [segment.id, segment.text])));
-    }
-  }, [currentTranscript, editing]);
+    setEditing(false);
+    setEditedSegments({});
+    setConfirm(null);
+    setSelectedMinutesId(null);
+  }, [currentSessionId]);
 
   const runControl = useCallback(async (action: AgendaMeetingControlAction, payload: AgendaMeetingJson, key: string) => {
     if (!detail) return;
@@ -613,7 +640,8 @@ function PersistedMeetingWorkspace({ eventId, orgId, eventTitle, canRecord, canR
     }
   };
 
-  const submitRevision = () => {
+  const submitRevision = (transcriptId: string) => {
+    const currentTranscript = detail?.transcriptVersions.find((version) => version.id === transcriptId);
     if (!currentTranscript) return;
     const segments = currentTranscript.segments
       .filter((segment) => segment.kind !== 'gap' && segment.text.trim())
@@ -631,47 +659,38 @@ function PersistedMeetingWorkspace({ eventId, orgId, eventTitle, canRecord, canR
 
   return (
     <div className="agenda-meeting__body">
-      {ownsMeeting && controller ? (
-        <MeetingCapturePanel controller={controller} eventTitle={eventTitle} onCollapse={onCollapse} />
-      ) : otherMeetingActive ? (
-        <div className="agenda-meeting__notice" data-tone="gold">
-          <strong>Há uma reunião em gravação</strong>: {capture?.target?.eventTitle}. Finalize-a antes de iniciar outra.
-          <div className="agenda-meeting__controls agenda-meeting__controls--inline">
-            <button className="agenda-meeting__button agenda-meeting__button--compact" onClick={capture?.openPanel} type="button"><Mic className="h-4 w-4" />Abrir reunião ativa</button>
+      {minutes && (
+        <div className="meeting-report-bar">
+          <svg className="meeting-report-bar__sound" viewBox="0 0 400 94" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <g fill="none" stroke="currentColor" strokeWidth="1.3">
+              <path d="M0 48C50 48 58 74 97 61S145 4 186 24s42 57 87 40 65-32 127-21" />
+              <path d="M0 49C48 49 61 70 99 59s49-47 87-30 47 49 88 34 64-29 126-19" />
+              <path d="M0 50C49 50 64 66 101 57s49-35 85-23 47 40 88 28 65-26 126-17" />
+              <path d="M0 51c52 0 68 13 103 4s49-23 82-15 52 32 92 20 64-21 123-14" />
+              <path d="M0 52c53 0 70 8 105 2s49-13 80-8 55 22 93 12 64-16 122-10" />
+            </g>
+          </svg>
+          <div className="meeting-report-bar__version">
+            {versions.length > 1 ? (
+              <select aria-label="Versão do relatório" value={minutes.id} onChange={(event) => setSelectedMinutesId(event.target.value)}>
+                {[...versions].reverse().map((version) => <option key={version.id} value={version.id}>Versão {version.version} · {formatDateTime(version.createdAt)}</option>)}
+              </select>
+            ) : <strong>Relatório · versão {minutes.version}</strong>}
+            <small>{minutes.isPartial || minutes.coverage === 'with_gaps' ? 'Parcial · ' : ''}{minutes.state === 'reviewed' ? 'Revisão humana confirmada' : minutes.state === 'superseded' ? 'Versão substituída' : 'Rascunho · revisão pendente'}</small>
           </div>
-        </div>
-      ) : (
-        <div className="agenda-meeting__consent">
-          <div className="agenda-meeting__notice">
-            O áudio do microfone é enviado em partes para uma área privada, transcrito pelo Gemini 3.5 Transcribe e apagado automaticamente até 72 horas depois (ou na hora, se a reunião for excluída). O relatório é gerado pelo GPT-6.1 Sol.
-          </div>
-          <label className="agenda-meeting__consent-check">
-            <input checked={participantsInformed} onChange={(event) => setParticipantsInformed(event.target.checked)} type="checkbox" />
-            <span>Confirmo que todos os participantes foram informados de que a reunião será gravada e transcrita.</span>
-          </label>
-          {!canRecord && <div className="agenda-meeting__notice" data-tone="gold">Seu perfil pode consultar reuniões, mas não pode iniciar gravações.</div>}
-          <button className="agenda-meeting__button agenda-meeting__button--primary" disabled={!capture || !canRecord || !participantsInformed || starting} onClick={() => void startCapture()} type="button">
-            {starting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mic className="h-4 w-4" />}Iniciar gravação
+          <button className="agenda-meeting__button agenda-meeting__button--primary" disabled={busyKey !== null} onClick={() => void download('report_pdf', minutes.id)} type="button">
+            {busyKey === `download:report_pdf:${minutes.id}` ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}Baixar relatório em PDF
           </button>
         </div>
       )}
-
-      <div className="agenda-meeting__history-heading">
-        <div>
-          <p className="agenda-meeting__eyebrow">Histórico do evento</p>
-          <h3 className="agenda-meeting__title">Reuniões e relatórios</h3>
-        </div>
-        <button aria-label="Atualizar histórico" className="agenda-meeting__icon-button" disabled={sessionsQuery.isFetching} onClick={() => void sessionsQuery.refetch()} type="button">
-          <RefreshCw className={cn('h-4 w-4', sessionsQuery.isFetching && 'animate-spin')} />
-        </button>
-      </div>
-      {sessionsQuery.isError && <div className="agenda-meeting__error">Não foi possível consultar o histórico com sua sessão atual.</div>}
-      <SessionHistory loading={sessionsQuery.isLoading} onSelect={setSelectedSessionId} selectedId={currentSessionId} sessions={sessionsQuery.data ?? []} />
-
+      {ownsMeeting && controller && !capture?.panelOpen && (
+        <MeetingCapturePanel controller={controller} eventTitle={eventTitle} onCollapse={onCollapse} />
+      )}
       {currentSessionId && detailQuery.isLoading && <div className="agenda-meeting__loading"><Loader2 className="h-4 w-4 animate-spin" />Carregando reunião…</div>}
       {detailQuery.isError && <div className="agenda-meeting__error">Esta reunião não pôde ser lida com suas permissões atuais.</div>}
       {detail && (
-        <SessionDetail
+        <SessionDetail key={detail.id}
+          minutes={minutes}
           busyKey={busyKey}
           canDelete={Boolean(canDeleteDetail)}
           canReview={canReview}
@@ -686,6 +705,44 @@ function PersistedMeetingWorkspace({ eventId, orgId, eventTitle, canRecord, canR
           setEditing={setEditing}
         />
       )}
+
+      {!ownsMeeting && (otherMeetingActive ? (
+        <div className="agenda-meeting__notice" data-tone="gold">
+          <strong>Há uma reunião em gravação</strong>: {capture?.target?.eventTitle}. Finalize-a antes de iniciar outra.
+          <div className="agenda-meeting__controls agenda-meeting__controls--inline">
+            <button className="agenda-meeting__button agenda-meeting__button--compact" onClick={capture?.openPanel} type="button"><Mic className="h-4 w-4" />Abrir reunião ativa</button>
+          </div>
+        </div>
+      ) : (
+        <details className="meeting-disclosure" key={minutes ? 'with-report' : 'without-report'} open={minutes ? undefined : true}>
+          <MeetingDisclosureSummary icon={AudioLines} label="Gravar reunião" />
+          <div className="agenda-meeting__consent">
+            <div className="agenda-meeting__notice">
+              O áudio do microfone é enviado em partes para uma área privada, transcrito pelo Gemini 3.5 Transcribe e apagado automaticamente até 72 horas depois (ou na hora, se a reunião for excluída). O relatório é gerado pelo GPT-6.1 Sol.
+            </div>
+            <label className="agenda-meeting__consent-check">
+              <input checked={participantsInformed} onChange={(event) => setParticipantsInformed(event.target.checked)} type="checkbox" />
+              <span>Confirmo que todos os participantes foram informados de que a reunião será gravada e transcrita.</span>
+            </label>
+            {!canRecord && <div className="agenda-meeting__notice" data-tone="gold">Seu perfil pode consultar reuniões, mas não pode iniciar gravações.</div>}
+            <button className="agenda-meeting__button agenda-meeting__button--primary" disabled={!capture || !canRecord || !participantsInformed || starting} onClick={() => void startCapture()} type="button">
+              {starting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mic className="h-4 w-4" />}Iniciar gravação
+            </button>
+          </div>
+        </details>
+      ))}
+
+      <div className="agenda-meeting__history-heading">
+        <div>
+          <p className="agenda-meeting__eyebrow">Histórico do evento</p>
+          <h3 className="agenda-meeting__title">Reuniões e relatórios</h3>
+        </div>
+        <button aria-label="Atualizar histórico" className="agenda-meeting__icon-button" disabled={sessionsQuery.isFetching} onClick={() => void sessionsQuery.refetch()} type="button">
+          <RefreshCw className={cn('h-4 w-4', sessionsQuery.isFetching && 'animate-spin')} />
+        </button>
+      </div>
+      {sessionsQuery.isError && <div className="agenda-meeting__error">Não foi possível consultar o histórico com sua sessão atual.</div>}
+      <SessionHistory loading={sessionsQuery.isLoading} onSelect={setSelectedSessionId} selectedId={currentSessionId} sessions={sessionsQuery.data ?? []} />
 
       <AlertDialog open={confirm !== null} onOpenChange={(open) => { if (!open) setConfirm(null); }}>
         <AlertDialogContent className="agenda-meeting__confirmation" overlayClassName="agenda-meeting__confirmation-overlay">
@@ -724,7 +781,7 @@ function PersistedMeetingWorkspace({ eventId, orgId, eventTitle, canRecord, canR
                 if (intent.kind === 'accept-gaps' && canConfirmGaps) {
                   void runControl('accept_transcription_gaps', {}, 'accept-gaps');
                 }
-                if (intent.kind === 'submit-revision') submitRevision();
+                if (intent.kind === 'submit-revision') submitRevision(intent.transcriptId);
               }}
             >
               Confirmar
@@ -736,69 +793,21 @@ function PersistedMeetingWorkspace({ eventId, orgId, eventTitle, canRecord, canR
   );
 }
 
-export function AgendaMeetingWorkspace({ eventId, orgId, eventTitle, persistedEvent, canRecord, canReview, canDelete, onActiveCaptureChange, className }: WorkspaceProps) {
+export function AgendaMeetingWorkspace({ onBack, onActiveCaptureChange, ...props }: AgendaMeetingWorkspaceProps) {
+  const { eventId, orgId, persistedEvent, className } = props;
   const capture = useOptionalMeetingCapture();
-  const available = persistedEvent && Boolean(eventId && orgId);
-  const boundHere = Boolean(available && capture?.target?.eventId === eventId);
-  const recordingHere = Boolean(boundHere && capture?.isActive);
-  const [expanded, setExpanded] = useState(recordingHere);
   const registerVisiblePanel = capture?.registerVisiblePanel;
-
-  // Showing another event resets the panel; the event being recorded opens expanded.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => setExpanded(recordingHere), [eventId]);
-
-  // Panel visibility only hides the compact bar; it never affects the capture itself.
+  const otherOrg = Boolean(capture?.target && capture.target.orgId !== orgId);
+  const recordingHere = Boolean(capture?.isActive && !otherOrg && eventId && capture.target?.eventId === eventId);
+  useEffect(() => { onActiveCaptureChange?.(recordingHere, null); }, [onActiveCaptureChange, recordingHere]);
   useEffect(() => {
-    if (!expanded || !available || !eventId || !registerVisiblePanel) return;
-    return registerVisiblePanel(eventId);
-  }, [available, eventId, expanded, registerVisiblePanel]);
+    if (persistedEvent && eventId && orgId && !otherOrg) return registerVisiblePanel?.(eventId);
+  }, [eventId, orgId, persistedEvent, registerVisiblePanel, otherOrg]);
 
-  useEffect(() => {
-    onActiveCaptureChange?.(recordingHere, null);
-  }, [onActiveCaptureChange, recordingHere]);
-
-  const collapse = () => {
-    setExpanded(false);
-    if (recordingHere) toast.info(COLLAPSE_NOTICE);
-  };
-
+  if (!persistedEvent || !eventId || !orgId) return null;
   return (
-    <section className={cn('agenda-meeting', className)} data-available={available}>
-      <button
-        aria-expanded={expanded}
-        className="agenda-meeting__launcher"
-        disabled={!available}
-        onClick={() => (expanded ? collapse() : setExpanded(true))}
-        type="button"
-      >
-        <span className="agenda-meeting__mark-shell"><MeetingIntelligenceMark state={available ? (recordingHere ? 'recording' : 'idle') : 'blocked'} /></span>
-        <span className="agenda-meeting__launcher-copy">
-          <span className="agenda-meeting__eyebrow">Gravação, transcrição e relatório</span>
-          <span className="agenda-meeting__title">Fenasoja Meeting</span>
-          <span className="agenda-meeting__description">
-            {!available ? 'Disponível apenas para eventos já salvos.' : recordingHere ? 'Gravação em andamento' : 'Gemini 3.5 Transcribe · GPT-6.1 Sol'}
-          </span>
-        </span>
-        <span className="agenda-meeting__launcher-action">
-          {available ? (
-            expanded ? <><ChevronUp className="h-4 w-4" />Recolher</> : recordingHere ? <><Mic className="h-4 w-4" />Reabrir</> : <><ChevronDown className="h-4 w-4" />Abrir</>
-          ) : <><Clock3 className="h-4 w-4" />Indisponível</>}
-        </span>
-      </button>
-      {!available && <div className="agenda-meeting__body"><div className="agenda-meeting__notice" data-tone="gold">Salve o evento para gravar uma reunião vinculada a ele.</div></div>}
-      {expanded && available && eventId && orgId && (
-        <PersistedMeetingWorkspace
-          canDelete={canDelete}
-          canRecord={canRecord}
-          canReview={canReview}
-          eventId={eventId}
-          eventTitle={eventTitle}
-          onCollapse={collapse}
-          orgId={orgId}
-          persistedEvent
-        />
-      )}
+    <section className={cn('agenda-meeting agenda-meeting--screen', className)}>
+      <PersistedMeetingWorkspace key={orgId + '/' + eventId} {...props} eventId={eventId} orgId={orgId} onCollapse={onBack} />
     </section>
   );
 }

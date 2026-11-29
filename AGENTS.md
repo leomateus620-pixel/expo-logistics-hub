@@ -2,6 +2,8 @@
 
 Regras de frontend do Mapa Comercial: `src/features/commercial-map/AGENTS.md`. Regras da Equipe Fenasoja (bots): `src/features/workers/AGENTS.md`.
 
+- Em novos controles de expansão e revisões visuais, use ícone de função, rótulo e indicador de aberto/fechado com foco visível. Oculte o marcador nativo do controle para evitar a duplicação do indicador.
+
 - Commercial sale recovery shares attempt verification across map and checkout; dismiss only local notices after explicit confirmation and a fresh successful no-order lookup, and keep retry payloads in owner-scoped memory until resolution — why: avoid permanent warnings without cancelling orders or silently changing an uncertain submission's idempotency scope.
 
 - Mudanças de planta em segmentos do mapa comercial (ex.: Exporural 2028) arquivam lotes antigos (nunca apagam), registram origem em `map_lot_lineage` e snapshot em `map_reference_migration_snapshots` — por quê: rastreabilidade e rollback sem perder vendas/contratos.

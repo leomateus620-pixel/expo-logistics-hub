@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { CircleStop, Mic, MicOff, PanelTopOpen } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -45,32 +46,33 @@ export function MeetingCaptureDock() {
   const panelVisible = capture.visiblePanelEventIds.has(target.eventId);
   const canFinish = ['recording', 'paused', 'backpressure_paused', 'capture_interrupted', 'recoverable_error'].includes(phase);
 
+  const dock = (
+    <div aria-label="Reunião em gravação" className="meeting-dock" data-phase={phase} role="region">
+      <span aria-hidden="true" className="meeting-dock__pulse">
+        {phase === 'recording' ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
+      </span>
+      <span className="meeting-dock__copy">
+        <span className="meeting-dock__title">{target.eventTitle}</span>
+        <span className="meeting-dock__meta">
+          <strong>{formatDuration(controller.state.activeDurationMs)}</strong>
+          <span> · {CAPTURE_PHASE_LABELS[phase]} · {uploadStatusLabel(controller, online)}</span>
+        </span>
+      </span>
+      <span className="meeting-dock__actions">
+        <button className="meeting-dock__button" onClick={capture.openPanel} type="button">
+          <PanelTopOpen className="h-4 w-4" />Reabrir
+        </button>
+        {canFinish && (
+          <button className="meeting-dock__button meeting-dock__button--primary" onClick={() => setConfirmFinish(true)} type="button">
+            <CircleStop className="h-4 w-4" />Finalizar
+          </button>
+        )}
+      </span>
+    </div>
+  );
   return (
     <>
-      {!panelVisible && !capture.panelOpen && (
-        <div aria-label="Reunião em gravação" className="meeting-dock" data-phase={phase} role="region">
-          <span aria-hidden="true" className="meeting-dock__pulse">
-            {phase === 'recording' ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
-          </span>
-          <span className="meeting-dock__copy">
-            <span className="meeting-dock__title">{target.eventTitle}</span>
-            <span className="meeting-dock__meta">
-              <strong>{formatDuration(controller.state.activeDurationMs)}</strong>
-              <span> · {CAPTURE_PHASE_LABELS[phase]} · {uploadStatusLabel(controller, online)}</span>
-            </span>
-          </span>
-          <span className="meeting-dock__actions">
-            <button className="meeting-dock__button" onClick={capture.openPanel} type="button">
-              <PanelTopOpen className="h-4 w-4" />Reabrir
-            </button>
-            {canFinish && (
-              <button className="meeting-dock__button meeting-dock__button--primary" onClick={() => setConfirmFinish(true)} type="button">
-                <CircleStop className="h-4 w-4" />Finalizar
-              </button>
-            )}
-          </span>
-        </div>
-      )}
+      {!panelVisible && !capture.panelOpen && (capture.dockHost ? createPortal(dock, capture.dockHost) : dock)}
 
       <Sheet open={capture.panelOpen} onOpenChange={(open) => {
         if (open) capture.openPanel();
@@ -79,7 +81,7 @@ export function MeetingCaptureDock() {
           if (capture.isActive) toast.info(COLLAPSE_NOTICE);
         }
       }}>
-        <SheetContent className="meeting-dock__sheet" side={desktop ? 'right' : 'bottom'}>
+        <SheetContent overlayClassName="meeting-dock__overlay" className="meeting-dock__sheet" side={desktop ? 'right' : 'bottom'}>
           <SheetHeader className="sr-only">
             <SheetTitle>Reunião em gravação</SheetTitle>
             <SheetDescription>Controles da gravação em andamento.</SheetDescription>

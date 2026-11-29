@@ -7,6 +7,7 @@ import { useState, type ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AgendaMeetingWorkspace } from '@/components/cronograma-eventos/meeting-intelligence/AgendaMeetingWorkspace';
+import { EventMeetingEntry, EventMeetingHeading, useEventMeetingView } from '@/components/cronograma-eventos/meeting-intelligence/EventMeetingEntry';
 import { MeetingCaptureDock } from '@/components/cronograma-eventos/meeting-intelligence/MeetingCaptureDock';
 import { MobileDialogFrame } from '@/components/cronograma-eventos/mobile/MobileDialogFrame';
 import { MeetingCaptureProvider } from '@/features/agenda-meeting-intelligence/provider/MeetingCaptureProvider';
@@ -173,10 +174,11 @@ function Harness({ children }: { children: ReactNode }) {
   );
 }
 
-function Workspace({ eventId, title }: { eventId: string | null; title: string }) {
-  return (
-    <AgendaMeetingWorkspace canDelete canRecord canReview eventId={eventId} eventTitle={title} orgId={ORG_ID} persistedEvent={Boolean(eventId)} />
-  );
+function Workspace({ eventId, title, manage = true }: { eventId: string | null; title: string; manage?: boolean }) {
+  const context = { eventId, orgId: ORG_ID, persistedEvent: Boolean(eventId), canDelete: manage, canRecord: manage, canReview: manage };
+  const meeting = useEventMeetingView(true, context);
+  if (!meeting.active) return <EventMeetingEntry status={meeting.status} context={context} entryRef={meeting.entryRef} onOpen={meeting.enter} />;
+  return <><EventMeetingHeading title={title} onBack={meeting.back} /><AgendaMeetingWorkspace {...context} eventTitle={title} onStatusChange={meeting.setStatus} onBack={meeting.back} /></>;
 }
 
 const pendingCoverage: NonNullable<AgendaMeetingSessionDetail['coverageStats']> = {
@@ -224,6 +226,7 @@ describe('Fenasoja Meeting — captura independente do painel', () => {
       // Like the real hook, every render yields a new object with the current state.
       return { ...controller, state: controller.state };
     });
+    mocks.sessionsHook.mockClear();
     mocks.sessionsHook.mockReturnValue({ data: [], isLoading: false, isFetching: false, isError: false, refetch: vi.fn() });
     mocks.membersHook.mockReturnValue({ data: [] });
     mocks.detailHook.mockReturnValue({ data: undefined, isLoading: false, isError: false });
@@ -235,6 +238,7 @@ describe('Fenasoja Meeting — captura independente do painel', () => {
     render(<Harness><Workspace eventId={null} title="Rascunho" /></Harness>);
     expect(screen.getByRole('button', { name: /Fenasoja Meeting/ })).toBeDisabled();
     expect(mocks.captureHook).not.toHaveBeenCalled();
+    expect(mocks.sessionsHook).not.toHaveBeenCalled();
   });
 
   it('exige confirmação de que os participantes foram informados', () => {
@@ -269,6 +273,7 @@ describe('Fenasoja Meeting — captura independente do painel', () => {
     expect(mocks.captureHook).toHaveBeenLastCalledWith(expect.objectContaining({ eventId: EVENT_A }));
 
     view.rerender(<Harness><Workspace eventId={EVENT_A} title="Reunião A" /></Harness>);
+    fireEvent.click(screen.getByRole('button', { name: /Abrir Meeting/ }));
     const panel = await screen.findByRole('region', { name: 'Gravação da reunião' });
     expect(within(panel).getByText('00:01:00')).toBeInTheDocument();
 
@@ -397,15 +402,68 @@ describe('Fenasoja Meeting — captura independente do painel', () => {
     expect(within(report).getByText('Lista de voos encaminhada; decoração pendente.')).toBeInTheDocument();
     expect(within(report).getByText('Fernanda')).toBeInTheDocument();
     expect(within(report).getByText('20/11/2026')).toBeInTheDocument();
-    expect(within(report).getByText(/GPT-6.1 Sol/)).toBeInTheDocument();
+    fireEvent.click(within(report).getByText('Ler relatório completo'));
+    expect(within(report).getByText(/GPT-6.1 Sol/)).toBeVisible();
 
     fireEvent.click(screen.getByRole('button', { name: /Baixar relatório em PDF/ }));
     await waitFor(() => expect(mocks.exportArtifact).toHaveBeenCalledWith(expect.objectContaining({ kind: 'report_pdf', versionId: MINUTES_ID, sessionId: SESSION_ID })));
 
     fireEvent.mouseDown(screen.getByRole('tab', { name: 'Transcrição' }));
     fireEvent.click(screen.getByRole('tab', { name: 'Transcrição' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ver transcrição completa' }));
     expect(await screen.findByText(/trecho sem transcrição/)).toBeInTheDocument();
     expect(screen.getByText(/Nenhuma fala identificada neste trecho/)).toBeInTheDocument();
+  });
+
+  it('baixa rascunho e versão anterior em consulta e devolve o foco ao card', async () => {
+    const previous = { ...detail.minutesVersions[0], id: 'previous', version: 1, state: 'superseded' as const };
+    const draft = { ...detail.minutesVersions[0], version: 2 };
+    mocks.sessionsHook.mockReturnValue({ data: [summary] });
+    mocks.detailHook.mockReturnValue({ data: { ...detail, minutesVersions: [previous, draft] } });
+    mocks.exportArtifact.mockResolvedValue({ url: '#export', fileName: 'ata.pdf' });
+    render(<Harness><Workspace eventId={EVENT_A} title="Conselho" manage={false} /></Harness>);
+    const open = screen.getByRole('button', { name: /Abrir Meeting/ });
+    expect(open).not.toHaveTextContent(/GPT|Gemini/);
+    expect(mocks.sessionsHook).not.toHaveBeenCalled();
+    fireEvent.click(open);
+    const pdf = await screen.findByRole('button', { name: 'Baixar relatório em PDF' });
+    expect(screen.queryByRole('button', { name: /revisão humana|Gerar nova versão|Excluir relatório/i })).not.toBeInTheDocument();
+    for (const versionId of [draft.id, previous.id]) {
+      fireEvent.change(screen.getByRole('combobox', { name: 'Versão do relatório' }), { target: { value: versionId } });
+      fireEvent.click(pdf);
+      await waitFor(() => expect(mocks.exportArtifact).toHaveBeenLastCalledWith({ orgId: ORG_ID, eventId: EVENT_A, sessionId: SESSION_ID, kind: 'report_pdf', versionId }));
+      await waitFor(() => expect(pdf).toBeEnabled());
+    }
+    expect(mocks.control).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Voltar ao evento' }));
+    expect(screen.getByRole('button', { name: /Abrir Meeting/ })).toHaveFocus();
+    expect(screen.getByText('Relatório pronto · revisão pendente')).toBeVisible();
+  });
+
+  it('abre o trecho da versão corrigida que originou o relatório', async () => {
+    const source = detail.transcriptVersions[0];
+    const corrected = { ...source, kind: 'normalized_manual' as const, id: 'corrected', version: 2,
+      segments: [{ ...source.segments[0], transcriptVersionId: 'corrected', id: 'corrected-segment', sourceSegmentId: SEGMENT_A, text: 'Trecho corrigido pela comissão.' }] };
+    const minutes = { ...detail.minutesVersions[0], sourceTranscriptVersionId: corrected.id };
+    openMeetingResult({ ...detail, transcriptVersions: [source, corrected], minutesVersions: [minutes] });
+    const full = screen.getByText('Ler relatório completo');
+    fireEvent.click(full);
+    fireEvent.click(within(full.closest('details')!).getAllByRole('button', { name: 'trecho 00:00' })[0]);
+    expect(screen.getByRole('combobox', { name: 'Versão da transcrição' })).toHaveValue(corrected.id);
+    expect(screen.getByRole('button', { name: 'Recolher transcrição' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Trecho corrigido pela comissão.').closest('[tabindex]')).toHaveFocus();
+  });
+
+  it('mantém revisão e geração parcial vinculadas às versões selecionadas', async () => {
+    openMeetingResult({ ...detail });
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirmar revisão humana' }));
+    await waitFor(() => expect(mocks.control).toHaveBeenCalledWith(expect.objectContaining({ action: 'review_minutes', payload: { minutesVersionId: MINUTES_ID, decision: 'approve' } })));
+    const generate = screen.getByRole('button', { name: 'Gerar nova versão do relatório' });
+    await waitFor(() => expect(generate).toBeEnabled());
+    fireEvent.click(generate);
+    const confirmation = screen.getByRole('alertdialog', { name: 'Gerar relatório parcial?' });
+    fireEvent.click(within(confirmation).getByRole('button', { name: 'Confirmar' }));
+    await waitFor(() => expect(mocks.control).toHaveBeenCalledWith(expect.objectContaining({ action: 'regenerate_report', payload: { transcriptVersionId: TRANSCRIPT_ID, allowPartial: true } })));
   });
 
   it('excluir relatório pede confirmação com o alcance e não exclui a transcrição', async () => {
