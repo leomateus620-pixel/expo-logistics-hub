@@ -1,3 +1,4 @@
+import { BookOpen, CalendarDays, ListTodo, NotebookPen } from 'lucide-react';
 import { Fragment, type ReactNode } from 'react';
 
 import type {
@@ -6,6 +7,7 @@ import type {
   AgendaMeetingStructuredReport,
 } from '@/features/agenda-meeting-intelligence/types';
 
+import { MeetingDisclosureSummary } from './MeetingDisclosureSummary';
 import { shortPreview, formatClock, formatDateTime } from './meetingCopy';
 
 const PROPOSAL_STATUS: Record<string, string> = { em_discussao: 'em discussão', nao_aprovada: 'não aprovada', adiada: 'adiada' };
@@ -81,6 +83,7 @@ function InsightList({ items, empty, evidence }: { items: AgendaMeetingReportIns
 }
 
 interface MeetingReportViewProps {
+  children?: ReactNode;
   minutes: AgendaMeetingMinutesVersion;
   eventTitle: string;
   meetingDate: string | null;
@@ -90,7 +93,7 @@ interface MeetingReportViewProps {
   onOpenEvidence: (segmentId: string) => void;
 }
 
-export function MeetingReportView({ minutes, eventTitle, meetingDate, transcriptVersionNumber, outdated, evidenceStarts, onOpenEvidence }: MeetingReportViewProps) {
+export function MeetingReportView({ children, minutes, eventTitle, meetingDate, transcriptVersionNumber, outdated, evidenceStarts, onOpenEvidence }: MeetingReportViewProps) {
   const report: AgendaMeetingStructuredReport | null = minutes.reportFormat === 'structured_v3' && minutes.report ? minutes.report : null;
   const partial = minutes.isPartial || minutes.coverage === 'with_gaps';
   const summary = report?.executiveSummary || minutes.executiveSummary;
@@ -98,11 +101,18 @@ export function MeetingReportView({ minutes, eventTitle, meetingDate, transcript
   const evidence = { starts: evidenceStarts, onOpenEvidence };
   return (
     <article className="agenda-meeting__report" aria-label="Relatório da reunião">
-
-      <div className="agenda-meeting__summary-callout"><h5>Resumo da reunião</h5>{preview}</div>
+      <section className="agenda-meeting__summary-callout" aria-label="Resumo da reunião">
+        <header>
+          <span className="meeting-summary-icon" aria-hidden="true"><NotebookPen size={20} /></span>
+          <h3>Resumo da reunião</h3>
+          {meetingDate && <time dateTime={meetingDate}><CalendarDays size={14} aria-hidden="true" />{formatDateTime(meetingDate)}</time>}
+        </header>
+        <p>{preview}</p>
+      </section>
+      {children}
       {report && (
         <details className="meeting-disclosure">
-          <summary>Encaminhamentos ({report.actionItems.length})</summary>
+          <MeetingDisclosureSummary icon={ListTodo} label="Encaminhamentos" count={report.actionItems.length} />
           {report.actionItems.length ? (
             <div className="agenda-meeting__table-wrap">
               <table className="agenda-meeting__table">
@@ -128,7 +138,7 @@ export function MeetingReportView({ minutes, eventTitle, meetingDate, transcript
         </details>
       )}
       <details className="meeting-disclosure">
-        <summary>Ler relatório completo</summary>
+        <MeetingDisclosureSummary icon={BookOpen} label="Ler relatório completo" />
         <header className="agenda-meeting__report-header">
           <p>FENASOJA · RELATÓRIO DE REUNIÃO</p>
           <h4>{eventTitle}</h4>

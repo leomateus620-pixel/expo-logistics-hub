@@ -2,10 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   AlertTriangle,
+  AudioLines,
   Check,
   CheckCircle2,
   Download,
   FileText,
+  History,
+  ListChecks,
   Loader2,
   Mic,
   RefreshCw,
@@ -52,6 +55,7 @@ import { useCurrentOrg } from '@/hooks/useCurrentOrg';
 import { cn } from '@/lib/utils';
 
 import { MeetingCapturePanel } from './MeetingCapturePanel';
+import { MeetingDisclosureSummary } from './MeetingDisclosureSummary';
 import { MeetingReportView, modelLabel } from './MeetingReportView';
 import {
   errorCodeOf,
@@ -340,28 +344,21 @@ function SessionDetail({ detail, minutes, canReview, canDelete, busyKey, members
       )}
 
       <Tabs onValueChange={(value) => setTab(value as DetailTab)} value={tab}>
-        <TabsList className="agenda-meeting__tabs">
-          <TabsTrigger className="agenda-meeting__tab" value="report">Relatório</TabsTrigger>
-          <TabsTrigger className="agenda-meeting__tab" value="transcript">Transcrição</TabsTrigger>
-          <TabsTrigger className="agenda-meeting__tab" value="history">Histórico</TabsTrigger>
+        <TabsList aria-label="Conteúdo da reunião" className="agenda-meeting__tabs">
+          <TabsTrigger className="agenda-meeting__tab" value="report">
+            <FileText size={16} aria-hidden="true" />Relatório
+          </TabsTrigger>
+          <TabsTrigger className="agenda-meeting__tab" value="transcript">
+            <AudioLines size={16} aria-hidden="true" />Transcrição
+          </TabsTrigger>
+          <TabsTrigger className="agenda-meeting__tab" value="history">
+            <History size={16} aria-hidden="true" />Histórico
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent className="agenda-meeting__tab-panel" value="report">
           {minutes ? (
             <>
-              <div className="agenda-meeting__downloads">
-                {canReview && minutes.state === 'ai_draft' && (
-                  <button className="agenda-meeting__button" disabled={busyKey !== null} onClick={() => onRun('review_minutes', { minutesVersionId: minutes.id, decision: 'approve' }, 'review')} type="button">
-                    <ShieldCheck className="h-4 w-4" />Confirmar revisão humana
-                  </button>
-                )}
-                {canReview && latestTranscript && transcriptHasSpeech && !detail.reportQueued && (
-                  <button className="agenda-meeting__button" disabled={busyKey !== null} onClick={() => requestReport(latestTranscript.id)} type="button">
-                    <Sparkles className="h-4 w-4" />Gerar nova versão do relatório
-                  </button>
-                )}
-
-              </div>
               <MeetingReportView
                 key={minutes.id}
                 eventTitle={detail.eventSnapshot.title || 'Reunião'}
@@ -371,10 +368,23 @@ function SessionDetail({ detail, minutes, canReview, canDelete, busyKey, members
                 onOpenEvidence={openEvidence}
                 outdated={Boolean(latestTranscript && minutes.sourceTranscriptVersionId !== latestTranscript.id)}
                 transcriptVersionNumber={minutesTranscript?.version ?? null}
-              />
+              >
+                <div className="agenda-meeting__downloads">
+                  {canReview && minutes.state === 'ai_draft' && (
+                    <button className="agenda-meeting__button" disabled={busyKey !== null} onClick={() => onRun('review_minutes', { minutesVersionId: minutes.id, decision: 'approve' }, 'review')} type="button">
+                      <ShieldCheck className="h-4 w-4" />Confirmar revisão humana
+                    </button>
+                  )}
+                  {canReview && latestTranscript && transcriptHasSpeech && !detail.reportQueued && (
+                    <button className="agenda-meeting__button" disabled={busyKey !== null} onClick={() => requestReport(latestTranscript.id)} type="button">
+                      <Sparkles className="h-4 w-4" />Gerar nova versão do relatório
+                    </button>
+                  )}
+                </div>
+              </MeetingReportView>
               {pendingActions.length > 0 && canReview && (
-                <details className="agenda-meeting__content-card">
-                  <summary>Revisar encaminhamentos ({pendingActions.length})</summary>
+                <details className="meeting-disclosure">
+                  <MeetingDisclosureSummary icon={ListChecks} label="Revisar encaminhamentos" count={pendingActions.length} />
                   <p className="agenda-meeting__session-meta">A IA apenas propõe. Responsáveis e prazos só valem depois de confirmados por uma pessoa; nenhuma tarefa é criada automaticamente.</p>
                   {pendingActions.map((action) => (
                     <ActionCard action={action} busy={busyKey === `action:${action.id}`} canReview={canReview} key={action.id} members={members}
@@ -651,6 +661,15 @@ function PersistedMeetingWorkspace({ eventId, orgId, eventTitle, canRecord, canR
     <div className="agenda-meeting__body">
       {minutes && (
         <div className="meeting-report-bar">
+          <svg className="meeting-report-bar__sound" viewBox="0 0 400 94" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <g fill="none" stroke="currentColor" strokeWidth="1.3">
+              <path d="M0 48C50 48 58 74 97 61S145 4 186 24s42 57 87 40 65-32 127-21" />
+              <path d="M0 49C48 49 61 70 99 59s49-47 87-30 47 49 88 34 64-29 126-19" />
+              <path d="M0 50C49 50 64 66 101 57s49-35 85-23 47 40 88 28 65-26 126-17" />
+              <path d="M0 51c52 0 68 13 103 4s49-23 82-15 52 32 92 20 64-21 123-14" />
+              <path d="M0 52c53 0 70 8 105 2s49-13 80-8 55 22 93 12 64-16 122-10" />
+            </g>
+          </svg>
           <div className="meeting-report-bar__version">
             {versions.length > 1 ? (
               <select aria-label="Versão do relatório" value={minutes.id} onChange={(event) => setSelectedMinutesId(event.target.value)}>
@@ -695,8 +714,8 @@ function PersistedMeetingWorkspace({ eventId, orgId, eventTitle, canRecord, canR
           </div>
         </div>
       ) : (
-        <details className="meeting-record-options" key={minutes ? 'with-report' : 'without-report'} open={minutes ? undefined : true}>
-          <summary>Gravar reunião</summary>
+        <details className="meeting-disclosure" key={minutes ? 'with-report' : 'without-report'} open={minutes ? undefined : true}>
+          <MeetingDisclosureSummary icon={AudioLines} label="Gravar reunião" />
           <div className="agenda-meeting__consent">
             <div className="agenda-meeting__notice">
               O áudio do microfone é enviado em partes para uma área privada, transcrito pelo Gemini 3.5 Transcribe e apagado automaticamente até 72 horas depois (ou na hora, se a reunião for excluída). O relatório é gerado pelo GPT-6.1 Sol.
