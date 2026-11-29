@@ -1,3 +1,6 @@
+import { captureTimelineView, type TimelineViewReader } from '../../timeline/timelineCamera';
+import { TimelineLots } from '../../timeline/TimelineLots';
+import type { ReplaySession } from '../../timeline/replaySession';
 import { ParkAppearanceContext, type ParkQualityPreference } from '../../state/parkAppearance';
 import { EventCenterForecourt } from './EventCenterForecourt';
 import { VisitorGateGrille, VisitorGateFences } from './VisitorGateGrilles';
@@ -325,6 +328,8 @@ function DeferredPhysicsPreload() {
 }
 
 interface CommercialMapCanvasProps {
+  replay?: ReplaySession | null;
+  timelineViewReader?: TimelineViewReader;
   entities: MapEntity[];
   parkingOwnerEntities?: readonly MapEntity[];
   siteEnvironmentEntities?: readonly MapEntity[];
@@ -2192,6 +2197,8 @@ const PUBLIC_COMPANY_PORTRAIT_FRAMING: SegmentFraming = {
 };
 
 function CameraRig({
+  timelineViewReader,
+  replay,
   christmasEnabled,
   selectedEntity,
   interiorEntity,
@@ -2210,6 +2217,8 @@ function CameraRig({
   hydrologicalModeActive,
   pavilion5ExteriorLift,
 }: {
+  replay?: ReplaySession | null;
+  timelineViewReader?: TimelineViewReader;
   christmasEnabled: boolean;
   selectedEntity: MapEntity | null;
   interiorEntity: MapEntity | null;
@@ -2241,6 +2250,11 @@ function CameraRig({
   const size = useThree((state) => state.size);
   const invalidate = useThree((state) => state.invalidate);
   const gl = useThree((state) => state.gl);
+  const replayRef = useRef(replay);
+  replayRef.current = replay;
+  const replayRestoreAt = useRef(-Infinity);
+  const setEvents = useThree(state => state.setEvents);
+  const getScene = useThree(state => state.get);
   const restoreView = useRef(initialPublicView);
   const visitLease = useVisitCameraLease(camera, controlsRef, invalidate);
   const visitEnabled = visitLease.enabled;
@@ -2260,7 +2274,9 @@ function CameraRig({
       && state.lunarLaunchPhase === 'idle' && !state.lunarLaunchReturning && (night || state.sunrisePhase !== 'running');
   });
   const christmasRestoredAt = christmasLease.lastRestore;
-  const cinematicBlocksResizeRefit = useCallback(() => isSoyHarvestCameraOwned() || isChristmasCameraOwned()
+  const cinematicBlocksResizeRefit = useCallback(() => Boolean(replayRef.current)
+    || performance.now() - replayRestoreAt.current < COMMERCIAL_MAP_MANUAL_NAVIGATION_REFIT_SUPPRESSION_MS
+    || isSoyHarvestCameraOwned() || isChristmasCameraOwned()
     || performance.now() - Math.max(soyRestoredAt.current || -Infinity, christmasRestoredAt.current)
       < COMMERCIAL_MAP_MANUAL_NAVIGATION_REFIT_SUPPRESSION_MS, [christmasRestoredAt, soyRestoredAt]);
   useEffect(() => {
@@ -2781,6 +2797,8 @@ function CameraRig({
     if (isSoyHarvestCameraOwned() || isChristmasCameraOwned() || performance.now() - Math.max(soyRestoredAt.current, christmasRestoredAt.current) < 300
       || (useVisitStore.getState().enabled && !useCommercialMapStore.getState().interiorEntityId)
       || performance.now() - visitRestoredAt.current < 300) return;
+    if (replayRef.current && source !== 'timeline') return;
+    if ((source === 'viewport-limits' || source === 'safety-limits') && performance.now() - replayRestoreAt.current < COMMERCIAL_MAP_MANUAL_NAVIGATION_REFIT_SUPPRESSION_MS) return;
     if (source !== 'panel-layout') clampQueuedCameraPose(minDistance, maxDistance, clampTarget);
     const controls = controlsRef.current;
     if (publicPolicy && !initialized.current && camera instanceof THREE.PerspectiveCamera) {
@@ -2950,6 +2968,97 @@ function CameraRig({
     setCameraNavigating,
   ]);
 
+  useLayoutEffect(() => {
+    if (!timelineViewReader) return;
+    timelineViewReader.current = () => controlsRef.current && camera instanceof THREE.PerspectiveCamera
+      ? captureTimelineView(camera, controlsRef.current) : null;
+    return () => { timelineViewReader.current = null; };
+  }, [camera, timelineViewReader]);
+
+  // Only the replay session owns these commands. Callbacks read the newest
+  // viewport without reacquiring the camera or replacing the saved entry pose.
+  const replayCamera = useRef({
+    cancelCameraTransition,
+    startCameraMove,
+    size,
+    controlsMaximumDistance,
+    controlsMinimumDistance,
+  });
+  replayCamera.current = {
+    cancelCameraTransition,
+    startCameraMove,
+    size,
+    controlsMaximumDistance,
+    controlsMinimumDistance,
+  };
+  useLayoutEffect(() => {
+    const controls = controlsRef.current;
+    if (!replay || !controls || !(camera instanceof THREE.PerspectiveCamera)) return;
+    const { position, quaternion, target, lens, limits, angles } = replay.entryView ?? captureTimelineView(camera, controls);
+    const eventsEnabled = getScene().events.enabled;
+    setEvents({ enabled: false });
+    replayCamera.current.cancelCameraTransition();
+    stopCommercialMapOrbitMotion(camera, controls);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const interrupt = () => replay.pause();
+    const element = controls.domElement ?? gl.domElement;
+    element.addEventListener('pointerdown', interrupt, true);
+    element.addEventListener('wheel', interrupt, { capture: true, passive: true });
+    const unsubscribe = replay.store.subscribe((state, previous) => {
+      if (!state.playing || state.fixed || reduced.matches) {
+        if (cameraTransition.current.source === 'timeline') replayCamera.current.cancelCameraTransition();
+        return;
+      }
+      if (!state.camera || state.frame === previous.frame || !state.frame) return;
+      const points = state.frame.polygons
+        .filter((p) => state.camera === 'all' || p.sector === state.camera)
+        .flatMap((p) => p.shape.rings[0].map((position) => ({ position, height: p.shape.height })));
+      if (!points.length) return;
+      const bounds = getSceneExtent([], points);
+      const direction = new THREE.Vector3(0.28, 0.95, 0.42).normalize();
+      const { size, controlsMinimumDistance, controlsMaximumDistance, startCameraMove } = replayCamera.current;
+      const distance = fitDistanceForDirection(
+        bounds,
+        camera.fov,
+        size.width / Math.max(1, size.height),
+        direction,
+        1.16,
+      );
+      targetLookAt.current.set(bounds.centerX, 0, bounds.centerZ);
+      targetPosition.current.copy(targetLookAt.current).addScaledVector(direction, Math.max(8, distance));
+      startCameraMove(
+        controlsMinimumDistance,
+        controlsMaximumDistance,
+        true,
+        { zoom: 1, viewOffset: null },
+        'timeline',
+      );
+    });
+    return () => {
+      unsubscribe();
+      replayRestoreAt.current = performance.now();
+      element.removeEventListener('pointerdown', interrupt, true);
+      element.removeEventListener('wheel', interrupt, true);
+      replayCamera.current.cancelCameraTransition();
+      stopCommercialMapOrbitMotion(camera, controls);
+      Object.assign(controls, limits, angles);
+      setAppliedControlLimits(limits);
+      setAppliedAngles(angles);
+      camera.position.copy(position);
+      controls.target.copy(target);
+      controls.update();
+      camera.quaternion.copy(quaternion);
+      Object.assign(camera, lens);
+      camera.updateProjectionMatrix();
+      targetPosition.current.copy(position);
+      targetLookAt.current.copy(target);
+      preserveManualView.current = true;
+      resizeRefitSuppressedUntil.current = Date.now() + COMMERCIAL_MAP_MANUAL_NAVIGATION_REFIT_SUPPRESSION_MS;
+      setEvents({ enabled: eventsEnabled });
+      invalidate();
+    };
+  }, [replay, camera, gl, getScene, setEvents, invalidate]);
+
   useEffect(() => {
     const interruptTransition = () => cancelCameraTransition(true);
     // drei may connect controls to the outer R3F event div, not the canvas.
@@ -3039,6 +3148,9 @@ function CameraRig({
     if (isSoyHarvestCameraOwned() || isChristmasCameraOwned()) return;
     if (useVisitStore.getState().enabled && !useCommercialMapStore.getState().interiorEntityId) return;
     if (interiorEntity && !interiorFrame) return;
+    // The sheet changes viewport aspect before and after R3F commits its mode.
+    // Preserve the entry pose until the original viewport has settled.
+    if (replayRef.current || performance.now() - replayRestoreAt.current < COMMERCIAL_MAP_MANUAL_NAVIGATION_REFIT_SUPPRESSION_MS) return;
     if (navigation.current.active || navigation.current.settling || (interiorFrame?.pavilion && preserveManualView.current)) {
       const activeTarget = controlsRef.current?.target ?? targetLookAt.current;
       const currentDistance = camera.position.distanceTo(activeTarget);
@@ -4925,6 +5037,8 @@ const EMPTY_PUBLIC_SALES: ReadonlySet<string> = new Set();
 const EMPTY_GROUPED_PUBLIC_ENTITIES: ReadonlySet<string> = new Set();
 
 const Scene = memo(function Scene({
+  timelineViewReader,
+  replay,
   entities,
   parkingOwnerEntities = entities,
   siteEnvironmentEntities = entities,
@@ -5386,7 +5500,7 @@ const Scene = memo(function Scene({
     ...exteriorRenderedEntities,
     ...[...positionedGastronomyEntities.values()].filter(entity => layerVisibility[entity.layerId] !== false),
   ], [exteriorRenderedEntities, layerVisibility, positionedGastronomyEntities]);
-  const showGastronomyMarkers = !publicPolicy && !interiorEntity && !visitEnabled && !hydrologicalModeActive
+  const showGastronomyMarkers = !replay && !publicPolicy && !interiorEntity && !visitEnabled && !hydrologicalModeActive
     && !lunarCinematicActive && !soyCinematicActive && !christmasActive && !sunriseRunning && !parkingInspectionOpen
     && (!activeSegmentId || activeSegmentId === COMMERCIAL_MAP_SEGMENT_IDS.gastronomy)
     && (!segmentOverride || segmentOverride.id === COMMERCIAL_MAP_SEGMENT_IDS.gastronomy)
@@ -5394,7 +5508,7 @@ const Scene = memo(function Scene({
   const selectedGastronomyAnchor = showGastronomyMarkers
     ? gastronomyMarkerAnchors.find(({ id }) => id === selectedEntityId)?.position
     : undefined;
-  const allowPavilionMarkers = !publicPolicy && !publicPavilion && !interiorEntity && !visitEnabled
+  const allowPavilionMarkers = !replay && !publicPolicy && !publicPavilion && !interiorEntity && !visitEnabled
     && !hydrologicalModeActive && !lunarCinematicActive && !soyCinematicActive && !christmasActive && !sunriseRunning
     && !parkingInspectionOpen && !isolatedArea && !segmentOverride
     && (!activeSegmentId || activeSegmentId === 'industria-comercio-servicos');
@@ -5857,7 +5971,8 @@ const Scene = memo(function Scene({
           />
         </group>
       )}
-      <group userData={{ publicActive: true }}><BatchedLots
+      {replay && <TimelineLots session={replay} />}
+      <group visible={!replay} userData={{ publicActive: true }}><BatchedLots
         obstacles={lotLockObstacles}
         confirmationObstacles={externalMarkerObstacles}
         salesSelectedLotIds={interactiveEntityIds ? EMPTY_PUBLIC_SALES : salesSelectedLotIds}
@@ -6028,7 +6143,7 @@ const Scene = memo(function Scene({
       <DeferredSceneLayer id="rain" priority={5}>
         <CommercialMapRainLayer entities={entities} qualityTier={renderQualityTier} active={!interiorEntity && !salesPresentationActive} />
       </DeferredSceneLayer></>}
-      {contextualLabelEntities.filter((entity) => (
+      {!replay && contextualLabelEntities.filter((entity) => (
         !groupedPublicEntityIds.has(entity.id)
         && (!parkingInspectionOpen || ['PAVILHAO-09', 'D5', 'PISTA-CAMPEIRA', 'J'].includes(entity.publicIdentifier))
       )).map((entity) => (
@@ -6065,7 +6180,7 @@ const Scene = memo(function Scene({
           <QuadrasABValidationOverlay />
         </Suspense>
       )}
-      {cessionAnchors.length > 0 && !interiorEntity && !visitEnabled && !hydrologicalModeActive
+      {!replay && cessionAnchors.length > 0 && !interiorEntity && !visitEnabled && !hydrologicalModeActive
         && !lunarCinematicActive && !soyCinematicActive && !christmasActive && !sunriseRunning && !parkingInspectionOpen &&
         <ExteriorGastronomyMarkers anchors={cessionAnchors} faceUrl={`${import.meta.env.BASE_URL}maps/fenasoja-cession-marker.webp`}
           selectedId={selectedEntityId} focused night={nightAtmosphereActive}
@@ -6088,6 +6203,8 @@ const Scene = memo(function Scene({
         </group></PublicContextGroup>}
       </InteriorCameraRequestContext.Provider>
       <CameraRig
+        replay={replay}
+        timelineViewReader={timelineViewReader}
         christmasEnabled={christmasEnabled}
         selectedEntity={selectionWithoutFocus ? null : positionedFoodPoint ?? selectedEntity}
         interiorEntity={interiorEntity}
@@ -6348,6 +6465,7 @@ export const CommercialMapCanvas = memo(function CommercialMapCanvas(props: Comm
           gl.domElement.style.cursor = 'grab';
       }}
       onPointerMissed={(event) => {
+        if (props.replay) return;
         if (useVisitStore.getState().enabled || isSoyHarvestCameraOwned() || isChristmasCameraOwned()) return;
         if (!isMapSelectionClick(undefined, event)) return;
         // Empty-ground orbit/pan must not close parking or reset a close-up camera.

@@ -83,6 +83,8 @@ describe('public page lifecycle', () => {
     expect(screen.getByTestId('scene')).toBe(canvas);
     expect(mocks.mount).toHaveBeenCalledTimes(1);
     expect(mocks.props.mock.calls.at(-1)?.[0].publicScenePolicy).toBe(policy);
+    expect(mocks.props.mock.calls.at(-1)?.[0].replay).toBeUndefined();
+    expect(screen.queryByRole('button', { name: 'Linha do tempo comercial' })).toBeNull();
     expect(mocks.props.mock.calls.at(-1)?.[0].publicLotNumberInventory.lots[0]).toMatchObject({ lotNumber: '1', availability: 'SOLD' });
     expect(screen.getByRole('complementary')).toHaveTextContent('Vendido');
     expect(selectionEvents()).toBe(1);

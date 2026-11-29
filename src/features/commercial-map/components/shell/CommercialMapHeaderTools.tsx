@@ -1,7 +1,7 @@
 import { WorkersLauncherSlot } from '@/components/WorkersLauncherSlot';
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Flame, Footprints, List, Settings2, ShoppingCart, SlidersHorizontal } from 'lucide-react';
+import { History, Flame, Footprints, List, Settings2, ShoppingCart, SlidersHorizontal } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useCommercialMapStore } from '../../state/useCommercialMapStore';
@@ -13,6 +13,7 @@ import './commercial-map-shell.css';
 
 /** The workspace owns permissions/actions; the module shell owns their placement. */
 export function CommercialMapHeaderTools({
+  onStartTimeline,
   managementActions,
   dashboardOpen = false,
   dashboardAvailable = false,
@@ -21,6 +22,7 @@ export function CommercialMapHeaderTools({
   visitAvailable = false,
   visitEntityId,
 }: {
+  onStartTimeline?: () => void;
   managementActions?: ReactNode;
   dashboardOpen?: boolean;
   dashboardAvailable?: boolean;
@@ -80,6 +82,9 @@ export function CommercialMapHeaderTools({
       data-commercial-map-full-motion
       style={visitEnabled ? { display: 'none' } : dashboardOpen ? { pointerEvents: 'none' } : undefined}
     >
+      {onStartTimeline && <Tooltip><TooltipTrigger asChild>
+        <button type="button" onClick={onStartTimeline} data-timeline-start aria-label="Linha do tempo comercial"><History/></button>
+      </TooltipTrigger><TooltipContent side="bottom">Linha do tempo comercial</TooltipContent></Tooltip>}
       {visitAvailable && <Tooltip><TooltipTrigger asChild>
         <button type="button" className="commercial-map-header-visit" aria-label="Modo Visita" disabled={!canStartVisit}
           onClick={() => startVisit()} data-commercial-map-visit-start>
