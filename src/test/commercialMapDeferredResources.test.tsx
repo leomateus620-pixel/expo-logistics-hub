@@ -5,6 +5,8 @@ import { DeferredSceneErrorBoundary, PreparedSceneLayer } from '@/features/comme
 import { prepareCommercialSceneLayer } from '@/features/commercial-map/utils/sceneShaderWarmup';
 import { readPreparedHydrology, retainHydrologyPreparationOwner } from '@/features/commercial-map/utils/hydrologyPreparationResource';
 import { prepareHydrologyCoordinates, type HydrologyPreparationInput, type PackedHydrologyPreparation } from '@/features/commercial-map/utils/hydrologyPreparation';
+import { OFFICIAL_REFERENCE_DATA } from '@/features/commercial-map/data/officialReference2026';
+import { HYDROLOGICAL_NODES, HYDROLOGICAL_PIPE_SEGMENTS } from '@/features/commercial-map/data/hydrologicalInfrastructure';
 import { markCommercialMapStage } from '@/features/commercial-map/utils/performanceDiagnostics';
 
 const rendererRuntime = vi.hoisted(() => ({ state: null as unknown,
@@ -185,6 +187,65 @@ describe('deferred scene resource isolation and cancellation', () => {
     expect(readPreparedHydrology(data, thirdOwner)).toBe(prepared);
     expect(WorkerMock.created).toHaveLength(1);
     thirdRelease();
+  });
+
+  it('shares equivalent immutable snapshots on retry and abandons superseded geometry mid-flight', async () => {
+    const owner = {};
+    const release = retainHydrologyPreparationOwner(owner);
+    const surface = OFFICIAL_REFERENCE_DATA.entities.find(entity => entity.classification === 'ROAD')!;
+    const data = { ...input(), nodes: HYDROLOGICAL_NODES.slice(0, 2), surfaces: [surface] };
+    const first = pendingPreparation(data, owner);
+    const copied = { ...structuredClone(data), surfaces: [{ ...structuredClone(surface), name: 'Updated label' }] };
+    expect(pendingPreparation(copied, owner)).toBe(first);
+    expect(WorkerMock.created).toHaveLength(1);
+    const updated = { ...data, surfaces: [{ ...surface, geometry: { ...surface.geometry,
+      elevation: surface.geometry.elevation + 2 } }] };
+    const second = pendingPreparation(updated, owner);
+    expect(second).not.toBe(first);
+    expect(WorkerMock.created[0].terminate).toHaveBeenCalledOnce();
+    WorkerMock.created[1].onmessage!({ data: prepareHydrologyCoordinates(updated) } as MessageEvent<PackedHydrologyPreparation>);
+    await Promise.all([first, second]);
+    const prepared = readPreparedHydrology(updated, owner);
+    expect(readPreparedHydrology(structuredClone(updated), owner)).toBe(prepared);
+    expect(WorkerMock.created).toHaveLength(2);
+    const hidden = pendingPreparation({ ...updated, surfaces: [] }, owner);
+    expect(WorkerMock.created).toHaveLength(3);
+    release();
+    await hidden;
+  });
+
+  it('restarts only for changes in the actual graph or the tessellation setting', async () => {
+    const owner = {}, release = retainHydrologyPreparationOwner(owner);
+    const pipe = HYDROLOGICAL_PIPE_SEGMENTS[0];
+    const initial = { ...input(), segments: [pipe] };
+    const moved: HydrologyPreparationInput = { ...initial, segments: [{ ...pipe,
+      route: [[pipe.route[0][0] + 1, pipe.route[0][1]], pipe.route[1]] }] };
+    const pending = [pendingPreparation(initial, owner), pendingPreparation(moved, owner),
+      pendingPreparation({ ...moved, reducedGraphics: true }, owner)];
+    expect(WorkerMock.created).toHaveLength(3);
+    expect(WorkerMock.created.slice(0, 2).every(worker => worker.terminate.mock.calls.length === 1)).toBe(true);
+    release();
+    await Promise.all(pending);
+  });
+
+  it('yields between CPU fallback slices, producing the same spans and placements as the worker', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('Worker', undefined);
+    let clock = 0;
+    vi.spyOn(performance, 'now').mockImplementation(() => ++clock);
+    const owner = {}, release = retainHydrologyPreparationOwner(owner);
+    const data = { ...input(), nodes: HYDROLOGICAL_NODES.slice(0, 12),
+      segments: HYDROLOGICAL_PIPE_SEGMENTS.slice(0, 12), surfaces: OFFICIAL_REFERENCE_DATA.entities.slice(0, 200) };
+    const pending = pendingPreparation(data, owner);
+    await vi.advanceTimersToNextTimerAsync();
+    expect(pendingPreparation(data, owner)).toBe(pending);
+    await vi.runAllTimersAsync();
+    await pending;
+    const result = readPreparedHydrology(data, owner);
+    const expected = prepareHydrologyCoordinates(data);
+    expect(result.pipeSpans.map(span => span.id)).toEqual(expected.spanIds);
+    expect(result.placements.map(node => node.groundElevation)).toEqual([...expected.nodeElevations]);
+    release();
   });
 
   it('cancels a queued main-thread fallback when navigation abandons its worker', async () => {

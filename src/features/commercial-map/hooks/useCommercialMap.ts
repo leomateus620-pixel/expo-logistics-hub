@@ -4,7 +4,7 @@ import { commercialMapQueryOptions, FULL_COMMERCIAL_MAP_SCOPE } from '../queries
 export { commercialMapQueryKey, FULL_COMMERCIAL_MAP_SCOPE } from '../queries/commercialMapQuery';
 export { presentCommercialMapData } from '../utils/presentCommercialMapData';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { replaceEqualDeep, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCapabilities } from '@/hooks/useCapabilities';
 import { useAuth } from '@/hooks/useAuth';
 import { useCurrentOrg } from '@/hooks/useCurrentOrg';
@@ -51,6 +51,7 @@ import {
   normalizeExplorerText,
   type EntityExplorerFacets,
   type EntityExplorerItem,
+  type EntityExplorerItemCache,
 } from '../utils/entityExplorer';
 import { resolveMapPermissions } from '../utils/permissions';
 import { resolveContextualMapScope } from '../utils/contextualMapSummary';
@@ -198,6 +199,9 @@ export function useCommercialMap(scope: CommercialMapQueryScope = FULL_COMMERCIA
     placeholderData: (previous) => previous,
     meta: { persist: false },
   });
+  // Buyer and logo requests can return identical rows in a new response.
+  // Share only equal rows in the current authorized project.
+  const previousLots = useMemo<{ value?: CommercialLot[] }>(() => ({}), [identity, projectId]);
   const data = useMemo(() => {
     if (!query.data) return query.data;
     const base = reference.data?.referenceImageUrl ? { ...query.data, calibration: reference.data } : query.data;
@@ -212,9 +216,10 @@ export function useCommercialMap(scope: CommercialMapQueryScope = FULL_COMMERCIA
         if (logo !== (next.saleLogoUrl ?? null)) next = { ...next, saleLogoUrl: logo };
         return next;
       }) : base.lots;
-    const lots = applyPackageComponentStatus(enrichedLots);
+    const lots = replaceEqualDeep(previousLots.value ?? base.lots, applyPackageComponentStatus(enrichedLots));
+    previousLots.value = lots;
     return lots === base.lots ? base : { ...base, lots };
-  }, [query.data, reference.data, projectId, buyers.data, buyers.isError, logos.data]);
+  }, [query.data, reference.data, projectId, buyers.data, buyers.isError, logos.data, previousLots]);
   return { ...query, data };
 }
 
@@ -251,7 +256,8 @@ export function useMapEntityFilter(entities: MapEntity[], lots: CommercialLot[])
   const interiorEntityId = useCommercialMapStore((state) => state.interiorEntityId);
   const activeSegment = getCommercialMapSegment(activeSegmentId);
   const debouncedSearch = useDebouncedValue(search, 140);
-  const indexedItems = useMemo(() => buildEntityExplorerIndex(entities, lots), [entities, lots]);
+  const itemCache = useMemo<EntityExplorerItemCache>(() => new WeakMap(), []);
+  const indexedItems = useMemo(() => buildEntityExplorerIndex(entities, lots, itemCache), [entities, lots, itemCache]);
   const itemsById = useMemo(() => new Map(indexedItems.map((item) => [item.entity.id, item])), [indexedItems]);
   const foodStructures = useMemo(() => foodPointsByStructure(entities, lots), [entities, lots]);
   const visibleItems = useMemo(

@@ -5036,6 +5036,17 @@ function ExteriorPavilionMarkers({ night, qualityTier, ...props }: ExteriorMarke
 const EMPTY_PUBLIC_SALES: ReadonlySet<string> = new Set();
 const EMPTY_GROUPED_PUBLIC_ENTITIES: ReadonlySet<string> = new Set();
 
+// Inventory refreshes can change lots without changing the ordered objects
+// that build the ground, roads and vegetation. Preserve their mesh inputs.
+function useStableMembers<T>(members: T[]): T[] {
+  const last = useRef(members);
+  if (last.current.length !== members.length
+    || (last.current !== members && members.some((member, i) => last.current[i] !== member))) {
+    last.current = members;
+  }
+  return last.current;
+}
+
 const Scene = memo(function Scene({
   timelineViewReader,
   replay,
@@ -5129,8 +5140,8 @@ const Scene = memo(function Scene({
     gl.domElement.style.cursor = cursor;
   }, [gl]);
   const sceneElectricalInfrastructure = useMemo(
-    () => selectCommercialElectricalInfrastructureForScene(entities, lots),
-    [entities, lots],
+    () => selectCommercialElectricalInfrastructureForScene(entities),
+    [entities],
   );
   const electricalSceneLayout = useMemo(() => buildElectricalSceneLayout(
     sceneElectricalInfrastructure.nodes, sceneElectricalInfrastructure.connections, entities, !isolatedArea,
@@ -5381,7 +5392,7 @@ const Scene = memo(function Scene({
       ))),
     };
   }, [entities]);
-  const exteriorRenderedEntities = useMemo(() => renderedEntities.filter((entity) => {
+  const exteriorRenderedEntities = useStableMembers(useMemo(() => renderedEntities.filter((entity) => {
     if (entity.classification === 'FOOD_POINT') return false;
     const packageLot = lotByEntity.get(entity.id);
     if (packageLot?.commercialPackageRole === 'PRINCIPAL' && packageLot.commercialPackageAnchorEntityId
@@ -5400,7 +5411,7 @@ const Scene = memo(function Scene({
     return ![...commercialPavilionIdentity.publicIdentifiers].some((pavilionIdentifier) => (
       new RegExp(`^${pavilionIdentifier}-M\\d{3}$`).test(publicIdentifier)
     ));
-  }), [commercialPavilionIdentity, lotByEntity, renderedEntities]);
+  }), [commercialPavilionIdentity, lotByEntity, renderedEntities]));
   const selectedPavilionModuleState = useMemo(() => {
     const pavilion = entities.find((entity) => entity.id === selectedEntityId);
     if (!pavilion || resolveStrategicLandmarkKind(pavilion) !== 'commercial-pavilion') {
@@ -5433,9 +5444,9 @@ const Scene = memo(function Scene({
     const entityIds = publicCompanyFocus.entityIds.filter(id => groupedPublicEntityIds.has(id));
     return entityIds.length ? { ...publicCompanyFocus, entityIds } : null;
   }, [groupedPublicEntityIds, publicCompanyFocus]);
-  const nonLotEntities = useMemo(() => exteriorRenderedEntities.filter((entity) => (
+  const nonLotEntities = useStableMembers(useMemo(() => exteriorRenderedEntities.filter((entity) => (
     !lotByEntity.has(entity.id) || packageByAnchor.has(entity.id)
-  )), [exteriorRenderedEntities, lotByEntity, packageByAnchor]);
+  )), [exteriorRenderedEntities, lotByEntity, packageByAnchor]));
   const lotLockObstacles = useMemo(() => nonLotEntities
     .filter(entity => ['PAVILION', 'BUILDING', 'RESTAURANT', 'RESTROOM', 'CHEMICAL_RESTROOM', 'ADMINISTRATION', 'SECURITY', 'EMERGENCY', 'SERVICE'].includes(entity.classification))
     .map(entity => entity.geometry.coordinates[0]), [nonLotEntities]);
@@ -5550,10 +5561,10 @@ const Scene = memo(function Scene({
       layerOpacity: steakhouse ? layerOpacity[steakhouse.layerId] ?? 1 : 0,
     });
   }, [layerOpacity, selectedEntityId, structuralEntities]);
-  const sceneTrees = useMemo(
+  const sceneTrees = useStableMembers(useMemo(
     () => publicPolicy || publicPavilion ? [] : selectCommercialTreesForScene(entities, lots),
     [entities, lots, publicPolicy, publicPavilion],
-  );
+  ));
   const rearRoadCompatibleSceneTrees = useMemo(() => {
     if (publicPolicy || publicPavilion) return [];
     const baseTrees = (!isolatedArea

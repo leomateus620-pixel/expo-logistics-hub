@@ -22,7 +22,7 @@ const HYDROLOGICAL_SURFACE_CLEARANCE = 0.012;
 const HYDROLOGICAL_FALLBACK_GROUND_ELEVATION = 0.036;
 const HYDROLOGICAL_SCOPE_MARGIN = 2.8;
 const FULL_PARK_ANCHORS = ['A1', 'A6', 'A11', 'QUADRA-A', 'QUADRA-S'] as const;
-const HYDROLOGICAL_SUPPORT_CLASSIFICATIONS: ReadonlySet<MapClassification> = new Set([
+export const HYDROLOGICAL_SUPPORT_CLASSIFICATIONS: ReadonlySet<MapClassification> = new Set([
   'SELLABLE_LOT',
   ...DEFAULT_FLAT_SURFACE_CLASSIFICATIONS,
   'RURAL_EXHIBITION',
@@ -159,7 +159,7 @@ function surfacePriority(entity: MapEntity) {
   }
 }
 
-function indexHydrologicalSurfaces(entities: readonly MapEntity[]) {
+export function indexHydrologicalSurfaces(entities: readonly MapEntity[]) {
   return entities.flatMap<IndexedHydrologicalSurface>((entity) => {
     if (!HYDROLOGICAL_SUPPORT_CLASSIFICATIONS.has(entity.classification)) return [];
     const polygon = entity.geometry.coordinates[0] ?? [];
@@ -229,15 +229,14 @@ export function resolveHydrologicalNodePlacements(
   entities: readonly MapEntity[] = [],
 ): readonly ResolvedHydrologicalNodePlacement[] {
   const surfaces = indexHydrologicalSurfaces(entities);
-  return nodes.map((node) => {
-    const resolved = resolveGroundElevationFromIndex(node.position, surfaces);
-    return {
-      node,
-      renderPosition: [node.position[0], node.position[1]],
-      ...resolved,
-      sourceAnchorPreserved: true,
-    };
-  });
+  return nodes.map((node) => placeHydrologicalNode(node, surfaces));
+}
+
+export function placeHydrologicalNode(
+  node: CommercialHydrologicalNode, surfaces: readonly IndexedHydrologicalSurface[],
+): ResolvedHydrologicalNodePlacement {
+  return { node, renderPosition: [node.position[0], node.position[1]],
+    ...resolveGroundElevationFromIndex(node.position, surfaces), sourceAnchorPreserved: true };
 }
 
 export function hydrologicalRouteLength(route: readonly Coordinate[]) {
@@ -255,13 +254,19 @@ export function buildHydrologicalPipeSpans(
   entities: readonly MapEntity[] = [],
   reducedGraphics = false,
 ): readonly HydrologicalPipeSpan[] {
-  const surfaces = indexHydrologicalSurfaces(entities);
+  return Array.from(hydrologicalPipeSpans(segments, indexHydrologicalSurfaces(entities), reducedGraphics));
+}
+
+export function* hydrologicalPipeSpans(
+  segments: readonly CommercialHydrologicalPipeSegment[],
+  surfaces: readonly IndexedHydrologicalSurface[],
+  reducedGraphics: boolean,
+): Generator<HydrologicalPipeSpan> {
   const maxSpan = reducedGraphics
     ? HYDROLOGICAL_PIPE_REDUCED_MAX_SPAN
     : HYDROLOGICAL_PIPE_FULL_MAX_SPAN;
-  const spans: HydrologicalPipeSpan[] = [];
 
-  segments.forEach((segment) => {
+  for (const segment of segments) {
     const renderClass = hydrologicalPipeRenderClass(segment);
     const renderRadius = hydrologicalPipeRenderRadius(segment.diameterMm);
     const segmentActivation = Number.isFinite(segment.activationDistance)
@@ -302,7 +307,7 @@ export function buildHydrologicalPipeSpans(
           endGround + renderRadius,
           sourceEnd[1],
         ] as const;
-        spans.push({
+        yield {
           id: `${segment.id}:edge-${routeIndex}:span-${subdivision}`,
           segment,
           renderClass,
@@ -317,13 +322,11 @@ export function buildHydrologicalPipeSpans(
           ),
           activationStart,
           activationEnd,
-        });
+        };
       }
       routeDistance += edgeLength;
     }
-  });
-
-  return spans;
+  }
 }
 
 function duplicateIds(items: readonly { id: string }[]) {

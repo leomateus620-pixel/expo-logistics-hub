@@ -28,6 +28,21 @@ function explore(
 }
 
 describe('explorador compartilhado de entidades do mapa comercial', () => {
+  it('reutiliza só os registros imutáveis e reflete a troca e a remoção do comprador', () => {
+    const lots = OFFICIAL_REFERENCE_DATA.lots.slice(0, 2);
+    const entities = lots.map(lot => OFFICIAL_REFERENCE_DATA.entities.find(entity => entity.id === lot.entityId)!);
+    const cache = new WeakMap();
+    const original = buildEntityExplorerIndex(entities, lots, cache);
+    const sale = { ...lots[0], status: 'SOLD' as const, currentBuyer: 'Comprador sintético' };
+    const updated = buildEntityExplorerIndex(entities, [sale, lots[1]], cache);
+    expect(updated[0].commercialStatus).toBe('SOLD');
+    expect(explore({ query: 'comprador sintetico' }, updated)).toHaveLength(1);
+    expect(updated[1]).toBe(original[1]);
+    const removed = buildEntityExplorerIndex(entities, [lots[1]], cache);
+    expect(explore({ query: 'comprador sintetico' }, removed)).toHaveLength(0);
+    expect(removed[0].lot).toBeUndefined();
+  });
+
   it('indexa a base completa e prioriza identificadores exatos ou internos', () => {
     expect(officialIndex.length).toBeGreaterThan(400);
 

@@ -399,7 +399,7 @@ function nodeBelongsToScopedScene(
 
 export function selectCommercialElectricalInfrastructureForScene(
   entities: readonly MapEntity[],
-  _lots: readonly CommercialLot[],
+  _lots?: readonly CommercialLot[],
 ) {
   const fullPark = isFullParkScene(entities);
   const bounds = sceneBounds(entities);

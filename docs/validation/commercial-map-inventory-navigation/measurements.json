@@ -1,0 +1,422 @@
+{
+  "retina": {
+    "base": {
+      "profile": "retina",
+      "settings": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 2,
+        "cpu": 1
+      },
+      "dimensions": {
+        "canvas": [
+          2520,
+          1449
+        ],
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      },
+      "chrome": "158.0.8127.37",
+      "measuredMs": 92081,
+      "stages": [
+        {
+          "stage": "inventory",
+          "elapsedMs": 30065,
+          "steps": 250,
+          "refreshes": 4,
+          "frames": 1221,
+          "p95": 16.8,
+          "p99": 466.6,
+          "max": 500.1,
+          "over50": 23,
+          "over250": 20,
+          "consecutiveOver250": 1
+        },
+        {
+          "stage": "replay",
+          "elapsedMs": 31649,
+          "steps": 207,
+          "refreshes": 4,
+          "frames": 1035,
+          "p95": 16.8,
+          "p99": 466.6,
+          "max": 499.9,
+          "over50": 32,
+          "over250": 31,
+          "consecutiveOver250": 1
+        },
+        {
+          "stage": "return",
+          "elapsedMs": 30093,
+          "steps": 230,
+          "refreshes": 4,
+          "frames": 1040,
+          "p95": 16.8,
+          "p99": 483.3,
+          "max": 533.3,
+          "over50": 33,
+          "over250": 27,
+          "consecutiveOver250": 3
+        }
+      ],
+      "hydroControlMs": 7781,
+      "canvasPreserved": true,
+      "errors": [],
+      "workersByStage": {
+        "opening": 1,
+        "inventory": 20,
+        "replay": 30,
+        "return": 29
+      }
+    },
+    "candidate": {
+      "profile": "retina",
+      "settings": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 2,
+        "cpu": 1
+      },
+      "dimensions": {
+        "canvas": [
+          2520,
+          1449
+        ],
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      },
+      "chrome": "158.0.8127.37",
+      "measuredMs": 91050,
+      "stages": [
+        {
+          "stage": "inventory",
+          "elapsedMs": 30141,
+          "steps": 287,
+          "refreshes": 4,
+          "frames": 1431,
+          "presentedFrames": 1432,
+          "p95": 33.4,
+          "p99": 50,
+          "max": 66.7,
+          "over50": 4,
+          "over250": 0,
+          "consecutiveOver250": 0
+        },
+        {
+          "stage": "replay",
+          "elapsedMs": 30097,
+          "steps": 350,
+          "refreshes": 4,
+          "frames": 1793,
+          "presentedFrames": 1746,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 33.5,
+          "over50": 0,
+          "over250": 0,
+          "consecutiveOver250": 0
+        },
+        {
+          "stage": "return",
+          "elapsedMs": 30063,
+          "steps": 359,
+          "refreshes": 4,
+          "frames": 1796,
+          "presentedFrames": 1811,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 33.4,
+          "over50": 0,
+          "over250": 0,
+          "consecutiveOver250": 0
+        }
+      ],
+      "hydroControlMs": 1241,
+      "canvasPreserved": true,
+      "errors": [],
+      "workersByStage": {
+        "opening": 1
+      }
+    }
+  },
+  "constrained": {
+    "base": {
+      "profile": "constrained",
+      "settings": {
+        "width": 1280,
+        "height": 720,
+        "dpr": 1,
+        "cpu": 4
+      },
+      "dimensions": {
+        "canvas": [
+          1280,
+          648
+        ],
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      },
+      "chrome": "158.0.8127.37",
+      "measuredMs": 95589,
+      "stages": [
+        {
+          "stage": "inventory",
+          "elapsedMs": 33302,
+          "steps": 57,
+          "refreshes": 4,
+          "frames": 283,
+          "presentedFrames": 310,
+          "p95": 300,
+          "p99": 2033.3,
+          "max": 2166.5,
+          "over50": 21,
+          "over250": 20,
+          "consecutiveOver250": 4
+        },
+        {
+          "stage": "replay",
+          "elapsedMs": 30124,
+          "steps": 102,
+          "refreshes": 4,
+          "frames": 571,
+          "presentedFrames": 562,
+          "p95": 33.4,
+          "p99": 1866.6,
+          "max": 1983.2,
+          "over50": 20,
+          "over250": 16,
+          "consecutiveOver250": 4
+        },
+        {
+          "stage": "return",
+          "elapsedMs": 30173,
+          "steps": 124,
+          "refreshes": 4,
+          "frames": 346,
+          "presentedFrames": 323,
+          "p95": 266.6,
+          "p99": 1949.9,
+          "max": 1983.3,
+          "over50": 18,
+          "over250": 18,
+          "consecutiveOver250": 4
+        }
+      ],
+      "hydroControlMs": 2912,
+      "canvasPreserved": true,
+      "errors": [],
+      "workersByStage": {
+        "opening": 1,
+        "inventory": 12,
+        "replay": 8,
+        "return": 10
+      }
+    },
+    "candidate": {
+      "profile": "constrained",
+      "settings": {
+        "width": 1280,
+        "height": 720,
+        "dpr": 1,
+        "cpu": 4
+      },
+      "dimensions": {
+        "canvas": [
+          1280,
+          648
+        ],
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      },
+      "chrome": "158.0.8127.37",
+      "measuredMs": 93005,
+      "stages": [
+        {
+          "stage": "inventory",
+          "elapsedMs": 30311,
+          "steps": 224,
+          "refreshes": 4,
+          "frames": 1115,
+          "presentedFrames": 1131,
+          "p95": 33.4,
+          "p99": 50.1,
+          "max": 83.4,
+          "over50": 12,
+          "over250": 0,
+          "consecutiveOver250": 0
+        },
+        {
+          "stage": "replay",
+          "elapsedMs": 30202,
+          "steps": 232,
+          "refreshes": 4,
+          "frames": 1166,
+          "presentedFrames": 1176,
+          "p95": 33.4,
+          "p99": 50,
+          "max": 83.3,
+          "over50": 7,
+          "over250": 0,
+          "consecutiveOver250": 0
+        },
+        {
+          "stage": "return",
+          "elapsedMs": 30215,
+          "steps": 354,
+          "refreshes": 4,
+          "frames": 1005,
+          "presentedFrames": 980,
+          "p95": 50,
+          "p99": 50.1,
+          "max": 83.4,
+          "over50": 17,
+          "over250": 0,
+          "consecutiveOver250": 0
+        }
+      ],
+      "hydroControlMs": 3408,
+      "canvasPreserved": true,
+      "errors": [],
+      "workersByStage": {
+        "opening": 1
+      }
+    }
+  },
+  "touch": {
+    "base": {
+      "profile": "touch",
+      "settings": {
+        "width": 390,
+        "height": 844,
+        "dpr": 2,
+        "cpu": 4
+      },
+      "dimensions": {
+        "canvas": [
+          682,
+          1340
+        ],
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      },
+      "chrome": "158.0.8127.37",
+      "measuredMs": 133968,
+      "stages": [
+        {
+          "stage": "inventory",
+          "elapsedMs": 34321,
+          "steps": 59,
+          "refreshes": 4,
+          "frames": 217,
+          "presentedFrames": 228,
+          "p95": 416.6,
+          "p99": 2616.6,
+          "max": 2816.5,
+          "over50": 22,
+          "over250": 16,
+          "consecutiveOver250": 5
+        },
+        {
+          "stage": "replay",
+          "elapsedMs": 35361,
+          "steps": 59,
+          "refreshes": 4,
+          "frames": 239,
+          "presentedFrames": 244,
+          "p95": 349.9,
+          "p99": 2400,
+          "max": 2466.6,
+          "over50": 18,
+          "over250": 18,
+          "consecutiveOver250": 7
+        },
+        {
+          "stage": "return",
+          "elapsedMs": 35720,
+          "steps": 60,
+          "refreshes": 4,
+          "frames": 228,
+          "presentedFrames": 229,
+          "p95": 366.7,
+          "p99": 2449.8,
+          "max": 2466.5,
+          "over50": 23,
+          "over250": 18,
+          "consecutiveOver250": 7
+        }
+      ],
+      "hydroControlMs": 15830,
+      "canvasPreserved": true,
+      "errors": [],
+      "workersByStage": {
+        "opening": 1,
+        "inventory": 10,
+        "replay": 14,
+        "return": 27
+      }
+    },
+    "candidate": {
+      "profile": "touch",
+      "settings": {
+        "width": 390,
+        "height": 844,
+        "dpr": 2,
+        "cpu": 4
+      },
+      "dimensions": {
+        "canvas": [
+          682,
+          1340
+        ],
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      },
+      "chrome": "158.0.8127.37",
+      "measuredMs": 92327,
+      "stages": [
+        {
+          "stage": "inventory",
+          "elapsedMs": 30147,
+          "steps": 262,
+          "refreshes": 4,
+          "frames": 1019,
+          "presentedFrames": 999,
+          "p95": 33.5,
+          "p99": 66.7,
+          "max": 150,
+          "over50": 22,
+          "over250": 0,
+          "consecutiveOver250": 0
+        },
+        {
+          "stage": "replay",
+          "elapsedMs": 30254,
+          "steps": 259,
+          "refreshes": 4,
+          "frames": 989,
+          "presentedFrames": 990,
+          "p95": 50,
+          "p99": 66.6,
+          "max": 83.4,
+          "over50": 23,
+          "over250": 0,
+          "consecutiveOver250": 0
+        },
+        {
+          "stage": "return",
+          "elapsedMs": 30151,
+          "steps": 239,
+          "refreshes": 4,
+          "frames": 871,
+          "presentedFrames": 871,
+          "p95": 50,
+          "p99": 83.2,
+          "max": 133.3,
+          "over50": 34,
+          "over250": 0,
+          "consecutiveOver250": 0
+        }
+      ],
+      "hydroControlMs": 4249,
+      "canvasPreserved": true,
+      "errors": [],
+      "workersByStage": {
+        "opening": 1
+      }
+    }
+  }
+}
