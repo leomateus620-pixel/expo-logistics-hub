@@ -14273,6 +14273,7 @@ export type Database = {
       map_segment_lot_ids: { Args: never; Returns: string[] }
       map_viewable_lot_ids: { Args: never; Returns: string[] }
       map_viewable_org_ids: { Args: never; Returns: string[] }
+      park_weather_read: { Args: { p_view?: string; p_at?: string }; Returns: Json }
       map_viewable_project_ids: { Args: never; Returns: string[] }
       merge_commercial_lots: {
         Args: {

@@ -52,3 +52,6 @@ project_id = "btfaumhroqtqzxomqorx"
 
   [functions.team-avatar]
     verify_jwt = true
+
+  [functions.park-weather-worker]
+    verify_jwt = false

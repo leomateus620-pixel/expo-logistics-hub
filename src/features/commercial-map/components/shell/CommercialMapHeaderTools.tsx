@@ -1,3 +1,4 @@
+import { ParkWeather } from '../../weather/ParkWeather';
 import { WorkersLauncherSlot } from '@/components/WorkersLauncherSlot';
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -14,6 +15,7 @@ import './commercial-map-shell.css';
 
 /** The workspace owns permissions/actions; the module shell owns their placement. */
 export function CommercialMapHeaderTools({
+  weatherOwner,
   onStartTimeline,
   managementActions,
   publicLinksAvailable = false,
@@ -24,6 +26,7 @@ export function CommercialMapHeaderTools({
   visitAvailable = false,
   visitEntityId,
 }: {
+  weatherOwner?: string;
   onStartTimeline?: () => void;
   managementActions?: ReactNode;
   publicLinksAvailable?: boolean;
@@ -138,6 +141,7 @@ export function CommercialMapHeaderTools({
         </button>
       </TooltipTrigger><TooltipContent side="bottom">Dashboard Comercial</TooltipContent></Tooltip>}
 
+      {weatherOwner && !toolsUnavailable && !checkoutOpen && <ParkWeather key={weatherOwner} owner={weatherOwner} />}
       <WorkersLauncherSlot surface="map" />
 
       <Popover open={managementOpen && !toolsUnavailable} onOpenChange={(open) => {

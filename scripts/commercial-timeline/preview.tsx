@@ -40,6 +40,9 @@ window.fetch = async (input, init) => {
     return fetchLocal(input, init);
   if (url.origin !== 'http://127.0.0.1:54329') throw Error('External network blocked in local fixture');
   const path = url.pathname.split('/').pop();
+  // The park-weather acceptance harness intercepts only this loopback request.
+  if (path === 'park_weather_read' && new URLSearchParams(location.search).has('weather-qa'))
+    return fetchLocal('/__park_weather_fixture', {method:'POST',body: init?.body});
   const response =
     path === 'commercial_map_timeline'
       ? history
