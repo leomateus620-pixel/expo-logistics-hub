@@ -1,3 +1,4 @@
+import '../../dashboard/salesOrders/signed-sale.css';
 import { useMemo, useRef, useState } from 'react';
 import { CalendarClock, FileLock2, Handshake, Loader2, ShoppingBag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -15,6 +16,7 @@ export type LotWorkflow = 'reserve' | 'negotiate' | 'sell' | 'contract' | null;
 interface Props {
   lot: CommercialLot;
   workflow: LotWorkflow;
+  locationLabel?: string;
   onClose: () => void;
   contractTarget?: {
     structureName: string;
@@ -34,7 +36,7 @@ function Field({ id, label, required, children }: { id: string; label: string; r
   );
 }
 
-export function LotWorkflowDialog({ lot, workflow, onClose, contractTarget }: Props) {
+export function LotWorkflowDialog({ lot, workflow, onClose, contractTarget, locationLabel }: Props) {
   const { orgId } = useCurrentOrg();
   const { reservation, negotiation, sale, contract, contractMetadata } = useMapMutations();
   const [companyName, setCompanyName] = useState(lot.currentBuyer ?? '');
@@ -77,7 +79,7 @@ export function LotWorkflowDialog({ lot, workflow, onClose, contractTarget }: Pr
     };
     if (workflow === 'contract') return {
       icon: FileLock2,
-      title: editingMetadata ? 'Editar dados do contrato' : replacing ? 'Substituir contrato' : `Anexar contrato a ${lot.publicIdentifier}`,
+      title: editingMetadata ? 'Editar dados do contrato' : replacing ? 'Substituir contrato' : `Anexar contrato · ${locationLabel || lot.displayName || lot.publicIdentifier}`,
       description: editingMetadata ? 'Atualize o número do contrato. A alteração fica registrada no histórico.'
         : 'O documento será armazenado em bucket privado e acessado somente por URL temporária.',
       submit: editingMetadata ? 'Salvar dados' : replacing ? 'Enviar nova versão' : 'Enviar contrato',
@@ -88,7 +90,7 @@ export function LotWorkflowDialog({ lot, workflow, onClose, contractTarget }: Pr
       description: 'Registre os dados comerciais antes de avançar a situação do lote.',
       submit: 'Iniciar negociação',
     };
-  }, [editingMetadata, lot.publicIdentifier, replacing, workflow]);
+  }, [editingMetadata, locationLabel, lot.displayName, lot.publicIdentifier, replacing, workflow]);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -135,7 +137,7 @@ export function LotWorkflowDialog({ lot, workflow, onClose, contractTarget }: Pr
   const Icon = content.icon;
   return (
     <Dialog open={Boolean(workflow)} onOpenChange={(open) => !open && !pending && onClose()}>
-      <DialogContent className="sm:max-w-[620px]">
+      <DialogContent className="commercial-sale-dialog sm:max-w-[620px]">
         <form onSubmit={submit} className="min-h-0 overflow-y-auto">
           <DialogHeader>
             <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">

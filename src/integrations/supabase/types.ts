@@ -7272,7 +7272,8 @@ export type Database = {
       lot_status_history: {
         Row: {
           changed_at: string
-          changed_by: string
+          changed_by: string | null
+          migration_version: string | null
           id: string
           lot_id: string
           new_status: string
@@ -7281,7 +7282,8 @@ export type Database = {
         }
         Insert: {
           changed_at?: string
-          changed_by: string
+          changed_by?: string | null
+          migration_version?: string | null
           id?: string
           lot_id: string
           new_status: string
@@ -7290,7 +7292,8 @@ export type Database = {
         }
         Update: {
           changed_at?: string
-          changed_by?: string
+          changed_by?: string | null
+          migration_version?: string | null
           id?: string
           lot_id?: string
           new_status?: string
@@ -13244,8 +13247,12 @@ export type Database = {
         Returns: string
       }
       can_view_commercial_map: { Args: { _org_id: string }; Returns: boolean }
+      archive_sale_contract: {
+        Args: { p_order_id: string; p_contract_id: string; p_expected_version: number }
+        Returns: undefined
+      }
       cancel_sale_order_items: {
-        Args: { p_item_ids: string[]; p_order_id: string; p_reason?: string }
+        Args: { p_item_ids: string[]; p_order_id: string; p_reason?: string } | { p_item_ids: string[]; p_order_id: string; p_reason: string; p_expected_updated_at: string }
         Returns: Json
       }
       claim_google_sync_batch: {
@@ -14643,6 +14650,10 @@ export type Database = {
         Returns: string
       }
       revise_sale_order_items:
+        | {
+            Args: { p_order_id: string; p_replacements: Json; p_expected_updated_at: string; p_reason: string }
+            Returns: string
+          }
         | {
             Args: {
               p_add_lot_ids?: string[]

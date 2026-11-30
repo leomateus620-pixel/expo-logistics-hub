@@ -32,6 +32,7 @@ import { useCompactDetailSheet } from '../../hooks/useCompactDetailSheet';
 import { LotWorkflowDialog, type LotWorkflow } from '../commercial/LotWorkflowDialog';
 import { LotPricing2028Panel } from './LotPricing2028Panel';
 import { LotSaleHistoryCard } from '../../sales/components/LotSaleHistoryCard';
+import { SignedSaleActions } from '../../dashboard/salesOrders/SignedSaleActions';
 import { SaleExhibitorIdentity } from '../../sales/components/SaleExhibitorEditDialog';
 import { SaleOpenSection } from '../../sales/components/SaleOpenSection';
 import { resolveLotIdentity } from '../../utils/lotIdentity';
@@ -183,6 +184,8 @@ export const PavilionModuleCard = memo(function PavilionModuleCard({
             <header><CheckCircle2 aria-hidden="true" /><span>Venda confirmada</span></header>
             <strong className="commercial-map-sale-confirmed__buyer">{saleHistory.data?.buyerName || lot.currentBuyer || (lot.buyerIdentityUnavailable ? 'Identificação indisponível' : null)}</strong>
               <SaleExhibitorIdentity lotId={lot.id} canManageSales={permissions.canManageSales && !lot.id.startsWith('reference:')} mapData={{ lots, entities }} />
+              {permissions.canManageSales && saleHistory.data?.orderId && !lot.commercialPackageRole && lot.commercialUnit !== 'FOOD_POINT' &&
+                <SignedSaleActions orderId={saleHistory.data.orderId} inventory={{ lots, entities }} />}
             <p>
               {saleHistory.data?.createdAt
                 ? `Vendido em ${saleDateTime.format(new Date(saleHistory.data.createdAt))}`
@@ -313,7 +316,7 @@ export const PavilionModuleCard = memo(function PavilionModuleCard({
       </aside>
 
       {lot && (
-        <LotWorkflowDialog key={`workflow:${lot.id}`} lot={lot} workflow={workflow} onClose={() => setWorkflow(null)} />
+        <LotWorkflowDialog key={`workflow:${lot.id}`} lot={lot} locationLabel={[resolveLotIdentity(lot, record?.entity, pavilion).title, pavilion.name].join(" · ")} workflow={workflow} onClose={() => setWorkflow(null)} />
       )}
     </>
   );

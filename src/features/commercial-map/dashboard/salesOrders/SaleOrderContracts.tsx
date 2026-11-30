@@ -1,11 +1,27 @@
+import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { scheduleCommercialMapRefresh } from '../../queries/commercialMapRefresh';
+import { archiveSaleContract, describeSalesError } from './salesOrdersService';
 import { FileText } from 'lucide-react';
 import { LotContractFileButton } from '../../components/commercial/LotContractFileButton';
 import type { SaleContract } from './salesOrdersService';
 import { fmtSaleDate } from './salesOrdersPresentation';
 
-export function SaleOrderContract({ contract, labelOf, canReplace, onReplace, showIdentifier }: {
-  contract: SaleContract; labelOf: (lotId: string) => string; canReplace: boolean; showIdentifier?: boolean; onReplace: () => void;
+export function SaleOrderContract({ contract, labelOf, canReplace, onReplace, showIdentifier, archiveOrderId }: {
+  archiveOrderId?: string | null; contract: SaleContract; labelOf: (lotId: string) => string; canReplace: boolean; showIdentifier?: boolean; onReplace: () => void;
 }) {
+  const client = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const archive = async () => {
+    if (!archiveOrderId || busy || !window.confirm(`Arquivar ${active?.originalName || 'este anexo'}? O arquivo continuará disponível no histórico da venda.`)) return;
+    setBusy(true); setError('');
+    try {
+      await archiveSaleContract(archiveOrderId, contract);
+      await scheduleCommercialMapRefresh(client);
+    } catch (failure) { setError(describeSalesError(failure)); }
+    finally { setBusy(false); }
+  };
   const active = contract.versions.find((v) => !v.supersededAt) ?? contract.versions[0];
   const formerCoverage = (contract.historicalLotIds ?? []).filter((id) => !contract.lotIds.includes(id));
   return <li className="cso-doc">
@@ -31,6 +47,8 @@ export function SaleOrderContract({ contract, labelOf, canReplace, onReplace, sh
     </div>
     <div className="cso-doc-actions">
       {active && <LotContractFileButton className="cso-secondary" version={active} />}
+      {archiveOrderId && <button type="button" className="cso-link" disabled={busy} onClick={() => void archive()}>Excluir anexo</button>}
+      {error && <p role="alert">{error}</p>}
       {canReplace && <button type="button" className="cso-link" onClick={onReplace}>Nova versão</button>}
     </div>
   </li>;

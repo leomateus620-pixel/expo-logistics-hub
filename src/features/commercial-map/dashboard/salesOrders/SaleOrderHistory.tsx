@@ -13,7 +13,7 @@ export function SaleOrderHistory({ orderId }: { orderId: string }) {
     <h3>Alterações da venda <span className="cso-count">{revisions.length}</span></h3>
     {revisions.length === 0 ? <p className="cso-state">Nenhuma revisão registrada nesta venda.</p> : <ul className="cso-revisions">{revisions.map((r) => <li key={r.id}>
       <header><strong>{r.reason}</strong><time dateTime={r.createdAt}>{new Date(r.createdAt).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}</time></header>
-      <p>{r.actorName || 'Responsável não informado'}</p>
+      <p>{r.actorName || (r.after.migration_version ? 'Migração do Mapa Comercial' : 'Responsável não informado')}</p>
       <dl>
         <div><dt>Referências técnicas anteriores</dt><dd>{lots(r.before.lots)}</dd></div>
         <div><dt>Referências técnicas após a revisão</dt><dd>{lots(r.after.lots)}</dd></div>

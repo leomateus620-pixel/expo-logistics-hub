@@ -8,6 +8,7 @@ import type { CommercialSalesOrdersSectionProps } from './CommercialSalesOrdersS
 import { AttachOrderContractDialog } from './AttachOrderContractDialog';
 import { PackageOrderRevision } from './PackageOrderRevision';
 import { ReviseSaleOrderDialog } from './ReviseSaleOrderDialog';
+import { SignedSaleActions } from './SignedSaleActions';
 import { SaleOrderContract } from './SaleOrderContracts';
 import { SaleOrderHistory } from './SaleOrderHistory';
 import { describeSalesError, fetchSaleOrderDetail, uniqueContracts, type SaleContract, type SaleOrderSummary } from './salesOrdersService';
@@ -128,6 +129,8 @@ export function SaleOrderDetail({ record, data, orgId, canManageContracts, canMa
       </div>
       <div className="cso-detail-summary-numbers"><div><span>{onlyFood ? 'Pontos ativos' : 'Espaços ativos'}</span><strong>{activeItems.length}</strong></div><div className="cso-value"><span>Valor negociado</span><strong>{formatDashboardCurrency(moneyValue(h.negotiatedTotal))}</strong></div></div>
     </header>
+    {canManageSales && h.orderId && !hasPackage && !hasPackageComponents && activeItems.some(i => i.contractState === 'SIGNED' && i.commercialUnit !== 'FOOD_POINT') &&
+      <div className="cso-space-actions"><SignedSaleActions orderId={h.orderId} inventory={data} /></div>}
     <SaleOrderDetailTabs onReady={onReady} readyData={d}>
       <TabsList className="cso-tabs-list" aria-label="Assuntos da venda">
         <TabsTrigger className="cso-tab" value="overview">Visão geral</TabsTrigger>
@@ -199,7 +202,7 @@ export function SaleOrderDetail({ record, data, orgId, canManageContracts, canMa
               {d.installments.length > 0 && <div className="cso-installments-head" aria-hidden="true"><span>Nº</span><span>Vencimento</span><span>Valor</span><span>Situação</span></div>}
               <ol className="cso-installments" start={currentInstallmentPage * INSTALLMENTS_PER_PAGE + 1}>{installments.map((item) => <li key={item.number}>
                 <span>{item.number}ª</span><span>{fmtSaleDate(item.dueDate)}</span><span>{formatDashboardCurrency(item.amount)}</span>
-                <span className={`cso-payment-state ${item.paidAt || item.paymentStatus === 'PAID' ? 'is-paid' : ''}`}>{item.paidAt || item.paymentStatus === 'PAID' ? 'Recebida' : 'Pendente'}{item.paidAt && <small>{fmtSaleDate(item.paidAt)}</small>}</span>
+                <span className={`cso-payment-state ${item.paidAt || item.paymentStatus === 'PAID' ? 'is-paid' : ''}`}>{item.paidAt || item.paymentStatus === 'PAID' ? 'Recebida' : item.paymentStatus === 'CANCELLED' ? 'Cancelada' : 'Pendente'}{item.paidAt && <small>{fmtSaleDate(item.paidAt)}</small>}</span>
               </li>)}</ol>
               {d.installments.length === 0 && <p className="cso-note">Nenhuma parcela registrada neste pedido.</p>}
               {installmentPages > 1 && <nav className="cso-pager cso-installments-pager" aria-label="Páginas de parcelas"><span>{currentInstallmentPage * INSTALLMENTS_PER_PAGE + 1}–{Math.min((currentInstallmentPage + 1) * INSTALLMENTS_PER_PAGE, d.installments.length)} de {d.installments.length} parcelas</span><div>
@@ -212,22 +215,25 @@ export function SaleOrderDetail({ record, data, orgId, canManageContracts, canMa
         </div>
       </TabsContent>
       <TabsContent value="contracts" className="cso-tab-content">
-        <section className="cso-block"><div className="cso-block-head"><h3>Contratos {contracts && <span className="cso-count">{contracts.length}</span>}</h3>
-          {canManageContracts && h.kind === 'ORDER' && orgId && activeItems.length > 0 && !hasPackageComponents && (!hasPackage || !contracts?.length) && <button type="button" className="cso-view" onClick={() => setAttachOpen({ contract: null })}><Paperclip aria-hidden="true" />Anexar contrato</button>}
+        <section className="cso-block"><div className="cso-block-head"><h3>Contratos {contracts && <span className="cso-count">{contracts.filter(c => c.isActive !== false).length}</span>}</h3>
+          {canManageContracts && h.kind === 'ORDER' && orgId && activeItems.length > 0 && !hasPackageComponents && (!hasPackage || !contracts?.length) && <button type="button" className="cso-view" onClick={() => setAttachOpen({ contract: null })}><Paperclip aria-hidden="true" />Adicionar anexos</button>}
         </div>
           <p className="cso-contract-signature"><span>Assinatura dos espaços</span><strong>{signatureSummary(currentRecord)}</strong></p>
           {hasPackageComponents && <p className="cso-note">Os três pontos pertencem ao Parque Stallonne.</p>}
           {canReconcile && <button type="button" className="cso-view" onClick={() => setReconcileOpen(true)}>Conciliar contrato do parque</button>}
           {contracts === null ? <p className="cso-state"><ShieldAlert aria-hidden="true" />Consulta de documentos restrita ao seu perfil.</p>
-            : contracts.length === 0 ? <p className="cso-state">Sem arquivo anexado.</p>
-              : <ul className="cso-docs">{contracts.map((contract) => <SaleOrderContract key={contract.contractId} contract={contract}
-                labelOf={labelOf} showIdentifier={hasPackage} canReplace={canManageContracts && activeItems.length > 0 && !hasPackageComponents && (contract.scope === 'ORDER_ITEMS'
+            : contracts.every(c => c.isActive === false) ? <p className="cso-state">Sem arquivo anexado.</p>
+              : <ul className="cso-docs">{contracts.filter(c => c.isActive !== false).map((contract) => <SaleOrderContract key={contract.contractId} contract={contract}
+                labelOf={labelOf} archiveOrderId={canManageContracts && !hasPackageComponents && !hasPackage ? h.orderId : null} showIdentifier={hasPackage} canReplace={canManageContracts && activeItems.length > 0 && !hasPackageComponents && contract.lotIds.length > 0 && (contract.scope === 'ORDER_ITEMS'
                   || activeItems.some((item) => item.commercialUnit === 'FOOD_POINT' && item.contractState === 'SIGNED'
                     && contract.lotIds.includes(item.lotId)))} onReplace={() => setAttachOpen({ contract })} />)}</ul>}
           <p className="cso-note">Arquivo anexado não comprova assinatura ou recebimento.</p>
         </section>
       </TabsContent>
       <TabsContent value="history" className="cso-tab-content">
+        {contracts?.some(c => c.isActive === false) && <section className="cso-block"><h3>Anexos arquivados</h3>
+          <ul className="cso-docs">{contracts.filter(c => c.isActive === false).map(c =>
+            <SaleOrderContract key={c.contractId} contract={c} labelOf={labelOf} canReplace={false} onReplace={() => {}} />)}</ul></section>}
         {h.kind === 'ORDER' && h.orderId && canManageSales ? <SaleOrderHistory orderId={h.orderId} /> : <p className="cso-state">Registro legado: o histórico de revisões de pedidos não se aplica a esta venda.</p>}
       </TabsContent>
     </SaleOrderDetailTabs>
