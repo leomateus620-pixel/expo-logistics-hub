@@ -1,5 +1,5 @@
 import { ARENA_CANONICAL_LAYOUT } from './arenaCanonicalLayout';
-import { officialPdfPointToLocal } from './officialReference2026';
+import { officialPdfPointToLocal } from './officialExterior2026';
 import { ARENA_FRONT_LAYOUT, EXPORURAL_SMOOTH_CONCRETE_CORRECTION } from './parkEnvironment';
 import { MIRANTE_COMPLEX } from './miranteComplexReconstruction';
 

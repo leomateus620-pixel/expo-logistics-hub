@@ -7,7 +7,7 @@ import {
   annexSourceWidthToLocal,
 } from './annexSpatialCorrections';
 import { EXPORURAL_ROAD_IDENTIFIERS } from './exporuralReference2026';
-import { OFFICIAL_REFERENCE_DATA, officialPdfPointToLocal } from './officialReference2026';
+import { RENDERED_EXTERIOR_ENTITIES, officialPdfPointToLocal } from './officialExterior2026';
 import {
   REAR_CALIBRATED_AXES,
   REAR_OFFICIAL_ANCHORS,
@@ -169,7 +169,7 @@ function worldToLocal([x, , z]: WorldRoadPoint): LocalPoint {
 }
 
 function officialEntity(identifier: string) {
-  const matches = OFFICIAL_REFERENCE_DATA.entities.filter(
+  const matches = RENDERED_EXTERIOR_ENTITIES.filter(
     (entity) => entity.publicIdentifier.trim().toLocaleUpperCase('pt-BR') === identifier,
   );
   if (matches.length !== 1) {

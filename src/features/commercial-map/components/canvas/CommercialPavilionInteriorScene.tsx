@@ -1,3 +1,4 @@
+import { readPavilionPlan } from '../../utils/loadPavilionPlan';
 import { pavilionViewRotation } from '../../utils/interiorView';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useThree } from '@react-three/fiber';
@@ -20,10 +21,9 @@ import {
   createCommercialPavilionModuleProjectionFrame,
   projectCommercialPavilionOfficialContentEnvelope,
   projectCommercialPavilionModuleRect,
-  resolveCommercialPavilionModulePlan,
   type CommercialPavilionLocalRect,
   type CommercialPavilionModulePlan,
-} from '../../utils/commercialPavilionModules';
+} from '../../utils/pavilionPlanGeometry';
 import type {
   CommercialPavilionReferenceRect,
 } from '../../data/commercialPavilionReference';
@@ -340,7 +340,7 @@ export const CommercialPavilionInteriorScene = memo(function CommercialPavilionI
   const warm = useParkAppearance() === 'warm-natural';
   const circulationFloor = usePavilionCirculationFloor(warm);
   const invalidate = useThree(state => state.invalidate);
-  const modulePlan = resolveCommercialPavilionModulePlan(entity);
+  const modulePlan = readPavilionPlan(entity.publicIdentifier);
   const bounds = useMemo(() => strategicLandmarkBounds(entity), [entity]);
   const facing = strategicLandmarkFacingRadians(entity);
   const interiorViewRotation = commercialPavilionInteriorViewRotationRadians(entity);

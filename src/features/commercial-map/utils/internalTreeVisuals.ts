@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { INTERNAL_GROUND_OWNERSHIP_RINGS } from '../data/internalGroundCoverage';
 import { COMMERCIAL_MAP_TREES } from '../data/commercialTrees';
 import { isPavilion12FrontTreeId } from '../data/pavilion12FrontTrees';
-import { OFFICIAL_REFERENCE_DATA } from '../data/officialReference2026';
+import { RENDERED_EXTERIOR_ENTITIES } from '../data/officialExterior2026';
 import { PARK_ACCESS_SPATIAL_PLAN } from '../data/parkAccessSpatialPlan';
 import { PAVILION_COURTYARD } from '../data/pavilionCourtyard';
 import { resolveParkAccessEnvironmentPresentation } from '../data/parkAccessEnvironment';
@@ -13,11 +13,11 @@ import type { CommercialMapQualityTier } from './viewport';
 // Interior commercial blocks and their intervening streets. This envelope stops
 // at their cadastral edges; it never uses the camera bounds or the regional map.
 const coreIds = new Set(['QUADRA-I', 'QUADRA-J', 'QUADRA-D', 'QUADRA-E', 'CALCADA-ARVOREDO']);
-const core = parkingConvexHull(OFFICIAL_REFERENCE_DATA.entities
+const core = parkingConvexHull(RENDERED_EXTERIOR_ENTITIES
   .filter(e => coreIds.has(e.publicIdentifier)).flatMap(e => e.geometry.coordinates[0]));
 export const INTERNAL_TREE_VISUAL_RINGS = [
   ...INTERNAL_GROUND_OWNERSHIP_RINGS, core,
-  ...OFFICIAL_REFERENCE_DATA.entities.filter(e => e.classification === 'QUADRA'
+  ...RENDERED_EXTERIOR_ENTITIES.filter(e => e.classification === 'QUADRA'
     || ['RUA-BRASIL', 'RUA-ARGENTINA', 'CALCADA-ARVOREDO', 'AREA-MOTORHOME'].includes(e.publicIdentifier))
     .map(e => e.geometry.coordinates[0]),
   ...PARK_ACCESS_SPATIAL_PLAN.benvenutoPavilionEdge.treeBand.segments.map(s => s.polygon),

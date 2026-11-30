@@ -1,7 +1,6 @@
 import { classifyDashboardLot } from '../../dashboard/commercialDashboardClassification';
 import type { CommercialLot, MapEntity } from '../../types';
 import { commercialPavilionModelBounds, createCommercialPavilionLayout, resolveCommercialPavilionDefinition } from '../../utils/commercialPavilions';
-import { resolveCommercialPavilionModulePlan } from '../../utils/commercialPavilionModules';
 import { strategicLandmarkBounds, strategicLandmarkFacingRadians, strategicLandmarkVisualHeight } from '../../utils/landmarks';
 import { createPavilionArchitectureLayout, pavilionArchitectureHeight } from '../../utils/pavilionArchitectureLayout';
 
@@ -45,7 +44,7 @@ export function pavilionSalesProgressAnchor(entity: MapEntity, progress: { sold:
   const span = Math.max(bounds.width, bounds.depth);
   const yaw = strategicLandmarkFacingRadians(entity);
   const layout = createCommercialPavilionLayout(commercialPavilionModelBounds(bounds, yaw), definition,
-    strategicLandmarkVisualHeight(entity) ?? undefined, resolveCommercialPavilionModulePlan(entity));
+    strategicLandmarkVisualHeight(entity) ?? undefined);
   const roof = layout.exterior.roof;
   const architecture = createPavilionArchitectureLayout(layout, false);
   let localX = 0;

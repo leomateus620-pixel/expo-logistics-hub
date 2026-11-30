@@ -1,3 +1,4 @@
+import { usePublicScenePolicy } from './PublicScenePolicyContext';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useThree, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -9,7 +10,7 @@ import {
   createCommercialPavilionModuleProjectionFrame,
   projectCommercialPavilionModuleRect,
   type CommercialPavilionModulePlan,
-} from '../../utils/commercialPavilionModules';
+} from '../../utils/pavilionPlanGeometry';
 import type {
   CommercialPavilionReferenceCellShape,
   CommercialPavilionReferenceRect,
@@ -523,6 +524,12 @@ export const CommercialPavilionModuleLayer = memo(function CommercialPavilionMod
   screenAlignedLabels = false,
 }: CommercialPavilionModuleLayerProps) {
   const interactive = mode === 'interior';
+  const policy = usePublicScenePolicy();
+  const canInspect = useCallback((key: string) => {
+    if (policy?.mode !== 'public-park') return true;
+    const entityId = moduleStateById.get(key)?.entityId;
+    return !!entityId && policy.interactiveEntityIds.has(entityId);
+  }, [moduleStateById, policy]);
   const [moduleBaseMesh, setModuleBaseMesh] = useDisposableInstancedMeshRef();
   const [moduleMesh, setModuleMesh] = useDisposableInstancedMeshRef();
   const [corridorMesh, setCorridorMesh] = useDisposableInstancedMeshRef();
@@ -811,11 +818,11 @@ export const CommercialPavilionModuleLayer = memo(function CommercialPavilionMod
     if (!interactive) return;
     event.stopPropagation();
     const part = event.instanceId === undefined ? null : projectedModuleParts[event.instanceId];
-    const nextId = part?.cell.id ?? null;
+    const nextId = part && canInspect(part.cell.id) ? part.cell.id : null;
     if (useCommercialMapStore.getState().hoveredModuleId === nextId) return;
     setHoveredModuleId(nextId);
     gl.domElement.style.cursor = nextId ? 'pointer' : 'grab';
-  }, [gl, interactive, projectedModuleParts, setHoveredModuleId]);
+  }, [canInspect, gl, interactive, projectedModuleParts, setHoveredModuleId]);
 
   const handlePointerOut = useCallback(() => {
     if (!interactive) return;
@@ -829,10 +836,10 @@ export const CommercialPavilionModuleLayer = memo(function CommercialPavilionMod
   ) => {
     if (!interactive) return;
     event.stopPropagation();
-    if (useCommercialMapStore.getState().hoveredModuleId === moduleId) return;
+    if (!canInspect(moduleId) || useCommercialMapStore.getState().hoveredModuleId === moduleId) return;
     setHoveredModuleId(moduleId);
     gl.domElement.style.cursor = 'pointer';
-  }, [gl, interactive, setHoveredModuleId]);
+  }, [canInspect, gl, interactive, setHoveredModuleId]);
 
   const salesToggle = useCallback((moduleId: string) => {
     const state = moduleStateById.get(moduleId) ?? null;
@@ -852,12 +859,12 @@ export const CommercialPavilionModuleLayer = memo(function CommercialPavilionMod
     if (!interactive || !isMapSelectionClick(event.delta, event.nativeEvent)) return;
     event.stopPropagation();
     const part = event.instanceId === undefined ? null : projectedModuleParts[event.instanceId];
-    if (!part) return;
+    if (!part || !canInspect(part.cell.id)) return;
     // Modo Vendas: o clique alterna o módulo no carrinho, sem abrir o card.
     if (salesToggle(part.cell.id)) return;
     const current = useCommercialMapStore.getState().selectedModuleId;
     setSelectedModuleId(current === part.cell.id ? null : part.cell.id);
-  }, [interactive, projectedModuleParts, salesToggle, setSelectedModuleId]);
+  }, [canInspect, interactive, projectedModuleParts, salesToggle, setSelectedModuleId]);
 
   const handleIrregularClick = useCallback((
     moduleId: string,
@@ -865,10 +872,10 @@ export const CommercialPavilionModuleLayer = memo(function CommercialPavilionMod
   ) => {
     if (!interactive || !isMapSelectionClick(event.delta, event.nativeEvent)) return;
     event.stopPropagation();
-    if (salesToggle(moduleId)) return;
+    if (!canInspect(moduleId) || salesToggle(moduleId)) return;
     const current = useCommercialMapStore.getState().selectedModuleId;
     setSelectedModuleId(current === moduleId ? null : moduleId);
-  }, [interactive, salesToggle, setSelectedModuleId]);
+  }, [canInspect, interactive, salesToggle, setSelectedModuleId]);
 
   useEffect(() => () => {
     moduleMaterial.dispose();

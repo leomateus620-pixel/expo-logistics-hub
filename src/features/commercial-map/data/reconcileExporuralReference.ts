@@ -1,4 +1,4 @@
-import { OFFICIAL_REFERENCE_REVISION } from './officialReference2026';
+import { OFFICIAL_REFERENCE_REVISION } from './officialExterior2026';
 import type { CommercialMapData } from '../types';
 
 const STALE_EXPORURAL_MESSAGE = [

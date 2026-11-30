@@ -1,0 +1,1 @@
+export const PUBLIC_MAP_REVISION_POLL_MS = 15_000;

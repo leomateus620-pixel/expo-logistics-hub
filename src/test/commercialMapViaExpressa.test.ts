@@ -56,7 +56,7 @@ const pavilionUtil = readFileSync(resolve(
   'src/features/commercial-map/utils/viaExpressa.ts',
 ), 'utf8');
 const cadastre = readFileSync(resolve(
-  'src/features/commercial-map/data/officialReference2026.ts',
+  'src/features/commercial-map/data/officialExterior2026.ts',
 ), 'utf8');
 
 describe('Via Expressa D2', () => {

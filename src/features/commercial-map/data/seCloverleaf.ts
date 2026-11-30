@@ -1,4 +1,4 @@
-import { officialLocalPointToPdf, officialPdfPointToLocal } from './officialReference2026';
+import { officialLocalPointToPdf, officialPdfPointToLocal } from './officialExterior2026';
 import {
   INTERCHANGE_ENVELOPES,
   REGIONAL_HIGHWAY_PALETTE,

@@ -1,7 +1,7 @@
 import { _roots } from '@react-three/fiber';
 import { useCommercialMapStore } from '../state/useCommercialMapStore';
 import { useVisitStore } from '../visit/useVisitStore';
-import { officialPdfPointToLocal } from '../data/officialReference2026';
+import { officialPdfPointToLocal } from '../data/officialExterior2026';
 import { DIAGNOSTICS_MAP_DATA } from './commercialMapDiagnosticsData';
 
 /** Opt-in fixture only; the normal/public routes never install this probe. */

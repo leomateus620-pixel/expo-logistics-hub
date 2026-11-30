@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { projectCommercialPavilionReferencePoint } from '../../data/commercialPavilionReference';
 import { commercialMapDiagnosticsEnabled } from '../../utils/performanceDiagnostics';
 import type { CommercialPavilionLayout } from '../../utils/commercialPavilions';
-import { createCommercialPavilionModuleProjectionFrame, projectCommercialPavilionModuleRect, type CommercialPavilionModulePlan } from '../../utils/commercialPavilionModules';
+import { createCommercialPavilionModuleProjectionFrame, projectCommercialPavilionModuleRect, type CommercialPavilionModulePlan } from '../../utils/pavilionPlanGeometry';
 import { COMMERCIAL_MAP_OBSTRUCTION_SELECTOR } from '../../utils/contextualViewport';
 import { layoutDimensionOnScreen, resolvePavilionDimensions, type DimensionScreenRect } from '../../utils/pavilionDimensions';
 

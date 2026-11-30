@@ -5,7 +5,7 @@ import {
   projectedCommercialMapShadowDirection,
   projectedCommercialMapShadowRotation,
 } from './commercialMapEnvironment';
-import { OFFICIAL_2026_SOURCE_MANIFEST } from './officialReference2026';
+import { OFFICIAL_2026_SOURCE_MANIFEST } from './officialExterior2026';
 
 export type RearParkingSatellitePoint = readonly [number, number];
 

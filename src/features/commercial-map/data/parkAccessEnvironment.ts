@@ -6,7 +6,7 @@ import {
   type ParkAccessPolygon,
   type ParkAccessSourceId,
 } from './parkAccessSpatialPlan';
-import { OFFICIAL_REFERENCE_DATA } from './officialReference2026';
+import { RENDERED_EXTERIOR_ENTITIES } from './officialExterior2026';
 import {
   createParkAccessPolylineRibbon,
   parkAccessEnvironmentBudget,
@@ -95,7 +95,7 @@ const PARK_ACCESS_DRIVABLE_POLYGONS = PARK_ACCESS_DRIVABLE_ROADS.map((surface) =
 
 function officialFootprints(identifiers: readonly string[]) {
   return identifiers
-    .map((identifier) => OFFICIAL_REFERENCE_DATA.entities.find(
+    .map((identifier) => RENDERED_EXTERIOR_ENTITIES.find(
       (entity) => entity.publicIdentifier === identifier,
     )?.geometry.coordinates[0])
     .filter(Boolean) as ParkAccessPolygon[];
@@ -467,7 +467,7 @@ function createAmbientTrees(reducedGraphics: boolean) {
     const segmentLength = polylineLength(segment.centerline);
     const segmentSpacing = segmentLength / (segmentBudget + 1);
     const footprintClearance = PARK_ACCESS_AMBIENT_TREE_FOOTPRINT_CLEARANCE.annexRelative;
-    const protectedFootprint = OFFICIAL_REFERENCE_DATA.entities.find(
+    const protectedFootprint = RENDERED_EXTERIOR_ENTITIES.find(
       (entity) => entity.publicIdentifier === segment.protectedIdentifier,
     )!.geometry.coordinates[0];
     const placements = sampleParkAccessPolylinePlacements(segment.centerline, {

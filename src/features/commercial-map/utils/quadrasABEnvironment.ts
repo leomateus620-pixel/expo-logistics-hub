@@ -4,7 +4,7 @@ import {
   QUADRAS_AB_SPATIAL_REFERENCE,
   type QuadrasABGroundMaterialId,
 } from '../data/quadrasABEnvironment';
-import { OFFICIAL_RENDERED_ENTITIES } from '../data/officialReference2026';
+import { RENDERED_EXTERIOR_ENTITIES } from '../data/officialExterior2026';
 import {
   buildCommercialSiteEnvironmentPlan,
   commercialSiteCellIntersectsHardMask,
@@ -168,7 +168,7 @@ function selectDetailAnchors(cells: readonly QuadrasABEnvironmentCell[], maximum
 }
 
 export function buildQuadrasABEnvironmentPlan({
-  entities = OFFICIAL_RENDERED_ENTITIES,
+  entities = RENDERED_EXTERIOR_ENTITIES,
   reducedGraphics: _legacyReducedGraphics = false,
   preserveVisitGroundPlacement: _preserveVisitGroundPlacement = false,
 }: {

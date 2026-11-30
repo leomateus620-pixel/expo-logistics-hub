@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import polygonClipping, { type MultiPolygon } from 'polygon-clipping';
 import { GENERATED_REAR_ROAD_SEGMENTS, rearRoadLocalPath } from '../data/rearParkRoadNetwork';
-import { officialPdfPointToLocal } from '../data/officialReference2026';
+import { officialPdfPointToLocal } from '../data/officialExterior2026';
 import type { Coordinate, MapEntity } from '../types';
 import type { TerritoryRoad } from '../data/territorialRoads';
 import { corridorPolygon, sampleTerritoryRoad } from './territoryRoadSampling';

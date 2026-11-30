@@ -2,7 +2,7 @@ import { QUADRAS_AB_SPATIAL_REFERENCE } from './quadrasABEnvironment';
 import { ARENA_FRONT_LAYOUT, sourceBoundsToLocal } from './parkEnvironment';
 import { NATIONS_DISTRICT_LAYOUT } from './nationsDistrict';
 import { PARK_ACCESS_SPATIAL_PLAN } from './parkAccessSpatialPlan';
-import { OFFICIAL_REFERENCE_DATA } from './officialReference2026';
+import { RENDERED_EXTERIOR_ENTITIES } from './officialExterior2026';
 import { ETNIAS_SITE_PERIMETER, etniasAdjacentSitePointToWorld } from './etniasAdjacentSite';
 import { parkingConvexHull, parkingContainsPoint } from '../utils/parkingGeometry';
 
@@ -10,7 +10,7 @@ type GroundRing = readonly (readonly [number, number])[];
 
 /** Explicit positive ownership: never treat CORE/camera bounds as the park perimeter. */
 export const INTERNAL_NATURAL_PARKING_RINGS = ['EST-EXP-VIS', 'EST-VIS'].map(id =>
-  OFFICIAL_REFERENCE_DATA.entities.find(entity => entity.publicIdentifier === id)!.geometry.coordinates[0]);
+  RENDERED_EXTERIOR_ENTITIES.find(entity => entity.publicIdentifier === id)!.geometry.coordinates[0]);
 /** The intervening land is an environmental owner, not a third selectable
  * parking area. Its corners come exclusively from the two existing polygons.
  * Keeping cadastral rings separate here was the gap reported during visual QA.

@@ -1,5 +1,5 @@
 import { ARENA_CANONICAL_LAYOUT } from './arenaCanonicalLayout';
-import { OFFICIAL_REFERENCE_DATA, officialPdfPointToLocal } from './officialReference2026';
+import { RENDERED_EXTERIOR_ENTITIES, officialPdfPointToLocal } from './officialExterior2026';
 import {
   ETHNIC_QUARTER_SOURCE_BOUNDS,
   rearRoadCorridors,
@@ -179,7 +179,7 @@ function distanceToPolygon(point: readonly [number, number], polygon: readonly (
 }
 
 const terrainPolygons = REAR_TERRAIN_PATCHES.map((patch) => sourcePolygonToLocal(patch.sourcePolygon));
-const protectedOfficialPolygons = OFFICIAL_REFERENCE_DATA.entities
+const protectedOfficialPolygons = RENDERED_EXTERIOR_ENTITIES
   // Estas três superfícies são substituídas pela apresentação calibrada.
   .filter((entity) => !['RUA-BRASILIA', 'RUA-UBIRETAMA', 'RODOVIA-RS-472']
     .includes(entity.publicIdentifier))

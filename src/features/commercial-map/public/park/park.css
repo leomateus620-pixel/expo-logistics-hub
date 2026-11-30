@@ -1,0 +1,438 @@
+.park-shell {
+  --card: 0.99 0.005 105;
+  --foreground: var(--brand-navy-900);
+  --border: 0.83 0.025 134;
+  --muted-foreground: 0.45 0.025 145;
+  --muted: 0.95 0.01 115;
+  --primary: var(--brand-indigo-500);
+  background: #f9faf5;
+  color: #233d31;
+  font-family: Inter, system-ui, sans-serif;
+  color-scheme: light;
+}
+.park-shell svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.park-shell button {
+  cursor: pointer;
+}
+.park-header {
+  position: relative;
+  z-index: 6;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: clamp(9px, 1vw, 20px);
+  min-height: 60px;
+  padding: 6px clamp(12px, 1.45vw, 28px);
+  background: oklch(var(--brand-soft-white));
+  border-bottom: 1px solid #b7c8d2;
+  color: oklch(var(--brand-navy-900));
+  box-shadow: 0 2px 7px #102e4218;
+}
+.park-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+.park-brand img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+.park-brand > div {
+  border-left: 2px solid oklch(var(--brand-gold-500));
+  padding-left: 9px;
+}
+.park-eyebrow {
+  display: block;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: oklch(var(--brand-muted-indigo));
+}
+.park-brand h1 {
+  margin: 2px 0 0;
+  font-size: clamp(15px, 1.3vw, 21px);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+}
+.park-nav,
+.park-switch,
+.park-legend {
+  display: flex;
+  align-items: center;
+}
+.park-nav {
+  flex: 1;
+  justify-content: center;
+  gap: 2px;
+}
+.park-nav button,
+.park-switch button,
+.park-area-toggle,
+.park-back button,
+.park-directory button,
+.park-message button,
+.park-detail-status button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.18;
+  font-weight: 600;
+}
+.park-nav button {
+  position: relative;
+  color: #314f66;
+  white-space: nowrap;
+}
+.park-nav button:hover,
+.park-directory button:hover {
+  background: #e5eff6;
+}
+.park-nav button[aria-pressed='true'],
+.park-area-toggle[aria-expanded='true'] {
+  background: #dfeef8;
+  color: #144e77;
+}
+.park-nav button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  height: 2px;
+  left: 9px;
+  right: 9px;
+  bottom: 4px;
+  border-radius: 1px;
+  background: #2777a8;
+}
+.park-switch {
+  flex: none;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid #9ab1bf;
+  border-radius: 10px;
+  background: #f1f6fa;
+}
+.park-switch button {
+  color: #25465c;
+  min-width: 44px;
+}
+.park-switch button[aria-pressed='true'] {
+  background: linear-gradient(155deg, #316b8d, #244e68);
+  box-shadow: inset 0 1px 0 #a9d4ea88;
+  color: #fff;
+}
+.park-switch button:disabled {
+  opacity: 0.5;
+}
+.park-legend {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 2px 8px;
+  flex: none;
+  padding-inline: 10px;
+  border-inline-start: 1px solid #cfdae2;
+}
+.park-legend span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  color: #344956;
+  font-size: 10px;
+  font-weight: 650;
+}
+.park-legend span svg {
+  width: 13px;
+  height: 13px;
+  padding: 1px;
+  border: 1px solid;
+  border-radius: 3px;
+}
+.park-legend span:nth-child(1) svg {
+  background: #dfefda;
+  color: #287446;
+}
+.park-legend span:nth-child(2) svg {
+  background: #d6e9fa;
+  color: #1e609b;
+}
+.park-legend span:nth-child(3) svg,
+.park-legend span:nth-child(4) svg {
+  background: #f4dfd9;
+  color: #9d353a;
+}
+.park-area-toggle {
+  display: none;
+}
+.park-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.park-scene {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: #e5ebd9;
+}
+.park-pin,
+.park-sector-name {
+  visibility: hidden;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+}
+.park-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid #456779;
+  border-radius: 9px;
+  background: #f9fdfff5;
+  color: #1d4563;
+  box-shadow: 0 2px 5px #162b2738;
+  font-size: 11px;
+  font-weight: 700;
+}
+.park-pin::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  width: 7px;
+  height: 7px;
+  border: solid #31523d;
+  border-width: 0 1px 1px 0;
+  background: #fcfff7;
+  transform: rotate(45deg);
+}
+.park-sector-name {
+  pointer-events: none;
+  border-left: 3px solid #6a883d;
+  padding: 2px 6px;
+  background: #fffff4da;
+  color: #253325;
+  font-size: 10px;
+  font-weight: 650;
+  border-radius: 3px;
+}
+.park-sector-name[data-sector='espaco-automovel'] {
+  border-color: #ac7836;
+}
+.park-sector-name[data-sector='industria-comercio-servicos-externo'] {
+  border-color: #54798c;
+}
+.park-scene .public-map-stage {
+  z-index: 3;
+}
+.park-back,
+.park-directory {
+  flex: none;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  overflow-x: auto;
+  padding: 3px clamp(14px, 3vw, 48px);
+  background: #fafbf6;
+  border-bottom: 1px solid #dde4d7;
+}
+.park-back strong {
+  font-size: 14px;
+  white-space: nowrap;
+}
+.park-back button {
+  padding-inline: 4px;
+}
+.park-directory {
+  padding-block: 5px;
+}
+.park-directory button {
+  border: 1px solid #d5dece;
+  background: #fff;
+}
+.park-directory svg:last-child {
+  width: 12px;
+}
+.park-lists {
+  overflow: auto;
+  flex: 1;
+  padding: 16px clamp(12px, 5vw, 76px) 60px;
+}
+.park-lists h2 {
+  font-size: 18px;
+  font-weight: 650;
+  margin: 12px 0 7px;
+}
+.park-lists .public-map-list {
+  padding: 0;
+  background: transparent;
+  overflow: visible;
+}
+.park-shell .public-map-details {
+  z-index: 4;
+  color: #223c2d;
+  background: #fffffc;
+}
+.park-message {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  gap: 12px;
+}
+.park-message strong {
+  flex-basis: 100%;
+  text-align: center;
+}
+.park-message button,
+.park-detail-status button {
+  background: #e1ecd9;
+}
+.park-detail-status {
+  position: absolute;
+  z-index: 3;
+  bottom: 14px;
+  right: 14px;
+  padding: 12px;
+  background: white;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+@media (max-width: 1260px) {
+  .park-header {
+    justify-content: space-between;
+  }
+  .park-brand {
+    margin-right: auto;
+  }
+  .park-area-toggle {
+    display: inline-flex;
+    min-height: 44px;
+    border: 1px solid #bacbd6;
+    color: #24465d;
+  }
+  .park-area-toggle svg:last-child {
+    width: 13px;
+  }
+  .park-nav {
+    display: none;
+  }
+  .park-nav[data-open='true'] {
+    position: absolute;
+    display: grid;
+    top: 100%;
+    right: 8px;
+    min-width: min(300px, 95vw);
+    max-height: 70dvh;
+    overflow: auto;
+    justify-content: stretch;
+    padding: 6px;
+    border: 1px solid #b9cbd6;
+    border-radius: 10px;
+    background: #f9fbfd;
+    box-shadow: 0 8px 24px #11344d33;
+  }
+  .park-nav button {
+    justify-content: flex-start;
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .park-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: 6px;
+    row-gap: 1px;
+    padding: 5px 8px;
+    min-height: 55px;
+  }
+  .park-brand {
+    grid-column: 1;
+    grid-row: 1;
+    gap: 5px;
+  }
+  .park-brand img {
+    width: 24px;
+    height: 24px;
+  }
+  .park-brand > div {
+    padding-left: 5px;
+  }
+  .park-eyebrow {
+    font-size: 7px;
+  }
+  .park-brand h1 {
+    font-size: 15px;
+    margin: 0;
+  }
+  .park-legend {
+    grid-column: 1;
+    grid-row: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1px 5px;
+    padding: 0;
+    border: 0;
+  }
+  .park-legend span {
+    font-size: 8px;
+    gap: 2px;
+  }
+  .park-legend span svg {
+    width: 10px;
+    height: 10px;
+  }
+  .park-area-toggle {
+    grid-column: 2;
+    grid-row: 1/3;
+    gap: 3px;
+    padding: 4px;
+  }
+  .park-switch {
+    grid-column: 3;
+    grid-row: 1/3;
+  }
+  .park-switch button {
+    padding: 0;
+  }
+  .park-switch span {
+    display: none;
+  }
+  .park-shell .public-map-details {
+    right: 8px;
+    bottom: 8px;
+    width: calc(100% - 16px);
+    max-height: 59dvh;
+  }
+}
+.park-update {
+  position: absolute;
+  z-index: 2;
+  left: 12px;
+  bottom: 12px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #fffffa;
+  font-size: 12px;
+}

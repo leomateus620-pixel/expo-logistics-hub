@@ -1,0 +1,195 @@
+{
+  "B1": {
+    "projection": {
+      "coordinateTransform": "quarter-turn-clockwise",
+      "fit": "metric-contain",
+      "metricWidthM": 52.7,
+      "metricDepthM": 22.84
+    },
+    "corridors": [],
+    "wallAccesses": []
+  },
+  "B2": {
+    "projection": {
+      "coordinateTransform": "quarter-turn-clockwise",
+      "fit": "metric-contain",
+      "metricWidthM": 35,
+      "metricDepthM": 33,
+      "alignX": "center",
+      "alignZ": "center"
+    },
+    "corridors": [
+      {
+        "id": "north-distribution",
+        "label": "Circulação norte",
+        "kind": "main",
+        "centerX": 0.5,
+        "centerZ": 0.15151515151515152,
+        "width": 1,
+        "depth": 0.12121212121212122
+      },
+      {
+        "id": "central-distribution",
+        "label": "Circulação central",
+        "kind": "main",
+        "centerX": 0.5,
+        "centerZ": 0.5,
+        "width": 1,
+        "depth": 0.15151515151515155
+      },
+      {
+        "id": "south-distribution",
+        "label": "Circulação sul",
+        "kind": "main",
+        "centerX": 0.5,
+        "centerZ": 0.8484848484848484,
+        "width": 1,
+        "depth": 0.12121212121212122
+      }
+    ],
+    "wallAccesses": [
+      {
+        "id": "north-transverse-access",
+        "corridorId": "north-distribution",
+        "edges": [
+          "left",
+          "right"
+        ],
+        "kind": "gate",
+        "showMarker": true,
+        "sourcePrecision": "official-metric"
+      },
+      {
+        "id": "central-transverse-access",
+        "corridorId": "central-distribution",
+        "edges": [
+          "left",
+          "right"
+        ],
+        "kind": "gate",
+        "showMarker": true,
+        "sourcePrecision": "official-metric"
+      },
+      {
+        "id": "south-transverse-access",
+        "corridorId": "south-distribution",
+        "edges": [
+          "left",
+          "right"
+        ],
+        "kind": "gate",
+        "showMarker": true,
+        "sourcePrecision": "official-metric"
+      }
+    ]
+  },
+  "B3": {
+    "projection": {
+      "coordinateTransform": "identity",
+      "fit": "stretch"
+    },
+    "corridors": [],
+    "wallAccesses": []
+  },
+  "B4": {
+    "projection": {
+      "coordinateTransform": "identity",
+      "fit": "metric-contain",
+      "metricWidthM": 21.7,
+      "metricDepthM": 35,
+      "alignX": "center",
+      "alignZ": "end"
+    },
+    "corridors": [],
+    "wallAccesses": []
+  },
+  "B5": {
+    "projection": {
+      "coordinateTransform": "identity",
+      "fit": "metric-contain",
+      "metricWidthM": 19.8,
+      "metricDepthM": 37.8,
+      "alignX": "center",
+      "alignZ": "end"
+    },
+    "corridors": [],
+    "wallAccesses": []
+  },
+  "B6": {
+    "projection": {
+      "coordinateTransform": "identity",
+      "fit": "stretch",
+      "metricWidthM": 32,
+      "metricDepthM": 44.48
+    },
+    "corridors": [],
+    "wallAccesses": []
+  },
+  "B8": {
+    "projection": {
+      "coordinateTransform": "identity",
+      "fit": "metric-contain",
+      "metricWidthM": 25.5,
+      "metricDepthM": 43.5,
+      "alignX": "center",
+      "alignZ": "end"
+    },
+    "corridors": [],
+    "wallAccesses": []
+  },
+  "B10": {
+    "projection": {
+      "coordinateTransform": "identity",
+      "fit": "metric-contain",
+      "metricWidthM": 49.9,
+      "metricDepthM": 18.3,
+      "alignX": "center",
+      "alignZ": "end"
+    },
+    "corridors": [],
+    "wallAccesses": [
+      {
+        "id": "front-central-door",
+        "label": "Entrada principal",
+        "wall": "front",
+        "centerAlongWallM": 24.95,
+        "openingWidthM": 3,
+        "openingHeightM": 3.5,
+        "kind": "entrance",
+        "sourcePrecision": "official-metric"
+      },
+      {
+        "id": "rear-west-door",
+        "label": "Entrada e saída norte",
+        "wall": "rear",
+        "centerAlongWallM": 2.45,
+        "openingWidthM": 2.4,
+        "openingHeightM": 2.1,
+        "kind": "entrance",
+        "sourcePrecision": "plan-traced"
+      },
+      {
+        "id": "right-north-isolated-gate",
+        "label": "Portão isolado norte",
+        "wall": "right",
+        "centerAlongWallM": 4.675,
+        "openingWidthM": 3.5,
+        "openingHeightM": 3.3,
+        "kind": "gate",
+        "sourcePrecision": "plan-traced",
+        "connectsTo": "PAVILION_11_SHEET_02"
+      },
+      {
+        "id": "right-south-isolated-gate",
+        "label": "Portão isolado sul",
+        "wall": "right",
+        "centerAlongWallM": 13.625,
+        "openingWidthM": 3.5,
+        "openingHeightM": 3.3,
+        "kind": "gate",
+        "sourcePrecision": "plan-traced",
+        "connectsTo": "PAVILION_11_SHEET_02"
+      }
+    ]
+  }
+}

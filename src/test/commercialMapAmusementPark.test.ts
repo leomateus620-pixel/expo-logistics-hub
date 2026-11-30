@@ -15,7 +15,7 @@ const parkSource = read('src/features/commercial-map/components/canvas/Amusement
 const environmentSource = read('src/features/commercial-map/components/canvas/CommercialMapEnvironment.tsx');
 const environmentConfigSource = read('src/features/commercial-map/data/commercialMapEnvironment.ts');
 const canvasSource = read('src/features/commercial-map/components/canvas/CommercialMapCanvas.tsx');
-const officialSource = read('src/features/commercial-map/data/officialReference2026.ts');
+const officialSource = read('src/features/commercial-map/data/officialExterior2026.ts');
 const packageJson = JSON.parse(read('package.json')) as {
   dependencies: Record<string, string>;
 };

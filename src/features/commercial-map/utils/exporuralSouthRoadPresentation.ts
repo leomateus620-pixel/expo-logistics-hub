@@ -1,6 +1,6 @@
 import { ShapeUtils, Vector2 } from 'three';
 import polygonClipping, { type MultiPolygon } from 'polygon-clipping';
-import { officialPdfPointToLocal } from '../data/officialReference2026';
+import { officialPdfPointToLocal } from '../data/officialExterior2026';
 import type { Coordinate, MapEntity } from '../types';
 import type { PlanarSurfaceCut } from './planarSurfaceGeometry';
 

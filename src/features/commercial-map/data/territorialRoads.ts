@@ -2,7 +2,7 @@ import { ARENA_CANONICAL_LAYOUT } from './arenaCanonicalLayout';
 import context from './territoryContext.generated.json';
 import { clipContextRoad } from './commercialMapSpatialBounds';
 import { retainedTerritoryAccessRoad } from './accessJunctionReconstruction';
-import { officialPdfPointToLocal } from "./officialReference2026";
+import { officialPdfPointToLocal } from "./officialExterior2026";
 const source = context.provenance;
 
 export type TerritoryPoint = readonly [number, number];

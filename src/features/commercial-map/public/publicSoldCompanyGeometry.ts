@@ -1,5 +1,5 @@
 import polygonClipping from 'polygon-clipping';
-import { OFFICIAL_2026_CARTOGRAPHIC_LOT_GAP } from '../data/officialReference2026';
+import { OFFICIAL_2026_CARTOGRAPHIC_LOT_GAP } from '../data/officialExterior2026';
 import type { Coordinate, MapEntity } from '../types';
 import { lotPresentationTop } from '../utils/externalLotPresentation';
 import { isSelfIntersecting, polygonAreaMapUnits, withoutClosingPoint } from '../utils/geometry';

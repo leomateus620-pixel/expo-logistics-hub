@@ -55,3 +55,6 @@ project_id = "btfaumhroqtqzxomqorx"
 
   [functions.park-weather-worker]
     verify_jwt = false
+
+  [functions.public-park-logo]
+    verify_jwt = false

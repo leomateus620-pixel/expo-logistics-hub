@@ -3,7 +3,7 @@ import {
   PARK_ACCESS_SPATIAL_PLAN,
   type ParkAccessPoint,
 } from '../data/parkAccessSpatialPlan';
-import { OFFICIAL_REFERENCE_DATA } from '../data/officialReference2026';
+import { RENDERED_EXTERIOR_ENTITIES } from '../data/officialExterior2026';
 import type { ParkAccessGateKey } from './parkAccessArchitecture';
 import type {
   ParkAccessFlatSupportSurface,
@@ -27,7 +27,7 @@ const SUPPORTED_FLAT_CLASSIFICATIONS = new Set([
 ]);
 
 export const PARK_ACCESS_OFFICIAL_FLAT_SUPPORT_SURFACES: readonly ParkAccessFlatSupportSurface[] = (
-  OFFICIAL_REFERENCE_DATA.entities
+  RENDERED_EXTERIOR_ENTITIES
     .filter((entity) => SUPPORTED_FLAT_CLASSIFICATIONS.has(entity.classification))
     .map((entity) => ({
       id: entity.publicIdentifier,

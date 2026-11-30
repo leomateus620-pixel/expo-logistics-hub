@@ -4,7 +4,7 @@ import {
   type CommercialPavilionReferenceRect as Rect,
 } from '../data/commercialPavilionReference';
 import { PAVILION_DIMENSION_ANNOTATIONS, type DimensionRectReference, type PavilionDimensionAnnotation } from '../data/pavilionDimensionAnnotations';
-import { createCommercialPavilionModuleProjectionFrame, type CommercialPavilionModulePlan } from './commercialPavilionModules';
+import { createCommercialPavilionModuleProjectionFrame, type CommercialPavilionModulePlan } from './pavilionPlanGeometry';
 
 export interface ResolvedPavilionDimension extends PavilionDimensionAnnotation {
   startPoint: Point;

@@ -1,6 +1,6 @@
 import type { MapEntity } from '../types';
 import polygonClipping, { type Ring } from 'polygon-clipping';
-import { OFFICIAL_REFERENCE_DATA, officialPdfPointToLocal } from './officialReference2026';
+import { RENDERED_EXTERIOR_ENTITIES, officialPdfPointToLocal } from './officialExterior2026';
 import { PAVILION_COURTYARD } from './pavilionCourtyard';
 import { pointInPolygon } from '../utils/spatialSurface';
 
@@ -26,7 +26,7 @@ const existingConcreteRings = PAVILION_COURTYARD.hardscape.find(rings => correct
 if (!existingConcreteRings) throw new Error('Pavilion 12 tree placements require the existing concrete frontage.');
 // The shared hardscape continues to P8/P13/P3. The support proxy stops at
 // B3's frontage so an isolated visit does not acquire those other sidewalks.
-const pavilionRing = OFFICIAL_REFERENCE_DATA.entities.find(entity => entity.publicIdentifier === 'B3')!.geometry.coordinates[0];
+const pavilionRing = RENDERED_EXTERIOR_ENTITIES.find(entity => entity.publicIdentifier === 'B3')!.geometry.coordinates[0];
 const minX = Math.min(...pavilionRing.map(point => point[0])), maxX = Math.max(...pavilionRing.map(point => point[0]));
 const frontZ = Math.min(...pavilionRing.map(point => point[1]));
 const concreteStartZ = Math.min(...existingConcreteRings[0].map(point => point[1]));

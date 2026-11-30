@@ -1,5 +1,5 @@
 import type { Coordinate } from '../types';
-import { officialPdfPointToLocal } from './officialReference2026';
+import { officialPdfPointToLocal } from './officialExterior2026';
 
 export type QuadrasABGroundMaterialId =
   | 'maintained-grass'

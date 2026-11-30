@@ -1,9 +1,9 @@
 import polygonClipping, { type MultiPolygon, type Ring } from 'polygon-clipping';
-import { OFFICIAL_REFERENCE_ENTITIES } from './officialReference2026';
+import { OFFICIAL_EXTERIOR_ENTITIES } from './officialExterior2026';
 import { PARK_ACCESS_SPATIAL_PLAN, type ParkAccessPoint, type ParkAccessPolygon } from './parkAccessSpatialPlan';
 
 const footprint = (id: string) => {
-  const entity = OFFICIAL_REFERENCE_ENTITIES.find(candidate => candidate.publicIdentifier === id);
+  const entity = OFFICIAL_EXTERIOR_ENTITIES.find(candidate => candidate.publicIdentifier === id);
   if (!entity) throw new Error(`Missing courtyard anchor ${id}`);
   return entity.geometry.coordinates[0];
 };
@@ -42,7 +42,7 @@ const avenue = PARK_ACCESS_SPATIAL_PLAN.roadSurfaces.find(s => s.id === 'benvenu
 // subtraction by the avenue below trims this envelope exactly to that edge.
 const courtyardAvenueEdgeZ = Math.max(...PARK_ACCESS_SPATIAL_PLAN.benvenutoPavilionEdge
   .courtyardCurb.map(p => p[1]));
-const protectedPolygons = OFFICIAL_REFERENCE_ENTITIES
+const protectedPolygons = OFFICIAL_EXTERIOR_ENTITIES
   .filter(entity => !['ROAD', 'PEDESTRIAN_PATH', 'LANDSCAPE', 'PARKING'].includes(entity.classification))
   .filter(entity => !retiredFrontageMasks.includes(entity.publicIdentifier as 'B33'))
   .filter(entity => {
@@ -51,7 +51,7 @@ const protectedPolygons = OFFICIAL_REFERENCE_ENTITIES
       && b.maxZ >= p1.maxZ - gap && b.minZ <= p12.maxZ;
   })
   .map(entity => polygon(entity.geometry.coordinates[0]));
-const roadPolygons = OFFICIAL_REFERENCE_ENTITIES
+const roadPolygons = OFFICIAL_EXTERIOR_ENTITIES
   .filter(entity => ['ROAD', 'PEDESTRIAN_PATH'].includes(entity.classification))
   .map(entity => polygon(entity.geometry.coordinates[0]));
 const road = polygonClipping.difference(polygonClipping.union(

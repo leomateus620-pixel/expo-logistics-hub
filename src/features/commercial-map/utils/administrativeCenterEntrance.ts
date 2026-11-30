@@ -1,4 +1,4 @@
-import { OFFICIAL_REFERENCE_ENTITIES } from '../data/officialReference2026';
+import { OFFICIAL_EXTERIOR_ENTITIES } from '../data/officialExterior2026';
 import type { StrategicLandmarkBounds } from './landmarks';
 import { COMMERCIAL_MAP_GROUND_ELEVATION } from '../constants';
 
@@ -21,7 +21,7 @@ export interface AdministrativeCenterEntranceLayout {
   streetEdgeZ: number;
 }
 
-const argentina = OFFICIAL_REFERENCE_ENTITIES.find(entity => entity.publicIdentifier === 'RUA-ARGENTINA')!;
+const argentina = OFFICIAL_EXTERIOR_ENTITIES.find(entity => entity.publicIdentifier === 'RUA-ARGENTINA')!;
 const STREET_EDGE_Z = Math.max(...argentina.geometry.coordinates[0].map(point => point[1]));
 
 /** The parent already applies yaw PI/2. +X therefore projects toward Argentina,

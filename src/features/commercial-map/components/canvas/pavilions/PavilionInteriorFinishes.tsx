@@ -3,7 +3,7 @@ import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import polygonClipping, { type Polygon } from 'polygon-clipping';
 import { projectCommercialPavilionReferencePoint, type CommercialPavilionReferenceProjectionFrame } from '../../../data/commercialPavilionReference';
-import { projectCommercialPavilionModuleRect, type CommercialPavilionModulePlan, type NormalizedCommercialPavilionRect } from '../../../utils/commercialPavilionModules';
+import { projectCommercialPavilionModuleRect, type CommercialPavilionModulePlan, type NormalizedCommercialPavilionRect } from '../../../utils/pavilionPlanGeometry';
 import { useWarmParkTexture } from '../warmParkTextures';
 
 const NO_RAYCAST = () => undefined;

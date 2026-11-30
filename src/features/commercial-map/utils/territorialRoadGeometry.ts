@@ -17,7 +17,7 @@ import {
   GENERATED_REAR_ROAD_SEGMENTS,
   rearRoadLocalPath,
 } from "../data/rearParkRoadNetwork";
-import { OFFICIAL_REFERENCE_DATA, officialPdfPointToLocal } from '../data/officialReference2026';
+import { RENDERED_EXTERIOR_ENTITIES, officialPdfPointToLocal } from '../data/officialExterior2026';
 import { ACCESS_JUNCTION } from '../data/accessJunctionReconstruction';
 import { PARK_ACCESS_SPATIAL_PLAN } from '../data/parkAccessSpatialPlan';
 import { accessCircle, accessCorridor } from './accessJunctionGeometry';
@@ -224,7 +224,7 @@ export function buildTerritoryRoadGeometry(ubiretamaPresentation?: UbiretamaRoad
   const surfaces = UNIFIED_TERRITORY_ROADS.map((road, index) => roadSurface(road, index));
   // The official frontage and Brasil polygon own their existing top surface.
   // Trim the generated ribbons to their exact mouths, never stack asphalt.
-  const officialMouths: MultiPolygon[] = OFFICIAL_REFERENCE_DATA.entities
+  const officialMouths: MultiPolygon[] = RENDERED_EXTERIOR_ENTITIES
     .filter(e => ['AV-IMIGRANTES', 'RUA-BRASIL'].includes(e.publicIdentifier))
     .map(e => [e.geometry.coordinates.map(r => r.map(p => [p[0], p[1]]))]);
   officialMouths.push(ACCESS_OWNERSHIP_CUT);

@@ -8,10 +8,10 @@ export interface PublicFocusBounds {
 }
 
 /** Visual context never grants commercial access. Membership comes from the RPC. */
-export interface PublicExternalScenePolicy {
-  mode: 'public-external';
-  vegetationEnabled: false;
-  contextAppearance: 'grayscale';
+export type PublicExternalScenePolicy = (
+  | { mode: 'public-external'; vegetationEnabled: false; contextAppearance: 'grayscale' }
+  | { mode: 'public-park'; vegetationEnabled: true; contextAppearance: 'natural' }
+) & {
   activeScope: ReadonlySet<string>;
   interactiveEntityIds: ReadonlySet<string>;
   interactiveLotIds: ReadonlySet<string>;

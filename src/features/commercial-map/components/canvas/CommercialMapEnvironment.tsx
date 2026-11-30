@@ -74,6 +74,7 @@ import { EssentialSceneLayer } from './EssentialSceneLayer';
 import type { UbiretamaRoadPresentation } from '../../utils/ubiretamaRoadPresentation';
 
 interface CommercialMapEnvironmentProps {
+  staticDaylight?: boolean;
   active?: boolean;
   extent: CommercialMapEnvironmentExtent;
   ubiretamaPresentation?: UbiretamaRoadPresentation | null;
@@ -1210,6 +1211,7 @@ export function CommercialMapSceneEnvironment({
 }
 
 export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
+  staticDaylight = false,
   active = true,
   extent,
   shadowExtent = extent,
@@ -1538,6 +1540,7 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
     const groundMaterials = [normalGroundMaterial, hydrologicalGroundMaterial];
     try {
       for (const groundMaterial of groundMaterials) {
+        if (staticDaylight && groundMaterial === hydrologicalGroundMaterial) continue;
         if (outerGround) outerGround.material = groundMaterial;
         if (outerGround) gl.compile(outerGround, camera, scene);
       }
@@ -1565,6 +1568,7 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
     invalidate,
     normalGroundMaterial,
     requestSunrise,
+    staticDaylight,
     scene,
   ]);
 
@@ -1771,7 +1775,7 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
       {/* Sky and sun blend towards the night palette inside their shaders;
           the frame loop owns light colours/intensities from the first frame. */}
       <primitive object={sky} dispose={null} />
-      <primitive object={celestialSun} dispose={null} />
+      {!staticDaylight && <primitive object={celestialSun} dispose={null} />}
       <primitive object={sunTarget} dispose={null} />
       <primitive object={sunLight} dispose={null} />
       <ambientLight
@@ -1806,11 +1810,11 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
       </group>
       </group>
       {/* Motion keeps the same effects; the DPR owner controls framebuffer cost. */}
-      <SunrisePostProcessing
+      {staticDaylight ? <SunrisePostProcessing qualityTier="reduced" enabled={false} /> : <SunrisePostProcessing
         qualityTier={qualityTier}
         enabled={active}
         interactionActive={active && cameraNavigating}
-      />
+      />}
     </>
   );
 });
