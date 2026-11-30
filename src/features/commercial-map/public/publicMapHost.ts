@@ -1,5 +1,7 @@
 /** Domínio dedicado exclusivamente aos links públicos do Mapa Comercial. */
 export const PUBLIC_MAP_CANONICAL_ORIGIN = 'https://mapafenasoja.com';
+export const PUBLIC_PARK_PATH = '/parque-completo';
+export const PUBLIC_PARK_URL = PUBLIC_MAP_CANONICAL_ORIGIN + PUBLIC_PARK_PATH;
 
 const PUBLIC_MAP_HOSTS = new Set(['mapafenasoja.com', 'www.mapafenasoja.com']);
 const INTERNAL_HOSTS = new Set(['fenasojagestao.com', 'www.fenasojagestao.com']);
@@ -45,7 +47,7 @@ export function resolveCanonicalRedirect(location: Loc): string | null {
     const scope = params.get('area');
     if (scope && /^(?:exporural|industria-comercio-servicos-externo|espaco-automovel|pavilhoes|pavilhao-(?:1|3|5|7|8|12|13|14))$/.test(scope)) safe.set('area', scope);
     if (params.get('vista') === 'lista') safe.set('vista', 'lista');
-    return PUBLIC_MAP_CANONICAL_ORIGIN + '/parque-completo' + (safe.toString() ? '?' + safe : '');
+    return PUBLIC_PARK_URL + (safe.toString() ? '?' + safe : '');
   }
   if (host === 'www.mapafenasoja.com') return `${PUBLIC_MAP_CANONICAL_ORIGIN}${rest}`;
   if (host === 'fenasojagestao.com' || isInternalAlias) {

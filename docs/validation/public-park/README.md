@@ -4,6 +4,8 @@ A entrada pública é [mapafenasoja.com/parque-completo](https://mapafenasoja.co
 
 ## Publicação homologada
 
+Na Gestão, o diálogo **Links públicos** inclui o cartão **Parque Completo** abaixo das áreas externas. O cartão abre ou copia o endereço canônico. A consulta de ativação retorna apenas um booleano. Em caso de retirada, o cartão indica que a publicação está pausada.
+
 A referência independente é a relação de lotes comerciais vigentes por projeto, UUID de segmento, UUID do pavilhão pai e as doze exceções cadastrais revisadas do Automóvel. A migração de revisão compara o SHA-256 dos UUIDs dos lotes em ordem, a quantidade e o conjunto exato com os resultados do escopo dedicado. Qualquer diferença impede a inclusão. O projeto aprovado é `0538d132-34dd-4347-a33c-526edac7339c`. A tabela apresenta o inventário do banco conferido pelo conector Lovable. Os testes de navegador usam vendas sintéticas.
 
 | Área publicada | Entidade do mapa | UUID canônico de segmento ou de pavilhão | Itens |
@@ -44,6 +46,7 @@ Cada consulta usa a chave pública anônima, omite credenciais de sessão e usa 
 | Interior | [Pavilhão](desktop-pavilhao.jpg) | [Pavilhão](celular-pavilhao.jpg) |
 | Ficha | [Lote](desktop-ficha.jpg) | [Lote](celular-ficha.jpg) |
 | Lista | [Lista](desktop-lista.jpg) | [Lista](celular-lista.jpg) |
+| Links públicos na Gestão | [Cartão do parque](desktop-links.jpg) | [Cartão do parque](celular-links.jpg) |
 
 A cena usa o mesmo CommercialMapCanvas e as plantas nativas da Gestão. Os terrenos, vias, pavilhões e marcos vêm do mesmo modelo. Na Exporural, o código cartográfico do perímetro conserva o modo de contorno e as cotas originais de pavimentação. Na Avenida Benvenuto de Conti e na Praça das Nações, o piso e as estruturas residentes entram no primeiro quadro utilizável. O teste usa raios verticais sobre a cartografia aprovada e as mesmas posições de câmera. [Exporural](superficie-parque-exporural.jpg) · [Avenida](superficie-parque-benvenuto.jpg) · [Praça](superficie-parque-nacoes.jpg) · [Amostras de superfícies](superficies.json)
 

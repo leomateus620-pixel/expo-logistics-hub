@@ -32,7 +32,7 @@ import {
 } from 'lucide-react';
 import { probeCommercialMapWebGL2 } from '../../hooks/useWebGLAvailability';
 import { getPublicArea } from '../publicAreaRegistry';
-import { PUBLIC_MAP_CANONICAL_ORIGIN } from '../publicMapHost';
+import { PUBLIC_PARK_PATH, PUBLIC_PARK_URL } from '../publicMapHost';
 import { PUBLIC_MAP_REVISION_POLL_MS } from '../publicRevisionInterval';
 import { PublicLotList } from '../PublicLotList';
 import { PublicLotDetails } from '../PublicLotDetails';
@@ -44,7 +44,6 @@ import {
   getLots,
   getManifest,
   ParkUnavailable,
-  PARK_PATH,
   scopeName,
   sectorNames,
   trackPark,
@@ -226,7 +225,7 @@ export default function PublicParkPage() {
       const search = new URLSearchParams();
       if (next) search.set('area', next);
       if (asList) search.set('vista', 'lista');
-      void navigate({ pathname: PARK_PATH, search: search.toString() }, { replace, state });
+      void navigate({ pathname: PUBLIC_PARK_PATH, search: search.toString() }, { replace, state });
     },
     [navigate],
   );
@@ -276,7 +275,7 @@ export default function PublicParkPage() {
         ?.setAttribute('content', document.title);
     const canonical = document.createElement('link');
     canonical.rel = 'canonical';
-    canonical.href = PUBLIC_MAP_CANONICAL_ORIGIN + PARK_PATH;
+    canonical.href = PUBLIC_PARK_URL;
     document.head.append(canonical);
     return () => canonical.remove();
   }, []);

@@ -62,8 +62,11 @@ export async function verifyPark({
   const list = (view = null) => value('SELECT public_park_inventory($1,null) value', [view]);
   const manifest = (view = null) => value('SELECT public_park_manifest($1) value', [view]);
   const sheet = (slug, n) => value('SELECT public_park_lot($1,$2) value', [slug, id(n)]);
+  const published = () => value('SELECT public_park_is_published() value');
+  assert.equal(await published(), false);
   await assert.rejects(() => list(), /PARK_UNAVAILABLE/);
   await asOwner('UPDATE app_private.park_publication SET active=true');
+  assert.equal(await published(), true);
   const exterior = await list();
   assert.equal(new Set(exterior.map((l) => l.id)).size, exterior.length);
   assert(!exterior.some((l) => l.id === id(14) || l.id === id(15)));
@@ -186,6 +189,7 @@ export async function verifyPark({
   const context = await value('SELECT public_park_geometry() value');
   assert(!context.some((s) => s.roof === pavilion));
   await asOwner('UPDATE app_private.park_publication SET active=false');
+  assert.equal(await published(), false);
   await assert.rejects(() => manifest(), /PARK_UNAVAILABLE/);
   assert.deepEqual(await Promise.all([rural, industry, auto, pavilion].map((slug) => inventory(slug))), dedicated);
   assert.deepEqual(await detail(14, pavilion), originalDetail);

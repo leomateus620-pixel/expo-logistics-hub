@@ -2,7 +2,6 @@ import type { MapClassification } from '../../types';
 import { getPublicArea } from '../publicAreaRegistry';
 import type { PublicLot } from '../publicMapTypes';
 
-export const PARK_PATH = '/parque-completo';
 export const sectorNames: Record<string, string> = {
   exporural: 'Exporural',
   'industria-comercio-servicos-externo': 'Indústria, Comércio e Serviços — área externa',
@@ -63,6 +62,8 @@ async function request(path: string, body: object, signal?: AbortSignal) {
 }
 const rpc = (name: string, body: object, signal?: AbortSignal) =>
   request('/rest/v1/rpc/public_park_' + name, body, signal);
+
+export const getParkPublicationStatus = (signal: AbortSignal): Promise<boolean> => rpc('is_published', {}, signal);
 
 export async function getManifest(view: string | null, signal: AbortSignal): Promise<ParkManifest> {
   const data: ParkManifest = await rpc('manifest', { _view: view }, signal);

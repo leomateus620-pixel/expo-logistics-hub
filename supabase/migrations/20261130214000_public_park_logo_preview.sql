@@ -47,3 +47,11 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION public.public_park_lot(text,uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.public_park_lot(text,uuid) TO anon,authenticated;
+
+-- The sharing dialog checks the release without loading any lots or tokens.
+CREATE OR REPLACE FUNCTION public.public_park_is_published() RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
+  SELECT EXISTS (SELECT 1 FROM app_private.park_active_scopes)
+$$;
+REVOKE ALL ON FUNCTION public.public_park_is_published() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.public_park_is_published() TO anon,authenticated;

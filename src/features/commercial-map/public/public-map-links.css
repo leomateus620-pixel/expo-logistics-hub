@@ -87,6 +87,37 @@
 .public-map-links__tile :focus-visible, .public-map-links__state button:focus-visible { outline: 2px solid #176c60; outline-offset: 1px; }
 .public-map-links__state { display: grid; justify-items: start; gap: 8px; padding: 12px 4px; font-size: 14px; }
 .public-map-links__state button { padding: 8px 0; color: #146657; font-weight: 700; text-decoration: underline; }
+.public-map-links__park-group { margin-top: 16px; }
+.public-map-links__park-card {
+  --glyph-bg: #ffffff17;
+  --glyph-ink: #f4dc98;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #708877;
+  border-inline-start: 4px solid #c6a656;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #153e43, #235548);
+  color: #fffaf0;
+}
+.public-map-links__park-card a, .public-map-links__park-state {
+  display: flex; min-width: 0; flex: 1; align-items: center; gap: 12px;
+  border-radius: 8px; padding: 8px;
+}
+.public-map-links__park-card .public-map-links__glyph { flex: none; width: 40px; height: 40px; }
+.public-map-links__park-text { display: grid; flex: 1; gap: 2px; }
+.public-map-links__park-text strong { font-size: 16px; line-height: 1.25; }
+.public-map-links__park-text > span { color: #dfebe2; font-size: 12px; line-height: 1.4; }
+.public-map-links__park-card a > svg { flex: none; width: 18px; height: 18px; color: #e6d597; }
+.public-map-links__park-card button {
+  display: grid; min-height: 44px; min-width: 44px; place-items: center;
+  border-inline-start: 1px solid #ffffff36; border-radius: 7px;
+  padding: 6px; color: #e4eee5; font-size: 12px;
+}
+.public-map-links__park-card button svg { width: 17px; height: 17px; }
+.public-map-links__park-card a:hover, .public-map-links__park-card button:hover { background: #ffffff14; }
+.public-map-links__park-card :focus-visible { outline: 2px solid #f3ce76; outline-offset: 1px; }
 @media (max-width: 560px) {
   .public-map-links__header { padding: 16px 48px 16px 14px; gap: 3px 10px; }
   .public-map-links__body { padding: 14px; }
