@@ -87,7 +87,7 @@ async function mapPick(page, scope, mobile) {
       continue;
     }
     const request = (await calls(page))
-      .filter((r) => r.name === 'public_park_inventory' && JSON.parse(r.body)._lot)
+      .filter((r) => r.name === 'public_park_lot' && JSON.parse(r.body)._lot)
       .at(-1);
     const id = request && JSON.parse(request.body)._lot;
     const picked = fixture.lots.find((l) => l.id === id);
@@ -109,6 +109,7 @@ async function publishSale(page, lot, automatic) {
   );
   assert(await page.evaluate(() => window.qaCanvas === document.querySelector('.park-scene canvas')));
   assert((await page.locator('.public-map-details').getByText('Empresa homologada', { exact: true }).count()) > 0);
+  await page.waitForFunction(() => document.querySelector('.public-map-details img')?.naturalWidth === 96);
 }
 async function resources(page) {
   return page.evaluate(() => {
@@ -147,7 +148,7 @@ async function resources(page) {
       );
       rec.initialPlans = initial.filter((n) => /^pavilion\d+CommercialReference/.test(n));
       assert.deepEqual(rec.initialPlans, []);
-      assert(!(await calls(p)).some((r) => r.name === 'public-park-logo'));
+      assert(!(await calls(p)).some((r) => r.name === 'public_park_lot'));
       assert.equal(await p.locator('header').count(), 1);
       assert.equal(await p.locator('[data-park-entrance="pavilhao-7"]').count(), 0);
       assert(await p.evaluate(() => document.documentElement.scrollWidth === innerWidth));
@@ -234,7 +235,7 @@ async function resources(page) {
       );
       if (mobile) await p.getByRole('button', { name: 'Áreas', exact: true }).click();
       assert.equal(await p.locator('#park-areas').getByRole('button', { name: 'Exporural', exact: true }).count(), 0);
-      assert((await calls(p)).every((r) => r.name.startsWith('public_park_') || r.name === 'public-park-logo'));
+      assert((await calls(p)).every((r) => r.name.startsWith('public_park_')));
       save();
       await ctx.close();
       contexts.pop();

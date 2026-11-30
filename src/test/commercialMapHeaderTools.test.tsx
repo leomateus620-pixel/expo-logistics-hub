@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fetchPublicMapLinks, type PublicMapLinkOverview } from '@/features/commercial-map/public/publicMapAdminService';
+import { getParkPublicationStatus } from '@/features/commercial-map/public/park/parkData';
 import { MemoryRouter } from 'react-router-dom';
 import { parse } from 'postcss';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -16,8 +17,10 @@ import { COMMERCIAL_MAP_COMPACT_QUERY } from '@/features/commercial-map/utils/co
 
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'gestor' }, signOut: vi.fn() }) }));
 vi.mock('@/features/commercial-map/public/publicMapAdminService', () => ({ fetchPublicMapLinks: vi.fn() }));
+vi.mock('@/features/commercial-map/public/park/parkData', () => ({ getParkPublicationStatus: vi.fn() }));
 
 beforeEach(() => {
+  vi.mocked(getParkPublicationStatus).mockReset().mockResolvedValue(true);
   useVisitStore.getState().finishExit();
   useCommercialMapStore.setState(useCommercialMapStore.getInitialState(), true);
   useSalesStore.setState(useSalesStore.getInitialState(), true);
@@ -84,17 +87,32 @@ describe('cabeçalho compacto do mapa comercial', () => {
     const trigger = screen.getByRole('button', { name: 'Links públicos' });
     expect(trigger.previousElementSibling).toBe(screen.getByRole('button', { name: 'Linha do tempo comercial' }));
     expect(fetchPublicMapLinks).not.toHaveBeenCalled();
+    expect(getParkPublicationStatus).not.toHaveBeenCalled();
     await user.click(trigger);
     const dialog = within(await screen.findByRole('dialog', { name: 'Links públicos' }));
     const pavilion = within(await dialog.findByRole('region', { name: 'Pavilhões' }));
     const target = pavilion.getByRole('link', { name: /Abrir Pavilhão 1/ });
     expect(target).toHaveAttribute('target', '_blank');
     expect(target.getAttribute('href')).toMatch(/\/areas\/pavilhao-1\/teste$/);
-    expect(dialog.getAllByRole('link')).toHaveLength(2);
+    const park = within(await dialog.findByRole('region', { name: 'Mapa geral' }));
+    const parkTarget = await park.findByRole('link', { name: 'Abrir Parque Completo em nova aba' });
+    const allLinks = dialog.getAllByRole('link');
+    expect(allLinks).toHaveLength(3);
+    expect(allLinks[allLinks.length - 1]).toBe(parkTarget);
+    expect(parkTarget).toHaveAttribute('href', 'https://mapafenasoja.com/parque-completo');
+    expect(parkTarget).toHaveAttribute('rel', 'noopener noreferrer');
+    await user.click(park.getByRole('button', { name: 'Copiar link de Parque Completo' }));
+    expect(copy).toHaveBeenLastCalledWith('https://mapafenasoja.com/parque-completo');
     expect(dialog.getByRole('region', { name: 'Áreas externas' })).toHaveTextContent('Exporural');
     expect(dialog.queryByText(/teste/)).not.toBeInTheDocument();
     await user.click(pavilion.getByRole('button', { name: 'Copiar link de Pavilhão 1' }));
     expect(copy).toHaveBeenCalledWith(target.getAttribute('href'));
+    vi.mocked(getParkPublicationStatus).mockResolvedValue(false);
+    await act(() => client.invalidateQueries({ queryKey: ['public-park-sharing'] }));
+    expect(await park.findByText('Publicação pausada.')).toBeInTheDocument();
+    expect(park.queryByRole('link')).not.toBeInTheDocument();
+    expect(park.queryByRole('button', { name: /Copiar/ })).not.toBeInTheDocument();
+    expect(pavilion.getByRole('link', { name: /Abrir Pavilhão 1/ })).toBe(target);
     await user.keyboard('{Escape}');
     expect(trigger).toHaveFocus();
     await user.click(trigger);
