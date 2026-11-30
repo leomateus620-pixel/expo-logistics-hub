@@ -18,45 +18,51 @@
       "cycles": [
         {
           "canvases": 1,
-          "geometries": 473,
-          "textures": 95,
-          "programs": 107,
-          "heap": 89365767
-        },
-        {
-          "canvases": 1,
-          "geometries": 473,
+          "geometries": 483,
           "textures": 98,
-          "programs": 107,
-          "heap": 108718898
+          "programs": 119,
+          "heap": 51793824,
+          "backingStorage": 24519659
         },
         {
           "canvases": 1,
-          "geometries": 473,
-          "textures": 95,
-          "programs": 107,
-          "heap": 127939229
-        },
-        {
-          "canvases": 1,
-          "geometries": 473,
-          "textures": 95,
-          "programs": 107,
-          "heap": 148052565
-        },
-        {
-          "canvases": 1,
-          "geometries": 473,
-          "textures": 95,
-          "programs": 107,
-          "heap": 166878740
-        },
-        {
-          "canvases": 1,
-          "geometries": 473,
+          "geometries": 483,
           "textures": 98,
-          "programs": 107,
-          "heap": 186046424
+          "programs": 119,
+          "heap": 53135344,
+          "backingStorage": 24523393
+        },
+        {
+          "canvases": 1,
+          "geometries": 483,
+          "textures": 98,
+          "programs": 119,
+          "heap": 54137552,
+          "backingStorage": 24529911
+        },
+        {
+          "canvases": 1,
+          "geometries": 483,
+          "textures": 98,
+          "programs": 119,
+          "heap": 56008548,
+          "backingStorage": 24536366
+        },
+        {
+          "canvases": 1,
+          "geometries": 483,
+          "textures": 98,
+          "programs": 119,
+          "heap": 56628148,
+          "backingStorage": 24544268
+        },
+        {
+          "canvases": 1,
+          "geometries": 483,
+          "textures": 98,
+          "programs": 119,
+          "heap": 57587568,
+          "backingStorage": 24548863
         }
       ],
       "initialPlans": []
@@ -79,45 +85,51 @@
       "cycles": [
         {
           "canvases": 1,
-          "geometries": 470,
-          "textures": 95,
-          "programs": 107,
-          "heap": 88425192
+          "geometries": 479,
+          "textures": 98,
+          "programs": 119,
+          "heap": 50975204,
+          "backingStorage": 24520786
         },
         {
           "canvases": 1,
-          "geometries": 470,
-          "textures": 95,
-          "programs": 107,
-          "heap": 107836935
+          "geometries": 479,
+          "textures": 98,
+          "programs": 119,
+          "heap": 53220748,
+          "backingStorage": 29053018
         },
         {
           "canvases": 1,
-          "geometries": 470,
-          "textures": 95,
-          "programs": 107,
-          "heap": 127008650
+          "geometries": 479,
+          "textures": 98,
+          "programs": 119,
+          "heap": 54270760,
+          "backingStorage": 29059536
         },
         {
           "canvases": 1,
-          "geometries": 470,
-          "textures": 95,
-          "programs": 107,
-          "heap": 147052790
+          "geometries": 479,
+          "textures": 98,
+          "programs": 119,
+          "heap": 56277556,
+          "backingStorage": 29065991
         },
         {
           "canvases": 1,
-          "geometries": 470,
-          "textures": 95,
-          "programs": 107,
-          "heap": 165953957
+          "geometries": 479,
+          "textures": 98,
+          "programs": 119,
+          "heap": 56779240,
+          "backingStorage": 29073893
         },
         {
           "canvases": 1,
-          "geometries": 470,
-          "textures": 95,
-          "programs": 107,
-          "heap": 185096397
+          "geometries": 479,
+          "textures": 98,
+          "programs": 119,
+          "heap": 57668200,
+          "backingStorage": 29078488
         }
       ],
       "initialPlans": []

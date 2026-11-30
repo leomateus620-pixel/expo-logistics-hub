@@ -8,8 +8,35 @@
       "name": "parque",
       "profile": "desktop",
       "cache": "cold",
-      "usableMs": 4523,
-      "transferredBytes": 1809530,
+      "usableMs": 4444,
+      "transferredBytes": 1803814,
+      "pose": {
+        "position": [
+          2.0000000000000004,
+          92,
+          66.00000000000001
+        ],
+        "target": [
+          0,
+          0,
+          -9
+        ]
+      },
+      "frameP95Ms": 16.8,
+      "frames": 76,
+      "geometries": 474,
+      "textures": 96,
+      "drawCalls": 648,
+      "triangles": 519876,
+      "losses": 0,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+    },
+    {
+      "name": "parque",
+      "profile": "desktop",
+      "cache": "warm",
+      "usableMs": 2549,
+      "transferredBytes": 23945,
       "pose": {
         "position": [
           2.0000000000000004,
@@ -32,51 +59,24 @@
       "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
     },
     {
-      "name": "parque",
-      "profile": "desktop",
-      "cache": "warm",
-      "usableMs": 2364,
-      "transferredBytes": 23947,
-      "pose": {
-        "position": [
-          2.0000000000000004,
-          92,
-          66.00000000000001
-        ],
-        "target": [
-          0,
-          0,
-          -9
-        ]
-      },
-      "frameP95Ms": 16.7,
-      "frames": 75,
-      "geometries": 474,
-      "textures": 98,
-      "drawCalls": 648,
-      "triangles": 519876,
-      "losses": 0,
-      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
-    },
-    {
       "name": "lista-parque",
       "profile": "desktop",
       "cache": "cold",
-      "usableMs": 1344,
-      "transferredBytes": 271797
+      "usableMs": 1336,
+      "transferredBytes": 314311
     },
     {
       "name": "lista-parque",
       "profile": "desktop",
       "cache": "warm",
-      "usableMs": 249,
-      "transferredBytes": 7390
+      "usableMs": 254,
+      "transferredBytes": 7388
     },
     {
       "name": "dedicado-exporural",
       "profile": "desktop",
       "cache": "cold",
-      "usableMs": 3760,
+      "usableMs": 3456,
       "transferredBytes": 1634678,
       "pose": {
         "position": [
@@ -90,12 +90,12 @@
           -9
         ]
       },
-      "frameP95Ms": 16.7,
-      "frames": 76,
-      "geometries": 732,
-      "textures": 84,
-      "drawCalls": 885,
-      "triangles": 314267,
+      "frameP95Ms": 16.8,
+      "frames": 77,
+      "geometries": 740,
+      "textures": 83,
+      "drawCalls": 923,
+      "triangles": 315263,
       "losses": 0,
       "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
     },
@@ -103,7 +103,7 @@
       "name": "dedicado-exporural",
       "profile": "desktop",
       "cache": "warm",
-      "usableMs": 1464,
+      "usableMs": 1571,
       "transferredBytes": 59514,
       "pose": {
         "position": [
@@ -117,7 +117,7 @@
           -9
         ]
       },
-      "frameP95Ms": 16.7,
+      "frameP95Ms": 16.8,
       "frames": 75,
       "geometries": 736,
       "textures": 84,
@@ -130,7 +130,7 @@
       "name": "dedicado-industria-comercio-servicos-externo",
       "profile": "desktop",
       "cache": "cold",
-      "usableMs": 3708,
+      "usableMs": 3466,
       "transferredBytes": 1628151,
       "pose": {
         "position": [
@@ -144,12 +144,12 @@
           -9
         ]
       },
-      "frameP95Ms": 16.7,
-      "frames": 77,
-      "geometries": 711,
-      "textures": 84,
-      "drawCalls": 864,
-      "triangles": 314267,
+      "frameP95Ms": 16.8,
+      "frames": 78,
+      "geometries": 719,
+      "textures": 83,
+      "drawCalls": 903,
+      "triangles": 315269,
       "losses": 0,
       "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
     },
@@ -157,7 +157,7 @@
       "name": "dedicado-industria-comercio-servicos-externo",
       "profile": "desktop",
       "cache": "warm",
-      "usableMs": 1467,
+      "usableMs": 1602,
       "transferredBytes": 52987,
       "pose": {
         "position": [
@@ -171,7 +171,7 @@
           -9
         ]
       },
-      "frameP95Ms": 16.8,
+      "frameP95Ms": 16.7,
       "frames": 74,
       "geometries": 714,
       "textures": 84,
@@ -184,7 +184,7 @@
       "name": "dedicado-espaco-automovel",
       "profile": "desktop",
       "cache": "cold",
-      "usableMs": 3721,
+      "usableMs": 3589,
       "transferredBytes": 1624785,
       "pose": {
         "position": [
@@ -199,11 +199,11 @@
         ]
       },
       "frameP95Ms": 16.7,
-      "frames": 76,
-      "geometries": 794,
-      "textures": 84,
-      "drawCalls": 946,
-      "triangles": 314261,
+      "frames": 75,
+      "geometries": 802,
+      "textures": 83,
+      "drawCalls": 985,
+      "triangles": 315263,
       "losses": 0,
       "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
     },
@@ -211,7 +211,7 @@
       "name": "dedicado-espaco-automovel",
       "profile": "desktop",
       "cache": "warm",
-      "usableMs": 1479,
+      "usableMs": 1531,
       "transferredBytes": 49621,
       "pose": {
         "position": [
@@ -226,7 +226,7 @@
         ]
       },
       "frameP95Ms": 16.8,
-      "frames": 74,
+      "frames": 77,
       "geometries": 794,
       "textures": 84,
       "drawCalls": 946,
@@ -238,22 +238,49 @@
       "name": "lista-dedicada",
       "profile": "desktop",
       "cache": "cold",
-      "usableMs": 1837,
+      "usableMs": 1854,
       "transferredBytes": 580287
     },
     {
       "name": "lista-dedicada",
       "profile": "desktop",
       "cache": "warm",
-      "usableMs": 237,
-      "transferredBytes": 20014
+      "usableMs": 256,
+      "transferredBytes": 19786
     },
     {
       "name": "gestao",
       "profile": "desktop",
       "cache": "cold",
-      "usableMs": 4932,
+      "usableMs": 4825,
       "transferredBytes": 1901540,
+      "pose": {
+        "position": [
+          2.0000000000000004,
+          92,
+          66.00000000000001
+        ],
+        "target": [
+          0,
+          0,
+          -9
+        ]
+      },
+      "frameP95Ms": 16.8,
+      "frames": 78,
+      "geometries": 635,
+      "textures": 113,
+      "drawCalls": 1145,
+      "triangles": 1199674,
+      "losses": 0,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+    },
+    {
+      "name": "gestao",
+      "profile": "desktop",
+      "cache": "warm",
+      "usableMs": 3148,
+      "transferredBytes": 1215,
       "pose": {
         "position": [
           2.0000000000000004,
@@ -276,38 +303,11 @@
       "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
     },
     {
-      "name": "gestao",
-      "profile": "desktop",
-      "cache": "warm",
-      "usableMs": 2615,
-      "transferredBytes": 1215,
-      "pose": {
-        "position": [
-          2.0000000000000004,
-          92,
-          66.00000000000001
-        ],
-        "target": [
-          0,
-          0,
-          -9
-        ]
-      },
-      "frameP95Ms": 16.8,
-      "frames": 76,
-      "geometries": 635,
-      "textures": 112,
-      "drawCalls": 1145,
-      "triangles": 1199674,
-      "losses": 0,
-      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
-    },
-    {
       "name": "parque",
       "profile": "celular",
       "cache": "cold",
-      "usableMs": 7773,
-      "transferredBytes": 1809530,
+      "usableMs": 7615,
+      "transferredBytes": 1803814,
       "pose": {
         "position": [
           4.000000000000001,
@@ -333,8 +333,8 @@
       "name": "parque",
       "profile": "celular",
       "cache": "warm",
-      "usableMs": 4235,
-      "transferredBytes": 23947,
+      "usableMs": 5378,
+      "transferredBytes": 23945,
       "pose": {
         "position": [
           4.000000000000001,
@@ -348,7 +348,7 @@
         ]
       },
       "frameP95Ms": 16.7,
-      "frames": 83,
+      "frames": 92,
       "geometries": 471,
       "textures": 98,
       "drawCalls": 591,
@@ -360,21 +360,21 @@
       "name": "lista-parque",
       "profile": "celular",
       "cache": "cold",
-      "usableMs": 1348,
-      "transferredBytes": 271797
+      "usableMs": 1368,
+      "transferredBytes": 265847
     },
     {
       "name": "lista-parque",
       "profile": "celular",
       "cache": "warm",
-      "usableMs": 252,
-      "transferredBytes": 7390
+      "usableMs": 281,
+      "transferredBytes": 34930
     },
     {
       "name": "dedicado-exporural",
       "profile": "celular",
       "cache": "cold",
-      "usableMs": 5304,
+      "usableMs": 5026,
       "transferredBytes": 1634678,
       "pose": {
         "position": [
@@ -389,7 +389,7 @@
         ]
       },
       "frameP95Ms": 16.8,
-      "frames": 101,
+      "frames": 100,
       "geometries": 734,
       "textures": 83,
       "drawCalls": 868,
@@ -401,7 +401,7 @@
       "name": "dedicado-exporural",
       "profile": "celular",
       "cache": "warm",
-      "usableMs": 2792,
+      "usableMs": 2791,
       "transferredBytes": 59514,
       "pose": {
         "position": [
@@ -416,7 +416,7 @@
         ]
       },
       "frameP95Ms": 16.8,
-      "frames": 99,
+      "frames": 98,
       "geometries": 734,
       "textures": 83,
       "drawCalls": 868,
@@ -428,7 +428,7 @@
       "name": "dedicado-industria-comercio-servicos-externo",
       "profile": "celular",
       "cache": "cold",
-      "usableMs": 5096,
+      "usableMs": 5020,
       "transferredBytes": 1628151,
       "pose": {
         "position": [
@@ -443,11 +443,11 @@
         ]
       },
       "frameP95Ms": 16.8,
-      "frames": 97,
-      "geometries": 653,
+      "frames": 100,
+      "geometries": 663,
       "textures": 83,
-      "drawCalls": 842,
-      "triangles": 269513,
+      "drawCalls": 778,
+      "triangles": 264899,
       "losses": 0,
       "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
     },
@@ -455,7 +455,7 @@
       "name": "dedicado-industria-comercio-servicos-externo",
       "profile": "celular",
       "cache": "warm",
-      "usableMs": 2780,
+      "usableMs": 2923,
       "transferredBytes": 52987,
       "pose": {
         "position": [
@@ -470,11 +470,11 @@
         ]
       },
       "frameP95Ms": 16.7,
-      "frames": 101,
-      "geometries": 653,
-      "textures": 84,
-      "drawCalls": 842,
-      "triangles": 269513,
+      "frames": 97,
+      "geometries": 658,
+      "textures": 83,
+      "drawCalls": 761,
+      "triangles": 262288,
       "losses": 0,
       "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
     },
@@ -482,8 +482,8 @@
       "name": "dedicado-espaco-automovel",
       "profile": "celular",
       "cache": "cold",
-      "usableMs": 5286,
-      "transferredBytes": 1624785,
+      "usableMs": 5095,
+      "transferredBytes": 1625013,
       "pose": {
         "position": [
           4.000000000000001,
@@ -497,11 +497,11 @@
         ]
       },
       "frameP95Ms": 16.8,
-      "frames": 97,
-      "geometries": 736,
+      "frames": 101,
+      "geometries": 740,
       "textures": 83,
-      "drawCalls": 924,
-      "triangles": 269507,
+      "drawCalls": 843,
+      "triangles": 262282,
       "losses": 0,
       "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
     },
@@ -509,7 +509,7 @@
       "name": "dedicado-espaco-automovel",
       "profile": "celular",
       "cache": "warm",
-      "usableMs": 2809,
+      "usableMs": 2935,
       "transferredBytes": 49621,
       "pose": {
         "position": [
@@ -524,11 +524,11 @@
         ]
       },
       "frameP95Ms": 16.8,
-      "frames": 99,
-      "geometries": 740,
+      "frames": 102,
+      "geometries": 745,
       "textures": 83,
-      "drawCalls": 843,
-      "triangles": 262282,
+      "drawCalls": 860,
+      "triangles": 264893,
       "losses": 0,
       "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
     },
@@ -536,21 +536,21 @@
       "name": "lista-dedicada",
       "profile": "celular",
       "cache": "cold",
-      "usableMs": 1855,
+      "usableMs": 1869,
       "transferredBytes": 580287
     },
     {
       "name": "lista-dedicada",
       "profile": "celular",
       "cache": "warm",
-      "usableMs": 256,
+      "usableMs": 262,
       "transferredBytes": 19550
     },
     {
       "name": "gestao",
       "profile": "celular",
       "cache": "cold",
-      "usableMs": 7606,
+      "usableMs": 7854,
       "transferredBytes": 1901540,
       "pose": {
         "position": [
@@ -564,8 +564,8 @@
           -9
         ]
       },
-      "frameP95Ms": 16.7,
-      "frames": 100,
+      "frameP95Ms": 33.3,
+      "frames": 98,
       "geometries": 626,
       "textures": 113,
       "drawCalls": 1152,
@@ -577,7 +577,7 @@
       "name": "gestao",
       "profile": "celular",
       "cache": "warm",
-      "usableMs": 5318,
+      "usableMs": 5823,
       "transferredBytes": 1215,
       "pose": {
         "position": [
@@ -591,8 +591,8 @@
           -9
         ]
       },
-      "frameP95Ms": 16.7,
-      "frames": 99,
+      "frameP95Ms": 33.3,
+      "frames": 98,
       "geometries": 626,
       "textures": 113,
       "drawCalls": 1152,

@@ -51,19 +51,23 @@ A cena usa o mesmo CommercialMapCanvas e as plantas nativas da Gestão. Os terre
 
 As medições usam builds de produção, Chrome 158 em um Mac Apple M5, rede limitada a 8 Mbit/s de download, 2 Mbit/s de upload e 35 ms de latência. Desktop usa 1.440 × 900. O perfil móvel usa 390 × 844, toque, escala de pixel 1 e CPU limitada a um terço, no mesmo Mac. A medição de abertura começa na navegação normal. Depois da prontidão, o coletor aplica as mesmas coordenadas de câmera para medir os gestos. O cronômetro termina no quadro interativo ou no primeiro botão utilizável em Lista. Bytes são os transferidos até esse ponto. O cache quente inclui revalidação do inventário público. A Gestão usou a entrada diagnóstica com dados sintéticos embutidos. O tempo do banco foi medido separadamente. Não houve aparelho móvel físico disponível.
 
-| Entrada | Bytes, frio / quente | Desktop até uso, frio / quente | Celular até uso, frio / quente | p95 do gesto no celular, frio / quente |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Parque completo | 1.809.530 / 23.947 | 4,52 s / 2,36 s | 7,77 s / 4,24 s | 16,7 ms / 16,7 ms |
-| Gestão | 1.901.540 / 1.215 | 4,93 s / 2,62 s | 7,61 s / 5,32 s | 16,7 ms / 16,7 ms |
-| Dedicado Exporural | 1.634.678 / 59.514 | 3,76 s / 1,46 s | 5,30 s / 2,79 s | 16,8 ms / 16,8 ms |
-| Dedicado ICS externa | 1.628.151 / 52.987 | 3,71 s / 1,47 s | 5,10 s / 2,78 s | 16,8 ms / 16,7 ms |
-| Dedicado Automóvel | 1.624.785 / 49.621 | 3,72 s / 1,48 s | 5,29 s / 2,81 s | 16,8 ms / 16,8 ms |
-| Lista do parque | 271.797 / 7.390 | 1,34 s / 0,25 s | 1,35 s / 0,25 s | — |
-| Lista da Exporural | 580.287 / 20.014 | 1,84 s / 0,24 s | 1,85 s / 0,26 s | — |
+| Entrada | Bytes no desktop, frio / quente | Desktop até uso, frio / quente | Celular até uso, frio / quente | p95 do gesto no celular, frio / quente |
+| --- | ---: | ---: | ---: | ---: |
+| Parque completo | 1.803.814 / 23.945 | 4,44 s / 2,55 s | 7,62 s / 5,38 s | 16,7 ms / 16,7 ms |
+| Gestão | 1.901.540 / 1.215 | 4,83 s / 3,15 s | 7,85 s / 5,82 s | 33,3 ms / 33,3 ms |
+| Dedicado Exporural | 1.634.678 / 59.514 | 3,46 s / 1,57 s | 5,03 s / 2,79 s | 16,8 ms / 16,8 ms |
+| Dedicado ICS externa | 1.628.151 / 52.987 | 3,47 s / 1,60 s | 5,02 s / 2,92 s | 16,8 ms / 16,7 ms |
+| Dedicado Automóvel | 1.624.785 / 49.621 | 3,59 s / 1,53 s | 5,09 s / 2,94 s | 16,8 ms / 16,8 ms |
+| Lista do parque | 314.311 / 7.388 | 1,34 s / 0,25 s | 1,37 s / 0,28 s | — |
+| Lista da Exporural | 580.287 / 19.786 | 1,85 s / 0,26 s | 1,87 s / 0,26 s | — |
 
-O parque transfere menos bytes iniciais que a Gestão e mais que um link de setor, pois mostra três inventários externos e o contexto do parque na mesma vista. A Lista do parque transfere menos da metade dos bytes da Lista dedicada. Nenhum interior e nenhum logo são requisitados na abertura exterior. A conexão de homologação com o banco mediu, em uma transação revertida, 2.021 ms e 561 ms antes e depois da otimização da revisão externa, e 1.247 ms e 173 ms no Pavilhão 13. A comparação dos dez escopos confirmou igualdade de todos os campos das revisões dedicadas, exceto o relógio de resposta. [Medições detalhadas](performance.json)
+O parque transfere menos bytes iniciais que a Gestão e mais que um link de setor, pois mostra três inventários externos e o contexto do parque na mesma vista. A Lista do parque abriu mais cedo e transferiu menos bytes que a Lista dedicada nos dois perfis. Nenhum interior e nenhum logo são requisitados na abertura exterior. A conexão de homologação com o banco mediu, em uma transação revertida, 2.021 ms e 561 ms antes e depois da otimização da revisão externa, e 1.247 ms e 173 ms no Pavilhão 13. A comparação dos dez escopos confirmou igualdade de todos os campos das revisões dedicadas, exceto o relógio de resposta. [Medições detalhadas](performance.json)
 
 O roteiro cobre os três setores, todos os sete pavilhões, toque em lote e módulo, teclado, zoom/órbita, navegação rápida entre plantas, Voltar/Avançar, recarga, revogação durante a visita, falha de rede e Lista sem WebGL. Usa a troca de disponibilidade em uma sessão aberta para conferir a mesma ficha e o mesmo canvas antes e depois da confirmação de uma venda. Os testes no PostgreSQL isolado incluem campos privados-sentinela, negativa de acesso anônimo aos objetos internos, revisão, pacotes, cessões e revogação do conjunto e de escopos. A base anterior e a candidata passaram pela mesma comparação de câmera, texto da Lista e da ficha em todos os 11 links dedicados do catálogo, incluindo um Pavilhão 7 exclusivamente sintético. [Navegação e recursos](e2e.json) · [Comparação com o main](dedicated-parity.json)
+
+Após cinco revisitas ao Pavilhão 13, os buffers do Chrome permaneceram em 37,1 MiB a partir do segundo retorno, com 451 nós DOM. Antes da liberação dos recursos compartilhados do renderer, chegaram a 102,1 MiB e 991 nós no mesmo roteiro. Nos ciclos por pavilhões distintos, o exterior manteve um canvas, e os testes registram separadamente recursos WebGL e heap após coleta. A medição inclui o código das plantas já visitadas. [Revisitas ao mesmo pavilhão](memoria.json)
+
+Os 221 contratos do workflow público passaram, assim como os testes no PostgreSQL isolado, a checagem de tipos e o build. A execução completa na base obteve 4.608 aprovações em 4.695 testes. A candidata obteve 4.611 em 4.698. As mesmas 87 verificações falharam nas duas execuções, comparadas pelo nome do arquivo e do caso. O projeto já declarava dois plugins Lovable que faltavam no lockfile do npm. A sincronização dessas duas entradas também foi validada com instalação limpa simulada.
 
 ## Ativação e retorno
 

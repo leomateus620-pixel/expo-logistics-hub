@@ -209,8 +209,12 @@ async function resources(page) {
         if (n === 13) await mapPick(p, 'pavilhao-13', mobile);
         await p.getByRole('button', { name: 'Voltar ao parque' }).click();
         await ready(p);
+        // R3F disconnects the departing context on a 500 ms timer. Measure
+        // settled allocations and live GPU resources for the restored exterior.
+        await p.waitForTimeout(750);
         await cdp.send('HeapProfiler.collectGarbage');
-        rec.cycles.push(await resources(p));
+        const heap = await cdp.send('Runtime.getHeapUsage');
+        rec.cycles.push({ ...(await resources(p)), heap: heap.usedSize, backingStorage: heap.backingStorageSize });
       }
       await nav(p, 'Exporural');
       await p.getByRole('button', { name: 'Lista', exact: true }).click();

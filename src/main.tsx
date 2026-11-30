@@ -2,9 +2,6 @@ import { createRoot } from "react-dom/client";
 import { isPublicMapHost, isPublicParkPath, resolveCanonicalRedirect } from "./features/commercial-map/public/publicMapHost";
 import "./styles/tokens.css";
 import "./index.css";
-import "./styles/cronograma-operational-overrides.css";
-import "./styles/cronograma-mobile.css";
-import "./styles/cronograma-mobile-overlays.css";
 
 const RECOVERY_KEY = 'fenasoja-recovery-attempted';
 

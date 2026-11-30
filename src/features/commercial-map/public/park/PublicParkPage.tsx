@@ -161,10 +161,12 @@ export default function PublicParkPage() {
     queryFn: ({ signal }) => getLots(view, signal),
   });
   const mapAllowed = valid && !list && webgl === true;
-  // Overlap the shared renderer download with the authorized exterior/room RPCs.
+  // Renderer code is static. Start it while the server validates publication,
+  // independently of every inventory/geometry request. List-only and no-WebGL
+  // visits never download the WebGL engine.
   useEffect(() => {
-    if (mapAllowed) void loadParkScene().catch(() => undefined);
-  }, [mapAllowed]);
+    if (webgl === true && !list) void loadParkScene().catch(() => undefined);
+  }, [list, webgl]);
   const geometry = useQuery({
     ...options,
     queryKey: ['park', 'geometry', view, access, approved?.geometry, scopes?.join('/')],
