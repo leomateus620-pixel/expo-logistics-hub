@@ -67,11 +67,14 @@ http
               revision: rev,
             };
             break;
+          case 'public_park_lot':
           case 'public_park_inventory':
             if (view && !live.includes(view)) return fail(403);
             if (args._lot) {
               result = lots.find((l) => l.id === args._lot);
               if (!result) return fail(403);
+              if (name === 'public_park_lot' && rev === 'sale-' + result.id)
+                result = { ...result, logoWebp: 'UklGRlIAAABXRUJQVlA4IEYAAACwBACdASpgAGAAPm02mUmkIyKhIOgAgA2JaQAACCWuTzwSq+XuNPeTfTp06dHAAP7vdtab1/+N/fV5VFtVEcnHqOAAAAAA' };
             } else
               result = lots.map(
                 ({ pricing, hasWater, hasElectricity, hasInternet, isCovered, isCorner, infrastructure, ...summary }) =>
@@ -90,8 +93,7 @@ http
           default:
             return fail(404);
         }
-      } else if (name === 'public-park-logo') return fail(404);
-      else if (name === 'public_map_inventory') result = fixture.inventories[args._slug];
+      } else if (name === 'public_map_inventory') result = fixture.inventories[args._slug];
       else if (name === 'public_map_context') result = fixture.context;
       else if (name === 'public_map_scope_revision')
         result = { slug: args._slug, revision: 'synthetic', lotCount: fixture.inventories[args._slug]?.lots.length };

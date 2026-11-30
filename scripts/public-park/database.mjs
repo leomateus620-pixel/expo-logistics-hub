@@ -22,6 +22,9 @@ export async function verifyPark({
     ALTER TABLE commercial_lots ADD commercial_unit text DEFAULT 'SQUARE_METER',ADD commercial_package_role text,
       ADD commercial_package_principal_lot_id uuid, ADD commercial_package_reconciliation_pending boolean, ADD cession_id uuid;
     ALTER TABLE lot_sale_orders ADD logo_path text;
+    CREATE SCHEMA storage;
+    CREATE TABLE storage.objects(bucket_id text, name text, metadata jsonb, user_metadata jsonb,
+      PRIMARY KEY (bucket_id,name));
     CREATE TABLE commercial_space_cessions(id uuid PRIMARY KEY,beneficiary text,purpose text,marker boolean);
     UPDATE map_entities SET classification='SELLABLE_LOT',metadata=metadata || '{"privatePath":"SENTINEL/path","invoiceId":"SENTINEL-invoice"}',
       description='SENTINEL-private-description';
@@ -51,13 +54,14 @@ export async function verifyPark({
   await asOwner(await migration('20261130200000_public_park.sql'));
   await asOwner(await migration('20261130200100_public_park_review.sql'));
   await asOwner(await migration('20261130200200_public_park_revision_filter.sql'));
+  await asOwner(await migration('20261130214000_public_park_logo_preview.sql'));
   await asOwner(`INSERT INTO app_private.park_publication(project_id) VALUES ('${id(100)}');
     INSERT INTO app_private.park_scopes(slug,link_id,pavilion_id,approved_lots,active)
     SELECT k.slug,k.id,CASE WHEN k.slug='${pavilion}' THEN '${id(204)}'::uuid END,
       array(SELECT l.id FROM commercial_lots l JOIN public_map_scope_entity_ids(k.id) m USING(entity_id)),true FROM public_map_links k`);
   const list = (view = null) => value('SELECT public_park_inventory($1,null) value', [view]);
   const manifest = (view = null) => value('SELECT public_park_manifest($1) value', [view]);
-  const sheet = (slug, n) => value('SELECT public_park_inventory($1,$2) value', [slug, id(n)]);
+  const sheet = (slug, n) => value('SELECT public_park_lot($1,$2) value', [slug, id(n)]);
   await assert.rejects(() => list(), /PARK_UNAVAILABLE/);
   await asOwner('UPDATE app_private.park_publication SET active=true');
   const exterior = await list();
@@ -74,6 +78,25 @@ export async function verifyPark({
   await assert.rejects(() => sheet(null, 14), /PARK_UNAVAILABLE/);
   const dto = await sheet(rural, 4);
   assert.equal(dto.buyerTradeName, 'Revenda');
+  assert(!('logoWebp' in dto));
+  // A 96 x 96 solid raster, captured from a real canvas encoder.
+  const logo = 'UklGRlIAAABXRUJQVlA4IEYAAACwBACdASpgAGAAPm02mUmkIyKhIOgAgA2JaQAACCWuTzwSq+XuNPeTfTp06dHAAP7vdtab1/+N/fV5VFtVEcnHqOAAAAAA';
+  await asOwner(`INSERT INTO storage.objects VALUES ('commercial-sale-logos','SENTINEL/private.webp',
+    '{"mimetype":"image/webp","original_filename":"SENTINEL.pdf"}','{"other":"SENTINEL-private","park_preview_webp":"${logo}"}')`);
+  assert.equal((await sheet(rural, 1)).logoWebp, logo);
+  assert(!(await list()).some((l) => 'logoWebp' in l));
+  assert(!JSON.stringify(await sheet(rural, 1)).includes('SENTINEL'));
+  assert(!('logoWebp' in (await sheet(rural, 4)))); // Resale without the original order.
+  await assert.rejects(() => sheet(pavilion, 1), /PARK_UNAVAILABLE/);
+  await asOwner(`INSERT INTO lot_sale_order_items(id,order_id,lot_id,sale_id,contract_state)
+    VALUES ('${id(972)}','${id(400)}','${id(14)}','${id(514)}','SIGNED')`);
+  assert.equal((await sheet(pavilion, 14)).logoWebp, logo);
+  await asOwner(`DELETE FROM lot_sale_order_items WHERE id='${id(972)}'`);
+  await assert.rejects(() => db.exec('SELECT * FROM storage.objects'), /permission denied/);
+  const withTrailingData = Buffer.concat([Buffer.from(logo,'base64'), Buffer.from('SENTINEL')]).toString('base64');
+  await asOwner(`UPDATE storage.objects SET user_metadata=jsonb_build_object('park_preview_webp','${withTrailingData}')`);
+  assert(!('logoWebp' in (await sheet(rural, 1))));
+  await asOwner(`UPDATE storage.objects SET user_metadata=jsonb_build_object('park_preview_webp','${logo}')`);
   const shapes = await value('SELECT public_park_geometry() value');
   const payload = JSON.stringify([exterior, inside, dto, shapes, await manifest()]);
   assert(
@@ -125,6 +148,7 @@ export async function verifyPark({
   assert.equal(ceded.pricing.resolutionStatus, 'EXCLUIDO');
   assert.equal(ceded.pricing.renovacaoTotal, 0);
   assert(!ceded.buyerTradeName);
+  assert(!('logoWebp' in ceded));
   await asOwner(`UPDATE commercial_lots SET cession_id=null WHERE id='${id(1)}';
     UPDATE commercial_lots SET commercial_package_role='PRINCIPAL',commercial_package_reconciliation_pending=true WHERE id='${id(1)}';
     UPDATE commercial_lots SET commercial_package_role='COMPONENT',commercial_package_principal_lot_id='${id(1)}' WHERE id='${id(2)}';`);
@@ -132,6 +156,7 @@ export async function verifyPark({
   assert.equal(included.packagePrincipalLotId, id(1));
   assert.equal(included.buyerIdentityEligible, false);
   assert.equal(included.buyerTradeName, null);
+  assert(!('logoWebp' in included));
   assert.equal(included.pricing.resolutionStatus, 'SEM_REGRA');
   assert.equal(included.packageReconciliationPending, true);
   await asOwner(`UPDATE commercial_lots SET commercial_package_role=null,commercial_package_principal_lot_id=null,

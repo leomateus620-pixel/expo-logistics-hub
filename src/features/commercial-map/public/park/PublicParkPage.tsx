@@ -41,7 +41,6 @@ import type { PublicLot } from '../publicMapTypes';
 import {
   getDetail,
   getGeometry,
-  getLogo,
   getLots,
   getManifest,
   ParkUnavailable,
@@ -80,32 +79,23 @@ class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode
     return this.state.failed ? this.props.fallback : this.props.children;
   }
 }
-function useParkLogo(lot: ParkLot | undefined, revision: string | undefined) {
-  const [image, setImage] = useState<{ key: string; url: string }>();
-  const eligible =
-    lot &&
-    !lot.cession &&
-    !lot.packageRole &&
-    lot.availability === 'SOLD' &&
-    (isPavilion(lot.scope) || lot.buyerIdentityEligible);
-  const key = eligible ? [lot.scope, lot.id, revision].join('/') : '';
+function useParkLogo(encoded: string | undefined) {
+  const [image, setImage] = useState<{ encoded: string; url: string }>();
   useEffect(() => {
-    if (!key || !lot) return;
-    let url: string | undefined;
-    const controller = new AbortController();
-    void getLogo(lot.scope, lot.id, controller.signal)
-      .then((blob) => {
-        if (controller.signal.aborted || blob.type !== 'image/webp') return;
-        url = URL.createObjectURL(blob);
-        setImage({ key, url });
-      })
-      .catch(() => undefined);
-    return () => {
-      controller.abort();
-      if (url) URL.revokeObjectURL(url);
-    };
-  }, [key, lot]);
-  return key && image?.key === key ? image.url : undefined;
+    if (!encoded || encoded.length > 21_848) {
+      setImage(undefined);
+      return;
+    }
+    try {
+      const bytes = Uint8Array.from(atob(encoded), (char) => char.charCodeAt(0));
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'image/webp' }));
+      setImage({ encoded, url });
+      return () => URL.revokeObjectURL(url);
+    } catch {
+      setImage(undefined);
+    }
+  }, [encoded]);
+  return image && image.encoded === encoded ? image.url : undefined;
 }
 
 export default function PublicParkPage() {
@@ -220,7 +210,7 @@ export default function PublicParkPage() {
     !detail.error
       ? detail.data
       : undefined;
-  const logo = useParkLogo(sheet, version);
+  const logo = useParkLogo(sheet?.logoWebp);
   const close = useCallback(() => setSelection(null), []);
   const onSelect = useCallback(
     (lot: PublicLot) => {

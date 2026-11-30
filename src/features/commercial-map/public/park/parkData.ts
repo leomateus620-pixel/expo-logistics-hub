@@ -28,6 +28,7 @@ export interface ParkShape {
   revised?: boolean;
 }
 export type ParkLot = PublicLot & { scope: string; cell?: string };
+export type ParkLotDetail = ParkLot & { logoWebp?: string };
 export type ParkManifest = { scopes: string[]; allowed: boolean; access: string; geometry: string; revision: string };
 
 export class ParkUnavailable extends Error {}
@@ -54,7 +55,7 @@ async function request(path: string, body: object, signal?: AbortSignal) {
     });
     if ([401, 403, 404].includes(response.status)) throw new ParkUnavailable();
     if (!response.ok) throw new Error('PARK_NETWORK');
-    return path.startsWith('/functions/') ? await response.blob() : await response.json();
+    return await response.json();
   } finally {
     clearTimeout(timer);
     signal?.removeEventListener('abort', abort);
@@ -94,10 +95,9 @@ export async function getLots(view: string | null, signal: AbortSignal): Promise
   const rows: ParkLot[] = await rpc('inventory', { _view: view }, signal);
   return rows.map(present);
 }
-export async function getDetail(scope: string, lot: string, signal: AbortSignal): Promise<ParkLot> {
-  return present(await rpc('inventory', { _view: scope, _lot: lot }, signal));
+export async function getDetail(scope: string, lot: string, signal: AbortSignal): Promise<ParkLotDetail> {
+  const detail: ParkLotDetail = await rpc('lot', { _view: scope, _lot: lot }, signal);
+  return { ...present(detail), logoWebp: detail.logoWebp };
 }
-export const getLogo = (scope: string, lot: string, signal: AbortSignal): Promise<Blob> =>
-  request('/functions/v1/public-park-logo', { scope, lot }, signal);
 export const trackPark = (view: string | null, event: 'visit' | 'list_ready' | 'map_ready' | 'detail') =>
   void rpc('track', { _view: view, _event: event }).catch(() => undefined);

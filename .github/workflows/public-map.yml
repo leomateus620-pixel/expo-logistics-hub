@@ -9,7 +9,6 @@ on:
       - 'supabase/migrations/*public_park*'
       - 'scripts/public-park/**'
       - 'scripts/public-map-sold-companies-db-qa.mjs'
-      - 'supabase/functions/public-park-logo/**'
       - '.github/workflows/public-map.yml'
 permissions:
   contents: read
