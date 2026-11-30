@@ -1,6 +1,4 @@
 import { createRoot } from "react-dom/client";
-import App from "./App.tsx";
-import PublicMapApp from "./features/commercial-map/public/PublicMapApp";
 import { isPublicMapHost, resolveCanonicalRedirect } from "./features/commercial-map/public/publicMapHost";
 import "./styles/tokens.css";
 import "./index.css";
@@ -68,8 +66,10 @@ window.addEventListener('unhandledrejection', (e) => {
 
 const publicHost = isPublicMapHost(window.location.hostname);
 const legacyRedirect = resolveCanonicalRedirect(window.location);
+const parkFrame = !publicHost && window.parent !== window
+  && window.location.pathname === '/comissoes/gastronomia/maquete-3d';
 
-if (!publicHost && !legacyRedirect && 'serviceWorker' in navigator) {
+if (!publicHost && !parkFrame && !legacyRedirect && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').then((reg) => {
       // When a new SW is found, ask it to take over immediately
@@ -95,6 +95,11 @@ if (!publicHost && !legacyRedirect && 'serviceWorker' in navigator) {
 
 if (legacyRedirect) {
   window.location.replace(legacyRedirect);
+} else if (parkFrame) {
+  void import('./features/gastronomia/mountParkFrame').then(({ mountParkFrame }) =>
+    mountParkFrame(document.getElementById('root')!));
 } else {
-  createRoot(document.getElementById("root")!).render(publicHost ? <PublicMapApp /> : <App />);
+  const app = publicHost ? import('./features/commercial-map/public/PublicMapApp') : import('./App');
+  void app.then(({ default: Application }) =>
+    createRoot(document.getElementById('root')!).render(<Application />));
 }

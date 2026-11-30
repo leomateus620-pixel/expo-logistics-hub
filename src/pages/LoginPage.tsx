@@ -135,6 +135,7 @@ export default function LoginPage({ returnTo }: LoginPageProps) {
     selectedSlug === 'eventos-restaurante-arena' || returnTo?.startsWith('/eventos-restaurante-arena');
   const isCommercialMapLogin = selectedSlug === 'mapa-comercial' || returnTo?.startsWith('/mapa-comercial');
   const isFinancialLogin = selectedSlug === 'financeiro-gerencial';
+  const isGastronomyLogin = selectedSlug === 'gastronomia';
   const isLogisticsLogin = selectedSlug === 'logistica';
   const selectedModule = resolveCommissionRouteModule(selectedSlug) ?? getCommissionModule(selectedSlug);
   const commissionMapPortal = getCommissionMapPortal(selectedSlug);
@@ -267,11 +268,16 @@ export default function LoginPage({ returnTo }: LoginPageProps) {
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (isBusy) return;
+    if (isBusy || submissionRedirectRef.current) return;
+
+    const enteredEmail = emailInputRef.current?.value ?? email;
+    const enteredPassword = passwordInputRef.current?.value ?? password;
+    setEmail(enteredEmail);
+    setPassword(enteredPassword);
 
     const nextErrors: FieldErrors = {
-      email: validateEmail(email),
-      password: validatePassword(password),
+      email: validateEmail(enteredEmail),
+      password: validatePassword(enteredPassword),
     };
 
     setTouched({ email: true, password: true });
@@ -290,7 +296,7 @@ export default function LoginPage({ returnTo }: LoginPageProps) {
     setPhase('submitting');
 
     try {
-      const result = await signIn(email.trim(), password);
+      const result = await signIn(enteredEmail.trim(), enteredPassword);
       if (result.error) {
         submissionRedirectRef.current = false;
         setAuthError('E-mail ou senha incorretos. Confira suas credenciais e tente novamente.');
@@ -339,7 +345,7 @@ export default function LoginPage({ returnTo }: LoginPageProps) {
       data-module={selectedSlug}
       data-commission-theme={commissionMapPortal?.theme}
     >
-      {!isLogisticsLogin && !isCronogramaLogin && !isCommercialMapLogin && !isCommissionMapLogin && !isFinancialLogin && (
+      {!isGastronomyLogin && !isLogisticsLogin && !isCronogramaLogin && !isCommercialMapLogin && !isCommissionMapLogin && !isFinancialLogin && (
         <div className="auth-screen__cycle" aria-hidden="true">
           <span>2026</span>
           <i />
@@ -350,7 +356,12 @@ export default function LoginPage({ returnTo }: LoginPageProps) {
       )}
 
       <div className="auth-layout" data-logistics-login={isLogisticsLogin || undefined}>
-        {isLogisticsLogin ? (
+        {isGastronomyLogin ? (
+          <section className="auth-gastronomia-identity" aria-labelledby="login-hero-title">
+            <FenasojaBrand markSrc="/alvorada/fenasoja-symbol-official.png" tone="dark" />
+            <h1 id="login-hero-title">Gastronomia</h1>
+          </section>
+        ) : isLogisticsLogin ? (
           <section className="auth-hero auth-hero--logistics" aria-labelledby="login-hero-title">
             <FenasojaBrand scale="display" subtitle="Comissão de Logística" tone="dark" />
             <h1 id="login-hero-title">Comissão de Logística</h1>
@@ -415,7 +426,7 @@ export default function LoginPage({ returnTo }: LoginPageProps) {
           aria-labelledby="login-title"
           aria-busy={phase === 'submitting'}
         >
-          {!isLogisticsLogin && !isCronogramaLogin && !isCommercialMapLogin && !isCommissionMapLogin && !isVenueEventsLogin && !isFinancialLogin && (
+          {!isGastronomyLogin && !isLogisticsLogin && !isCronogramaLogin && !isCommercialMapLogin && !isCommissionMapLogin && !isVenueEventsLogin && !isFinancialLogin && (
             <div className="auth-panel__brand-row">
               <FenasojaBrand
                 compact
@@ -444,7 +455,7 @@ export default function LoginPage({ returnTo }: LoginPageProps) {
           )}
 
           <div className="auth-panel__heading">
-            {!isLogisticsLogin && !isCronogramaLogin && !isVenueEventsLogin && (
+            {!isGastronomyLogin && !isLogisticsLogin && !isCronogramaLogin && !isVenueEventsLogin && (
               <p className="auth-panel__eyebrow">
                 <ShieldCheck aria-hidden="true" />
                 {isCommercialMapLogin
@@ -457,7 +468,7 @@ export default function LoginPage({ returnTo }: LoginPageProps) {
               </p>
             )}
             <h2 id="login-title">Entrar</h2>
-            {!isLogisticsLogin && !isCronogramaLogin && <p>
+            {!isGastronomyLogin && !isLogisticsLogin && !isCronogramaLogin && <p>
               {isVenueEventsLogin
                 ? 'Informe suas credenciais para continuar.'
                 : isFinancialLogin
@@ -481,17 +492,16 @@ export default function LoginPage({ returnTo }: LoginPageProps) {
                 data-invalid={emailInvalid}
                 data-disabled={isBusy}
               >
-                <span className="auth-input-frame__icon" aria-hidden="true">
-                  <Mail />
-                </span>
+                {!isGastronomyLogin && <span className="auth-input-frame__icon" aria-hidden="true"><Mail /></span>}
                 <Input
                   ref={emailInputRef}
                   id="login-email"
+                  name="email"
                   className="auth-input-control"
                   type="email"
                   style={{ textTransform: 'none' }}
                   autoCorrect="off"
-                  placeholder="seu.email@fenasoja.com.br"
+                  placeholder={isGastronomyLogin ? undefined : "seu.email@fenasoja.com.br"}
                   value={email}
                   onChange={(event) => updateEmail(event.target.value)}
                   onBlur={() => {
@@ -534,19 +544,18 @@ export default function LoginPage({ returnTo }: LoginPageProps) {
                 data-disabled={isBusy}
                 data-has-action="true"
               >
-                <span className="auth-input-frame__icon" aria-hidden="true">
-                  <KeyRound />
-                </span>
+                {!isGastronomyLogin && <span className="auth-input-frame__icon" aria-hidden="true"><KeyRound /></span>}
                 <Input
                   ref={passwordInputRef}
                   id="login-password"
+                  name="password"
                   className="auth-input-control"
                   type={showPassword ? 'text' : 'password'}
                   style={{ textTransform: 'none' }}
                   autoCapitalize="none"
                   autoCorrect="off"
                   spellCheck={false}
-                  placeholder="Digite sua senha"
+                  placeholder={isGastronomyLogin ? undefined : "Digite sua senha"}
                   value={password}
                   onChange={(event) => updatePassword(event.target.value)}
                   onBlur={() => {
@@ -611,26 +620,26 @@ export default function LoginPage({ returnTo }: LoginPageProps) {
               disabled={isBusy}
               data-phase={phase}
             >
-              <span className="auth-submit__leading" aria-hidden="true">
+              {!isGastronomyLogin && <span className="auth-submit__leading" aria-hidden="true">
                 {phase === 'submitting'
                   ? <Loader2 className="animate-spin" />
                   : phase === 'success'
                     ? <Check />
                     : <LockKeyhole />}
-              </span>
+              </span>}
               <span>
                 {phase === 'submitting'
-                  ? 'Validando acesso…'
+                  ? (isGastronomyLogin ? 'Entrando…' : 'Validando acesso…')
                   : phase === 'success'
                     ? 'Acesso confirmado'
-                    : 'Entrar no sistema'}
+                    : isGastronomyLogin ? 'Entrar' : 'Entrar no sistema'}
               </span>
-              {phase === 'idle' && <ArrowRight className="auth-submit__arrow" aria-hidden="true" />}
+              {!isGastronomyLogin && phase === 'idle' && <ArrowRight className="auth-submit__arrow" aria-hidden="true" />}
             </Button>
           </form>
 
           <div className="auth-panel__footer">
-            {!isLogisticsLogin && !isCronogramaLogin && !isCommercialMapLogin && !isCommissionMapLogin && !isVenueEventsLogin && !isFinancialLogin && (
+            {!isGastronomyLogin && !isLogisticsLogin && !isCronogramaLogin && !isCommercialMapLogin && !isCommissionMapLogin && !isVenueEventsLogin && !isFinancialLogin && (
               <div className="auth-restricted-note">
                 <span className="auth-restricted-note__icon" aria-hidden="true">
                   <ShieldCheck />
@@ -642,7 +651,7 @@ export default function LoginPage({ returnTo }: LoginPageProps) {
               </div>
             )}
             <Link to="/portal" className="auth-back-link">
-              <ArrowLeft aria-hidden="true" />
+              {!isGastronomyLogin && <ArrowLeft aria-hidden="true" />}
               Voltar ao portal
             </Link>
           </div>

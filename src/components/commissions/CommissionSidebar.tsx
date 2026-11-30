@@ -108,7 +108,7 @@ export default function CommissionSidebar({ module, menuItems, mobileOpen, onMob
       data-commission={module.slug}
     >
       <div className="flex min-h-[76px] items-center gap-3 border-b border-sidebar-border p-4">
-        <FenasojaBrand compact markOnly tone="dark" />
+        <FenasojaBrand compact markOnly tone="dark" markSrc={module.slug === 'gastronomia' ? '/alvorada/fenasoja-symbol-official.png' : undefined} />
         <div className="min-w-0 flex-1">
           <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-sidebar-foreground/50">
             {resolveOfficialUnit(module.slug)?.entry.type === 'assessoria' ? 'Assessoria' : 'Comissão'}
@@ -147,6 +147,15 @@ export default function CommissionSidebar({ module, menuItems, mobileOpen, onMob
         {items.map((item) => {
           const Icon = item.icon;
           let target = item.path.startsWith('/') ? item.path : getModuleRoute(module, item.path);
+          if (module.slug === 'gastronomia' && !['mapa-comercial','equipe','agenda'].includes(item.path)) {
+            const current = new URLSearchParams(location.search);
+            const period = new URLSearchParams();
+            for (const key of ['dia','de','ate','periodo']) {
+              const value = current.get(key);
+              if (value) period.set(key,value);
+            }
+            if (period.size) target += '?' + period.toString();
+          }
           if (isFinancial) {
             if (edition === '2028' && ((item.path === 'receitas-projetadas' && isRevenueView)
               || (item.path === 'despesas-previstas' && isExpenseView))) {

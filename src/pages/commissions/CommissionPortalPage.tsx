@@ -22,6 +22,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useCapabilities } from '@/hooks/useCapabilities';
 import { useCurrentOrg } from '@/hooks/useCurrentOrg';
 import { resolveModuleAccess } from '@/hooks/useModuleAccess';
+import { useGastroContext } from '@/features/gastronomia/context';
 import { useFinancialModuleAccess } from '@/hooks/useFinancialModuleAccess';
 import { dismissAlvoradaIntro } from '@/features/alvorada/introSession';
 import { readEcosystemLocation, writeEcosystemLocation, type EcosystemLocation } from '@/features/alvorada/ecosystemNavigation';
@@ -123,6 +124,7 @@ export default function CommissionPortalPage() {
   const { hasOrg, orgId, myRole, isLoading: orgLoading } = useCurrentOrg();
   const financialAccess = useFinancialModuleAccess(orgId);
   const [expandedEntry, setExpandedEntry] = useState<PortalEntryId | null>(null);
+  const gastronomyAccess = useGastroContext(expandedEntry === 'comissoes');
   const [ecosystemParams, setEcosystemParams] = useSearchParams();
   const ecosystemLocation = readEcosystemLocation(ecosystemParams);
   const ecosystemOpen = ecosystemLocation !== null;
@@ -168,6 +170,11 @@ export default function CommissionPortalPage() {
     if (!user) return anonymousAccess(getCommissionLoginPath(module));
     if (accessLoading) return loadingAccess();
     if (!hasOrg) return organizationSetupAccess(getCommissionDestination(module));
+    if (module.slug === 'gastronomia') {
+      if (gastronomyAccess.isError) return deniedAccess('Erro ao consultar o acesso à Gastronomia. Reabra o portal para consultar novamente.');
+      if (gastronomyAccess.isPending || !gastronomyAccess.isFetchedAfterMount && gastronomyAccess.isFetching) return loadingAccess();
+      return gastronomyAccess.data ? allowedAccess(getCommissionDestination(module)) : deniedAccess('A Gastronomia está restrita à equipe autorizada desta edição.');
+    }
     if (module.sensitive && financialAccess.isLoading) return loadingAccess();
 
     const { canAccess } = resolveModuleAccess(module, false, moduleAccessContext);

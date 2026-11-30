@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type SyntheticEvent } from 'react';
-import { ArrowLeft, BookOpen, ChevronDown, DoorOpen, FileLock2, Paperclip, Pencil, ShoppingCart, Utensils, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, ChevronDown, DoorOpen, FileLock2, Paperclip, Pencil, ShoppingCart, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { FoodStructureIcon } from '../commercial/FoodStructureIcon';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
 import { STATUS_CONFIG } from '../../constants';
@@ -130,7 +131,7 @@ export function GastronomyStructurePanel({ structure, points, selectedPointId, c
       </>}
       <div className="commercial-map-commercial-view" hidden={historyOpen}>
         <div className="commercial-map-panel-header">
-          <div><span className="gastronomy-panel__identity"><Utensils aria-hidden="true" /> Gastronomia · {structure.publicIdentifier}</span>
+          <div><span className="gastronomy-panel__identity"><FoodStructureIcon classification={structure.classification} /> Gastronomia · {structure.publicIdentifier}</span>
             <h2>{name}</h2></div>
           <button type="button" aria-label={inspection ? 'Voltar à venda' : 'Fechar painel'} onClick={close}>
             {inspection ? <ArrowLeft className="h-4 w-4" /> : <X className="h-4 w-4" />}

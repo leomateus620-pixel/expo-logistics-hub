@@ -1,0 +1,125 @@
+{
+  "1440x900": {
+    "viewport": [
+      1440,
+      900
+    ],
+    "overflow": false,
+    "controls": {
+      "email": {
+        "x": 979,
+        "y": 434,
+        "width": 331,
+        "height": 49,
+        "bottom": 483
+      },
+      "password": {
+        "x": 979,
+        "y": 525,
+        "width": 287,
+        "height": 49,
+        "bottom": 574
+      },
+      "submit": {
+        "x": 937,
+        "y": 591,
+        "width": 374,
+        "height": 51,
+        "bottom": 642
+      },
+      "back": {
+        "x": 1179,
+        "y": 681,
+        "width": 132,
+        "height": 44,
+        "bottom": 725
+      }
+    },
+    "headings": [
+      "Ambiente segurodas comissões",
+      "Entrar"
+    ]
+  },
+  "360x800": {
+    "viewport": [
+      360,
+      800
+    ],
+    "overflow": false,
+    "controls": {
+      "email": {
+        "x": 76,
+        "y": 700,
+        "width": 248,
+        "height": 49,
+        "bottom": 749
+      },
+      "password": {
+        "x": 76,
+        "y": 791,
+        "width": 204,
+        "height": 49,
+        "bottom": 839
+      },
+      "submit": {
+        "x": 35,
+        "y": 856,
+        "width": 291,
+        "height": 51,
+        "bottom": 908
+      },
+      "back": {
+        "x": 35,
+        "y": 987,
+        "width": 291,
+        "height": 44,
+        "bottom": 1031
+      }
+    },
+    "headings": [
+      "Ambiente segurodas comissões",
+      "Entrar"
+    ]
+  },
+  "360x480": {
+    "viewport": [
+      360,
+      480
+    ],
+    "overflow": false,
+    "controls": {
+      "email": {
+        "x": 76,
+        "y": 700,
+        "width": 248,
+        "height": 49,
+        "bottom": 749
+      },
+      "password": {
+        "x": 76,
+        "y": 791,
+        "width": 204,
+        "height": 49,
+        "bottom": 839
+      },
+      "submit": {
+        "x": 35,
+        "y": 856,
+        "width": 291,
+        "height": 51,
+        "bottom": 908
+      },
+      "back": {
+        "x": 35,
+        "y": 987,
+        "width": 291,
+        "height": 44,
+        "bottom": 1031
+      }
+    },
+    "headings": [
+      "Ambiente segurodas comissões",
+      "Entrar"
+    ]
+  }
+}

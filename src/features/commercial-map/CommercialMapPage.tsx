@@ -253,6 +253,7 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
   const layerVisibility = useCommercialMapStore((state) => state.layerVisibility);
   const layerOpacity = useCommercialMapStore((state) => state.layerOpacity);
   const activeSegmentId = useCommercialMapStore((state) => state.activeSegmentId);
+  const activeScopeKey = useCommercialMapStore((state) => state.activeScopeKey);
   const requestSegmentFocus = useCommercialMapStore((state) => state.requestSegmentFocus);
   const clearSegmentFocus = useCommercialMapStore((state) => state.clearSegmentFocus);
   const setSelectedEntityId = useCommercialMapStore((state) => state.setSelectedEntityId);
@@ -849,7 +850,7 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
     const entity = data.entities.find((candidate) => candidate.id === entityId);
     if (!entity) return;
     setDashboardOpen(false);
-    if (activeSegmentId) clearSegmentFocus();
+    if (activeSegmentId && !isCommissionScope) clearSegmentFocus();
     const moduleTarget = resolveCommercialPavilionModuleNavigationTarget(entity);
     if (moduleTarget) {
       useCommercialMapStore.getState().enterInterior(moduleTarget.pavilionEntityId);
@@ -861,7 +862,7 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
 
   return (
     <>
-    <MapLotDeepLink lotId={searchParams.get('lote')} lots={scopedData.lots} onOpen={handleDashboardViewLot}
+    <MapLotDeepLink lotId={activeScopeKey === mapScopeKey && (!isCommissionScope || activeSegmentId === lockedSegmentId) ? searchParams.get('lote') : null} lots={scopedData.lots} onOpen={handleDashboardViewLot}
       onConsume={() => { const next = new URLSearchParams(searchParams); next.delete('lote'); setSearchParams(next, { replace: true }); }} />
     <section
       className={`commercial-map-shell ${replay ? 'is-timeline' : ''} ${dashboardOpen ? 'is-dashboard-open' : ''} ${visitEnabled ? 'is-visit-mode' : ''} ${isCommissionScope ? 'is-commission-scope' : ''} ${isExporural ? 'is-exporural' : ''} ${areaScope === COMMERCIAL_MAP_SEGMENT_IDS.industry ? 'is-industry' : ''} ${hydrologicalModeActive ? 'is-hydrological-mode' : ''} ${parkingInspectionOpen ? 'is-parking-inspection' : ''} ${interiorEntityId ? 'is-interior' : ''} ${interiorKind === 'commercial-pavilion' ? 'is-commercial-pavilion-interior' : ''} ${interiorKind === 'livestock-pavilion' ? 'is-livestock-interior' : ''} ${interiorKind === 'mirante-pavilion' ? 'is-mirante-interior' : ''} ${selectedEntity ? 'has-selection' : ''} ${selectedKind === 'commercial-pavilion' || selectedKind === 'livestock-pavilion' || selectedKind === 'mirante-pavilion' ? 'has-architectural-selection' : ''} ${lunarCinematicUiActive ? 'is-lunar-launch-active' : ''} ${lunarLaunchReturnAvailable ? 'has-lunar-launch-return' : ''}`}

@@ -1,0 +1,39 @@
+import { useEffect, type ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { Button } from '@/components/ui/button';
+import ModuleNotAuthorizedPage from '@/components/commissions/ModuleNotAuthorizedPage';
+import { type CommissionModule } from '@/modules/commissions/commissionRegistry';
+import { useGastroContext } from './context';
+
+export default function GastroAccessGuard({
+  children,
+  module,
+}: {
+  children: ReactNode;
+  module: CommissionModule;
+}) {
+  const context = useGastroContext();
+  const client = useQueryClient();
+  const revoked = context.isSuccess && context.data === null;
+  useEffect(() => {
+    if (revoked || context.isError)
+      client.removeQueries({
+        predicate: (q) => q.queryKey[0] === 'gastronomia' && q.queryKey[2] !== 'context',
+      });
+  }, [revoked, context.isError, client]);
+  if (context.isError)
+    return (
+      <main className="p-6">
+        <h1>Erro ao consultar o acesso à Gastronomia</h1>
+        <Button onClick={() => context.refetch()}>Tentar novamente</Button>
+      </main>
+    );
+  if (context.isPending || (!context.isFetchedAfterMount && context.isFetching))
+    return (
+      <p role="status" className="p-6">
+        Consultando acesso à Gastronomia…
+      </p>
+    );
+  if (!context.data) return <ModuleNotAuthorizedPage module={module} />;
+  return <>{children}</>;
+}

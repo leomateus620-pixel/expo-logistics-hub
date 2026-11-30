@@ -1,0 +1,15 @@
+.gastro-model-stage {aspect-ratio:120/90.545455}
+.gastro-model-marker {color:var(--gastro-navy)}
+.gastro-model-marker > span {border-color:var(--gastro-gold)}
+.gastro-model-marker[aria-pressed=true] > span {background:var(--gastro-gold-light);box-shadow:0 0 0 1px var(--gastro-gold)}
+.gastro-model-marker:focus:not(:focus-visible) {outline:none}
+/* The surface, its drawing canvas and pins scale together in the same CSS
+   layout pass, even if Three still has its previous pixel dimensions. */
+.gastro-model-stage [data-gastro-canvas-host] > div,
+.gastro-model-stage [data-gastro-canvas-host] > div > div,
+.gastro-model-stage [data-gastro-canvas-host] canvas,
+.gastro-model-stage [data-gastro-marker-layer] {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
