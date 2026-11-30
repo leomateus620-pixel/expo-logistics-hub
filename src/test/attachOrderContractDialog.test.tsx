@@ -27,6 +27,23 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('anexação existente de contrato', () => {
+  it('retoma o envio de vários anexos a partir do arquivo que falhou', async () => {
+    const user = userEvent.setup();
+    const files = ['contrato.pdf', 'aditivo.pdf'].map(name => new File(['PDF'], name, { type: 'application/pdf' }));
+    vi.mocked(attachOrderContract).mockResolvedValueOnce(attached).mockRejectedValueOnce(new Error('Falha de conexão'));
+    render(<AttachOrderContractDialog {...props} />);
+    await user.upload(screen.getByLabelText('Selecionar arquivo do contrato'), files);
+    await user.click(screen.getByRole('button', { name: 'Anexar contrato' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('aditivo.pdf · Falha de conexão');
+    expect(screen.getByText('contrato.pdf · Anexado')).toBeInTheDocument();
+    expect(props.onClose).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Anexar contrato' }));
+    await waitFor(() => expect(props.onClose).toHaveBeenCalledOnce());
+    expect(vi.mocked(attachOrderContract).mock.calls.map(([p]) => [p.file.name, p.contractId])).toEqual([
+      ['contrato.pdf', null], ['aditivo.pdf', null], ['aditivo.pdf', null],
+    ]);
+  });
+
   it('mantém os espaços escolhidos e a identidade do contrato ao enviar uma nova versão', async () => {
     const user = userEvent.setup();
     render(<AttachOrderContractDialog {...props} contract={existing} />);

@@ -1,3 +1,4 @@
+import { OrderDocumentsContext } from './dashboard/salesOrders/OrderDocumentsContext';
 import type { TimelineView } from './timeline/timelineCamera';
 import { createReplaySession, type ReplaySession } from './timeline/replaySession';
 import { TIMELINE_PROJECT } from './timeline/timeline';
@@ -794,12 +795,13 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
     useSaleInspectionStore.getState().frame(resolution.overviewEntityIds);
   };
 
-  const openRecoveredOrder = (orderId: string) => {
+  const openRecoveredOrder = (orderId: string, tab?: 'contracts') => {
     const workspace = useSalesOrdersUiStore.getState();
     workspace.ensureProjectScope(data.project.id);
     workspace.setSelectedRecordIdentity({ recordId: orderId, orderId, saleId: null });
     workspace.setExpanded(orderId);
     workspace.setArea('sales');
+    if (tab) workspace.setDetailTab(tab);
     setRecoveredSalesOpen(true);
     setDashboardOpen(true);
   };
@@ -861,7 +863,8 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
   };
 
   return (
-    <>
+    <OrderDocumentsContext.Provider value={recoveredSalesAvailable && permissions.canManageContracts && !dashboardOpen
+      ? orderId => openRecoveredOrder(orderId, 'contracts') : null}>
     <MapLotDeepLink lotId={activeScopeKey === mapScopeKey && (!isCommissionScope || activeSegmentId === lockedSegmentId) ? searchParams.get('lote') : null} lots={scopedData.lots} onOpen={handleDashboardViewLot}
       onConsume={() => { const next = new URLSearchParams(searchParams); next.delete('lote'); setSearchParams(next, { replace: true }); }} />
     <section
@@ -1197,6 +1200,6 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
         )}
       </div>
     </section>
-    </>
+    </OrderDocumentsContext.Provider>
   );
 }

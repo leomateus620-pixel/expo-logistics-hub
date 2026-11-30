@@ -152,6 +152,7 @@ export interface SaleContractVersion {
 }
 
 export interface SaleContract {
+  isActive?: boolean;
   contractId: string;
   scope: 'LOT' | 'ORDER_ITEMS';
   contractNumber: string | null;
@@ -280,6 +281,8 @@ export function describeReviseError(error: unknown): string {
   if (message.includes('TOTAL_BELOW_PAID')) return 'O novo total ficaria abaixo do valor já recebido.';
   if (message.includes('INVALID_INSTALLMENT_COUNT')) return 'Quantidade de parcelas inválida para os valores já recebidos.';
   if (message.includes('LOT_OUTSIDE_ORDER_SCOPE')) return 'Escolha um espaço na mesma estrutura ou no mesmo recorte comercial da venda.';
+  if (message.includes('LOT_CONTRACT_ORIGIN_UNCERTAIN')) return 'Há um contrato ativo cuja venda de origem precisa ser conferida.';
+  if (message.includes('ITEM_NOT_ACTIVE') || message.includes('INVALID_REPLACEMENTS')) return 'Confira os módulos da venda e escolha destinos diferentes e disponíveis.';
   if (message.includes('ORDER_CHANGED')) return 'A venda foi alterada por outra pessoa. Reabra e tente novamente.';
   if (message.includes('ORDER_NOT_ACTIVE')) return 'Esta venda não está ativa.';
   if (message.includes('NOTHING_TO_CHANGE')) return 'Nenhuma alteração para salvar.';
@@ -290,7 +293,7 @@ export function describeReviseError(error: unknown): string {
 export interface SaleOrderRevision {
   id: string; createdAt: string; reason: string; actorName: string | null;
   before: { lots?: string[]; negotiated_total?: number; installment_count?: number };
-  after: { lots?: string[]; negotiated_total?: number; installment_count?: number };
+  after: { migration_version?: string | null; lots?: string[]; negotiated_total?: number; installment_count?: number };
 }
 
 /** Revisões da venda + versão atual (trava otimista da edição). */
@@ -307,4 +310,25 @@ export async function fetchPackageRevisionReview(orderId: string): Promise<{ ope
     throw new Error('A sessão ou a conferência de origem da venda está incompleta.');
   }
   return data;
+}
+
+export async function relocateSignedModules(orderId: string, updatedAt: string, replacements: { item_id: string; lot_id: string }[], reason: string) {
+  const { error } = await supabase.rpc('revise_sale_order_items', {
+    p_order_id: orderId, p_expected_updated_at: updatedAt, p_replacements: replacements, p_reason: reason,
+  });
+  if (error) throw error;
+}
+
+export async function cancelEntireOrder(orderId: string, updatedAt: string, itemIds: string[], reason: string) {
+  const { error } = await supabase.rpc('cancel_sale_order_items', {
+    p_order_id: orderId, p_expected_updated_at: updatedAt, p_item_ids: itemIds, p_reason: reason,
+  });
+  if (error) throw error;
+}
+
+export async function archiveSaleContract(orderId: string, contract: SaleContract) {
+  const { error } = await supabase.rpc('archive_sale_contract', {
+    p_order_id: orderId, p_contract_id: contract.contractId, p_expected_version: contract.activeVersion,
+  });
+  if (error) throw error;
 }

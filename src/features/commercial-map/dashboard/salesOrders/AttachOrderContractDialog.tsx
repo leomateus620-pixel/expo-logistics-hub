@@ -23,7 +23,10 @@ export function AttachOrderContractDialog({ orgId, orderId, items, contract, onC
   const foodItems = items.filter((item) => item.commercialUnit === 'FOOD_POINT' && item.saleId);
   const [pointId, setPointId] = useState(contract?.scope === 'LOT' ? initial[0] : foodItems[0]?.lotId);
   const [selected, setSelected] = useState<Set<string>>(new Set(initial));
-  const [file, setFile] = useState<File | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
+  const [sent, setSent] = useState<File[]>([]);
+  const file = files[0];
+  const allowMultiple = !contract && !fixedPackage && scope !== 'lot';
   const [number, setNumber] = useState(contract?.contractNumber ?? '');
   const [phase, setPhase] = useState<'idle' | 'upload' | 'register' | 'refresh'>('idle');
   const [error, setError] = useState<string | null>(null);
@@ -46,21 +49,30 @@ export function AttachOrderContractDialog({ orgId, orderId, items, contract, onC
   const submit = async () => {
     if (submitting.current) return;
     if (!file) { setError('Selecione o arquivo do contrato.'); return; }
-    const invalid = fileError(file);
+    const invalid = files.map(fileError).find(Boolean);
     if (invalid) { setError(invalid); return; }
     if (lotIds.length === 0) { setError('Selecione ao menos um espaço.'); return; }
-    submitting.current = true; setError(null);
+    submitting.current = true; setError(null); setPhase('upload');
     try {
-      if (!fixedPackage && scope === 'lot') {
-        setPhase('upload');
-        await uploadLotContract({ orgId, lotId: lotIds[0], file, contractNumber: number,
-          expectedSaleId: point?.saleId ?? undefined,
-          document: contract ? { ...contract, saleId: point?.saleId ?? null, orderId, isCurrent: true } : undefined,
-          onProgress: setPhase,
-        });
-      } else {
-        await attachOrderContract({ orgId, orderId, lotIds, file, contractNumber: number, contractId: contract?.contractId ?? null,
-          onProgress: (p) => { if (p !== 'done') setPhase(p); } });
+      for (const next of files) {
+        try {
+          if (!fixedPackage && scope === 'lot') {
+            await uploadLotContract({ orgId, lotId: lotIds[0], file: next, contractNumber: number,
+              expectedSaleId: point?.saleId ?? undefined,
+              document: contract ? { ...contract, saleId: point?.saleId ?? null, orderId, isCurrent: true } : undefined,
+              onProgress: setPhase,
+            });
+          } else {
+            await attachOrderContract({ orgId, orderId, lotIds, file: next, contractNumber: number, contractId: contract?.contractId ?? null,
+              onProgress: (p) => { if (p !== 'done') setPhase(p); } });
+          }
+          setSent(previous => [...previous, next]);
+          setFiles(previous => previous.filter(candidate => candidate !== next));
+        } catch (failure) {
+          setError(next.name + ' · ' + describeSalesError(failure));
+          void Promise.resolve(onAttached()).catch(() => undefined);
+          return;
+        }
       }
       // Vínculo já persistido: fecha na hora e atualiza as listas em segundo plano.
       onClose();
@@ -85,7 +97,7 @@ export function AttachOrderContractDialog({ orgId, orderId, items, contract, onC
             <div>
               <span className="cso-attach-eyebrow">Documento da venda</span>
               <Dialog.Title className="cso-attach-title">{contract ? 'Nova versão do contrato' : 'Anexar contrato'}</Dialog.Title>
-              <Dialog.Description className="cso-attach-description">{fixedPackage ? 'Um único arquivo para o parque e os pontos incluídos.' : 'Um único arquivo para os espaços escolhidos.'}</Dialog.Description>
+              <Dialog.Description className="cso-attach-description">{fixedPackage ? 'Um único arquivo para o parque e os pontos incluídos.' : 'Cada arquivo será um anexo independente nos espaços escolhidos.'}</Dialog.Description>
             </div>
             <Dialog.Close asChild><button className="cso-attach-close" type="button" aria-label="Fechar anexação de contrato" disabled={busy}><X aria-hidden="true" /></button></Dialog.Close>
           </header>
@@ -101,14 +113,16 @@ export function AttachOrderContractDialog({ orgId, orderId, items, contract, onC
                 <label className={`cso-attach-file${file ? ' has-file' : ''}${busy ? ' is-disabled' : ''}`}>
                   {file ? <FileText aria-hidden="true" /> : <Upload aria-hidden="true" />}
                   <span className="cso-attach-file-copy">
-                    <strong>{file ? file.name : 'Selecionar arquivo do contrato'}</strong>
+                    <strong>{files.length > 1 ? `${files.length} arquivos selecionados` : file ? file.name : 'Selecionar arquivo do contrato'}</strong>
                     <span>{file ? `${fileType} · ${fileSize} ${file.size < 1048576 ? 'KB' : 'MB'}` : fixedPackage ? 'PDF · Até 15 MB' : 'PDF ou DOCX · Até 15 MB'}</span>
                     {file && <span className="cso-attach-file-change">Trocar arquivo</span>}
                   </span>
-                  <input ref={fileInput} type="file" aria-label={file ? `Trocar arquivo: ${file.name}` : 'Selecionar arquivo do contrato'} disabled={busy}
+                  <input ref={fileInput} type="file" multiple={allowMultiple} aria-label={file ? `Trocar arquivo: ${file.name}` : 'Selecionar arquivo do contrato'} disabled={busy}
                     accept={fixedPackage ? 'application/pdf,.pdf' : 'application/pdf,.pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document'}
-                    onChange={(event) => { const next = event.target.files?.[0] ?? null; setFile(next); setError(next ? fileError(next) : null); }} />
+                    onChange={(event) => { const next = Array.from(event.target.files ?? []); setFiles(next); setError(next.map(fileError).find(Boolean) || null); event.target.value = ''; }} />
                 </label>
+                {(files.length > 1 || sent.length > 0) && <ul aria-live="polite">{sent.map((f, i) => <li key={'sent' + i}>{f.name} · Anexado</li>)}
+                  {files.map((f, i) => <li key={i}>{f.name} · A enviar</li>)}</ul>}
                 <label className="cso-attach-field"><span>Número do contrato <span className="cso-attach-optional">Opcional</span></span>
                   <input value={number} disabled={busy} onChange={(event) => setNumber(event.target.value)} placeholder="Informe a referência do documento" /></label>
               </section>
@@ -124,7 +138,7 @@ export function AttachOrderContractDialog({ orgId, orderId, items, contract, onC
                     <span><strong>Escolher espaços</strong><small>Definir a abrangência</small></span>
                   </label>
                   {!contract && foodItems.length > 0 && <label className={scope === 'lot' ? 'is-selected' : ''}>
-                    <input name={scopeName} type="radio" checked={scope === 'lot'} onChange={() => setScope('lot')} />
+                    <input name={scopeName} type="radio" checked={scope === 'lot'} disabled={files.length > 1} onChange={() => setScope('lot')} />
                     <span><strong>Um ponto</strong><small>Contrato do ponto de alimentação</small></span>
                   </label>}
                 </div>}
