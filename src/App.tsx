@@ -26,6 +26,8 @@ import OrgGuard from './components/OrgGuard';
 import CapabilityGuard from './components/CapabilityGuard';
 import Layout from './components/Layout';
 import WorkersLauncher from './components/WorkersLauncher';
+import { GastroMapPreviewScope } from './features/gastronomia/MapPreviewScope';
+import GastroAccessGuard from './features/gastronomia/AccessGuard';
 import CommissionLayout from './components/commissions/CommissionLayout';
 import ModuleAccessGuard from './components/commissions/ModuleAccessGuard';
 import { CronogramaModuleShell } from './components/cronograma-eventos/CronogramaModuleShell';
@@ -118,6 +120,7 @@ const UnsubscribePage = lazyWithRetry(() => import('./pages/UnsubscribePage'));
 const CommissionVolunteerTeamPage = lazyWithRetry(() => import('./pages/commissions/CommissionVolunteerTeamPage'));
 const TeamsDirectoryPage = lazyWithRetry(() => import('./pages/commissions/TeamsDirectoryPage'));
 const CommissionPortalPage = lazyWithRetry(() => import('./pages/commissions/CommissionPortalPage'));
+const GastronomiaPage = lazyWithRetry(() => import('./features/gastronomia/GastronomiaPage'));
 const CommissionDashboardPlaceholder = lazyWithRetry(() => import('./pages/commissions/CommissionDashboardPlaceholder'));
 const CommissionWorkspacePage = lazyWithRetry(() => import('./pages/commissions/CommissionWorkspacePage'));
 const SoySummitVisitPage = lazyWithRetry(() => import('./features/soy-summit/SoySummitVisitPage'));
@@ -312,9 +315,10 @@ function LogisticaModuleRoutes() {
  * só encaminha para a rota já protegida pela mesma capability.
  */
 function FullMapViewerRedirect({ children }: { children: import('react').ReactNode }) {
+  const { search } = useLocation();
   const { hasCapability, isLoading } = useCapabilities();
   if (isLoading) return <CommercialMapBootLoader force />;
-  if (hasCapability('map.view')) return <Navigate to="/mapa-comercial" replace />;
+  if (hasCapability('map.view')) return <Navigate to={{pathname:'/mapa-comercial', search}} replace />;
   return <>{children}</>;
 }
 
@@ -336,13 +340,22 @@ function CommissionModuleRoutes() {
 
   // Institutional agenda has a canonical destination even in specialized/legacy portals.
   if (officialUnit && /\/agenda(?:\/|$)/.test(location.pathname)) {
-    return <AuthGuard><OrgGuard><ModuleAccessGuard module={module}><Suspended>
+    const AgendaGuard = module.slug === 'gastronomia' ? GastroAccessGuard : ModuleAccessGuard;
+    return <AuthGuard><OrgGuard><AgendaGuard module={module}><Suspended>
       <CommissionWorkspacePage module={module} entry={officialUnit.entry} />
-    </Suspended></ModuleAccessGuard></OrgGuard></AuthGuard>;
+    </Suspended></AgendaGuard></OrgGuard></AuthGuard>;
   }
 
   if (module.slug === 'logistica') {
     return <Navigate to="/comissoes/logistica/dashboard" replace />;
+  }
+
+  if (module.slug === 'gastronomia' && /\/mapa-comercial\/?$/.test(location.pathname)) {
+    return <AuthGuard><OrgGuard><FullMapViewerRedirect><GastroAccessGuard module={module}>
+      <CommissionLayout module={module} variant="map"><Suspended>
+        <CommissionCommercialMapPage portal={{id:'gastronomia',segmentId:'gastronomia'}} />
+      </Suspended></CommissionLayout>
+    </GastroAccessGuard></FullMapViewerRedirect></OrgGuard></AuthGuard>;
   }
 
   if (mapPortal) {
@@ -387,27 +400,23 @@ function CommissionModuleRoutes() {
     );
   }
 
+  const Access = module.slug === 'gastronomia' ? GastroAccessGuard : ModuleAccessGuard;
   return (
     <AuthGuard>
       <OrgGuard>
-        <ModuleAccessGuard module={module}>
+        <Access module={module}>
           <CommissionLayout module={module}>
             <Suspended>
               {module.slug === 'financeiro-gerencial' ? (
                 <FinancialManagementPage module={module} />
               ) : module.slug === 'gastronomia' ? (
-                <Routes>
-                  <Route path="mapa-comercial" element={<FullMapViewerRedirect>
-                    <CommissionCommercialMapPage portal={{ id: 'gastronomia', segmentId: 'gastronomia' }} />
-                  </FullMapViewerRedirect>} />
-                  <Route path="*" element={<CommissionDashboardPlaceholder module={module} />} />
-                </Routes>
+                <GastronomiaPage />
               ) : (
                 <CommissionDashboardPlaceholder module={module} />
               )}
             </Suspended>
           </CommissionLayout>
-        </ModuleAccessGuard>
+        </Access>
       </OrgGuard>
     </AuthGuard>
   );
@@ -536,7 +545,7 @@ const App = () => (
       dehydrateOptions: {
         shouldDehydrateQuery: (query) =>
           !['commercial-map', 'financial-operational', 'soja-store', 'unit-agenda', 'unit-metrics', 'cronograma-eventos', 'cronograma-agenda-access', 'org-members', 'org-login-members'].includes(String(query.queryKey[0])) &&
-          query.meta?.persist !== false && defaultShouldDehydrateQuery(query),
+          query.queryKey[0] !== 'gastronomia' && query.meta?.persist !== false && defaultShouldDehydrateQuery(query),
       },
     }}
   >
@@ -548,7 +557,7 @@ const App = () => (
           <Sonner />
           <BrowserRouter>
            <MeetingCaptureProvider>
-            <Routes>
+            <GastroMapPreviewScope><Routes>
               <Route path="/" element={<RootRoute />} />
               <Route path="/equipes" element={<AuthGuard><OrgGuard><Suspended><TeamsDirectoryPage /></Suspended></OrgGuard></AuthGuard>} />
               <Route path="/comissoes/:moduleSlug/equipe" element={<AuthGuard><OrgGuard><Suspended><CommissionVolunteerTeamPage /></Suspended></OrgGuard></AuthGuard>} />
@@ -589,7 +598,7 @@ const App = () => (
               <Route path="/comissoes/logistica/*" element={<LogisticaModuleRoutes />} />
               <Route path="/comissoes/:moduleSlug/*" element={<CommissionModuleRoutes />} />
               <Route path="/*" element={<LegacyLogisticsRoutes />} />
-            </Routes>
+            </Routes></GastroMapPreviewScope>
             <WorkersLauncher />
             <PushPermissionPrompt />
             <MeetingCaptureDockGate />

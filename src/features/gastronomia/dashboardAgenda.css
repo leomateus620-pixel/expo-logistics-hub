@@ -1,0 +1,29 @@
+.gastro-agenda {
+  --agenda-accent:#125a56;
+  min-width:0; align-self:start; border-radius:1rem; border:1px solid #bfced9;
+  padding:1rem; background:linear-gradient(135deg,#edf3fa,#f7fbfa 55%,white);
+  box-shadow:inset 0 1px 0 #fff,0 5px 14px -9px #15364f80; color:var(--gastro-navy,#102942)
+}
+.gastro-agenda>header,.gastro-agenda-all,.gastro-agenda-meta,.gastro-agenda-meta>span {display:flex;align-items:center}
+.gastro-agenda>header {gap:.6rem;margin-bottom:.8rem}
+.gastro-agenda-icon {display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:.7rem;color:#fff;background:linear-gradient(140deg,#123653,#176762)}
+.gastro-agenda header p {font-size:.72rem;font-weight:650;color:var(--agenda-accent)}
+.gastro-agenda h2 {font-size:clamp(1rem,1.6vw,1.3rem);font-weight:700;line-height:1.25;letter-spacing:-.02em}
+.gastro-agenda ul {list-style:none;margin:0;padding:0}
+.gastro-agenda li {border-top:1px solid #ccd9de}
+.gastro-agenda li>a {display:grid;grid-template-columns:2.8rem minmax(0,1fr) auto;align-items:center;gap:.7rem;padding:.65rem 0}
+.gastro-agenda a:hover,.gastro-agenda button:hover {color:var(--agenda-accent);text-decoration:underline}
+.gastro-agenda a:focus-visible,.gastro-agenda button:focus-visible {outline:3px solid #1766a0;outline-offset:2px;border-radius:.3rem}
+.gastro-agenda-date {display:grid;text-align:center;align-content:center;min-height:3.15rem;border-radius:.6rem;background:#def0e9;color:#174c43}
+.gastro-agenda-date span {font-size:.68rem;line-height:1.1;text-transform:uppercase;font-weight:700}
+.gastro-agenda-date strong {font-size:1.35rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.gastro-agenda-item {display:grid;gap:.12rem;overflow-wrap:anywhere}
+.gastro-agenda-item>strong {font-size:.95rem}
+.gastro-agenda-weekday,.gastro-agenda-meta {font-size:.74rem;color:#405869}
+.gastro-agenda-weekday::first-letter {text-transform:uppercase}
+.gastro-agenda-meta {gap:.2rem .6rem;flex-wrap:wrap}
+.gastro-agenda-meta>span {gap:.2rem}
+.gastro-agenda-meta svg {flex:none}
+.gastro-agenda-all,.gastro-agenda button {min-height:44px;color:var(--agenda-accent);font-size:.8rem;font-weight:650;gap:.3rem}
+.gastro-agenda-all {width:fit-content}
+.gastro-agenda>p,.gastro-agenda>div[role=alert] {font-size:.86rem;padding:.5rem 0}

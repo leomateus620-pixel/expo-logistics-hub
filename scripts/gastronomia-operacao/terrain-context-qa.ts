@@ -1,0 +1,31 @@
+// Run with vite-node and a local JSON snapshot from an authorized gastro_map_scene read.
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import {selectCommercialTreesForScene} from '../../src/features/commercial-map/utils/treeLayer';
+import {COMMERCIAL_MAP_TREES} from '../../src/features/commercial-map/data/commercialTrees';
+import {selectParkAccessCompatibleTreesForPresentation} from '../../src/features/commercial-map/data/parkAccessEnvironment';
+import {rearParkingLayerPresentation,reconcileRearParkingTrees} from '../../src/features/commercial-map/data/rearParking';
+import {createUbiretamaRoadPresentationResolver} from '../../src/features/commercial-map/utils/ubiretamaRoadPresentation';
+import {selectRearRoadCompatibleTreesForPresentation} from '../../src/features/commercial-map/utils/rearRoadTreeClearance';
+import {arenaVegetationAllowed} from '../../src/features/commercial-map/data/arenaCanonicalLayout';
+import {buildCommercialSiteHardSurfaceMasks} from '../../src/features/commercial-map/utils/commercialSiteEnvironment';
+import type {MapEntity} from '../../src/features/commercial-map/types';
+const path=process.argv[2];
+assert.ok(path, 'Informe o snapshot autorizado da maquete.');
+const {entities}=JSON.parse(readFileSync(path,'utf8')) as {entities:MapEntity[]};
+const selected=selectCommercialTreesForScene(entities,[]);
+const present = selectParkAccessCompatibleTreesForPresentation(selected);
+const parking=rearParkingLayerPresentation(entities,{},{}).visible;
+const all=parking?[...present,...reconcileRearParkingTrees(present,entities)]:present;
+const road=createUbiretamaRoadPresentationResolver()(entities);
+const render=selectRearRoadCompatibleTreesForPresentation(all,road).filter(t=>arenaVegetationAllowed(t.position,t.canopyRadius));
+const masks=buildCommercialSiteHardSurfaceMasks(entities).filter(m=>m.role==='OFFICIAL_LOT_OR_STAND');
+const footprint=entities.filter(e=>e.classification==='SELLABLE_LOT');
+assert.ok(entities.some(e=>e.publicIdentifier==='Q-R-01'));
+assert.equal(masks.length,footprint.length);
+assert.deepEqual(new Set(selected.map(t=>t.id)),new Set(COMMERCIAL_MAP_TREES.filter(t=>t.isVisible).map(t=>t.id)));
+assert.ok(render.length>0);
+assert.ok(footprint.every(e=>!e.isSellable && !e.segmentId && !('status' in e) && e.name==='Terreno '+e.publicIdentifier));
+const previous = process.argv[3] ? JSON.parse(readFileSync(process.argv[3],'utf8')) as {entities:MapEntity[]} : undefined;
+console.log(JSON.stringify({previousSelectedTrees:previous?selectCommercialTreesForScene(previous.entities,[]).length:undefined,entities:entities.length,blocks:entities.filter(e=>e.classification==='QUADRA').length,
+ masks:masks.length,treeAreas:[...new Set(selected.map(t=>t.area))].sort(),selectedTrees:selected.length,afterClearances:render.length},null,2));

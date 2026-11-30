@@ -1,0 +1,200 @@
+{
+  "1440x900": {
+    "viewport": [
+      1440,
+      900
+    ],
+    "overflow": false,
+    "controls": {
+      "email": {
+        "x": 850,
+        "y": 361,
+        "width": 364,
+        "height": 48,
+        "bottom": 409
+      },
+      "password": {
+        "x": 850,
+        "y": 458,
+        "width": 318,
+        "height": 48,
+        "bottom": 506
+      },
+      "submit": {
+        "x": 849,
+        "y": 526,
+        "width": 366,
+        "height": 48,
+        "bottom": 574
+      },
+      "back": {
+        "x": 970,
+        "y": 582,
+        "width": 124,
+        "height": 44,
+        "bottom": 626
+      }
+    },
+    "headings": [
+      "Gastronomia",
+      "Entrar"
+    ]
+  },
+  "contrast": {
+    "idle": {
+      "emailLabel": 16.97,
+      "passwordLabel": 16.97,
+      "title": 16.97,
+      "submit": 10.71,
+      "back": 16.97
+    },
+    "hover": {
+      "submit": 12.77
+    },
+    "focus": {
+      "submit": 10.71
+    },
+    "invalid": {
+      "error": 8.5,
+      "label": 16.97
+    },
+    "busy": {
+      "submit": 10.71
+    },
+    "serverError": {
+      "error": 7.56,
+      "submit": 10.71
+    },
+    "success": {
+      "submit": 10.71
+    }
+  },
+  "focus": {
+    "visible": true,
+    "outline": "oklch(0.2107 0.062 255.67) solid 2px",
+    "shadow": "none"
+  },
+  "360x800": {
+    "viewport": [
+      360,
+      800
+    ],
+    "overflow": false,
+    "controls": {
+      "email": {
+        "x": 46,
+        "y": 259,
+        "width": 268,
+        "height": 48,
+        "bottom": 307
+      },
+      "password": {
+        "x": 46,
+        "y": 356,
+        "width": 222,
+        "height": 48,
+        "bottom": 404
+      },
+      "submit": {
+        "x": 45,
+        "y": 424,
+        "width": 270,
+        "height": 48,
+        "bottom": 472
+      },
+      "back": {
+        "x": 45,
+        "y": 480,
+        "width": 270,
+        "height": 44,
+        "bottom": 524
+      }
+    },
+    "headings": [
+      "Gastronomia",
+      "Entrar"
+    ]
+  },
+  "desktopReflow720": {
+    "viewport": [
+      720,
+      450
+    ],
+    "overflow": false,
+    "controls": {
+      "email": {
+        "x": 170,
+        "y": 259,
+        "width": 380,
+        "height": 48,
+        "bottom": 307
+      },
+      "password": {
+        "x": 170,
+        "y": 356,
+        "width": 334,
+        "height": 48,
+        "bottom": 404
+      },
+      "submit": {
+        "x": 169,
+        "y": 424,
+        "width": 382,
+        "height": 48,
+        "bottom": 472
+      },
+      "back": {
+        "x": 298,
+        "y": 480,
+        "width": 125,
+        "height": 44,
+        "bottom": 524
+      }
+    },
+    "headings": [
+      "Gastronomia",
+      "Entrar"
+    ]
+  },
+  "360x480": {
+    "viewport": [
+      360,
+      480
+    ],
+    "overflow": false,
+    "controls": {
+      "email": {
+        "x": 46,
+        "y": 259,
+        "width": 268,
+        "height": 48,
+        "bottom": 307
+      },
+      "password": {
+        "x": 46,
+        "y": 356,
+        "width": 222,
+        "height": 48,
+        "bottom": 404
+      },
+      "submit": {
+        "x": 45,
+        "y": 424,
+        "width": 270,
+        "height": 48,
+        "bottom": 472
+      },
+      "back": {
+        "x": 45,
+        "y": 480,
+        "width": 270,
+        "height": 44,
+        "bottom": 524
+      }
+    },
+    "headings": [
+      "Gastronomia",
+      "Entrar"
+    ]
+  }
+}

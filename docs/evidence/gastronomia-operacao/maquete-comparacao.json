@@ -1,0 +1,228 @@
+{
+  "camera": {
+    "kind": "orthographic",
+    "left": -60.012685290697675,
+    "right": 60.012685290697675,
+    "top": 45.2727275,
+    "bottom": -45.2727275,
+    "direction": [
+      0,
+      -1,
+      -2.220446049250313e-16
+    ],
+    "corners": [
+      [
+        -0.9997886231779792,
+        0.9999999999999991
+      ],
+      [
+        0.9997886231779792,
+        0.9999999999999991
+      ],
+      [
+        -0.9997886231779792,
+        -1.000000000000001
+      ],
+      [
+        0.9997886231779792,
+        -1.000000000000001
+      ]
+    ],
+    "position": [
+      0,
+      180,
+      0
+    ],
+    "quaternion": [
+      -0.7071067811865475,
+      0,
+      0,
+      0.7071067811865476
+    ],
+    "near": 0.1,
+    "far": 1500,
+    "zoom": 1
+  },
+  "resolucao": [
+    798,
+    602
+  ],
+  "regioes": {
+    "periferia": {
+      "erroRGB": 4.435180608190989,
+      "verdeReferencia": 0.6081004125076243,
+      "verdePainel": 0.6079645480483215,
+      "intersecaoVerde": 0.9979719974163153
+    },
+    "centro": {
+      "erroRGB": 1.1662340817424373,
+      "verdeReferencia": 0.44397343507135795,
+      "verdePainel": 0.4445163353487577,
+      "intersecaoVerde": 0.9969411292748972
+    }
+  },
+  "comercial": {
+    "malhas": 1188,
+    "grupos": {
+      "bosques": 40,
+      "terreno": 14,
+      "urbano": 67,
+      "edificios": 73
+    },
+    "triangulos": 1436648,
+    "luzes": [
+      {
+        "name": "DirectionalLight",
+        "intensity": 2.2632,
+        "color": 16770750
+      },
+      {
+        "name": "AmbientLight",
+        "intensity": 0.2904,
+        "color": 14412530
+      },
+      {
+        "name": "HemisphereLight",
+        "intensity": 1.14,
+        "color": 13360616
+      },
+      {
+        "name": "PointLight",
+        "intensity": 0,
+        "color": 16751171
+      },
+      {
+        "name": "PointLight",
+        "intensity": 0,
+        "color": 14281727
+      },
+      {
+        "name": "PointLight",
+        "intensity": 0,
+        "color": 15332351
+      }
+    ],
+    "exposicao": 0.93,
+    "toneMapping": 4,
+    "materiais": [
+      "ApolloXIVSignArtwork",
+      "CommercialMapCelestialSunMaterial",
+      "CommercialMapOuterGroundMaterial",
+      "CommercialSiteEnvironment:compacted-ground",
+      "CommercialSiteEnvironment:foundation-contact",
+      "E07:physical-signs",
+      "ExteriorArchitectureSharedPBR",
+      "ExteriorGround:patches",
+      "ExteriorGround:yards",
+      "ParkInteriorGround:quadras-ab",
+      "Q1-ground",
+      "Q2-ground",
+      "Q3-ground",
+      "Q4-ground",
+      "Q5-ground",
+      "SkyShader",
+      "district-canopy",
+      "district-flatRoof",
+      "district-gableRoof",
+      "district-hipRoof",
+      "district-lamp",
+      "district-masonry",
+      "district-palm",
+      "district-poolKidney",
+      "district-poolRect",
+      "district-poolRounded",
+      "district-trunk",
+      "internal-small-leaf-diffuse",
+      "pilot-bark",
+      "pilot-leaf-core",
+      "rear-parking-grass",
+      "rear-parking-grass-feather",
+      "rear-parking-gravel",
+      "rear-parking-gravel-feather",
+      "rear-parking-soil",
+      "rear-parking-soil-feather"
+    ]
+  },
+  "gastronomia": {
+    "malhas": 1191,
+    "grupos": {
+      "bosques": 40,
+      "terreno": 14,
+      "urbano": 67,
+      "edificios": 73
+    },
+    "triangulos": 745893,
+    "luzes": [
+      {
+        "name": "DirectionalLight",
+        "intensity": 2.2632,
+        "color": 16770750
+      },
+      {
+        "name": "AmbientLight",
+        "intensity": 0.2904,
+        "color": 14412530
+      },
+      {
+        "name": "HemisphereLight",
+        "intensity": 1.14,
+        "color": 13360616
+      },
+      {
+        "name": "PointLight",
+        "intensity": 0,
+        "color": 16751171
+      },
+      {
+        "name": "PointLight",
+        "intensity": 0,
+        "color": 14281727
+      },
+      {
+        "name": "PointLight",
+        "intensity": 0,
+        "color": 15332351
+      }
+    ],
+    "exposicao": 0.93,
+    "toneMapping": 4,
+    "materiais": [
+      "ApolloXIVSignArtwork",
+      "CommercialMapCelestialSunMaterial",
+      "CommercialMapOuterGroundMaterial",
+      "CommercialSiteEnvironment:compacted-ground",
+      "CommercialSiteEnvironment:foundation-contact",
+      "E07:physical-signs",
+      "ExteriorArchitectureSharedPBR",
+      "ExteriorGround:patches",
+      "ExteriorGround:yards",
+      "ParkInteriorGround:quadras-ab",
+      "Q1-ground",
+      "Q2-ground",
+      "Q3-ground",
+      "Q4-ground",
+      "Q5-ground",
+      "SkyShader",
+      "district-canopy",
+      "district-flatRoof",
+      "district-gableRoof",
+      "district-hipRoof",
+      "district-lamp",
+      "district-masonry",
+      "district-palm",
+      "district-poolKidney",
+      "district-poolRect",
+      "district-poolRounded",
+      "district-trunk",
+      "internal-small-leaf-diffuse",
+      "pilot-bark",
+      "pilot-leaf-core",
+      "rear-parking-grass",
+      "rear-parking-grass-feather",
+      "rear-parking-gravel",
+      "rear-parking-gravel-feather",
+      "rear-parking-soil",
+      "rear-parking-soil-feather"
+    ]
+  }
+}

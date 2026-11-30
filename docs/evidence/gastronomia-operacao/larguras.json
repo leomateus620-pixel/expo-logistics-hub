@@ -1,0 +1,146 @@
+[
+  {
+    "menu": "dashboard",
+    "width": 1440,
+    "overflow": false,
+    "error": false
+  },
+  {
+    "menu": "fornecedores",
+    "width": 1440,
+    "overflow": false,
+    "error": false
+  },
+  {
+    "menu": "locacoes",
+    "width": 1440,
+    "overflow": false,
+    "error": false
+  },
+  {
+    "menu": "locais",
+    "width": 1440,
+    "overflow": false,
+    "error": false
+  },
+  {
+    "menu": "energia",
+    "width": 1440,
+    "overflow": false,
+    "error": false
+  },
+  {
+    "menu": "gastos-por-ponto",
+    "width": 1440,
+    "overflow": false,
+    "error": false
+  },
+  {
+    "menu": "consumo",
+    "width": 1440,
+    "overflow": false,
+    "error": false
+  },
+  {
+    "menu": "distribuicao-bebidas",
+    "width": 1440,
+    "overflow": false,
+    "error": false
+  },
+  {
+    "menu": "dashboard",
+    "width": 768,
+    "overflow": false,
+    "error": false
+  },
+  {
+    "menu": "fornecedores",
+    "width": 768,
+    "overflow": false,
+    "error": false
+  },
+  {
+    "menu": "locacoes",
+    "width": 768,
+    "overflow": false,
+    "error": false
+  },
+  {
+    "menu": "locais",
+    "width": 768,
+    "overflow": false,
+    "error": false
+  },
+  {
+    "menu": "energia",
+    "width": 768,
+    "overflow": false,
+    "error": false
+  },
+  {
+    "menu": "gastos-por-ponto",
+    "width": 768,
+    "overflow": false,
+    "error": false
+  },
+  {
+    "menu": "consumo",
+    "width": 768,
+    "overflow": false,
+    "error": false
+  },
+  {
+    "menu": "distribuicao-bebidas",
+    "width": 768,
+    "overflow": false,
+    "error": false
+  },
+  {
+    "menu": "dashboard",
+    "width": 360,
+    "overflow": false,
+    "error": false
+  },
+  {
+    "menu": "fornecedores",
+    "width": 360,
+    "overflow": false,
+    "error": false
+  },
+  {
+    "menu": "locacoes",
+    "width": 360,
+    "overflow": false,
+    "error": false
+  },
+  {
+    "menu": "locais",
+    "width": 360,
+    "overflow": false,
+    "error": false
+  },
+  {
+    "menu": "energia",
+    "width": 360,
+    "overflow": false,
+    "error": false
+  },
+  {
+    "menu": "gastos-por-ponto",
+    "width": 360,
+    "overflow": false,
+    "error": false
+  },
+  {
+    "menu": "consumo",
+    "width": 360,
+    "overflow": false,
+    "error": false
+  },
+  {
+    "menu": "distribuicao-bebidas",
+    "width": 360,
+    "overflow": false,
+    "error": false
+  }
+]

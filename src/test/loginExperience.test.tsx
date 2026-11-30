@@ -22,7 +22,7 @@ function LocationMarker() {
   );
 }
 
-function renderLogin(path = "/login/cronograma-eventos") {
+function renderLogin(path = "/login/cronograma-eventos", returnTo?: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
@@ -30,7 +30,7 @@ function renderLogin(path = "/login/cronograma-eventos") {
           path="/login/:moduleSlug"
           element={
             <>
-              <LoginPage />
+              <LoginPage returnTo={returnTo} />
               <LocationMarker />
             </>
           }
@@ -420,6 +420,44 @@ describe("experiência de autenticação Fenasoja 2028", () => {
     await waitFor(
       () => expect(screen.getByTestId("current-location")).toHaveTextContent(destination),
       { timeout: 1_500 },
+    );
+  });
+
+  it("envia os valores preenchidos pelo gerenciador de senhas no login da Gastronomia", async () => {
+    authMocks.signIn.mockResolvedValue({ error: new Error("invalid credentials") });
+    renderLogin("/login/gastronomia");
+    const email = screen.getByLabelText<HTMLInputElement>("E-mail");
+    const password = screen.getByLabelText<HTMLInputElement>("Senha");
+    expect(email.autocomplete).toBe("email");
+    expect(password.autocomplete).toBe("current-password");
+    // Some password managers populate the DOM before React receives change events.
+    email.value = "autofill@example.invalid";
+    password.value = "credencial-sintetica";
+    fireEvent.submit(password.closest("form")!);
+    await waitFor(() => expect(authMocks.signIn).toHaveBeenCalledWith("autofill@example.invalid", "credencial-sintetica"));
+    await screen.findByText("E-mail ou senha incorretos. Confira suas credenciais e tente novamente.");
+    expect(email).toHaveValue("autofill@example.invalid");
+    expect(password).toHaveValue("credencial-sintetica");
+  });
+
+  it("retoma o destino e o dia selecionados na Gastronomia após autenticar", async () => {
+    const destination = "/comissoes/gastronomia/gastos-por-ponto?dia=2028-05-02&ponto=ponto-de-validacao";
+    authMocks.signIn.mockResolvedValue({ error: null });
+    renderLogin("/login/gastronomia", destination);
+    fireEvent.change(screen.getByLabelText("E-mail"), {
+      target: { value: "operadora@example.invalid" },
+    });
+    fireEvent.change(screen.getByLabelText("Senha"), {
+      target: { value: "senha-ficticia" },
+    });
+    const form = screen.getByLabelText("Senha").closest("form")!;
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+    expect(authMocks.signIn).toHaveBeenCalledTimes(1);
+    expect(authMocks.signIn).toHaveBeenCalledWith("operadora@example.invalid", "senha-ficticia");
+    await waitFor(
+      () => expect(screen.getByTestId("current-location").textContent).toBe(destination),
+      { timeout: 1500 },
     );
   });
 

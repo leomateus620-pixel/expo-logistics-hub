@@ -328,6 +328,8 @@ function DeferredPhysicsPreload() {
 }
 
 interface CommercialMapCanvasProps {
+  /** External still view supplies its own camera and accessible food-point controls. */
+  fixedOverview?: boolean;
   replay?: ReplaySession | null;
   timelineViewReader?: TimelineViewReader;
   entities: MapEntity[];
@@ -5047,7 +5049,8 @@ function useStableMembers<T>(members: T[]): T[] {
   return last.current;
 }
 
-const Scene = memo(function Scene({
+export const CommercialParkScene = memo(function Scene({
+  fixedOverview = false,
   timelineViewReader,
   replay,
   entities,
@@ -6196,7 +6199,7 @@ const Scene = memo(function Scene({
         <ExteriorGastronomyMarkers anchors={cessionAnchors} faceUrl={`${import.meta.env.BASE_URL}maps/fenasoja-cession-marker.webp`}
           selectedId={selectedEntityId} focused night={nightAtmosphereActive}
           qualityTier={renderQualityTier} onSelectPoint={handleEntitySelect} />}
-      {showGastronomyMarkers && (
+      {!fixedOverview && showGastronomyMarkers && (
           <ExteriorGastronomyMarkers
             anchors={gastronomyMarkerAnchors}
             focused={gastronomyFocused}
@@ -6206,14 +6209,14 @@ const Scene = memo(function Scene({
             onSelectPoint={handleGastronomyPointSelect}
           />
         )}
-      {pavilionMarkerAnchors.length > 0 && <ExteriorPavilionMarkers
+      {!fixedOverview && pavilionMarkerAnchors.length > 0 && <ExteriorPavilionMarkers
         anchors={pavilionMarkerAnchors}
         night={nightAtmosphereActive}
         qualityTier={renderQualityTier}
       />}
         </group></PublicContextGroup>}
       </InteriorCameraRequestContext.Provider>
-      <CameraRig
+      {!fixedOverview && <CameraRig
         replay={replay}
         timelineViewReader={timelineViewReader}
         christmasEnabled={christmasEnabled}
@@ -6233,7 +6236,7 @@ const Scene = memo(function Scene({
         initialPublicView={initialPublicView}
         hydrologicalModeActive={hydrologicalModeActive}
         pavilion5ExteriorLift={pavilion5ExteriorLift}
-      />
+      />}
       {publicLabelLayout && <PublicMapLabelLayoutFrame layout={publicLabelLayout} />}
       <RuntimeFrameDiagnostics />
       {publicPolicy && labelsVisible && !interiorEntity && <TerritorialOrientation entities={entities} lots={lots} roads={circulationEntities} policy={publicPolicy} publicLabelLayout={publicLabelLayout} />}
@@ -6252,7 +6255,7 @@ const Scene = memo(function Scene({
       {commercialMapDiagnosticsEnabled && <LightingPerformanceProbe />}
       {LateralDistrictQaScene && (window.location.pathname === '/__dev/commercial-map-rendering' || (import.meta.env.DEV && new URLSearchParams(window.location.search).has('groundQa')))
         && <Suspense fallback={null}><LateralDistrictQaScene />{TerritoryQa && <TerritoryQa />}</Suspense>}
-      <NavigationInteractionCoordinator
+      {!fixedOverview && <><NavigationInteractionCoordinator
         onHover={setHoveredEntityId}
         onCursor={setCanvasCursor}
       />
@@ -6264,7 +6267,7 @@ const Scene = memo(function Scene({
         <DeferredPhysicsPreload />
       </DeferredSceneLayer></>}
       <CommercialMapSceneShaderWarmup preparePost={!publicPolicy && !publicPavilion} />
-      <CommercialMapInteractiveBoot />
+      <CommercialMapInteractiveBoot /></>}
     </>
   );
 });
@@ -6302,7 +6305,7 @@ function AdaptiveCommercialMapScene({
         onQualityChange={handleQualityChange}
       />
       <Profiler id="CommercialMapScene" onRender={recordCommercialMapProfiler}>
-        <Scene
+        <CommercialParkScene
           {...sceneProps}
           renderQualityTier={renderQualityTier}
         />

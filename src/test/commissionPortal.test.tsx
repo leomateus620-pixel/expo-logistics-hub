@@ -7,6 +7,7 @@ import { SELECTED_COMMISSION_STORAGE_KEY } from '@/modules/commissions/commissio
 
 const portalMocks = vi.hoisted(() => ({
   financialAccess:false,
+  gastroGranted:false,
   auth: {
     loading: false,
     user: null as { id: string } | null,
@@ -22,6 +23,8 @@ const portalMocks = vi.hoisted(() => ({
     myRole: null as string | null,
   },
 }));
+
+vi.mock('@/features/gastronomia/context',()=>({useGastroContext:()=>({data:portalMocks.gastroGranted?{edition:2028}:null,isPending:false,isError:false,isFetchedAfterMount:true})}));
 
 vi.mock('@/hooks/useFinancialModuleAccess',()=>({useFinancialModuleAccess:()=>({canAccess:portalMocks.financialAccess,isLoading:false,isError:false})}));
 
@@ -101,6 +104,7 @@ describe('CommissionPortalPage', () => {
     localStorage.clear();
     sessionStorage.clear();
     portalMocks.financialAccess = false;
+    portalMocks.gastroGranted = false;
     portalMocks.auth.loading = false;
     portalMocks.auth.user = null;
     portalMocks.capabilities.capSet = new Set<string>();
@@ -363,6 +367,19 @@ describe('CommissionPortalPage', () => {
     selectedModuleWrites.mockRestore();
   });
 
+  it('abre a Gastronomia pela decisão institucional do servidor e fecha o destino após revogação', () => {
+    portalMocks.auth.user = {id:'integrante-da-comissao'};
+    portalMocks.org.myRole = 'leitura';
+    portalMocks.gastroGranted = true;
+    const {rerender} = renderPortal();
+    fireEvent.click(screen.getByRole('button',{name:/Comissões/}));
+    expect(screen.getByRole('link',{name:'Abrir frente: Gastronomia'})).toHaveAttribute('href','/comissoes/gastronomia/dashboard');
+    portalMocks.gastroGranted = false;
+    rerender(portalElement());
+    expect(screen.queryByRole('link',{name:'Abrir frente: Gastronomia'})).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Perfil sem acesso: Gastronomia')).toHaveAttribute('aria-disabled','true');
+  });
+
   it('derives Comissões from the registry without duplicating Financeiro', () => {
     const { container } = renderPortal();
 
@@ -396,8 +413,8 @@ describe('CommissionPortalPage', () => {
     const logisticsCard = screen.getByRole('link', { name: 'Entrar para acessar: Logística, Hotelaria e Turismo' });
     expect(logisticsCard).not.toHaveTextContent('Ativo');
     expect(screen.getByRole('link', {
-      name: /Entrar para acessar: Gastronomia\. Em estruturação/,
-    })).toHaveTextContent('Em estruturação');
+      name: 'Entrar para acessar: Gastronomia',
+    })).not.toHaveTextContent('Em estruturação');
 
     fireEvent.click(logisticsCard);
     expect(screen.getByTestId('current-location')).toHaveTextContent('/login/logistica');

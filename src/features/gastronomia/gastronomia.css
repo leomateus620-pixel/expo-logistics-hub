@@ -1,0 +1,843 @@
+.gastro-workspace {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  display: grid;
+  gap: 1.1rem;
+  padding-bottom: 5rem;
+  color: oklch(var(--foreground));
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.gastro-workspace > * {
+  min-width: 0;
+}
+.gastro-header {
+  border-bottom: 1px solid oklch(var(--border));
+  padding: 0 0 1.15rem;
+  display: grid;
+  gap: 0.7rem;
+}
+.gastro-kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.77rem;
+  font-weight: 700;
+  color: var(--gastro-navy);
+}
+.gastro-kicker span {
+  color: #8b9099;
+}
+.gastro-title {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.gastro-title h1 {
+  font-weight: 800;
+  font-size: clamp(1.55rem, 3vw, 2.15rem);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+.gastro-title > svg {
+  color: var(--gastro-navy);
+}
+.gastro-period {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 1rem;
+  align-items: end;
+}
+.gastro-period label,
+.gastro-calendar label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 650;
+  min-width: 0;
+}
+.gastro-period label span {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.gastro-period input,
+.gastro-period select,
+.gastro-calendar input {
+  min-height: 44px;
+  border-radius: 0.5rem;
+  border: 1px solid #acb7c6;
+  background: white;
+  color: #15243c;
+  font-size: 0.9rem;
+  padding: 0.45rem 0.65rem;
+  max-width: 100%;
+  width: 100%;
+}
+.gastro-search {
+  min-width: min(100%, 15rem) !important;
+  flex: 1;
+  max-width: 26rem;
+}
+.gastro-quick {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+.gastro-quick a,
+.gastro-button,
+.gastro-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  padding: 0.6rem 0.85rem;
+  border-radius: 0.6rem;
+  font-weight: 650;
+  font-size: 0.875rem;
+}
+.gastro-quick a {
+  background: var(--gastro-gold-light);
+  border: 1px solid var(--gastro-gold);
+  color: var(--gastro-navy);
+}
+.gastro-quick a svg:last-child {
+  margin-left: auto;
+}
+.gastro-quick a:hover {
+  background: var(--gastro-gold);
+}
+.gastro-button {
+  border: 1px solid #b7c3d1;
+  background: white;
+  color: #172c48;
+}
+.gastro-action {
+  background: var(--gastro-gold);
+  color: var(--gastro-navy);
+}
+.gastro-reports h2 {
+  font-size: 1.08rem;
+  font-weight: 750;
+}
+.gastro-reports p {
+  font-size: 0.83rem;
+  color: #46556b;
+}
+.gastro-calendar,
+.gastro-reports {
+  background: white;
+  border: 1px solid #cbd4df;
+  border-radius: 0.75rem;
+  min-width: 0;
+}
+.gastro-icon {
+  display: grid;
+  place-content: center;
+  flex: none;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 0.55rem;
+  background: var(--gastro-gold-light);
+  color: var(--gastro-navy);
+}
+.gastro-button:hover {
+  background: #f2f5f9;
+}
+.gastro-calendar summary {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 1rem;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 680;
+}
+.gastro-calendar summary::-webkit-details-marker {
+  display: none;
+}
+.gastro-chevron {
+  margin-left: auto;
+}
+.gastro-calendar[open] .gastro-chevron {
+  transform: rotate(180deg);
+}
+.gastro-reports {
+  scroll-margin: 5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1rem;
+}
+.gastro-notice {
+  padding: 1rem;
+  border-radius: 0.65rem;
+  background: var(--gastro-gold-light);
+  color: var(--gastro-navy);
+}
+:is(.gastro-workspace, .gastro-sheet) :is(a, button, summary, input, select, textarea):focus-visible {
+  outline: 3px solid var(--gastro-navy);
+  outline-offset: 2px;
+}
+@media (max-width: 600px) {
+  .gastro-quick {
+    grid-template-columns: 1fr 1fr;
+  }
+  .gastro-quick a {
+    align-items: flex-start;
+    line-height: 1.25;
+  }
+  .gastro-quick a svg:last-child {
+    display: none;
+  }
+  .gastro-quick a svg {
+    flex: none;
+    width: 16px;
+  }
+  .gastro-period label {
+    flex-grow: 1;
+  }
+  .gastro-title > svg {
+    display: none;
+  }
+  .gastro-search {
+    max-width: none;
+  }
+  .gastro-workspace {
+    gap: 0.8rem;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .dark .gastro-workspace {
+    color: #172c48;
+  }
+  .dark .gastro-header {
+    color: #f3f6fa;
+  }
+  .dark .gastro-kicker {
+    color: var(--gastro-gold);
+  }
+}
+
+.commission-layout[data-commission='gastronomia'],
+.gastro-sheet {
+  --action: var(--brand-gold-500);
+  --action-foreground: var(--brand-navy-900);
+  --focus-ring: var(--brand-navy-900);
+  --ring: var(--brand-navy-900);
+  --gastro-gold: oklch(var(--brand-gold-500));
+  --gastro-gold-light: color-mix(in srgb, oklch(var(--brand-gold-500)) 15%, white);
+  --gastro-navy: oklch(var(--brand-navy-900));
+}
+
+.commission-sidebar[data-commission='gastronomia'] {
+  --action: var(--brand-gold-500);
+  --action-foreground: var(--brand-navy-900);
+  --focus-ring: var(--brand-gold-500);
+  --ring: var(--brand-gold-500);
+}
+
+.gastro-primary,
+.gastro-primary:hover {
+  border-color: oklch(var(--brand-gold-500));
+  background: oklch(var(--brand-gold-500));
+  color: oklch(var(--brand-navy-900));
+}
+.gastro-primary:hover {
+  background: oklch(var(--brand-gold-400));
+}
+.gastro-icon-tile,
+.gastro-attention {
+  color: var(--gastro-navy);
+  background: var(--gastro-gold-light);
+}
+.gastro-attention,
+.gastro-gold-edge,
+.gastro-card-link:hover {
+  border-color: var(--gastro-gold);
+}
+.gastro-progress {
+  accent-color: oklch(var(--brand-green));
+}
+.gastro-series {
+  background: oklch(var(--brand-green));
+}
+.gastro-ink {
+  color: var(--gastro-navy);
+}
+.gastro-icon-detail {
+  stroke: color-mix(in srgb, oklch(var(--brand-green)) 60%, oklch(var(--brand-navy-900)));
+}
+.commission-sidebar[data-commission='gastronomia'] .gastro-icon-detail {
+  stroke: oklch(var(--brand-gold-500));
+}
+.gastro-icon-detail {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.gastro-workspace, .commission-sidebar[data-commission='gastronomia'])
+    :is(a, button):is(:hover, :focus-visible, :active)
+    .gastro-icon-detail,
+  .commission-sidebar[data-commission='gastronomia'] [aria-current='page'] .gastro-icon-detail {
+    animation: gastro-instrument 0.32s ease-out;
+  }
+  :is(.gastro-workspace, .commission-sidebar[data-commission='gastronomia'])
+    :is(a, button):is(:hover, :focus-visible, :active)
+    .gastro-icon-needle {
+    transform-origin: left bottom;
+    animation: gastro-read-meter 0.38s ease-out;
+  }
+}
+@keyframes gastro-instrument {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1.3px);
+  }
+}
+@keyframes gastro-read-meter {
+  0% {
+    transform: rotate(-35deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+
+.gastro-dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid oklch(var(--border));
+}
+.gastro-heading-lockup {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 0;
+}
+.gastro-panel-emblem {
+  flex: none;
+}
+.gastro-heading-lockup h1 {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  font-size: clamp(1.35rem, 2.25vw, 1.95rem);
+  line-height: 1.15;
+}
+.gastro-period-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.48rem;
+  min-height: 44px;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid #b6c6d7;
+  border-radius: 0.7rem;
+  background: white;
+  color: #173959;
+  font-size: 0.81rem;
+  font-weight: 620;
+}
+.gastro-active-comparison {
+  flex-basis: 100%;
+  text-align: right;
+  font-size: 0.78rem;
+  color: #385675;
+}
+.gastro-period-picker {
+  width: min(22rem, calc(100vw - 2rem));
+  max-height: 80dvh;
+  overflow: auto;
+}
+.gastro-period-picker form {
+  display: grid;
+  gap: 1rem;
+  color: #132c46;
+}
+.gastro-period-picker h2 {
+  font-weight: 700;
+  font-size: 1rem;
+}
+.gastro-period-modes {
+  display: flex;
+  gap: 0.35rem;
+}
+.gastro-period-modes button {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  border-radius: 0.55rem;
+  flex: 1;
+  border: 1px solid #c5d1dc;
+  font-size: 0.83rem;
+}
+.gastro-period-modes [aria-pressed='true'] {
+  background: #0e3154;
+  color: white;
+  border-color: #0e3154;
+}
+.gastro-date-pair {
+  display: flex;
+  gap: 0.55rem;
+}
+.gastro-date-pair label,
+.gastro-chart-filters label,
+.gastro-chart-drill {
+  display: grid;
+  gap: 0.22rem;
+  min-width: 0;
+  font-size: 0.74rem;
+  color: #3b5268;
+  font-weight: 600;
+}
+.gastro-date-pair label {
+  flex: 1;
+}
+.gastro-date-pair input,
+.gastro-chart-drill select,
+.gastro-chart-filters select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid #bccbd8;
+  background: white;
+  border-radius: 0.55rem;
+  padding: 0.4rem 0.5rem;
+  color: #143047;
+  font-size: 0.85rem;
+}
+.gastro-compare-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  border-top: 1px solid #d4dce5;
+  font-size: 0.875rem;
+}
+.gastro-compare-toggle input {
+  margin-left: auto;
+  accent-color: #12634f;
+}
+.gastro-workspace:has(.gastro-dashboard-header) .gastro-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.gastro-workspace:has(.gastro-dashboard-header) .gastro-quick a {
+  min-height: 44px;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.7rem;
+  font-size: 0.83rem;
+  border-color: #cbd8e2;
+  background: white;
+}
+.gastro-workspace:has(.gastro-dashboard-header) .gastro-quick a:hover {
+  border-color: var(--gastro-gold);
+  background: var(--gastro-gold-light);
+}
+.gastro-chart-grid,
+.gastro-live-context {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.gastro-live-context > * {
+  min-width: 0;
+}
+.gastro-chart-card {
+  display: flex;
+  flex-flow: column;
+  align-self: start;
+  gap: 0.75rem;
+  min-width: 0;
+  border: 1px solid #c9d5e1;
+  border-radius: 1rem;
+  padding: 1.05rem;
+  background: white;
+  color: #102942;
+  box-shadow: 0 3px 9px -6px #15395838;
+}
+.gastro-chart-card > header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.gastro-chart-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  height: 39px;
+  width: 39px;
+  border-radius: 0.75rem;
+  color: #0b3356;
+  background: linear-gradient(145deg, #fff6cc, #e8f2f1);
+}
+.gastro-chart-menu {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 620;
+  color: #3f596b;
+}
+.gastro-chart-card h2 {
+  font-size: clamp(1rem, 1.6vw, 1.3rem);
+  line-height: 1.2;
+  letter-spacing: -0.024em;
+  font-weight: 700;
+}
+.gastro-chart-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-width: 44px;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0.3rem 0.5rem;
+  flex: none;
+  border-radius: 0.6rem;
+  color: #274762;
+  background: #edf3f6;
+  font-size: 0.74rem;
+}
+.gastro-chart-toggle[aria-pressed='true'] {
+  color: white;
+  background: #143957;
+}
+.gastro-chart-description,
+.gastro-chart-card > footer {
+  font-size: 0.79rem;
+  line-height: 1.45;
+  color: #465c6d;
+}
+.gastro-chart-card > footer {
+  border-top: 1px solid #d9e2e8;
+  padding-top: 0.55rem;
+  font-size: 0.72rem;
+}
+.gastro-chart-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.gastro-chart-filters label {
+  max-width: 100%;
+  flex: 1 1 7rem;
+}
+.gastro-chart-legend {
+  display: flex;
+  gap: 0.35rem 1rem;
+  flex-wrap: wrap;
+}
+.gastro-chart-legend span {
+  display: flex;
+  align-items: center;
+  gap: 0.34rem;
+  font-size: 0.75rem;
+  color: #344c60;
+}
+.gastro-chart-legend i,
+.gastro-distribution-chart li i {
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 3px;
+}
+.gastro-chart-period {
+  min-width: 0;
+}
+.gastro-chart-period h4 {
+  font-size: 0.85rem;
+  font-weight: 650;
+  margin: 0.4rem 0;
+  color: #264e6c;
+}
+.gastro-chart-drill {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.2rem;
+}
+.gastro-chart-drill select {
+  flex: 1;
+}
+.gastro-chart-empty {
+  display: flex;
+  flex-flow: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 8rem;
+  padding: 1rem;
+  text-align: center;
+  border-radius: 0.65rem;
+  background: #f4f7fa;
+  color: #42586c;
+  font-size: 0.85rem;
+}
+.gastro-chart-empty svg {
+  color: #467362;
+}
+.gastro-chart-tip {
+  display: grid;
+  gap: 0.2rem;
+  max-width: 15rem;
+  padding: 0.65rem;
+  border: 1px solid #aebfcb;
+  border-radius: 0.55rem;
+  background: #fff;
+  color: #102a42;
+  box-shadow: 0 4px 16px #0828471a;
+  font-size: 0.76rem;
+}
+.gastro-distribution-chart {
+  display: grid;
+  grid-template-columns: minmax(90px, 0.7fr) 1.3fr;
+  align-items: center;
+}
+.gastro-distribution-chart li button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 44px;
+  border-bottom: 1px solid #d7e2e7;
+  text-align: left;
+  font-size: 0.78rem;
+}
+.gastro-distribution-chart li strong {
+  margin-left: auto;
+}
+.gastro-chart-table {
+  overflow: auto;
+  max-height: 22rem;
+}
+.gastro-chart-table table {
+  width: 100%;
+  font-size: 0.79rem;
+  border-collapse: collapse;
+}
+.gastro-chart-table :is(th, td) {
+  border-bottom: 1px solid #d7e1e8;
+  padding: 0.4rem;
+  text-align: right;
+  vertical-align: middle;
+}
+.gastro-chart-table th:first-child {
+  text-align: left;
+}
+.gastro-chart-table th a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #104a73;
+  text-decoration: underline;
+  text-underline-offset: 0.13em;
+}
+.gastro-chart-table thead {
+  background: #f0f5f7;
+}
+@media (max-width: 1100px) {
+  .gastro-chart-toggle span {
+    display: none;
+  }
+  .gastro-chart-grid,
+  .gastro-live-context {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .gastro-dashboard-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    padding-bottom: 0.65rem;
+  }
+  .gastro-heading-lockup {
+    gap: 0.5rem;
+  }
+  .gastro-panel-emblem {
+    width: 32px;
+    height: 32px;
+  }
+  .gastro-period-trigger {
+    padding: 0.3rem;
+    width: 44px;
+  }
+  .gastro-period-trigger span,
+  .gastro-period-trigger svg:last-child {
+    display: none;
+  }
+  .gastro-active-comparison {
+    grid-column: 1/-1;
+    text-align: left;
+  }
+  .gastro-chart-card {
+    padding: 0.85rem;
+  }
+  .gastro-workspace:has(.gastro-dashboard-header) .gastro-quick {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .gastro-workspace:has(.gastro-dashboard-header) .gastro-quick a {
+    font-size: 0.78rem;
+    padding: 0.35rem 0.5rem;
+  }
+  .gastro-distribution-chart {
+    grid-template-columns: 1fr;
+  }
+}
+
+.gastro-aerial-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+.gastro-aerial-body [data-gastro-scene] {
+  width: 100%;
+  aspect-ratio: 120 / 90.545455;
+}
+.gastro-aerial-tools select {
+  text-transform: none;
+}
+.gastro-aerial-list {
+  grid-column: 1/-1;
+}
+
+.gastro-chart-grid > .gastro-live-context {
+  display: block;
+  align-self: start;
+}
+.gastro-chart-filters select,
+.gastro-chart-drill select,
+.gastro-period-picker input {
+  text-transform: none;
+}
+@media (max-width: 419px) {
+  .gastro-chart-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.4rem;
+  }
+  .gastro-chart-drill {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  .commission-layout[data-commission='gastronomia'][data-layout-variant='standard'] {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .commission-layout[data-commission='gastronomia'][data-layout-variant='standard']
+    > [data-commission-menu-open] {
+    position: static;
+    flex: none;
+    align-self: flex-start;
+    margin: 0.35rem 1rem;
+    gap: 0.45rem;
+    z-index: auto;
+  }
+  .commission-layout[data-commission='gastronomia'][data-layout-variant='standard']
+    > [data-commission-menu-open]::after {
+    content: 'Menu';
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .commission-layout[data-commission='gastronomia'][data-layout-variant='standard'] > main {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    padding-top: 0.5rem;
+    scroll-padding-block: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.gastro-workspace, .commission-sidebar[data-commission='gastronomia'])
+    :is(a, button):is(:hover, :active, :focus-visible)
+    .lucide-gastro-rental
+    .gastro-icon-detail {
+    transform-origin: left bottom;
+    animation-name: gastro-turn-key;
+  }
+  :is(.gastro-workspace, .commission-sidebar[data-commission='gastronomia'])
+    :is(a, button):is(:hover, :active, :focus-visible)
+    .lucide-gastro-settlement
+    .gastro-icon-detail {
+    animation-name: gastro-check-receipt;
+  }
+  :is(.gastro-workspace, .commission-sidebar[data-commission='gastronomia'])
+    :is(a, button):is(:hover, :active, :focus-visible)
+    .lucide-gastro-voucher
+    .gastro-icon-detail {
+    animation-name: gastro-hand-ticket;
+  }
+  :is(.gastro-workspace, .commission-sidebar[data-commission='gastronomia'])
+    :is(a, button):is(:hover, :active, :focus-visible)
+    .lucide-gastro-beverage
+    .gastro-icon-detail {
+    transform-origin: center bottom;
+    animation-name: gastro-crate-settle;
+  }
+}
+@keyframes gastro-turn-key {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
+}
+@keyframes gastro-check-receipt {
+  0% {
+    stroke-dasharray: 12;
+    stroke-dashoffset: 12;
+  }
+  100% {
+    stroke-dasharray: 12;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes gastro-hand-ticket {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-1.5px);
+  }
+}
+@keyframes gastro-crate-settle {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  35% {
+    transform: rotate(-6deg);
+  }
+  70% {
+    transform: rotate(3deg);
+  }
+}
