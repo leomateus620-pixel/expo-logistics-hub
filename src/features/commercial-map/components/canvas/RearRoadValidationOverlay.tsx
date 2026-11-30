@@ -10,7 +10,7 @@ import {
   REAR_SATELLITE_TOPOLOGY,
   projectRearAttachment5PointToLocal,
 } from '../../utils/rearSpatialCalibration';
-import { officialPdfPointToLocal } from '../../data/officialReference2026';
+import { officialPdfPointToLocal } from '../../data/officialExterior2026';
 import { buildRearRoadCorridorFootprints, sampleRearRoadCenterline } from '../../utils/rearRoadNetwork';
 
 const ACTIVE_ROADS = REAR_PARK_ROAD_NETWORK.filter(r => r.presentation === 'official-surface' || GENERATED_REAR_ROAD_SEGMENTS.includes(r));

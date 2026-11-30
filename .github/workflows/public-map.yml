@@ -6,6 +6,10 @@ on:
       - 'src/test/public*'
       - 'src/test/commercialMap*'
       - 'supabase/migrations/*public_map*'
+      - 'supabase/migrations/*public_park*'
+      - 'scripts/public-park/**'
+      - 'scripts/public-map-sold-companies-db-qa.mjs'
+      - 'supabase/functions/public-park-logo/**'
       - '.github/workflows/public-map.yml'
 permissions:
   contents: read
@@ -27,7 +31,7 @@ jobs:
       - name: Scope, inspection, public statuses and renderer recovery
         run: >-
           npx vitest run --maxWorkers=2 --testTimeout=30000
-          src/test/publicMap src/test/publicCommercialMap src/test/publicSoldCompany
+          src/test/publicMap src/test/publicPark src/test/publicCommercialMap src/test/publicSoldCompany
           src/test/commercialMapPreparationRecovery.test.tsx
           src/test/commercialMapSceneShaderWarmup.test.ts
           src/test/commercialMapPavilionWayfinding.test.ts
@@ -36,4 +40,8 @@ jobs:
           src/test/commercialMapInteriorView.test.tsx
           src/test/commercialMapInteractiveBoot.test.tsx
           src/test/commercialMapRendererHealth.test.tsx
+      - name: Anonymous park and dedicated publication contracts
+        run: |
+          npm install --prefix /tmp/public-park-db --no-package-lock --ignore-scripts @electric-sql/pglite@0.3.15
+          PGLITE_MODULE=/tmp/public-park-db/node_modules/@electric-sql/pglite/dist/index.js node scripts/public-map-sold-companies-db-qa.mjs
       - run: npm run typecheck

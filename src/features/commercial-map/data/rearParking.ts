@@ -6,7 +6,7 @@ import {
   parkingContainsPoint, parkingConvexHull, parkingDistanceToPolygon, parkingCorridorPolygon, openParkingPolygon,
   type ParkingPoint, type ParkingPolygon,
 } from '../utils/parkingGeometry';
-import { officialPdfPointToLocal } from './officialReference2026';
+import { officialPdfPointToLocal } from './officialExterior2026';
 import { EXPORURAL_MAP_UNITS_PER_METER } from './exporuralReference2026';
 import {
   REAR_PARKING_PLAN_TRANSFORM, REAR_PARKING_SOURCE_ROWS, REAR_PARKING_SOURCE_SPECIAL_ZONES,

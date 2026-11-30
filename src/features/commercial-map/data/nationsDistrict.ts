@@ -1,5 +1,5 @@
 import type { Coordinate, MapEntity } from '../types';
-import { officialPdfPointToLocal } from './officialReference2026';
+import { officialPdfPointToLocal } from './officialExterior2026';
 
 type PdfPoint = readonly [number, number];
 export type NationsDistrictPoint = readonly [number, number];

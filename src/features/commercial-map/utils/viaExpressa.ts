@@ -1,4 +1,4 @@
-import { officialPdfPointToLocal } from '../data/officialReference2026';
+import { officialPdfPointToLocal } from '../data/officialExterior2026';
 
 type ReadonlyCoordinate = readonly [number, number];
 

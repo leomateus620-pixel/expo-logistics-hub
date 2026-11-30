@@ -3,7 +3,7 @@ import {
   MAP_REFERENCE_WIDTH,
   OPEN_GROUND_PRESENTATION_HEIGHT,
 } from '../../constants';
-import { officialPdfPointToLocal } from '../officialReference2026';
+import { officialPdfPointToLocal } from '../officialExterior2026';
 
 /**
  * Shared exterior-highway contract — Fenasoja Mapa Comercial 2026.10.

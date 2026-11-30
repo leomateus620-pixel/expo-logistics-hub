@@ -5,7 +5,7 @@ import {
   PORTAO5_PARKING_ACCESS_JUNCTIONS,
   RUA_BRASILIA_OFFICIAL_RESTORATION,
 } from '../data/annexSpatialCorrections';
-import { officialPdfPointToLocal } from '../data/officialReference2026';
+import { officialPdfPointToLocal } from '../data/officialExterior2026';
 
 /**
  * Calibração corretiva da área posterior.

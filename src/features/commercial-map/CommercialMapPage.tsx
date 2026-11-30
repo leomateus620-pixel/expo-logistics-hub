@@ -76,7 +76,7 @@ import { ParkingInspector } from './components/panels/ParkingInspector';
 import { MapPanelBoundary } from './components/panels/MapPanelBoundary';
 import { resolveStrategicLandmarkKind } from './utils/landmarks';
 import { resolveCommercialPavilionModulePlan } from './utils/commercialPavilionModules';
-import { OFFICIAL_REFERENCE_REVISION } from './data/officialReference2026';
+import { OFFICIAL_REFERENCE_REVISION } from './data/officialExterior2026';
 import { REAR_PARKING_BLOCKS, rearParkingVisibleInArea, rearParkingLayerPresentation } from './data/rearParking';
 import {
   COMMERCIAL_MAP_SEGMENT_IDS,

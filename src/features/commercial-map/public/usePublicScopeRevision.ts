@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchPublicScopeRevision, PublicMapAccessError } from './publicMapService';
-export const PUBLIC_MAP_REVISION_POLL_MS = 15_000;
+import { PUBLIC_MAP_REVISION_POLL_MS } from './publicRevisionInterval';
+export { PUBLIC_MAP_REVISION_POLL_MS };
 
 /** Poll only revisions after the authorized inventory has arrived. React Query
  * owns focus/reconnect refetches; no competing visibility listener. */

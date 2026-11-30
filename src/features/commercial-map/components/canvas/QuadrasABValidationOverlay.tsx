@@ -2,7 +2,7 @@ import { memo, useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { COMMERCIAL_MAP_TREES } from '../../data/commercialTrees';
 import { QUADRAS_AB_SPATIAL_REFERENCE } from '../../data/quadrasABEnvironment';
-import { officialPdfPointToLocal } from '../../data/officialReference2026';
+import { officialPdfPointToLocal } from '../../data/officialExterior2026';
 import {
   LACTALIS_STAGE_LAYOUT,
   lactalisStageAudienceApronPolygon,

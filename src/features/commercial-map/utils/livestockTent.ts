@@ -1,4 +1,4 @@
-import { officialPdfPointToLocal } from '../data/officialReference2026';
+import { officialPdfPointToLocal } from '../data/officialExterior2026';
 import { RURAL_PAVILIONS, RURAL_PAVILION_REVISION } from '../data/ruralPavilionReconstruction';
 
 export const LIVESTOCK_TENT_PUBLIC_IDENTIFIER = 'D4';

@@ -6,6 +6,8 @@ import { applyPublicShareMetadata } from './publicShareMetadata';
 
 const PublicAreaMapPage = lazyWithRetry(() => import('./PublicAreaMapPage'));
 
+const PublicParkPage = lazyWithRetry(() => import('./park/PublicParkPage'));
+
 const client = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } });
 
 function InvalidLink() {
@@ -27,6 +29,7 @@ export default function PublicMapApp() {
       <BrowserRouter>
         <Suspense fallback={null}>
           <Routes>
+            <Route path="/parque-completo" element={<PublicParkPage />} />
             <Route path="/areas/:slug/:token" element={<PublicAreaMapPage />} />
             <Route path="*" element={<InvalidLink />} />
           </Routes>

@@ -1,5 +1,5 @@
 import { MAP_REFERENCE_HEIGHT, MAP_REFERENCE_WIDTH } from '../constants';
-import { officialLocalPointToPdf } from './officialReference2026';
+import { officialLocalPointToPdf } from './officialExterior2026';
 import {
   BR472_DIAGONAL_DX_PER_DZ,
   INTERCHANGE_ENVELOPES,

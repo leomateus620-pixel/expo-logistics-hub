@@ -1,4 +1,4 @@
-import { officialPdfPointToLocal } from '../officialReference2026';
+import { officialPdfPointToLocal } from '../officialExterior2026';
 import { REAR_OFFICIAL_ANCHORS } from '../../utils/rearSpatialCalibration';
 import { NE_CLOVERLEAF_STUBS } from '../neCloverleafBr344Br472';
 import {

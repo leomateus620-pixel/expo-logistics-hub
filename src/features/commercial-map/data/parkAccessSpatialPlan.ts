@@ -7,7 +7,7 @@ import { EXPORURAL_MAP_UNITS_PER_METER } from './exporuralReference2026';
 import {
   OFFICIAL_2026_SOURCE_MANIFEST,
   officialPdfPointToLocal,
-} from './officialReference2026';
+} from './officialExterior2026';
 
 export type ParkAccessPoint = readonly [number, number];
 export type ParkAccessSourcePoint = readonly [number, number];

@@ -56,7 +56,7 @@ try {
       block text, lot_number text, level_label text, display_name text, official_area_sqm numeric,
       is_corner bool, is_covered bool, infrastructure text[], has_electricity bool,
       has_water bool, has_internet bool, status text, archived_at timestamptz, updated_at timestamptz DEFAULT now());
-    CREATE VIEW commercial_lot_pricing_2028 AS SELECT id AS lot_id, 100::numeric AS renovacao_price_per_sqm,
+    CREATE VIEW commercial_lot_pricing_2028 AS SELECT id AS lot_id, entity_id, 100::numeric AS renovacao_price_per_sqm,
       100::numeric AS renovacao_total, 'Synthetic'::text AS renovacao_rule_label, 110::numeric AS segunda_price_per_sqm,
       110::numeric AS segunda_total, 'Synthetic'::text AS segunda_rule_label, 'RESOLVIDO'::text AS resolution_status,
       null::text AS pavilion FROM commercial_lots;
@@ -255,6 +255,8 @@ try {
   await assert.rejects(() => inventory(auto), /PUBLIC_MAP_LINK_INVALID/);
   assert.equal('buyerGroupKey' in await detail(14, industry), false);
   console.log('Public inventory, detail, scope revision, expiration and legacy compatibility passed in isolated PostgreSQL (PGlite).');
+  const { verifyPark } = await import('./public-park/database.mjs');
+  await verifyPark({db,id,inventory,detail,asOwner,migration,value,rural,industry,auto,pavilion});
 } finally {
   await db.close();
 }

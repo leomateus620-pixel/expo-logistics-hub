@@ -29,7 +29,7 @@ export function PublicContextGroup({ children, active = false }: { children: Rea
       if (object !== group.current && (object.userData.publicActive || object.userData.publicContextBoundary)) return;
       if (!records.has(object)) {
         const mesh = object as THREE.Mesh;
-        const originals = mesh.material ? (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) : undefined;
+        const originals = policy.contextAppearance === 'grayscale' && mesh.material ? (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) : undefined;
         const variants = originals?.map(material => pool.acquire(material));
         records.set(object, { mask: object.layers.mask, originals, variants, array: Array.isArray(mesh.material) });
         object.layers.set(2);
@@ -60,5 +60,5 @@ export function PublicContextGroup({ children, active = false }: { children: Rea
     invalidate();
     return () => { mounted = false; [...records.keys()].forEach(release); };
   }, [active, camera, invalidate, policy, pool]);
-  return <group ref={group} userData={{ publicContextBoundary: true, publicActive: active }} name={policy && !active ? 'public-grayscale-context' : undefined}>{children}</group>;
+  return <group ref={group} userData={{ publicContextBoundary: true, publicActive: active }} name={policy && !active ? 'public-' + policy.contextAppearance + '-context' : undefined}>{children}</group>;
 }

@@ -160,7 +160,7 @@ describe("territorial reconstruction from September references", () => {
   it("does not convert the green area outline into a road or a new cadastral gate", () => {
     expect(TERRITORY_ROADS.some((r) => r.id.includes("boundary"))).toBe(false);
     const data = readFileSync(
-      "src/features/commercial-map/data/officialReference2026.ts",
+      "src/features/commercial-map/data/officialExterior2026.ts",
       "utf8",
     );
     expect(data).toContain("['RUA-BRASIL', 'Rua Brasil'");

@@ -9,7 +9,7 @@ import {
   type CommercialSiteEnvironmentTreatmentId,
 } from '../data/commercialSiteEnvironment';
 import { SOY_RESTROOM } from '../data/soyGateInfrastructure';
-import { OFFICIAL_REFERENCE_ENTITIES, officialPdfPointToLocal } from '../data/officialReference2026';
+import { OFFICIAL_EXTERIOR_ENTITIES, officialPdfPointToLocal } from '../data/officialExterior2026';
 import { PARK_ACCESS_SPATIAL_PLAN } from '../data/parkAccessSpatialPlan';
 import { PAVILION_COURTYARD } from '../data/pavilionCourtyard';
 import { REAR_PARKING_ROWS, REAR_PARKING_SURFACES } from '../data/rearParking';
@@ -282,7 +282,7 @@ function roundaboutPolygon(center: readonly [number, number], radius: number, se
  * of their source arrays.
  */
 export function buildCommercialSiteHardSurfaceMasks(
-  entities: readonly MapEntity[] = OFFICIAL_REFERENCE_ENTITIES,
+  entities: readonly MapEntity[] = OFFICIAL_EXTERIOR_ENTITIES,
 ) {
   const masks: CommercialSiteHardSurfaceMask[] = [];
   entities.forEach((entity) => {
@@ -427,7 +427,7 @@ function planSignature(cells: readonly CommercialSiteEnvironmentCell[]) {
 }
 
 export function buildCommercialSiteEnvironmentPlan({
-  entities = OFFICIAL_REFERENCE_ENTITIES,
+  entities = OFFICIAL_EXTERIOR_ENTITIES,
   reducedGraphics: _legacyReducedGraphics = false,
   preserveVisitGroundPlacement: _preserveVisitGroundPlacement = false,
   treatmentOwnerIdentifiers,

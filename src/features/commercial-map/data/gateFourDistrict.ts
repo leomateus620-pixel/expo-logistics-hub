@@ -1,6 +1,6 @@
 import type { Coordinate, MapEntity } from '../types';
 import { OPEN_GROUND_PRESENTATION_HEIGHT } from '../constants';
-import { officialPdfPointToLocal } from './officialReference2026';
+import { officialPdfPointToLocal } from './officialExterior2026';
 
 export type GateFourDistrictPoint = readonly [number, number];
 export type GateFourDistrictSourcePoint = readonly [number, number];

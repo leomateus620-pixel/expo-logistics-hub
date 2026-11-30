@@ -1,4 +1,4 @@
-import { OFFICIAL_REFERENCE_ENTITIES } from '../data/officialReference2026';
+import { OFFICIAL_EXTERIOR_ENTITIES } from '../data/officialExterior2026';
 import { geometryCentroid } from './geometry';
 import { lactalisStageModelDimensions, lactalisStagePresentationFootprint } from './lactalisStage';
 import { commercialSitePolygonInteriorsOverlap } from './commercialSiteEnvironment';
@@ -8,7 +8,7 @@ import { FENASOJA_COMPLEX, reconstructFenasojaEntity } from '../data/fenasojaCom
 
 /** Resolve the exact lot entities, then validate the reference-registered street
  * normal. A single audience centroid must never skew a rectangular roof. */
-export function lactalisAudienceOrientationProposal(entities: readonly MapEntity[] = OFFICIAL_REFERENCE_ENTITIES) {
+export function lactalisAudienceOrientationProposal(entities: readonly MapEntity[] = OFFICIAL_EXTERIOR_ENTITIES) {
   const entity = (id: string) => {
     const found = entities.find((e) => e.publicIdentifier === id);
     if (!found) throw new Error(`Missing reference entity ${id}`);

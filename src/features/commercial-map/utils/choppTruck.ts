@@ -1,5 +1,5 @@
 import { COMMERCIAL_MAP_GROUND_ELEVATION } from '../constants';
-import { officialPdfPointToLocal } from '../data/officialReference2026';
+import { officialPdfPointToLocal } from '../data/officialExterior2026';
 import type { CommercialMapData, Coordinate, MapEntity, PolygonGeometry } from '../types';
 
 export const CHOPP_TRUCK_IDENTIFIER = 'GAST-CHOPP';

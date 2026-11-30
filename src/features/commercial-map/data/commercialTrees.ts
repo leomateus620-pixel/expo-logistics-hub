@@ -1,4 +1,4 @@
-import { OFFICIAL_REFERENCE_DATA, officialPdfPointToLocal, officialLocalPointToPdf } from './officialReference2026';
+import { RENDERED_EXTERIOR_ENTITIES, officialPdfPointToLocal, officialLocalPointToPdf } from './officialExterior2026';
 import { EXPORURAL_SCENE_CORRECTIONS } from './exporuralSceneCorrections';
 import { pointInPolygon } from '../utils/spatialSurface';
 import { NATIONS_DISTRICT_LAYOUT } from './nationsDistrict';
@@ -198,7 +198,7 @@ function buildTrees(area: CommercialTreeArea, blueprints: readonly TreeBlueprint
     const sourcePosition = pavilion12Correction?.sourcePosition ?? corrected ?? blueprint.sourcePosition;
     const position = sourceToLocal(sourcePosition);
     const correctedLot = corrected && area === 'I' && sourcePosition[0] > 2782
-      ? OFFICIAL_REFERENCE_DATA.entities.find(entity => entity.classification === 'SELLABLE_LOT'
+      ? RENDERED_EXTERIOR_ENTITIES.find(entity => entity.classification === 'SELLABLE_LOT'
         && pointInPolygon(position, entity.geometry.coordinates[0])) : undefined;
 
     return {

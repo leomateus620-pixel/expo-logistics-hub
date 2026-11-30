@@ -1,0 +1,90 @@
+[
+  {
+    "scope": "exporural",
+    "cameraEqual": true,
+    "listEqual": true,
+    "detailEqual": true,
+    "pixelsAbove8Pct": 0.0042,
+    "meanMaxChannelDifference": 0.0015
+  },
+  {
+    "scope": "industria-comercio-servicos-externo",
+    "cameraEqual": true,
+    "listEqual": true,
+    "detailEqual": true,
+    "pixelsAbove8Pct": 0,
+    "meanMaxChannelDifference": 0
+  },
+  {
+    "scope": "espaco-automovel",
+    "cameraEqual": true,
+    "listEqual": true,
+    "detailEqual": true,
+    "pixelsAbove8Pct": 0,
+    "meanMaxChannelDifference": 0
+  },
+  {
+    "scope": "pavilhao-1",
+    "cameraEqual": true,
+    "listEqual": true,
+    "detailEqual": true,
+    "pixelsAbove8Pct": 0,
+    "meanMaxChannelDifference": 0
+  },
+  {
+    "scope": "pavilhao-3",
+    "cameraEqual": true,
+    "listEqual": true,
+    "detailEqual": true,
+    "pixelsAbove8Pct": 0,
+    "meanMaxChannelDifference": 0
+  },
+  {
+    "scope": "pavilhao-5",
+    "cameraEqual": true,
+    "listEqual": true,
+    "detailEqual": true,
+    "pixelsAbove8Pct": 0,
+    "meanMaxChannelDifference": 0
+  },
+  {
+    "scope": "pavilhao-7",
+    "cameraEqual": true,
+    "listEqual": true,
+    "detailEqual": true,
+    "pixelsAbove8Pct": 0.0387,
+    "meanMaxChannelDifference": 0.0128
+  },
+  {
+    "scope": "pavilhao-8",
+    "cameraEqual": true,
+    "listEqual": true,
+    "detailEqual": true,
+    "pixelsAbove8Pct": 0,
+    "meanMaxChannelDifference": 0
+  },
+  {
+    "scope": "pavilhao-12",
+    "cameraEqual": true,
+    "listEqual": true,
+    "detailEqual": true,
+    "pixelsAbove8Pct": 0,
+    "meanMaxChannelDifference": 0
+  },
+  {
+    "scope": "pavilhao-13",
+    "cameraEqual": true,
+    "listEqual": true,
+    "detailEqual": true,
+    "pixelsAbove8Pct": 0,
+    "meanMaxChannelDifference": 0
+  },
+  {
+    "scope": "pavilhao-14",
+    "cameraEqual": true,
+    "listEqual": true,
+    "detailEqual": true,
+    "pixelsAbove8Pct": 0,
+    "meanMaxChannelDifference": 0
+  }
+]

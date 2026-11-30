@@ -241,6 +241,7 @@ import { EtniasAdjacentSiteLayer } from './EtniasAdjacentSiteLayer';
 import { applyInteriorGroundMaterial } from './interiorGroundMaterial';
 import { applyParkGroundDetail } from './terrainMaterial';
 import { applyParkSurfaceDetail } from './parkSurfaceMaterial';
+import { releasePublicParkRenderer } from '../../utils/releasePublicParkRenderer';
 import { ExporuralLandscape } from './ExporuralLandscape';
 import { applyExporuralTurfMaterial } from './exporuralTurfMaterial';
 import { exporuralPavilion5ExteriorLift, isExporuralLandscapeLot } from '../../utils/exporuralLandscape';
@@ -354,6 +355,8 @@ interface CommercialMapCanvasProps {
   publicFocusEntityIds?: ReadonlySet<string> | null;
   publicScenePolicy?: PublicExternalScenePolicy | null;
   publicViewer?: boolean;
+  /** Mounted inside the native scene once the selected public floor plan has a camera. */
+  publicParkOverlay?: (layout?: PublicMapLabelLayout) => React.ReactNode;
   publicCompanyGroups?: readonly PublicSoldCompanyGroupInput[];
   publicLotNumberInventory?: Pick<PublicMapInventory, 'entities' | 'lots'>;
   publicCompanyFocus?: PublicCompanyFocus | null;
@@ -2282,7 +2285,7 @@ function CameraRig({
     || performance.now() - Math.max(soyRestoredAt.current || -Infinity, christmasRestoredAt.current)
       < COMMERCIAL_MAP_MANUAL_NAVIGATION_REFIT_SUPPRESSION_MS, [christmasRestoredAt, soyRestoredAt]);
   useEffect(() => {
-    if (!gl.domElement.closest('.public-map-shell')) return;
+    if (!gl.domElement.closest('.public-map-shell') || gl.domElement.closest('.park-shell')) return;
     const save = () => savePublicNavigation({ position: camera.position.toArray() as [number, number, number], target: controlsRef.current?.target.toArray() as [number, number, number], zoom: camera.zoom });
     window.addEventListener(PUBLIC_NAVIGATION_SAVE_EVENT, save);
     return () => window.removeEventListener(PUBLIC_NAVIGATION_SAVE_EVENT, save);
@@ -3278,7 +3281,8 @@ function CameraRig({
         : nextPreset === 'semear'
           ? 0.28
           : 1;
-    const distance = Math.max(11, fullDistance * focusScale);
+    const publicParkScale = publicPolicy?.mode === 'public-park' && nextPreset === 'overview' ? (aspect < 1 ? .88 : .80) : 1;
+    const distance = Math.max(11, fullDistance * focusScale * publicParkScale);
     if (hydrologicalPortraitOverview) {
       const horizontalDirection = new THREE.Vector3(direction.x, 0, direction.z).normalize();
       lookAt.addScaledVector(
@@ -3307,6 +3311,7 @@ function CameraRig({
     extent,
     gl,
     hydrologicalModeActive,
+    publicPolicy,
     size.height,
     size.width,
     startCameraMove,
@@ -5070,6 +5075,7 @@ export const CommercialParkScene = memo(function Scene({
   publicLotNumberInventory,
   publicCompanyFocus,
   initialPublicView,
+  publicParkOverlay,
   technicalValidationAllowed = false,
   renderQualityTier = 'HIGH',
   christmasEnabled = false,
@@ -5077,6 +5083,7 @@ export const CommercialParkScene = memo(function Scene({
   // Suspend before constructing siblings. Suspending only inside B12 makes
   // React replay terrain/road/material preparation while its worker finishes.
   const publicPolicy = usePublicScenePolicy();
+  const naturalPark = publicPolicy?.mode === 'public-park';
   const visitEnabled = useVisitStore(state => state.enabled);
   const publicPavilion = Boolean(interactiveEntityIds && sceneInteriorEntityId);
   if (!publicPolicy && entities.some((entity) => resolveStrategicLandmarkKind(entity) === 'fenasoja-headquarters')) {
@@ -5103,7 +5110,7 @@ export const CommercialParkScene = memo(function Scene({
   );
   const layerVisibility = useCommercialMapStore((state) => state.layerVisibility);
   const layerOpacity = useCommercialMapStore((state) => state.layerOpacity);
-  const pavilion5ExteriorLift = useMemo(() => publicPolicy || hydrologicalModeActive
+  const pavilion5ExteriorLift = useMemo(() => publicPolicy?.mode === 'public-external' || hydrologicalModeActive
     ? 0 : exporuralPavilion5ExteriorLift(entities.filter(entity => layerVisibility[entity.layerId] !== false)),
   [entities, hydrologicalModeActive, layerVisibility, publicPolicy]);
   const parkingInspectionOpen = useCommercialMapStore((state) => state.parkingInspectionOpen);
@@ -5539,7 +5546,7 @@ export const CommercialParkScene = memo(function Scene({
     });
   }, [allowPavilionMarkers, canInspectEntity, entities, entityFiltersActive, layerOpacity, layerVisibility, lots,
     pavilion5ExteriorLift, presentedMatchingEntityIds, structuralEntities]);
-  const pavilionComplexEntities = useMemo(() => publicPolicy
+  const pavilionComplexEntities = useMemo(() => publicPolicy?.mode === 'public-external'
     ? structuralEntities.filter(entity => publicPolicy.activeScope.has(entity.id))
     : structuralEntities, [publicPolicy, structuralEntities]);
   const brigadaWing = useMemo(() => {
@@ -5565,11 +5572,11 @@ export const CommercialParkScene = memo(function Scene({
     });
   }, [layerOpacity, selectedEntityId, structuralEntities]);
   const sceneTrees = useStableMembers(useMemo(
-    () => publicPolicy || publicPavilion ? [] : selectCommercialTreesForScene(entities, lots),
+    () => publicPolicy?.mode === 'public-external' || publicPavilion ? [] : selectCommercialTreesForScene(entities, lots),
     [entities, lots, publicPolicy, publicPavilion],
   ));
   const rearRoadCompatibleSceneTrees = useMemo(() => {
-    if (publicPolicy || publicPavilion) return [];
+    if (publicPolicy?.mode === 'public-external' || publicPavilion) return [];
     const baseTrees = (!isolatedArea
       || isolatedArea === COMMERCIAL_MAP_SEGMENT_IDS.industry)
       ? selectParkAccessCompatibleTreesForPresentation(sceneTrees)
@@ -5838,7 +5845,8 @@ export const CommercialParkScene = memo(function Scene({
 
   return (
     <>
-      {publicPavilion ? <SunrisePostProcessing qualityTier="reduced" enabled={false} /> : publicPolicy ? <PublicMapEnvironment extent={environmentExtent} ubiretamaPresentation={ubiretamaPresentation} /> : <NightAwareEnvironment
+      {publicPavilion ? <SunrisePostProcessing qualityTier="reduced" enabled={false} /> : publicPolicy && !naturalPark ? <PublicMapEnvironment extent={environmentExtent} ubiretamaPresentation={ubiretamaPresentation} /> : <NightAwareEnvironment
+        staticDaylight={naturalPark}
         ubiretamaPresentation={ubiretamaPresentation}
         extent={environmentExtent}
         shadowExtent={shadowExtent}
@@ -6114,7 +6122,7 @@ export const CommercialParkScene = memo(function Scene({
         />
         </EssentialSceneLayer>
       )}
-      {!publicPolicy && <EssentialSceneLayer id="vegetation">
+      {(!publicPolicy || naturalPark) && <EssentialSceneLayer id="vegetation">
       <CommercialTreeLayer
         trees={presentedSceneTrees}
         surfaceEntities={treeSurfaceEntities}
@@ -6123,7 +6131,7 @@ export const CommercialParkScene = memo(function Scene({
         qualityTier={renderQualityTier}
       />
       </EssentialSceneLayer>}
-      <EssentialSceneLayer id="electrical-detail">
+      {!naturalPark && <EssentialSceneLayer id="electrical-detail">
       <CommercialElectricalInfrastructureLayer
         resolvedScene={electricalSceneLayout}
         nodes={sceneElectricalInfrastructure.nodes}
@@ -6133,7 +6141,7 @@ export const CommercialParkScene = memo(function Scene({
         visible={electricalNetworkVisible}
         reducedGraphics={reducedGraphics}
       />
-      </EssentialSceneLayer>
+      </EssentialSceneLayer>}
       {!publicPolicy && <NightLightingLayer
         resolvedScene={electricalSceneLayout}
         nodes={sceneElectricalInfrastructure.nodes}
@@ -6237,6 +6245,7 @@ export const CommercialParkScene = memo(function Scene({
         hydrologicalModeActive={hydrologicalModeActive}
         pavilion5ExteriorLift={pavilion5ExteriorLift}
       />}
+      {(!publicPavilion || (interiorCameraRequest?.entityId === interiorEntity?.id && interiorCameraRequest?.pavilion)) && publicParkOverlay?.(publicLabelLayout)}
       {publicLabelLayout && <PublicMapLabelLayoutFrame layout={publicLabelLayout} />}
       <RuntimeFrameDiagnostics />
       {publicPolicy && labelsVisible && !interiorEntity && <TerritorialOrientation entities={entities} lots={lots} roads={circulationEntities} policy={publicPolicy} publicLabelLayout={publicLabelLayout} />}
@@ -6334,7 +6343,7 @@ export const CommercialMapCanvas = memo(function CommercialMapCanvas(props: Comm
     (state) => state.setSelectedHydrologicalElementId,
   );
   const management = !props.publicViewer && !props.publicScenePolicy;
-  const appearance = useCommercialMapStore((state) => management ? state.appearance : 'classic');
+  const appearance = useCommercialMapStore((state) => management ? state.appearance : props.publicScenePolicy?.mode === 'public-park' ? 'warm-natural' : 'classic');
   const qualityPreference = useCommercialMapStore((state) => management ? state.qualityPreference : 'auto');
   const canvasCleanup = useRef<(() => void) | null>(null);
   const canvasState = useRef<(() => RootState) | null>(null);
@@ -6417,6 +6426,12 @@ export const CommercialMapCanvas = memo(function CommercialMapCanvas(props: Comm
       },
     };
   }
+
+  const parkRenderer = props.publicScenePolicy?.mode === 'public-park';
+  useLayoutEffect(() => () => {
+    const state = canvasState.current?.();
+    if (parkRenderer && state) releasePublicParkRenderer(state.scene, state.gl);
+  }, [parkRenderer]);
 
   useEffect(() => () => {
     canvasCleanup.current?.();

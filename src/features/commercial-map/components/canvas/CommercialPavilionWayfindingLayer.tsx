@@ -22,10 +22,10 @@ import './pavilion-wayfinding.css';
 import { COMMERCIAL_MAP_OBSTRUCTION_SELECTOR } from '../../utils/contextualViewport';
 import { type DimensionScreenRect } from '../../utils/pavilionDimensions';
 import { layoutPavilionAccess } from '../../utils/pavilionAccessVisibility';
-import { createCommercialPavilionModuleProjectionFrame, projectCommercialPavilionModuleRect, type CommercialPavilionLocalRect } from '../../utils/commercialPavilionModules';
+import { createCommercialPavilionModuleProjectionFrame, projectCommercialPavilionModuleRect, type CommercialPavilionLocalRect } from '../../utils/pavilionPlanGeometry';
 import type { MapEntity } from '../../types';
 import type { CommercialPavilionLayout } from '../../utils/commercialPavilions';
-import type { CommercialPavilionModulePlan } from '../../utils/commercialPavilionModules';
+import type { CommercialPavilionModulePlan } from '../../utils/pavilionPlanGeometry';
 import {
   resolveCommercialPavilionWayfindingMarkers,
   type CommercialPavilionWayfindingMarker,

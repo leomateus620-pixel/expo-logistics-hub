@@ -15,11 +15,13 @@ export const PublicLotList = memo(function PublicLotList({
   onSelect,
   areaName,
   companiesByEntityId,
+  pricingInSheet = false,
 }: {
   lots: PublicLot[];
   selectedLotId: string | null;
   onSelect: (lot: PublicLot) => void;
   areaName?: string | null;
+  pricingInSheet?: boolean;
   companiesByEntityId?: ReadonlyMap<string, PublicSoldCompanyGroup>;
 }) {
   const [term, setTerm] = useState('');
@@ -57,7 +59,7 @@ export const PublicLotList = memo(function PublicLotList({
               {lot.packageRole === 'COMPONENT' && <span>{STALLONNE_INCLUDED_LABEL}</span>}
               {lot.cession && <span>{lot.cession.beneficiary} · {lot.cession.purpose}</span>}
               {!lot.cession && !lot.packageRole && <span>
-                {lot.pricing.resolutionStatus === 'OK'
+                {pricingInSheet ? 'Condições na ficha' : lot.pricing.resolutionStatus === 'OK'
                   ? formatBrl(lot.pricing.renovacaoTotal) ?? 'Valor sob consulta'
                   : 'Valor sob consulta'}
               </span>}

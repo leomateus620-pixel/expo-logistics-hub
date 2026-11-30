@@ -40,7 +40,7 @@ const FORBIDDEN_TOUCH = [
   'src/features/commercial-map/components/canvas/CommercialMapCanvas.tsx',
   'src/features/commercial-map/data/rearParkRoadNetwork.ts',
   'src/features/commercial-map/data/annexSpatialCorrections.ts',
-  'src/features/commercial-map/data/officialReference2026.ts',
+  'src/features/commercial-map/data/officialExterior2026.ts',
 ] as const;
 
 const SLICE_FILES = [
@@ -75,7 +75,7 @@ describe('BR-344 mainline — isolated E–W highway slice', () => {
     expect(slice).not.toMatch(/from ['"][^'"]*CommercialMapCanvas/);
     expect(slice).not.toMatch(/from ['"][^'"]*CommercialPavilionInterior/);
     expect(slice).not.toContain('officialReference2024');
-    expect(slice).toContain("from '../../data/officialReference2026'");
+    expect(slice).toContain("from '../../data/officialExterior2026'");
   });
 
   it('places a straight E–W centre-line 2–2.5× hub height north of the park', () => {

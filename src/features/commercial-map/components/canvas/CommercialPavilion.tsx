@@ -6,7 +6,9 @@ import {
   resolveCommercialPavilionDefinition,
   type CommercialPavilionLayout,
 } from '../../utils/commercialPavilions';
-import { resolveCommercialPavilionModulePlan } from '../../utils/commercialPavilionModules';
+import { readPavilionPlan } from '../../utils/loadPavilionPlan';
+import exteriorOpenings from '../../data/pavilionExteriorOpenings.json';
+import type { CommercialPavilionOfficialAccessPlan } from '../../utils/commercialPavilions';
 import type { StrategicLandmarkBounds } from '../../utils/landmarks';
 import { createCommercialPavilionTexture } from './commercialPavilionTextures';
 import { CommercialPavilionModuleLayer } from './CommercialPavilionModuleLayer';
@@ -751,10 +753,11 @@ export const CommercialPavilion = memo(function CommercialPavilion({
 }) {
   const definition = resolveCommercialPavilionDefinition({ publicIdentifier });
   const architecture = resolvePavilionArchitecture2026(publicIdentifier);
-  const modulePlan = resolveCommercialPavilionModulePlan({ publicIdentifier });
+  const modulePlan = showFocusDetail ? readPavilionPlan(publicIdentifier) : null;
+  const openings = definition && exteriorOpenings[definition.publicIdentifier] as CommercialPavilionOfficialAccessPlan | null;
   const layout = useMemo(() => definition
-    ? createCommercialPavilionLayout(bounds, definition, height, modulePlan)
-    : null, [bounds, definition, height, modulePlan]);
+    ? createCommercialPavilionLayout(bounds, definition, height, modulePlan ?? openings)
+    : null, [bounds, definition, height, modulePlan, openings]);
   const textures = useMemo(() => ({
     concrete: architecture ? null : createCommercialPavilionTexture('concrete'),
     zinc: architecture ? null : createCommercialPavilionTexture('zinc'),

@@ -9,7 +9,7 @@ import {
 } from '../data/commercialPavilionReference';
 import type {
   CommercialPavilionModulePlan,
-} from './commercialPavilionModules';
+} from './pavilionPlanGeometry';
 
 export type CommercialPavilionWayfindingMarkerKind =
   | 'entrance'

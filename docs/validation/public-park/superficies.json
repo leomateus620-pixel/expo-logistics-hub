@@ -1,0 +1,527 @@
+{
+  "exporural": {
+    "passagem-02": [
+      {
+        "y": 0.08,
+        "n": "territorial-world-labels",
+        "t": "territorial-ground-text",
+        "a": 1,
+        "depth": true,
+        "write": false,
+        "order": 0
+      },
+      {
+        "y": 0.032,
+        "n": "public-natural-context",
+        "t": "MeshStandardMaterial",
+        "c": "616669",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": -0.08,
+        "n": "",
+        "t": "CommercialMapOuterGroundMaterial",
+        "c": "b8c9b0",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": -25000,
+        "n": "CommercialMapPhysicalSunriseSky",
+        "t": "SkyShader",
+        "a": 1,
+        "depth": true,
+        "write": false,
+        "order": -100
+      }
+    ],
+    "johan": [
+      {
+        "y": 0.032,
+        "n": "public-natural-context",
+        "t": "MeshStandardMaterial",
+        "c": "616669",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": -0.08,
+        "n": "",
+        "t": "CommercialMapOuterGroundMaterial",
+        "c": "b8c9b0",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": -25000,
+        "n": "CommercialMapPhysicalSunriseSky",
+        "t": "SkyShader",
+        "a": 1,
+        "depth": true,
+        "write": false,
+        "order": -100
+      }
+    ],
+    "bessel": [
+      {
+        "y": 0.032,
+        "n": "public-natural-context",
+        "t": "MeshStandardMaterial",
+        "c": "616669",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": -0.08,
+        "n": "",
+        "t": "CommercialMapOuterGroundMaterial",
+        "c": "b8c9b0",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": -25000,
+        "n": "CommercialMapPhysicalSunriseSky",
+        "t": "SkyShader",
+        "a": 1,
+        "depth": true,
+        "write": false,
+        "order": -100
+      }
+    ],
+    "passagem-leste": [
+      {
+        "y": 0.032,
+        "n": "public-natural-context",
+        "t": "MeshStandardMaterial",
+        "c": "616669",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": -0.08,
+        "n": "",
+        "t": "CommercialMapOuterGroundMaterial",
+        "c": "b8c9b0",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": -25000,
+        "n": "CommercialMapPhysicalSunriseSky",
+        "t": "SkyShader",
+        "a": 1,
+        "depth": true,
+        "write": false,
+        "order": -100
+      }
+    ]
+  },
+  "benvenuto": {
+    "avenida": [
+      {
+        "y": 0.08,
+        "n": "territorial-world-labels",
+        "t": "territorial-ground-text",
+        "a": 1,
+        "depth": true,
+        "write": false,
+        "order": 0
+      },
+      {
+        "y": 0.034,
+        "n": "park-access-asphalt/infraestrutura-acessos-parque/public-natural-context",
+        "t": "MeshStandardMaterial",
+        "c": "585e62",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 1
+      },
+      {
+        "y": -0.08,
+        "n": "",
+        "t": "CommercialMapOuterGroundMaterial",
+        "c": "b8c9b0",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": -25000,
+        "n": "CommercialMapPhysicalSunriseSky",
+        "t": "SkyShader",
+        "a": 1,
+        "depth": true,
+        "write": false,
+        "order": -100
+      }
+    ],
+    "fachada": [
+      {
+        "y": 1.567,
+        "n": "architecture-2026:B1/public-natural-context/public-natural-context",
+        "t": "pavilion-2026-shared-zinc",
+        "c": "989d9c",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": 0.097,
+        "n": "architecture-2026:B1/public-natural-context/public-natural-context",
+        "t": "MeshStandardMaterial",
+        "c": "99978f",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": -0.08,
+        "n": "",
+        "t": "CommercialMapOuterGroundMaterial",
+        "c": "b8c9b0",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": -25000,
+        "n": "CommercialMapPhysicalSunriseSky",
+        "t": "SkyShader",
+        "a": 1,
+        "depth": true,
+        "write": false,
+        "order": -100
+      }
+    ],
+    "via": [
+      {
+        "y": 0.034,
+        "n": "park-access-asphalt/infraestrutura-acessos-parque/public-natural-context",
+        "t": "MeshStandardMaterial",
+        "c": "585e62",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 1
+      },
+      {
+        "y": -0.08,
+        "n": "",
+        "t": "CommercialMapOuterGroundMaterial",
+        "c": "b8c9b0",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": -25000,
+        "n": "CommercialMapPhysicalSunriseSky",
+        "t": "SkyShader",
+        "a": 1,
+        "depth": true,
+        "write": false,
+        "order": -100
+      }
+    ]
+  },
+  "nacoes": {
+    "praca": [
+      {
+        "y": 0.136,
+        "n": "essential-nations-context/public-natural-context/public-natural-context",
+        "t": "MeshStandardMaterial",
+        "c": "c7c4b9",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": 0.096,
+        "n": "essential-nations-context/public-natural-context/public-natural-context",
+        "t": "MeshStandardMaterial",
+        "c": "8b6555",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": 0.062,
+        "n": "essential-nations-context/public-natural-context/public-natural-context",
+        "t": "MeshStandardMaterial",
+        "c": "ffffff",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": 0.022,
+        "n": "essential-nations-context/public-natural-context/public-natural-context",
+        "t": "ParkInteriorGround:quadras-ab",
+        "c": "ffffff",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": -0.08,
+        "n": "",
+        "t": "CommercialMapOuterGroundMaterial",
+        "c": "b8c9b0",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": -25000,
+        "n": "CommercialMapPhysicalSunriseSky",
+        "t": "SkyShader",
+        "a": 1,
+        "depth": true,
+        "write": false,
+        "order": -100
+      }
+    ],
+    "pavilhao-C5": [
+      {
+        "y": 2.071,
+        "n": "public-natural-context/public-natural-context",
+        "t": "MeshStandardMaterial",
+        "c": "4f3428",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": 2.04,
+        "n": "public-natural-context/public-natural-context",
+        "t": "MeshStandardMaterial",
+        "c": "4f3428",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": 1.969,
+        "n": "public-natural-context/public-natural-context",
+        "t": "MeshStandardMaterial",
+        "c": "97633f",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": 0.378,
+        "n": "public-natural-context/public-natural-context",
+        "t": "MeshStandardMaterial",
+        "c": "766c61",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": 0.1,
+        "n": "public-natural-context/public-natural-context",
+        "t": "MeshStandardMaterial",
+        "c": "948779",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": 0.022,
+        "n": "essential-nations-context/public-natural-context/public-natural-context",
+        "t": "ParkInteriorGround:quadras-ab",
+        "c": "ffffff",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": -0.08,
+        "n": "",
+        "t": "CommercialMapOuterGroundMaterial",
+        "c": "b8c9b0",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": -25000,
+        "n": "CommercialMapPhysicalSunriseSky",
+        "t": "SkyShader",
+        "a": 1,
+        "depth": true,
+        "write": false,
+        "order": -100
+      }
+    ],
+    "pavilhao-C8": [
+      {
+        "y": 1.513,
+        "n": "public-natural-context/public-natural-context",
+        "t": "MeshStandardMaterial",
+        "c": "a84d2f",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": 1.454,
+        "n": "public-natural-context/public-natural-context",
+        "t": "MeshStandardMaterial",
+        "c": "eee7d9",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": 0.11,
+        "n": "public-natural-context/public-natural-context",
+        "t": "MeshStandardMaterial",
+        "c": "9b8b74",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": 0.022,
+        "n": "essential-nations-context/public-natural-context/public-natural-context",
+        "t": "ParkInteriorGround:quadras-ab",
+        "c": "ffffff",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": -0.08,
+        "n": "",
+        "t": "CommercialMapOuterGroundMaterial",
+        "c": "b8c9b0",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": -25000,
+        "n": "CommercialMapPhysicalSunriseSky",
+        "t": "SkyShader",
+        "a": 1,
+        "depth": true,
+        "write": false,
+        "order": -100
+      }
+    ],
+    "pavilhao-B29": [
+      {
+        "y": 1.415,
+        "n": "public-natural-context/public-natural-context",
+        "t": "MeshStandardMaterial",
+        "c": "8a908e",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": 1.414,
+        "n": "public-natural-context/public-natural-context",
+        "t": "MeshStandardMaterial",
+        "c": "8a908e",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": 0.993,
+        "n": "public-natural-context/public-natural-context",
+        "t": "MeshStandardMaterial",
+        "c": "d6d2c4",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": 0.11,
+        "n": "public-natural-context/public-natural-context",
+        "t": "MeshStandardMaterial",
+        "c": "97928a",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": 0.022,
+        "n": "essential-nations-context/public-natural-context/public-natural-context",
+        "t": "ParkInteriorGround:quadras-ab",
+        "c": "ffffff",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": -0.08,
+        "n": "",
+        "t": "CommercialMapOuterGroundMaterial",
+        "c": "b8c9b0",
+        "a": 1,
+        "depth": true,
+        "write": true,
+        "order": 0
+      },
+      {
+        "y": -25000,
+        "n": "CommercialMapPhysicalSunriseSky",
+        "t": "SkyShader",
+        "a": 1,
+        "depth": true,
+        "write": false,
+        "order": -100
+      }
+    ]
+  }
+}

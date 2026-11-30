@@ -1,5 +1,5 @@
 import { EXPORURAL_MAP_UNITS_PER_METER } from './exporuralReference2026';
-import { officialPdfPointToLocal } from './officialReference2026';
+import { officialPdfPointToLocal } from './officialExterior2026';
 
 // Approximate metres from the avenue frontage, across towards the Etnias (+X)
 // and away from the avenue towards the field (+Z). See docs/validation/entorno-etnias.

@@ -1,10 +1,7 @@
 import { createRoot } from "react-dom/client";
-import { isPublicMapHost, resolveCanonicalRedirect } from "./features/commercial-map/public/publicMapHost";
+import { isPublicMapHost, isPublicParkPath, resolveCanonicalRedirect } from "./features/commercial-map/public/publicMapHost";
 import "./styles/tokens.css";
 import "./index.css";
-import "./styles/cronograma-operational-overrides.css";
-import "./styles/cronograma-mobile.css";
-import "./styles/cronograma-mobile-overlays.css";
 
 const RECOVERY_KEY = 'fenasoja-recovery-attempted';
 
@@ -64,7 +61,7 @@ window.addEventListener('unhandledrejection', (e) => {
   if (isChunkError(msg, stack)) nukeCachesAndReload();
 });
 
-const publicHost = isPublicMapHost(window.location.hostname);
+const publicHost = isPublicMapHost(window.location.hostname) || isPublicParkPath(window.location.pathname);
 const legacyRedirect = resolveCanonicalRedirect(window.location);
 const parkFrame = !publicHost && window.parent !== window
   && window.location.pathname === '/comissoes/gastronomia/maquete-3d';

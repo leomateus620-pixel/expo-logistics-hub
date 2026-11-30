@@ -107,7 +107,7 @@ export const PublicLotDetails = memo(function PublicLotDetails({
         {!lot.packageRole && !useCompanyIdentity && lot.availability === 'SOLD' && lot.buyerName?.trim() && (
           <div>
             <dt>Comprador</dt>
-            <dd>{lot.buyerName.trim()}</dd>
+            <dd>{companyLogoUrl && <img src={companyLogoUrl} alt="" width={32} height={32} />}{lot.buyerName.trim()}</dd>
           </div>
         )}
         {lot.block && (

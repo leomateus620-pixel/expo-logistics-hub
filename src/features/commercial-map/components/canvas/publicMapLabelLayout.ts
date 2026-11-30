@@ -3,7 +3,7 @@ import { Matrix4, type Camera } from 'three';
 export interface PublicLabelRect { x0: number; y0: number; x1: number; y1: number }
 
 const COLLISION_GAP = 3;
-const PASSES = ['selectedLot', 'companies', 'lots', 'orientation'] as const;
+const PASSES = ['entrances', 'selectedLot', 'companies', 'lots', 'orientation'] as const;
 type Pass = typeof PASSES[number];
 type RunPass = (layout: PublicMapLabelLayout) => void;
 
@@ -33,6 +33,8 @@ export class PublicMapLabelLayout {
       this.dirty = true;
     };
   }
+
+  invalidate() { this.dirty = true; }
 
   reserve(rect: PublicLabelRect) { this.occupied.push(rect); }
 

@@ -1,4 +1,4 @@
-import type { CommercialPavilionModulePlan, NormalizedCommercialPavilionRect } from './commercialPavilionModules';
+import type { CommercialPavilionModulePlan, NormalizedCommercialPavilionRect } from './pavilionPlanGeometry';
 
 /** Visual floor continuity in the empty notch of P1/141. Never a lot or a
  * cadastral corridor. Derive the complement from existing render parts. */

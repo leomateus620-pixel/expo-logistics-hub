@@ -1,5 +1,5 @@
 import { ARENA_CANONICAL_LAYOUT, ARENA_VEGETATION } from './arenaCanonicalLayout';
-import { officialPdfPointToLocal } from './officialReference2026';
+import { officialPdfPointToLocal } from './officialExterior2026';
 import { MIRANTE_COMPLEX } from './miranteComplexReconstruction';
 import type { MapEntity } from '../types';
 

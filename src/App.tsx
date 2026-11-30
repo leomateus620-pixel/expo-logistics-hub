@@ -1,3 +1,6 @@
+import "./styles/cronograma-operational-overrides.css";
+import "./styles/cronograma-mobile.css";
+import "./styles/cronograma-mobile-overlays.css";
 import { InstitutionalPeopleProvider } from '@/features/volunteers/InstitutionalPeopleProvider';
 import { deserializeQueryCache } from './lib/queryPersistence';
 import { lazy, Suspense, type ReactNode } from 'react';

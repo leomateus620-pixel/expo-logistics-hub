@@ -1,5 +1,5 @@
 import { ARENA_SECTOR_SURFACE_ZONES } from './arenaSectorZoning';
-import { OFFICIAL_REFERENCE_DATA, officialPdfPointToLocal } from './officialReference2026';
+import { RENDERED_EXTERIOR_ENTITIES, officialPdfPointToLocal } from './officialExterior2026';
 import { REAR_PARKING_ROWS } from './rearParking';
 import type { LocalPoint } from './rearParkRoadNetwork';
 import { COMMERCIAL_ELECTRICAL_NODES } from './electricalInfrastructure';
@@ -69,7 +69,7 @@ const ROAD_COMPATIBLE_OFFICIAL_IDENTIFIERS = new Set([
   'EST-VIS',
 ]);
 
-const officialBoundaries: RearRoadExclusionBoundary[] = OFFICIAL_REFERENCE_DATA.entities
+const officialBoundaries: RearRoadExclusionBoundary[] = RENDERED_EXTERIOR_ENTITIES
   .filter((entity) => !NON_OBSTACLE_CLASSIFICATIONS.has(entity.classification))
   .map((entity) => ({
     id: `official:${entity.publicIdentifier}`,
@@ -99,7 +99,7 @@ const parkingBoundaries: RearRoadExclusionBoundary[] = REAR_PARKING_ROWS.map((ro
 }));
 
 const electricalBoundaries: RearRoadExclusionBoundary[] = resolveElectricalNodePlacements(
-  COMMERCIAL_ELECTRICAL_NODES, OFFICIAL_REFERENCE_DATA.entities, true,
+  COMMERCIAL_ELECTRICAL_NODES, RENDERED_EXTERIOR_ENTITIES, true,
 ).map(({ node, renderPosition: [x, z] }) => {
     const radius = node.radius + 0.05;
     return {
