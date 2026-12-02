@@ -1,3 +1,4 @@
+import { isLoginResume } from '@/features/portal-auth/loginReturn';
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useCapabilities } from '@/hooks/useCapabilities';
@@ -37,6 +38,7 @@ export default function CapabilityGuard({ capability, children, fallbackRoute, f
   }
 
   if (!hasCapability(capability)) {
+    if (isLoginResume(location.state)) return <Navigate to="/portal" replace />;
     if (fallbackRoute) return <Navigate to={fallbackRoute} replace />;
     if (fallback) return <>{fallback}</>;
     // Restricted user (mobility-only) — always send to /mobility-auth

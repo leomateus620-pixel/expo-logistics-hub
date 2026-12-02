@@ -72,6 +72,8 @@ export interface AgendaEventViewModel {
   date: string;
   /** ISO date `YYYY-MM-DD` for multi-day events. */
   endDate?: string | null;
+  /** Only set when the source identifies an all-day event. */
+  allDay?: boolean;
   /** `HH:mm`. */
   startTime?: string | null;
   endTime?: string | null;

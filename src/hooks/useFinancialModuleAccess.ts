@@ -36,5 +36,6 @@ export function useFinancialModuleAccess(
       enabled &&
       (loading || (Boolean(orgId && user) && !query.isError && !verified)),
     isError: query.isError,
+    retry: () => void query.refetch(),
   };
 }

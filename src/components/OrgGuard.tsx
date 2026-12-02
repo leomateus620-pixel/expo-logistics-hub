@@ -1,10 +1,11 @@
 import { ReactNode, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { useCurrentOrg } from '@/hooks/useCurrentOrg';
-import LoginPage from '@/pages/LoginPage';
+import AuthGuard from './AuthGuard';
+import { isLoginResume } from '@/features/portal-auth/loginReturn';
 
 function OrgLoading() {
   return (
@@ -26,7 +27,7 @@ export default function OrgGuard({ children }: { children: ReactNode }) {
   }
 
   if (!user) {
-    return <LoginPage returnTo={`${location.pathname}${location.search}`} />;
+    return <AuthGuard>{children}</AuthGuard>;
   }
 
 
@@ -61,6 +62,7 @@ export default function OrgGuard({ children }: { children: ReactNode }) {
   }
 
   if (!hasOrg) {
+    if (isLoginResume(location.state)) return <Navigate to="/portal" replace />;
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-6">
         <div className="w-full max-w-md rounded-2xl border border-border/60 bg-card/80 p-8 text-center shadow-lg backdrop-blur">

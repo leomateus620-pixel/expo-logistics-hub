@@ -1,3 +1,5 @@
+import { Navigate, useLocation } from 'react-router-dom';
+import { isLoginResume } from '@/features/portal-auth/loginReturn';
 import type { ReactNode } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useModuleAccess } from '@/hooks/useModuleAccess';
@@ -19,11 +21,13 @@ function LoadingState() {
 }
 
 export default function ModuleAccessGuard({ module, adminArea = false, children }: ModuleAccessGuardProps) {
+  const { state } = useLocation();
   const { canAccess, isLoading } = useModuleAccess(module, adminArea);
 
   if (isLoading) return <LoadingState />;
 
   if (!canAccess) {
+    if (isLoginResume(state)) return <Navigate to="/portal" replace />;
     return <ModuleNotAuthorizedPage module={module} adminArea={adminArea} />;
   }
 

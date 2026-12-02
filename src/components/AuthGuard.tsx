@@ -1,21 +1,18 @@
-import { ReactNode } from 'react';
-import { useLocation } from 'react-router-dom';
+import type { ReactNode } from 'react';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
-import LoginPage from '@/pages/LoginPage';
+import { AuthStatus, SessionVerificationError } from '@/features/portal-auth/AuthStatus';
+import { recognizeLoginReturn } from '@/features/portal-auth/loginReturn';
 
 export default function AuthGuard({ children }: { children: ReactNode }) {
-  const { user, loading } = useAuth();
+  const { user, loading, verificationError, signedOut } = useAuth();
   const location = useLocation();
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-      </div>
-    );
+  if (verificationError) return <SessionVerificationError />;
+  if (loading) return <AuthStatus />;
+  if (!user) {
+    const returnTo = signedOut ? null : recognizeLoginReturn(location.pathname + location.search + location.hash);
+    return <Navigate to="/login" replace state={{ returnTo }} />;
   }
-
-  if (!user) return <LoginPage returnTo={`${location.pathname}${location.search}`} />;
-
   return <>{children}</>;
 }

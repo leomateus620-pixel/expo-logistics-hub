@@ -66,10 +66,13 @@ export async function saveVolunteerAvatar(
   const { data, error } = await supabase.functions.invoke("team-avatar", {
     body,
   });
-  if (error || data?.error)
-    throw new Error(
-      data?.error ??
-        "O cadastro foi salvo, mas a foto não foi atualizada. Tente novamente.",
-    );
+  if (error || data?.error) {
+    const response = error?.context;
+    const failure = response instanceof Response
+      ? await response.json().catch(() => null) as { error?: string } | null
+      : null;
+    throw new Error(failure?.error ?? data?.error
+      ?? "Não foi possível confirmar a foto. Tente novamente para usar o mesmo recorte.");
+  }
   return data as { version: number };
 }

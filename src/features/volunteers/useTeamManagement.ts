@@ -67,6 +67,7 @@ export function useTeamManagement(commissionId: string | null) {
     );
   };
   return {
+    scopeKey: `${user?.id ?? ""}:${orgId ?? ""}:${commissionId ?? ""}`,
     canManage: permission.data === true && !permission.isError,
     contacts:
       permission.data === true && !contacts.isError

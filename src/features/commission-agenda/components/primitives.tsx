@@ -168,13 +168,19 @@ interface EventTimeRangeProps {
   startTime?: string | null;
   endTime?: string | null;
   duration?: string | null;
+  allDay?: boolean;
   showIcon?: boolean;
   className?: string;
 }
 
-export function EventTimeRange({ startTime, endTime, duration, showIcon = false, className }: EventTimeRangeProps) {
-  if (!startTime) {
-    return <span className={cn('ua-time', className)}><span className="ua-time__pending">Horário a definir</span></span>;
+export function EventTimeRange({ startTime, endTime, duration, allDay, showIcon = false, className }: EventTimeRangeProps) {
+  if (allDay || !startTime) {
+    return <span className={cn('ua-time', className)}>
+      <span className="ua-time__range">
+        {showIcon && <Clock3 aria-hidden="true" />}
+        <span className="ua-time__pending">{allDay ? 'Dia inteiro' : endTime ? `Até ${endTime}` : 'Horário a definir'}</span>
+      </span>
+    </span>;
   }
   return (
     <span className={cn('ua-time', className)} aria-label={`${formatTimeRange(startTime, endTime)}${duration ? `, duração ${duration}` : ''}`}>
@@ -214,7 +220,7 @@ interface EventStatusBadgeProps {
 export function EventStatusBadge({ status, size = 'md', withIcon = false, className }: EventStatusBadgeProps) {
   const Icon = STATUS_ICONS[status];
   return (
-    <span className={cn('ua-status', className)} data-status={status} data-size={size}>
+    <span className={cn('ua-status', className)} data-status={status} data-size={size} data-icon={withIcon || undefined}>
       {withIcon && <Icon aria-hidden="true" />}
       {EVENT_STATUS_LABELS[status]}
     </span>

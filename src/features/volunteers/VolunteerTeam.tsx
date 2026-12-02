@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  ChevronDown,
   Crown,
   Mail,
   MoreHorizontal,
@@ -17,6 +18,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { useOrgCommissions } from "@/hooks/useOrgCommissions";
 import { useTeamManagement } from "./useTeamManagement";
 import { VolunteerForm } from "./VolunteerForm";
@@ -58,8 +63,15 @@ export function VolunteerTeamView({
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [highlight, setHighlight] = useState("");
+  const [removal, setRemoval] = useState<{ name: string; personId: string; version: number } | null>(null);
+  const removalOpener = useRef<HTMLElement | null>(null);
+  const teamHeading = useRef<HTMLHeadingElement>(null);
+  const acting = useRef(false);
   useEffect(() => {
-    if (!management.canManage) setEditing(undefined);
+    if (!management.canManage) {
+      setEditing(undefined);
+      setRemoval(null);
+    }
   }, [management.canManage]);
   const filtered = members.filter((p) =>
     normalizeSearchTerm(p.name).includes(normalizeSearchTerm(search)),
@@ -71,27 +83,36 @@ export function VolunteerTeamView({
       ]
     : filtered;
   const visible = ordered.slice(0, page * 24);
-  const onSaved = (id: string) => {
+  const onSaved = (id: string, photoChange?: "saved" | "removed") => {
     setSearch("");
     setPage(1);
     setHighlight(id);
-    setSuccess("Voluntário salvo e disponível na equipe e na Agenda.");
-    setTimeout(() => setHighlight(""), 5000);
+    setSuccess(photoChange === "saved" ? "Cadastro e foto salvos." : photoChange === "removed" ? "Cadastro salvo e foto removida." : "Cadastro salvo nesta equipe.");
   };
+  useEffect(() => {
+    if (!highlight) return;
+    const timer = window.setTimeout(() => setHighlight(""), 5000);
+    return () => window.clearTimeout(timer);
+  }, [highlight]);
+
   const act = async (action: () => Promise<unknown>, message: string) => {
-    if (busy) return;
+    if (acting.current) return false;
+    acting.current = true;
     setBusy(true);
     setError("");
     try {
       await action();
       setSuccess(message);
+      return true;
     } catch (e) {
       setError(
         e instanceof Error
           ? e.message
           : "Não foi possível concluir. Tente novamente.",
       );
+      return false;
     } finally {
+      acting.current = false;
       setBusy(false);
     }
   };
@@ -117,6 +138,7 @@ export function VolunteerTeamView({
               <Button
                 variant="ghost"
                 size="icon"
+                id={`team-actions-${person.id}`}
                 aria-label={`Ações de ${person.name}`}
                 disabled={busy || !contact}
               >
@@ -143,23 +165,14 @@ export function VolunteerTeamView({
               <DropdownMenuItem
                 className="text-destructive"
                 onSelect={() => {
-                  if (
-                    window.confirm(
-                      `Inativar o vínculo de ${person.name} com ${unitName}? O histórico dos eventos será preservado.`,
-                    )
-                  )
-                    void act(
-                      () =>
-                        management.deactivate(
-                          person.personId ?? person.id,
-                          contact!.membership_version,
-                        ),
-                      "Vínculo inativado. O histórico foi preservado.",
-                    );
+                  if (!contact) return;
+                  removalOpener.current = document.getElementById(`team-actions-${person.id}`);
+                  setError("");
+                  setRemoval({ name: person.name, personId: contact.person_id, version: contact.membership_version });
                 }}
               >
                 <UserMinus className="mr-2 h-4 w-4" />
-                Inativar vínculo
+                Remover da equipe
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -172,7 +185,7 @@ export function VolunteerTeamView({
       <header className="vt-header">
         <div>
           <p className="vt-eyebrow">{unitName}</p>
-          <h2 id="volunteer-team-title">
+          <h2 id="volunteer-team-title" ref={teamHeading} tabIndex={-1}>
             Equipe <span>{leads.length + members.length}</span>
           </h2>
           <p>As pessoas que fazem esta equipe acontecer.</p>
@@ -262,7 +275,7 @@ export function VolunteerTeamView({
         <details className="vt-admin">
           <summary>
             <Mail aria-hidden="true" />
-            Contatos administrativos <span>Acesso restrito</span>
+            Contatos administrativos <span>Acesso restrito</span><ChevronDown aria-hidden="true" className="vt-admin__indicator" />
           </summary>
           {management.privateLoading ? (
             <p role="status">Carregando contatos…</p>
@@ -292,7 +305,31 @@ export function VolunteerTeamView({
           )}
         </details>
       )}
-      {editing !== undefined && (
+      <AlertDialog open={removal !== null} onOpenChange={(open) => { if (!open && !acting.current) setRemoval(null); }}>
+        <AlertDialogContent className="w-[calc(100%-2rem)] rounded-xl" onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          const opener = removalOpener.current;
+          (opener?.isConnected ? opener : teamHeading.current)?.focus();
+        }}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remover da equipe</AlertDialogTitle>
+            <AlertDialogDescription>
+              Remover {removal?.name} de {unitName}? O histórico e os vínculos com outras equipes serão preservados.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {error && <p role="alert" className="vt-field-error">{error}</p>}
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={busy} className="min-h-11">Cancelar</AlertDialogCancel>
+            <Button variant="destructive" className="min-h-11" disabled={busy} onClick={async () => {
+              if (!removal || !management.canManage) return;
+              if (await act(() => management.deactivate(removal.personId, removal.version), "Pessoa removida desta equipe.")) {
+                setRemoval(null);
+              }
+            }}>{busy ? "Removendo…" : "Remover da equipe"}</Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      {editing !== undefined && management.canManage && (
         <VolunteerForm
           key={editing?.id ?? "new"}
           unitName={unitName}
@@ -333,6 +370,7 @@ export function VolunteerTeam({ unit }: { unit: OrgUnit }) {
   }, [unit]);
   return (
     <VolunteerTeamView
+      key={management.scopeKey ?? unit.id}
       unitName={unit.name}
       leads={leads}
       members={members}

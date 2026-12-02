@@ -88,7 +88,7 @@ export default function OAuthConsent() {
   }
 
   if (needsLogin) {
-    return <LoginPage returnTo={`${window.location.pathname}${window.location.search}`} />;
+    return <LoginPage technical />;
   }
 
   const clientName = details?.client?.name ?? 'aplicativo';
