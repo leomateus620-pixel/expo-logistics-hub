@@ -5,17 +5,17 @@ export type PublicLotAvailability = 'AVAILABLE' | 'RESERVED' | 'SALE_OPEN' | 'SO
 
 export interface PublicLotPricing {
   resolutionStatus: LotPricingResolution;
-  renovacaoPricePerSqm: number | null;
-  renovacaoTotal: number | null;
-  renovacaoRuleLabel: string | null;
-  segundaPricePerSqm: number | null;
+  renovacaoPricePerSqm?: number | null;
+  renovacaoTotal?: number | null;
+  renovacaoRuleLabel?: string | null;
+  segundaPricePerSqm?: number | null;
   segundaTotal: number | null;
-  segundaRuleLabel: string | null;
+  segundaRuleLabel?: string | null;
 }
 
 /** Allowlist pública: comprador de lote vendido, sem contatos, contrato, reserva nominal ou preço mínimo. */
 export interface PublicLot {
-  cession?: Pick<import('../types').SpaceCession, 'beneficiary' | 'purpose' | 'marker'>;
+  cession?: Pick<import('../types').SpaceCession, 'marker'> & Partial<Pick<import('../types').SpaceCession, 'beneficiary' | 'purpose'>>;
   id: string;
   entityId: string;
   publicIdentifier: string;
@@ -41,7 +41,7 @@ export interface PublicLot {
   hasWater: boolean;
   hasInternet: boolean;
   pavilion?: string | null;
-  pricing: PublicLotPricing;
+  pricing?: PublicLotPricing;
 }
 
 export interface PublicMapScope {

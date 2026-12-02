@@ -20,12 +20,11 @@ import {
   ChevronDown,
   ChevronUp,
   Circle,
-  Diamond,
+  Ban,
   Factory,
   LayoutList,
   Layers,
   Map as MapIcon,
-  Minus,
   Sprout,
   Trees,
   Warehouse,
@@ -43,6 +42,7 @@ import {
   getGeometry,
   getLots,
   getManifest,
+  getParkMarks,
   ParkUnavailable,
   scopeName,
   sectorNames,
@@ -66,7 +66,11 @@ const options = {
   refetchOnWindowFocus: false,
   meta: { persist: false },
 } as const;
-const sectorIcons = [Sprout, Factory, CarFront];
+const sectorNavigation = {
+  exporural: { Icon: Sprout, text: 'Expo Rural' },
+  'industria-comercio-servicos-externo': { Icon: Factory, text: 'Indústria e Comércio' },
+  'espaco-automovel': { Icon: CarFront, text: 'Automóvel' },
+};
 const isPavilion = (slug: string | null) => getPublicArea(slug)?.kind === 'PAVILION';
 
 class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
@@ -115,6 +119,7 @@ export default function PublicParkPage() {
   const [selection, setSelection] = useState<{ id: string; scope: string } | null>(null);
   const [refit, setRefit] = useState(0);
   const [rendererFailed, setRendererFailed] = useState(false);
+  const [mapHasRendered, setMapHasRendered] = useState(false);
   const [openDirectory, setOpenDirectory] = useState(false);
   const [areasOpen, setAreasOpen] = useState(false);
   const header = useRef<HTMLElement>(null);
@@ -162,6 +167,12 @@ export default function PublicParkPage() {
     enabled: mapAllowed,
     queryFn: ({ signal }) => getGeometry(view, signal),
   });
+  const marks = useQuery({
+    ...options,
+    queryKey: ['park', 'marks', access, version],
+    enabled: mapAllowed && !inside && mapHasRendered,
+    queryFn: ({ signal }) => getParkMarks(signal),
+  });
   const roofCode = inside && geometry.data?.find((s) => s.roof === view)?.code;
   const plan = useQuery({
     ...options,
@@ -197,6 +208,7 @@ export default function PublicParkPage() {
   const selected = selection ? grouped.get(selection.scope)?.find((l) => l.id === selection.id) : undefined;
   const detail = useQuery({
     ...options,
+    staleTime: 0,
     queryKey: ['park', 'detail', selected?.scope, selected?.id, version, access],
     enabled: !!selected && valid,
     queryFn: ({ signal }) => getDetail(selected!.scope, selected!.id, signal),
@@ -210,11 +222,19 @@ export default function PublicParkPage() {
       ? detail.data
       : undefined;
   const logo = useParkLogo(sheet?.logoWebp);
+  const lastFocused = useRef<HTMLElement | null>(null);
   const close = useCallback(() => setSelection(null), []);
+  const dismiss = useCallback(() => {
+    close();
+    lastFocused.current?.focus({ preventScroll: true });
+  }, [close]);
   const onSelect = useCallback(
     (lot: PublicLot) => {
       const current = lots.find((l) => l.id === lot.id);
       if (!current) return;
+      const active = document.activeElement;
+      lastFocused.current = active instanceof HTMLElement && active.closest('.park-scene, .park-lists')
+        ? active : null;
       setSelection({ id: current.id, scope: current.scope });
       trackPark(current.scope, 'detail');
     },
@@ -286,7 +306,10 @@ export default function PublicParkPage() {
   useEffect(() => {
     if (listReady) trackPark(view, 'list_ready');
   }, [listReady, view]);
-  const ready = useCallback(() => trackPark(view, 'map_ready'), [view]);
+  const ready = useCallback(() => {
+    if (!view) setMapHasRendered(true);
+    trackPark(view, 'map_ready');
+  }, [view]);
   const failure = useCallback(() => setRendererFailed(true), []);
   const enter = (slug: string, control: 'pin' | 'directory' = 'pin') => {
     if (!scopes?.includes(slug)) return;
@@ -397,11 +420,11 @@ export default function PublicParkPage() {
           {Object.keys(sectorNames)
             .filter((slug) => scopes?.includes(slug))
             .map((slug) => {
-              const Icon = sectorIcons[Object.keys(sectorNames).indexOf(slug)];
+              const { Icon, text } = sectorNavigation[slug as keyof typeof sectorNavigation];
               return (
-                <button key={slug} aria-pressed={slug === area} onClick={() => shortcut(slug)}>
-                  <Icon />
-                  {scopeName(slug)}
+                <button key={slug} aria-label={scopeName(slug)} title={scopeName(slug)} aria-pressed={slug === area} onClick={() => shortcut(slug)}>
+                  <Icon aria-hidden="true" />
+                  {text}
                 </button>
               );
             })}
@@ -423,24 +446,19 @@ export default function PublicParkPage() {
           )}
         </nav>
         <div className="park-legend" aria-label="Disponibilidade">
-          <span>
-            <Circle />
-            Disponível
-          </span>
-          <span>
-            <Check />
-            Vendido
-          </span>
-          <span>
-            <Minus />
-            Bloqueado
-          </span>
-          {lots.some((l) => l.cession) && (
-            <span>
-              <Diamond />
-              Cedido
-            </span>
-          )}
+          <span><Circle aria-hidden="true" />Disponível</span>
+          <span><Check aria-hidden="true" />Vendido</span>
+          <span><Ban aria-hidden="true" />Cedido a empresa ou instituição</span>
+          <span><img src={brand} alt="" />Uso Fenasoja</span>
+          {pavilions.length > 0 && <button type="button" className="park-legend-pavilions"
+            aria-label="Pavilhões numerados no mapa. Ver pavilhões publicados"
+            aria-expanded={showDirectory} aria-controls="park-pavilions"
+            onClick={() => {
+              if (area === 'pavilhoes') shortcut(null);
+              else setOpenDirectory((open) => !open);
+            }}>
+            <i aria-hidden="true">{pavilions[0].split('-').at(-1)}</i>Pavilhões numerados
+          </button>}
         </div>
         <div className="park-switch" role="group" aria-label="Visualização">
           <button
@@ -459,8 +477,7 @@ export default function PublicParkPage() {
             aria-pressed={list}
             onClick={() => route(area, true, false, location.state)}
           >
-            <LayoutList />
-            <span>Lista</span>
+            <LayoutList aria-hidden="true" />
           </button>
         </div>
       </header>
@@ -548,6 +565,8 @@ export default function PublicParkPage() {
                   origin={origin.current}
                   focusOrigin={focusOrigin}
                   onEnter={enter}
+                  onExplore={shortcut}
+                  marks={marks.data}
                   onSelect={onSelect}
                   onReady={ready}
                   onFailure={failure}
@@ -567,7 +586,7 @@ export default function PublicParkPage() {
             <PublicLotDetails
               lot={sheet}
               areaName={getPublicArea(sheet.scope)?.name}
-              onClose={close}
+              onClose={dismiss}
               useCompanyIdentity={!inside}
               company={companies.get(sheet.scope)?.byEntityId.get(sheet.entityId)}
               companyLogoUrl={logo}

@@ -1,4 +1,5 @@
-import { ArrowUpRight, CarFront, Copy, Factory, Globe2, MapPin, MapPinned, Sprout, Warehouse } from 'lucide-react';
+import { lazy, Suspense, useState } from 'react';
+import { ArrowUpRight, CarFront, Copy, Factory, Globe2, MapPin, MapPinned, QrCode, ChevronDown, Sprout, Warehouse } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -10,6 +11,8 @@ import { getParkPublicationStatus } from './park/parkData';
 import { PUBLIC_PARK_URL } from './publicMapHost';
 import { PUBLIC_MAP_REVISION_POLL_MS } from './publicRevisionInterval';
 import './public-map-links.css';
+
+const ParkQrPanel = lazy(() => import('./ParkQrPanel'));
 
 const sectorIcons: Record<string, { Icon: typeof Warehouse; tone: string } | undefined> = {
   exporural: { Icon: Sprout, tone: 'field' },
@@ -48,6 +51,7 @@ function LinkTile({ link, url }: { link: PublicMapLinkOverview; url: string }) {
 }
 
 function ParkLinkCard() {
+  const [qrOpen, setQrOpen] = useState(false);
   const status = useQuery({
     queryKey: ['public-park-sharing', 'published'],
     queryFn: ({ signal }) => getParkPublicationStatus(signal),
@@ -78,6 +82,10 @@ function ParkLinkCard() {
           {status.isError && <button type="button" onClick={() => void status.refetch()}>Tentar novamente</button>}
         </>}
       </div>
+      {published && <details className="public-map-links__qr" onToggle={(event) => setQrOpen(event.currentTarget.open)}>
+        <summary><QrCode aria-hidden="true" />QR Code do Parque Completo<ChevronDown aria-hidden="true" /></summary>
+        {qrOpen && <Suspense fallback={<p role="status">Preparando consulta…</p>}><ParkQrPanel /></Suspense>}
+      </details>}
     </section>
   );
 }

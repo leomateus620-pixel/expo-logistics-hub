@@ -193,7 +193,81 @@ export async function verifyPark({
   await assert.rejects(() => manifest(), /PARK_UNAVAILABLE/);
   assert.deepEqual(await Promise.all([rural, industry, auto, pavilion].map((slug) => inventory(slug))), dedicated);
   assert.deepEqual(await detail(14, pavilion), originalDetail);
+  await asOwner(`
+    UPDATE app_private.park_publication SET active=true;
+    UPDATE app_private.park_scopes SET active=true;
+    CREATE OR REPLACE VIEW commercial_lot_pricing_2028 AS
+    SELECT id AS lot_id, entity_id, 100::numeric AS renovacao_price_per_sqm,100::numeric AS renovacao_total,
+      'Synthetic'::text AS renovacao_rule_label,110::numeric AS segunda_price_per_sqm,110::numeric AS segunda_total,
+      'Synthetic'::text AS segunda_rule_label,'OK'::text AS resolution_status,null::text AS pavilion FROM commercial_lots;
+    UPDATE app_private.park_scopes SET approved_lots=array_append(approved_lots,'${id(1)}'::uuid) WHERE slug='${rural}';
+    UPDATE map_entities SET classification='SELLABLE_LOT' WHERE id='${id(1016)}';
+  `);
+  await asOwner(await migration('20261201210000_public_park_commercial_projection.sql'));
+
+  const candidate = await list(rural);
+  assert(candidate.length > 1);
+  assert(candidate.every((l) => !('pricing' in l) && !('infrastructure' in l)));
+  const lotByNumber = (n) => candidate.find(l => l.publicIdentifier === 'Fixture ' + n);
+  const publicSheet = (lot) => value('SELECT public_park_lot($1,$2) value', [lot.scope, lot.id]);
+  const sold = lotByNumber(1);
+  const soldInfo = await publicSheet(sold);
+  assert.notEqual(sold.id, id(1));
+  assert.notEqual(sold.entityId, id(1001));
+  assert(soldInfo.buyerTradeName && soldInfo.logoWebp === logo);
+  assert(!(await publicSheet(lotByNumber(2))).pricing);
+  assert(!(await detail(1)).pricing);
+  assert(!('buyerTradeName' in (await publicSheet(lotByNumber(13)))));
+  await assert.rejects(() => sheet(rural, 1), /PARK_UNAVAILABLE/);
+  const alt = await value('SELECT public_park_inventory($1,$2) value', [sold.scope, sold.id]);
+  assert.equal(alt.pricing, undefined);
+  assert.deepEqual((await value('SELECT public_park_geometry() value')).find(s => s.id === sold.entityId)?.kind, 'SELLABLE_LOT');
+  assert.equal((await value('SELECT public_park_marks() value'))[sold.buyerGroupKey], logo);
+  const beforeOffer = (await manifest()).revision;
+  const market = lotByNumber(16);
+  assert.deepEqual((await publicSheet(market)).pricing, { resolutionStatus:'OK', segundaTotal:110, segundaPricePerSqm:110 });
+  assert.deepEqual((await detail(16)).pricing, (await publicSheet(market)).pricing);
+  const commercialBefore = await inventory();
+  assert(commercialBefore.lots.every(l => l.pricing == null || (l.availability === 'AVAILABLE' && !('renovacaoTotal' in l.pricing))));
+  await asOwner(`UPDATE commercial_lots SET status='SOLD' WHERE id='${id(16)}'`);
+  assert.notEqual((await manifest()).revision, beforeOffer);
+  assert.equal((await publicSheet(market)).pricing, undefined);
+  assert.equal((await detail(16)).pricing, undefined);
+  await asOwner(`UPDATE commercial_lots SET cession_id='${id(900)}',status='UNAVAILABLE' WHERE id='${id(1)}'`);
+  const assignment = await publicSheet(sold);
+  assert.equal(assignment.availability, 'UNAVAILABLE');
+  assert(assignment.cession && !assignment.pricing && !assignment.buyerTradeName);
+  assert.equal((await detail(1)).pricing, undefined);
+  await assert.rejects(() => db.exec(`SELECT app_private.public_map_inventory('${rural}','unused')`), /permission denied/);
+
+  await asOwner(`CREATE OR REPLACE FUNCTION public.public_map_require_manager(_org_id uuid) RETURNS void LANGUAGE plpgsql AS $$
+  BEGIN IF current_setting('test.qr_manager', true) IS DISTINCT FROM 'yes' THEN
+    RAISE EXCEPTION 'PUBLIC_MAP_FORBIDDEN' USING ERRCODE='42501'; END IF; END $$;`);
+  await asOwner(await migration('20261201210100_public_park_qr.sql'));
+  await assert.rejects(() => value('SELECT park_qr_current() value'), /permission denied/);
+  const resolveQr = (code) => value('SELECT public_park_qr_resolve($1) value', [code]);
+  assert.equal(await resolveQr('invalid'), null);
+  await db.exec('RESET ROLE; SET ROLE authenticated');
+  const current = () => value('SELECT park_qr_current() value');
+  const issue = (previous) => value('SELECT park_qr_issue($1) value', [previous]);
+  await assert.rejects(current, /PUBLIC_MAP_FORBIDDEN/);
+  await db.exec("SELECT set_config('test.qr_manager','yes',false)");
+  const qr = await current();
+  assert.equal(Date.parse(qr.expiresAt) - Date.parse(qr.issuedAt), 120 * 24 * 60 * 60 * 1000);
+  assert.deepEqual(await issue(qr.code), qr);
+  assert.deepEqual(await current(), qr);
+  assert.equal(await resolveQr(qr.code), 'active');
+  await db.exec(`RESET ROLE; UPDATE app_private.park_qr_codes SET issued_at=now()-interval '2880 hours 1 second',expires_at=now()-interval '1 second'; SET ROLE authenticated`);
+  assert.equal(await resolveQr(qr.code), 'expired');
+  const next = await issue(qr.code);
+  assert.notEqual(next.code, qr.code);
+  assert.deepEqual(await issue(qr.code), next);
+  assert.equal(await resolveQr(qr.code), 'expired');
+  assert.equal(await resolveQr(next.code), 'active');
+  await db.exec('RESET ROLE');
+  assert.equal(await value('SELECT count(*)::int value FROM app_private.park_qr_codes WHERE is_current'), 1);
+  await db.exec('SET ROLE anon');
   console.log(
-    'Park SQL contracts passed with anon, synthetic sentinels, overlap, revocations and dedicated-link parity.',
+    'Park SQL contracts passed with anonymous scopes, Second Stage only, safe buyer marks, opaque references, revision and QR lifecycle.',
   );
 }

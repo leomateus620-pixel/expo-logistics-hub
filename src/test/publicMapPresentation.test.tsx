@@ -2,6 +2,7 @@ import { act, cleanup, render, renderHook, screen } from '@testing-library/react
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PublicMapLegend } from '@/features/commercial-map/public/PublicMapLegend';
 import { PUBLIC_MAP_AREAS } from '@/features/commercial-map/public/publicAreaRegistry';
+import { PublicLotList } from '@/features/commercial-map/public/PublicLotList';
 import { PublicLotDetails } from '@/features/commercial-map/public/PublicLotDetails';
 import { usePublicCanvasLots } from '@/features/commercial-map/public/usePublicMapArea';
 import { publicContextLabels } from '@/features/commercial-map/public/publicContextLabels';
@@ -31,6 +32,26 @@ describe('public-only three-condition presentation',()=>{
   it('does not apply external swatches to an industry scope that can include pavilion modules',()=>{
     render(<PublicMapLegend area={{slug:'industria-comercio-servicos',segmentSlug:'industria-comercio-servicos',kind:'SEGMENT',name:'ICS',shortName:'ICS'}}/>);
     expect(screen.getByLabelText('Legenda de disponibilidade').querySelector('.is-external-lot')).toBeNull();
+  });
+  it('serves the second-stage offer only while the lot is available',()=>{
+    const { rerender } = render(<PublicLotDetails lot={{...lot, availability:'AVAILABLE'}} onClose={()=>undefined}/>);
+    expect(screen.getByText('Segunda Etapa')).toBeInTheDocument();
+    expect(screen.getByText(/1[.]100,00/)).toBeInTheDocument();
+    expect(screen.queryByText('Renovação')).toBeNull();
+    rerender(<PublicLotDetails lot={{...lot, availability:'SOLD', buyerName:'Marca autorizada'}} onClose={()=>undefined}/>);
+    expect(screen.getByText('Marca autorizada')).toBeInTheDocument();
+    expect(screen.queryByText(/R\$/)).toBeNull();
+    rerender(<PublicLotDetails lot={{...lot, availability:'AVAILABLE', pricing:{resolutionStatus:'OK', segundaTotal:0}}} onClose={()=>undefined}/>);
+    expect(screen.getByText('Valor sob consulta')).toBeInTheDocument();
+    expect(screen.queryByText(/R\$/)).toBeNull();
+  });
+  it('keeps the two cession markings and hides prices even with an inconsistent available fixture',()=>{
+    const ceded: PublicLot = {...lot, availability:'UNAVAILABLE', cession:{marker:null}};
+    const fenasoja: PublicLot = {...ceded, id:'fenasoja', lotNumber:'2', cession:{marker:'FENASOJA'}};
+    render(<PublicLotList lots={[ceded, fenasoja]} selectedLotId={null} onSelect={()=>undefined}/>);
+    expect(screen.getByText('Cedido')).toBeInTheDocument();
+    expect(screen.getByText('Uso Fenasoja')).toBeInTheDocument();
+    expect(screen.queryByText(/R\$/)).toBeNull();
   });
   it('presents pending sales in blue without buyer, order/contract or pending logo even if a stale endpoint returns one',()=>{
     const hook=renderHook(()=>usePublicCanvasLots([lot],{lot:'https://example.invalid/pending.webp'}));

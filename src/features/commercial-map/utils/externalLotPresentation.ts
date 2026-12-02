@@ -5,7 +5,7 @@ import type { CommercialLot, CommercialStatus, MapEntity } from '../types';
 export const EXTERNAL_LOT_PALETTE = Object.freeze({
   grass: '#739455', lightGrass: '#88A56B', darkGrass: '#5F7D45',
   open: '#FFD400', openHighlight: '#FFE66A', sold: '#1677FF', soldHighlight: '#66B0FF',
-  ceded: '#ed5550', check: '#FFFFFF', boundary: '#40513b',
+  check: '#FFFFFF', boundary: '#40513b',
   selection: '#e8f4ef', cart: '#c28bea',
 });
 
@@ -77,7 +77,7 @@ export function externalLotUsesGrass(status: CommercialStatus) {
 }
 
 export function externalLotFrameColor(status: CommercialStatus) {
-  return status === 'CEDED' ? EXTERNAL_LOT_PALETTE.ceded : status === 'SALE_OPEN' ? EXTERNAL_LOT_PALETTE.open
+  return status === 'SALE_OPEN' ? EXTERNAL_LOT_PALETTE.open
     : status === 'SOLD' ? EXTERNAL_LOT_PALETTE.sold : null;
 }
 

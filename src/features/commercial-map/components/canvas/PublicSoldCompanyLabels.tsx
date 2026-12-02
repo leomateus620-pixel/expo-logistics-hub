@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { fitPublicCompanyFootprint, type PublicSoldCompanyGeometry } from '../../public/publicSoldCompanyGeometry';
@@ -21,6 +21,7 @@ const COMPACT_WORLD_MARGIN = .10;
 const EDGE = new THREE.Color('#204da1');
 const FOCUSED_EDGE = new THREE.Color('#7bc9ff');
 const noRaycast = () => {};
+const noImages: ReadonlyMap<string, HTMLImageElement> = new Map();
 
 type Footprint = NonNullable<ReturnType<typeof fitPublicCompanyFootprint>>;
 type CaptionLayout = {
@@ -33,6 +34,7 @@ type CaptionLayout = {
   padY: number;
   textScaleX: number;
   capHeight: number;
+  image?: HTMLImageElement;
 };
 type Label = CaptionLayout & {
   x: number;
@@ -45,6 +47,7 @@ type Label = CaptionLayout & {
 type CompanyLabels = {
   full: Label;
   compact: Label[];
+  logo: Label | null;
   active: Label | null;
 };
 
@@ -151,7 +154,8 @@ function setLabelUvs(label: Label, uv: THREE.BufferAttribute, width: number, hei
   uv.setXY(label.index + 3, left, bottom);
 }
 
-function createLabels(groups: PublicSoldCompanyGeometry[], maxTextureSize: number, maxAnisotropy: number, compact: boolean) {
+function createLabels(groups: PublicSoldCompanyGeometry[], maxTextureSize: number, maxAnisotropy: number, compact: boolean,
+  images: ReadonlyMap<string, HTMLImageElement>) {
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d');
   if (!context) return null;
@@ -162,16 +166,21 @@ function createLabels(groups: PublicSoldCompanyGeometry[], maxTextureSize: numbe
   const maxLabelWidth = atlasWidth - 2 * CELL_GAP;
   const capitals = compact ? context.measureText('H') : null;
   const capHeight = (capitals && capitals.actualBoundingBoxAscent + capitals.actualBoundingBoxDescent) || FONT_SIZE * .72;
-  const full = groups.map(group => chooseLabel(group, text => context.measureText(text).width, maxLabelWidth, capHeight))
-    .filter((label): label is Label => Boolean(label));
-
-  // Priority only changes for explicit selection or hover, so nearby names do not trade places during orbit.
-  full.sort((a, b) => b.fit.width * b.fit.height - a.fit.width * a.fit.height || a.group.key.localeCompare(b.group.key));
-  const companyLabels: CompanyLabels[] = full.map(label => ({
-    full: label, compact: compact ? chooseCompactLabels(label, context, maxLabelWidth) : [], active: null,
-  }));
-  // Do not trade an ordinary caption for a compact one if a GPU has a small atlas limit.
-  const candidates = [...full, ...companyLabels.flatMap(company => company.compact)];
+  const companyLabels: CompanyLabels[] = groups.flatMap(group => {
+    const full = chooseLabel(group, text => context.measureText(text).width, maxLabelWidth, capHeight);
+    const image = group.logoWebp && images.get(group.logoWebp);
+    const fit = image && fitPublicCompanyFootprint(group, 1, full ? { fixedPlacement: full.fit } : {});
+    const logo = image && fit ? makeLabel({ group, fit, lines: [], width: 104, height: 104,
+      lineHeight: 0, padY: 0, textScaleX: 1, capHeight: 104, image }) : null;
+    const primary = full ?? logo;
+    return primary ? [{ full: primary, logo: full ? logo : null,
+      compact: compact && full ? chooseCompactLabels(full, context, maxLabelWidth) : [], active: null }] : [];
+  });
+  // Priority is reproducible at any camera angle.
+  companyLabels.sort((a, b) => b.full.fit.width * b.full.fit.height - a.full.fit.width * a.full.fit.height
+    || a.full.group.key.localeCompare(b.full.group.key));
+  const full = companyLabels.map(company => company.full);
+  const candidates = [...full, ...companyLabels.flatMap(company => company.logo ? [company.logo, ...company.compact] : company.compact)];
   const labels: Label[] = [];
   let x = CELL_GAP;
   let y = CELL_GAP;
@@ -225,6 +234,7 @@ function createLabels(groups: PublicSoldCompanyGeometry[], maxTextureSize: numbe
     context.strokeStyle = 'rgba(129, 188, 240, 0.68)';
     context.lineWidth = 1.5;
     context.stroke();
+    if (label.image) context.drawImage(label.image, label.x + 6, label.y + 6, label.width - 12, label.height - 12);
     context.fillStyle = '#fff8e8';
     context.save();
     context.translate(label.x + label.width / 2, label.y + label.padY);
@@ -341,29 +351,51 @@ function projectLabel(label: Label, matrix: THREE.Matrix4, width: number, height
 }
 
 /** One atlas draw and one contour draw. Their raycasts are disabled so the cadastral lot receives input. */
-export const PublicSoldCompanyLabels = memo(function PublicSoldCompanyLabels({ groups, hoveredEntityId, selectedEntityId, layout }: {
+export const PublicSoldCompanyLabels = memo(function PublicSoldCompanyLabels({ groups, hoveredEntityId, selectedEntityId, layout, stableParkLabels = false }: {
   groups: PublicSoldCompanyGeometry[];
   hoveredEntityId: string | null;
   selectedEntityId: string | null;
   layout?: PublicMapLabelLayout;
+  stableParkLabels?: boolean;
 }) {
   const gl = useThree(state => state.gl);
   const invalidate = useThree(state => state.invalidate);
   // Wrapping page controls can make a phone's canvas shorter than it is wide.
-  const useCompact = useThree(({ size }) => usesCompactPublicCompanyLabels(size.width,
+  const mobile = useThree(({ size }) => usesCompactPublicCompanyLabels(size.width,
     typeof window === 'undefined' ? size.height : window.innerHeight));
+  const useCompact = mobile || stableParkLabels;
+  const imageKeys = useMemo(() => JSON.stringify([...new Set(groups.flatMap(group =>
+    group.logoWebp && group.logoWebp.length <= 21_848 ? [group.logoWebp] : []))].sort()), [groups]);
+  const [decoded, setDecoded] = useState<{ key: string; images: Map<string, HTMLImageElement> }>();
+  const images = decoded?.key === imageKeys ? decoded.images : noImages;
+  useEffect(() => {
+    const sources: string[] = JSON.parse(imageKeys);
+    if (!sources.length) return;
+    let current = true;
+    void Promise.all(sources.map(async (source) => {
+      const image = new Image();
+      image.src = 'data:image/webp;base64,' + source;
+      try {
+        await image.decode();
+        return [source, image] as const;
+      } catch { return null; }
+    })).then((all) => {
+      if (current) setDecoded({ key: imageKeys, images: new Map(all.flatMap(item => item ? [item] : [])) });
+    });
+    return () => { current = false; };
+  }, [imageKeys]);
   const labels = useMemo(() => measureCommercialMapSync('public-company-label-layout', () =>
-    createLabels(groups, gl.capabilities.maxTextureSize, gl.capabilities.getMaxAnisotropy(), useCompact)), [gl, groups, useCompact]);
+    createLabels(groups, gl.capabilities.maxTextureSize, gl.capabilities.getMaxAnisotropy(), useCompact, images)), [gl, groups, images, useCompact]);
   const contours = useMemo(() => createContours(groups), [groups]);
   const groupByEntity = useMemo(() => new Map(groups.flatMap(group => group.entityIds.map(id => [id, group.key] as const))), [groups]);
   const selected = selectedEntityId ? groupByEntity.get(selectedEntityId) : undefined;
   const hovered = hoveredEntityId ? groupByEntity.get(hoveredEntityId) : undefined;
   const ordered = useMemo(() => {
     const list = labels?.labels ?? [];
-    const priorities = [selected, hovered].filter((key, index, keys) => key && keys.indexOf(key) === index);
+    const priorities = [selected, stableParkLabels ? undefined : hovered].filter((key, index, keys) => key && keys.indexOf(key) === index);
     return priorities.flatMap(key => list.filter(company => company.full.group.key === key))
       .concat(list.filter(company => !priorities.includes(company.full.group.key)));
-  }, [hovered, labels, selected]);
+  }, [hovered, labels, selected, stableParkLabels]);
   const projection = useMemo(() => new THREE.Matrix4(), []);
   const last = useRef<{ matrix: THREE.Matrix4; width: number; height: number; ordered: CompanyLabels[] }>();
   const points = useMemo(() => Array.from({ length: 4 }, () => new THREE.Vector4()), []);
@@ -392,6 +424,7 @@ export const PublicSoldCompanyLabels = memo(function PublicSoldCompanyLabels({ g
     let uvChanged = false;
     let anyVisible = false;
     const readVisibleHeight = (label: Label) => {
+      if (label.index < 0) return 0;
       const flipped = label.flipped;
       const glyphHeight = projectLabel(label, matrix, width, height, points);
       if (flipped !== label.flipped) {
@@ -399,7 +432,7 @@ export const PublicSoldCompanyLabels = memo(function PublicSoldCompanyLabels({ g
         uvChanged = true;
       }
       if (glyphHeight <= 0) return 0;
-      const blocked = frame ? frame.isOccupied(label.rect) || frame.coversDetailedLot(label.rect, label.group.entityIds)
+      const blocked = frame ? frame.isOccupied(label.rect) || (!stableParkLabels && frame.coversDetailedLot(label.rect, label.group.entityIds))
         : accepted.some(other => publicLabelRectsOverlap(label.rect, other));
       return blocked ? 0 : glyphHeight;
     };
@@ -415,7 +448,17 @@ export const PublicSoldCompanyLabels = memo(function PublicSoldCompanyLabels({ g
       const fullHeight = readVisibleHeight(full);
       let next: Label | null;
       let alpha = 1;
-      if (useCompact) {
+      if (stableParkLabels) {
+        const logo = company.logo ?? (full.image ? full : null);
+        const visibleLogo = logo && readVisibleHeight(logo) >= (company.active === logo ? 12 : 15);
+        if (visibleLogo) next = logo;
+        else if (!full.image && fullHeight >= (company.active === full ? 7.5 : 9.1)) next = full;
+        else {
+          const compact = company.active && company.compact.includes(company.active) &&
+            readVisibleHeight(company.active) >= 6.3 ? company.active : null;
+          next = compact ?? company.compact.find(label => readVisibleHeight(label) >= 7.5) ?? null;
+        }
+      } else if (useCompact) {
         next = isReadablePublicCompanyCaption(fullHeight, 'full', company.active === full)
           ? full
           : company.compact.find(label => isReadablePublicCompanyCaption(readVisibleHeight(label), 'compact')) ?? null;
@@ -439,7 +482,7 @@ export const PublicSoldCompanyLabels = memo(function PublicSoldCompanyLabels({ g
     if (opacityChanged) labels.opacity.needsUpdate = true;
     if (uvChanged) labels.uv.needsUpdate = true;
     if (sampleAt !== null) markCommercialMapStage('public-company-projection:sample', performance.now() - sampleAt);
-  }, [accepted, hovered, labels, ordered, points, selected, useCompact]);
+  }, [accepted, hovered, labels, ordered, points, selected, stableParkLabels, useCompact]);
 
   useLayoutEffect(() => {
     if (!layout) return;
