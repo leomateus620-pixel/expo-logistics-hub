@@ -260,6 +260,13 @@
       "when": 1796245442484,
       "tag": "0036_agenda_meeting_pending_actions_by_session",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796246535792,
+      "tag": "0037_agenda_meeting_pending_actions_by_session",
+      "breakpoints": true
     }
   ]
 }
