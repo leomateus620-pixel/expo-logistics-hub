@@ -116,15 +116,7 @@ export function EventDetailSkeleton() {
 
 export function AgendaPageSkeleton() {
   return (
-    <div className="ua-page" role="status" aria-label="Carregando agenda" aria-busy="true">
-      <div className="ua-agenda-heading">
-        <Bone className="h-6 w-32" />
-        <Bone className="h-6 w-20" />
-      </div>
-      <div className="ua-agenda-tools">
-        <Bone className="h-11 w-[min(100%,390px)] rounded-lg" />
-        <Bone className="h-11 w-48 rounded-lg" />
-      </div>
+    <div role="status" aria-label="Carregando agenda" aria-busy="true">
       <AgendaTimelineSkeleton rows={3} />
     </div>
   );

@@ -360,7 +360,7 @@ export default function CommissionWorkspacePage({ module, entry }: CommissionWor
         navigation={navigation}
         section={section}
         identitySection={isSojaStore ? 'agenda' : undefined}
-        action={!canCreate || section === 'team' || storeSection || (isSojaStore && section !== 'agenda') ? undefined : { label: saving ? 'Salvando…' : 'Criar evento', icon: CalendarPlus, onClick: requestCreate }}
+        action={!canCreate || section === 'agenda' || section === 'team' || storeSection || isSojaStore ? undefined : { label: saving ? 'Salvando…' : 'Criar evento', icon: CalendarPlus, onClick: requestCreate }}
       >
         <PageTransition>
           {identityError && <p role="alert" className="mb-4 text-sm text-destructive">{identityError}</p>}
@@ -427,6 +427,7 @@ export default function CommissionWorkspacePage({ module, entry }: CommissionWor
                   onDownloadDocument={(doc) => void handleOpenDocument(doc, true)}
                   onOpenDocuments={() => navigate(documentsPath)}
                   canCreate={canCreate}
+                  saving={saving}
                   canEditEvent={permissions.canEditEvent}
                   ownerUnitId={commissionId ?? undefined}
                   onOpenEvent={(event) => {

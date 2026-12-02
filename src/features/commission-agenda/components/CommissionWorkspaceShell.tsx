@@ -32,6 +32,23 @@ export interface CommissionHeaderProps {
   className?: string;
 }
 
+export function CommissionAboutContent({ unit }: { unit: CommissionUnitViewModel }) {
+  const leads = unit.leads.length > 0 ? unit.leads : unit.principal ? [unit.principal] : [];
+  return <>
+    <p className="ws-caption">{unitTypeLabel(unit.type)} · {UNIT_STATUS_LABELS[unit.status]}</p>
+    {unit.description && <p className="ws-body">{unit.description}</p>}
+    {leads.length > 0 && <>
+      <ul className="cw-brief-about__people" aria-label="Responsáveis">
+        {leads.slice(0, 3).map((person) => <li key={person.id}>
+          <PersonAvatar person={person} size="xs" tone="light" />
+          <span><strong>{person.name}</strong>{person.role && <small>{person.role}</small>}</span>
+        </li>)}
+      </ul>
+      <Link to={`${unit.basePath}/${WORKSPACE_SECTION_PATHS.team}`} className="ua-section__link ws-focus">Ver equipe</Link>
+    </>}
+  </>;
+}
+
 export function CommissionHeader({ unit, action, titleTag: Title = 'h1', title = unit.name, compact = false, children, className }: CommissionHeaderProps) {
   const Icon = unit.icon;
   const ActionIcon = action?.icon;
@@ -56,17 +73,7 @@ export function CommissionHeader({ unit, action, titleTag: Title = 'h1', title =
             </PopoverTrigger>
             <PopoverContent align="end" className="unit-workspace commission-workspace-agenda-popover cw-brief-about">
               <h2 className="ws-section-title">{unit.name}</h2>
-              <p className="ws-caption">{unitTypeLabel(unit.type)} · {UNIT_STATUS_LABELS[unit.status]}</p>
-              {unit.description && <p className="ws-body">{unit.description}</p>}
-              {leads.length > 0 && <>
-                <ul className="cw-brief-about__people" aria-label="Responsáveis">
-                  {leads.slice(0, 3).map((person) => <li key={person.id}>
-                    <PersonAvatar person={person} size="xs" tone="light" />
-                    <span><strong>{person.name}</strong>{person.role && <small>{person.role}</small>}</span>
-                  </li>)}
-                </ul>
-                <Link to={`${unit.basePath}/${WORKSPACE_SECTION_PATHS.team}`} className="ua-section__link ws-focus">Ver equipe</Link>
-              </>}
+              <CommissionAboutContent unit={unit} />
             </PopoverContent>
           </Popover>
           {action && ActionIcon && <button type="button" className="cw-primary-action ws-focus" onClick={action.onClick}>
@@ -206,8 +213,8 @@ export interface CommissionWorkspaceShellProps {
 export function CommissionWorkspaceShell({ unit, section, identityTitleTag, identitySection, identityTitle, action, children, className }: CommissionWorkspaceShellProps) {
   return (
     <div className={cn('unit-workspace', className)} data-unit={unit.id} data-section={section} style={{ '--cw-accent': unit.accentColor } as CSSProperties}>
-      {(!identitySection || section === identitySection) && (
-        <CommissionHeader unit={unit} action={action} titleTag={identityTitleTag} title={identityTitle} compact={section === 'agenda' || section === 'overview'} />
+      {section !== 'agenda' && (!identitySection || section === identitySection) && (
+        <CommissionHeader unit={unit} action={action} titleTag={identityTitleTag} title={identityTitle} compact={section === 'overview'} />
       )}
       <div className="unit-workspace__content">{children}</div>
     </div>
