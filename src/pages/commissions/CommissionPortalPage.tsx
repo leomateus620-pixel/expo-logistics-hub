@@ -1,5 +1,4 @@
 import {Link, useSearchParams} from 'react-router-dom';
-import { WorkersLauncherSlot } from '@/components/WorkersLauncherSlot';
 import {
   lazy,
   Suspense,
@@ -430,7 +429,10 @@ export default function CommissionPortalPage() {
             <FenasojaPortalHistory released={historyReleased} paused={ecosystemOpen}
               userPaused={historyUserPaused} onMotionAvailable={setHistoryMotionAvailable} />
           </button>
-          <WorkersLauncherSlot surface="portal" />
+          <button type="button" className="fenasoja-portal__sign-out"
+            aria-label="Sair da conta" title="Sair da conta" onClick={() => void signOut()}>
+            <LogOut aria-hidden="true" />
+          </button>
           {historyMotionAvailable && <button type="button" className="fenasoja-portal__history-toggle"
             aria-label={historyUserPaused ? 'Retomar faixa histórica' : 'Pausar faixa histórica'}
             aria-pressed={historyUserPaused} onClick={() => setHistoryUserPaused((value) => !value)}>
@@ -440,15 +442,9 @@ export default function CommissionPortalPage() {
 
         <FenasojaPortalHero onIntroReleased={releaseHistory} introSuppressed={ecosystemOpen}
           canOpenCountdown={agendaFenasojaAccess.state === 'allowed'} />
-        <div className="my-4 flex flex-wrap items-center gap-2 text-white">
-          {hasOrg && <Link to="/equipes" className="inline-flex min-h-11 items-center rounded-lg border border-white/30 bg-white/10 px-4 text-sm font-medium focus-visible:outline focus-visible:outline-2">Diretório de equipes</Link>}
-          {hasOrg && hasCapability('mobility_access') && <Link to="/mobility-auth" className="inline-flex min-h-11 items-center rounded-lg border border-white/30 bg-white/10 px-4 text-sm font-medium focus-visible:outline focus-visible:outline-2">Autorização de mobilidade</Link>}
-          <button type="button" onClick={() => void signOut()} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/30 bg-white/10 px-4 text-sm font-medium focus-visible:outline focus-visible:outline-2">
-            <LogOut className="size-4" aria-hidden="true" /> Sair
-          </button>
-        </div>
-
-        {!visibleEntries.length && !hasOrg && <p className="rounded-lg bg-black/50 p-4 text-white">Nenhum acesso foi liberado para sua conta na organização.</p>}
+        {!visibleEntries.length && !sectorMaps.length && <p className="rounded-lg bg-black/50 p-4 text-white">
+          {hasOrg ? 'Sua conta ainda não tem módulos disponíveis neste portal.' : 'Nenhum acesso foi liberado para sua conta na organização.'}
+        </p>}
         {sectorMaps.length > 0 && <nav className="mb-4 flex flex-wrap gap-2" aria-label="Mapas comerciais por setor">
           {sectorMaps.map((portal) => <Link key={portal.id} to={portal.mapPath}
             className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/30 bg-black/40 px-4 text-sm text-white focus-visible:outline focus-visible:outline-2">

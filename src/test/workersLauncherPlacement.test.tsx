@@ -11,7 +11,7 @@ vi.mock('@/features/workers/WorkersAccessGate', () => ({ readUnlock: () => false
   PasswordPrompt: () => <p>Confirme sua senha</p> }));
 afterEach(() => { cleanup(); access.eligible = true; });
 describe('Bot FENASOJA placement', () => {
-  it.each([['/portal', 'portal'], ['/mapa-comercial', 'map'], ['/cronograma-eventos', 'agenda']] as const)('mounts exactly once inside the %s header slot', async (route, surface) => {
+  it.each([['/mapa-comercial', 'map'], ['/cronograma-eventos', 'agenda']] as const)('mounts exactly once inside the %s header slot', async (route, surface) => {
     render(<MemoryRouter initialEntries={[route]}><WorkersLauncherSlot surface={surface} /><WorkersLauncher /></MemoryRouter>);
     const trigger = screen.getByRole('button', { name: 'Abrir BOT FENASOJA' });
     expect(trigger.closest('[data-workers-launcher-slot]')).toHaveAttribute('data-workers-launcher-slot', surface);
@@ -21,12 +21,14 @@ describe('Bot FENASOJA placement', () => {
     expect(await screen.findByRole('dialog')).toHaveTextContent('Confirme sua senha');
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
   });
-  it('keeps the password gate when opened by keyboard and removes the trigger when access is denied', async () => {
-    const view = render(<MemoryRouter initialEntries={['/portal']}><WorkersLauncherSlot surface="portal" /><WorkersLauncher /></MemoryRouter>);
+  it.each(['/portal', '/portal/'])('hides the launcher on %s and keeps the password gate on the keyboard shortcut', async (route) => {
+    const portal = <MemoryRouter initialEntries={[route]}><WorkersLauncher /></MemoryRouter>;
+    const view = render(portal);
+    expect(screen.queryByRole('button', { name: 'Abrir BOT FENASOJA' })).not.toBeInTheDocument();
     act(() => fireEvent.keyDown(window, { key: 'k', ctrlKey: true }));
     expect(await screen.findByRole('dialog')).toHaveTextContent('Confirme sua senha');
     access.eligible = false;
-    view.rerender(<MemoryRouter initialEntries={['/portal']}><WorkersLauncherSlot surface="portal" /><WorkersLauncher /></MemoryRouter>);
+    view.rerender(<MemoryRouter initialEntries={[route]}><WorkersLauncher /></MemoryRouter>);
     expect(screen.queryByRole('button', { name: 'Abrir BOT FENASOJA' })).not.toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });

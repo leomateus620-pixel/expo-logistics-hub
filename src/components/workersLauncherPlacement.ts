@@ -1,4 +1,4 @@
-export type WorkersLauncherSurface = 'portal' | 'map' | 'agenda';
+export type WorkersLauncherSurface = 'map' | 'agenda';
 const slots = new Map<WorkersLauncherSurface, HTMLElement>();
 const listeners = new Set<() => void>();
 export const subscribeWorkersLauncherPlacement = (listener: () => void) => {
