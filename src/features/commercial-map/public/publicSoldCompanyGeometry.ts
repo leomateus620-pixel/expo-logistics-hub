@@ -4,12 +4,9 @@ import type { Coordinate, MapEntity } from '../types';
 import { lotPresentationTop } from '../utils/externalLotPresentation';
 import { isSelfIntersecting, polygonAreaMapUnits, withoutClosingPoint } from '../utils/geometry';
 import { lotPointClearance, safeLotAnchor } from '../utils/soldLotPresentation';
-import { localRoadLabelAngle, orientationFootprint } from '../utils/territorialOrientation';
 
 export interface PublicSoldCompanyGroupInput {
   key: string;
-  tradeName: string | null;
-  logoWebp?: string;
   entityIds: readonly string[];
 }
 
@@ -23,14 +20,11 @@ type SourcePolygon = {
   edges: Edge[];
 };
 type ParcelSource = { entity: MapEntity; polygon: SourcePolygon };
-type FitCandidate = { anchor: Coordinate; angle: number; edges: Edge[] };
 
 export interface PublicSoldCompanyComponent {
   rings: ComponentRings;
   area: number;
   elevation: number;
-  hasCartographicSeams: boolean;
-  fitCandidates: readonly FitCandidate[];
   members: readonly SourcePolygon[];
 }
 
@@ -40,19 +34,8 @@ export interface PublicSoldCompanyGeometry extends PublicSoldCompanyGroupInput {
   contourPositions: readonly number[];
 }
 
-export interface PublicCompanyFootprint {
-  footprint: Coordinate[];
-  anchor: Coordinate;
-  angle: number;
-  width: number;
-  height: number;
-  elevation: number;
-  componentIndex: number;
-}
-
 // Keep the thin decoration above the existing selection lift and turf shoulder.
 const CONTOUR_OFFSET = .072;
-const LABEL_OFFSET = .082;
 // Absorb only projection rounding, several orders smaller than the inset itself.
 const SEAM_EPSILON = 1e-7;
 const sourcePolygons = new WeakMap<MapEntity['geometry'], SourcePolygon | null>();
@@ -128,60 +111,6 @@ function closeCartographicSeams(sources: readonly ParcelSource[]): SourcePolygon
   return polygons;
 }
 
-function localPoint(point: Coordinate, center: Coordinate, cos: number, sin: number): Coordinate {
-  const x = point[0] - center[0];
-  const z = point[1] - center[1];
-  return [x * cos + z * sin, -x * sin + z * cos];
-}
-
-function localEdges(edges: readonly Edge[], center: Coordinate, angle: number): Edge[] {
-  const cos = Math.cos(angle);
-  const sin = Math.sin(angle);
-  return edges.map(({ start, end }) => ({ start: localPoint(start, center, cos, sin), end: localPoint(end, center, cos, sin) }));
-}
-
-/** An inclusive slab test catches tangencies, including a hole entirely inside the text box. */
-function edgeEntersBox({ start, end }: Edge, halfWidth: number, halfHeight: number) {
-  let enter = 0, leave = 1;
-  for (let axis = 0; axis < 2; axis++) {
-    const half = axis === 0 ? halfWidth : halfHeight;
-    const coordinate = start[axis], delta = end[axis] - coordinate;
-    if (delta === 0) {
-      if (Math.abs(coordinate) > half) return false;
-      continue;
-    }
-    const first = (-half - coordinate) / delta, last = (half - coordinate) / delta;
-    enter = Math.max(enter, Math.min(first, last));
-    leave = Math.min(leave, Math.max(first, last));
-    if (enter > leave) return false;
-  }
-  return true;
-}
-
-function componentCandidates(rings: ComponentRings, members: readonly SourcePolygon[]): FitCandidate[] {
-  const edges = edgesOf(rings);
-  const { minX, minZ, maxX, maxZ } = boundsOf(rings[0]);
-  const center: Coordinate = [(minX + maxX) / 2, (minZ + maxZ) / 2];
-  const safeAnchor = safeLotAnchor(rings);
-  const anchors: Coordinate[] = [];
-  const candidates = [
-    center,
-    ...(safeAnchor ? [safeAnchor.point] : []),
-    ...members.slice(0, 4).map(member => member.anchor),
-    ...[.25, .5, .75].flatMap(x => [.25, .5, .75].map<Coordinate>(z => [minX + (maxX - minX) * x, minZ + (maxZ - minZ) * z])),
-  ];
-  for (const point of candidates) {
-    if (!anchors.some(existing => Math.hypot(existing[0] - point[0], existing[1] - point[1]) < .02)
-      && lotPointClearance(point, rings) > 0) anchors.push(point);
-  }
-  return anchors.flatMap(point => {
-    const alignment = localRoadLabelAngle(point, rings);
-    const angles = [0, alignment, alignment + Math.PI / 2];
-    return angles.filter((angle, index) => !angles.slice(0, index).some(earlier => Math.abs(Math.sin(angle - earlier)) < .04))
-      .map(angle => ({ anchor: point, angle, edges: localEdges(edges, point, angle) }));
-  });
-}
-
 function pushContour(positions: number[], rings: ComponentRings, members: readonly SourcePolygon[], elevation: number) {
   for (const { start, end } of edgesOf(rings)) {
     const put = (a: Coordinate, b: Coordinate, top: number) => positions.push(a[0], top + CONTOUR_OFFSET, a[1], b[0], top + CONTOUR_OFFSET, b[1]);
@@ -212,7 +141,7 @@ function pushContour(positions: number[], rings: ComponentRings, members: readon
 }
 
 /** Identity and scope arrive from the authorized inventory. Geometry only
- * determines which cadastral edges are still exposed and where text can fit. */
+ * determines which cadastral edges are still exposed and which lots can share a marker. */
 export function preparePublicSoldCompanyGeometry(groups: readonly PublicSoldCompanyGroupInput[], entities: readonly MapEntity[], splitDisconnected = false): PublicSoldCompanyGeometry[] {
   if (!groups.length) return [];
   const byId = new Map(entities.map(entity => [entity.id, entity]));
@@ -224,7 +153,6 @@ export function preparePublicSoldCompanyGeometry(groups: readonly PublicSoldComp
     });
     if (!sources.length) return [];
     const polygons = closeCartographicSeams(sources);
-    const adjustedPolygons = new Set(polygons.filter((polygon, index) => polygon !== sources[index].polygon));
     let boundary: ComponentRings[];
     try {
       const [first, ...rest] = polygons.map(polygon => polygon.rings);
@@ -241,62 +169,35 @@ export function preparePublicSoldCompanyGeometry(groups: readonly PublicSoldComp
         .sort((a, b) => b.area - a.area);
       const elevation = Math.max(...(members.length ? members : polygons).map(polygon => polygon.elevation));
       pushContour(contourPositions, rings, members, elevation);
-      return { rings, members, elevation, area: polygonAreaMapUnits({ coordinates: rings }),
-        hasCartographicSeams: members.some(member => adjustedPolygons.has(member)),
-        fitCandidates: group.tradeName || group.logoWebp ? componentCandidates(rings, members) : [] };
+      return { rings, members, elevation, area: polygonAreaMapUnits({ coordinates: rings }) };
     }).sort((a, b) => b.area - a.area);
     if (!splitDisconnected || components.length === 1)
-      return [{ ...group, entityIds: sources.map(source => source.entity.id), components, contourPositions }];
+      return [{ key: group.key, entityIds: sources.map(source => source.entity.id), components, contourPositions }];
     return components.flatMap(component => {
       const memberPolygons = new Set(component.members);
       const ids = sources.filter((_, index) => memberPolygons.has(polygons[index])).map(({ entity }) => entity.id);
       if (!ids.length) return [];
       const positions: number[] = [];
       pushContour(positions, component.rings, component.members, component.elevation);
-      return [{ ...group, key: group.key + '/' + ids[0], entityIds: ids, components: [component], contourPositions: positions }];
+      return [{ key: group.key + '/' + ids[0], entityIds: ids, components: [component], contourPositions: positions }];
     });
   });
 }
 
-/** Choose one internal box whose padding also fits; the center alone cannot
- * prove containment in a concavity. All work is independent of camera pose. */
-export function fitPublicCompanyFootprint(group: PublicSoldCompanyGeometry, aspectRatio: number, options: {
-  fixedPlacement?: Pick<PublicCompanyFootprint, 'anchor' | 'angle' | 'componentIndex'>;
-  maxMargin?: number;
-} = {}): PublicCompanyFootprint | null {
-  if ((!group.tradeName && !group.logoWebp) || !Number.isFinite(aspectRatio) || aspectRatio <= 0) return null;
-  let result: PublicCompanyFootprint | null = null;
-  let bestScore = 0;
-  const { fixedPlacement, maxMargin = .22 } = options;
-  for (const [componentIndex, component] of group.components.entries()) {
-    if (fixedPlacement && fixedPlacement.componentIndex !== componentIndex) continue;
-    const preferredHeight = Math.min(5.5, Math.sqrt(component.area) * .56);
-    const margin = Math.min(maxMargin, preferredHeight * .12);
-    const turnedWeight = component.hasCartographicSeams ? .65 : .78;
-    for (const candidate of component.fitCandidates) {
-      if (fixedPlacement && (candidate.anchor[0] !== fixedPlacement.anchor[0]
-        || candidate.anchor[1] !== fixedPlacement.anchor[1] || candidate.angle !== fixedPlacement.angle)) continue;
-      const fits = (height: number) => !candidate.edges.some(edge => edgeEntersBox(edge, height * aspectRatio / 2 + margin, height / 2 + margin));
-      let lower = 0, upper = preferredHeight;
-      if (fits(upper)) lower = upper;
-      else for (let step = 0; step < 12; step++) {
-        const height = (lower + upper) / 2;
-        if (fits(height)) lower = height;
-        else upper = height;
-      }
-      const { anchor, angle } = candidate;
-      // World X is preferable for label orientation when the loss in type
-      // size is small. A narrow parcel still uses its fitting long axis.
-      const score = lower * (turnedWeight + (1 - turnedWeight) * Math.abs(Math.cos(angle)));
-      if (lower < .05 || score <= bestScore + .001) continue;
-      bestScore = score;
-      const width = lower * aspectRatio;
-      const footprint = orientationFootprint(anchor, width, lower, angle);
-      const supportingLots = component.members.filter(member => lotPointClearance(anchor, member.rings) >= 0
-        || localEdges(member.edges, anchor, angle).some(edge => edgeEntersBox(edge, width / 2, lower / 2)));
-      const top = supportingLots.length ? Math.max(...supportingLots.map(member => member.elevation)) : component.elevation;
-      result = { footprint, anchor, angle, width, height: lower, elevation: top + LABEL_OFFSET, componentIndex };
-    }
+/** Put one confirmation on a real supporting parcel of each connected outline.
+ * A grid inset, road or hole can never host a group marker. */
+export function groupMarkerAnchor(group: PublicSoldCompanyGeometry, layout: {
+  locate(id: string, target?: Coordinate): { point: Coordinate; clearance: number } | null;
+}) {
+  const bounds = boundsOf(group.components[0].rings[0]);
+  const target: Coordinate = [(bounds.minX + bounds.maxX) / 2, (bounds.minZ + bounds.maxZ) / 2];
+  let best: { id: string; point: Coordinate; clearance: number } | undefined;
+  let distance = Infinity;
+  for (const id of group.entityIds) {
+    const anchor = layout.locate(id, group.entityIds.length > 1 ? target : undefined);
+    if (!anchor) continue;
+    const d = Math.hypot(anchor.point[0] - target[0], anchor.point[1] - target[1]);
+    if (d < distance) { distance = d; best = { id, ...anchor }; }
   }
-  return result;
+  return best;
 }

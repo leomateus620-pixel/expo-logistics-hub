@@ -491,3 +491,6 @@
 .public-map-details-offer strong { font-size: 1rem; }
 .public-map-details-offer div:first-child strong { font-size: 1.25rem; }
 .public-cession-icon { width: 14px; height: 14px; color: #a21e2b; object-fit: contain; }
+
+.public-map-shell .public-map-details-badge[data-fair-use] { display: inline-flex; align-items: center; gap: .3rem; color: #174a78; background: #e5f1fc; border: 1px solid #81aed4; }
+.public-map-details-badge[data-fair-use] svg { width: 1rem; height: 1rem; flex: none; }

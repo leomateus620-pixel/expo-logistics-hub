@@ -1,10 +1,11 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useShallow } from 'zustand/react/shallow';
-import { ArrowLeft, Loader2, Search, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, FileText, Handshake, Loader2, Search, ShieldAlert } from 'lucide-react';
 import type { CommercialMapData } from '../../types';
 import { describeSalesError, EMPTY_SALE_FILTERS, fetchSaleOrdersPage, SALE_ORDERS_PAGE_SIZE, type SaleOrderSummary } from './salesOrdersService';
 import { useSalesOrdersUiStore } from './useSalesOrdersUiStore';
+import { CessionCategory } from '../../cessions/CessionCategory';
 import { SaleOrderCard } from './SaleOrderCard';
 import { SaleOrderDetail } from './SaleOrderDetail';
 import { SalesOrdersFilters } from './SalesOrdersFilters';
@@ -21,6 +22,7 @@ export interface CommercialSalesOrdersSectionProps {
   scrollContainer: () => HTMLElement | null;
   onViewSale: (record: SaleOrderSummary, lotIds: string[]) => void;
   onBack?: () => void;
+  onViewLot?: (entityId: string) => void;
 }
 
 export function CommercialSalesOrdersSection(props: CommercialSalesOrdersSectionProps) {
@@ -38,6 +40,9 @@ export function CommercialSalesOrdersSection(props: CommercialSalesOrdersSection
   const projectFilters = sameProject ? storedFilters : EMPTY_SALE_FILTERS;
   const filters = !canManageContracts && projectFilters.hasDocument ? { ...projectFilters, hasDocument: '' as const } : projectFilters;
   const page = sameProject ? storedPage : 0;
+  const [listing, setListing] = useState<'sales' | 'cessions'>('sales');
+  const canReadCessions = Boolean(props.onViewLot && (canManageSales || canManageContracts));
+  const showCessions = canReadCessions && !expandedRecordId && listing === 'cessions';
   const [exportOpen, setExportOpen] = useState(false);
   const [exportBusy, setExportBusy] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
@@ -56,7 +61,7 @@ export function CommercialSalesOrdersSection(props: CommercialSalesOrdersSection
   const query = useQuery({
     queryKey: ['commercial-sale-orders', projectId, filters, page],
     queryFn: () => fetchSaleOrdersPage(projectId, filters, page),
-    enabled: canManageSales && Boolean(projectId) && !expandedRecordId,
+    enabled: canManageSales && Boolean(projectId) && !expandedRecordId && !showCessions,
     placeholderData: (previous, previousQuery) => previousQuery?.queryKey[1] === projectId ? previous : undefined,
     staleTime: 30_000,
     retry: (count, error) => !describeSalesError(error).includes('permissão') && count < 2,
@@ -123,9 +128,14 @@ export function CommercialSalesOrdersSection(props: CommercialSalesOrdersSection
         {(expandedRecordId || onBack) && <button type="button" className="cso-back" aria-label={expandedRecordId ? 'Voltar às vendas' : 'Voltar à visão geral'} onClick={expandedRecordId ? backToList : backToOverview}><ArrowLeft aria-hidden="true" />{expandedRecordId ? 'Voltar às vendas' : 'Visão geral'}</button>}
         <h2 id="cso-title" className="cso-title" tabIndex={-1} data-sales-workspace-heading>Vendas e contratos</h2>
       </div>
-      <span className="cso-result-count" role="status">{canManageSales && query.isFetching && <Loader2 className="is-spinning" aria-label="Atualizando" />}{canManageSales && query.data && !errorText && !expandedRecordId && <><strong>{total}</strong> {total === 1 ? 'registro' : 'registros'}</>}</span>
+      {!showCessions && <span className="cso-result-count" role="status">{canManageSales && query.isFetching && <Loader2 className="is-spinning" aria-label="Atualizando" />}{canManageSales && query.data && !errorText && !expandedRecordId && <><strong>{total}</strong> {total === 1 ? 'registro' : 'registros'}</>}</span>}
     </header>
-    {!canManageSales ? <p className="cso-state"><ShieldAlert aria-hidden="true" />Acesso restrito: consultar vendas exige a permissão de gestão de vendas.</p>
+    {!expandedRecordId && canReadCessions && <div className="cession-view-switch" role="group" aria-label="Tipo de operação">
+      <button type="button" aria-pressed={!showCessions} onClick={() => setListing('sales')}><FileText aria-hidden="true" />Vendas</button>
+      <button type="button" aria-pressed={showCessions} onClick={() => setListing('cessions')}><Handshake aria-hidden="true" />Espaços cedidos</button>
+    </div>}
+    {showCessions && props.onViewLot ? <CessionCategory lots={props.data.lots} entities={props.data.entities}
+      canManageContracts={canManageContracts} onLocate={props.onViewLot} /> : !canManageSales ? <p className="cso-state"><ShieldAlert aria-hidden="true" />Acesso restrito: consultar vendas exige a permissão de gestão de vendas.</p>
       : <>
         {!expandedRecordId && <><SalesOrdersFilters onExport={() => setExportOpen(true)} exportBusy={exportBusy} canManageContracts={canManageContracts} /><div className="cso-list-caption"><span>Pedidos individuais e registros legados</span><span>Valores negociados · não representam recebimentos</span></div></>}
         {query.isLoading && <p className="cso-state" role="status"><Loader2 className="is-spinning" aria-hidden="true" />Carregando vendas…</p>}

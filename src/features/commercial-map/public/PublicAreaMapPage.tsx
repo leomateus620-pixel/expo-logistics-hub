@@ -95,14 +95,10 @@ function PublicAreaMap({ slug, token }: { slug: string; token: string }) {
   const companiesCurrent = showCompanies && !inventory.isError && !scopeRevision.error && !invalidLink
     && (!scopeRevision.revision || scopeRevision.revision === data?.revision);
   const companies = useMemo(() => companiesCurrent ? getPublicSoldCompanies(lots) : EMPTY_COMPANIES, [companiesCurrent, lots]);
-  const logos = useQuery({
-    queryKey: ['public-map', 'sale-logos', slug, token, data?.revision],
-    queryFn: () => fetchSaleLogoUrls({ slug, token }),
-    enabled: Boolean(data && !invalidLink), staleTime: 10 * 60 * 1000, refetchInterval: 10 * 60 * 1000,
-    meta: { persist: false },
-  });
-  const scopedLogos = !showCompanies || companiesCurrent ? logos.data : undefined;
-  const canvasLots = usePublicCanvasLots(lots, scopedLogos, !showCompanies);
+  const canvasGroups = useMemo(() => showCompanies
+    ? companies.groups.map(({ key, entityIds }) => ({ key, entityIds }))
+    : undefined, [showCompanies, companies]);
+  const canvasLots = usePublicCanvasLots(lots);
   const lotsByEntity = useMemo(() => new Map(lots.map(lot => [lot.entityId, lot])), [lots]);
   const pavilionEntity = useMemo(() => data ? findPavilionEntity(data.entities, data.scope.pavilionIdentifier) : null, [data]);
   const inventoryEntities = data?.entities;
@@ -168,6 +164,12 @@ function PublicAreaMap({ slug, token }: { slug: string; token: string }) {
   }, [interactionScope, lotIdByModuleKey, lotsByEntity, selectedEntityId, selectedModuleId, track]);
   const selectedLot = useMemo(() => lots.find(lot => lot.id === selectedLotId) ?? null, [lots, selectedLotId]);
   const selectedCompany = selectedLot ? companies.byEntityId.get(selectedLot.entityId) : undefined;
+  const companyDetailLogos = useQuery({
+    queryKey: ['public-map', 'sale-logos', slug, token, data?.revision],
+    queryFn: () => fetchSaleLogoUrls({ slug, token }),
+    enabled: Boolean(selectedCompany && companiesCurrent && selectedLot),
+    staleTime: 5 * 60 * 1000, meta: { persist: false },
+  });
   const publicCompanyFocus = useMemo(() => companiesCurrent && selectedCompany && companyFocus?.groupKey === selectedCompany.key
     ? { requestId: companyFocus.requestId, entityIds: selectedCompany.entityIds }
     : null, [companiesCurrent, companyFocus, selectedCompany]);
@@ -262,7 +264,7 @@ function PublicAreaMap({ slug, token }: { slug: string; token: string }) {
             interactiveEntityIds={publicScenePolicy?.interactiveEntityIds ?? interactionScope.interactiveEntityIds}
             publicFocusEntityIds={usesParkContext ? publicScenePolicy?.interactiveEntityIds : null}
             publicViewer publicScenePolicy={publicScenePolicy} initialPublicView={restoredNavigation} active={showMap}
-            publicCompanyGroups={showCompanies ? companies.groups : undefined}
+            publicCompanyGroups={canvasGroups}
             publicLotNumberInventory={publicLotNumberInventory}
             publicCompanyFocus={publicCompanyFocus} /></Suspense>
           {renderState !== 'ready' && <div className="public-map-stage" role="status" aria-live="polite">
@@ -274,7 +276,7 @@ function PublicAreaMap({ slug, token }: { slug: string; token: string }) {
       {data && !showMap && <PublicLotList lots={lots} selectedLotId={selectedLotId} onSelect={selectFromList}
         areaName={data.scope.name} companiesByEntityId={showCompanies ? companies.byEntityId : undefined} />}
       {selectedLot && <PublicLotDetails lot={selectedLot} onClose={closeDetails} compact={usesParkContext} areaName={data?.scope.name}
-        useCompanyIdentity={showCompanies} company={selectedCompany} companyLogoUrl={selectedCompany ? scopedLogos?.[selectedLot.id] : undefined}
+        useCompanyIdentity={showCompanies} company={selectedCompany} companyLogoUrl={selectedCompany ? companyDetailLogos.data?.[selectedLot.id] : undefined}
         onFocusCompany={webglAvailable ? focusSelectedCompany : undefined} />}
     </div>
     <footer className="public-map-footer"><span>Fenasoja 2028 · Consulta pública do Mapa Comercial</span><span>Valores oficiais sujeitos a confirmação pela organização.</span></footer>

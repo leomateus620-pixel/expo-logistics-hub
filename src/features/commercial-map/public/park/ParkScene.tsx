@@ -24,11 +24,10 @@ import { publicAvailabilityLabel } from '../publicAvailability';
 
 const EMPTY_MATCHES = new Set<string>();
 const zoneLabels = {
-  exporural: { Icon: Sprout, short: 'Expo Rural' },
+  exporural: { Icon: Sprout, short: 'Exporural' },
   'industria-comercio-servicos-externo': { Icon: Factory, short: 'Indústria' },
   'espaco-automovel': { Icon: CarFront, short: 'Automóvel' },
 };
-const noMarks: Readonly<Record<string, string>> = {};
 const PAVILION_CAPTION_WIDTH = 94;
 const PAVILION_CAPTION_HEIGHT = 26;
 const ZONE_WIDTH = 162;
@@ -49,7 +48,6 @@ interface Props {
   onSelect: (lot: ParkLot) => void;
   onEnter: (slug: string) => void;
   onExplore: (slug: string) => void;
-  marks?: Readonly<Record<string, string>>;
   onReady: () => void;
   onFailure: () => void;
 }
@@ -245,7 +243,6 @@ export default function ParkScene({
   onSelect,
   onEnter,
   onExplore,
-  marks = noMarks,
   onReady,
   onFailure,
 }: Props) {
@@ -289,7 +286,7 @@ export default function ParkScene({
     };
   }, [roof?.id]);
 
-  const canvasLots = useMemo(() => lots.map((l) => toCanvasLot(l, inside)), [lots, inside]);
+  const canvasLots = useMemo(() => lots.map(toCanvasLot), [lots]);
   const lotsByEntity = useMemo(() => new Map(lots.map((l) => [l.entityId, l])), [lots]);
   const moduleIndex = useMemo(
     () => (pavilion ? buildPavilionModuleCommercialIndex(pavilion, entities, canvasLots) : null),
@@ -349,12 +346,11 @@ export default function ParkScene({
     () =>
       Object.keys(sectorNames).flatMap((slug) =>
         getPublicSoldCompanies(lots.filter((l) => l.scope === slug)).groups.map((group) => ({
-          ...group,
-          logoWebp: marks[group.key],
+          entityIds: group.entityIds,
           key: slug + '/' + group.key,
         })),
       ),
-    [lots, marks],
+    [lots],
   );
   const anchors = useMemo(
     () => inside ? [] : parkAnchors(shapes, entities, new Set(members.map(([, , slug]) => slug)), origin),

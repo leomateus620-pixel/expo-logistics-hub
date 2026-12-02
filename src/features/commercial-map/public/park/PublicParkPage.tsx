@@ -42,7 +42,6 @@ import {
   getGeometry,
   getLots,
   getManifest,
-  getParkMarks,
   ParkUnavailable,
   scopeName,
   sectorNames,
@@ -52,6 +51,7 @@ import {
 } from './parkData';
 import type { PublicNavigation } from '../publicNavigation';
 import brand from './fenasoja.webp';
+import fairSymbol from '@/assets/brand/fenasoja-symbol-144.webp';
 import '../public-map.css';
 import './park.css';
 
@@ -67,7 +67,7 @@ const options = {
   meta: { persist: false },
 } as const;
 const sectorNavigation = {
-  exporural: { Icon: Sprout, text: 'Expo Rural' },
+  exporural: { Icon: Sprout, text: 'Exporural' },
   'industria-comercio-servicos-externo': { Icon: Factory, text: 'Indústria e Comércio' },
   'espaco-automovel': { Icon: CarFront, text: 'Automóvel' },
 };
@@ -119,7 +119,6 @@ export default function PublicParkPage() {
   const [selection, setSelection] = useState<{ id: string; scope: string } | null>(null);
   const [refit, setRefit] = useState(0);
   const [rendererFailed, setRendererFailed] = useState(false);
-  const [mapHasRendered, setMapHasRendered] = useState(false);
   const [openDirectory, setOpenDirectory] = useState(false);
   const [areasOpen, setAreasOpen] = useState(false);
   const header = useRef<HTMLElement>(null);
@@ -166,12 +165,6 @@ export default function PublicParkPage() {
     queryKey: ['park', 'geometry', view, access, approved?.geometry, scopes?.join('/')],
     enabled: mapAllowed,
     queryFn: ({ signal }) => getGeometry(view, signal),
-  });
-  const marks = useQuery({
-    ...options,
-    queryKey: ['park', 'marks', access, version],
-    enabled: mapAllowed && !inside && mapHasRendered,
-    queryFn: ({ signal }) => getParkMarks(signal),
   });
   const roofCode = inside && geometry.data?.find((s) => s.roof === view)?.code;
   const plan = useQuery({
@@ -307,7 +300,6 @@ export default function PublicParkPage() {
     if (listReady) trackPark(view, 'list_ready');
   }, [listReady, view]);
   const ready = useCallback(() => {
-    if (!view) setMapHasRendered(true);
     trackPark(view, 'map_ready');
   }, [view]);
   const failure = useCallback(() => setRendererFailed(true), []);
@@ -449,7 +441,7 @@ export default function PublicParkPage() {
           <span><Circle aria-hidden="true" />Disponível</span>
           <span><Check aria-hidden="true" />Vendido</span>
           <span><Ban aria-hidden="true" />Cedido a empresa ou instituição</span>
-          <span><img src={brand} alt="" />Uso Fenasoja</span>
+          <span><img src={fairSymbol} alt="" />Uso Fenasoja</span>
           {pavilions.length > 0 && <button type="button" className="park-legend-pavilions"
             aria-label="Pavilhões numerados no mapa. Ver pavilhões publicados"
             aria-expanded={showDirectory} aria-controls="park-pavilions"
@@ -566,7 +558,6 @@ export default function PublicParkPage() {
                   focusOrigin={focusOrigin}
                   onEnter={enter}
                   onExplore={shortcut}
-                  marks={marks.data}
                   onSelect={onSelect}
                   onReady={ready}
                   onFailure={failure}

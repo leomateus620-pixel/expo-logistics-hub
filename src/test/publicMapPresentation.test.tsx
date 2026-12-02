@@ -54,8 +54,9 @@ describe('public-only three-condition presentation',()=>{
     expect(screen.queryByText(/R\$/)).toBeNull();
   });
   it('presents pending sales in blue without buyer, order/contract or pending logo even if a stale endpoint returns one',()=>{
-    const hook=renderHook(()=>usePublicCanvasLots([lot],{lot:'https://example.invalid/pending.webp'}));
-    expect(hook.result.current[0]).toMatchObject({status:'SOLD',currentBuyer:null,saleLogoUrl:null,activeContractNumber:null});
+    const hook=renderHook(()=>usePublicCanvasLots([lot]));
+    expect(hook.result.current[0]).toMatchObject({status:'SOLD',currentBuyer:null,publicSaleConfirmed:false,activeContractNumber:null});
+    expect(hook.result.current[0].saleLogoUrl).toBeUndefined();
     render(<PublicLotDetails lot={lot} onClose={()=>undefined}/>);
     expect(screen.getByText('Vendido')).toHaveAttribute('data-availability','SOLD');
     expect(screen.queryByText('PRIVATE INTERESTED')).toBeNull();

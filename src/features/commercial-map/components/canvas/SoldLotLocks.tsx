@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { useThree } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { createSoldLockGeometry } from '../../utils/soldLockGeometry';
 import { createSoldCheckGeometry } from '../../utils/soldCheckGeometry';
@@ -8,6 +8,8 @@ import type { Coordinate } from '../../types';
 import { isSoldLot, placeSoldLock, type SoldLotSurface, type SoldLockPlacement } from '../../utils/soldLotPresentation';
 import { disposeInstancedMesh } from '../../utils/instancedMeshDisposal';
 import { preserveStatusMarkerColor } from './commercialStatusInk';
+import { createMapSurfaceProjector, levelMapSurface } from './projectMapSurface';
+import { applyGroundMarkerDepth } from './groundMarkerProjection';
 
 const NO_RAYCAST = () => undefined;
 const NO_OBSTACLES: readonly Coordinate[][] = [];
@@ -20,7 +22,7 @@ interface Presentation {
   filtersActive?: boolean;
   publicScene?: boolean;
 }
-type PlacementCache = WeakMap<SoldLotSurface['geometry'], SoldLockPlacement | null>;
+type PlacementCache = WeakMap<SoldLotSurface, SoldLockPlacement | null>;
 
 function useStableObstacles(obstacles: readonly Coordinate[][]) {
   const identity = useRef(obstacles);
@@ -33,19 +35,19 @@ export function SoldLotLocks({ surfaces, obstacles = NO_OBSTACLES, confirmationO
 }) {
   const stableObstacles = useStableObstacles(obstacles);
   const stableConfirmationObstacles = useStableObstacles(confirmationObstacles);
-  const placements = useMemo(() => new WeakMap<SoldLotSurface['geometry'], SoldLockPlacement | null>(), [stableObstacles, stableConfirmationObstacles]);
+  const placements = useMemo(() => new WeakMap<SoldLotSurface, SoldLockPlacement | null>(), [stableObstacles, stableConfirmationObstacles]);
   const { locks, confirmations, logos } = useMemo(() => {
     const locks: SoldLotSurface[] = [], confirmations: SoldLotSurface[] = [];
     const logos = new Map<string, SoldLotSurface[]>();
     for (const surface of surfaces) {
       (surface.confirmation ? confirmations : locks).push(surface);
-      if (isSoldLot(surface.status) && surface.logoUrl) {
+      if (!presentation.publicScene && isSoldLot(surface.status) && surface.logoUrl) {
         const group = logos.get(surface.logoUrl) ?? [];
         group.push(surface); logos.set(surface.logoUrl, group);
       }
     }
     return { locks, confirmations, logos };
-  }, [surfaces]);
+  }, [surfaces, presentation.publicScene]);
   return <>
     {locks.length > 0 && <SoldMarkerBatch surfaces={locks} confirmation={false} obstacles={stableObstacles} placements={placements} {...presentation} />}
     {confirmations.length > 0 && <SoldMarkerBatch surfaces={confirmations} confirmation obstacles={stableConfirmationObstacles} placements={placements} {...presentation} />}
@@ -54,8 +56,8 @@ export function SoldLotLocks({ surfaces, obstacles = NO_OBSTACLES, confirmationO
 }
 
 function placementFor(surface: SoldLotSurface, placements: PlacementCache, obstacles: readonly Coordinate[][]) {
-  if (!placements.has(surface.geometry)) placements.set(surface.geometry, placeSoldLock(surface, obstacles));
-  return placements.get(surface.geometry);
+  if (!placements.has(surface)) placements.set(surface, placeSoldLock(surface, obstacles));
+  return placements.get(surface);
 }
 
 function SoldMarkerBatch({ surfaces, confirmation, obstacles, placements, selectedId, hoveredId, opacity = 1, infrastructureMode = false, matchingIds, filtersActive, publicScene }: Presentation & {
@@ -77,42 +79,66 @@ function SoldMarkerBatch({ surfaces, confirmation, obstacles, placements, select
     return { mesh, geometry, material };
   }, [surfaces.length, confirmation]);
   useLayoutEffect(() => {
-    if (!publicScene && resources.material instanceof THREE.MeshBasicMaterial) return preserveStatusMarkerColor(resources.material);
+    const material = resources.material;
+    const restoreInk = !publicScene && material instanceof THREE.MeshBasicMaterial ? preserveStatusMarkerColor(material) : undefined;
+    const compile = material.onBeforeCompile, render = material.onBeforeRender, key = material.customProgramCacheKey;
+    applyGroundMarkerDepth(material);
+    return () => {
+      material.onBeforeCompile = compile; material.onBeforeRender = render; material.customProgramCacheKey = key;
+      restoreInk?.();
+    };
   }, [publicScene, resources]);
-  useLayoutEffect(() => {
-    const matrix = new THREE.Matrix4(), quaternion = new THREE.Quaternion();
-    const position = new THREE.Vector3(), scale = new THREE.Vector3(), color = new THREE.Color();
-    let count = 0;
-    const ids: string[] = [];
-    for (const surface of surfaces) {
-      if (!isSoldLot(surface.status) || surface.hideMarker || (confirmation && infrastructureMode)) continue;
-      const placement = placementFor(surface, placements, obstacles);
-      if (!placement) continue;
-      position.fromArray(placement.position);
-      position.y += lotPresentationLift(selectedId === surface.id, hoveredId === surface.id);
-      if (confirmation && surface.logoUrl) {
-        // Logo and seal fit in disjoint regions of the SAME inscribed circle.
-        position.z += placement.clearance * .70;
-        scale.setScalar(Math.min(.6, placement.clearance * .25));
-      } else scale.setScalar(placement.scale);
-      matrix.compose(position, quaternion, scale);
-      resources.mesh.setMatrixAt(count, matrix);
-      color.setScalar(confirmation && filtersActive && !matchingIds?.has(surface.id) && selectedId !== surface.id ? .60 : 1);
-      if (confirmation) resources.mesh.setColorAt(count, color);
-      count++;
-      ids.push(surface.id);
+  const positioned = useMemo(() => surfaces.flatMap(surface => {
+    if (!isSoldLot(surface.status) || surface.hideMarker || (confirmation && infrastructureMode)) return [];
+    const placement = placementFor(surface, placements, obstacles);
+    if (!placement) return [];
+    const center = new THREE.Vector3(...placement.position);
+    center.y += lotPresentationLift(selectedId === surface.id, hoveredId === surface.id);
+    const fit = createMapSurfaceProjector(levelMapSurface(surface.geometry.coordinates, center.y));
+    return [{ id: surface.id, center, fit, clearance: placement.clearance }];
+  }), [surfaces, confirmation, infrastructureMode, placements, obstacles, selectedId, hoveredId]);
+  const last = useRef<{ positioned: typeof positioned; matrix: THREE.Matrix4; width: number; height: number }>();
+  const scratch = useMemo(() => ({ projection: new THREE.Matrix4(), matrix: new THREE.Matrix4(), eye: new THREE.Vector3() }), []);
+  useFrame(({ camera, size }) => {
+    const mesh = resources.mesh;
+    mesh.updateWorldMatrix(true, false);
+    camera.updateMatrixWorld();
+    const projection = scratch.projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(mesh.matrixWorld);
+    if (last.current?.positioned === positioned && last.current.width === size.width && last.current.height === size.height &&
+        last.current.matrix.equals(projection)) return;
+    last.current = { positioned, matrix: (last.current?.matrix ?? new THREE.Matrix4()).copy(projection), width: size.width, height: size.height };
+    for (const [i, marker] of positioned.entries()) {
+      const { center } = marker;
+      const projected = marker.fit(center, projection, size.width, size.height);
+      const depth = (camera as THREE.PerspectiveCamera).isPerspectiveCamera
+        ? -scratch.eye.copy(center).applyMatrix4(mesh.matrixWorld).applyMatrix4(camera.matrixWorldInverse).z : 1;
+      const worldPerPixel = 2 * depth / (camera.projectionMatrix.elements[5] * size.height);
+      const diameter = Math.min(confirmation ? 19 : 16, (projected?.clearance ?? 0) * 1.56);
+      const scale = Math.max(0, Math.min(diameter * worldPerPixel / 1.12, marker.clearance * 1.5));
+      mesh.setMatrixAt(i, scratch.matrix.makeScale(scale, scale, scale).setPosition(center));
     }
+    mesh.instanceMatrix.needsUpdate = true;
+  });
+  useLayoutEffect(() => {
+    const color = new THREE.Color();
+    const ids = positioned.map(p => p.id);
+    const count = ids.length;
+    for (const [i, id] of ids.entries()) {
+      color.setScalar(confirmation && filtersActive && !matchingIds?.has(id) && selectedId !== id ? .60 : 1);
+      if (confirmation) resources.mesh.setColorAt(i, color);
+    }
+    // Instance radii vary with the visible pose. The lot batch already owns picking.
+    resources.mesh.frustumCulled = false;
     resources.mesh.count = count;
     resources.mesh.userData.lotIds = ids;
     resources.mesh.instanceMatrix.needsUpdate = true;
     if (resources.mesh.instanceColor) resources.mesh.instanceColor.needsUpdate = true;
-    resources.mesh.computeBoundingBox(); resources.mesh.computeBoundingSphere();
     resources.material.opacity = confirmation ? opacity : 1;
     const transparent = resources.material.opacity < .995;
     if (resources.material.transparent !== transparent) { resources.material.transparent = transparent; resources.material.needsUpdate = true; }
     resources.material.depthWrite = resources.material.opacity > .42;
     invalidate();
-  }, [surfaces, obstacles, placements, resources, selectedId, hoveredId, confirmation, opacity, infrastructureMode, matchingIds, filtersActive, invalidate]);
+  }, [positioned, resources, selectedId, confirmation, opacity, matchingIds, filtersActive, invalidate]);
   useEffect(() => () => { disposeInstancedMesh(resources.mesh); resources.geometry.dispose(); resources.material.dispose(); }, [resources]);
   return <primitive object={resources.mesh} dispose={null} />;
 }
@@ -148,8 +174,9 @@ function SoldLogoGroup({ url, surfaces, obstacles, confirmationObstacles, placem
       if (!placement) continue;
       position.fromArray(placement.position);
       const size = surface.confirmation
-        ? Math.min(placement.scale * 1.25, placement.clearance)
+        ? Math.min(placement.scale * .6, placement.clearance * .5)
         : Math.max(.06, Math.min(placement.scale * 1.25, placement.clearance * 1.45));
+      if (surface.confirmation) position.z += placement.clearance * .64;
       position.y += placement.scale * .12 + .015 + (surface.confirmation ? lotPresentationLift(selectedId === surface.id, hoveredId === surface.id) : 0);
       scale.set(size, size, 1); matrix.compose(position, rotation, scale);
       assets.mesh.setMatrixAt(count++, matrix);

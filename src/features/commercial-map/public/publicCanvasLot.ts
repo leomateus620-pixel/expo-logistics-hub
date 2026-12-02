@@ -9,11 +9,8 @@ const AVAILABILITY_TO_STATUS: Record<PublicLot['availability'], CommercialStatus
   UNAVAILABLE: 'BLOCKED',
 };
 
-/**
- * Converte o lote público no formato que o canvas já conhece, sem inventar
- * dados internos: somente o comprador de lote vendido é publicável.
- */
-export function toCanvasLot(lot: PublicLot, includeBuyerName = true): CommercialLot {
+/** The scene receives status and geometry identifiers. Approved buyer identity belongs to the detail panel. */
+export function toCanvasLot(lot: PublicLot): CommercialLot {
   return {
     id: lot.id,
     entityId: lot.entityId,
@@ -29,6 +26,7 @@ export function toCanvasLot(lot: PublicLot, includeBuyerName = true): Commercial
       purpose: lot.cession.purpose ?? '',
     } : null,
     status: lot.cession ? 'CEDED' : AVAILABILITY_TO_STATUS[lot.availability],
+    publicSaleConfirmed: lot.availability === 'SOLD' && !lot.cession,
     commercialUnit: lot.commercialUnit,
     commercialPackageRole: lot.packageRole,
     commercialPackagePrincipalLotId: lot.packagePrincipalLotId,
@@ -52,7 +50,7 @@ export function toCanvasLot(lot: PublicLot, includeBuyerName = true): Commercial
     accessibilityNotes: null,
     commercialNotes: null,
     internalNotes: null,
-    currentBuyer: !lot.packageRole && includeBuyerName && lot.availability === 'SOLD' ? lot.buyerName?.trim() || null : null,
+    currentBuyer: null,
     reservationExpiresAt: null,
     saleDate: null,
     salespersonName: null,

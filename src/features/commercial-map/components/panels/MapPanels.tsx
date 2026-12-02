@@ -1,3 +1,4 @@
+import { Sprout as FairUseIcon } from 'lucide-react';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
@@ -462,8 +463,9 @@ function DefaultEntityDetailsPanel({ entity, lot, entities, lots, permissions, o
         {historyId && <Button ref={historyTriggerRef} variant="outline" className="commercial-map-history-trigger" onClick={() => setHistoryEntityId(entity.id)}><BookOpen aria-hidden="true" />Conhecer a história</Button>}
         <div className="commercial-map-selection-summary" aria-label="Resumo da seleção">
           {status ? (
-            <span className="commercial-map-status-pill" style={{ color: status.border, background: status.surface, borderColor: status.color }}>
-              <b aria-hidden="true">{status.symbol}</b>{lot?.cession ? lot.cession.marker === 'FENASOJA' ? 'Uso Fenasoja' : 'Cedido' : packageReconciliationPending ? PACKAGE_RECONCILIATION_LABEL : status.label}
+            <span className="commercial-map-status-pill" data-fair-use={lot?.cession?.marker === 'FENASOJA' || undefined}
+              style={lot?.cession?.marker === 'FENASOJA' ? undefined : { color: status.border, background: status.surface, borderColor: status.color }}>
+               {lot?.cession?.marker === 'FENASOJA' ? <FairUseIcon aria-hidden="true" /> : <b aria-hidden="true">{status.symbol}</b>}{lot?.cession ? lot.cession.marker === 'FENASOJA' ? 'Uso Fenasoja' : 'Cedido' : packageReconciliationPending ? PACKAGE_RECONCILIATION_LABEL : status.label}
             </span>
           ) : <Badge variant="outline">Não comercial</Badge>}
           <span>{packagePrincipal ? 'Locação do parque' : pavilionPlan

@@ -100,21 +100,15 @@ export function usePublicMapTelemetry(slug: string, token: string) {
   return track;
 }
 
-export function usePublicCanvasLots(lots: PublicLot[] | undefined, logos?: Record<string, string>, includeBuyerName = true) {
-  const cache = useRef(new Map<string, { source: PublicLot; value: CommercialLot; includeBuyerName: boolean }>());
-  return useMemo(() => {
-    const next = new Map<string, { source: PublicLot; value: CommercialLot; includeBuyerName: boolean }>();
-    const result = (lots ?? []).map(lot => {
-      const previous = cache.current.get(lot.id);
-      const logo = lot.availability === 'SOLD' ? logos?.[lot.id] ?? null : null;
-      const record = previous?.source === lot && previous.value.saleLogoUrl === logo && previous.includeBuyerName === includeBuyerName
-        ? previous : { source: lot, value: { ...toCanvasLot(lot, includeBuyerName), saleLogoUrl: logo }, includeBuyerName };
-      next.set(lot.id, record);
-      return record.value;
-    });
-    cache.current = next;
-    return result;
-  }, [lots, logos, includeBuyerName]);
+export function usePublicCanvasLots(lots: PublicLot[] | undefined) {
+  const cache = useRef(new WeakMap<PublicLot, CommercialLot>());
+  return useMemo(() => (lots ?? []).map(lot => {
+    const previous = cache.current.get(lot);
+    if (previous) return previous;
+    const value = toCanvasLot(lot);
+    cache.current.set(lot, value);
+    return value;
+  }), [lots]);
 }
 
 /**
