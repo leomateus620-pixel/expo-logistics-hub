@@ -32,6 +32,9 @@ async function run() {
     const analytics = migration('20261021223000_commercial_sales_analytics.sql');
     await db.exec(analytics.slice(analytics.indexOf('CREATE OR REPLACE FUNCTION public._commercial_analytics_access'), analytics.indexOf('-- Integer transportation')));
     await db.exec(migration('20261201210200_commercial_renewal_history.sql'));
+    const updatedReport = migration('20261202233000_commercial_renewal_december.sql');
+    const reportAsOf = (at) => db.exec(updatedReport.replace('statement_timestamp()', `'${at}'::timestamptz`));
+    await reportAsOf('2026-12-20T12:00:00Z');
     const read = async () => (await db.query('SELECT public.commercial_renewal_history($1) AS history', [project])).rows[0].history;
     await db.exec('SET ROLE anon');
     await assert.rejects(read, /permission denied/);
@@ -43,6 +46,8 @@ async function run() {
     const nextMonth = '2026-11-01T03:00:00Z';
     const last = '2026-12-01T02:59:59Z'; // Last minute of November 30.
     const after = '2026-12-01T03:00:00Z';
+    const lateDecember = '2026-12-16T02:59:59.999999Z'; // December 15, last microsecond in São Paulo.
+    const closed = '2026-12-16T03:00:00Z';
     const day = (data, date) => data.days.find(x => x.day === date);
     async function order(n, at, stage = 'RENOVACAO', reversed = null) {
       await db.query('INSERT INTO lot_sale_orders VALUES ($1,$2,$3,$4,$5,$6,$6,$7,$8)',
@@ -71,11 +76,10 @@ async function run() {
     await lot(6, 22, '2026-10-04T14:00:00Z', { cancelled: reversal, state: 'CANCELLED' });
     await order(23, last);
     await lot(7, 23, last);
-    await signature(23, after, [7]);
-    await order(24, after); // December orders cannot be added to the October/November cohort.
-    await lot(8, 24, after);
     await order(25, '2026-11-02T14:00:00Z');
     await lot(9, 25, '2026-11-03T14:00:00Z', { state: 'LEGACY_UNVERIFIED' });
+    await order(26, lateDecember, 'SEGUNDA_ETAPA');
+    await lot(10, 26, lateDecember, { stage: 'SEGUNDA_ETAPA' });
 
     await db.exec(`SELECT set_config('test.viewer','${fake(1)}',false); SET ROLE authenticated;`);
     const history = await read();
@@ -93,10 +97,45 @@ async function run() {
     assert.equal(day(history, '2026-11-01').signatures, 1);
     assert.equal(day(history, '2026-11-30').sales, 1);
     assert.equal(day(history, '2026-11-30').signatures, 0);
-    assert.deepEqual(history.afterWindow.map(item => [item.order,item.day]), [[fake(23),'2026-12-01']]);
+    assert.deepEqual(history.afterWindow, []);
     assert.equal(history.coverage.unplacedLots, 1);
     assert.equal(history.coverage.legacyWithoutConfirmation, 1);
-    console.log('Renewal history passed with scope, time zone, zero days, grouped sale, signatures, reversal and evidence gaps.');
+
+    await db.exec('RESET ROLE');
+    await signature(23, after, [7]);
+    await order(24, after);
+    await lot(8, 24, after);
+    await signature(24, closed, [8]);
+    await db.exec('SET ROLE authenticated');
+    const extended = await read();
+    assert.equal(extended.end, '2026-12-01');
+    assert.equal(extended.days.length, 62);
+    assert.deepEqual([day(extended, '2026-12-01').sales, day(extended, '2026-12-01').lots, day(extended, '2026-12-01').signatures], [1, 1, 1]);
+    assert.equal(day(extended, '2026-12-01').records.find(record => record.sales > 0).company, group.records[0].company);
+    assert.deepEqual(extended.afterWindow.map(item => [item.order, item.day]), [[fake(24), '2026-12-16']]);
+
+    await db.exec('RESET ROLE');
+    await order(27, lateDecember);
+    await lot(11, 27, lateDecember);
+    await signature(27, lateDecember, [11]);
+    await order(28, closed);
+    await lot(12, 28, closed);
+    await reportAsOf('2026-12-14T12:00:00Z');
+    await db.exec('SET ROLE authenticated');
+    assert.equal((await read()).end, '2026-12-01');
+    await db.exec('RESET ROLE');
+    await reportAsOf('2026-12-20T12:00:00Z');
+    await db.exec('SET ROLE authenticated');
+    const throughDeadline = await read();
+    assert.equal(throughDeadline.end, '2026-12-15');
+    assert.equal(throughDeadline.days.length, 76);
+    assert.deepEqual(day(throughDeadline, '2026-12-15').records.map(record => record.order), [fake(27)]);
+    assert.deepEqual([day(throughDeadline, '2026-12-15').sales, day(throughDeadline, '2026-12-15').lots, day(throughDeadline, '2026-12-15').signatures], [1, 1, 1]);
+    assert.equal(day(throughDeadline, '2026-12-16'), undefined);
+    assert.deepEqual([throughDeadline.days.reduce((sum, row) => sum + row.sales, 0),
+      throughDeadline.days.reduce((sum, row) => sum + row.lots, 0),
+      throughDeadline.days.reduce((sum, row) => sum + row.signatures, 0)], [6, 8, 3]);
+    console.log('Histórico da Renovação aprovado em São Paulo: corte inclusivo de 15/12, horizonte por movimento, etapa, vínculo, assinatura e pós-período.');
   } finally {
     await db.close();
   }
