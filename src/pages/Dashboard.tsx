@@ -410,8 +410,8 @@ export default function Dashboard() {
           className="group rounded-xl border border-border border-t-2 border-t-action bg-card p-4 text-left shadow-[var(--shadow-xs)] transition-colors duration-150 hover:bg-secondary focus-ring"
         >
           <div className="flex items-start gap-4">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-action/12">
-              <MapPin className="h-5 w-5 text-[oklch(var(--brand-orange-700))]" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gold/10">
+              <MapPin className="h-5 w-5 text-[oklch(var(--icon-gold))]" />
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1">

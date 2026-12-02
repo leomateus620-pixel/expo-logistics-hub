@@ -110,7 +110,7 @@ export const visualThemes: Record<CommissionTone, CommissionVisualTheme> = {
     tone: 'amber',
     accentColor: 'hsl(32 92% 45%)',
     accentGradient: 'from-amber-500/25 via-gold/10 to-transparent',
-    iconBackground: 'bg-amber-500/10 text-amber-700 dark:text-amber-300',
+    iconBackground: 'bg-gold/10 text-[oklch(var(--icon-gold))]',
     surfaceTint: 'bg-amber-500/[0.06]',
     chartThemeKey: 'warm-service',
     motionHint: 'acolhimento, consumo e distribuição',

@@ -300,7 +300,7 @@
   height: 1.25rem;
   flex: 0 0 auto;
   margin-left: auto;
-  color: oklch(var(--brand-orange-600));
+  color: oklch(var(--brand-gold-700));
 }
 
 .venue-route-state__body {

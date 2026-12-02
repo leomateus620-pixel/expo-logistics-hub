@@ -3,7 +3,7 @@
   --meta-owner: var(--primary);
   --meta-commission: var(--brand-muted-indigo);
   --meta-guests: var(--semantic-green-600);
-  --meta-location: var(--brand-orange-700);
+  --meta-location: var(--icon-gold);
   --meta-surface: var(--neutral-0);
   display: grid;
   min-width: 0;
@@ -14,7 +14,6 @@
 .dark .cronograma-event-meta {
   --meta-commission: var(--emblem-indigo);
   --meta-guests: var(--emblem-green);
-  --meta-location: var(--brand-orange-400);
   --meta-surface: var(--surface-1);
 }
 

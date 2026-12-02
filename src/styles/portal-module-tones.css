@@ -16,11 +16,6 @@
   --pe-accent-deep: var(--emblem-gold-deep);
 }
 
-.portal-tone[data-accent='orange'] {
-  --pe-accent: var(--emblem-orange);
-  --pe-accent-deep: var(--emblem-orange-deep);
-}
-
 .portal-tone[data-accent='green'] {
   --pe-accent: var(--emblem-green);
   --pe-accent-deep: var(--emblem-green-deep);

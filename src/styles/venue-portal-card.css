@@ -75,7 +75,7 @@
   border-radius: 1rem;
   background: linear-gradient(
     145deg,
-    oklch(var(--brand-orange-500) / 0.3),
+    oklch(var(--brand-gold-500) / 0.3),
     oklch(var(--brand-gold-500) / 0.12)
   );
   color: oklch(var(--brand-gold-400));

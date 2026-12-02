@@ -1146,9 +1146,9 @@
 }
 
 .financial-disclosure-section--attention .financial-disclosure-section__icon {
-  background: oklch(var(--brand-orange-500) / 0.1);
-  color: oklch(var(--brand-orange-700));
-  box-shadow: inset 0 0 0 1px oklch(var(--brand-orange-500) / 0.15);
+  background: oklch(var(--brand-gold-500) / 0.1);
+  color: oklch(var(--icon-gold));
+  box-shadow: inset 0 0 0 1px oklch(var(--brand-gold-500) / 0.15);
 }
 
 .financial-disclosure-section__icon svg {

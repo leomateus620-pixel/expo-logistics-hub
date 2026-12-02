@@ -544,8 +544,8 @@
   color: var(--venue-indigo);
 }
 .venue-space-summaries [data-space="restaurante"] {
-  background: oklch(var(--brand-orange-500) / 0.14);
-  color: oklch(var(--brand-orange-700));
+  background: oklch(var(--brand-gold-500) / 0.14);
+  color: oklch(var(--icon-gold));
 }
 .venue-space-summaries svg {
   width: 1rem;

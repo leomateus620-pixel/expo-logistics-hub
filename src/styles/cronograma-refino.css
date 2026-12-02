@@ -353,7 +353,7 @@
 
 .cronograma-page .cronograma-cycle-filter-trigger .cronograma-filter-trigger-icon,
 .cronograma-page .cronograma-advanced-filter-trigger .cronograma-filter-trigger-icon {
-  color: oklch(var(--brand-orange-500));
+  color: oklch(var(--brand-gold-700));
 }
 
 .cronograma-page .cronograma-cycle-filter-trigger[data-open] .cronograma-filter-trigger-icon,
@@ -469,7 +469,7 @@
 }
 
 .cronograma-page[data-presentation='mobile'] .cronograma-mobile-filter-trigger--full svg {
-  color: oklch(var(--brand-orange-500));
+  color: oklch(var(--brand-gold-700));
 }
 
 .cronograma-page[data-presentation='mobile'] .cronograma-mobile-filter-trigger--full em {

@@ -8,7 +8,7 @@ import type { PortalEntryId } from '@/modules/portal/portalRegistry';
  * `portal-module-emblems.css`.
  */
 export type PortalEmblemPlate = 'indigo' | 'blue' | 'teal' | 'navy';
-export type PortalEmblemAccent = 'gold' | 'orange' | 'green' | 'cream';
+export type PortalEmblemAccent = 'gold' | 'green' | 'cream';
 export type PortalEmblemSupport = 'blue' | 'indigo';
 
 export interface PortalModuleSymbol {
@@ -44,7 +44,7 @@ export const PORTAL_MODULE_SYMBOLS: Record<PortalEntryId, PortalModuleSymbol> = 
   },
   'agenda-restaurante-arena': {
     plate: 'blue',
-    accent: 'orange',
+    accent: 'gold',
     support: 'blue',
     body: (
       <>
