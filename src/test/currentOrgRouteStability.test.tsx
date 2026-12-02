@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { act, cleanup, render, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider, useIsFetching } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const runtime = vi.hoisted(() => ({
@@ -16,9 +16,6 @@ const runtime = vi.hoisted(() => ({
 }));
 
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => runtime.auth }));
-vi.mock('@/pages/LoginPage', () => ({
-  default: () => <div data-testid="login-required">Authentication required</div>,
-}));
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     from: () => ({
@@ -83,14 +80,19 @@ function ProtectedMap({ client, details = false }: { client: QueryClient; detail
       <MembershipFetchStatus />
       <CapabilitiesProvider>
         <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-          <AuthGuard>
-            <OrgGuard>
-              <CapabilityGuard capability="map.view">
-                <PersistentMap />
-                {details && <DetailsMembershipObserver />}
-              </CapabilityGuard>
-            </OrgGuard>
-          </AuthGuard>
+          <Routes>
+            <Route path="/login" element={<div data-testid="login-required">Authentication required</div>} />
+            <Route path="*" element={
+              <AuthGuard>
+                <OrgGuard>
+                  <CapabilityGuard capability="map.view">
+                    <PersistentMap />
+                    {details && <DetailsMembershipObserver />}
+                  </CapabilityGuard>
+                </OrgGuard>
+              </AuthGuard>
+            } />
+          </Routes>
         </MemoryRouter>
       </CapabilitiesProvider>
     </QueryClientProvider>

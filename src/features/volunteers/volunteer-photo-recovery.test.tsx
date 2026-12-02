@@ -26,7 +26,7 @@ function start() {
 it('keeps one person, saved version, request ID and crop after a failed upload', async () => {
   const form = start();
   form.savePhoto.mockRejectedValueOnce(new Error('Falha no upload')).mockResolvedValueOnce({ version: 8 });
-  fireEvent.click(screen.getByRole('button', { name: 'Salvar', exact: true }));
+  fireEvent.click(screen.getByRole('button', { name: /^Salvar$/ }));
   expect(await screen.findByRole('alert')).toHaveTextContent('Falha no upload');
   expect(screen.getByText('Cadastro salvo nesta equipe')).toBeVisible();
   expect(screen.getByText('Foto com atualização pendente')).toBeVisible();
@@ -45,7 +45,7 @@ it('stops staged work after the scoped form has been unmounted', async () => {
   const form = start();
   let finish!: (row: unknown) => void;
   form.save.mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
-  fireEvent.click(screen.getByRole('button', { name: 'Salvar', exact: true }));
+  fireEvent.click(screen.getByRole('button', { name: /^Salvar$/ }));
   form.unmount();
   await act(async () => { finish({ person_id: 'person-a', membership_id: 'membership-a', version: 1 }); });
   expect(form.savePhoto).not.toHaveBeenCalled();

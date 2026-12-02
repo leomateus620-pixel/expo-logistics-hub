@@ -1,5 +1,5 @@
 import { getModuleRoute } from '@/modules/commissions/commissionRegistry';
-import { resolveCommissionRouteModule } from '@/modules/commissions/officialCommissionCatalog';
+import { resolveCommissionRouteModule, resolveOfficialUnit } from '@/modules/commissions/officialCommissionCatalog';
 import { getCommissionMapPortal } from '@/modules/commissions/commissionMapPortalRegistry';
 import { WORKSPACE_SECTION_PATHS } from '@/features/commission-agenda/lib/workspace-navigation';
 import { SOJA_STORE_IMPORTS_PATH, SOJA_STORE_SECTION_PATHS } from '@/features/soja-store/navigation';
@@ -32,11 +32,14 @@ export function recognizeLoginReturn(value: unknown): string | null {
 
   if (base === 'comissoes' && slug) {
     const module = resolveCommissionRouteModule(slug);
+    const official = resolveOfficialUnit(slug);
+    const mapPortal = getCommissionMapPortal(slug);
+    const workspace = official && !official.reusesExistingModule && !mapPortal;
     recognized = section === 'equipe' || Boolean(module && (
-      !section || section === 'agenda'
-      || getCommissionMapPortal(slug) && section === 'mapa-comercial'
+      !section || official && section === 'agenda'
+      || mapPortal && section === 'mapa-comercial'
       || module.menus.some((menu) => menu.path === section)
-      || !getCommissionMapPortal(slug) && WORKSPACE_PATHS.has(section)
+      || workspace && WORKSPACE_PATHS.has(section)
       || module.slug === 'logistica' && section === 'agenda-operacional'
       || module.slug === 'soy-summit' && section === 'centro-civico-3d'
       || module.slug === 'soja-store' && (

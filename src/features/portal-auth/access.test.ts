@@ -50,7 +50,7 @@ describe('acesso acumulado', () => {
 describe('retomada interna', () => {
   it.each(['https://example.invalid/portal', '//example.invalid', '/%2fexample.invalid', '/\\example.invalid',
     '/login/admin', '/comissoes/logistica/../dashboard', '/areas/segmento/token', '/.lovable/oauth/consent',
-    '/comissoes/inexistente/agenda'])('rejects %s', (target) => expect(recognizeLoginReturn(target)).toBeNull());
+    '/comissoes/inexistente/agenda', '/comissoes/financeiro-gerencial/agenda'])('rejects %s', (target) => expect(recognizeLoginReturn(target)).toBeNull());
   it('retains existing internal links and strips authentication material', () => {
     expect(recognizeLoginReturn('/portal?ecossistema=memorial&edicao=fenasoja-2022')).toBe('/portal?ecossistema=memorial&edicao=fenasoja-2022');
     expect(recognizeLoginReturn('/comissoes/logistica/agenda-operacional')).toBe('/comissoes/logistica/agenda-operacional');

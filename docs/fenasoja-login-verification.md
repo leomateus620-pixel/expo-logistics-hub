@@ -21,7 +21,7 @@ Presidência é o vínculo oficial ativo `principal` ou `copresidente` com `pers
 ## Entradas públicas e técnicas
 
 - Host `mapafenasoja.com`, `/parque-completo` e links públicos do mapa publicados naquele host continuam no aplicativo público.
-- `/areas/:slug/:token` continua no fluxo público dedicado e com validação do token.
+- `/areas/:slug/:token` continua no fluxo público dedicado e com validação do token. A moldura incorporada da maquete 3D de Gastronomia conserva sua inicialização técnica.
 - `/unsubscribe`, `/google-calendar/callback` e `/.lovable/oauth/consent` continuam fora da barreira do portal. Consentimento OAuth continua usando a autenticação própria do fluxo.
 - Convites e recuperação existentes continuam passando pelo processamento de links do Supabase Auth. O aplicativo não ganha autoinscrição.
 - Prévia da Agenda e visita Soy Summit sob `/__dev` permanecem disponíveis em desenvolvimento. Diagnósticos fora dessas prévias passam pela entrada autenticada.

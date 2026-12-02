@@ -187,7 +187,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           void terminate(true);
           return;
         }
-        const remaining = data && typeof data === 'object' && 'remaining_ms' in data ? data.remaining_ms : null;
+        const payload = data as unknown;
+        const remaining = payload && typeof payload === 'object' && 'remaining_ms' in payload ? payload.remaining_ms : null;
         if (error || typeof remaining !== 'number' || !Number.isFinite(remaining)) throw new Error('Session verification failed');
         deadline = started + remaining;
         if (performance.now() >= deadline) {
