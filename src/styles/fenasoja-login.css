@@ -161,14 +161,13 @@
 }
 
 @media (min-width: 48rem) and (orientation: landscape) {
-  .fenasoja-login {
-    justify-items: start;
-    padding: 2rem clamp(3.25rem, 10vw, 12rem);
+  .fenasoja-login__atmosphere img {
+    object-position: 62% 54%;
   }
 
   .fenasoja-login__atmosphere::after {
     background:
-      linear-gradient(90deg, oklch(var(--brand-navy-900) / .74), oklch(var(--brand-navy-900) / .19) 50%, transparent 80%),
-      linear-gradient(180deg, oklch(var(--brand-navy-900) / .16), transparent 60%, oklch(var(--brand-navy-950) / .16));
+      radial-gradient(ellipse at center, oklch(var(--brand-navy-900) / .4), transparent 62%),
+      linear-gradient(180deg, oklch(var(--brand-navy-900) / .24), transparent 62%, oklch(var(--brand-navy-950) / .19));
   }
 }
