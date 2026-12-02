@@ -38,6 +38,25 @@ function client(fetcher: typeof fetch) {
 }
 
 describe('AgendaMeetingEdgeClient', () => {
+  it('downloads the exact report PDF bytes and rejects a JSON link response instead of a file', async () => {
+    const input = { eventId: EVENT_ID, orgId: ORG_ID, sessionId: SESSION_ID, versionId: SEGMENT_ID, kind: 'report_pdf' as const };
+    const pdf = new TextEncoder().encode('%PDF-1.7\nreport bytes\n%%EOF');
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(pdf, { headers: {
+        'Content-Type': 'application/pdf',
+        'Content-Disposition': 'attachment; filename="reuniao-comissao-central-relatorio-v1.pdf"',
+      } }))
+      .mockResolvedValueOnce(Response.json({ url: 'https://example.invalid/temporary-report.pdf' }));
+    const edge = client(fetcher);
+    const result = await edge.exportArtifact(input);
+    expect(result.fileName).toBe('reuniao-comissao-central-relatorio-v1.pdf');
+    expect(result.file.type).toBe('application/pdf');
+    expect(new Uint8Array(await result.file.arrayBuffer())).toEqual(pdf);
+    expect(fetcher.mock.calls[0][1]?.headers).toMatchObject({ Authorization: 'Bearer user-jwt' });
+    expect(JSON.parse(String(fetcher.mock.calls[0][1]?.body))).toEqual(input);
+    await expect(edge.exportArtifact(input)).rejects.toMatchObject({ code: 'invalid_export_response' });
+  });
+
   it('downloads authenticated bytes and rejects legacy shareable URLs or an expired session', async () => {
     const input = { eventId: EVENT_ID, orgId: ORG_ID, sessionId: SESSION_ID, versionId: SEGMENT_ID, kind: 'transcript_txt' as const };
     const fetcher = vi.fn<typeof fetch>()

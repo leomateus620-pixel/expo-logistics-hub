@@ -108,6 +108,8 @@ export function meetingErrorMessage(code: string | null | undefined): string {
       return 'Os créditos de IA do workspace acabaram ou atingiram o limite. Após recarregar, use "Tentar novamente".';
     case 'meeting_persistence_failed':
       return 'O serviço de reuniões está indisponível no momento. Tente novamente em instantes.';
+    case 'invalid_export_response':
+      return 'O serviço não entregou o arquivo solicitado. Tente baixar novamente; o relatório foi preservado.';
     default:
       if (code?.startsWith('transcription_')) return 'A transcrição de parte do áudio falhou. O áudio continua guardado e pode ser processado novamente.';
       if (code?.startsWith('analysis_')) return 'A geração do relatório falhou. A transcrição foi preservada e o relatório pode ser gerado novamente.';
