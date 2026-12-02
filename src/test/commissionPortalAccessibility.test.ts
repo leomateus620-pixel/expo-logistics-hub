@@ -231,7 +231,8 @@ describe('acessibilidade visual do hub Fenasoja', () => {
     expect(primaryEntry).toContain('aria-expanded={expanded}');
     expect(primaryEntry).toContain('aria-disabled="true"');
     expect(primaryEntry).toContain('role="group"');
-    expect(portalPage).toContain('aria-live="polite"');
+    expect(portalPage).toContain('<AuthStatus message="Verificando seus acessos…"');
+    expect(readFileSync(resolve('src/features/portal-auth/AuthStatus.tsx'), 'utf8')).toContain('role="status"');
     expect(portalPage).toContain('role="status"');
     expect(destinationCard).not.toContain("aria-live={access.state === 'loading'");
     expect(commissionCard).not.toContain("aria-live={access.state === 'loading'");
@@ -240,9 +241,11 @@ describe('acessibilidade visual do hub Fenasoja', () => {
   });
 
   it('entrega AVIF, WebP e fallback responsivos com payload controlado', () => {
-    expect(portalPage).toContain('(max-width: 900px) and (orientation: portrait)');
-    expect(portalPage).toContain('type="image/avif"');
-    expect(portalPage).toContain('type="image/webp"');
+    const soyField = readFileSync(resolve('src/components/brand/FenasojaSoyField.tsx'), 'utf8');
+    expect(portalPage).toContain('<FenasojaSoyField');
+    expect(soyField).toContain('(max-width: 900px) and (orientation: portrait)');
+    expect(soyField).toContain('type="image/avif"');
+    expect(soyField).toContain('type="image/webp"');
 
     for (const asset of [
       'public/portal/soybean-atmosphere-2028-landscape.avif',

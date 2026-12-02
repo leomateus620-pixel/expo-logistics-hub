@@ -1,5 +1,5 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useState } from 'react';
-import { CalendarPlus } from 'lucide-react';
+import { CalendarDays, CalendarPlus, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type {
   AgendaCallbacks,
@@ -63,7 +63,7 @@ export interface CommissionAgendaPageProps extends AgendaCallbacks {
   /** Initial filter overrides (e.g. from the URL). */
   initialFilters?: Partial<AgendaFilterState>;
   className?: string;
-  compactSummary?: boolean;
+  onCloseEvent?: () => void;
 }
 
 /** Imperative surface used by the workspace header ("+ Criar evento"). */
@@ -90,9 +90,9 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
   meetingOrgId,
   initialFilters,
   className,
-  compactSummary = false,
   onCreateEvent,
   onOpenEvent,
+  onCloseEvent,
   onEditEvent,
   onOpenDocuments,
   onOpenDocument,
@@ -109,6 +109,7 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
 
   const [filters, setFilters] = useState<AgendaFilterState>(() => ({ ...createDefaultFilters(currentYear), ...initialFilters }));
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<AgendaEventViewModel | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
@@ -123,7 +124,7 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
     return events.map((event) => ({ ...event, isNext: event.isNext ?? event.id === next?.id }));
   }, [events, todayKey]);
 
-  const years = useMemo(() => getAvailableYears(decoratedEvents, currentYear), [decoratedEvents, currentYear]);
+  const years = useMemo(() => [...new Set([...getAvailableYears(decoratedEvents, currentYear), filters.year])].sort((a, b) => a - b), [decoratedEvents, currentYear, filters.year]);
   const yearEvents = useMemo(() => decoratedEvents.filter((event) => event.date.startsWith(`${filters.year}-`)), [decoratedEvents, filters.year]);
   const monthCounts = useMemo(() => countEventsByMonth(decoratedEvents, filters.year), [decoratedEvents, filters.year]);
   const visibleEvents = useMemo(() => filterEvents(decoratedEvents, filters, todayKey), [decoratedEvents, filters, todayKey]);
@@ -142,13 +143,17 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
   }, [decoratedEvents, filters, todayKey]);
 
   const activeSecondary = countActiveSecondaryFilters(filters.secondary);
-  const hasAnyFilter = activeSecondary > 0 || filters.search.trim().length > 0 || filters.status !== 'all' || filters.month !== 'all';
+  const activeFilters = activeSecondary + Number(filters.status !== 'all') + Number(filters.month !== 'all') + Number(filters.year !== currentYear);
+  const hasAnyFilter = activeFilters > 0 || filters.search.trim().length > 0;
   const unitLabel = unitArticleLabel(unit.type);
 
   const patch = useCallback((next: Partial<AgendaFilterState>) => setFilters((current) => ({ ...current, ...next })), []);
   const changeMonth = (month: AgendaMonthFilter) => { patch({ month }); onMonthChange?.(month); };
   const changeYear = (year: number) => { patch({ year, month: 'all' }); onYearChange?.(year); };
-  const clearFilters = () => setFilters(createDefaultFilters(filters.year));
+  const clearFilters = () => {
+    setSelectedDay(null);
+    setFilters((current) => ({ ...createDefaultFilters(currentYear), view: current.view }));
+  };
 
   const openEvent = (event: AgendaEventViewModel) => {
     setSelectedEvent(event);
@@ -173,10 +178,18 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
     const saved = await onSubmitEvent?.(draft, editingEvent);
     if (saved !== true) return false;
     setFormOpen(false);
+    if (editingEvent && selectedEvent?.id === editingEvent.id) onCloseEvent?.();
     return true;
   };
 
-  useImperativeHandle(ref, () => ({ openCreate, openEvent }));
+  useImperativeHandle(ref, () => ({
+    openCreate,
+    openEvent(event) {
+      const year = Number(event.date.slice(0, 4));
+      if (year) patch({ year, month: 'all' });
+      openEvent(event);
+    },
+  }));
 
   if (state === 'loading') {
     return <div className={cn('ua-page', className)}><AgendaPageSkeleton /></div>;
@@ -185,7 +198,7 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
   if (state === 'error') {
     return (
       <div className={cn('ua-page', className)}>
-        <AgendaPageHeader unit={unit} count={0} />
+        <AgendaPageHeader unit={unit} />
         <AgendaErrorState onRetry={onRetry} />
       </div>
     );
@@ -196,11 +209,12 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
   return (
     <div className={cn('ua-page', className)}>
       <div className="ua-agenda-heading">
-        <AgendaPageHeader unit={unit} count={decoratedEvents.length} nextEvent={resolvedDashboard.nextEvent} view={filters.view} />
+        <AgendaPageHeader unit={unit} count={visibleEvents.length} year={filters.year} />
         <details className="ua-agenda-summary">
           <summary className="ws-focus" aria-label="Resumo da agenda">
-            <span className="ua-agenda-summary__label">Resumo<span className="ua-agenda-summary__label-suffix"> da agenda</span></span>
-            {!compactSummary && <span className="ua-agenda-summary__signals">{resolvedDashboard.upcoming} futuros · {resolvedDashboard.completed} concluídos</span>}
+            <CalendarDays aria-hidden="true" className="ua-agenda-summary__icon" />
+            <span>Resumo</span>
+            <ChevronDown aria-hidden="true" className="ua-agenda-summary__indicator" />
           </summary>
           <AgendaDashboard dashboard={resolvedDashboard} showNextEvent={false} onOpenDocuments={() => openDocuments()} />
         </details>
@@ -214,15 +228,10 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
             <AgendaToolbar
               search={filters.search}
               onSearchChange={(search) => patch({ search })}
-              activeFilters={activeSecondary}
+              activeFilters={activeFilters}
               onOpenFilters={() => setFiltersOpen(true)}
               view={filters.view}
               onViewChange={(view) => patch({ view })}
-              periodControls={<>
-                <AgendaYearSelector compact years={years} value={filters.year} currentYear={currentYear} onChange={changeYear} />
-                <AgendaMonthSelector compact value={filters.month} onChange={changeMonth} counts={monthCounts} currentMonth={filters.year === currentYear ? currentMonth : null} totalCount={yearEvents.length} />
-              </>}
-              statusControl={<AgendaStatusTabs value={filters.status} onChange={(status) => patch({ status })} counts={statusCounts} />}
             />
             <span className="ua-result-count sr-only" aria-live="polite">{visibleEvents.length} {visibleEvents.length === 1 ? 'evento' : 'eventos'}</span>
           </section>
@@ -235,7 +244,13 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
                   year={filters.year}
                   month={filters.month}
                   todayKey={todayKey}
-                  onMonthChange={changeMonth}
+                  selectedDay={selectedDay}
+                  onSelectDay={setSelectedDay}
+                  onMonthChange={(month, year) => {
+                    patch({ month, year });
+                    if (year !== filters.year) onYearChange?.(year);
+                    onMonthChange?.(month);
+                  }}
                   onOpenEvent={openEvent}
                 />
               ) : visibleEvents.length === 0 ? (
@@ -247,7 +262,6 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
               ) : (
                 <AgendaTimeline
                   events={visibleEvents}
-                  unitId={unit.id}
                   todayKey={todayKey}
                   onOpen={openEvent}
                   onEdit={openEdit}
@@ -282,12 +296,21 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
         people={people}
         locations={locations}
         resultCount={visibleEvents.length}
+        onReset={clearFilters}
+        controls={<>
+          <AgendaYearSelector compact years={years} value={filters.year} currentYear={currentYear} onChange={changeYear} />
+          <AgendaMonthSelector compact value={filters.month} onChange={changeMonth} counts={monthCounts} currentMonth={filters.year === currentYear ? currentMonth : null} totalCount={yearEvents.length} />
+          <AgendaStatusTabs value={filters.status} onChange={(status) => patch({ status })} counts={statusCounts} />
+        </>}
       />
 
       <EventDetailSheet
         meetingOrgId={meetingOrgId}
         open={detailOpen}
-        onOpenChange={setDetailOpen}
+        onOpenChange={(open) => {
+          setDetailOpen(open);
+          if (!open) onCloseEvent?.();
+        }}
         event={selectedEvent}
         unitId={unit.id}
         unitLabel={unit.shortName ?? unit.name}
@@ -298,13 +321,16 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
         onOpenDocuments={openDocuments}
         onOpenDocument={onOpenDocument}
         onDownloadDocument={onDownloadDocument}
-        onAddDocument={() => onAddDocument?.()}
+        onAddDocument={onAddDocument ? () => onAddDocument() : undefined}
       />
 
       <EventFormSheet
         meetingOrgId={meetingOrgId}
         open={formOpen}
-        onOpenChange={setFormOpen}
+        onOpenChange={(open) => {
+          setFormOpen(open);
+          if (!open && editingEvent && selectedEvent?.id === editingEvent.id) onCloseEvent?.();
+        }}
         event={editingEvent}
         unitId={editingEvent?.ownerUnit?.commissionId ?? ownerUnitId ?? unit.id}
         unitLabel={editingEvent?.ownerUnit?.name ?? unit.shortName ?? unit.name}
@@ -320,22 +346,20 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
 
 export interface AgendaPageHeaderProps {
   unit: CommissionUnitViewModel;
-  count: number;
-  nextEvent?: AgendaDashboardViewModel['nextEvent'];
-  view?: AgendaFilterState['view'];
+  count?: number;
+  year?: number;
   onCreateEvent?: () => void;
 }
 
-export function AgendaPageHeader({ unit, count, nextEvent, view = 'timeline', onCreateEvent }: AgendaPageHeaderProps) {
+export function AgendaPageHeader({ unit, count, year, onCreateEvent }: AgendaPageHeaderProps) {
   return (
     <header className="ua-header">
       <div className="min-w-0">
         <p className="ua-header__eyebrow ws-label">Agenda {unitArticleLabel(unit.type)}</p>
-        <h2 className="ua-header__title ws-title">{view === 'calendar' ? 'Calendário' : 'Linha do tempo'}</h2>
-        <p className="ua-header__meta ws-meta-secondary">
-          {count === 0 ? 'Nenhum evento cadastrado' : `${count} ${count === 1 ? 'evento vinculado' : 'eventos vinculados'}`}
-          {nextEvent && <> · próximo em {nextEvent.date.slice(8, 10)}/{nextEvent.date.slice(5, 7)}</>}
-        </p>
+        <h2 className="ua-header__title ws-title">Agenda</h2>
+        {count !== undefined && <p className="ua-header__meta ws-meta-secondary">
+          {count} {count === 1 ? 'evento' : 'eventos'}{year && ` · ${year}`}
+        </p>}
       </div>
       {onCreateEvent && (
         <WorkspaceButton variant="primary" icon={CalendarPlus} onClick={onCreateEvent} className="hidden md:inline-flex">Criar evento</WorkspaceButton>

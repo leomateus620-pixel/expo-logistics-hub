@@ -1,3 +1,5 @@
+import { Navigate, useLocation } from 'react-router-dom';
+import { isLoginResume } from '@/features/portal-auth/loginReturn';
 import { useEffect, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -13,6 +15,7 @@ export default function GastroAccessGuard({
   module: CommissionModule;
 }) {
   const context = useGastroContext();
+  const { state } = useLocation();
   const client = useQueryClient();
   const revoked = context.isSuccess && context.data === null;
   useEffect(() => {
@@ -34,6 +37,6 @@ export default function GastroAccessGuard({
         Consultando acesso à Gastronomia…
       </p>
     );
-  if (!context.data) return <ModuleNotAuthorizedPage module={module} />;
+  if (!context.data) return isLoginResume(state) ? <Navigate to="/portal" replace /> : <ModuleNotAuthorizedPage module={module} />;
   return <>{children}</>;
 }

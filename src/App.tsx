@@ -2,8 +2,7 @@ import "./styles/cronograma-operational-overrides.css";
 import "./styles/cronograma-mobile.css";
 import "./styles/cronograma-mobile-overlays.css";
 import { InstitutionalPeopleProvider } from '@/features/volunteers/InstitutionalPeopleProvider';
-import { deserializeQueryCache } from './lib/queryPersistence';
-import { lazy, Suspense, type ReactNode } from 'react';
+import { Fragment, lazy, Suspense, useLayoutEffect, useState, type ReactNode } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { CommercialMapBootLoader } from '@/features/commercial-map/components/CommercialMapBootLoader';
 import { beginCommercialMapBoot, captureCommercialMapStageRecorder } from '@/features/commercial-map/utils/performanceDiagnostics';
@@ -13,10 +12,8 @@ import { Toaster } from '@/components/ui/toaster';
 import PushPermissionPrompt from '@/components/notifications/PushPermissionPrompt';
 import { Toaster as Sonner } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { QueryClient, defaultShouldDehydrateQuery } from '@tanstack/react-query';
-import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
-import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persister';
-import { BrowserRouter, Navigate, Route, Routes, useParams, useLocation } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useParams, useLocation } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthProvider';
 import { MeetingCaptureProvider } from './features/agenda-meeting-intelligence/provider/MeetingCaptureProvider';
 import { useOptionalMeetingCapture } from './features/agenda-meeting-intelligence/provider/meetingCaptureContext';
@@ -24,6 +21,9 @@ import { CapabilitiesProvider } from './contexts/CapabilitiesProvider';
 import { LogisticsCycleProvider } from './contexts/LogisticsCycleProvider';
 import { useAuth } from './hooks/useAuth';
 import { useCapabilities } from './hooks/useCapabilities';
+import { useCurrentOrg } from './hooks/useCurrentOrg';
+import { AuthStatus } from '@/features/portal-auth/AuthStatus';
+import { isLoginResume } from '@/features/portal-auth/loginReturn';
 import AuthGuard from './components/AuthGuard';
 import OrgGuard from './components/OrgGuard';
 import CapabilityGuard from './components/CapabilityGuard';
@@ -51,7 +51,7 @@ import { resolveCommissionRouteModule, resolveOfficialUnit } from '@/modules/com
 import {
   getCommissionModule,
 } from './modules/commissions/commissionRegistry';
-import { COMMISSION_MAP_PORTALS, getCommissionMapPortal } from './modules/commissions/commissionMapPortalRegistry';
+import { getCommissionMapPortal } from './modules/commissions/commissionMapPortalRegistry';
 
 const Dashboard = lazyWithRetry(() => import('./pages/Dashboard'));
 const WorkersRoot = lazyWithRetry(() => import('./features/workers/WorkersRoot'));
@@ -151,51 +151,9 @@ const queryClient = new QueryClient({
   },
 });
 
-function safeStorage(): Storage {
-  try {
-    const t = '__fenasoja_test__';
-    window.localStorage.setItem(t, '1');
-    window.localStorage.removeItem(t);
-    return window.localStorage;
-  } catch {
-    const mem = new Map<string, string>();
-    return {
-      getItem: (k) => (mem.has(k) ? mem.get(k)! : null),
-      setItem: (k, v) => {
-        mem.set(k, String(v));
-      },
-      removeItem: (k) => {
-        mem.delete(k);
-      },
-      clear: () => {
-        mem.clear();
-      },
-      key: (i) => Array.from(mem.keys())[i] ?? null,
-      get length() {
-        return mem.size;
-      },
-    } as Storage;
-  }
-}
-
-const persister = createSyncStoragePersister({
-  storage: safeStorage(),
-  key: 'fenasoja-query-cache',
-  deserialize: deserializeQueryCache,
-});
-
 const FullAccessRoute = ({ children }: { children: ReactNode }) => (
   <CapabilityGuard capability="full_access">{children}</CapabilityGuard>
 );
-
-let lastUserId = 'anon';
-try {
-  if (typeof window !== 'undefined') {
-    lastUserId = window.localStorage.getItem('fenasoja-last-user-id') || 'anon';
-  }
-} catch {
-  lastUserId = 'anon';
-}
 
 const RouteFallback = () => /mapa-comercial|commercial-map/.test(window.location.pathname) ? <CommercialMapBootLoader force /> : (
   <div className="min-h-[40vh] flex items-center justify-center">
@@ -220,43 +178,32 @@ function AuthenticatedLogisticsLayout({ children }: { children: ReactNode }) {
 }
 
 function RootRoute() {
-  const { user, loading } = useAuth();
-  const { hasFullAccess, hasCapability, isLoading: capabilitiesLoading } = useCapabilities();
+  const location = useLocation();
+  return <Navigate to={{ pathname: '/portal', search: location.search, hash: location.hash }} replace />;
+}
 
-  if (loading || (!!user && capabilitiesLoading)) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-      </div>
-    );
-  }
+function InternalRoutesBoundary() {
+  return <AuthGuard><Outlet /></AuthGuard>;
+}
 
-  if (!user) {
-    return (
-      <Suspended>
-        <CommissionPortalPage />
-      </Suspended>
-    );
-  }
+function LoginResumeNotFound() {
+  return isLoginResume(useLocation().state) ? <Navigate to="/portal" replace /> : <NotFound />;
+}
 
-  if (!hasFullAccess && hasCapability('map.view')) {
-    return <Navigate to="/mapa-comercial" replace />;
-  }
-
-  // Restricted users whose only map access comes from a commission portal
-  // (e.g. Exporural president) land on that portal's scoped commercial map.
-  if (!hasFullAccess) {
-    const mapPortal = COMMISSION_MAP_PORTALS.find((portal) => hasCapability(portal.capability));
-    if (mapPortal) {
-      return <Navigate to={mapPortal.mapPath} replace />;
-    }
-  }
-
-  return (
-    <Suspended>
-      <CommissionPortalPage />
-    </Suspended>
-  );
+/** Clear organization-bound state before mounting the next workspace. */
+function SessionScope({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  const { orgId } = useCurrentOrg();
+  const scope = `${user?.id ?? ''}:${orgId ?? ''}`;
+  const [mountedScope, setMountedScope] = useState(scope);
+  useLayoutEffect(() => {
+    if (scope === mountedScope) return;
+    const onlyThisOrganization = { predicate: (query: { queryKey: readonly unknown[] }) => query.queryKey[0] !== 'my-org-membership' };
+    void queryClient.cancelQueries(onlyThisOrganization);
+    queryClient.removeQueries(onlyThisOrganization);
+    setMountedScope(scope);
+  }, [scope, mountedScope]);
+  return scope === mountedScope ? <Fragment key={scope}>{children}</Fragment> : <AuthStatus />;
 }
 
 
@@ -302,7 +249,7 @@ function LogisticaModuleRoutes() {
                 <Route path="equipe" element={<TeamPage />} />
                 <Route path="despesas" element={<ExpensesPage />} />
                 <Route path="relatorio" element={<SystemReportPage />} />
-                <Route path="*" element={<NotFound />} />
+                <Route path="*" element={<LoginResumeNotFound />} />
               </Routes>
             </Suspended>
           </Layout>
@@ -336,7 +283,7 @@ function CommissionModuleRoutes() {
   if (!module) {
     return (
       <Suspended>
-        <NotFound />
+        <LoginResumeNotFound />
       </Suspended>
     );
   }
@@ -375,7 +322,7 @@ function CommissionModuleRoutes() {
                     path="mapa-comercial"
                     element={<CommissionCommercialMapPage portal={mapPortal} />}
                   />
-                  <Route path="*" element={<NotFound />} />
+                  <Route path="*" element={<LoginResumeNotFound />} />
                 </Routes>
               </Suspended>
             </CommissionLayout>
@@ -437,7 +384,7 @@ function AdminRoutes() {
               <Route path="comissoes/:moduleSlug" element={<AdminCommissionPage />} />
               <Route path="workers/design" element={<WorkersAdminGuard><WorkersRoot /></WorkersAdminGuard>} />
               <Route path="workers/uso" element={<WorkersAdminGuard><WorkersRoot /></WorkersAdminGuard>} />
-              <Route path="*" element={<NotFound />} />
+              <Route path="*" element={<LoginResumeNotFound />} />
             </Routes>
           </Suspended>
         </ModuleAccessGuard>
@@ -521,7 +468,7 @@ function LegacyLogisticsRoutes() {
         <Route path="/mobility-auth" element={
           <CapabilityGuard capability="mobility_access"><MobilityAuthPage /></CapabilityGuard>
         } />
-        <Route path="*" element={<NotFound />} />
+        <Route path="*" element={<LoginResumeNotFound />} />
       </Routes>
     </AuthenticatedLogisticsLayout>
   );
@@ -539,38 +486,33 @@ function MeetingCaptureDockGate() {
 }
 
 const App = () => (
-  <PersistQueryClientProvider
-    client={queryClient}
-    persistOptions={{
-      persister,
-      maxAge: 1000 * 60 * 60 * 24,
-      buster: `${lastUserId}:institutional-agenda-v2`,
-      dehydrateOptions: {
-        shouldDehydrateQuery: (query) =>
-          !['commercial-map', 'financial-operational', 'soja-store', 'unit-agenda', 'unit-metrics', 'cronograma-eventos', 'cronograma-agenda-access', 'org-members', 'org-login-members'].includes(String(query.queryKey[0])) &&
-          query.queryKey[0] !== 'gastronomia' && query.meta?.persist !== false && defaultShouldDehydrateQuery(query),
-      },
-    }}
-  >
+  <QueryClientProvider client={queryClient}>
     <AuthProvider>
-      <LogisticsCycleProvider>
-       <CapabilitiesProvider>
-        <InstitutionalPeopleProvider><TooltipProvider>
+      <BrowserRouter>
+       <SessionScope>
+        <LogisticsCycleProvider>
+         <CapabilitiesProvider>
+          <InstitutionalPeopleProvider><TooltipProvider>
           <Toaster />
           <Sonner />
-          <BrowserRouter>
            <MeetingCaptureProvider>
             <GastroMapPreviewScope><Routes>
-              <Route path="/" element={<RootRoute />} />
-              <Route path="/equipes" element={<AuthGuard><OrgGuard><Suspended><TeamsDirectoryPage /></Suspended></OrgGuard></AuthGuard>} />
-              <Route path="/comissoes/:moduleSlug/equipe" element={<AuthGuard><OrgGuard><Suspended><CommissionVolunteerTeamPage /></Suspended></OrgGuard></AuthGuard>} />
-              <Route path="/portal" element={<Suspended><CommissionPortalPage /></Suspended>} />
+              <Route path="/login" element={<LoginPage />} />
               {import.meta.env.DEV && <Route path="/__dev/soy-summit" element={<Suspended><SoySummitVisitPage /></Suspended>} />}
               <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
-              <Route path="/unsubscribe" element={<Suspended><UnsubscribePage /></Suspended>} />
+              <Route path="/unsubscribe" element={<UnsubscribePage />} />
               <Route path="/login/admin" element={<LoginPage />} />
               <Route path="/login/:moduleSlug" element={<LoginPage />} />
               <Route path="/google-calendar/callback" element={<Suspended><GoogleCalendarCallbackPage /></Suspended>} />
+              <Route path="/areas/:slug/:token" element={<Suspended><PublicAreaMapPage /></Suspended>} />
+              {import.meta.env.DEV && CommissionAgendaPreviewPage && (
+                <Route path="/__dev/comissao-agenda" element={<Suspended><CommissionAgendaPreviewPage /></Suspended>} />
+              )}
+              <Route element={<InternalRoutesBoundary />}>
+              <Route path="/" element={<RootRoute />} />
+              <Route path="/portal" element={<Suspended><CommissionPortalPage /></Suspended>} />
+              <Route path="/equipes" element={<OrgGuard><Suspended><TeamsDirectoryPage /></Suspended></OrgGuard>} />
+              <Route path="/comissoes/:moduleSlug/equipe" element={<OrgGuard><Suspended><CommissionVolunteerTeamPage /></Suspended></OrgGuard>} />
               <Route path="/admin/*" element={<AdminRoutes />} />
               <Route path="/equipe-ia/*" element={<AuthGuard><OrgGuard><Suspended><WorkersRoot /></Suspended></OrgGuard></AuthGuard>} />
               <Route
@@ -582,13 +524,8 @@ const App = () => (
               <Route path="/eventos-restaurante-arena/:venueSlug" element={<VenueEventsModuleRoute />} />
               <Route path="/eventos-restaurante-arena/:venueSlug/:viewSlug" element={<VenueEventsModuleRoute />} />
               <Route path="/mapa-comercial" element={<CommercialMapRoute />} />
-              {/* Consulta pública por área: sem AuthGuard, OrgGuard ou capacidades. */}
-              <Route path="/areas/:slug/:token" element={<Suspended><PublicAreaMapPage /></Suspended>} />
               {ExteriorCatalogQa && <Route path="/__dev/exterior-catalog" element={<Suspended><ExteriorCatalogQa /></Suspended>} />}
               {CommercialMapPrewarmDiagnosticsPage && <Route path="/__dev/commercial-map-prewarm" element={<Suspended><CommercialMapPrewarmDiagnosticsPage /></Suspended>} />}
-              {CommissionAgendaPreviewPage && (
-                <Route path="/__dev/comissao-agenda" element={<Suspended><CommissionAgendaPreviewPage /></Suspended>} />
-              )}
               {CommercialMapInterfaceDiagnosticsPage && (
                 <Route path="/__dev/commercial-map-interface" element={<Suspended><CommercialMapInterfaceDiagnosticsPage /></Suspended>} />
               )}
@@ -601,17 +538,19 @@ const App = () => (
               <Route path="/comissoes/logistica/*" element={<LogisticaModuleRoutes />} />
               <Route path="/comissoes/:moduleSlug/*" element={<CommissionModuleRoutes />} />
               <Route path="/*" element={<LegacyLogisticsRoutes />} />
+              </Route>
             </Routes></GastroMapPreviewScope>
             <WorkersLauncher />
             <PushPermissionPrompt />
             <MeetingCaptureDockGate />
            </MeetingCaptureProvider>
-          </BrowserRouter>
-        </TooltipProvider></InstitutionalPeopleProvider>
-       </CapabilitiesProvider>
-      </LogisticsCycleProvider>
+          </TooltipProvider></InstitutionalPeopleProvider>
+         </CapabilitiesProvider>
+        </LogisticsCycleProvider>
+       </SessionScope>
+      </BrowserRouter>
     </AuthProvider>
-  </PersistQueryClientProvider>
+  </QueryClientProvider>
 );
 
 export default App;

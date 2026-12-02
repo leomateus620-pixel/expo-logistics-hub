@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { LockKeyhole, Loader2 } from "lucide-react";
+import { Camera, Check, ImagePlus, LockKeyhole, Loader2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -26,7 +26,7 @@ export interface VolunteerFormProps {
   person?: PersonSummary;
   contact?: TeamContact;
   onClose: () => void;
-  onSaved: (id: string) => void;
+  onSaved: (id: string, photoChange?: "saved" | "removed") => void;
   save: (input: VolunteerInput) => Promise<SavedVolunteer>;
   savePhoto: (
     personId: string,
@@ -59,6 +59,8 @@ export function VolunteerForm({
     email?: string;
   }>({});
   const [notice, setNotice] = useState("");
+  const [photoPending, setPhotoPending] = useState(false);
+  const [savedPhotoChange, setSavedPhotoChange] = useState<"saved" | "removed">();
   const [cropping, setCropping] = useState(false);
   const [viewport, setViewport] = useState<{
     height: number;
@@ -77,8 +79,13 @@ export function VolunteerForm({
       visual.removeEventListener("scroll", resize);
     };
   }, []);
-  const nameRef = useRef<HTMLInputElement>(null),
-    sending = useRef(false);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const sending = useRef(false);
+  const active = useRef(true);
+  useEffect(() => {
+    active.current = true;
+    return () => { active.current = false; };
+  }, []);
   const requestId = useRef(crypto.randomUUID()),
     photoRequestId = useRef(crypto.randomUUID());
   const persisted = useRef<SavedVolunteer | null>(
@@ -109,11 +116,11 @@ export function VolunteerForm({
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
   const close = () => {
-    if (
-      !busy &&
-      (!dirty || window.confirm("Descartar as alterações ainda não salvas?"))
-    )
-      onClose();
+    if (sending.current) return;
+    const discardMessage = photoPending
+      ? "Fechar e descartar o recorte pendente? O vínculo salvo continua na equipe."
+      : "Descartar as alterações ainda não salvas?";
+    if (!dirty || window.confirm(discardMessage)) onClose();
   };
   const submit = async (another: boolean) => {
     if (sending.current || cropping) return;
@@ -123,7 +130,7 @@ export function VolunteerForm({
           ? "Informe o nome completo (2 a 160 caracteres)."
           : undefined,
       email:
-        !/^\S+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
         email.trim().length > 254
           ? "Informe um e-mail válido."
           : undefined,
@@ -142,7 +149,7 @@ export function VolunteerForm({
     setBusy(true);
     try {
       const fields = JSON.stringify([name, email]);
-      if (!persisted.current || fields !== savedFields.current) {
+      if (!photoPending && (!persisted.current || fields !== savedFields.current)) {
         const result = await save({
           name: name.trim(),
           email: email.trim(),
@@ -150,12 +157,15 @@ export function VolunteerForm({
           personId: persisted.current?.person_id,
           expectedVersion: persisted.current?.version,
         });
+        if (!active.current) return;
         persisted.current = result;
         savedFields.current = fields;
         requestId.current = crypto.randomUUID();
       }
       const result = persisted.current!;
+      let change = savedPhotoChange;
       if (photo !== undefined) {
+        setPhotoPending(true);
         try {
           const updated = await savePhoto(
             result.person_id,
@@ -163,18 +173,23 @@ export function VolunteerForm({
             photo,
             photoRequestId.current,
           );
+          if (!active.current) return;
           result.version = updated.version;
+          change = photo ? "saved" : "removed";
+          setSavedPhotoChange(change);
           setPhoto(undefined);
+          setPhotoPending(false);
           photoRequestId.current = crypto.randomUUID();
-        } catch {
-          throw new Error(
-            "O cadastro está salvo. A foto não foi atualizada; mantenha este formulário aberto e tente salvar novamente.",
-          );
+        } catch (error) {
+          throw new Error(error instanceof Error
+            ? error.message
+            : "Não foi possível confirmar a foto. Tente novamente para usar o mesmo recorte.");
         }
       }
       if (invite) {
         try {
           await requestAccess(result.person_id);
+          if (!active.current) return;
           setInvite(false);
         } catch {
           throw new Error(
@@ -182,18 +197,23 @@ export function VolunteerForm({
           );
         }
       }
-      onSaved(result.person_id);
+      if (change) onSaved(result.person_id, change);
+      else onSaved(result.person_id);
       if (another) {
         setName("");
         setEmail("");
         setPhoto(undefined);
         setInvite(false);
+        setSavedPhotoChange(undefined);
         persisted.current = null;
         savedFields.current = JSON.stringify(["", ""]);
-        setNotice("Voluntário salvo. Pode cadastrar a próxima pessoa.");
+        setNotice(change === "saved"
+          ? "Cadastro e foto salvos. Pode cadastrar a próxima pessoa."
+          : "Cadastro salvo. Pode cadastrar a próxima pessoa.");
         requestAnimationFrame(() => nameRef.current?.focus());
       } else onClose();
     } catch (e) {
+      if (!active.current) return;
       setError(
         e instanceof Error
           ? e.message
@@ -201,7 +221,7 @@ export function VolunteerForm({
       );
     } finally {
       sending.current = false;
-      setBusy(false);
+      if (active.current) setBusy(false);
     }
   };
   return (
@@ -253,6 +273,8 @@ export function VolunteerForm({
                 unidade.
               </p>
             )}
+            <div className="vt-photo-section">
+              <p className="vt-form-label"><ImagePlus aria-hidden="true" /> Foto de perfil <span>Opcional</span></p>
             <VolunteerPhotoPicker
               value={photo}
               currentUrl={person?.photoUrl}
@@ -261,8 +283,13 @@ export function VolunteerForm({
                 setPhoto(next);
               }}
               onCroppingChange={setCropping}
-              disabled={busy || !mayEditIdentity}
+              disabled={busy || photoPending || !mayEditIdentity}
             />
+            {photoPending && <div className="vt-photo-status" role="status">
+              <p><Check aria-hidden="true" /> Cadastro salvo nesta equipe</p>
+              <p><Camera aria-hidden="true" /> {busy ? "Enviando foto…" : "Foto com atualização pendente"}</p>
+            </div>}
+            </div>
             <div className="space-y-2">
               <Label htmlFor="volunteer-name">
                 Nome completo <span aria-hidden="true">*</span>
@@ -273,7 +300,7 @@ export function VolunteerForm({
                 autoComplete="off"
                 value={name}
                 maxLength={160}
-                disabled={busy || !mayEditIdentity}
+                disabled={busy || photoPending || !mayEditIdentity}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Ex.: Maria Oliveira"
                 aria-required="true"
@@ -299,12 +326,12 @@ export function VolunteerForm({
                 inputMode="email"
                 value={email}
                 maxLength={254}
-                disabled={busy}
+                disabled={busy || photoPending}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="nome@exemplo.com"
                 aria-required="true"
                 aria-invalid={!!fieldErrors.email}
-                aria-describedby="volunteer-email-error volunteer-privacy"
+                aria-describedby={fieldErrors.email ? "volunteer-email-error volunteer-privacy" : "volunteer-privacy"}
               />
               {fieldErrors.email && (
                 <p id="volunteer-email-error" className="vt-field-error">
@@ -336,9 +363,9 @@ export function VolunteerForm({
                 {error}
               </p>
             )}
-            {notice && (
+            {(notice || savedPhotoChange) && (
               <p role="status" className="vt-success">
-                {notice}
+                {notice || (savedPhotoChange === "saved" ? "Cadastro e foto salvos." : "Cadastro salvo e foto removida.")}
               </p>
             )}
           </div>
@@ -349,20 +376,20 @@ export function VolunteerForm({
               onClick={close}
               disabled={busy}
             >
-              Cancelar
+              {photoPending ? "Fechar" : "Cancelar"}
             </Button>
             <div className="flex gap-2">
-              <Button
+              {!person && !photoPending && <Button
                 type="button"
                 variant="outline"
                 disabled={busy || cropping}
                 onClick={() => void submit(true)}
               >
                 Salvar e adicionar outro
-              </Button>
+              </Button>}
               <Button type="submit" disabled={busy || cropping}>
                 {busy && <Loader2 className="h-4 w-4 animate-spin" />}
-                {busy ? "Salvando…" : "Salvar"}
+                {busy ? "Salvando…" : photoPending ? "Tentar salvar foto novamente" : "Salvar"}
               </Button>
             </div>
           </div>

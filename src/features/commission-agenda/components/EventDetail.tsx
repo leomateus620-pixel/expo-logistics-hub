@@ -57,7 +57,7 @@ export function EventDetail({ event, unitId, meetingEntry, documents = [], histo
         <div className="ua-fact">
           <span className="ua-fact__label ws-caption"><Clock3 aria-hidden="true" />Horário</span>
           <span className="ua-fact__value ws-meta" style={{ fontWeight: 600 }}>
-            {formatTimeRange(event.startTime, event.endTime) ?? 'A definir'}
+            {event.allDay ? 'Dia inteiro' : formatTimeRange(event.startTime, event.endTime) ?? (event.endTime ? `Até ${event.endTime}` : 'A definir')}
             {duration && <span className="block ws-caption" style={{ color: 'var(--text-muted)', fontWeight: 500 }}>Duração {duration}</span>}
           </span>
         </div>
@@ -70,7 +70,7 @@ export function EventDetail({ event, unitId, meetingEntry, documents = [], histo
       <div className="ua-detail__actions">
         {onEdit && <WorkspaceButton size="sm" icon={Edit3} onClick={() => onEdit(event)}>Editar</WorkspaceButton>}
         {onOpenDocuments && <WorkspaceButton size="sm" icon={FileText} onClick={() => onOpenDocuments(event)}>Documentos</WorkspaceButton>}
-        <WorkspaceButton size="sm" icon={History} onClick={() => document.getElementById(`ua-history-${event.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Histórico</WorkspaceButton>
+        <WorkspaceButton size="sm" icon={History} onClick={() => document.getElementById(`ua-history-${event.id}`)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' })}>Histórico</WorkspaceButton>
         {onShare && <WorkspaceButton size="sm" icon={Share2} onClick={() => onShare(event)}>Compartilhar</WorkspaceButton>}
       </div>
 

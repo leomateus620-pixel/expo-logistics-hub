@@ -1,5 +1,6 @@
+import { isLoginResume } from '@/features/portal-auth/loginReturn';
 import { lazy, Suspense } from 'react';
-import { useParams } from 'react-router-dom';
+import { Navigate, useLocation, useParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import type { useSojaStoreAccess } from '../hooks/useSojaStoreAccess';
 import { canOpenSojaStoreSection, SOJA_STORE_SECTIONS, type SojaStoreSection } from '../navigation';
@@ -15,6 +16,7 @@ type Props = {
 
 export function SojaStoreWorkspaceRoute({ section, commissionId, identityLoading, accessQuery }: Props) {
   const { detailId } = useParams();
+  const { state } = useLocation();
   const title = SOJA_STORE_SECTIONS[section].label;
   const loading = <p className="px-4 py-8" role="status">Carregando {title.toLocaleLowerCase('pt-BR')}…</p>;
 
@@ -32,6 +34,7 @@ export function SojaStoreWorkspaceRoute({ section, commissionId, identityLoading
 
   const access = accessQuery.data;
   if (!commissionId || !access?.enabled || !canOpenSojaStoreSection(access, section)) {
+    if (isLoginResume(state)) return <Navigate to="/portal" replace />;
     return (
       <section className="ws-panel grid gap-3 p-5" aria-labelledby="soja-access-title">
         <h1 id="soja-access-title" className="text-lg font-semibold">{title}</h1>

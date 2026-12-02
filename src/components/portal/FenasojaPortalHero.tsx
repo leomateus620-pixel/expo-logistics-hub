@@ -40,12 +40,13 @@ const INTRO_VISIBILITY_THRESHOLD = 0.35;
 interface FenasojaPortalHeroProps {
   onIntroReleased?: () => void;
   introSuppressed?: boolean;
+  canOpenCountdown?: boolean;
 }
 
-export const FenasojaPortalHero = memo(function FenasojaPortalHero({ onIntroReleased, introSuppressed = false }: FenasojaPortalHeroProps) {
+export const FenasojaPortalHero = memo(function FenasojaPortalHero({ onIntroReleased, introSuppressed = false, canOpenCountdown = true }: FenasojaPortalHeroProps) {
   const heroRef = useRef<HTMLElement>(null);
   const [presentation, setPresentation] = useState<IntroPresentation>(() => (
-    !introSuppressed && shouldAutoplayAlvoradaIntro() ? 'waiting' : 'done'
+    !introSuppressed && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches && shouldAutoplayAlvoradaIntro() ? 'waiting' : 'done'
   ));
   const [introStage, setIntroStage] = useState<AlvoradaIntroStage>('preparing');
   const presentationRef = useRef<IntroPresentation>(presentation);
@@ -141,7 +142,7 @@ export const FenasojaPortalHero = memo(function FenasojaPortalHero({ onIntroRele
       data-intro-stage={presentation === 'done' ? undefined : introStage}
     >
       <div className="fenasoja-portal__hero-frame">
-        <OfficialCountdownCompact concealed={introActive} />
+        <OfficialCountdownCompact concealed={introActive} canOpen={canOpenCountdown} />
       </div>
 
       {presentation !== 'done' && (

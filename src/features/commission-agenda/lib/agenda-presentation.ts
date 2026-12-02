@@ -215,8 +215,14 @@ export function filterEvents(
   const term = normalizeSearch(filters.search);
   return sortByChronology(events).filter((event) => {
     const { year, month } = getDateParts(event.date);
-    if (event.date && year !== filters.year) return false;
-    if (filters.month !== 'all' && month !== filters.month) return false;
+    if (filters.view === 'calendar' && event.date) {
+      const start = `${filters.year}-${filters.month === 'all' ? '01' : String(filters.month).padStart(2, '0')}`;
+      const end = filters.month === 'all' ? `${filters.year}-12` : start;
+      if (event.date.slice(0, 7) > end || (event.endDate ?? event.date).slice(0, 7) < start) return false;
+    } else {
+      if (event.date && year !== filters.year) return false;
+      if (filters.month !== 'all' && month !== filters.month) return false;
+    }
     if (!matchesStatusFilter(event, filters.status, todayKey)) return false;
     if (!matchesSecondary(event, filters.secondary, todayKey)) return false;
     return matchesSearch(event, term);

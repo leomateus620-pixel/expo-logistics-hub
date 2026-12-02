@@ -62,6 +62,7 @@ export default function CommissionWorkspacePage({ module, entry }: CommissionWor
   const { moduleSlug } = useParams();
   const agendaRef = useRef<CommissionAgendaPageHandle>(null);
   const handledEventId = useRef<string | null>(null);
+  const workspaceState = location.state as { openEventId?: string; fromOverview?: boolean; focusEventId?: string } | null;
   const [pendingCreate, setPendingCreate] = useState(false);
   const [saving, setSaving] = useState(false);
   const submissionPending = useRef(false);
@@ -191,21 +192,48 @@ export default function CommissionWorkspacePage({ module, entry }: CommissionWor
         agendaRef.current.openEvent(event);
         return;
       }
-      navigate(`${agendaPath}?event=${encodeURIComponent(event.id)}`);
+      navigate(`${agendaPath}?event=${encodeURIComponent(event.id)}`, { state: { fromOverview: true } });
     },
     [section, navigate, agendaPath],
   );
 
-  const openEventId = new URLSearchParams(location.search).get('event') ?? (location.state as { openEventId?: string } | null)?.openEventId;
+  const openEventId = new URLSearchParams(location.search).get('event') ?? workspaceState?.openEventId;
   useEffect(() => {
-    if (!openEventId || section !== 'agenda' || state !== 'ready' || handledEventId.current === openEventId) return;
+    if (!openEventId || section !== 'agenda') {
+      handledEventId.current = null;
+      return;
+    }
+    if (state !== 'ready' || handledEventId.current === openEventId) return;
     const target = events.find((event) => event.id === openEventId);
     const frame = window.requestAnimationFrame(() => {
-      if (target) { handledEventId.current = openEventId; agendaRef.current?.openEvent(target); }
-      if (!new URLSearchParams(location.search).has('event')) navigate(`${location.pathname}?event=${encodeURIComponent(openEventId)}`, { replace: true, state: null });
+      if (!target) return;
+      handledEventId.current = openEventId;
+      agendaRef.current?.openEvent(target);
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [openEventId, section, state, events, navigate, location.pathname, location.search]);
+  }, [openEventId, section, state, events]);
+
+  useEffect(() => {
+    if (section !== 'overview' || !workspaceState?.focusEventId || state !== 'ready') return;
+    const eventId = workspaceState.focusEventId;
+    const frame = window.requestAnimationFrame(() => {
+      const opener = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-agenda-event]'))
+        .find((button) => button.dataset.agendaEvent === eventId);
+      (opener ?? document.getElementById('overview-next-events'))?.focus();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [section, state, workspaceState?.focusEventId]);
+
+  const closeEvent = () => {
+    if (!openEventId) return;
+    if (workspaceState?.fromOverview) {
+      navigate(overviewPath, { replace: true, state: { focusEventId: openEventId } });
+      return;
+    }
+    const params = new URLSearchParams(location.search);
+    params.delete('event');
+    navigate({ pathname: location.pathname, search: params.toString() }, { replace: true });
+  };
 
   const retry = () => void refetch();
 
@@ -315,7 +343,7 @@ export default function CommissionWorkspacePage({ module, entry }: CommissionWor
     [mayManageDocuments, removeDocument],
   );
 
-  const documentsState: AgendaLoadState = isSojaStore && documentsError ? 'error' : documentsLoading ? 'loading' : 'ready';
+  const documentsState: AgendaLoadState = documentsError ? 'error' : documentsLoading ? 'loading' : 'ready';
   const storeRoute = (routeSection: SojaStoreSection) => (
     <SojaStoreWorkspaceRoute
       section={routeSection}
@@ -332,7 +360,6 @@ export default function CommissionWorkspacePage({ module, entry }: CommissionWor
         navigation={navigation}
         section={section}
         identitySection={isSojaStore ? 'agenda' : undefined}
-        identityTitle={isSojaStore ? 'Agenda' : undefined}
         action={!canCreate || section === 'team' || storeSection || (isSojaStore && section !== 'agenda') ? undefined : { label: saving ? 'Salvando…' : 'Criar evento', icon: CalendarPlus, onClick: requestCreate }}
       >
         <PageTransition>
@@ -373,11 +400,11 @@ export default function CommissionWorkspacePage({ module, entry }: CommissionWor
                     onCreateEvent={isSojaStore || !canCreate ? undefined : requestCreate}
                     onOpenDocument={(doc) => void handleOpenDocument(doc)}
                     onDownloadDocument={(doc) => void handleOpenDocument(doc, true)}
-                    onAddDocument={!isSojaStore || mayManageDocuments ? handleAddDocument : undefined}
+                    onAddDocument={mayManageDocuments ? handleAddDocument : undefined}
                     onRetry={retry}
                     variant={isSojaStore ? 'soja-store' : undefined}
-                    documentsLoading={isSojaStore && documentsLoading}
-                    onRetryDocuments={isSojaStore && documentsError ? () => void refetchDocuments() : undefined}
+                    documentsLoading={documentsLoading}
+                    onRetryDocuments={documentsError ? () => void refetchDocuments() : undefined}
                   />
                 </OverviewContent>
               }
@@ -392,11 +419,10 @@ export default function CommissionWorkspacePage({ module, entry }: CommissionWor
                   events={events}
                   documents={documents}
                   state={state}
-                  compactSummary={isSojaStore}
                   peopleOptions={peopleOptions}
                   unitOptions={unitOptions}
                   onRetry={retry}
-                  onAddDocument={handleAddDocument}
+                  onAddDocument={mayManageDocuments ? handleAddDocument : undefined}
                   onOpenDocument={(doc) => void handleOpenDocument(doc)}
                   onDownloadDocument={(doc) => void handleOpenDocument(doc, true)}
                   onOpenDocuments={() => navigate(documentsPath)}
@@ -404,8 +430,13 @@ export default function CommissionWorkspacePage({ module, entry }: CommissionWor
                   canEditEvent={permissions.canEditEvent}
                   ownerUnitId={commissionId ?? undefined}
                   onOpenEvent={(event) => {
-                    if (openEventId !== event.id) navigate(`${agendaPath}?event=${encodeURIComponent(event.id)}`, { replace: true });
+                    handledEventId.current = event.id;
+                    const params = new URLSearchParams(location.search);
+                    if (params.get('event') === event.id) return;
+                    params.set('event', event.id);
+                    navigate({ pathname: agendaPath, search: params.toString() }, { replace: true, state: workspaceState });
                   }}
+                  onCloseEvent={closeEvent}
                   onSubmitEvent={submitEvent}
                 />
               }
@@ -418,11 +449,11 @@ export default function CommissionWorkspacePage({ module, entry }: CommissionWor
                   documents={documents}
                   state={documentsState}
                   standalone={isSojaStore}
-                  onRetry={isSojaStore ? () => void refetchDocuments() : undefined}
+                  onRetry={() => void refetchDocuments()}
                   onOpenDocument={(doc) => void handleOpenDocument(doc)}
                   onDownloadDocument={(doc) => void handleOpenDocument(doc, true)}
                   onDeleteDocument={mayManageDocuments ? (doc) => void handleDeleteDocument(doc) : undefined}
-                  onAddDocument={handleAddDocument}
+                  onAddDocument={mayManageDocuments ? handleAddDocument : undefined}
                 />
               }
             />

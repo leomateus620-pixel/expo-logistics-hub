@@ -23,10 +23,11 @@ interface OfficialCountdownCompactProps {
    * technology, so the card never shifts and the digits are current on reveal.
    */
   concealed?: boolean;
+  canOpen?: boolean;
 }
 
 const FenasojaCountdownCompact = memo(function FenasojaCountdownCompact({
-  concealed = false,
+  concealed = false, canOpen = true,
 }: OfficialCountdownCompactProps) {
   const navigate = useNavigate();
   const rootRef = useRef<HTMLElement>(null);
@@ -98,7 +99,7 @@ const FenasojaCountdownCompact = memo(function FenasojaCountdownCompact({
         />
       )}
 
-      <button
+      {canOpen && <button
         id={PORTAL_COUNTDOWN_CONTROL_ID}
         type="button"
         className="portal-official-countdown__expand"
@@ -111,7 +112,7 @@ const FenasojaCountdownCompact = memo(function FenasojaCountdownCompact({
       >
         <ArrowUpRight aria-hidden="true" />
         <span>{isExpanding ? 'Abrindo contagem…' : 'Abrir contagem'}</span>
-      </button>
+      </button>}
 
       {!isInvalid && (
         <p className="sr-only" aria-live="polite" aria-atomic="true">

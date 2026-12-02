@@ -57,18 +57,10 @@ export function CommissionOverviewPage({
 
   const upcoming = sortByChronology(events)
     .filter((event) => !isCompletedLike(event, todayKey) && event.status !== 'cancelled' && (event.endDate ?? event.date) >= todayKey);
-  const nextEvents = upcoming.slice(0, PREVIEW_LIMIT).map((event, index) => ({ ...event, isNext: index === 0 }));
   const dashboard = buildDashboard(events, documents.length, todayKey);
+  const nextEvents = upcoming.slice(0, PREVIEW_LIMIT).map((event) => ({ ...event, isNext: event.id === dashboard.nextEvent?.id }));
   const recentDocuments = [...documents].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
   const team = [...unit.leads, ...unit.members];
-
-  if (state === 'error' && !store) {
-    return (
-      <div className={cn('ua-page', className)}>
-        <AgendaErrorState onRetry={onRetry} label="a visão geral" />
-      </div>
-    );
-  }
 
   const loading = state === 'loading';
 
@@ -77,20 +69,20 @@ export function CommissionOverviewPage({
       <div className={cn('ua-overview', store && 'ss-commission-overview')}>
         <section className="ws-panel ua-section ua-overview__full" aria-labelledby="overview-next-events">
           <header className="ua-section__header">
-            <h2 id="overview-next-events" className="ua-section__title ws-section-title">
+            <h2 id="overview-next-events" tabIndex={-1} className="ua-section__title ws-section-title">
               <CalendarDays aria-hidden="true" />
               <span className="truncate">Próximos eventos</span>
             </h2>
             <Link to={agendaPath} className="ua-section__link ws-focus">
-              Abrir agenda
+              Ver agenda
               <ArrowRight aria-hidden="true" />
             </Link>
           </header>
 
           {state === 'error' ? <AgendaErrorState onRetry={onRetry} label="os próximos eventos" /> : loading ? (
-            <div className="grid gap-2">
-              <AgendaEventCardSkeleton />
-              <AgendaEventCardSkeleton />
+            <div className="grid gap-2" role="status" aria-label="Carregando próximos eventos">
+              <AgendaEventCardSkeleton compact />
+              <AgendaEventCardSkeleton compact />
             </div>
           ) : nextEvents.length === 0 ? (
             <AgendaEmptyState
@@ -99,7 +91,7 @@ export function CommissionOverviewPage({
               detail={
                 events.length === 0
                   ? `Os eventos ${unitLabel} aparecerão aqui assim que forem vinculados na Agenda.`
-                  : 'Todos os eventos vinculados já foram concluídos. Consulte o histórico completo na agenda.'
+                  : 'Consulte os eventos vinculados na agenda.'
               }
               actions={
                 <>
@@ -115,16 +107,16 @@ export function CommissionOverviewPage({
               }
             />
           ) : (
-            <ul className="grid gap-1" aria-label="Próximos eventos">
+            <ul className="grid gap-2" aria-label="Próximos eventos">
               {nextEvents.map((event) => (
                 <li key={event.id}>
-                  <AgendaEventCompactCard event={event} onOpen={onOpenEvent} />
+                  <AgendaEventCompactCard event={event} todayKey={todayKey} onOpen={onOpenEvent} />
                 </li>
               ))}
             </ul>
           )}
 
-          {!loading && upcoming.length > PREVIEW_LIMIT && (
+          {state === 'ready' && upcoming.length > PREVIEW_LIMIT && (
             <p className="ws-meta-secondary">
               +{upcoming.length - PREVIEW_LIMIT} {upcoming.length - PREVIEW_LIMIT === 1 ? 'evento futuro' : 'eventos futuros'} na agenda completa.
             </p>
@@ -132,7 +124,7 @@ export function CommissionOverviewPage({
         </section>
 
         {!store && <div className="ua-overview__full">
-          {loading ? <AgendaKpiSkeleton /> : <AgendaDashboard dashboard={dashboard} showNextEvent={false} />}
+          {loading ? <AgendaKpiSkeleton /> : state === 'ready' ? <AgendaDashboard dashboard={dashboard} showNextEvent={false} /> : null}
         </div>}
 
         <section className="ws-panel ua-section" aria-labelledby="overview-documents">

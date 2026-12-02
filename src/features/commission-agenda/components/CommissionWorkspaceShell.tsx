@@ -1,7 +1,8 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { type LucideIcon } from 'lucide-react';
+import { ChevronDown, Info, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { CommissionUnitViewModel, CommissionWorkspaceNavItem, CommissionWorkspaceSection } from '../types';
 import { WORKSPACE_SECTION_PATHS, unitTypeLabel } from '../lib/workspace-navigation';
 import { PersonAvatar } from './primitives';
@@ -25,15 +26,57 @@ export interface CommissionHeaderProps {
   action?: WorkspacePrimaryAction;
   titleTag?: 'h1' | 'p';
   title?: string;
+  compact?: boolean;
   /** Rendered below the identity (usually the navigation). */
   children?: ReactNode;
   className?: string;
 }
 
-export function CommissionHeader({ unit, action, titleTag: Title = 'h1', title = unit.name, children, className }: CommissionHeaderProps) {
+export function CommissionHeader({ unit, action, titleTag: Title = 'h1', title = unit.name, compact = false, children, className }: CommissionHeaderProps) {
   const Icon = unit.icon;
   const ActionIcon = action?.icon;
   const leads = unit.leads.length > 0 ? unit.leads : unit.principal ? [unit.principal] : [];
+
+  if (compact) {
+    return (
+      <header className={cn('cw-brief-header', className)}>
+        <div className="cw-brief-header__identity">
+          <span className="cw-brief-header__icon"><Icon aria-hidden="true" /></span>
+          <div className="min-w-0">
+            <p className="ws-caption">{unitTypeLabel(unit.type)}</p>
+            <Title className="cw-brief-header__name">{title}</Title>
+          </div>
+        </div>
+        <div className="cw-brief-header__controls">
+          <Popover>
+            <PopoverTrigger asChild>
+              <button type="button" className="cw-brief-header__about ws-focus" aria-label={`Sobre ${unit.name}`}>
+                <Info aria-hidden="true" /> <span>Sobre</span> <ChevronDown aria-hidden="true" className="cw-brief-header__indicator" />
+              </button>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="unit-workspace commission-workspace-agenda-popover cw-brief-about">
+              <h2 className="ws-section-title">{unit.name}</h2>
+              <p className="ws-caption">{unitTypeLabel(unit.type)} · {UNIT_STATUS_LABELS[unit.status]}</p>
+              {unit.description && <p className="ws-body">{unit.description}</p>}
+              {leads.length > 0 && <>
+                <ul className="cw-brief-about__people" aria-label="Responsáveis">
+                  {leads.slice(0, 3).map((person) => <li key={person.id}>
+                    <PersonAvatar person={person} size="xs" tone="light" />
+                    <span><strong>{person.name}</strong>{person.role && <small>{person.role}</small>}</span>
+                  </li>)}
+                </ul>
+                <Link to={`${unit.basePath}/${WORKSPACE_SECTION_PATHS.team}`} className="ua-section__link ws-focus">Ver equipe</Link>
+              </>}
+            </PopoverContent>
+          </Popover>
+          {action && ActionIcon && <button type="button" className="cw-primary-action ws-focus" onClick={action.onClick}>
+            <ActionIcon aria-hidden="true" /> <span>{action.label}</span>
+          </button>}
+        </div>
+        {children}
+      </header>
+    );
+  }
 
   return (
     <header
@@ -80,8 +123,10 @@ export function CommissionHeader({ unit, action, titleTag: Title = 'h1', title =
           {unit.description && (
             <details className="cw-header__about">
               <summary className="ws-focus" aria-label={`Sobre ${unit.name}`}>
+                <Info aria-hidden="true" className="cw-header__about-icon" />
                 <span className="cw-header__about-full">Sobre a frente</span>
                 <span className="cw-header__about-short">Sobre</span>
+                <ChevronDown aria-hidden="true" className="cw-header__about-indicator" />
               </summary>
               <p>{unit.description}</p>
             </details>
@@ -160,9 +205,9 @@ export interface CommissionWorkspaceShellProps {
 
 export function CommissionWorkspaceShell({ unit, section, identityTitleTag, identitySection, identityTitle, action, children, className }: CommissionWorkspaceShellProps) {
   return (
-    <div className={cn('unit-workspace', className)} data-unit={unit.id} data-section={section}>
+    <div className={cn('unit-workspace', className)} data-unit={unit.id} data-section={section} style={{ '--cw-accent': unit.accentColor } as CSSProperties}>
       {(!identitySection || section === identitySection) && (
-        <CommissionHeader unit={unit} action={action} titleTag={identityTitleTag} title={identityTitle} />
+        <CommissionHeader unit={unit} action={action} titleTag={identityTitleTag} title={identityTitle} compact={section === 'agenda' || section === 'overview'} />
       )}
       <div className="unit-workspace__content">{children}</div>
     </div>

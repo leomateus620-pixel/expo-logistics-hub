@@ -1,5 +1,6 @@
+import { isLoginResume } from '@/features/portal-auth/loginReturn';
 import { lazy, Suspense, type ReactNode } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 import { Users } from "lucide-react";
 import { useOrgCommissions } from "@/hooks/useOrgCommissions";
 import { useModuleAccess } from "@/hooks/useModuleAccess";
@@ -78,6 +79,7 @@ function ActiveTeam({ unit }: { unit: OrgUnit }) {
 }
 export default function CommissionVolunteerTeamPage() {
   const { moduleSlug = "" } = useParams();
+  const { state } = useLocation();
   const { units, isLoading, error, refetch } = useOrgCommissions();
   const unit = teamUnitForSlug(units, moduleSlug);
   if (isLoading)
@@ -94,7 +96,7 @@ export default function CommissionVolunteerTeamPage() {
       </main>
     );
   if (!unit || unit.type === "conselho")
-    return (
+    return isLoginResume(state) ? <Navigate to="/portal" replace /> : (
       <main className="vt-page vt-empty">
         <h1>Equipe indisponível</h1>
         <p>Esta unidade não está ativa neste diretório.</p>

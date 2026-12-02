@@ -63,7 +63,7 @@ describe('arquitetura de acesso do portal', () => {
     const sidebar = readFileSync(resolve('src/components/Sidebar.tsx'), 'utf8');
     const logisticsLayout = readFileSync(resolve('src/components/Layout.tsx'), 'utf8');
     const app = readFileSync(resolve('src/App.tsx'), 'utf8');
-    const login = readFileSync(resolve('src/pages/LoginPage.tsx'), 'utf8');
+    const loginReturn = readFileSync(resolve('src/features/portal-auth/loginReturn.ts'), 'utf8');
 
     expect(sidebar).not.toContain("to: '/mapa-comercial'");
     expect(logisticsLayout).not.toContain("['/mapa-comercial', 'Mapa Comercial']");
@@ -71,6 +71,6 @@ describe('arquitetura de acesso do portal', () => {
     expect(sidebar).toContain("to: '/expenses'");
     expect(app).toContain('path="/mapa-comercial"');
     expect(app).toContain('capability="map.view"');
-    expect(login).toContain("return '/mapa-comercial'");
+    expect(loginReturn).toContain("path === '/mapa-comercial'");
   });
 });

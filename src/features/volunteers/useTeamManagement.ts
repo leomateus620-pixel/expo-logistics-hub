@@ -67,6 +67,7 @@ export function useTeamManagement(commissionId: string | null) {
     );
   };
   return {
+    scopeKey: `${user?.id ?? ""}:${orgId ?? ""}:${commissionId ?? ""}`,
     canManage: permission.data === true && !permission.isError,
     contacts:
       permission.data === true && !contacts.isError
@@ -76,9 +77,11 @@ export function useTeamManagement(commissionId: string | null) {
     privateError: contacts.error,
     retryContacts: contacts.refetch,
     save: async (input: VolunteerInput) => {
-      const result = await saveVolunteer(commissionId!, input);
-      await invalidate();
-      return result;
+      try {
+        return await saveVolunteer(commissionId!, input);
+      } finally {
+        await invalidate();
+      }
     },
     deactivate: async (personId: string, version: number) => {
       await teamRpc("team_deactivate_volunteer", {
