@@ -1,0 +1,150 @@
+{
+  "antes": [
+    {
+      "device": "desktop",
+      "view": "mapa",
+      "cache": "frio",
+      "ms": 6767,
+      "bytes": 2113609,
+      "bundle": "index-CYaWokXp.js",
+      "canvases": 1
+    },
+    {
+      "device": "desktop",
+      "view": "mapa",
+      "cache": "quente",
+      "ms": 4880,
+      "bytes": 805347,
+      "bundle": "index-CYaWokXp.js",
+      "canvases": 1
+    },
+    {
+      "device": "desktop",
+      "view": "lista",
+      "cache": "frio",
+      "ms": 3014,
+      "bytes": 331772,
+      "bundle": "index-CYaWokXp.js",
+      "canvases": 0
+    },
+    {
+      "device": "desktop",
+      "view": "lista",
+      "cache": "quente",
+      "ms": 1983,
+      "bytes": 45585,
+      "bundle": "index-CYaWokXp.js",
+      "canvases": 0
+    },
+    {
+      "device": "celular",
+      "view": "mapa",
+      "cache": "frio",
+      "ms": 5975,
+      "bytes": 2113097,
+      "bundle": "index-CYaWokXp.js",
+      "canvases": 1
+    },
+    {
+      "device": "celular",
+      "view": "mapa",
+      "cache": "quente",
+      "ms": 4733,
+      "bytes": 805324,
+      "bundle": "index-CYaWokXp.js",
+      "canvases": 1
+    },
+    {
+      "device": "celular",
+      "view": "lista",
+      "cache": "frio",
+      "ms": 2987,
+      "bytes": 331648,
+      "bundle": "index-CYaWokXp.js",
+      "canvases": 0
+    },
+    {
+      "device": "celular",
+      "view": "lista",
+      "cache": "quente",
+      "ms": 1922,
+      "bytes": 45535,
+      "bundle": "index-CYaWokXp.js",
+      "canvases": 0
+    }
+  ],
+  "depois": [
+    {
+      "device": "desktop",
+      "view": "mapa",
+      "cache": "frio",
+      "ms": 7282,
+      "bytes": 1901173,
+      "bundle": "index-DOKF8pK0.js",
+      "canvases": 1
+    },
+    {
+      "device": "desktop",
+      "view": "mapa",
+      "cache": "quente",
+      "ms": 4452,
+      "bytes": 578634,
+      "bundle": "index-DOKF8pK0.js",
+      "canvases": 1
+    },
+    {
+      "device": "desktop",
+      "view": "lista",
+      "cache": "frio",
+      "ms": 2999,
+      "bytes": 347515,
+      "bundle": "index-DOKF8pK0.js",
+      "canvases": 0
+    },
+    {
+      "device": "desktop",
+      "view": "lista",
+      "cache": "quente",
+      "ms": 1949,
+      "bytes": 44829,
+      "bundle": "index-DOKF8pK0.js",
+      "canvases": 0
+    },
+    {
+      "device": "celular",
+      "view": "mapa",
+      "cache": "frio",
+      "ms": 5830,
+      "bytes": 2052846,
+      "bundle": "index-DOKF8pK0.js",
+      "canvases": 1
+    },
+    {
+      "device": "celular",
+      "view": "mapa",
+      "cache": "quente",
+      "ms": 4399,
+      "bytes": 730606,
+      "bundle": "index-DOKF8pK0.js",
+      "canvases": 1
+    },
+    {
+      "device": "celular",
+      "view": "lista",
+      "cache": "frio",
+      "ms": 4089,
+      "bytes": 346847,
+      "bundle": "index-DOKF8pK0.js",
+      "canvases": 0
+    },
+    {
+      "device": "celular",
+      "view": "lista",
+      "cache": "quente",
+      "ms": 1936,
+      "bytes": 45546,
+      "bundle": "index-DOKF8pK0.js",
+      "canvases": 0
+    }
+  ]
+}
