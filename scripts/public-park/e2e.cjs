@@ -247,6 +247,31 @@ async function resources(page) {
     }
     const ctx = await context(browser);
     contexts.push(ctx);
+    const dedicated = await ctx.newPage();
+    await dedicated.route('**/__fixture/public_map_inventory', async (route) => {
+      const inventory = structuredClone(fixture.inventories.exporural);
+      for (const [number, marker] of [['18', 'FENASOJA'], ['25', null]]) {
+        const lot = inventory.lots.find(row => row.block === 'S' && row.lotNumber === number);
+        assert(lot);
+        Object.assign(lot, { availability: 'UNAVAILABLE', cession: { marker } });
+      }
+      await route.fulfill({ json: inventory });
+    });
+    await dedicated.goto(area(new URL(park).port, 'exporural'));
+    await dedicated.waitForFunction(() => {
+      const scene = window.qaRoot()?.scene;
+      return scene?.getObjectByName('cession-fenasoja') && scene.getObjectByName('cession-prohibition');
+    }, null, { timeout: 60000 });
+    report.dedicatedCessionColors = await dedicated.evaluate(() => {
+      const scene = window.qaRoot().scene;
+      return Boolean(scene.getObjectByName('public-grayscale-context')) &&
+        ['cession-fenasoja', 'cession-prohibition'].every(name => {
+          const marker = scene.getObjectByName(name);
+          return marker.layers.isEnabled(0) && !marker.material.name.startsWith('public-context:');
+        });
+    });
+    assert(report.dedicatedCessionColors, 'Authorized cession ink must keep its own material');
+    await dedicated.close();
     const p = await ctx.newPage();
     await p.addInitScript(() => {
       const original = HTMLCanvasElement.prototype.getContext;

@@ -39,4 +39,6 @@ Para reverter a interface, publique pelo Lovable a revisão anterior do frontend
 
 O piso comercial usa um deslocamento de profundidade proporcional à inclinação da superfície. A marca da Fenasoja e o símbolo de cessão institucional usam o mesmo fator do piso, com uma diferença de duas unidades de profundidade para o desenho ficar completo. A geometria das edificações continua participando da oclusão.
 
+No link dedicado, somente a sinalização dos lotes autorizados conserva seu material de cor e profundidade. O entorno decorativo recebe o perfil cinza. O roteiro de navegador confere os dois tipos de cessão e o contexto cinza na mesma cena.
+
 Com Chrome e Playwright disponíveis, execute `node scripts/public-park/cession-depth.cjs`. O ensaio lê os pixels do WebGL em duas resoluções, três distâncias e duas inclinações. Compara o desenho da marca no lote com a referência integral e verifica que uma edificação opaca cobre a marca. `PLAYWRIGHT_MODULE` aceita o caminho de uma instalação existente.
