@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useParams } from 'react-router-dom';
 import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { FenasojaBrand } from '@/components/brand/FenasojaBrand';
+import { FenasojaGoldenSoybean } from '@/components/brand/FenasojaGoldenSoybean';
 import { FenasojaSoyField } from '@/components/brand/FenasojaSoyField';
 import fenasojaSymbol from '@/assets/brand/fenasoja-symbol-144.webp';
 import { Button } from '@/components/ui/button';
@@ -58,6 +59,7 @@ export default function LoginPage({ technical = false }: { technical?: boolean }
     <main className="fenasoja-login">
       <FenasojaSoyField className="fenasoja-login__atmosphere" priority />
       <section className="fenasoja-login__panel" aria-labelledby="global-login-title">
+        <FenasojaGoldenSoybean className="fenasoja-login__grain" />
         <header className="fenasoja-login__header">
           <FenasojaBrand tone="dark" markSrc={fenasojaSymbol} />
           <h1 id="global-login-title">Entrar no Fenasoja Gestão</h1>

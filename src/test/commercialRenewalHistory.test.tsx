@@ -71,7 +71,7 @@ async function openHistory() {
   expect(database.rpc).not.toHaveBeenCalled();
   await user.click(screen.getByRole('button', { name: 'Histórico da Renovação' }));
   const dialog = within(await screen.findByRole('dialog', { name: 'Histórico da Renovação' }));
-  await dialog.findByRole('button', { name: /7 de out.*36.*venda/i });
+  await dialog.findByRole('figure', { name: /Gráfico de expositores/i });
   expect(database.rpc).toHaveBeenCalledExactlyOnceWith('commercial_renewal_history', { p_project_id: 'edition-2028' });
   return { user, dialog };
 }
@@ -84,7 +84,7 @@ describe('Histórico da Renovação', () => {
     expect(dialog.queryByRole('table')).not.toBeInTheDocument();
 
     const totals = within(dialog.getByRole('group', { name: /Totais do período/ }));
-    expect(totals.getByRole('button', { name: /Vendas registradas 37 Pico 36/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(totals.getByRole('button', { name: /Expositores com vendas 19 37 vendas registradas Pico 18/ })).toHaveAttribute('aria-pressed', 'true');
     await user.click(totals.getByRole('button', { name: /Lotes vinculados 82 Pico 78/ }));
     expect(dialog.getByRole('button', { name: /7 de out.*78.*lote.*pico/i })).toBeInTheDocument();
     await user.click(totals.getByRole('button', { name: /Assinaturas confirmadas 1 Pico 1/ }));
@@ -93,13 +93,13 @@ describe('Histórico da Renovação', () => {
 
   it('previews days without replacing the retained day until clicked', async () => {
     const { user, dialog } = await openHistory();
-    const first = dialog.getByRole('button', { name: /^1 de out.*1.*venda/i });
-    const peak = dialog.getByRole('button', { name: /^7 de out.*36.*venda/i });
-    const empty = dialog.getByRole('button', { name: /^8 de out.*0.*venda/i });
+    const first = dialog.getByRole('button', { name: /^1 de out.*1.*expositor/i });
+    const peak = dialog.getByRole('button', { name: /^7 de out.*18.*expositor/i });
+    const empty = dialog.getByRole('button', { name: /^8 de out.*0.*expositor/i });
 
     await user.click(first);
     expect(first).toHaveAttribute('aria-pressed', 'true');
-    const chart = within(dialog.getByRole('figure', { name: /Gráfico de vendas/ }));
+    const chart = within(dialog.getByRole('figure', { name: /Gráfico de expositores/ }));
     await user.hover(peak);
     expect(chart.getByText('Pico', { exact: true })).toBeVisible();
     await user.hover(empty);
@@ -107,7 +107,7 @@ describe('Histórico da Renovação', () => {
     expect(chart.queryByText('Pico', { exact: true })).not.toBeInTheDocument();
     expect(first).toHaveAttribute('aria-pressed', 'true');
     expect(empty).toHaveAttribute('aria-pressed', 'false');
-    await user.hover(chart.getByText('59 dias sem vendas'));
+    await user.hover(chart.getByText('59 dias sem expositores'));
     expect(chart.getByText(/^1 de out/)).toBeVisible();
     expect(first).toHaveAttribute('aria-pressed', 'true');
 
@@ -135,24 +135,24 @@ describe('Histórico da Renovação', () => {
     expect(within(signatureDay).getAllByRole('cell').slice(0, 3).map((cell) => cell.textContent?.trim())).toEqual(['0', '0', '1']);
     await user.click(within(signatureDay).getByRole('button'));
     await user.click(dialog.getByRole('tab', { name: 'Gráfico' }));
-    expect(dialog.getByRole('button', { name: /^1 de nov.*0.*venda/i })).toHaveAttribute('aria-pressed', 'true');
+    expect(dialog.getByRole('button', { name: /^1 de nov.*0.*expositor/i })).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('opens weekly sales from the miniature and pins an individual day from the selected week', async () => {
+  it('opens weekly exhibitors from the miniature and pins an individual day from the selected week', async () => {
     const { user, dialog } = await openHistory();
-    await user.click(dialog.getByRole('button', { name: /Explorar vendas por semana/i }));
+    await user.click(dialog.getByRole('button', { name: /Explorar expositores por semana/i }));
     expect(dialog.getByRole('tab', { name: 'Explorar' })).toHaveAttribute('aria-selected', 'true');
     const exploration = within(dialog.getByRole('tabpanel', { name: 'Explorar' }));
-    const heading = exploration.getByRole('heading', { name: 'Vendas por semana' });
+    const heading = exploration.getByRole('heading', { name: 'Expositores por semana' });
     await waitFor(() => expect(heading).toHaveFocus());
 
-    await user.click(exploration.getByRole('button', { name: /Ver dias de 1 de out.*1 vendas? na semana/i }));
-    expect(exploration.getByRole('button', { name: /Ver 1 de out.*1 venda/i })).toBeVisible();
-    expect(exploration.queryByRole('button', { name: /Ver 7 de out.*36 vendas/i })).not.toBeInTheDocument();
-    await user.click(exploration.getByRole('button', { name: /Ver dias de 5 de out.*36 vendas na semana/i }));
-    await user.click(exploration.getByRole('button', { name: /Ver 7 de out.*36 vendas/i }));
+    await user.click(exploration.getByRole('button', { name: /Ver dias de 1 de out.*1 expositor na semana/i }));
+    expect(exploration.getByRole('button', { name: /Ver 1 de out.*1 expositor/i })).toBeVisible();
+    expect(exploration.queryByRole('button', { name: /Ver 7 de out.*18 expositores/i })).not.toBeInTheDocument();
+    await user.click(exploration.getByRole('button', { name: /Ver dias de 5 de out.*18 expositores na semana/i }));
+    await user.click(exploration.getByRole('button', { name: /Ver 7 de out.*18 expositores/i }));
     expect(dialog.getByRole('tab', { name: 'Gráfico' })).toHaveAttribute('aria-selected', 'true');
-    const pinned = dialog.getByRole('button', { name: /^7 de out.*36 vendas/i });
+    const pinned = dialog.getByRole('button', { name: /^7 de out.*18 expositores/i });
     expect(pinned).toHaveAttribute('aria-pressed', 'true');
     await waitFor(() => expect(pinned).toHaveFocus());
   });
@@ -183,7 +183,7 @@ describe('Histórico da Renovação', () => {
     expect(dialog.getByRole('button', { name: /^1 de nov.*1 assinatura/i })).toHaveAttribute('aria-pressed', 'true');
     const day = within(dialog.getByRole('region', { name: 'Dia selecionado' }));
     expect(day.getByRole('button', { name: 'Assinaturas confirmadas do dia, 1' })).toBeVisible();
-    expect(day.queryByRole('button', { name: /Vendas registradas do dia/ })).not.toBeInTheDocument();
+    expect(day.queryByRole('button', { name: /Expositores com vendas do dia/ })).not.toBeInTheDocument();
   });
 
   it('shows the public source and adjacent report days without changing the selected date metrics', async () => {
@@ -205,22 +205,52 @@ describe('Histórico da Renovação', () => {
 
   it('reveals the company and all lot references only when pressing the selected sale’s icon', async () => {
     const { user, dialog } = await openHistory();
-    await user.click(dialog.getByRole('button', { name: /^1 de out.*1.*venda/i }));
+    await user.click(dialog.getByRole('button', { name: /^1 de out.*1.*expositor/i }));
     const day = within(dialog.getByRole('region', { name: 'Dia selecionado' }));
-    const sales = day.getByRole('button', { name: 'Vendas registradas do dia, 1' });
+    const sales = day.getByRole('button', { name: 'Expositores com vendas do dia, 1' });
     expect(sales).toHaveAttribute('aria-expanded', 'false');
     expect(day.queryByRole('table')).not.toBeInTheDocument();
 
     await user.click(sales);
     expect(sales).toHaveAttribute('aria-expanded', 'true');
-    const orders = within(day.getByRole('table', { name: 'Vendas registradas' }));
-    const order = orders.getByRole('row', { name: /Empresa Araucária/ });
-    expect(order).toHaveTextContent('Quadra S · Lote 08');
-    expect(order).toHaveTextContent('Quadra S · Lote 11');
-    expect(orders.getAllByRole('row')).toHaveLength(2);
+    const orders = within(day.getByRole('group', { name: 'Vendas por expositor' }));
+    await user.click(orders.getByText('Empresa Araucária'));
+    const sale = within(orders.getByRole('list', { name: 'Vendas vinculadas' }));
+    expect(sale.getByRole('listitem')).toHaveTextContent('Quadra S · Lote 08');
+    expect(sale.getByRole('listitem')).toHaveTextContent('Quadra S · Lote 11');
 
     await user.click(day.getByRole('button', { name: 'Próximo dia' }));
-    expect(day.queryByRole('table')).not.toBeInTheDocument();
+    expect(day.queryByRole('group', { name: 'Vendas por expositor' })).not.toBeInTheDocument();
     expect(day.getByText('Sem movimento registrado.')).toBeVisible();
+  });
+
+  it('counts exhibitors once across days, keeps same-name accounts separate, and exposes unlinked orders', async () => {
+    const secondDayRecords = [
+      { ...firstSale, order: 'repeat-order', refs: ['Q-S-25'] },
+      { ...firstSale, order: 'other-order', company: 'other-company', refs: ['Q-J-07'] },
+      { ...firstSale, order: 'legacy-without-company', company: 'legacy-without-company', refs: ['Q-J-09'] },
+    ];
+    database.rpc.mockResolvedValueOnce({ data: {
+      ...history,
+      days: days.map((day) => day.day === '2026-10-02' ? { ...day, sales: 3, records: secondDayRecords } : day),
+    }, error: null });
+
+    const { user, dialog } = await openHistory();
+    expect(dialog.getByRole('button', { name: /Expositores com vendas 20 40 vendas registradas/ })).toBeVisible();
+    expect(dialog.getByRole('button', { name: /^2 de out.*2 expositores/i })).toBeVisible();
+    await user.click(dialog.getByRole('button', { name: /Explorar expositores por semana/i }));
+    await user.click(dialog.getByRole('button', { name: /Ver dias de 1 de out.*2 expositores na semana/i }));
+    await user.click(dialog.getByText('Expositores da semana', { exact: true }));
+    const exhibitors = within(dialog.getByRole('group', { name: 'Vendas por expositor' }));
+    expect(exhibitors.getAllByText('Empresa Araucária', { exact: true, selector: 'summary strong' })).toHaveLength(2);
+
+    const multiSaleCount = exhibitors.getByText('2 vendas', { exact: true });
+    await user.click(multiSaleCount);
+    const repeated = within(within(multiSaleCount.closest('details')!).getByRole('list', { name: 'Vendas vinculadas' }));
+    expect(repeated.getAllByRole('listitem')).toHaveLength(2);
+    expect(repeated.getByText('Quadra S · Lote 25')).toBeVisible();
+    expect(exhibitors.getByText('Vendas sem expositor vinculado')).toBeVisible();
+    await user.click(dialog.getByText('Cobertura parcial dos dados'));
+    expect(dialog.getByText(/1 · vendas sem expositor vinculado/)).toBeVisible();
   });
 });

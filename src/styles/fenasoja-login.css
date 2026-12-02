@@ -7,6 +7,7 @@
   --accent-foreground: var(--brand-soft-white);
   --action: var(--brand-gold-400);
   --action-foreground: var(--brand-navy-900);
+  --login-gold-reflection: oklch(96% .08 94);
   display: grid;
   position: relative;
   isolation: isolate;
@@ -47,6 +48,8 @@
 }
 
 .fenasoja-login__panel {
+  position: relative;
+  isolation: isolate;
   display: grid;
   gap: 1.4rem;
   width: min(100%, 25rem);
@@ -55,14 +58,49 @@
   border-top-color: oklch(var(--brand-gold-400) / .65);
   border-radius: 1.25rem;
   padding: clamp(1.15rem, 4vw, 2rem);
-  background: oklch(var(--brand-navy-900) / .94);
+  background:
+    radial-gradient(ellipse at 94% 5%, oklch(var(--brand-gold-400) / .09), transparent 54%),
+    oklch(var(--brand-navy-900) / .95);
   box-shadow: 0 20px 60px oklch(var(--brand-navy-950) / .34);
+}
+
+.fenasoja-login__grain {
+  position: absolute;
+  z-index: -1;
+  inset: .35rem .65rem auto auto;
+  width: clamp(4.5rem, 15vw, 6.5rem);
+  opacity: .36;
+  transform: rotate(24deg);
+  filter: drop-shadow(0 9px 13px oklch(var(--brand-navy-950) / .62));
+  pointer-events: none;
+}
+
+.fenasoja-login__grain svg {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .fenasoja-login__header {
   display: grid;
   justify-items: start;
   gap: 1.05rem;
+}
+
+.fenasoja-login__header .fenasoja-brand__copy > span {
+  align-items: center;
+  gap: .65rem;
+}
+
+.fenasoja-login__header .fenasoja-brand__edition {
+  flex: none;
+  border: 1px solid oklch(var(--brand-gold-400));
+  border-radius: .375rem;
+  padding: .27rem .48rem;
+  background: linear-gradient(150deg, var(--login-gold-reflection), oklch(var(--brand-gold-500)));
+  font-size: .65rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
 .fenasoja-login__header h1 {
@@ -106,6 +144,11 @@
 
 .fenasoja-login__submit {
   margin-top: .2rem;
+  border-color: oklch(var(--brand-gold-400));
+  background:
+    radial-gradient(ellipse at 39% -25%, var(--login-gold-reflection), transparent 64%),
+    linear-gradient(106deg, oklch(var(--brand-gold-400)), oklch(var(--brand-gold-500)));
+  box-shadow: inset 0 1px 0 oklch(var(--brand-soft-white) / .57), 0 6px 16px oklch(var(--brand-navy-950) / .24);
 }
 
 @media (min-width: 48rem) and (orientation: landscape) {

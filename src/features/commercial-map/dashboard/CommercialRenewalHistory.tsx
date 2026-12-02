@@ -1,8 +1,8 @@
 import { useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
-  ArrowUpRight, BarChart3, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, FileCheck2, History, Info,
-  LandPlot, Layers3, ReceiptText, RotateCcw, ShoppingBag, Signature, Table2, TrendingUp,
+  ArrowUpRight, BarChart3, Building2, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, FileCheck2, History, Info,
+  LandPlot, Layers3, ReceiptText, RotateCcw, Signature, Table2, TrendingUp,
 } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -11,51 +11,71 @@ import { formatDay } from '../timeline/timeline';
 import { renewalCalendarContext } from './renewalCalendarContext';
 import './commercial-renewal-history.css';
 
-type Metric = 'sales' | 'lots' | 'signatures';
+type Metric = 'exhibitors' | 'lots' | 'signatures';
 type Detail = Metric | 'other';
 type View = 'chart' | 'table' | 'explore';
 
-interface SaleMovement extends Record<Metric, number> {
+interface SaleMovement extends Record<'sales' | 'lots' | 'signatures', number> {
   order: string;
-  company: string;
+  company: string | null;
   name: string | null;
   state: string;
   refs: string[];
   cancelledLots: number;
 }
 
-interface DailyMovement extends Record<Metric, number> {
+interface DailyReport extends Record<'sales' | 'lots' | 'signatures', number> {
   day: string;
   records: SaleMovement[];
 }
 
-interface RenewalHistory {
+interface DailyMovement extends DailyReport {
+  exhibitors: number;
+  exhibitorIds: string[];
+}
+
+interface RenewalReport {
   start: string;
   end: string;
   firstSale: string | null;
-  days: DailyMovement[];
+  days: DailyReport[];
   afterWindow: { order: string; day: string; name: string | null; refs: string[] }[];
   coverage: { unplacedLots: number; legacyWithoutConfirmation: number; salesWithoutStage: number };
 }
 
+type RenewalHistory = Omit<RenewalReport, 'days'> & { days: DailyMovement[] };
+
 const METRICS = [
-  { id: 'sales', label: 'Vendas', full: 'Vendas registradas', unit: 'venda', plural: 'vendas', icon: ReceiptText, overviewIcon: ShoppingBag },
+  { id: 'exhibitors', label: 'Expositores', full: 'Expositores com vendas', unit: 'expositor', plural: 'expositores', icon: Building2, overviewIcon: Building2 },
   { id: 'lots', label: 'Lotes', full: 'Lotes vinculados', unit: 'lote', plural: 'lotes', icon: Layers3, overviewIcon: LandPlot },
   { id: 'signatures', label: 'Assinaturas', full: 'Assinaturas confirmadas', unit: 'assinatura', plural: 'assinaturas', icon: Signature, overviewIcon: FileCheck2 },
 ] as const;
 
 const integer = new Intl.NumberFormat('pt-BR');
+const saleCount = (count: number) => `${integer.format(count)} ${count === 1 ? 'venda' : 'vendas'}`;
 const month = new Intl.DateTimeFormat('pt-BR', { month: 'long', timeZone: 'UTC' });
 const monthName = (day: string) => month.format(new Date(day + 'T00:00:00Z'));
 const reportDb = supabase as unknown as {
   rpc: (name: 'commercial_renewal_history', args: { p_project_id: string }) =>
-    PromiseLike<{ data: RenewalHistory | null; error: { message: string } | null }>;
+    PromiseLike<{ data: RenewalReport | null; error: { message: string } | null }>;
 };
 
-async function loadHistory(projectId: string) {
+function linkedExhibitorId({ company, order }: SaleMovement) {
+  // The report uses the order UUID as a fallback when the order has no exhibitor.
+  return company && company !== order ? company : null;
+}
+
+async function loadHistory(projectId: string): Promise<RenewalHistory> {
   const { data, error } = await reportDb.rpc('commercial_renewal_history', { p_project_id: projectId });
   if (error || !data) throw error ?? new Error('RENEWAL_HISTORY_UNAVAILABLE');
-  return data;
+  const days = data.days.map((day) => {
+    const exhibitorIds = [...new Set(day.records.flatMap((record) => {
+      const id = linkedExhibitorId(record);
+      return record.sales > 0 && id ? [id] : [];
+    }))];
+    return { ...day, exhibitorIds, exhibitors: exhibitorIds.length };
+  });
+  return { ...data, days };
 }
 
 function lotReference(value: string) {
@@ -64,8 +84,9 @@ function lotReference(value: string) {
 }
 
 function metricSummaries(days: DailyMovement[]) {
+  const uniqueExhibitors = new Set(days.flatMap((day) => day.exhibitorIds)).size;
   return METRICS.map((metric) => {
-    const total = days.reduce((sum, day) => sum + day[metric.id], 0);
+    const total = metric.id === 'exhibitors' ? uniqueExhibitors : days.reduce((sum, day) => sum + day[metric.id], 0);
     const peak = Math.max(0, ...days.map((day) => day[metric.id]));
     const peakDays = peak > 0 ? days.filter((day) => day[metric.id] === peak) : [];
     const zero = days.filter((day) => day[metric.id] === 0).length;
@@ -74,21 +95,21 @@ function metricSummaries(days: DailyMovement[]) {
 }
 
 function weekTotals(days: DailyMovement[]) {
-  const weeks: { key: string; end: string; startIndex: number; endIndex: number; sales: number; signatures: number }[] = [];
+  const weeks: { key: string; end: string; startIndex: number; endIndex: number; exhibitorIds: Set<string>; signatures: number }[] = [];
   days.forEach((day, index) => {
     if (!weeks.length || new Date(day.day + 'T00:00:00Z').getUTCDay() === 1) {
-      weeks.push({ key: day.day, end: day.day, startIndex: index, endIndex: index, sales: 0, signatures: 0 });
+      weeks.push({ key: day.day, end: day.day, startIndex: index, endIndex: index, exhibitorIds: new Set(), signatures: 0 });
     }
     const week = weeks[weeks.length - 1];
-    week.sales += day.sales;
+    day.exhibitorIds.forEach((id) => week.exhibitorIds.add(id));
     week.signatures += day.signatures;
     week.end = day.day;
     week.endIndex = index;
   });
-  return weeks;
+  return weeks.map((week) => ({ ...week, exhibitors: week.exhibitorIds.size }));
 }
 
-const EXPLORER_LABELS = { sales: 'Vendas por semana', lots: 'Calendário de lotes', signatures: 'Assinaturas acumuladas' };
+const EXPLORER_LABELS = { exhibitors: 'Expositores por semana', lots: 'Calendário de lotes', signatures: 'Assinaturas acumuladas' };
 const explorerLabel = (metric: Metric) => `Explorar ${EXPLORER_LABELS[metric].toLowerCase()}`;
 
 function MetricPreview({ metric, days, total, onOpen }: { metric: Metric; days: DailyMovement[]; total: number; onOpen: () => void }) {
@@ -105,15 +126,15 @@ function MetricPreview({ metric, days, total, onOpen }: { metric: Metric; days: 
   }
 
   const weeks = weekTotals(days);
-  if (metric === 'sales') {
-    const max = Math.max(1, ...weeks.map((week) => week.sales));
+  if (metric === 'exhibitors') {
+    const max = Math.max(1, ...weeks.map((week) => week.exhibitors));
     return (
       <button type="button" className="renewal-history__mini" aria-label={explorerLabel(metric)} onClick={onOpen}>
-        <span className="renewal-history__mini-sales" aria-hidden="true">
-          {weeks.map(({ key, sales }) => <i key={key} data-empty={sales === 0} data-peak={sales === max}
-            style={{ '--height': `${sales / max * 100}%` } as CSSProperties} />)}
+        <span className="renewal-history__mini-exhibitors" aria-hidden="true">
+          {weeks.map(({ key, exhibitors }) => <i key={key} data-empty={exhibitors === 0} data-peak={exhibitors === max}
+            style={{ '--height': `${exhibitors / max * 100}%` } as CSSProperties} />)}
         </span>
-        <span>Vendas por semana <ChevronRight aria-hidden="true" /></span>
+        <span>{EXPLORER_LABELS.exhibitors} <ChevronRight aria-hidden="true" /></span>
       </button>
     );
   }
@@ -173,6 +194,7 @@ function DailyChart({
           <span>{formatDay(day.day, true)}</span>
           <strong>{integer.format(day[metric.id])}</strong>
           <span>{day[metric.id] === 1 ? metric.unit : metric.plural}</span>
+          {metric.id === 'exhibitors' && day.sales > 0 && <span className="renewal-history__sale-count">{saleCount(day.sales)}</span>}
           {peakDays.has(day.day) && <span className="renewal-history__peak"><TrendingUp aria-hidden="true" /> Pico</span>}
         </div>
         <span className="renewal-history__quiet"><i aria-hidden="true" />{metric.zero} {metric.zero === 1 ? 'dia' : 'dias'} sem {metric.plural}</span>
@@ -269,7 +291,7 @@ function DailyTable({
       if (!event.currentTarget.contains(event.relatedTarget)) setFocused(null);
     }}>
       <table>
-        <caption className="sr-only">Vendas, lotes e assinaturas por dia</caption>
+        <caption className="sr-only">Expositores, vendas, lotes e assinaturas por dia</caption>
         <thead>
           <tr><th scope="col">Dia</th>{METRICS.map(({ id, label }) => <th key={id} scope="col" data-active={metric === id}>{label}</th>)}</tr>
         </thead>
@@ -290,6 +312,7 @@ function DailyTable({
               <td key={id} data-active={id === metric} data-zero={day[id] === 0}>
                 {id === metric && peak > 0 && day[id] === peak && <TrendingUp aria-label="Pico" />}
                 {integer.format(day[id])}
+                {id === 'exhibitors' && day.sales > 0 && <small>{saleCount(day.sales)}</small>}
               </td>
             ))}
           </tr>
@@ -345,7 +368,7 @@ function LotsCalendar({ days, onSelect }: { days: DailyMovement[]; onSelect: (in
 
 function WeeklyExplorer({ days, metric, onSelect }: {
   days: DailyMovement[];
-  metric: 'sales' | 'signatures';
+  metric: 'exhibitors' | 'signatures';
   onSelect: (index: number) => void;
 }) {
   let total = 0;
@@ -356,16 +379,17 @@ function WeeklyExplorer({ days, metric, onSelect }: {
   const [selected, setSelected] = useState(() => weeks.reduce((best, item, i) => item[metric] > weeks[best][metric] ? i : best, 0));
   const week = weeks[selected];
   const isCumulative = metric === 'signatures';
-  const max = Math.max(1, ...(isCumulative ? [total] : weeks.map((value) => value.sales)));
+  const max = Math.max(1, ...(isCumulative ? [total] : weeks.map((value) => value.exhibitors)));
   const measure = isCumulative ? METRICS[2] : METRICS[0];
   const unit = (count: number) => count === 1 ? measure.unit : measure.plural;
+  const weekDays = days.slice(week.startIndex, week.endIndex + 1);
 
   return (
     <div className="renewal-history__weekly">
       <div className="renewal-history__week-list" role="group" aria-label="Semanas do período">
         {weeks.map((entry, index) => {
           const range = `${formatDay(entry.key, true)} a ${formatDay(entry.end, true)}`;
-          const value = isCumulative ? entry.accumulated : entry.sales;
+          const value = isCumulative ? entry.accumulated : entry.exhibitors;
           return (
             <button key={entry.key} type="button" aria-pressed={selected === index}
               aria-label={`Ver dias de ${range}, ${entry[metric]} ${unit(entry[metric])} na semana`} onClick={() => setSelected(index)}>
@@ -383,10 +407,16 @@ function WeeklyExplorer({ days, metric, onSelect }: {
           {isCumulative && <> · {integer.format(week.accumulated)} no acumulado</>}
         </p>
         <div>
-          {days.slice(week.startIndex, week.endIndex + 1).map((day, index) => (
+          {weekDays.map((day, index) => (
             <ExplorerDay key={day.day} day={day} metric={metric} onSelect={() => onSelect(week.startIndex + index)} />
           ))}
         </div>
+        {metric === 'exhibitors' && weekDays.some((day) => day.sales > 0) && (
+          <details key={week.key} className="renewal-history__exhibitor-disclosure">
+            <summary><Building2 aria-hidden="true" /> Expositores da semana <ChevronDown aria-hidden="true" /></summary>
+            <ExhibitorSales days={weekDays} showDates />
+          </details>
+        )}
       </section>
     </div>
   );
@@ -414,6 +444,56 @@ function MetricExplorer({ days, metric, headingId, onSelect }: {
   );
 }
 
+function SaleReferences({ event }: { event: SaleMovement }) {
+  return <>
+    {event.lots > 0 && <small>{event.lots} {event.lots === 1 ? 'lote vinculado' : 'lotes vinculados'}</small>}
+    {event.refs.length ? event.refs.map(lotReference).join(' · ') : 'Sem referência de lote'}
+    {event.cancelledLots > 0 && <small>{event.cancelledLots} {event.cancelledLots === 1 ? 'lote cancelado' : 'lotes cancelados'}</small>}
+  </>;
+}
+
+function ExhibitorSales({ days, showDates = false }: { days: DailyMovement[]; showDates?: boolean }) {
+  const records = days.flatMap(({ day, records }) => records.filter((event) => event.sales > 0).map((event) => ({ day, event })));
+  const groups = new Map<string | null, { name: string | null; orders: typeof records; count: number }>();
+  records.forEach((record) => {
+    const id = linkedExhibitorId(record.event);
+    const group = groups.get(id) ?? { name: null, orders: [], count: 0 };
+    group.name ??= record.event.name;
+    group.orders.push(record);
+    group.count += record.event.sales;
+    groups.set(id, group);
+  });
+  const exhibitors = [...groups.entries()].filter(([id]) => id !== null);
+  const unlinked = groups.get(null);
+  if (unlinked) exhibitors.push([null, unlinked]);
+
+  return (
+    <div className="renewal-history__exhibitors" role="group" aria-label="Vendas por expositor">
+      {exhibitors.map(([id, { name, orders, count }]) => (
+        <details key={id ?? 'unlinked'} className="renewal-history__exhibitor-disclosure">
+          <summary>
+            <Building2 aria-hidden="true" />
+            <strong>{id ? name || 'Expositor sem nome no registro' : 'Vendas sem expositor vinculado'}</strong>
+            <span>{saleCount(count)}</span><ChevronDown aria-hidden="true" />
+          </summary>
+          <ul aria-label="Vendas vinculadas">
+            {orders.map(({ day, event }) => (
+              <li key={event.order}>
+                <ReceiptText aria-hidden="true" />
+                <div>
+                  <strong>{showDates && <><time dateTime={day}>{formatDay(day, true)}</time> · </>}{event.state}</strong>
+                  {!id && event.name && <small>{event.name}</small>}
+                  <div><SaleReferences event={event} /></div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </div>
+  );
+}
+
 function DayInspector({
   day, index, days, detail, onDetail, onSelect,
 }: {
@@ -427,7 +507,7 @@ function DayInspector({
   const detailId = useId();
   const context = renewalCalendarContext[day.day];
   const other = day.records.filter((event) => event.cancelledLots > 0 || (!event.sales && !event.lots && !event.signatures));
-  const records = detail === 'other' ? other : detail ? day.records.filter((event) => event[detail] > 0) : [];
+  const records = detail === 'other' ? other : detail === 'lots' || detail === 'signatures' ? day.records.filter((event) => event[detail] > 0) : [];
   const detailLabel = detail === 'other' ? 'Outros movimentos' : METRICS.find(({ id }) => id === detail)?.full;
   const toggle = (id: Detail) => onDetail(detail === id ? null : id);
 
@@ -442,7 +522,7 @@ function DayInspector({
         <div className="renewal-history__day-metrics" aria-label="Detalhes do dia">
           {METRICS.map(({ id, label, full, icon: Icon }) => {
             const content = <><Icon aria-hidden="true" /><strong>{integer.format(day[id])}</strong><span>{label}</span></>;
-            return day[id] > 0 ? (
+            return (id === 'exhibitors' ? day.sales : day[id]) > 0 ? (
               <button type="button" key={id} data-metric={id} aria-label={`${full} do dia, ${day[id]}`}
                 aria-expanded={detail === id} aria-controls={detailId} onClick={() => toggle(id)}>
                 {content}<ChevronDown aria-hidden="true" />
@@ -476,17 +556,13 @@ function DayInspector({
         <p>A proximidade das datas serve como contexto para análise. A relação com as vendas precisa ser investigada.</p>
       </details>}
       <div id={detailId} className="renewal-history__records" hidden={!detail}>
-        {detail && <table>
+        {detail === 'exhibitors' ? <ExhibitorSales key={day.day} days={[day]} /> : detail && <table>
           <caption>{detailLabel}</caption>
           <thead><tr><th scope="col">Empresa</th><th scope="col">Lotes</th><th scope="col">Situação</th></tr></thead>
           <tbody>{records.map((event) => (
             <tr key={event.order}>
               <th scope="row">{event.name || 'Empresa não identificada'}</th>
-              <td>
-                {event.lots > 0 && <small>{event.lots} {event.lots === 1 ? 'lote vinculado' : 'lotes vinculados'}</small>}
-                {event.refs.length ? event.refs.map(lotReference).join(' · ') : '—'}
-                {event.cancelledLots > 0 && <small>{event.cancelledLots} {event.cancelledLots === 1 ? 'lote cancelado' : 'lotes cancelados'}</small>}
-              </td>
+              <td><SaleReferences event={event} /></td>
               <td>{event.state}</td>
             </tr>
           ))}</tbody>
@@ -497,7 +573,9 @@ function DayInspector({
 }
 
 function ReportNotes({ history }: { history: RenewalHistory }) {
+  const unlinkedSales = history.days.flatMap((day) => day.records).reduce((sum, event) => sum + (linkedExhibitorId(event) ? 0 : event.sales), 0);
   const gaps = [
+    [unlinkedSales, 'vendas sem expositor vinculado'],
     [history.coverage.unplacedLots, 'vínculos de lote sem data comprovada'],
     [history.coverage.legacyWithoutConfirmation, 'vendas legadas sem confirmação comprovada'],
     [history.coverage.salesWithoutStage, 'registros avulsos sem etapa vinculada'],
@@ -513,7 +591,8 @@ function ReportNotes({ history }: { history: RenewalHistory }) {
       </details>}
       <details>
         <summary><Info aria-hidden="true" /> {gaps.length ? 'Cobertura parcial dos dados' : 'Sobre os dados'} <ChevronDown aria-hidden="true" /></summary>
-        <p>Vendas, lotes e assinaturas são contabilizados na data de cada evento, no horário de Brasília. Estornos e cancelamentos aparecem na situação do dia.</p>
+        <p>Cada expositor vinculado é contado uma vez no dia, na semana ou no período selecionado. As vendas, os lotes e as assinaturas usam a data de cada registro, no horário de Brasília.</p>
+        <p>As vendas sem vínculo aparecem no detalhe do dia. Estornos e cancelamentos aparecem na situação do dia.</p>
         {history.firstSale && <p>Primeiro pedido registrado em {formatDay(history.firstSale)}.</p>}
         {gaps.length > 0 && <ul>{gaps.map(([count, label]) => <li key={label}>{count} · {label}</li>)}</ul>}
       </details>
@@ -522,7 +601,7 @@ function ReportNotes({ history }: { history: RenewalHistory }) {
 }
 
 function DailySeries({ history }: { history: RenewalHistory }) {
-  const [metric, setMetric] = useState<Metric>('sales');
+  const [metric, setMetric] = useState<Metric>('exhibitors');
   const [view, setView] = useState<View>('chart');
   const [hasExplored, setHasExplored] = useState(false);
   const explorerHeading = useId();
@@ -530,6 +609,7 @@ function DailySeries({ history }: { history: RenewalHistory }) {
   const [selected, setSelected] = useState(0);
   const [detail, setDetail] = useState<Detail | null>(null);
   const summary = metricSummaries(history.days);
+  const registeredSales = history.days.reduce((sum, day) => sum + day.sales, 0);
   const active = summary.find(({ id }) => id === metric) ?? summary[0];
   const day = history.days[selected];
   const pinDay = (index: number) => {
@@ -567,6 +647,7 @@ function DailySeries({ history }: { history: RenewalHistory }) {
                 <span className="renewal-history__kpi-icon"><Icon aria-hidden="true" /></span>{full}
               </span>
               <strong>{integer.format(total)}</strong>
+              {id === 'exhibitors' && <span className="renewal-history__sale-count">{saleCount(registeredSales)} {registeredSales === 1 ? 'registrada' : 'registradas'}</span>}
               <span className="renewal-history__total-peak">
                 {peak > 0 ? <>
                   <TrendingUp aria-hidden="true" /> Pico {integer.format(peak)} · {formatDay(peakDays[0].day, true)}
