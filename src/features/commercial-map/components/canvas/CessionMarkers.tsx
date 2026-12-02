@@ -72,6 +72,9 @@ export function CessionMarkers({ entries }: { entries: readonly Marker[] }) {
     sprite.name = fenasoja ? 'cession-fenasoja' : 'cession-prohibition';
     sprite.position.copy(center);
     sprite.userData.entityId = entity.id;
+    // The caller supplies scoped lots. Keep their status ink out of the
+    // decorative context pass, which replaces materials on the dedicated map.
+    sprite.userData.publicActive = true;
     sprite.renderOrder = 5;
     sprite.visible = false;
     sprite.raycast = noRaycast;

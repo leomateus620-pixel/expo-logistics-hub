@@ -1,5 +1,11 @@
 import { Matrix4, type Material, type SpriteMaterial } from 'three';
 
+export const lotSurfaceDepthBias = {
+  polygonOffset: true,
+  polygonOffsetFactor: -3,
+  polygonOffsetUnits: -2,
+} as const;
+
 /** Keep upright artwork at the depth of its supporting cadastral plane.
  * A normal billboard has constant eye depth: on an inclined view the ground
  * then occludes exactly its lower half. Other buildings still occlude this ink. */
@@ -39,6 +45,9 @@ export function applyGroundMarkerDepth(material: Material, sprite = false) {
 }
 
 export const groundSprite = (material: SpriteMaterial) => {
+  // Match the slope bias of the lot below the ink. Two depth units resolve
+  // equality at distant zooms while closer buildings still occlude the sprite.
+  material.setValues({ ...lotSurfaceDepthBias, polygonOffsetUnits: lotSurfaceDepthBias.polygonOffsetUnits - 2 });
   applyGroundMarkerDepth(material, true);
   return material;
 };
