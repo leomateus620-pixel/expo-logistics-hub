@@ -1,17 +1,21 @@
 import { useMemo, useState } from 'react';
 import { FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import type { CommercialLot, SpaceCession } from '../types';
+import type { CommercialLot, MapEntity, SpaceCession } from '../types';
+import { buildCommercialMapSegmentIndex, type CommercialMapSegmentDefinition } from '../data/commercialMapSegments';
+import { formatAreaSqmLabel } from '../utils/lotPricing2028';
 import { CessionContract, useCessionDetail } from './CessionContract';
 import { documentStatus } from './cessionService';
 
 function OperationRow({
   operation,
   lots,
+  areas,
   canManageContracts,
   onOpen,
 }: {
   operation: SpaceCession & { id: string };
+  areas: ReadonlyMap<string, CommercialMapSegmentDefinition>;
   lots: CommercialLot[];
   canManageContracts: boolean;
   onOpen: () => void;
@@ -20,15 +24,19 @@ function OperationRow({
   const blocks = new Map<string, string[]>();
   for (const lot of lots) {
     const block = lot.block ? `Quadra ${lot.block}` : 'Espaços';
-    blocks.set(block, [...(blocks.get(block) ?? []), lot.lotNumber ?? lot.publicIdentifier]);
+    const segment = areas.get(lot.entityId);
+    const name = segment?.id === 'exporural' ? 'Exporural' : segment?.name;
+    const location = [name, block].filter(Boolean).join(' · ');
+    blocks.set(location, [...(blocks.get(location) ?? []), lot.lotNumber ?? lot.publicIdentifier]);
   }
   return (
     <article className="cession-card">
       <div className="cession-card-heading">
         <h4>{operation.beneficiary}</h4>
-        <span>{lots.length} lotes</span>
+        <span>{lots.length} {lots.length === 1 ? 'lote' : 'lotes'}</span>
       </div>
       <p>{operation.purpose}</p>
+      {lots.every(lot => lot.officialAreaSqm != null) && <small>{formatAreaSqmLabel(lots.reduce((area, lot) => area + lot.officialAreaSqm!, 0))}</small>}
       <ul>
         {[...blocks].sort().map(([block, numbers]) => (
           <li key={block}>
@@ -50,14 +58,17 @@ function OperationRow({
 
 export function CessionCategory({
   lots,
+  entities,
   canManageContracts,
   onLocate,
 }: {
   lots: CommercialLot[];
   canManageContracts: boolean;
+  entities: MapEntity[];
   onLocate: (entityId: string) => void;
 }) {
   const [selected, setSelected] = useState<string | null>(null);
+  const areas = useMemo(() => buildCommercialMapSegmentIndex(entities, lots), [entities, lots]);
   const operations = useMemo(() => {
     const groups = new Map<string, CommercialLot[]>();
     for (const lot of lots)
@@ -71,17 +82,13 @@ export function CessionCategory({
     );
   }, [lots]);
   return (
-    <section className="cession-category">
-      <h2>Vendas não comercializáveis</h2>
-      <p>
-        {operations.length} operações · {operations.reduce((n, [, group]) => n + group.length, 0)} lotes · R$
-        0,00
-      </p>
-      <h3>Lotes não comercializáveis</h3>
+    <section className="cession-category" aria-label="Espaços cedidos">
+      <p role="status">{operations.length ? `${operations.length} operações · ${operations.reduce((n, [, group]) => n + group.length, 0)} lotes` : 'Nenhum espaço cedido neste projeto.'}</p>
       <div className="cession-cards">
         {operations.map(([id, group]) => (
           <OperationRow
             key={id}
+            areas={areas}
             operation={{ ...group[0].cession!, id }}
             lots={group}
             canManageContracts={canManageContracts}

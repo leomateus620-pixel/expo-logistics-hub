@@ -79,7 +79,7 @@ describe('public page lifecycle', () => {
     await waitFor(() => expect(screen.getByRole('complementary')).toHaveTextContent('Vendido'));
     expect(screen.getByRole('heading', { name: 'Marca Rural' })).toBeInTheDocument();
     expect(screen.getByRole('complementary')).not.toHaveTextContent(soldLot.buyerName!);
-    expect(mocks.props.mock.calls.at(-1)?.[0].publicCompanyGroups).toMatchObject([{ key: groupKey, tradeName: 'Marca Rural', entityIds: ['e-1'] }]);
+    expect(mocks.props.mock.calls.at(-1)?.[0].publicCompanyGroups).toEqual([{ key: groupKey, entityIds: ['e-1'] }]);
     expect(screen.getByTestId('scene')).toBe(canvas);
     expect(mocks.mount).toHaveBeenCalledTimes(1);
     expect(mocks.props.mock.calls.at(-1)?.[0].publicScenePolicy).toBe(policy);
@@ -145,7 +145,7 @@ describe('public page lifecycle', () => {
     expect(mocks.props.mock.calls.at(-1)?.[0].publicCompanyGroups).toEqual([]);
     await act(async () => client.setQueryData(key, { ...inventory, lots:[{ ...soldLot, buyerTradeName: '   ' }] }));
     expect(await screen.findByRole('heading', { name: 'Empresa não informada' })).toBeInTheDocument();
-    expect(mocks.props.mock.calls.at(-1)?.[0].publicCompanyGroups).toMatchObject([{ tradeName: null }]);
+    expect(mocks.props.mock.calls.at(-1)?.[0].publicCompanyGroups).toEqual([{ key: groupKey, entityIds: ['e-1'] }]);
   });
   it('suspends stale identity until the new revision, then updates rename and cancel without remount', async () => {
     mocks.inventory.mockResolvedValue({ ...inventory, lots: [soldLot] });

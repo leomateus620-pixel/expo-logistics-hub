@@ -1795,3 +1795,6 @@
 @media (prefers-reduced-motion: reduce) { .commercial-map-label.is-contextual { animation: none; } }
 .commercial-map-label.is-road.is-contextual { animation-name: commercial-map-label-fade; }
 @keyframes commercial-map-label-fade { from { opacity: 0; } to { opacity: 1; } }
+
+.commercial-map-status-pill[data-fair-use] { color: #174a78; background: #e5f1fc; border-color: #81aed4; }
+.commercial-map-status-pill[data-fair-use] svg { width: 1rem; height: 1rem; flex: none; }

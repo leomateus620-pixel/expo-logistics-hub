@@ -52,7 +52,7 @@ export function comparePublicLotNumbers(a: { entityId: string; status: keyof typ
  * useful space around the anchor, including concavities and holes, even if
  * other parts of the lot extend past the viewport or through the near plane. */
 export function createPublicLotNumberProjector() {
-  const point = new Vector4();
+  const point = new Vector4(), markerPoint = new Vector4();
   const signs = [[-1, 1], [1, 1], [1, -1], [-1, -1]] as const;
   const corners: Coordinate[] = signs.map(() => [0, 0]);
 
@@ -75,7 +75,7 @@ export function createPublicLotNumberProjector() {
     return insideClearance || orientationFootprintFits(corners, rings);
   }
 
-  return (surface: PublicLotNumberSurface, frame: PublicMapLabelLayout, width: number, selected: boolean) => {
+  return (surface: PublicLotNumberSurface, frame: PublicMapLabelLayout, width: number, selected: boolean, marker?: Coordinate) => {
     const ndc = surface.ndc.set(surface.x, surface.elevation, surface.z, 1).applyMatrix4(frame.projection);
     if (ndc.w <= 0 || Math.abs(ndc.z) >= ndc.w) return false;
     ndc.divideScalar(ndc.w);
@@ -98,6 +98,26 @@ export function createPublicLotNumberProjector() {
     surface.depthSlopeY = -(e[5] - surface.elevation * e[7]) / planeZ;
 
     const inset = selected ? (surface.visible ? 0.5 : 1) : (surface.visible ? 1.5 : 3);
+    if (marker) {
+      markerPoint.set(marker[0], surface.elevation, marker[1], 1).applyMatrix4(frame.projection);
+      if (markerPoint.w > 0) {
+        markerPoint.divideScalar(markerPoint.w);
+        const mx = (markerPoint.x + 1) * frame.width / 2, my = (1 - markerPoint.y) * frame.height / 2;
+        const gap = 12; // Half of the largest status seal plus clear space.
+        if (Math.abs(mx - x) < gap + halfWidth && Math.abs(my - y) < gap + halfHeight) {
+          const baseY = ndc.y, baseZ = ndc.z;
+          const candidates = [my - gap - halfHeight, my + gap + halfHeight];
+          const fitted = candidates.some(next => {
+            const delta = 2 * (y - next) / frame.height;
+            ndc.y = baseY + delta; ndc.z = baseZ + delta * surface.depthSlopeY;
+            rect.y0 = next - halfHeight; rect.y1 = next + halfHeight;
+            return rect.y0 >= VIEWPORT_INSET && rect.y1 <= frame.height - VIEWPORT_INSET &&
+              fits(surface, frame, halfWidth + inset, halfHeight + inset);
+          });
+          if (!fitted) return false;
+        }
+      }
+    }
     if (!fits(surface, frame, halfWidth + inset, halfHeight + inset)) return false;
 
     // Near the lot, a conflicting company caption can yield. Use a separate

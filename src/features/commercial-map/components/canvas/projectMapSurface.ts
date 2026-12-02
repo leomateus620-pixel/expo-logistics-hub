@@ -21,12 +21,13 @@ export function createMapSurfaceProjector(rings: readonly (readonly Vector3[])[]
     },
   };
 
-  return (point: Vector3, projection: Matrix4, width: number, height: number) => {
+  return (point: Vector3, projection: Matrix4, width: number, height: number, clipToViewport = true) => {
     vertex.copy(point).applyMatrix4(projection);
     if (vertex.z < -1 || vertex.z > 1 || !Number.isFinite(vertex.z)) return null;
     result.x = anchor[0] = (vertex.x + 1) * width / 2;
     result.y = anchor[1] = (1 - vertex.y) * height / 2;
-    if (result.x <= 0 || result.x >= width || result.y <= 0 || result.y >= height) return null;
+    const viewportClearance = Math.min(result.x, width - result.x, result.y, height - result.y);
+    if (clipToViewport && viewportClearance <= 0) return null;
     for (const [r, ring] of rings.entries()) {
       for (const [i, p] of ring.entries()) {
         vertex.copy(p).applyMatrix4(projection);
@@ -35,7 +36,7 @@ export function createMapSurfaceProjector(rings: readonly (readonly Vector3[])[]
         screen[r][i][1] = (1 - vertex.y) * height / 2;
       }
     }
-    result.clearance = Math.min(result.x, width - result.x, result.y, height - result.y, lotPointClearance(anchor, screen));
+    result.clearance = Math.min(clipToViewport ? viewportClearance : Infinity, lotPointClearance(anchor, screen));
     return Number.isFinite(result.clearance) && result.clearance > 0 ? result : null;
   };
 }

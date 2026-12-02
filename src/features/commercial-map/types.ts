@@ -243,6 +243,8 @@ export interface CommercialLot {
   buyerConflict?: boolean;
   /** A consulta autorizada de compradores falhou: não afirmar ausência de comprador. */
   buyerIdentityUnavailable?: boolean;
+  /** A public open sale shares the sold fill but has no confirmation glyph. */
+  publicSaleConfirmed?: boolean;
   saleLogoUrl?: string | null;
   reservationExpiresAt: string | null;
   saleDate: string | null;

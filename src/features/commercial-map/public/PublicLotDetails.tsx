@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState } from 'react';
-import { Crosshair, X } from 'lucide-react';
+import { Crosshair, Sprout, X } from 'lucide-react';
 import { formatAreaSqmLabel, formatBrl, formatPricePerSqm } from '../utils/lotPricing2028';
 import type { PublicLot } from './publicMapTypes';
 import { resolveLotIdentity } from '../utils/lotIdentity';
@@ -64,7 +64,8 @@ export const PublicLotDetails = memo(function PublicLotDetails({
       <header>
         <div className="public-map-details-heading">
           <strong>{identity.title}</strong>
-          <span className="public-map-details-badge" data-availability={status}>{publicAvailabilityLabel(lot)}</span>
+          <span className="public-map-details-badge" data-availability={status} data-fair-use={lot.cession?.marker === 'FENASOJA' || undefined}>
+            {lot.cession?.marker === 'FENASOJA' && <Sprout aria-hidden="true" />}{publicAvailabilityLabel(lot)}</span>
           {status !== 'AVAILABLE' && location && <small>{location}</small>}
         </div>
         <button ref={closeButton} type="button" onClick={onClose} aria-label="Fechar ficha do lote">

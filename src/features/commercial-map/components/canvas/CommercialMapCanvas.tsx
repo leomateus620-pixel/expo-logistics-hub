@@ -26,11 +26,12 @@ import { resolveSaleInspectionInteriorView } from '../../utils/saleInspectionCam
 import { publicLotOutlinePositions } from '../../public/publicLotOutline';
 import { PUBLIC_NAVIGATION_SAVE_EVENT, savePublicNavigation, type PublicNavigation } from '../../public/publicNavigation';
 import type { PublicExternalScenePolicy } from '../../public/publicScenePolicy';
-import { preparePublicSoldCompanyGeometry, type PublicSoldCompanyGroupInput } from '../../public/publicSoldCompanyGeometry';
-import { usesCompactPublicCompanyLabels } from '../../public/publicSoldCompanyLabelPolicy';
+import { groupMarkerAnchor, preparePublicSoldCompanyGeometry, type PublicSoldCompanyGroupInput } from '../../public/publicSoldCompanyGeometry';
+import { usesPortraitPublicFraming } from '../../public/publicCameraFraming';
 import { PublicScenePolicyContext, usePublicScenePolicy } from './PublicScenePolicyContext';
 import { PublicContextGroup, PublicMaterialPool } from './PublicContextGroup';
-import { PublicSoldCompanyLabels } from './PublicSoldCompanyLabels';
+import { PublicSoldContours } from './PublicSoldContours';
+import { buildLotRowLayout, type RowAnchor } from '../../utils/lotRowAnchors';
 import { PublicLotNumbers, PublicMapLabelLayoutFrame } from './PublicLotNumbers';
 import { PublicMapLabelLayout } from './publicMapLabelLayout';
 import type { PublicMapInventory } from '../../public/publicMapTypes';
@@ -1584,6 +1585,7 @@ function BatchedLots({
   segmentByEntity,
   salesSelectedLotIds,
   groupedPublicEntityIds,
+  markerAnchors,
   onSelect,
   onHover,
   onFocus,
@@ -1602,6 +1604,7 @@ function BatchedLots({
   /** Espaços no carrinho de Vendas: realce forte, sem alterar geometria. */
   salesSelectedLotIds: ReadonlySet<string>;
   groupedPublicEntityIds: ReadonlySet<string>;
+  markerAnchors: ReadonlyMap<string, RowAnchor>;
   onSelect: (id: string) => void;
   onHover: (id: string | null) => void;
   onFocus: () => void;
@@ -1630,12 +1633,14 @@ function BatchedLots({
   const entryByEntity = useMemo(() => new Map(entries.map((entry) => [entry.entity.id, entry])), [entries]);
   const lockSurfaces = useMemo(() => entries.map(({ entity, lot }) => {
     const confirmation = isExternalPresentationLot(entity, lot);
-    const grouped = groupedPublicEntityIds.has(entity.id);
+    const aligned = markerAnchors.get(entity.id);
     return {
-      id: entity.id, status: lot.status, logoUrl: grouped ? null : lot.saleLogoUrl, geometry: entity.geometry,
-      confirmation, hideMarker: grouped || (Boolean(publicPolicy) && confirmation),
+      id: entity.id, status: lot.status, logoUrl: publicPolicy ? null : lot.saleLogoUrl, geometry: entity.geometry,
+      confirmation: confirmation || Boolean(publicPolicy && entity.classification === 'SELLABLE_LOT'),
+      preferredAnchor: aligned?.point, aligned,
+      hideMarker: Boolean(lot.cession) || lot.publicSaleConfirmed === false || (groupedPublicEntityIds.has(entity.id) && !aligned),
     };
-  }), [entries, groupedPublicEntityIds, publicPolicy]);
+  }), [entries, groupedPublicEntityIds, markerAnchors, publicPolicy]);
   const inspectionOutline = useMemo(() => {
     if (publicPolicy || !saleInspectionLotIds.size) return null;
     const positions = entries.filter(entry => saleInspectionLotIds.has(entry.lot.id)).flatMap(({ entity }) => (
@@ -2335,7 +2340,7 @@ function CameraRig({
       && publicPolicy.interactiveEntityIds.has(entity.id));
   }, [exteriorRenderedEntities, interiorEntity, publicCompanyFocus, publicPolicy]);
   const publicAreaFraming = publicCompanyPresentation
-    && usesCompactPublicCompanyLabels(size.width, typeof window === 'undefined' ? size.height : window.innerHeight)
+    && usesPortraitPublicFraming(size.width, typeof window === 'undefined' ? size.height : window.innerHeight)
     ? PUBLIC_COMPANY_PORTRAIT_FRAMING : PUBLIC_FOCUS_FRAMING;
   const framingSegment = activeSegment ?? (publicFocusEntities.length > 0 ? publicAreaFraming : null);
   const framingSegmentEntities = publicFocusEntities.length > 0
@@ -5455,7 +5460,7 @@ export const CommercialParkScene = memo(function Scene({
       && (layerOpacity[entity.layerId] ?? 1) > 0.015)
     : [], [exteriorRenderedEntities, interactiveEntityIds, layerOpacity, layerVisibility, publicLabelsActive, publicPolicy]);
   const publicCompanyGeometry = useMemo(() => publicCompanyLayerActive && publicCompanyGroups?.length && publicDisplayedLotEntities.length
-    ? measureCommercialMapSync('public-company-geometry', () => preparePublicSoldCompanyGeometry(publicCompanyGroups, publicDisplayedLotEntities, publicPolicy?.mode === 'public-park'))
+    ? measureCommercialMapSync('public-company-geometry', () => preparePublicSoldCompanyGeometry(publicCompanyGroups, publicDisplayedLotEntities, true))
     : [], [publicCompanyLayerActive, publicCompanyGroups, publicDisplayedLotEntities, publicPolicy?.mode]);
   const groupedPublicEntityIds = useMemo(() => publicCompanyGeometry.length
     ? new Set(publicCompanyGeometry.flatMap(group => group.entityIds))
@@ -5521,12 +5526,6 @@ export const CommercialParkScene = memo(function Scene({
     return anchors;
   }, [canInspectEntity, circulationEntities, entityFiltersActive, gastronomyStructures, layerOpacity,
     layerVisibility, packageByAnchor, positionedGastronomyEntities, presentedMatchingEntityIds, salesModeActive, structuralEntities]);
-  const cessionAnchors = useMemo(() => lotEntries.flatMap(({ entity, lot }) => {
-    if (!lot.cession || !canInspectEntity(entity.id)
-      || layerVisibility[entity.layerId] === false || (layerOpacity[entity.layerId] ?? 1) <= .015
-      || (entityFiltersActive && !presentedMatchingEntityIds.has(entity.id))) return [];
-    return [{ entity, fenasoja: lot.cession.marker === 'FENASOJA' }];
-  }), [lotEntries, canInspectEntity, layerVisibility, layerOpacity, entityFiltersActive, presentedMatchingEntityIds]);
   const cameraFramingEntities = useMemo(() => [
     ...exteriorRenderedEntities,
     ...[...positionedGastronomyEntities.values()].filter(entity => layerVisibility[entity.layerId] !== false),
@@ -5611,6 +5610,34 @@ export const CommercialParkScene = memo(function Scene({
   const externalMarkerObstacles = useMemo(() => publicPolicy ? lotLockObstacles
     : [...lotLockObstacles, ...territorialVegetationObstacles.map(polygon => polygon[0])],
   [lotLockObstacles, publicPolicy, territorialVegetationObstacles]);
+  const rowLayout = useMemo(() => buildLotRowLayout(lotEntries
+    .filter(({ entity }) => entity.classification === 'SELLABLE_LOT')
+    .map(({ entity, lot }) => ({
+      id: entity.id, block: [entity.segmentId ?? '', lot.block ?? entity.parentEntityId ?? ''].join('/'),
+      gridParent: entity.metadata.cartographicAreaOnly === true ? entity.parentEntityId ?? undefined : undefined,
+      rings: entity.geometry.coordinates,
+    })), lotLockObstacles), [lotEntries, lotLockObstacles]);
+  const markerAnchors = useMemo(() => {
+    const result = new Map<string, RowAnchor>();
+    for (const { entity, lot } of lotEntries) {
+      if ((!lot.cession && lot.status !== 'SOLD') || groupedPublicEntityIds.has(entity.id)) continue;
+      const anchor = rowLayout.locate(entity.id);
+      if (anchor) result.set(entity.id, anchor);
+    }
+    for (const group of publicCompanyGeometry) {
+      const anchor = groupMarkerAnchor(group, rowLayout);
+      if (anchor) result.set(anchor.id, anchor);
+    }
+    return result;
+  }, [groupedPublicEntityIds, lotEntries, publicCompanyGeometry, rowLayout]);
+  const cessionAnchors = useMemo(() => lotEntries.flatMap(({ entity, lot }) => {
+    if (!lot.cession || !canInspectEntity(entity.id)
+      || layerVisibility[entity.layerId] === false || (layerOpacity[entity.layerId] ?? 1) <= .015
+      || (entityFiltersActive && !presentedMatchingEntityIds.has(entity.id))) return [];
+    const anchor = markerAnchors.get(entity.id);
+    return anchor ? [{ entity, anchor, fenasoja: lot.cession.marker === 'FENASOJA' }] : [];
+  }), [lotEntries, markerAnchors, canInspectEntity, layerVisibility, layerOpacity, entityFiltersActive, presentedMatchingEntityIds]);
+
   const territorialExteriorObstacles = useMemo(() => {
     if (publicPolicy) return [];
     const localRing = (points: readonly (readonly [number, number])[]) => points.map(point => {
@@ -6009,6 +6036,7 @@ export const CommercialParkScene = memo(function Scene({
         confirmationObstacles={externalMarkerObstacles}
         salesSelectedLotIds={interactiveEntityIds ? EMPTY_PUBLIC_SALES : salesSelectedLotIds}
         groupedPublicEntityIds={groupedPublicEntityIds}
+        markerAnchors={markerAnchors}
         entries={lotEntries}
         selectedEntityId={selectedEntityId}
         hoveredEntityId={hoveredEntityId}
@@ -6022,15 +6050,13 @@ export const CommercialParkScene = memo(function Scene({
         onFocus={handleEntityFocus}
         onCursor={setCanvasCursor}
       />
-      {publicCompanyGeometry.length > 0 && <PublicSoldCompanyLabels
+      {publicCompanyGeometry.length > 0 && <PublicSoldContours
         groups={publicCompanyGeometry}
         selectedEntityId={selectedEntityId}
         hoveredEntityId={hoveredEntityId}
-        layout={publicLabelLayout}
-        stableParkLabels={publicPolicy?.mode === 'public-park'}
       />}
       {publicLabelLayout && publicLotNumberInventory && <PublicLotNumbers inventory={publicLotNumberInventory}
-        renderedEntities={publicDisplayedLotEntities} selectedEntityId={selectedEntityId} layout={publicLabelLayout} />}
+        renderedEntities={publicDisplayedLotEntities} selectedEntityId={selectedEntityId} layout={publicLabelLayout} markerAnchors={markerAnchors} />}
       </group>
       <PavilionConnectedComplex
         entities={pavilionComplexEntities}

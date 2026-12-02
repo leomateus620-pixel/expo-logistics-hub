@@ -1,5 +1,5 @@
 import { Ban } from 'lucide-react';
-import brand from './park/fenasoja.webp';
+import brand from '@/assets/brand/fenasoja-symbol-144.webp';
 import type { CSSProperties } from 'react';
 import { COMMERCIAL_MAP_SEGMENTS } from '../data/commercialMapSegments';
 import { STATUS_CONFIG } from '../constants';

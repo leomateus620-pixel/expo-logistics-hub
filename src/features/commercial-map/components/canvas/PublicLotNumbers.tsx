@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import type { RowAnchor } from '../../utils/lotRowAnchors';
 import type { MapEntity } from '../../types';
 import type { PublicMapInventory } from '../../public/publicMapTypes';
 import { PUBLIC_NUMBER_STYLES, type PublicNumberAvailability } from '../../public/publicLotNumberStyle';
@@ -138,11 +139,12 @@ function createBatch(texture: THREE.CanvasTexture, capacity: number) {
 
 /** The authorized inventory owns the text and its cadastral surface. The atlas
  * and instance buffers survive status changes and camera movement. */
-export function PublicLotNumbers({ inventory, renderedEntities, selectedEntityId, layout }: {
+export function PublicLotNumbers({ inventory, renderedEntities, selectedEntityId, layout, markerAnchors }: {
   inventory: Pick<PublicMapInventory, 'entities' | 'lots'>;
   renderedEntities: readonly MapEntity[];
   selectedEntityId: string | null;
   layout: PublicMapLabelLayout;
+  markerAnchors?: ReadonlyMap<string, RowAnchor>;
 }) {
   const gl = useThree(state => state.gl);
   const invalidate = useThree(state => state.invalidate);
@@ -181,7 +183,7 @@ export function PublicLotNumbers({ inventory, renderedEntities, selectedEntityId
       visibleCount = 0;
       rendered.length = 0;
       for (const label of labels) {
-        label.fits = project(label.surface, frame, label.cell.width, label === selected);
+        label.fits = project(label.surface, frame, label.cell.width, label === selected, markerAnchors?.get(label.entityId)?.point);
         if (label.fits && label.surface.detailed) frame.detailedLots.set(label.entityId, label.surface.rect);
         if (!label.fits) label.surface.detailed = false;
       }
@@ -200,7 +202,7 @@ export function PublicLotNumbers({ inventory, renderedEntities, selectedEntityId
       unregisterLots();
       invalidate();
     };
-  }, [batch, gl, invalidate, labels, layout, project, selectedEntityId]);
+  }, [batch, gl, invalidate, labels, layout, markerAnchors, project, selectedEntityId]);
 
   useLayoutEffect(() => () => {
     if (commercialMapDiagnosticsEnabled) delete gl.domElement.dataset.commercialMapLotNumbers;

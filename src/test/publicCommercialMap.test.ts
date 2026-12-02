@@ -108,10 +108,11 @@ describe('payload público respeita a allowlist comercial', () => {
     expect(canvasLot.currentBuyer).toBeNull();
   });
 
-  it('repassa somente o comprador de lote vendido ao canvas', () => {
+  it('repassa apenas o estado confirmado da venda ao canvas', () => {
     const canvasLot = toCanvasLot({ ...lot, availability: 'SOLD', buyerName: '  Leonardo  ' });
     expect(canvasLot.status).toBe('SOLD');
-    expect(canvasLot.currentBuyer).toBe('Leonardo');
+    expect(canvasLot.publicSaleConfirmed).toBe(true);
+    expect(canvasLot.currentBuyer).toBeNull();
     expect(canvasLot.activeContractNumber).toBeNull();
     expect(canvasLot.salespersonName).toBeNull();
   });

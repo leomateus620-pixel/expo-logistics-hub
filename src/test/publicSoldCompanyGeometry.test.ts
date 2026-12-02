@@ -1,8 +1,9 @@
-import polygonClipping from 'polygon-clipping';
+import { buildLotRowLayout } from '@/features/commercial-map/utils/lotRowAnchors';
+import { lotPointClearance } from '@/features/commercial-map/utils/soldLotPresentation';
 import { describe, expect, it } from 'vitest';
 import { OFFICIAL_2026_CARTOGRAPHIC_LOT_GAP, OFFICIAL_REFERENCE_ENTITIES } from '@/features/commercial-map/data/officialReference2026';
 import {
-  fitPublicCompanyFootprint,
+  groupMarkerAnchor,
   preparePublicSoldCompanyGeometry,
   type PublicSoldCompanyGeometry,
 } from '@/features/commercial-map/public/publicSoldCompanyGeometry';
@@ -14,17 +15,22 @@ const rect = (x: number, z: number, width: number, depth: number): Coordinate[] 
 const entity = (id: string, rings: Coordinate[][], elevation = 0) => ({
   id, geometry: { type: 'Polygon', coordinates: rings, elevation, extrusionHeight: .025 },
 } as MapEntity);
-const group = (entityIds: string[], key = 'group', tradeName: string | null = 'KF') => ({ key, entityIds, tradeName });
+const group = (entityIds: string[], key = 'group') => ({ key, entityIds });
 const addSegments = (geometry: PublicSoldCompanyGeometry) => Array.from({ length: geometry.contourPositions.length / 6 }, (_, index) => (
   geometry.contourPositions.slice(index * 6, index * 6 + 6)
 ));
 
-function expectWholeFootprintInside(geometry: PublicSoldCompanyGeometry, aspectRatio: number) {
-  const fit = fitPublicCompanyFootprint(geometry, aspectRatio);
-  expect(fit).not.toBeNull();
-  const { footprint, componentIndex } = fit!;
-  expect(polygonClipping.difference([footprint], geometry.components[componentIndex].rings)).toEqual([]);
-  return fit!;
+function expectSupportedMarker(geometry: PublicSoldCompanyGeometry, lots: MapEntity[]) {
+  const layout = buildLotRowLayout(lots.map(lot => ({
+    id: lot.id, block: lot.parentEntityId ?? 'group', rings: lot.geometry.coordinates,
+    gridParent: lot.metadata?.cartographicAreaOnly ? lot.parentEntityId ?? undefined : undefined,
+  })));
+  const anchor = groupMarkerAnchor(geometry, layout);
+  expect(anchor).toBeDefined();
+  const supporting = lots.find(lot => lot.id === anchor!.id)!;
+  expect(lotPointClearance(anchor!.point, supporting.geometry.coordinates)).toBeGreaterThan(0);
+  expect(lotPointClearance(anchor!.point, geometry.components[0].rings)).toBeGreaterThan(0);
+  return anchor!;
 }
 
 describe('public sold company cadastral composition', () => {
@@ -38,52 +44,46 @@ describe('public sold company cadastral composition', () => {
     expect(geometry.components[0].area).toBeCloseTo(60);
     expect(addSegments(geometry)).toHaveLength(4);
     expect(addSegments(geometry).filter(([x, , , toX]) => x === toX).map(([x]) => x).sort((a, b) => a - b)).toEqual([0, 15]);
-    expectWholeFootprintInside(geometry, 1.8);
+    expect(expectSupportedMarker(geometry, lots).id).toBe('b');
     expect(JSON.stringify(lots)).toBe(original);
   });
 
-  it('keeps the other side of a road distinct and anchors the name inside the component with usable space', () => {
-    const lots = [entity('main', [rect(0, 0, 8, 5)]), entity('remote', [rect(12, 0, 3, 4)]), entity('context', [rect(8, 0, 4, 5)])];
-    // The context entity is out of scope even when it would bridge the gap.
-    const [geometry] = preparePublicSoldCompanyGeometry([group(['main', 'remote', 'context'])], lots.slice(0, 2));
-    expect(geometry.entityIds).toEqual(['main', 'remote']);
-    expect(geometry.components.map(component => component.area)).toEqual([40, 12]);
-    expect(addSegments(geometry)).toHaveLength(8);
-    const fit = expectWholeFootprintInside(geometry, 2);
-    expect(fit.componentIndex).toBe(0);
-    expect(fit.anchor[0]).toBeGreaterThan(0);
-    expect(fit.anchor[0]).toBeLessThan(8);
+  it('keeps one supported marker per side of a road, excluding an unpublished bridge', () => {
+    const lots = [entity('main', [rect(0, 0, 8, 5)]), entity('remote', [rect(12, 0, 3, 4)])];
+    const parts = preparePublicSoldCompanyGeometry([group(['main', 'remote', 'context'])], lots, true);
+    expect(parts.map(part => part.entityIds)).toEqual([['main'], ['remote']]);
+    expect(parts.map(part => part.components[0].area)).toEqual([40, 12]);
+    for (const part of parts) {
+      expect(addSegments(part)).toHaveLength(4);
+      expect(expectSupportedMarker(part, lots).id).toBe(part.entityIds[0]);
+    }
   });
 
-  it('preserves the open notch in an L and fits the complete widened text rectangle', () => {
+  it('keeps the confirmation clear of the open notch in an L', () => {
     const lots = [entity('long', [rect(0, 0, 12, 4)]), entity('arm', [rect(0, 4, 4, 8)])];
     const [geometry] = preparePublicSoldCompanyGeometry([group(['arm', 'long'])], lots);
     expect(geometry.components).toHaveLength(1);
     expect(geometry.components[0].area).toBe(80);
     expect(addSegments(geometry)).toHaveLength(6);
-    expectWholeFootprintInside(geometry, 5.5);
-    expectWholeFootprintInside(geometry, 2.6);
+    expectSupportedMarker(geometry, lots);
   });
 
-  it('draws an enclosed hole and keeps even a full-width label out of it', () => {
+  it('draws an enclosed hole and keeps the marker outside it', () => {
     const lot = entity('courtyard', [rect(0, 0, 10, 10), rect(3, 3, 4, 4)]);
     const [geometry] = preparePublicSoldCompanyGeometry([group([lot.id])], [lot]);
     expect(geometry.components[0].rings).toHaveLength(2);
     expect(geometry.components[0].area).toBe(84);
     expect(addSegments(geometry)).toHaveLength(8);
-    expectWholeFootprintInside(geometry, 1.5);
-    expectWholeFootprintInside(geometry, 4.4);
+    expectSupportedMarker(geometry, [lot]);
   });
 
-  it('fits a rotated narrow strip and keeps identical names in independent groups', () => {
+  it('fits a rotated narrow strip and preserves independent group identities', () => {
     const rotate = ([x, z]: Coordinate): Coordinate => [(x - z) * Math.SQRT1_2, (x + z) * Math.SQRT1_2];
     const narrow = entity('narrow', [rect(0, 0, 12, 1.5).map(rotate)]);
     const neighbor = entity('same-name', [rect(50, 50, 5, 5)]);
     const geometries = preparePublicSoldCompanyGeometry([group(['narrow'], 'one'), group(['same-name'], 'two')], [neighbor, narrow]);
     expect(geometries.map(geometry => geometry.key)).toEqual(['one', 'two']);
-    const fit = expectWholeFootprintInside(geometries[0], 7);
-    expect(fit.width).toBeGreaterThan(6);
-    expect(Math.abs(Math.sin(fit.angle - Math.PI / 4))).toBeLessThan(.01);
+    expectSupportedMarker(geometries[0], [narrow]);
   });
 
   it('joins the documented inset between the four P-09–12 grid parcels without moving their outside outline', () => {
@@ -97,7 +97,7 @@ describe('public sold company cadastral composition', () => {
     const minX = Math.min(...xs), maxX = Math.max(...xs);
     const minZ = Math.min(...zs), maxZ = Math.max(...zs);
 
-    const [geometry] = preparePublicSoldCompanyGeometry([group(lots.map(lot => lot.id), 'p-grid', 'FOROESTE')], lots);
+    const [geometry] = preparePublicSoldCompanyGeometry([group(lots.map(lot => lot.id), 'p-grid')], lots);
     expect(geometry.components).toHaveLength(1);
     expect(geometry.components[0].rings).toHaveLength(1);
     expect(geometry.components[0].area).toBeCloseTo((maxX - minX) * (maxZ - minZ), 10);
@@ -105,16 +105,8 @@ describe('public sold company cadastral composition', () => {
     const outer = geometry.components[0].rings[0];
     expect(outer).toHaveLength(4);
     expect(outer.every(([x, z]) => (x === minX || x === maxX) && (z === minZ || z === maxZ))).toBe(true);
-    for (const aspectRatio of [2.2, 6]) {
-      const fit = expectWholeFootprintInside(geometry, aspectRatio);
-      expect(fit.angle).toBe(0);
-      expect(fit.anchor[0]).toBeCloseTo((minX + maxX) / 2, 7);
-      expect(fit.anchor[1]).toBeCloseTo((minZ + maxZ) / 2, 7);
-    }
-    const full = fitPublicCompanyFootprint(geometry, 2.2)!;
-    const compact = fitPublicCompanyFootprint(geometry, 1.6, { fixedPlacement: full, maxMargin: .10 });
-    expect(compact).toMatchObject({ anchor: full.anchor, angle: full.angle, componentIndex: full.componentIndex });
-    expect(polygonClipping.difference([compact!.footprint], geometry.components[full.componentIndex].rings)).toEqual([]);
+    const marker = expectSupportedMarker(geometry, lots);
+    expect(marker.clearance).toBeGreaterThan(0); // The seam itself is never a supporting lot.
     expect(JSON.stringify(lots.map(lot => lot.geometry))).toBe(before);
   });
 
@@ -140,20 +132,14 @@ describe('public sold company cadastral composition', () => {
     companies.forEach(company => expect(company.components[0].area).toBeCloseTo(8, 10));
   });
 
-  it('uses the horizontal axis when a steeply turned box offers only a modest size gain', () => {
-    const lot = entity('almost-square', [rect(0, 0, 5, 6)]);
-    const [geometry] = preparePublicSoldCompanyGeometry([group([lot.id])], [lot]);
-    expect(expectWholeFootprintInside(geometry, 3.6).angle).toBe(0);
-  });
-
   it('keeps a nameless perimeter, ignores malformed records, and preserves different elevations on a shared outside edge', () => {
     const low = entity('low', [rect(0, 0, 4, 4)]);
     const high = entity('high', [rect(4, 0, 4, 4)], 2);
     const invalid = entity('invalid', [[[20, 20], [20, 20], [20, 20]]]);
-    const [geometry] = preparePublicSoldCompanyGeometry([group(['low', 'high', 'invalid'], 'nameless', null)], [low, high, invalid]);
+    const [geometry] = preparePublicSoldCompanyGeometry([group(['low', 'high', 'invalid'], 'nameless')], [low, high, invalid]);
     expect(geometry.entityIds).toEqual(['high', 'low']);
     expect(geometry.components).toHaveLength(1);
-    expect(fitPublicCompanyFootprint(geometry, 2)).toBeNull();
+    expectSupportedMarker(geometry, [low, high]);
     expect(addSegments(geometry).filter(([, , z, , , endZ]) => z === 0 && endZ === 0).map(([, y]) => y).sort((a, b) => a - b)).toEqual([.097, 2.097]);
     expect(addSegments(geometry).some(([x, , , endX]) => x === 4 && endX === 4)).toBe(false);
   });

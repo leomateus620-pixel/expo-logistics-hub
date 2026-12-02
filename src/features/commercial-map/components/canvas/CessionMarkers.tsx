@@ -1,12 +1,15 @@
+import fairSymbol from '@/assets/brand/fenasoja-symbol-144.webp';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { CanvasTexture, Matrix4, Sprite, SpriteMaterial, SRGBColorSpace, TextureLoader, Vector3, type PerspectiveCamera } from 'three';
 import type { MapEntity } from '../../types';
 import { lotPresentationTop } from '../../utils/externalLotPresentation';
-import { safeLotAnchor } from '../../utils/soldLotPresentation';
+import type { RowAnchor } from '../../utils/lotRowAnchors';
+import { groundSprite } from './groundMarkerProjection';
+import { cessionMarkMaxPixels, fairMarkSizeLimit } from './cessionMarkerSize';
 import { createMapSurfaceProjector, levelMapSurface } from './projectMapSurface';
 
-type Marker = { entity: MapEntity; fenasoja: boolean };
+type Marker = { entity: MapEntity; fenasoja: boolean; anchor: RowAnchor };
 
 const noRaycast = () => undefined;
 
@@ -42,8 +45,9 @@ export function CessionMarkers({ entries }: { entries: readonly Marker[] }) {
   useEffect(() => {
     if (!needsLogo) { setLogo(undefined); return; }
     let mounted = true;
-    const texture = new TextureLoader().load(import.meta.env.BASE_URL + 'maps/fenasoja-cession-marker.webp', () => {
+    const texture = new TextureLoader().load(fairSymbol, () => {
       if (!mounted) return;
+      texture.anisotropy = 1;
       setLogo(texture);
       invalidate();
     });
@@ -51,26 +55,27 @@ export function CessionMarkers({ entries }: { entries: readonly Marker[] }) {
     return () => { mounted = false; texture.dispose(); };
   }, [invalidate, needsLogo]);
   const materials = useMemo(() => ({
-    Fenasoja: new SpriteMaterial({ map: logo, toneMapped: false, transparent: true, depthWrite: false }),
-    ceded: new SpriteMaterial({ map: ban, toneMapped: false, transparent: true, depthWrite: false }),
+    Fenasoja: groundSprite(new SpriteMaterial({ map: logo, toneMapped: false, transparent: true, depthWrite: false })),
+    ceded: groundSprite(new SpriteMaterial({ map: ban, toneMapped: false, transparent: true, depthWrite: false })),
   }), [ban, logo]);
   useEffect(() => () => {
     materials.Fenasoja.dispose();
     materials.ceded.dispose();
   }, [materials]);
-  const markers = useMemo(() => entries.flatMap(({ entity, fenasoja }) => {
+  const markers = useMemo(() => entries.flatMap(({ entity, fenasoja, anchor }) => {
     const rings = entity.geometry.coordinates;
-    const anchor = safeLotAnchor(rings);
     const map = fenasoja ? logo : ban;
-    if (!anchor || !map) return [];
+    if (!map) return [];
     const top = lotPresentationTop(entity);
-    const center = new Vector3(anchor.point[0], top + .025, anchor.point[1]);
+    const center = new Vector3(anchor.point[0], top + .095, anchor.point[1]);
     const sprite = new Sprite(fenasoja ? materials.Fenasoja : materials.ceded);
     sprite.name = fenasoja ? 'cession-fenasoja' : 'cession-prohibition';
     sprite.position.copy(center);
+    sprite.userData.entityId = entity.id;
+    sprite.renderOrder = 5;
     sprite.visible = false;
     sprite.raycast = noRaycast;
-    return [{ id: entity.id, center, sprite, fit: createMapSurfaceProjector(levelMapSurface(rings, top + .025)) }];
+    return [{ id: entity.id, fenasoja, center, sprite, availablePixels: 0, fit: createMapSurfaceProjector(levelMapSurface(rings, top + .095)) }];
   }), [ban, entries, logo, materials]);
 
   const matrix = useMemo(() => new Matrix4(), []);
@@ -83,10 +88,17 @@ export function CessionMarkers({ entries }: { entries: readonly Marker[] }) {
     const last = prior.current;
     if (last?.markers === markers && last.height === size.height && last.width === size.width && last.projection.equals(matrix)) return;
     prior.current = { markers, height: size.height, width: size.width, projection: (last?.projection ?? new Matrix4()).copy(matrix) };
-    for (const { center, sprite, fit } of markers) {
-      const projected = fit(center, matrix, size.width, size.height);
-      const pixels = Math.min(34, Math.floor((projected?.clearance ?? 0) * 1.55));
-      sprite.visible = pixels >= 6;
+    let fairPixels = cessionMarkMaxPixels;
+    for (const marker of markers) {
+      const projected = marker.fit(marker.center, matrix, size.width, size.height, !marker.fenasoja);
+      marker.availablePixels = projected ? Math.min(cessionMarkMaxPixels, projected.clearance * 1.65) : 0;
+      if (marker.fenasoja && projected) {
+        fairPixels = Math.min(fairPixels, fairMarkSizeLimit(projected, size.width, size.height));
+      }
+    }
+    for (const { center, sprite, fenasoja, availablePixels } of markers) {
+      const pixels = fenasoja && availablePixels > 0 ? fairPixels : availablePixels;
+      sprite.visible = pixels >= 1;
       if (!sprite.visible) continue;
       const depth = (camera as PerspectiveCamera).isPerspectiveCamera
         ? -cameraPoint.copy(center).applyMatrix4(camera.matrixWorldInverse).z : 1;

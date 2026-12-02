@@ -11,6 +11,7 @@ import {
   type SaleContract, type SaleOrderDetail, type SaleOrderSummary,
 } from '@/features/commercial-map/dashboard/salesOrders/salesOrdersService';
 import { useSalesOrdersUiStore } from '@/features/commercial-map/dashboard/salesOrders/useSalesOrdersUiStore';
+import { cessionDetail } from '@/features/commercial-map/cessions/cessionService';
 import * as salesPresentation from '@/features/commercial-map/dashboard/salesOrders/salesOrdersPresentation';
 
 vi.mock('@/features/commercial-map/dashboard/salesOrders/salesOrdersService', async (importOriginal) => ({
@@ -19,6 +20,12 @@ vi.mock('@/features/commercial-map/dashboard/salesOrders/salesOrdersService', as
   fetchSaleOrderDetail: vi.fn(), fetchSaleOrderRevisions: vi.fn(),
 }));
 vi.mock('@/features/commercial-map/services/commercialMapService', () => ({ getContractSignedUrl: vi.fn() }));
+
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'viewer' } }) }));
+vi.mock('@/features/commercial-map/cessions/cessionService', async importOriginal => ({
+  ...await importOriginal<typeof import('@/features/commercial-map/cessions/cessionService')>(),
+  cessionDetail: vi.fn(),
+}));
 
 // Data exists only in this component test: no application fixture or persisted sales.
 const record: SaleOrderSummary = {
@@ -108,6 +115,28 @@ afterEach(() => {
 });
 
 describe('espaço dedicado de vendas e contratos', () => {
+  it('abre a categoria pelo filtro e consulta a operação original com a permissão vigente', async () => {
+    const operation = { id: 'cession-original', beneficiary: 'Feira', purpose: 'Palco de teste', marker: 'FENASOJA' as const };
+    const lot = { ...data.lots[2], block: 'S', lotNumber: '18', cession: operation, officialAreaSqm: 40 };
+    const entity = { ...data.entities[3], publicIdentifier: 'Q-S-18', metadata: {}, segmentId: 'exporural', segmentSource: 'database' as const };
+    vi.mocked(cessionDetail).mockResolvedValue({ ...operation, orgId: 'test-org', createdAt: '2026-10-01',
+      lots: [], total: 0, versions: [] });
+    mount({ onViewLot: vi.fn(), canManageContracts: false, data: { entities: [entity], lots: [lot] } });
+    await screen.findByText(record.reference);
+    expect(screen.queryByText(operation.purpose)).toBeNull();
+    expect(cessionDetail).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: 'Espaços cedidos' }));
+    const category = screen.getByRole('region', { name: 'Espaços cedidos' });
+    expect(within(category).getByText(operation.purpose)).toBeInTheDocument();
+    expect(within(category).getByText('Exporural · Quadra S').parentElement).toHaveTextContent('18');
+    expect(await within(category).findByText('Aguardando anexo')).toBeInTheDocument();
+    expect(screen.queryByText(record.reference)).toBeNull();
+    await userEvent.click(within(category).getByRole('button', { name: 'Consultar operação' }));
+    const dialog = await screen.findByRole('dialog', { name: operation.purpose });
+    expect(within(dialog).queryByRole('button', { name: /anexar|assinar/i })).toBeNull();
+    expect(cessionDetail).toHaveBeenCalledWith(operation.id);
+  });
+
   it('mantém os cartões estáveis em mudanças visuais e atualiza o registro quando os dados mudam', async () => {
     const view = mount();
     await screen.findByText(record.reference);

@@ -22,6 +22,7 @@ export interface SoldLotSurface {
   geometry: Pick<PolygonGeometry, 'coordinates' | 'elevation' | 'extrusionHeight'>;
   /** Optional cadastral-space anchor away from an existing central number. */
   preferredAnchor?: Coordinate;
+  aligned?: { point: Coordinate; clearance: number };
 }
 
 export interface SoldLockPlacement {
@@ -107,9 +108,9 @@ export function placeSoldLock(surface: SoldLotSurface, obstacles: readonly Coord
     && Math.max(...ring.map(p => p[0])) > minX && Math.min(...ring.map(p => p[1])) < maxZ && Math.max(...ring.map(p => p[1])) > minZ);
   const preferredClearance = surface.preferredAnchor
     ? lotPointClearance(surface.preferredAnchor, surface.geometry.coordinates, nearby) : 0;
-  const anchor = surface.preferredAnchor && preferredClearance > 0
+  const anchor = surface.aligned ?? (surface.preferredAnchor && preferredClearance > 0
     ? { point: surface.preferredAnchor, clearance: preferredClearance }
-    : safeLotAnchor(surface.geometry.coordinates, nearby);
+    : safeLotAnchor(surface.geometry.coordinates, nearby));
   if (!anchor) return null;
   const height = Math.max(0.025, surface.geometry.extrusionHeight);
   // Includes the lot's existing bevel. No screen-space growth at distant zoom.

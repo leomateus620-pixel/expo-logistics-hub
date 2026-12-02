@@ -77,8 +77,6 @@ export const getLots = (view: string | null, signal: AbortSignal): Promise<ParkL
   rpc('inventory', { _view: view }, signal);
 export const getDetail = (scope: string, lot: string, signal: AbortSignal): Promise<ParkLotDetail> =>
   rpc('lot', { _view: scope, _lot: lot }, signal);
-export const getParkMarks = (signal: AbortSignal): Promise<Record<string, string>> =>
-  rpc('marks', { _view: null }, signal);
 export const resolveParkQr = (code: string, signal: AbortSignal): Promise<'active' | 'expired' | 'unavailable' | null> =>
   rpc('qr_resolve', { _code: code }, signal);
 export const trackPark = (view: string | null, event: 'visit' | 'list_ready' | 'map_ready' | 'detail') =>

@@ -12,6 +12,7 @@ export interface CommercialPavilionModuleVisualState {
   lotId: string | null;
   status: CommercialStatus | null;
   logoUrl?: string | null;
+  publicSaleConfirmed?: boolean;
   /** Identificação usada pelo carrinho de Vendas ao clicar no módulo. */
   publicIdentifier: string | null;
   displayName: string | null;
@@ -148,6 +149,7 @@ export function buildCommercialPavilionModuleVisualStateIndex(
           lotId: record.lot.id,
           status: record.lot.status,
           logoUrl: record.lot.saleLogoUrl,
+          publicSaleConfirmed: record.lot.publicSaleConfirmed,
           publicIdentifier: record.lot.publicIdentifier ?? record.entity.publicIdentifier ?? null,
           displayName: record.lot.displayName ?? null,
           block: record.lot.block ?? null,
