@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CronogramaEvent } from '@/components/cronograma-eventos/types';
 
-export const HARVEST_ANIMATION_DURATION_MS = 4_600;
-export const HARVEST_REDUCED_MOTION_DURATION_MS = 650;
+export const HARVEST_ANIMATION_DURATION_MS = 900;
+export const HARVEST_REDUCED_MOTION_DURATION_MS = 0;
 
 export type HarvestCompletionPhase = 'preparing' | 'harvesting';
 
@@ -31,24 +31,11 @@ export function mergeHarvestCompletionSnapshots(
   events: CronogramaEvent[],
   jobs: HarvestCompletionJobs,
 ) {
-  const activeJobs = Object.entries(jobs);
-  if (activeJobs.length === 0) return events;
-
-  const snapshots = new Map(activeJobs.map(([key, job]) => [key, job.event]));
-  const renderedKeys = new Set<string>();
-  const projected = events.map((event) => {
-    const key = getHarvestEventKey(event);
-    const snapshot = snapshots.get(key);
-    if (!snapshot) return event;
-    renderedKeys.add(key);
-    return snapshot;
+  if (!Object.keys(jobs).length) return events;
+  return events.map((event) => {
+    const job = jobs[getHarvestEventKey(event)];
+    return job && event.status === 'completed' ? job.event : event;
   });
-
-  activeJobs.forEach(([key, job]) => {
-    if (!renderedKeys.has(key)) projected.push(job.event);
-  });
-
-  return projected;
 }
 
 function prefersReducedMotion() {
@@ -107,6 +94,13 @@ export function useEventHarvestCompletion() {
       : HARVEST_ANIMATION_DURATION_MS;
     const startedAt = Date.now();
 
+    if (reducedMotion) {
+      moveFocusBeforeCardRemoval(key);
+      cancel(event);
+      onFinish?.(event);
+      return 0;
+    }
+
     setJobs((current) => ({
       ...current,
       [key]: { event, phase: 'harvesting', reducedMotion, startedAt },
@@ -128,7 +122,7 @@ export function useEventHarvestCompletion() {
     }, duration);
     timersRef.current.set(key, timer);
     return duration;
-  }, []);
+  }, [cancel]);
 
   useEffect(() => () => {
     timersRef.current.forEach((timer) => window.clearTimeout(timer));

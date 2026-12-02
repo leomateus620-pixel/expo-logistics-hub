@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -13,6 +14,8 @@ import {
   mergeHarvestCompletionSnapshots,
   useEventHarvestCompletion,
 } from '@/hooks/useEventHarvestCompletion';
+
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: null, loading: false }) }));
 
 const event: CronogramaEvent = {
   id: 'seed-event',
@@ -59,7 +62,7 @@ describe('harvest resume timing', () => {
     };
     const reducedMotionJob = { ...fullMotionJob, reducedMotion: true };
 
-    expect(getHarvestResumeDelay(fullMotionJob, startedAt + 2_150)).toBe(-2_150);
+    expect(getHarvestResumeDelay(fullMotionJob, startedAt + 350)).toBe(-350);
     expect(getHarvestResumeDelay(fullMotionJob, startedAt + 8_000)).toBe(-HARVEST_ANIMATION_DURATION_MS);
     expect(getHarvestResumeDelay(reducedMotionJob, startedAt + 8_000)).toBe(-HARVEST_REDUCED_MOTION_DURATION_MS);
   });
@@ -96,7 +99,25 @@ describe('orquestração da colheita de conclusão', () => {
     expect(onFinish).toHaveBeenCalledWith(event);
   });
 
-  it('usa a transição compacta e devolve o foco antes de remover o card', () => {
+  it('não reinsere eventos removidos nem esconde uma reabertura concorrente', () => {
+    const jobs = { [getHarvestEventKey(event)]: { event, phase: 'harvesting' as const, reducedMotion: false } };
+    expect(mergeHarvestCompletionSnapshots([], jobs)).toEqual([]);
+    const reopened = { ...event, title: 'Título atualizado', status: 'in_progress' as const };
+    expect(mergeHarvestCompletionSnapshots([reopened], jobs)).toEqual([reopened]);
+  });
+
+  it('descarta o efeito ao sair durante a transição', () => {
+    vi.useFakeTimers();
+    setReducedMotion(false);
+    const finish = vi.fn();
+    const { result, unmount } = renderHook(() => useEventHarvestCompletion());
+    act(() => { result.current.prepare(event); result.current.play(event, finish); });
+    unmount();
+    act(() => vi.runAllTimers());
+    expect(finish).not.toHaveBeenCalled();
+  });
+
+  it('devolve o foco imediatamente quando o movimento está reduzido', () => {
     vi.useFakeTimers();
     setReducedMotion(true);
     const panel = document.createElement('section');
@@ -152,14 +173,14 @@ describe('gatilho explícito no detalhe desktop', () => {
     const onComplete = vi.fn(() => completion);
     const onOpenChange = vi.fn();
     render(
-      <EventDrawer
+      <QueryClientProvider client={new QueryClient()}><EventDrawer
         event={event}
         open
         onOpenChange={onOpenChange}
         onSave={vi.fn()}
         onComplete={onComplete}
         canManage
-      />,
+      /></QueryClientProvider>,
     );
 
     const action = screen.getByRole('button', { name: 'Marcar concluído' });
@@ -179,19 +200,19 @@ describe('gatilho explícito no detalhe desktop', () => {
   it('mantém o detalhe e exibe a falha quando o backend rejeita a conclusão', async () => {
     const onOpenChange = vi.fn();
     render(
-      <EventDrawer
+      <QueryClientProvider client={new QueryClient()}><EventDrawer
         event={event}
         open
         onOpenChange={onOpenChange}
         onSave={vi.fn()}
         onComplete={vi.fn().mockRejectedValue(new Error('Falha controlada na conclusão'))}
         canManage
-      />,
+      /></QueryClientProvider>,
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Marcar concluído' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Falha controlada na conclusão');
+    expect((await screen.findByText('Falha controlada na conclusão')).closest('[role="alert"]')).toBeInTheDocument();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(onOpenChange).not.toHaveBeenCalledWith(false);
   });

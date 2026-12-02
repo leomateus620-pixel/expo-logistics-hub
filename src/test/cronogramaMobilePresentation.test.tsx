@@ -223,9 +223,9 @@ describe('linha do tempo móvel', () => {
     });
     expect(card).toHaveAttribute('aria-busy', 'true');
     expect(card).toHaveAttribute('data-reduced-motion', 'true');
-    expect(container.querySelector('.cronograma-harvest-animation.is-compact')).toBeInTheDocument();
-    expect(container.querySelector('.cronograma-harvest-cleared-strip')).toBeInTheDocument();
-    expect(container.querySelector('.cronograma-harvest-complete-seal')).toBeInTheDocument();
+    const indicator = container.querySelector('.cronograma-harvest-animation[data-compact]');
+    expect(indicator).toHaveTextContent('Concluído');
+    expect(indicator).toHaveAttribute('data-reduced-motion', 'true');
 
     fireEvent.click(card);
     expect(onOpen).not.toHaveBeenCalled();

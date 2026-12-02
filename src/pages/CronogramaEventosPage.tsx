@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, CalendarDays, CalendarOff, Loader2, RefreshCw } from 'lucide-react';
+import { AlertTriangle, CalendarDays, CalendarOff, History, Loader2, RefreshCw } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { CalendarMonthView } from '@/components/cronograma-eventos/CalendarMonthView';
@@ -171,11 +171,18 @@ export default function CronogramaEventosPage() {
   const timelinePositionRef = useRef({ x: 0, y: 0 });
   const workspacePositionRef = useRef({ x: 0, y: 0 });
   const workspaceTransitionRef = useRef(false);
-  const activeHarvestCountRef = useRef(0);
+  const pageMounted = useRef(false);
+  useEffect(() => {
+    pageMounted.current = true;
+    return () => { pageMounted.current = false; };
+  }, []);
   const completionAnimationEventKeyRef = useRef<string | null>(null);
   const selectedPresenceRef = useRef({ id: '', seenInData: false });
   const overlayOpenRef = useRef({ drawer: false, create: false, filters: false });
   const activeView = resolveCronogramaView(searchParams);
+  useEffect(() => {
+    if (activeView !== 'timeline') completionAnimationEventKeyRef.current = null;
+  }, [activeView]);
   // Ao recarregar ou voltar a uma aba antiga, o mês gravado no endereço é
   // posição antiga, não link direto: a agenda deve reabrir no mês atual.
   const staleTimelineCleanedRef = useRef(false);
@@ -221,26 +228,31 @@ export default function CronogramaEventosPage() {
     () => cronograma.events.map((event) => adaptCronogramaEvent(event, todayKey)),
     [cronograma.events, todayKey],
   );
-  const allAuthorizedEvents = useMemo(
-    () => mergeHarvestCompletionSnapshots(persistedEvents, harvestCompletion.jobs),
-    [harvestCompletion.jobs, persistedEvents],
-  );
   const events = useMemo(
-    () => filterCronogramaAgendaMode(allAuthorizedEvents, agendaMode),
-    [allAuthorizedEvents, agendaMode],
+    () => filterCronogramaAgendaMode(persistedEvents, agendaMode),
+    [persistedEvents, agendaMode],
   );
-  const eventBuckets = useMemo(
-    () => partitionCronogramaEvents(events, todayKey),
-    [events, todayKey],
-  );
+  const eventBuckets = useMemo(() => partitionCronogramaEvents(events, todayKey), [events, todayKey]);
+  // Only the outgoing timeline card retains its pre-save appearance. History follows the saved records.
+  const timelineJobs = useMemo(() => {
+    if (!Object.keys(harvestCompletion.jobs).length) return harvestCompletion.jobs;
+    const visible: typeof harvestCompletion.jobs = {};
+    for (const event of events) {
+      const key = getHarvestEventKey(event);
+      const job = harvestCompletion.jobs[key];
+      if (job && (job.phase === 'preparing' || event.status === 'completed')) visible[key] = job;
+    }
+    return visible;
+  }, [events, harvestCompletion.jobs]);
   const eventsForView = useMemo(() => {
     if (filters.scopeEventIds?.length) return events;
+    if (activeView === 'timeline' && Object.keys(timelineJobs).length) {
+      return partitionCronogramaEvents(mergeHarvestCompletionSnapshots(events, timelineJobs), todayKey).timeline;
+    }
     if (activeView === 'timeline') return eventBuckets.timeline;
     if (activeView === 'completed') return eventBuckets.completed;
-    // Pendências: a exclusão de concluídos/cancelados é aplicada pelo board,
-    // depois dos filtros globais — aqui a visão recebe o universo completo.
     return events;
-  }, [activeView, eventBuckets, events, filters.scopeEventIds]);
+  }, [activeView, eventBuckets, events, filters.scopeEventIds, timelineJobs, todayKey]);
   const workspaceIdentity = searchParams.get('workspace');
   const workspaceEvent = useMemo(() => (
     workspaceIdentity
@@ -325,7 +337,7 @@ export default function CronogramaEventosPage() {
     setSelectedEvent(null);
     const { x, y } = timelinePositionRef.current;
     window.setTimeout(() => window.scrollTo({ left: x, top: y, behavior: 'auto' }), 0);
-    if (!overlayOpenRef.current.create && !overlayOpenRef.current.filters && activeHarvestCountRef.current === 0) {
+    if (!overlayOpenRef.current.create && !overlayOpenRef.current.filters) {
       setPresentationLock(null);
     }
   }, [cronograma.isLoading, drawerOpen, overlayIsMobilePresentation, persistedEvents, selectedEvent]);
@@ -507,10 +519,10 @@ export default function CronogramaEventosPage() {
     const current = selectedEvent?.id || selectedEvent?.sourceKey;
     if (drawerOpen && current === deepLinkEvent) return;
     // Authorized direct links remain usable; an out-of-mode detail carries an explicit notice.
-    const match = allAuthorizedEvents.find((event) => event.id === deepLinkEvent || event.sourceKey === deepLinkEvent);
+    const match = persistedEvents.find((event) => event.id === deepLinkEvent || event.sourceKey === deepLinkEvent);
     if (!match) return;
     openEvent(match, deepLinkMode === 'edit');
-  }, [allAuthorizedEvents, cronograma.isLoading, deepLinkEvent, deepLinkMode, drawerOpen, openEvent, selectedEvent]);
+  }, [persistedEvents, cronograma.isLoading, deepLinkEvent, deepLinkMode, drawerOpen, openEvent, selectedEvent]);
 
 
   const openWorkspace = useCallback((event: CronogramaEvent) => {
@@ -571,7 +583,7 @@ export default function CronogramaEventosPage() {
             ) ? null : current
           ));
         }
-        if (!overlayOpenRef.current.create && !overlayOpenRef.current.drawer && !overlayOpenRef.current.filters && activeHarvestCountRef.current === 0) {
+        if (!overlayOpenRef.current.create && !overlayOpenRef.current.drawer && !overlayOpenRef.current.filters) {
           setPresentationLock(null);
         }
       }, overlayIsMobilePresentation ? 230 : 0);
@@ -606,7 +618,7 @@ export default function CronogramaEventosPage() {
     }
     setCreateOpen(false);
     window.setTimeout(() => {
-      if (!overlayOpenRef.current.create && !overlayOpenRef.current.drawer && !overlayOpenRef.current.filters && activeHarvestCountRef.current === 0) {
+      if (!overlayOpenRef.current.create && !overlayOpenRef.current.drawer && !overlayOpenRef.current.filters) {
         setPresentationLock(null);
       }
     }, overlayIsMobilePresentation ? 230 : 0);
@@ -619,7 +631,7 @@ export default function CronogramaEventosPage() {
       return;
     }
     window.setTimeout(() => {
-      if (!overlayOpenRef.current.create && !overlayOpenRef.current.drawer && !overlayOpenRef.current.filters && activeHarvestCountRef.current === 0) {
+      if (!overlayOpenRef.current.create && !overlayOpenRef.current.drawer && !overlayOpenRef.current.filters) {
         setPresentationLock(null);
       }
     }, 230);
@@ -682,73 +694,39 @@ export default function CronogramaEventosPage() {
         'A conclusão exige conexão com a base sincronizada. O evento foi mantido na Linha do tempo sem alterações.',
       );
     }
-    const completionSnapshot = event.status === 'completed'
-      && selectedEvent
-      && getHarvestEventKey(selectedEvent) === getHarvestEventKey(event)
-      ? selectedEvent
-      : event;
-    const shouldAnimate = completionAnimationEventKeyRef.current
-      === getHarvestEventKey(completionSnapshot);
-
-    if (!shouldAnimate) {
-      setCompletionAnnouncement(`Salvando a conclusão de ${completionSnapshot.title}.`);
-      try {
-        await handleSave({ ...event, status: 'completed' });
-        completionAnimationEventKeyRef.current = null;
-        setCompletionAnnouncement(`${completionSnapshot.title} foi movido para Eventos concluídos.`);
-        toast.success('Evento movido para Eventos concluídos.', {
-          description: completionSnapshot.title,
-          action: {
-            label: 'Ver concluídos',
-            onClick: () => setActiveView('completed'),
-          },
-        });
-        return;
-      } catch (error) {
-        setCompletionAnnouncement(`A conclusão de ${completionSnapshot.title} não foi aplicada.`);
-        throw error;
-      }
-    }
-
-    if (!harvestCompletion.prepare(completionSnapshot)) {
-      throw new Error('A conclusão deste evento já está em andamento. Aguarde a colheita terminar.');
-    }
-
-    activeHarvestCountRef.current += 1;
-    completionAnimationEventKeyRef.current = null;
-    setCompletionAnnouncement(`Salvando a conclusão de ${completionSnapshot.title}.`);
+    const source = sourceById.get(event.id) ?? (event.sourceKey ? sourceById.get(event.sourceKey) : undefined);
+    if (!source) throw new Error('Evento indisponível. Atualize o cronograma e tente novamente.');
+    if (source.status === 'concluido') return;
+    const snapshot = adaptCronogramaEvent(source, todayKey);
+    const key = getHarvestEventKey(snapshot);
+    if (!harvestCompletion.prepare(snapshot)) throw new Error('A conclusão deste evento já está em andamento.');
+    const animate = completionAnimationEventKeyRef.current === key;
+    setCompletionAnnouncement(`Salvando a conclusão de ${snapshot.title}.`);
     try {
-      await handleSave({ ...event, status: 'completed' });
-      drawerReturnFocusRef.current = document.getElementById('cronograma-view-panel');
-      setCompletionAnnouncement(`Conclusão de ${completionSnapshot.title} confirmada. Colheita em andamento.`);
-      const duration = harvestCompletion.play(completionSnapshot, (completedEvent) => {
-        activeHarvestCountRef.current = Math.max(0, activeHarvestCountRef.current - 1);
-        setCompletionAnnouncement(`${completedEvent.title} foi movido para Eventos concluídos.`);
-        if (
-          activeHarvestCountRef.current === 0
-          && !overlayOpenRef.current.create
-          && !overlayOpenRef.current.drawer
-          && !overlayOpenRef.current.filters
-        ) {
-          setPresentationLock(null);
-        }
-        toast.success('Evento movido para Eventos concluídos.', {
-          description: completedEvent.title,
-          action: {
-            label: 'Ver concluídos',
-            onClick: () => setActiveView('completed'),
-          },
-        });
-      });
-      if (duration === 0) {
-        activeHarvestCountRef.current = Math.max(0, activeHarvestCountRef.current - 1);
-        harvestCompletion.cancel(completionSnapshot);
+      // The editor may submit other edited fields along with the completed status.
+      const updates = event.status === 'completed'
+        ? visualEventToSourceUpdates(event, source)
+        : { status: 'concluido' as const, lockVersion: event.lockVersion ?? source.lockVersion };
+      const saved = await cronograma.update.mutateAsync({ id: source.id, updates });
+      if (saved.status !== 'concluido') throw new Error('O servidor não confirmou a conclusão. Atualize o evento.');
+      if (!pageMounted.current) return;
+      if (animate && completionAnimationEventKeyRef.current === key) {
+        drawerReturnFocusRef.current = document.getElementById('cronograma-view-panel');
+        harvestCompletion.play(snapshot);
+      } else {
+        harvestCompletion.cancel(snapshot);
       }
+      completionAnimationEventKeyRef.current = null;
+      setCompletionAnnouncement(`${saved.title} foi movido para Eventos concluídos.`);
+      toast.success('Evento movido para Eventos concluídos.', {
+        description: saved.title,
+        action: { label: 'Ver concluídos', onClick: () => setActiveView('completed') },
+      });
     } catch (error) {
-      activeHarvestCountRef.current = Math.max(0, activeHarvestCountRef.current - 1);
-      harvestCompletion.cancel(completionSnapshot);
-      completionAnimationEventKeyRef.current = getHarvestEventKey(completionSnapshot);
-      setCompletionAnnouncement(`A conclusão de ${completionSnapshot.title} não foi aplicada. O evento permanece na Linha do tempo.`);
+      if (pageMounted.current) {
+        harvestCompletion.cancel(snapshot);
+        setCompletionAnnouncement(`A conclusão de ${snapshot.title} não foi aplicada.`);
+      }
       throw error;
     }
   };
@@ -1007,7 +985,7 @@ export default function CronogramaEventosPage() {
         </div>
       )}
 
-      {cronograma.isLoading && allAuthorizedEvents.length === 0 ? (
+      {cronograma.isLoading && persistedEvents.length === 0 ? (
         <CronogramaTimelineSkeleton />
       ) : (
         <ViewContentTransition
@@ -1031,6 +1009,11 @@ export default function CronogramaEventosPage() {
             </Suspense>
           )}
 
+          {activeView === 'timeline' && (
+            <button type="button" className="cronograma-harvest-history focus-ring" onClick={() => setActiveView('completed')}>
+              <History size={16} aria-hidden="true" />Eventos concluídos <strong>{eventBuckets.completed.length}</strong>
+            </button>
+          )}
           {activeView === 'timeline' && eventBuckets.undated.length > 0 && (
             <button
               type="button"
@@ -1064,7 +1047,7 @@ export default function CronogramaEventosPage() {
                 preferredTemporalYear={preferredTemporalYear}
                 onPositionChange={handleTimelinePositionChange}
                 todayKey={todayKey}
-                harvestJobs={harvestCompletion.jobs}
+                harvestJobs={timelineJobs}
               />
             ) : (
               <CronogramaTimelineBoard
@@ -1082,7 +1065,7 @@ export default function CronogramaEventosPage() {
                 preferredTemporalYear={preferredTemporalYear}
                 onPositionChange={handleTimelinePositionChange}
                 todayKey={todayKey}
-                harvestJobs={harvestCompletion.jobs}
+                harvestJobs={timelineJobs}
               />
             )
           )}
