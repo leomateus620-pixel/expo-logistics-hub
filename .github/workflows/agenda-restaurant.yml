@@ -6,6 +6,7 @@ on:
       - 'src/components/cronograma-eventos/**'
       - 'src/components/venue-events/**'
       - 'src/features/commission-agenda/**'
+      - 'src/features/agenda-meeting-intelligence/**'
       - 'src/hooks/useCronograma*.ts'
       - 'src/hooks/useEventCenterRestaurantConflicts.ts'
       - 'src/hooks/useTimelineCycleNavigation.ts'
@@ -17,11 +18,14 @@ on:
       - 'src/pages/commissions/CommissionWorkspacePage.tsx'
       - 'src/styles/cronograma-command-layer.css'
       - 'src/test/cronograma*.test.*'
+      - 'src/test/agendaMeetingWorkspace.test.tsx'
+      - 'supabase/functions/agenda-meeting-export/**'
       - 'src/test/venueOperations.test.ts'
       - 'src/lib/__tests__/cronogramaRpc.test.ts'
       - 'supabase/migrations/**'
       - 'supabase/tests/cronograma_restaurant_bridge.test.sql'
       - 'scripts/agenda-restaurant/**'
+      - 'scripts/agenda-meeting/**'
       - '.github/workflows/agenda-restaurant.yml'
 
 permissions:
@@ -55,6 +59,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
+      - name: Verify Fenasoja Meet privacy on PostgreSQL
+        run: psql -X -v ON_ERROR_STOP=1 -f scripts/agenda-meeting/privacy.test.sql
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - uses: oven-sh/setup-bun@v2
@@ -64,6 +70,8 @@ jobs:
       - name: Focused source and UI contracts
         run: >-
           npx vitest run --maxWorkers=2
+          src/features/agenda-meeting-intelligence/__tests__
+          src/test/agendaMeetingWorkspace.test.tsx
           src/test/cronogramaAgendaMode.test.tsx
           src/lib/__tests__/cronogramaRpc.test.ts
           src/test/venueOperations.test.ts

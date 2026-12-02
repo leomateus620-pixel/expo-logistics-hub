@@ -554,13 +554,19 @@ function PersistedMeetingWorkspace({ eventId, orgId, eventTitle, canRecord, canR
       return stage === 'transcribing' || stage === 'generating_report' ? 4_000 : ownsMeeting ? 10_000 : false;
     },
   });
-  const result = detailQuery.data;
+  const result = !sessionsQuery.isError && !detailQuery.isError ? detailQuery.data : null;
   const detail = result && result.id === currentSessionId && result.eventId === eventId && result.orgId === orgId ? result : null;
   const [selectedMinutesId, setSelectedMinutesId] = useState<string | null>(null);
   const versions = detail?.minutesVersions ?? [];
   const minutes = versions.find((version) => version.id === selectedMinutesId)
     ?? [...versions].reverse().find((version) => version.state !== 'superseded') ?? versions[versions.length - 1] ?? null;
   const previousOwned = useRef(ownsMeeting);
+  const downloadScope = useRef<AbortController | null>(null);
+  useEffect(() => {
+    const scope = new AbortController();
+    downloadScope.current = scope;
+    return () => scope.abort();
+  }, [orgId, eventId, user?.id]);
 
   useEffect(() => {
     if (!selectedSessionId && sessionsQuery.data?.[0]) setSelectedSessionId(sessionsQuery.data[0].id);
@@ -609,24 +615,28 @@ function PersistedMeetingWorkspace({ eventId, orgId, eventTitle, canRecord, canR
   }, [detail, edgeClient, eventId, orgId, queryClient]);
 
   const download = useCallback(async (kind: 'report_pdf' | 'transcript_pdf' | 'transcript_txt', versionId: string) => {
-    if (!detail) return;
+    const signal = downloadScope.current?.signal;
+    if (!detail || !signal || signal.aborted) return;
     setBusyKey(`download:${kind}:${versionId}`);
     try {
       const result = await edgeClient.exportArtifact({ eventId, orgId, sessionId: detail.id, kind, versionId });
+      if (signal.aborted) return;
       const link = document.createElement('a');
-      link.href = result.url;
+      const objectUrl = URL.createObjectURL(result.file);
+      link.href = objectUrl;
       link.download = result.fileName;
       link.rel = 'noopener';
       document.body.appendChild(link);
       link.click();
       link.remove();
-      void queryClient.invalidateQueries({ queryKey: agendaMeetingQueryKeys.detail(orgId, eventId, detail.id) });
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1_000);
+      void queryClient.invalidateQueries({ queryKey: agendaMeetingQueryKeys.detail(user?.id ?? null, orgId, eventId, detail.id) });
     } catch (error) {
-      toast.error(meetingErrorMessage(errorCodeOf(error) || 'meeting_export_failed'));
+      if (!signal.aborted) toast.error(meetingErrorMessage(errorCodeOf(error) || 'meeting_export_failed'));
     } finally {
       setBusyKey(null);
     }
-  }, [detail, edgeClient, eventId, orgId, queryClient]);
+  }, [detail, edgeClient, eventId, orgId, queryClient, user?.id]);
 
   const startCapture = async () => {
     if (!capture || !canRecord || !participantsInformed) return;

@@ -1,5 +1,5 @@
 import { jsPDF } from "npm:jspdf@4.2.1";
-import autoTable from "npm:jspdf-autotable@5.0.7";
+import { autoTable } from "npm:jspdf-autotable@5.0.7";
 import { reportLogoDataUrl } from "../workers/generated/report-logo.ts";
 
 export const EXPORT_RENDERER_VERSION = "meeting-export-v1";

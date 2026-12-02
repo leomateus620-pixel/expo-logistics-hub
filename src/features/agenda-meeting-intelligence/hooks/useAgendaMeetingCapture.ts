@@ -104,7 +104,7 @@ export interface UseAgendaMeetingCaptureOptions {
   client?: AgendaMeetingEdgeClient;
   spool?: EncryptedSegmentSpool;
   segmenterFactory?: (options: CaptureSegmenterOptions) => CaptureSegmenter;
-  recoveryStorage?: Storage;
+  recoveryStorage?: Storage | null;
   processingPollIntervalMs?: number;
 }
 
@@ -269,7 +269,7 @@ export function useAgendaMeetingCapture(
   const client = useMemo(() => options.client ?? new AgendaMeetingEdgeClient(), [options.client]);
   const spoolRef = useRef<EncryptedSegmentSpool | null>(null);
   if (!spoolRef.current) spoolRef.current = options.spool ?? new EncryptedSegmentSpool();
-  const storage = options.recoveryStorage ?? defaultRecoveryStorage();
+  const storage = options.recoveryStorage === undefined ? defaultRecoveryStorage() : options.recoveryStorage ?? undefined;
   const processingPollIntervalMs = options.processingPollIntervalMs ?? PROCESSING_POLL_INTERVAL_MS;
   const stateRef = useRef(state);
   const segmenterRef = useRef<CaptureSegmenter | null>(null);
@@ -924,7 +924,8 @@ export function useAgendaMeetingCapture(
     segmenterRef.current = null;
     coordinatorRef.current?.stop();
     coordinatorRef.current = null;
-    await spoolRef.current?.purgeAll().catch(() => undefined);
+    for (const record of listRecoveries(storage)) await spoolRef.current?.purgeSession(record.sessionId).catch(() => undefined);
+    if (stateRef.current.sessionId) await spoolRef.current?.purgeSession(stateRef.current.sessionId).catch(() => undefined);
     segmentStatesRef.current.clear();
     removeAllRecoveryMetadata(storage);
     if (mountedRef.current) dispatch({ type: 'reset' });
@@ -989,7 +990,6 @@ export function useAgendaMeetingCapture(
     let cancelled = false;
     void (async () => {
       const recoveries = listRecoveries(storage);
-      const knownSessionIds = new Set(recoveries.map((recovery) => recovery.sessionId));
       for (const recovery of recoveries) {
         if (cancelled) return;
         const recoveredWithGaps = await flushPendingGaps(recovery);
@@ -1025,13 +1025,16 @@ export function useAgendaMeetingCapture(
         await janitor.runJanitor();
         janitor.stop();
       }
-      await spoolRef.current?.janitor(undefined, undefined, knownSessionIds);
-      await spoolRef.current?.cleanupOrphans();
+      if (options.recoveryStorage === undefined) {
+        const knownSessionIds = new Set(recoveries.map((recovery) => recovery.sessionId));
+        await spoolRef.current?.janitor(undefined, undefined, knownSessionIds);
+        await spoolRef.current?.cleanupOrphans();
+      }
     })().catch(() => undefined);
     return () => {
       cancelled = true;
     };
-  }, [client, flushPendingGaps, storage]);
+  }, [client, flushPendingGaps, options.recoveryStorage, storage]);
 
   useEffect(() => {
     mountedRef.current = true;

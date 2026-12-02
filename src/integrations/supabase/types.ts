@@ -13895,6 +13895,14 @@ export type Database = {
         }
         Returns: boolean
       }
+      agenda_meeting_event_permissions: {
+        Args: { p_org_id: string; p_event_id: string }
+        Returns: { can_read: boolean; can_operate: boolean; can_delete: boolean; can_edit_links: boolean }[]
+      }
+      agenda_meeting_visible_session_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       agenda_meeting_capture_tombstone: {
         Args: {
           p_actor_user_id?: string

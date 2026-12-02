@@ -38,6 +38,21 @@ function client(fetcher: typeof fetch) {
 }
 
 describe('AgendaMeetingEdgeClient', () => {
+  it('downloads authenticated bytes and rejects legacy shareable URLs or an expired session', async () => {
+    const input = { eventId: EVENT_ID, orgId: ORG_ID, sessionId: SESSION_ID, versionId: SEGMENT_ID, kind: 'transcript_txt' as const };
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response('texto fictício', { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Content-Disposition': 'attachment; filename="ata-v1.txt"' } }))
+      .mockResolvedValueOnce(Response.json({ url: 'https://example.invalid/shared' }))
+      .mockResolvedValueOnce(Response.json({ error: 'meeting_forbidden' }, { status: 403 }));
+    const edge = client(fetcher);
+    const result = await edge.exportArtifact(input);
+    expect(result.fileName).toBe('ata-v1.txt');
+    expect(result.file.size).toBe(new TextEncoder().encode('texto fictício').byteLength);
+    expect(result.file.type).toMatch(/^text\/plain\b/);
+    expect(fetcher.mock.calls[0][1]?.headers).toMatchObject({ Authorization: 'Bearer user-jwt' });
+    await expect(edge.exportArtifact(input)).rejects.toMatchObject({ code: 'invalid_export_response' });
+    await expect(edge.exportArtifact(input)).rejects.toMatchObject({ status: 403 });
+  });
   it('uploads the WAV part as multipart with its canonical identity and accepts a durable receipt', async () => {
     const fetcher = vi.fn<typeof fetch>(async () =>
       new Response(

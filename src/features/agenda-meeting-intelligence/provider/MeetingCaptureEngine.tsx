@@ -13,6 +13,7 @@ export interface PendingMeetingStart {
 
 interface MeetingCaptureEngineProps {
   target: MeetingCaptureTarget;
+  recoveryStorage: Storage | null;
   pendingStart: PendingMeetingStart | null;
   onPendingHandled: (id: number) => void;
   onController: (controller: AgendaMeetingCaptureController) => void;
@@ -23,11 +24,12 @@ interface MeetingCaptureEngineProps {
  * mounted once at the app root (lazy) and never by an event panel, so closing or
  * switching panels cannot stop, pause, cancel or restart the capture.
  */
-export default function MeetingCaptureEngine({ target, pendingStart, onPendingHandled, onController }: MeetingCaptureEngineProps) {
+export default function MeetingCaptureEngine({ target, recoveryStorage, pendingStart, onPendingHandled, onController }: MeetingCaptureEngineProps) {
   const controller = useAgendaMeetingCapture({
     eventId: target.eventId,
     orgId: target.orgId,
     persistedEvent: true,
+    recoveryStorage,
   });
   const handledRef = useRef<number | null>(null);
 

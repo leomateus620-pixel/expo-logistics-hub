@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { newRequestId } from '@/lib/cronograma-rpc';
+import { useMeetingEventPermissions } from '@/features/agenda-meeting-intelligence/hooks/useMeetingEventPermissions';
 import { EventLocationField } from '@/components/cronograma-eventos/EventLocationField';
 import { matchesCronogramaLocation } from '@/lib/cronograma-agenda-mode';
 import { CalendarDays, Check, FileText, Layers3, MapPin, Text, Users } from 'lucide-react';
@@ -21,6 +22,7 @@ export interface AgendaEventDraft {
   endTime: string;
   location: string;
   status: EventStatus;
+  preserveEventLinks?: boolean;
   peopleIds: string[];
   externalPeople?: Array<{ id: string; name: string }>;
   unitIds: string[];
@@ -58,6 +60,7 @@ function draftFromEvent(event: AgendaEventViewModel | null | undefined, unitId?:
 }
 
 export interface EventFormShellProps {
+  canEditLinks?: boolean;
   /** When provided the form opens in edit mode. */
   event?: AgendaEventViewModel | null;
   unitId?: string;
@@ -72,7 +75,7 @@ export interface EventFormShellProps {
 
 const STATUS_OPTIONS: EventStatus[] = ['requested', 'confirmed', 'rescheduled'];
 
-export function EventFormShell({ event, unitId, unitLabel, peopleOptions = [], unitOptions = [], onSubmit, onCancel, onSavingChange }: EventFormShellProps) {
+export function EventFormShell({ event, unitId, unitLabel, canEditLinks = true, peopleOptions = [], unitOptions = [], onSubmit, onCancel, onSavingChange }: EventFormShellProps) {
   const id = useId();
   const sourceIdentity = useRef<string>();
   if (!event && !sourceIdentity.current) sourceIdentity.current = `unidade-${unitId ?? 'agenda'}-${newRequestId()}`;
@@ -123,7 +126,7 @@ export function EventFormShell({ event, unitId, unitLabel, peopleOptions = [], u
     onSavingChange?.(true);
     setSubmitError(null);
     try {
-      const saved = await onSubmit?.(draft);
+      const saved = await onSubmit?.(event && !canEditLinks ? { ...draft, preserveEventLinks: true } : draft);
       if (saved !== true) setSubmitError('O evento não foi salvo. Revise a orientação exibida e tente novamente. Seus campos foram preservados.');
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : 'Não foi possível salvar. Seus campos foram preservados; tente novamente.');
@@ -199,7 +202,7 @@ export function EventFormShell({ event, unitId, unitLabel, peopleOptions = [], u
 
       <section className="ua-form__section ua-form__section--relations" aria-labelledby={`${id}-relations`}>
         <h3 id={`${id}-relations`} className="ua-form__section-title ws-label"><Users className="h-4 w-4" aria-hidden="true" />Responsáveis e frentes</h3>
-        <div className="ua-form__relations-grid">
+        <fieldset disabled={!canEditLinks} className="ua-form__relations-grid">
           <WorkspaceRelationalSelect
             label="Pessoas responsáveis"
             description="O primeiro selecionado é o responsável principal."
@@ -233,7 +236,7 @@ export function EventFormShell({ event, unitId, unitLabel, peopleOptions = [], u
               emptyLabel="Nenhuma outra frente selecionada."
             />
           </div>
-        </div>
+        </fieldset>
       </section>
 
       <section className="ua-form__section" aria-labelledby={`${id}-docs`}>
@@ -252,15 +255,23 @@ export function EventFormShell({ event, unitId, unitLabel, peopleOptions = [], u
   );
 }
 
+function UnitEventForm({ orgId, ...props }: EventFormShellProps & { orgId: string }) {
+  const access = useMeetingEventPermissions(orgId, props.event?.id);
+  return <EventFormShell {...props} canEditLinks={access?.can_edit_links === true} />;
+}
+
 export interface EventFormSheetProps extends EventFormShellProps {
+  meetingOrgId?: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   unitLabel: string;
 }
 
-export function EventFormSheet({ open, onOpenChange, unitLabel, onCancel, ...props }: EventFormSheetProps) {
+export function EventFormSheet({ open, onOpenChange, unitLabel, onCancel, meetingOrgId, ...props }: EventFormSheetProps) {
   const saving = useRef(false);
   const changeOpen = (next: boolean) => { if (!saving.current) onOpenChange(next); };
+  const formProps = { ...props, unitLabel, onSavingChange: (next: boolean) => { saving.current = next; },
+    onCancel: () => { onCancel?.(); onOpenChange(false); } };
   return (
     <WorkspaceSheet
       open={open}
@@ -270,7 +281,9 @@ export function EventFormSheet({ open, onOpenChange, unitLabel, onCancel, ...pro
       description="As informações serão sincronizadas com a Agenda Fenasoja."
       wide
     >
-      {open && <EventFormShell {...props} onSavingChange={(next) => { saving.current = next; }} unitLabel={unitLabel} onCancel={() => { onCancel?.(); onOpenChange(false); }} />}
+      {open && (meetingOrgId && props.event
+        ? <UnitEventForm {...formProps} orgId={meetingOrgId} />
+        : <EventFormShell {...formProps} />)}
     </WorkspaceSheet>
   );
 }

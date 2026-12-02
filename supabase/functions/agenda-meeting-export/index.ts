@@ -2,12 +2,13 @@ import { isPlainObject, isUuid } from "../_shared/agenda-meeting/contracts.ts";
 import {
   EXPORT_RENDERER_VERSION,
   type ExportMeta,
+  type ReportExportInput,
   renderReportPdf,
   renderTranscriptPdf,
   renderTranscriptText,
   type TranscriptExportLine,
 } from "../_shared/agenda-meeting/export-render.ts";
-import { errorResponse, HttpError, jsonResponse, logSafe, optionsResponse, readJsonBody } from "../_shared/agenda-meeting/http.ts";
+import { corsHeaders, errorResponse, HttpError, jsonResponse, logSafe, optionsResponse, readJsonBody } from "../_shared/agenda-meeting/http.ts";
 import {
   authenticateMeetingUser,
   authorizeMeetingAction,
@@ -19,7 +20,6 @@ import {
 
 type ExportKind = "report_pdf" | "transcript_pdf" | "transcript_txt";
 const KINDS = new Set<ExportKind>(["report_pdf", "transcript_pdf", "transcript_txt"]);
-const SIGNED_URL_SECONDS = 120;
 
 async function sha256Hex(bytes: Uint8Array) {
   return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes as unknown as BufferSource)))
@@ -111,10 +111,18 @@ Deno.serve(async (req) => {
       : `transcricao-v${transcript.version}`;
     const downloadName = `${slug(eventTitle)}-${label}.${extension}`;
 
-    const signed = async (path: string) => {
-      const { data, error } = await admin.storage.from(MEETING_EXPORTS_BUCKET).createSignedUrl(path, SIGNED_URL_SECONDS, { download: downloadName });
-      if (error || !data?.signedUrl) throw new HttpError(503, "meeting_export_sign_failed", true);
-      return data.signedUrl;
+    const download = async (path: string) => {
+      const { data: file, error } = await admin.storage.from(MEETING_EXPORTS_BUCKET).download(path);
+      if (error || !file) throw new HttpError(503, "meeting_export_storage_failed", true);
+      // Rendering or fetching an existing file can outlive an invitation.
+      await authorizeMeetingAction(caller.client, "detail", request.orgId, request.eventId, request.sessionId);
+      return new Response(file, { headers: {
+        ...corsHeaders(req),
+        "Cache-Control": "private, no-store",
+        "Content-Type": contentType,
+        "Content-Disposition": `attachment; filename="${downloadName}"`,
+        "Access-Control-Expose-Headers": "Content-Disposition",
+      } });
     };
 
     // Idempotent: a stored file for this exact source version and renderer is reused
@@ -124,7 +132,7 @@ Deno.serve(async (req) => {
       .eq("session_id", session.id).eq("kind", request.kind).eq("source_version_id", sourceVersionId)
       .eq("renderer_version", EXPORT_RENDERER_VERSION).maybeSingle();
     if (existing && existing.source_content_hash === sourceHash) {
-      return jsonResponse(req, { ok: true, url: await signed(existing.storage_path), fileName: downloadName, reused: true, byteSize: existing.byte_size, sha256: existing.sha256 });
+      return await download(existing.storage_path);
     }
 
     // Build the content from the exact persisted version.
@@ -154,8 +162,7 @@ Deno.serve(async (req) => {
         model: String(minutes.analysis_model),
         transcriptVersion: Number(transcript.version),
         evidenceStartMs,
-        // deno-lint-ignore no-explicit-any
-        report: report as any,
+        report: report as ReportExportInput["report"],
         legacySummary: String(minutes.summary ?? ""),
         legacyMarkdown: String(minutes.minutes_markdown ?? ""),
       });
@@ -218,7 +225,7 @@ Deno.serve(async (req) => {
     }
     const finalPath = isPlainObject(registered) && typeof registered.storagePath === "string" ? registered.storagePath : path;
     if (finalPath !== path) await admin.storage.from(MEETING_EXPORTS_BUCKET).remove([path]).catch(() => undefined);
-    return jsonResponse(req, { ok: true, url: await signed(finalPath), fileName: downloadName, reused: false, byteSize: bytes.byteLength, sha256: sha });
+    return await download(finalPath);
   } catch (error) {
     return errorResponse(req, error, "agenda_meeting_export");
   }

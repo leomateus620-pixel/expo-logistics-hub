@@ -52,7 +52,7 @@ import { useCronogramaDashboardActivity } from '@/hooks/useCronogramaDashboardAc
 import { useCronogramaDashboardData } from '@/hooks/useCronogramaDashboardData';
 import { useCronogramaEventHistory, useCronogramaEventos } from '@/hooks/useCronogramaEventos';
 import { useCronogramaWeeklySummary } from '@/hooks/useCronogramaWeeklySummary';
-import { useCapabilities } from '@/hooks/useCapabilities';
+import { meetingContext, useMeetingEventPermissions } from '@/features/agenda-meeting-intelligence/hooks/useMeetingEventPermissions';
 import { useCurrentOrg } from '@/hooks/useCurrentOrg';
 import {
   getHarvestEventKey,
@@ -140,8 +140,7 @@ function useCurrentCronogramaDay() {
 
 export default function CronogramaEventosPage() {
   const cronograma = useCronogramaEventos();
-  const { orgId, myRole } = useCurrentOrg();
-  const { capSet } = useCapabilities();
+  const { orgId } = useCurrentOrg();
   const viewportIsMobilePresentation = useCronogramaMobilePresentation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -275,35 +274,10 @@ export default function CronogramaEventosPage() {
       ?? null;
   }, [selectedEvent, sourceById]);
   const eventHistory = useCronogramaEventHistory(selectedSourceId);
-  const meetingIntelligence = useMemo(() => {
-    const hasCanonicalEvent = Boolean(
-      orgId
-      && selectedSourceId
-      && UUID_PATTERN.test(selectedSourceId)
-      && !cronograma.isSeedFallback
-      && !selectedSourceUnavailable,
-    );
-    return {
-      eventId: hasCanonicalEvent ? selectedSourceId : null,
-      orgId,
-      persistedEvent: hasCanonicalEvent,
-      canRecord: hasCanonicalEvent && cronograma.canWriteEvents,
-      canReview: hasCanonicalEvent && cronograma.canWriteEvents,
-      canDelete: hasCanonicalEvent && (
-        myRole === 'admin'
-        || myRole === 'gestor'
-        || capSet.has('meeting_intelligence_delete')
-      ),
-    };
-  }, [
-    capSet,
-    cronograma.canWriteEvents,
-    cronograma.isSeedFallback,
-    myRole,
-    orgId,
-    selectedSourceId,
-    selectedSourceUnavailable,
-  ]);
+  const meetingEventId = drawerOpen && selectedSourceId && UUID_PATTERN.test(selectedSourceId)
+    && !cronograma.isSeedFallback && !selectedSourceUnavailable ? selectedSourceId : null;
+  const meetingAccess = useMeetingEventPermissions(orgId, meetingEventId);
+  const meetingIntelligence = meetingContext(orgId, meetingEventId, meetingAccess);
 
   useEffect(() => {
     overlayOpenRef.current.drawer = drawerOpen;
@@ -1269,6 +1243,7 @@ export default function CronogramaEventosPage() {
             canViewHistory={eventHistory.canViewHistory}
             sourceUnavailable={selectedSourceUnavailable}
             meetingIntelligence={meetingIntelligence}
+            canEditLinks={meetingAccess?.can_edit_links === true}
           />
         </MobileCronogramaErrorBoundary>
       ) : (
@@ -1289,6 +1264,7 @@ export default function CronogramaEventosPage() {
           historyError={eventHistory.error}
           canViewHistory={eventHistory.canViewHistory}
           meetingIntelligence={meetingIntelligence}
+          canEditLinks={meetingAccess?.can_edit_links === true}
         />
       )}
 
