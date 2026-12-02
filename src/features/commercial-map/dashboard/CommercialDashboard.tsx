@@ -1,3 +1,4 @@
+import { CommercialRenewalHistory } from './CommercialRenewalHistory';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
@@ -263,6 +264,7 @@ function CommercialDashboardBody({ data, dataUpdatedAt, isFetching, onClose, onV
             <button type="button" aria-pressed={pricingStage === 'RENOVACAO'} onClick={() => setPricingStage('RENOVACAO')}>Renovação</button>
             <button type="button" aria-pressed={pricingStage === 'SEGUNDA_ETAPA'} onClick={() => setPricingStage('SEGUNDA_ETAPA')}>2ª Etapa</button>
           </div>
+          {projectId && canManageSales && <CommercialRenewalHistory projectId={projectId} />}
         </div>
       </div>
       <div className="commercial-dashboard-overview" data-composition={composition}>

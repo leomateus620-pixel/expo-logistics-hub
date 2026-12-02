@@ -477,3 +477,17 @@
 @media (prefers-reduced-motion: reduce) {
   .public-map-stage__spinner, .public-map-segment { animation: none; }
 }
+
+.public-map-details-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 9px; }
+.public-map-details-heading small { flex-basis: 100%; }
+.public-map-details-badge { display: inline-block; width: fit-content; padding: 3px 8px; border-radius: 999px; font-size: .75rem; font-weight: 750; }
+.public-map-shell .public-map-details-badge[data-availability='AVAILABLE'] { color: #155136; background: #e1f3e5; }
+.public-map-shell .public-map-details-badge[data-availability='SOLD'] { color: #17477e; background: #e3eefb; }
+.public-map-shell .public-map-details-badge[data-availability='CEDED'] { color: #653024; background: #f7e8dc; }
+.public-map-shell .public-map-details-badge[data-availability='UNAVAILABLE'] { color: #672b30; background: #f3e5e5; }
+.public-map-details-offer { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 14px; border: 1px solid #c9dfd1; padding: 10px; border-radius: 9px; background: #eef6ed; color: #153e29; }
+.public-map-details-offer div { display: grid; gap: 2px; }
+.public-map-details-offer small { color: #355749; font-size: .75rem; }
+.public-map-details-offer strong { font-size: 1rem; }
+.public-map-details-offer div:first-child strong { font-size: 1.25rem; }
+.public-cession-icon { width: 14px; height: 14px; color: #a21e2b; object-fit: contain; }

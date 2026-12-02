@@ -1,3 +1,5 @@
+import { Ban } from 'lucide-react';
+import brand from './park/fenasoja.webp';
 import type { CSSProperties } from 'react';
 import { COMMERCIAL_MAP_SEGMENTS } from '../data/commercialMapSegments';
 import { STATUS_CONFIG } from '../constants';
@@ -14,7 +16,10 @@ export function PublicMapLegend({ area, hasCessions = false }: { area: PublicAre
     style={{ '--segment-color': segment?.palette.edge, '--segment-accent': segment?.palette.accent } as CSSProperties}>
     {segment && <strong className="public-map-segment" key={segment.id}>{segment.name}</strong>}
     <div className="public-map-legend__statuses">
-      {hasCessions && <span><i className="cession-swatch" aria-hidden="true">◇</i>Espaços cedidos</span>}
+      {hasCessions && <>
+        <span><Ban className="public-cession-icon" aria-hidden="true" />Cedido a empresa ou instituição</span>
+        <span><img className="public-cession-icon" src={brand} alt="" />Uso Fenasoja</span>
+      </>}
       {(['AVAILABLE', 'SOLD', 'BLOCKED'] as const).map(status => {
         const plate = PUBLIC_NUMBER_STYLES[status === 'BLOCKED' ? 'UNAVAILABLE' : status];
         return <span key={status}><i aria-hidden="true" className={external && status !== 'BLOCKED' ? 'is-external-lot' : undefined}

@@ -8,6 +8,8 @@ const PublicAreaMapPage = lazyWithRetry(() => import('./PublicAreaMapPage'));
 
 const PublicParkPage = lazyWithRetry(() => import('./park/PublicParkPage'));
 
+const PublicParkQrPage = lazyWithRetry(() => import('./park/PublicParkQrPage'));
+
 const client = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } });
 
 function InvalidLink() {
@@ -29,6 +31,7 @@ export default function PublicMapApp() {
       <BrowserRouter>
         <Suspense fallback={null}>
           <Routes>
+            <Route path="/q/:code" element={<PublicParkQrPage />} />
             <Route path="/parque-completo" element={<PublicParkPage />} />
             <Route path="/areas/:slug/:token" element={<PublicAreaMapPage />} />
             <Route path="*" element={<InvalidLink />} />

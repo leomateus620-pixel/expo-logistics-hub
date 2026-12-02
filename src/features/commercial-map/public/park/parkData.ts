@@ -24,6 +24,7 @@ export interface ParkShape {
   anchor?: Point;
   outline?: boolean;
   rural?: boolean;
+  cadGrid?: boolean;
   revised?: boolean;
 }
 export type ParkLot = PublicLot & { scope: string; cell?: string };
@@ -72,33 +73,13 @@ export async function getManifest(view: string | null, signal: AbortSignal): Pro
 export const getGeometry = (view: string | null, signal: AbortSignal): Promise<ParkShape[]> =>
   rpc('geometry', { _view: view }, signal);
 
-// Defaults for the dedicated list/sheet components. The list uses a link to
-// the two official stages in the sheet and never receives price or infrastructure.
-function present(lot: ParkLot): ParkLot {
-  return {
-    ...lot,
-    buyerName: lot.buyerName ?? null,
-    block: lot.block ?? null,
-    lotNumber: lot.lotNumber ?? null,
-    infrastructure: lot.infrastructure ?? [],
-    pricing: lot.pricing ?? {
-      resolutionStatus: 'SEM_REGRA',
-      renovacaoPricePerSqm: null,
-      renovacaoTotal: null,
-      renovacaoRuleLabel: null,
-      segundaPricePerSqm: null,
-      segundaTotal: null,
-      segundaRuleLabel: null,
-    },
-  };
-}
-export async function getLots(view: string | null, signal: AbortSignal): Promise<ParkLot[]> {
-  const rows: ParkLot[] = await rpc('inventory', { _view: view }, signal);
-  return rows.map(present);
-}
-export async function getDetail(scope: string, lot: string, signal: AbortSignal): Promise<ParkLotDetail> {
-  const detail: ParkLotDetail = await rpc('lot', { _view: scope, _lot: lot }, signal);
-  return { ...present(detail), logoWebp: detail.logoWebp };
-}
+export const getLots = (view: string | null, signal: AbortSignal): Promise<ParkLot[]> =>
+  rpc('inventory', { _view: view }, signal);
+export const getDetail = (scope: string, lot: string, signal: AbortSignal): Promise<ParkLotDetail> =>
+  rpc('lot', { _view: scope, _lot: lot }, signal);
+export const getParkMarks = (signal: AbortSignal): Promise<Record<string, string>> =>
+  rpc('marks', { _view: null }, signal);
+export const resolveParkQr = (code: string, signal: AbortSignal): Promise<'active' | 'expired' | 'unavailable' | null> =>
+  rpc('qr_resolve', { _code: code }, signal);
 export const trackPark = (view: string | null, event: 'visit' | 'list_ready' | 'map_ready' | 'detail') =>
   void rpc('track', { _view: view, _event: event }).catch(() => undefined);

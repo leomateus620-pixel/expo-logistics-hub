@@ -24,7 +24,7 @@
   flex: none;
   display: flex;
   align-items: center;
-  gap: clamp(9px, 1vw, 20px);
+  gap: clamp(6px, .8vw, 14px);
   min-height: 60px;
   padding: 6px clamp(12px, 1.45vw, 28px);
   background: oklch(var(--brand-soft-white));
@@ -163,14 +163,32 @@
   color: #287446;
 }
 .park-legend span:nth-child(2) svg {
-  background: #d6e9fa;
+  background: repeating-linear-gradient(135deg, #e0edfc 0 2px, #93bff1 2px 3px);
   color: #1e609b;
 }
-.park-legend span:nth-child(3) svg,
-.park-legend span:nth-child(4) svg {
-  background: #f4dfd9;
-  color: #9d353a;
+.park-legend span:nth-child(3) svg {
+  border: 0; padding: 0; color: #a21e2b;
 }
+.park-legend .park-legend-pavilions {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: 4px;
+  min-height: 22px;
+  padding: 1px 3px 1px 0;
+  border-radius: 3px;
+  color: #284b62;
+  font-size: 10px;
+  font-weight: 700;
+}
+.park-legend-pavilions:hover { text-decoration: underline; }
+.park-legend-pavilions i {
+  display: grid; place-items: center; width: 14px; height: 14px;
+  border-radius: 50%; background: #155373; color: #fff;
+  font-size: 9px; font-style: normal; font-weight: 800;
+}
+.park-legend img { width: 13px; height: 13px; object-fit: contain; }
 .park-area-toggle {
   display: none;
 }
@@ -188,56 +206,131 @@
   overflow: hidden;
   background: #e5ebd9;
 }
-.park-pin,
-.park-sector-name {
-  visibility: hidden;
+.park-scene :is(.park-pin, .park-zone) {
+  min-height: 0;
+  min-width: 0;
   position: absolute;
-  top: 0;
-  left: 0;
+  left: var(--pin-x, 0);
+  top: var(--pin-y, 0);
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
   z-index: 2;
-}
-.park-pin {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  min-height: 44px;
-  padding: 0 8px;
-  border: 1px solid #456779;
-  border-radius: 9px;
-  background: #f9fdfff5;
-  color: #1d4563;
-  box-shadow: 0 2px 5px #162b2738;
-  font-size: 11px;
-  font-weight: 700;
-}
-.park-pin::after {
-  content: '';
-  position: absolute;
-  bottom: -4px;
-  width: 7px;
-  height: 7px;
-  border: solid #31523d;
-  border-width: 0 1px 1px 0;
-  background: #fcfff7;
-  transform: rotate(45deg);
-}
-.park-sector-name {
+  width: var(--pin-target, 0);
+  height: var(--pin-target, 0);
+  opacity: 0;
   pointer-events: none;
-  border-left: 3px solid #6a883d;
+  touch-action: manipulation;
+}
+.park-pin:is([data-fit='marker'], [data-fit='caption']), .park-zone:is([data-fit='card'], [data-fit='chip'], [data-fit='marker']) { opacity: 1; pointer-events: auto; }
+.park-pin[data-fit='marker'], .park-zone[data-fit='marker'] { clip-path: circle(50%); }
+.park-pin:not([data-fit='marker'], [data-fit='caption']):focus-visible, .park-zone:not([data-fit='card'], [data-fit='chip'], [data-fit='marker']):focus-visible {
+  top: 6px;
+  left: 6px;
+  transform: none;
+  width: max-content;
+  max-width: calc(100% - 12px);
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #f8fcff;
+  color: #163f59;
+  opacity: 1;
+}
+.park-pin:not([data-fit='marker'], [data-fit='caption']):focus-visible::after, .park-zone:not([data-fit='card'], [data-fit='chip'], [data-fit='marker']):focus-visible::after {
+  content: attr(aria-label);
+  font-size: 13px;
+  font-weight: 750;
+}
+.park-pin:not([data-fit='marker'], [data-fit='caption']):focus-visible > span, .park-zone:not([data-fit='card'], [data-fit='chip'], [data-fit='marker']):focus-visible > span { display: none; }
+.park-pin-number, .park-zone-glyph {
+  display: grid;
+  place-items: center;
+  width: var(--pin-size, 0);
+  height: var(--pin-size, 0);
+  flex: none;
+  border-radius: 50%;
+  background: #155373;
+  border: 1px solid #edf9ff;
+  color: #fff;
+  font-weight: 800;
+}
+.park-pin-caption { display: none; }
+.park-pin[data-fit='caption'] {
+  width: 94px; height: 26px;
+  border: 1px solid #365e75;
+  border-radius: 7px;
+  background: #f7fbff;
+  color: #174562;
+  box-shadow: 0 1px 3px #162b2745;
+}
+.park-pin[data-fit='caption'] .park-pin-number { display: none; }
+.park-pin[data-fit='caption'] .park-pin-caption {
+  display: flex; align-items: center; gap: 4px;
+  white-space: nowrap; font-size: 11px; font-weight: 800;
+}
+.park-pin-caption svg { width: 12px; height: 12px; }
+.park-pin-number {
+  font-size: clamp(8px, calc(var(--pin-size, 0px) * .52), 18px);
+  box-shadow: 0 1px 2px #10252d8c;
+}
+.park-zone-glyph svg { width: 61%; height: 61%; }
+.park-zone { --zone-tint: #285a40; }
+.park-zone[data-sector='espaco-automovel'] { --zone-tint: #775117; }
+.park-zone[data-sector='industria-comercio-servicos-externo'] { --zone-tint: #27556e; }
+.park-zone-glyph { background: var(--zone-tint); }
+.park-zone-description, .park-zone-short { display: none; }
+.park-zone[data-fit='chip'] {
+  width: 96px;
+  height: 14px;
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  border: 1px solid #c5d8cf;
+  border-radius: 5px;
+  background: #f9fcf9;
+  color: #1d3e31;
+}
+.park-zone[data-fit='chip'] .park-zone-glyph { width: 11px; height: 11px; }
+.park-zone[data-fit='chip'] .park-zone-short { display: block; font-size: 9px; font-weight: 750; }
+.park-zone[data-fit='card'] {
+  width: 162px;
+  height: 38px;
+  display: flex;
+  text-align: left;
+  align-items: center;
+  gap: 5px;
   padding: 2px 6px;
-  background: #fffff4da;
-  color: #253325;
-  font-size: 10px;
-  font-weight: 650;
-  border-radius: 3px;
+  border: 1px solid #bdcfc4;
+  border-left: 3px solid var(--zone-tint);
+  border-radius: 7px;
+  background: #f9fcf9;
+  color: #1d3e31;
 }
-.park-sector-name[data-sector='espaco-automovel'] {
-  border-color: #ac7836;
+.park-zone[data-fit='card'] .park-zone-glyph { width: 18px; height: 18px; }
+.park-zone[data-fit='card'] .park-zone-description { display: grid; gap: 1px; min-width: 0; }
+.park-zone-description strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 10px; }
+.park-zone-description small { display: flex; gap: 3px; align-items: center; color: #1f5572; font-size: 9px; font-weight: 700; }
+.park-zone-description small svg { width: 9px; height: 9px; }
+.park-scene:focus-visible, .park-pin:focus-visible, .park-zone:focus-visible { outline: 2px solid #fff; outline-offset: -2px; box-shadow: inset 0 0 0 4px #174f71; }
+.park-lot-preview {
+  pointer-events: none;
+  display: grid;
+  gap: 4px;
+  max-width: 200px;
+  width: max-content;
+  padding: 6px 9px;
+  border: 1px solid #bdcec6;
+  border-radius: 8px;
+  background: #fcfefa;
+  color: #21352c;
+  box-shadow: 0 2px 5px #172c232e;
+  font: 500 11px/1.3 Inter, system-ui, sans-serif;
 }
-.park-sector-name[data-sector='industria-comercio-servicos-externo'] {
-  border-color: #54798c;
-}
+.park-lot-preview > div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.park-lot-preview b { padding: 1px 4px; border-radius: 4px; background: #eaf2eb; color: #21543a; }
+.park-lot-preview[data-status='SOLD'] b { background: #e7f1fd; color: #214f86; }
+.park-lot-preview:is([data-status='CEDED'],[data-status='BLOCKED']) b { background: #f3e7e3; color: #712c36; }
 .park-scene .public-map-stage {
   z-index: 3;
 }
@@ -319,7 +412,7 @@
   align-items: center;
   gap: 10px;
 }
-@media (max-width: 1260px) {
+@media (max-width: 1120px) {
   .park-header {
     justify-content: space-between;
   }
@@ -387,31 +480,27 @@
     margin: 0;
   }
   .park-legend {
-    grid-column: 1;
+    grid-column: 1 / -1;
     grid-row: 2;
     display: flex;
     flex-wrap: wrap;
-    gap: 1px 5px;
+    gap: 2px 7px;
     padding: 0;
     border: 0;
   }
   .park-legend span {
-    font-size: 8px;
-    gap: 2px;
-  }
-  .park-legend span svg {
-    width: 10px;
-    height: 10px;
+    font-size: 10px;
+    gap: 3px;
   }
   .park-area-toggle {
     grid-column: 2;
-    grid-row: 1/3;
+    grid-row: 1;
     gap: 3px;
     padding: 4px;
   }
   .park-switch {
     grid-column: 3;
-    grid-row: 1/3;
+    grid-row: 1;
   }
   .park-switch button {
     padding: 0;

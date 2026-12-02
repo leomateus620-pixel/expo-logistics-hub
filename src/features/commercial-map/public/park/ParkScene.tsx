@@ -2,15 +2,13 @@ import type { PublicMapLabelLayout } from '../../components/canvas/publicMapLabe
 import { parkingConvexHull } from '../../utils/parkingGeometry';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Warehouse } from 'lucide-react';
-import { BufferGeometry, Float32BufferAttribute, Vector3 } from 'three';
+import { ArrowUpRight, CarFront, Factory, Sprout, Warehouse } from 'lucide-react';
+import { BufferGeometry, Float32BufferAttribute } from 'three';
 import type { OrbitControls } from 'three-stdlib';
 import { CommercialMapCanvas } from '../../components/canvas/CommercialMapCanvas';
-import { pavilionSalesProgressAnchor } from '../../components/canvas/pavilionSalesProgress';
 import { useSalesStore } from '../../sales/useSalesSelection';
 import { useCommercialMapStore } from '../../state/useCommercialMapStore';
 import type { MapEntity } from '../../types';
-import { exporuralPavilion5ExteriorLift } from '../../utils/exporuralLandscape';
 import { claimCommercialMapBootVisit, releaseCommercialMapBootVisit } from '../../utils/performanceDiagnostics';
 import { buildPavilionModuleCommercialIndex } from '../../utils/pavilionModuleCommercial';
 import { toCanvasLot } from '../publicCanvasLot';
@@ -19,8 +17,24 @@ import { publicFocusBounds, type PublicExternalScenePolicy } from '../publicScen
 import { getPublicSoldCompanies } from '../publicSoldCompanies';
 import { usePublicMapRenderState } from '../usePublicMapRenderState';
 import { scopeName, sectorNames, type ParkLot, type ParkShape } from './parkData';
+import { parkAnchors, type ParkAnchor } from './parkWayfinding';
+import { resolveLotIdentity } from '../../utils/lotIdentity';
+import { formatAreaSqmLabel } from '../../utils/lotPricing2028';
+import { publicAvailabilityLabel } from '../publicAvailability';
 
 const EMPTY_MATCHES = new Set<string>();
+const zoneLabels = {
+  exporural: { Icon: Sprout, short: 'Expo Rural' },
+  'industria-comercio-servicos-externo': { Icon: Factory, short: 'Indústria' },
+  'espaco-automovel': { Icon: CarFront, short: 'Automóvel' },
+};
+const noMarks: Readonly<Record<string, string>> = {};
+const PAVILION_CAPTION_WIDTH = 94;
+const PAVILION_CAPTION_HEIGHT = 26;
+const ZONE_WIDTH = 162;
+const ZONE_HEIGHT = 38;
+const ZONE_CHIP_WIDTH = 96;
+const ZONE_CHIP_HEIGHT = 14;
 type PoseRef = MutableRefObject<PublicNavigation | null>;
 interface Props {
   shapes: ParkShape[];
@@ -34,15 +48,11 @@ interface Props {
   refit: number;
   onSelect: (lot: ParkLot) => void;
   onEnter: (slug: string) => void;
+  onExplore: (slug: string) => void;
+  marks?: Readonly<Record<string, string>>;
   onReady: () => void;
   onFailure: () => void;
 }
-interface Anchor {
-  slug: string;
-  position: Vector3;
-  entrance: boolean;
-}
-
 // The canvas consumes its ordinary cadastral entity type. Decorative bodies
 // have only a cartographic identity, a silhouette and native material/model keys.
 function entitiesForScene(shapes: ParkShape[]): MapEntity[] {
@@ -68,6 +78,7 @@ function entitiesForScene(shapes: ParkShape[]): MapEntity[] {
     metadata: {
       ...(shape.anchor && { labelAnchor: shape.anchor }),
       ...(shape.outline && { renderMode: 'outline' }),
+      ...(shape.cadGrid && { cartographicAreaOnly: true }),
       ...(shape.rural && { areaCode: 'EXPORURAL' }),
       ...(shape.revised && { geometryRevision: '2028-exporural-public' }),
       ...(shape.kind === 'INTERNAL_STAND' && { pavilionPublicIdentifier: shape.code.split('-M')[0] }),
@@ -95,67 +106,56 @@ function OverlayProjection({
   layout,
 }: {
   layout?: PublicMapLabelLayout;
-  anchors: Anchor[];
+  anchors: ParkAnchor[];
   nodes: MutableRefObject<Map<string, HTMLElement>>;
   cameraRef: PoseRef;
   origin: string | null;
   focusOrigin: MutableRefObject<boolean>;
   onPresented: () => void;
 }) {
-  const projected = useMemo(() => new Vector3(), []);
   const presented = useRef(false);
-  const camera = useThree((state) => state.camera);
+  const invalidate = useThree((state) => state.invalidate);
   useLayoutEffect(() => {
     if (!layout) return;
-    // Measure once at rest. Reading 8–10 offsetWidths between DOM writes
-    // during each orbit forces synchronous layout on modest mobile devices.
-    const widths = new WeakMap<HTMLElement, number>();
-    const observer = new ResizeObserver((changes) => {
-      for (const change of changes) {
-        const node = change.target as HTMLElement;
-        widths.set(node, change.borderBoxSize?.[0]?.inlineSize ?? node.offsetWidth);
-      }
-      layout.invalidate();
-    });
-    for (const node of nodes.current.values()) {
-      widths.set(node, node.offsetWidth);
-      observer.observe(node);
-    }
     const unregister = layout.register('entrances', (frame) => {
-      const size = { width: frame.width, height: frame.height };
       for (const anchor of anchors) {
         const node = nodes.current.get(anchor.slug);
         if (!node) continue;
-        projected.copy(anchor.position).project(camera);
-        const x = ((projected.x + 1) * size.width) / 2;
-        const y = ((1 - projected.y) * size.height) / 2 - (anchor.entrance ? 23 : 0);
-        const width = widths.get(node) || (anchor.entrance ? 85 : 108);
-        const height = anchor.entrance ? 44 : 20;
-        const inFrame =
-          projected.z > -1 &&
-          projected.z < 1 &&
-          x > width / 2 &&
-          x < size.width - width / 2 &&
-          y > height / 2 &&
-          y < size.height - height / 2;
-        const rect = { x0: x - width / 2, y0: y - height / 2, x1: x + width / 2, y1: y + height / 2 };
-        const visible = inFrame && !frame.isOccupied(rect);
-        node.style.visibility = visible ? 'visible' : 'hidden';
-        if (visible) {
-          node.style.transform = 'translate(' + Math.round(x - width / 2) + 'px,' + Math.round(y - height / 2) + 'px)';
-          frame.reserve(rect);
-          if (anchor.entrance && focusOrigin.current && origin === anchor.slug) {
+        const screen = anchor.fit(anchor.position, frame.projection, frame.width, frame.height);
+        const restoreFocus = anchor.entrance && focusOrigin.current && origin === anchor.slug;
+        if (!screen || screen.clearance < (anchor.entrance ? 7 : 4)) {
+          node.dataset.fit = 'hidden';
+          if (restoreFocus) {
             node.focus({ preventScroll: true });
             focusOrigin.current = false;
           }
+          continue;
+        }
+        const { x, y, clearance } = screen;
+        const diameter = Math.floor(Math.min(anchor.entrance ? 38 : 22, clearance * 1.73));
+        const tapSize = Math.floor(Math.min(44, clearance * 1.85));
+        const caption = anchor.entrance && screen.fitsBox(PAVILION_CAPTION_WIDTH / 2, PAVILION_CAPTION_HEIGHT / 2);
+        const card = !anchor.entrance && screen.fitsBox(ZONE_WIDTH / 2, ZONE_HEIGHT / 2);
+        const chip = !anchor.entrance && !card && screen.fitsBox(ZONE_CHIP_WIDTH / 2, ZONE_CHIP_HEIGHT / 2);
+        const width = caption ? PAVILION_CAPTION_WIDTH : card ? ZONE_WIDTH : chip ? ZONE_CHIP_WIDTH : diameter;
+        const height = caption ? PAVILION_CAPTION_HEIGHT : card ? ZONE_HEIGHT : chip ? ZONE_CHIP_HEIGHT : diameter;
+        const rect = { x0: x - width / 2, y0: y - height / 2, x1: x + width / 2, y1: y + height / 2 };
+        const occupied = frame.isOccupied(rect);
+        node.dataset.fit = occupied ? 'hidden' : caption ? 'caption' : card ? 'card' : chip ? 'chip' : 'marker';
+        node.style.setProperty('--pin-size', diameter + 'px');
+        node.style.setProperty('--pin-target', Math.max(diameter, tapSize) + 'px');
+        node.style.setProperty('--pin-x', Math.round(x) + 'px');
+        node.style.setProperty('--pin-y', Math.round(y) + 'px');
+        if (!occupied) frame.reserve(rect);
+        if (restoreFocus) {
+          node.focus({ preventScroll: true });
+          focusOrigin.current = false;
         }
       }
     });
-    return () => {
-      observer.disconnect();
-      unregister();
-    };
-  }, [anchors, camera, focusOrigin, layout, nodes, origin, projected]);
+    invalidate();
+    return unregister;
+  }, [anchors, focusOrigin, invalidate, layout, nodes, origin]);
   useFrame(({ camera, controls, gl }) => {
     if (gl.domElement.dataset.commercialMapReady !== 'true' || !controls) return;
     const target = (controls as OrbitControls).target;
@@ -244,6 +244,8 @@ export default function ParkScene({
   focusOrigin,
   onSelect,
   onEnter,
+  onExplore,
+  marks = noMarks,
   onReady,
   onFailure,
 }: Props) {
@@ -348,42 +350,27 @@ export default function ParkScene({
       Object.keys(sectorNames).flatMap((slug) =>
         getPublicSoldCompanies(lots.filter((l) => l.scope === slug)).groups.map((group) => ({
           ...group,
+          logoWebp: marks[group.key],
           key: slug + '/' + group.key,
         })),
       ),
-    [lots],
+    [lots, marks],
   );
-  const anchors = useMemo<Anchor[]>(() => {
-    if (inside) return [];
-    const byId = new Map(entities.map((e) => [e.id, e]));
-    const lift = exporuralPavilion5ExteriorLift(entities);
-    const entries: Anchor[] = [];
-    for (const shape of shapes) {
-      if (!shape.roof) continue;
-      const anchor = pavilionSalesProgressAnchor(
-        byId.get(shape.id)!,
-        { sold: 0, total: 0 },
-        shape.code === 'B8' ? lift : 0,
-      );
-      if (anchor) entries.push({ slug: shape.roof, position: new Vector3(...anchor.position), entrance: true });
-    }
-    entries.sort(
-      (a, b) =>
-        Number(b.slug === origin) - Number(a.slug === origin) ||
-        a.slug.localeCompare(b.slug, 'pt-BR', { numeric: true }),
-    );
-    for (const slug of Object.keys(sectorNames)) {
-      const parcels = members.filter(([, , s]) => s === slug).flatMap(([id]) => byId.get(id) ?? []);
-      if (!parcels.length) continue;
-      const bounds = publicFocusBounds(parcels);
-      entries.push({
-        slug,
-        position: new Vector3(bounds.centerX, bounds.maxHeight + 0.12, bounds.minZ),
-        entrance: false,
-      });
-    }
-    return entries;
-  }, [entities, inside, members, origin, shapes]);
+  const anchors = useMemo(
+    () => inside ? [] : parkAnchors(shapes, entities, new Set(members.map(([, , slug]) => slug)), origin),
+    [entities, inside, members, origin, shapes],
+  );
+  const focusableLots = useMemo(() => lots.filter((lot) => !scope || scope === 'pavilhoes' || lot.scope === scope)
+    .sort((a, b) => a.publicIdentifier.localeCompare(b.publicIdentifier, 'pt-BR', { numeric: true })), [lots, scope]);
+  const [keyboardIndex, setKeyboardIndex] = useState(0);
+  const [keyboardActive, setKeyboardActive] = useState(false);
+  const focusedLot = focusableLots[keyboardIndex] ?? focusableLots[0];
+  const chooseLot = (index: number) => {
+    const next = Math.max(0, Math.min(index, focusableLots.length - 1));
+    setKeyboardActive(true);
+    setKeyboardIndex(next);
+    useCommercialMapStore.getState().setHoveredEntityId(focusableLots[next]?.entityId ?? null);
+  };
   const overlay = (layout?: PublicMapLabelLayout) => (
     <>
       {!inside && <SectorBorders shapes={shapes} lots={lots} />}
@@ -399,7 +386,33 @@ export default function ParkScene({
     </>
   );
   return (
-    <div className="park-scene public-map-canvas" data-ready={ready}>
+    <div className="park-scene public-map-canvas" data-ready={ready}
+      tabIndex={ready && focusableLots.length ? 0 : -1}
+      role="region" aria-label="Mapa de lotes. Use as setas para percorrer e Enter para abrir a ficha."
+      onFocus={(event) => { if (event.target === event.currentTarget && ready) chooseLot(keyboardIndex); }}
+      onBlur={(event) => {
+        if (event.target !== event.currentTarget) return;
+        setKeyboardActive(false);
+        useCommercialMapStore.getState().setHoveredEntityId(null);
+      }}
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget || !focusedLot) return;
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          onSelect(focusedLot);
+        } else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) {
+          event.preventDefault();
+          chooseLot(event.key === 'Home' ? 0 : event.key === 'End' ? focusableLots.length - 1
+            : keyboardIndex + (event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1));
+        }
+      }}>
+      <span className="sr-only" aria-live="polite">
+        {keyboardActive && focusedLot && [
+          resolveLotIdentity(focusedLot, null, null, scopeName(focusedLot.scope)).full,
+          formatAreaSqmLabel(focusedLot.officialAreaSqm) ?? 'Metragem não informada',
+          publicAvailabilityLabel(focusedLot),
+        ].join(', ')}
+      </span>
       {initialized && (
         <CommercialMapCanvas
           entities={entities}
@@ -421,30 +434,22 @@ export default function ParkScene({
         />
       )}
       {anchors.map(({ slug, entrance }) => {
-        const bind = (el: HTMLElement | null) => {
-          if (el) nodes.current.set(slug, el);
-          else nodes.current.delete(slug);
-        };
-        return entrance ? (
-          <button
-            type="button"
-            key={slug}
-            ref={bind}
-            data-park-entrance={slug}
-            className="park-pin"
-            aria-label={'Acessar ' + scopeName(slug)}
-            onClick={(event) => {
-              event.stopPropagation();
-              onEnter(slug);
-            }}
-          >
-            <Warehouse aria-hidden="true" />
-            {scopeName(slug)}
+        const name = scopeName(slug);
+        const zone = zoneLabels[slug as keyof typeof zoneLabels];
+        return (
+          <button type="button" key={slug} tabIndex={ready ? 0 : -1}
+            ref={(el) => { if (el) nodes.current.set(slug, el); else nodes.current.delete(slug); }}
+            data-park-entrance={entrance ? slug : undefined} data-sector={entrance ? undefined : slug}
+            className={entrance ? 'park-pin' : 'park-zone'}
+            aria-label={entrance ? 'Acessar ' + name : 'Explorar área · ' + name}
+            title={entrance ? 'Acessar ' + name : 'Explorar área · ' + name}
+            onClick={() => { if (entrance) onEnter(slug); else onExplore(slug); }}>
+            {entrance ? <>
+              <span className="park-pin-number">{slug.split('-').at(-1)}</span>
+              <span className="park-pin-caption"><Warehouse aria-hidden="true" />{name}</span>
+            </> : <><span className="park-zone-glyph"><zone.Icon aria-hidden="true" /></span>
+                <span className="park-zone-short">{zone.short}</span><span className="park-zone-description"><strong>{name}</strong><small>Explorar área <ArrowUpRight aria-hidden="true" /></small></span></>}
           </button>
-        ) : (
-          <span key={slug} ref={bind} className="park-sector-name" data-sector={slug}>
-            {scopeName(slug)}
-          </span>
         );
       })}
       {!ready && (

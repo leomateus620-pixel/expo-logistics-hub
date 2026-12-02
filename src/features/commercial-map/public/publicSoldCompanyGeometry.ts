@@ -9,6 +9,7 @@ import { localRoadLabelAngle, orientationFootprint } from '../utils/territorialO
 export interface PublicSoldCompanyGroupInput {
   key: string;
   tradeName: string | null;
+  logoWebp?: string;
   entityIds: readonly string[];
 }
 
@@ -212,7 +213,7 @@ function pushContour(positions: number[], rings: ComponentRings, members: readon
 
 /** Identity and scope arrive from the authorized inventory. Geometry only
  * determines which cadastral edges are still exposed and where text can fit. */
-export function preparePublicSoldCompanyGeometry(groups: readonly PublicSoldCompanyGroupInput[], entities: readonly MapEntity[]): PublicSoldCompanyGeometry[] {
+export function preparePublicSoldCompanyGeometry(groups: readonly PublicSoldCompanyGroupInput[], entities: readonly MapEntity[], splitDisconnected = false): PublicSoldCompanyGeometry[] {
   if (!groups.length) return [];
   const byId = new Map(entities.map(entity => [entity.id, entity]));
   return groups.flatMap(group => {
@@ -242,9 +243,18 @@ export function preparePublicSoldCompanyGeometry(groups: readonly PublicSoldComp
       pushContour(contourPositions, rings, members, elevation);
       return { rings, members, elevation, area: polygonAreaMapUnits({ coordinates: rings }),
         hasCartographicSeams: members.some(member => adjustedPolygons.has(member)),
-        fitCandidates: group.tradeName ? componentCandidates(rings, members) : [] };
+        fitCandidates: group.tradeName || group.logoWebp ? componentCandidates(rings, members) : [] };
     }).sort((a, b) => b.area - a.area);
-    return [{ ...group, entityIds: sources.map(source => source.entity.id), components, contourPositions }];
+    if (!splitDisconnected || components.length === 1)
+      return [{ ...group, entityIds: sources.map(source => source.entity.id), components, contourPositions }];
+    return components.flatMap(component => {
+      const memberPolygons = new Set(component.members);
+      const ids = sources.filter((_, index) => memberPolygons.has(polygons[index])).map(({ entity }) => entity.id);
+      if (!ids.length) return [];
+      const positions: number[] = [];
+      pushContour(positions, component.rings, component.members, component.elevation);
+      return [{ ...group, key: group.key + '/' + ids[0], entityIds: ids, components: [component], contourPositions: positions }];
+    });
   });
 }
 
@@ -254,7 +264,7 @@ export function fitPublicCompanyFootprint(group: PublicSoldCompanyGeometry, aspe
   fixedPlacement?: Pick<PublicCompanyFootprint, 'anchor' | 'angle' | 'componentIndex'>;
   maxMargin?: number;
 } = {}): PublicCompanyFootprint | null {
-  if (!group.tradeName || !Number.isFinite(aspectRatio) || aspectRatio <= 0) return null;
+  if ((!group.tradeName && !group.logoWebp) || !Number.isFinite(aspectRatio) || aspectRatio <= 0) return null;
   let result: PublicCompanyFootprint | null = null;
   let bestScore = 0;
   const { fixedPlacement, maxMargin = .22 } = options;

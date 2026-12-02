@@ -16,6 +16,7 @@ const STATUS_PRIORITY = { AVAILABLE: 0, SOLD: 1, CEDED: 2, UNAVAILABLE: 3 } as c
 export function readPublicLotNumbers(lots: readonly PublicLot[]) {
   const result = new Map<string, { text: string; status: ReturnType<typeof publicAvailability> }>();
   for (const lot of lots) {
+    if (lot.cession) continue;
     const text = typeof lot.lotNumber === 'string' ? lot.lotNumber.trim() : '';
     if (text && !result.has(lot.entityId)) result.set(lot.entityId, { text, status: publicAvailability(lot.availability, lot.cession) });
   }

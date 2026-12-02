@@ -1,0 +1,150 @@
+{
+  "setup": "Chrome local, fixture cadastral com estados sintéticos, uma abertura por perfil, 1440×900 e 390×844 com toque emulado",
+  "before": [
+    {
+      "profile": "desktop",
+      "poses": {
+        "aerea-distante": [
+          "pavilhao-1",
+          "pavilhao-3",
+          "pavilhao-5",
+          "pavilhao-12"
+        ],
+        "aerea-media": [
+          "pavilhao-5"
+        ],
+        "aerea-proxima": [],
+        "inclinada-distante": [
+          "pavilhao-1",
+          "pavilhao-3",
+          "pavilhao-5",
+          "pavilhao-12",
+          "pavilhao-14"
+        ],
+        "inclinada-media": [
+          "pavilhao-1",
+          "pavilhao-3",
+          "pavilhao-5",
+          "pavilhao-8",
+          "pavilhao-12",
+          "pavilhao-14"
+        ],
+        "inclinada-proxima": []
+      },
+      "interactionMs": 3398,
+      "bytes": 1860992,
+      "frames": 56,
+      "p95": 16.700000000000728
+    },
+    {
+      "profile": "celular",
+      "poses": {
+        "aerea-distante": [
+          "pavilhao-1",
+          "pavilhao-3",
+          "pavilhao-5",
+          "pavilhao-14"
+        ],
+        "aerea-media": [
+          "pavilhao-5"
+        ],
+        "aerea-proxima": [],
+        "inclinada-distante": [
+          "pavilhao-3",
+          "pavilhao-5"
+        ],
+        "inclinada-media": [
+          "pavilhao-3",
+          "pavilhao-5",
+          "pavilhao-12"
+        ],
+        "inclinada-proxima": []
+      },
+      "interactionMs": 3472,
+      "bytes": 1861101,
+      "frames": 64,
+      "p95": 16.700000000000728
+    }
+  ],
+  "after": [
+    {
+      "profile": "desktop",
+      "poses": {
+        "aerea-distante": [
+          "pavilhao-1",
+          "pavilhao-3",
+          "pavilhao-5",
+          "pavilhao-8",
+          "pavilhao-12",
+          "pavilhao-13",
+          "pavilhao-14"
+        ],
+        "aerea-media": [
+          "pavilhao-5"
+        ],
+        "aerea-proxima": [],
+        "inclinada-distante": [
+          "pavilhao-1",
+          "pavilhao-3",
+          "pavilhao-5",
+          "pavilhao-8",
+          "pavilhao-12",
+          "pavilhao-13",
+          "pavilhao-14"
+        ],
+        "inclinada-media": [
+          "pavilhao-1",
+          "pavilhao-3",
+          "pavilhao-5",
+          "pavilhao-8",
+          "pavilhao-12",
+          "pavilhao-13",
+          "pavilhao-14"
+        ],
+        "inclinada-proxima": []
+      },
+      "interactionMs": 4504,
+      "bytes": 1862491,
+      "frames": 58,
+      "p95": 16.700000000000728
+    },
+    {
+      "profile": "celular",
+      "poses": {
+        "aerea-distante": [
+          "pavilhao-1",
+          "pavilhao-3",
+          "pavilhao-5",
+          "pavilhao-12",
+          "pavilhao-13"
+        ],
+        "aerea-media": [
+          "pavilhao-5"
+        ],
+        "aerea-proxima": [],
+        "inclinada-distante": [
+          "pavilhao-1",
+          "pavilhao-3",
+          "pavilhao-5",
+          "pavilhao-8",
+          "pavilhao-12",
+          "pavilhao-13"
+        ],
+        "inclinada-media": [
+          "pavilhao-1",
+          "pavilhao-3",
+          "pavilhao-5",
+          "pavilhao-8",
+          "pavilhao-12",
+          "pavilhao-13",
+          "pavilhao-14"
+        ],
+        "inclinada-proxima": []
+      },
+      "interactionMs": 3363,
+      "bytes": 1862491,
+      "frames": 64,
+      "p95": 16.800000000000182
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 import { memo, useId, useMemo, type CSSProperties, type ReactNode } from 'react';
-import { Check, ChevronDown, FilterX } from 'lucide-react';
+import { Ban, Check, ChevronDown, FilterX } from 'lucide-react';
 import { EXTERNAL_LOT_PALETTE, externalLotFrameColor, isExternalPresentationLot } from '../../utils/externalLotPresentation';
 import { COMMERCIAL_PHASES, STATUS_CONFIG } from '../../constants';
 import { useCommercialMapStore } from '../../state/useCommercialMapStore';
@@ -115,12 +115,12 @@ export const ContextualMapLegend = memo(function ContextualMapLegend({
           {presentation.external && status !== 'BLOCKED' && <i aria-hidden="true" className={`external-lot-swatch ${status === 'CEDED' ? 'is-ceded' : ''}`} style={{
             '--grass': EXTERNAL_LOT_PALETTE.grass, '--grass-light': EXTERNAL_LOT_PALETTE.lightGrass,
             '--frame': externalLotFrameColor(status) ?? 'transparent', '--check': EXTERNAL_LOT_PALETTE.check,
-          } as CSSProperties}>{status === 'CEDED' && '◇'}{status === 'SOLD' && <Check strokeWidth={3} />}</i>}
+          } as CSSProperties}>{status === 'CEDED' && <Ban />}{status === 'SOLD' && <Check strokeWidth={3} />}</i>}
           <span>{status === 'CEDED' ? 'Espaços cedidos' : config.label}</span><strong>{count.format(summary.byStatus[status])}</strong>
         </button>;
       })}
     </div>
-    {presentation.external && <p className="commercial-context-note">Lotes externos: gramado com borda e linhas amarelas na venda em aberto; azuis e confirmação nos vendidos. Linhas vermelhas cruzadas indicam espaços cedidos.{presentation.mixed && ' Nos módulos internos e demais espaços, a cor preenche a superfície.'}</p>}
+    {presentation.external && <p className="commercial-context-note">Lotes externos: gramado com borda e linhas amarelas na venda em aberto; azuis e confirmação nos vendidos. O símbolo vermelho identifica cessões a empresas ou instituições. A marca identifica o uso Fenasoja.{presentation.mixed && ' Nos módulos internos e demais espaços, a cor preenche a superfície.'}</p>}
     {scope.kind === 'interior' && scope.totalCount === 0 && <p className="commercial-context-note">Nenhum lote interno cadastrado neste local.</p>}
   </>;
 

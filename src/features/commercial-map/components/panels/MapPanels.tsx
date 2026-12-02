@@ -457,13 +457,13 @@ function DefaultEntityDetailsPanel({ entity, lot, entities, lots, permissions, o
           <HistoryExperience key={entity.id} historyId={historyId} onClose={closeHistory} />
         </>}
         <div className="commercial-map-commercial-view" hidden={historyOpen}>
-        <PanelHeader eyebrow={lot && !lotIdentity?.number ? CLASSIFICATION_LABELS[entity.classification] : `${entity.publicIdentifier} · ${CLASSIFICATION_LABELS[entity.classification]}`} title={lot?.cession ? lot.cession.marker ? lot.cession.purpose : `Espaço cedido · ${lot.cession.beneficiary}` : lotIdentity?.full ?? metadata.officialDisplayName} onClose={() => setSelectedEntityId(null)} />
+        <PanelHeader eyebrow={lot && !lotIdentity?.number ? CLASSIFICATION_LABELS[entity.classification] : `${entity.publicIdentifier} · ${CLASSIFICATION_LABELS[entity.classification]}`} title={lot?.cession ? lot.cession.marker === 'FENASOJA' ? 'Uso Fenasoja' : 'Cedido' : lotIdentity?.full ?? metadata.officialDisplayName} onClose={() => setSelectedEntityId(null)} />
         {landmarkKind === 'fenasoja-headquarters' && <HeadquartersFilm key={entity.id} />}
         {historyId && <Button ref={historyTriggerRef} variant="outline" className="commercial-map-history-trigger" onClick={() => setHistoryEntityId(entity.id)}><BookOpen aria-hidden="true" />Conhecer a história</Button>}
         <div className="commercial-map-selection-summary" aria-label="Resumo da seleção">
           {status ? (
             <span className="commercial-map-status-pill" style={{ color: status.border, background: status.surface, borderColor: status.color }}>
-              <b aria-hidden="true">{status.symbol}</b>{packageReconciliationPending ? PACKAGE_RECONCILIATION_LABEL : status.label}
+              <b aria-hidden="true">{status.symbol}</b>{lot?.cession ? lot.cession.marker === 'FENASOJA' ? 'Uso Fenasoja' : 'Cedido' : packageReconciliationPending ? PACKAGE_RECONCILIATION_LABEL : status.label}
             </span>
           ) : <Badge variant="outline">Não comercial</Badge>}
           <span>{packagePrincipal ? 'Locação do parque' : pavilionPlan

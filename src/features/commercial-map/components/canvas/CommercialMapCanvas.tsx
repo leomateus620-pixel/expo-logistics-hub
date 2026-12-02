@@ -1,3 +1,4 @@
+import { CessionMarkers } from './CessionMarkers';
 import { captureTimelineView, type TimelineViewReader } from '../../timeline/timelineCamera';
 import { TimelineLots } from '../../timeline/TimelineLots';
 import type { ReplaySession } from '../../timeline/replaySession';
@@ -1438,7 +1439,7 @@ function lotColor(
 ) {
   const status = STATUS_CONFIG[toCommercialPhase(entry.lot.status)];
   const soldColor = soldLotSurfaceColor(entry.lot.status);
-  const grass = isExternalPresentationLot(entry.entity, entry.lot) && externalLotUsesGrass(entry.lot.status);
+  const grass = Boolean(entry.lot.cession) || (isExternalPresentationLot(entry.entity, entry.lot) && externalLotUsesGrass(entry.lot.status));
   if (soldColor && !grass) return target.set(soldColor);
   const color = target.set(grass ? EXTERNAL_LOT_PALETTE.grass : status.color);
   if (infrastructureMode) color.lerp(blend.set('#c7d1cf'), 0.98);
@@ -1489,7 +1490,7 @@ function SegmentLotAccents({
   const accents = useMemo(() => {
     // Eligible external lots use the inset frame, without a redundant central bar.
     // Other consumers retain their existing accents.
-    const accentedEntries = entries.filter((entry) => !isSoldLot(entry.lot.status)
+    const accentedEntries = entries.filter((entry) => !entry.lot.cession && !isSoldLot(entry.lot.status)
       && !(isExternalPresentationLot(entry.entity, entry.lot) && externalLotUsesGrass(entry.lot.status))
       && !isExporuralLandscapeLot(entry.entity) && segmentByEntity.has(entry.entity.id));
     if (accentedEntries.length === 0) return null;
@@ -1779,7 +1780,7 @@ function BatchedLots({
     const selected = currentSelection === entityId;
     const hovered = currentHover === entityId;
     const scratch = visualScratch.current;
-    const salesSelected = !isSoldLot(entry.lot.status) && salesSelectedLotIds.has(entry.lot.id);
+    const salesSelected = !entry.lot.cession && !isSoldLot(entry.lot.status) && salesSelectedLotIds.has(entry.lot.id);
     const color = lotColor(
       entry,
       publicPolicy ? null : segmentByEntity.get(entityId) ?? null,
@@ -1796,11 +1797,11 @@ function BatchedLots({
       hidden: infrastructureMode, dimmed: filtersActive && !matchingEntityIds.has(entityId) && !selected,
     });
     // A lavender cart cue is transient and distinct from the straw sale frame.
-    if (publicPolicy && selected && !external && !isSoldLot(entry.lot.status)) color.set('#ffed91');
+    if (publicPolicy && selected && !external && !entry.lot.cession && !isSoldLot(entry.lot.status)) color.set('#ffed91');
     if (salesSelected) color.lerp(scratch.blend.set(external ? EXTERNAL_LOT_PALETTE.cart : '#f2c94c'), external ? .32 : .62);
     const range = batch.mesh.getGeometryRangeAt(batch.mesh.getGeometryIdAt(batchId));
     const turf = batch.mesh.geometry.getAttribute('exporuralTurf') as THREE.BufferAttribute;
-    const turfValue = external && externalLotUsesGrass(entry.lot.status) ? 1 : !publicPolicy && isExporuralLandscapeLot(entry.entity) ? 2 : 0;
+    const turfValue = entry.lot.cession || (external && externalLotUsesGrass(entry.lot.status)) ? 1 : !publicPolicy && isExporuralLandscapeLot(entry.entity) ? 2 : 0;
     if (range && turf.getX(range.vertexStart) !== turfValue) {
       (turf.array as Float32Array).fill(turfValue, range.vertexStart, range.vertexStart + range.vertexCount);
       turf.addUpdateRange(range.vertexStart, range.vertexCount);
@@ -1811,7 +1812,7 @@ function BatchedLots({
     if (edgeRange) {
       const segment = publicPolicy ? null : segmentByEntity.get(entityId);
       const border = scratch.border;
-      if (external && externalLotUsesGrass(entry.lot.status)) border.set(EXTERNAL_LOT_PALETTE.boundary);
+      if (entry.lot.cession || (external && externalLotUsesGrass(entry.lot.status))) border.set(EXTERNAL_LOT_PALETTE.boundary);
       else if (segment) border.set(segment.palette.edge).lerp(scratch.blend.set(STATUS_CONFIG[toCommercialPhase(entry.lot.status)].border), .12);
       else border.set(STATUS_CONFIG[toCommercialPhase(entry.lot.status)].border);
       const colors = batch.edgeGeometry.getAttribute('color') as THREE.BufferAttribute;
@@ -1926,7 +1927,7 @@ function BatchedLots({
         {...(PRECISE_HOVER_CAPABLE ? {
           onPointerMove: (event: ThreeEvent<PointerEvent>) => {
             event.stopPropagation();
-            if (useCommercialMapStore.getState().cameraNavigating) return;
+            if (event.nativeEvent.pointerType === 'touch' || useCommercialMapStore.getState().cameraNavigating) return;
             const entityId = resolveEntityId(event);
             queueHover(entityId);
           },
@@ -1968,6 +1969,7 @@ const EntityLabel = memo(function EntityLabel({
   cinematicHidden,
   gastronomyAnchor,
   pavilion5ExteriorLift = 0,
+  parkPreview,
 }: {
   entity: MapEntity;
   lot?: CommercialLot;
@@ -1978,6 +1980,7 @@ const EntityLabel = memo(function EntityLabel({
   cinematicHidden: boolean;
   gastronomyAnchor?: GastronomyMarkerAnchor['position'];
   pavilion5ExteriorLift?: number;
+  parkPreview?: boolean;
 }) {
   const metadata = useMemo(() => normalizeMapEntityMetadata(entity, lot), [entity, lot]);
   const classification = entity.classification;
@@ -1991,7 +1994,9 @@ const EntityLabel = memo(function EntityLabel({
   const contextualRoadAnchor = rearContextualLabelAnchorForOfficialOwner(entity.publicIdentifier);
   const dimmed = Boolean(lot && filtersActive && !isMatch && !selected);
   const status = lot ? STATUS_CONFIG[toCommercialPhase(lot.status)] : null;
-  const lotPresentation = lot ? resolveLotTooltipPresentation(lot) : null;
+  const lotPresentation = lot && !parkPreview ? resolveLotTooltipPresentation(lot) : null;
+  const parkStatus = lot?.cession ? lot.cession.marker === 'FENASOJA' ? 'Uso Fenasoja' : 'Cedido'
+    : lot?.status === 'SOLD' ? 'Vendido' : lot?.status === 'AVAILABLE' ? 'Disponível' : 'Indisponível';
   const labelHeight = entityLabelHeight(entity, pavilion5ExteriorLift);
 
   const mode = selected ? 'focus' : 'hover';
@@ -2015,7 +2020,13 @@ const EntityLabel = memo(function EntityLabel({
         visibility: cinematicHidden ? 'hidden' : 'visible',
       }}
     >
-      {lot ? (
+      {lot && parkPreview ? (
+        <div className="park-lot-preview" data-map-entity-id={entity.id} data-map-label-mode={mode}
+          data-status={lot.status} role="tooltip">
+          <strong>{[resolveLotIdentity(lot, entity).title, metadata.block && quadraLabel(metadata.block)].filter(Boolean).join(' · ')}</strong>
+          <div><span>{lot.officialAreaSqm != null ? AREA_NUMBER.format(lot.officialAreaSqm) + ' m²' : 'Metragem não informada'}</span><b>{parkStatus}</b></div>
+        </div>
+      ) : lot ? (
         <div data-map-entity-id={entity.id} data-map-label-mode={mode} className={`commercial-map-label is-lot ${lotPresentation?.buyerName ? 'has-buyer' : ''} ${variant} ${dimmed ? 'is-dimmed' : ''}`}>
           <span aria-label={resolveLotIdentity(lot, entity).full}>{resolveLotIdentity(lot, entity).title}</span>
           {metadata.block && <strong>{quadraLabel(metadata.block)}</strong>}
@@ -5444,8 +5455,8 @@ export const CommercialParkScene = memo(function Scene({
       && (layerOpacity[entity.layerId] ?? 1) > 0.015)
     : [], [exteriorRenderedEntities, interactiveEntityIds, layerOpacity, layerVisibility, publicLabelsActive, publicPolicy]);
   const publicCompanyGeometry = useMemo(() => publicCompanyLayerActive && publicCompanyGroups?.length && publicDisplayedLotEntities.length
-    ? measureCommercialMapSync('public-company-geometry', () => preparePublicSoldCompanyGeometry(publicCompanyGroups, publicDisplayedLotEntities))
-    : [], [publicCompanyLayerActive, publicCompanyGroups, publicDisplayedLotEntities]);
+    ? measureCommercialMapSync('public-company-geometry', () => preparePublicSoldCompanyGeometry(publicCompanyGroups, publicDisplayedLotEntities, publicPolicy?.mode === 'public-park'))
+    : [], [publicCompanyLayerActive, publicCompanyGroups, publicDisplayedLotEntities, publicPolicy?.mode]);
   const groupedPublicEntityIds = useMemo(() => publicCompanyGeometry.length
     ? new Set(publicCompanyGeometry.flatMap(group => group.entityIds))
     : EMPTY_GROUPED_PUBLIC_ENTITIES, [publicCompanyGeometry]);
@@ -5511,11 +5522,10 @@ export const CommercialParkScene = memo(function Scene({
   }, [canInspectEntity, circulationEntities, entityFiltersActive, gastronomyStructures, layerOpacity,
     layerVisibility, packageByAnchor, positionedGastronomyEntities, presentedMatchingEntityIds, salesModeActive, structuralEntities]);
   const cessionAnchors = useMemo(() => lotEntries.flatMap(({ entity, lot }) => {
-    if (lot.cession?.marker !== 'FENASOJA' || !canInspectEntity(entity.id)
+    if (!lot.cession || !canInspectEntity(entity.id)
       || layerVisibility[entity.layerId] === false || (layerOpacity[entity.layerId] ?? 1) <= .015
       || (entityFiltersActive && !presentedMatchingEntityIds.has(entity.id))) return [];
-    const position = resolveGastronomyMarkerAnchor(entity);
-    return position ? [{ id: entity.id, position, selectable: true }] : [];
+    return [{ entity, fenasoja: lot.cession.marker === 'FENASOJA' }];
   }), [lotEntries, canInspectEntity, layerVisibility, layerOpacity, entityFiltersActive, presentedMatchingEntityIds]);
   const cameraFramingEntities = useMemo(() => [
     ...exteriorRenderedEntities,
@@ -6017,6 +6027,7 @@ export const CommercialParkScene = memo(function Scene({
         selectedEntityId={selectedEntityId}
         hoveredEntityId={hoveredEntityId}
         layout={publicLabelLayout}
+        stableParkLabels={publicPolicy?.mode === 'public-park'}
       />}
       {publicLabelLayout && publicLotNumberInventory && <PublicLotNumbers inventory={publicLotNumberInventory}
         renderedEntities={publicDisplayedLotEntities} selectedEntityId={selectedEntityId} layout={publicLabelLayout} />}
@@ -6166,7 +6177,7 @@ export const CommercialParkScene = memo(function Scene({
         <CommercialMapRainLayer entities={entities} qualityTier={renderQualityTier} active={!interiorEntity && !salesPresentationActive} />
       </DeferredSceneLayer></>}
       {!replay && contextualLabelEntities.filter((entity) => (
-        !groupedPublicEntityIds.has(entity.id)
+        (publicPolicy?.mode === 'public-park' || !groupedPublicEntityIds.has(entity.id))
         && (!parkingInspectionOpen || ['PAVILHAO-09', 'D5', 'PISTA-CAMPEIRA', 'J'].includes(entity.publicIdentifier))
       )).map((entity) => (
         <EntityLabel
@@ -6180,6 +6191,7 @@ export const CommercialParkScene = memo(function Scene({
           cinematicHidden={lunarCinematicActive}
           gastronomyAnchor={entity.id === selectedEntityId ? selectedGastronomyAnchor : undefined}
           pavilion5ExteriorLift={entity.publicIdentifier === 'B8' ? pavilion5ExteriorLift : undefined}
+          parkPreview={publicPolicy?.mode === 'public-park'}
         />
       ))}
       {technicalValidationAllowed
@@ -6204,9 +6216,7 @@ export const CommercialParkScene = memo(function Scene({
       )}
       {!replay && cessionAnchors.length > 0 && !interiorEntity && !visitEnabled && !hydrologicalModeActive
         && !lunarCinematicActive && !soyCinematicActive && !christmasActive && !sunriseRunning && !parkingInspectionOpen &&
-        <ExteriorGastronomyMarkers anchors={cessionAnchors} faceUrl={`${import.meta.env.BASE_URL}maps/fenasoja-cession-marker.webp`}
-          selectedId={selectedEntityId} focused night={nightAtmosphereActive}
-          qualityTier={renderQualityTier} onSelectPoint={handleEntitySelect} />}
+        <CessionMarkers entries={cessionAnchors} />}
       {!fixedOverview && showGastronomyMarkers && (
           <ExteriorGastronomyMarkers
             anchors={gastronomyMarkerAnchors}
