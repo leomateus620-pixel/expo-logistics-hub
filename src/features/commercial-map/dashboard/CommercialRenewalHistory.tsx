@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import { formatDay } from '../timeline/timeline';
 import { renewalCalendarContext } from './renewalCalendarContext';
+import { COMMERCIAL_RENEWAL_HISTORY_KEY } from '../queries/commercialMapRefresh';
 import './commercial-renewal-history.css';
 
 type Metric = 'exhibitors' | 'lots' | 'signatures';
@@ -168,7 +169,7 @@ function DailyChart({
   const [hovered, setHovered] = useState<number | null>(null);
   const [focused, setFocused] = useState<number | null>(null);
   const buttons = useRef(new Map<number, HTMLButtonElement>());
-  const visible = hovered ?? focused ?? selected;
+  const visible = Math.min(hovered ?? focused ?? selected, days.length - 1);
   const day = days[visible];
   const peakDays = new Set(metric.peakDays.map((value) => value.day));
   const months = days.flatMap((value, index) => (
@@ -212,11 +213,12 @@ function DailyChart({
           </div>
           <div className="renewal-history__grid">
             <div className="renewal-history__months" aria-hidden="true">
-              {months.map(({ value, index }, position) => (
-                <span key={value.day} style={{ gridColumn: `span ${(months[position + 1]?.index ?? days.length) - index}` }}>
-                  {monthName(value.day)}
-                </span>
-              ))}
+              {months.map(({ value, index }, position) => {
+                const columns = (months[position + 1]?.index ?? days.length) - index;
+                const label = monthName(value.day);
+                return <span key={value.day} style={{ gridColumn: `span ${columns}` }}
+                  data-short={columns < 5} title={label}>{columns < 5 ? `${label.slice(0, 3)}.` : label}</span>;
+              })}
             </div>
             <div
               className="renewal-history__lanes"
@@ -237,7 +239,7 @@ function DailyChart({
                     id={dayAnchor + '-' + index}
                     type="button"
                     className="renewal-history__lane"
-                    tabIndex={(focused ?? selected) === index ? 0 : -1}
+                    tabIndex={Math.min(focused ?? selected, days.length - 1) === index ? 0 : -1}
                     ref={(node) => { if (node) buttons.current.set(index, node); else buttons.current.delete(index); }}
                     aria-pressed={selected === index}
                     aria-label={`${formatDay(entry.day)}, ${value} ${value === 1 ? metric.unit : metric.plural}${peak ? ', pico' : ''}${renewalCalendarContext[entry.day] ? ', com contexto' : ''}`}
@@ -299,7 +301,7 @@ function DailyTable({
           <tr key={day.day} data-selected={selected === index} data-month-start={day.day.endsWith('-01')}>
             <th scope="row">
               <button type="button" aria-label={`Selecionar ${formatDay(day.day)}${renewalCalendarContext[day.day] ? ', com contexto' : ''}`} aria-pressed={selected === index}
-                tabIndex={(focused ?? selected) === index ? 0 : -1}
+                tabIndex={Math.min(focused ?? selected, days.length - 1) === index ? 0 : -1}
                 ref={(node) => { if (node) dates.current.set(index, node); else dates.current.delete(index); }}
                 onFocus={() => setFocused(index)} onKeyDown={(event) => move(event, index)}
                 onClick={() => onSelect(index)}>
@@ -376,7 +378,8 @@ function WeeklyExplorer({ days, metric, onSelect }: {
     total += week[metric];
     return { ...week, accumulated: total };
   });
-  const [selected, setSelected] = useState(() => weeks.reduce((best, item, i) => item[metric] > weeks[best][metric] ? i : best, 0));
+  const [selection, setSelected] = useState(() => weeks.reduce((best, item, i) => item[metric] > weeks[best][metric] ? i : best, 0));
+  const selected = Math.min(selection, weeks.length - 1);
   const week = weeks[selected];
   const isCumulative = metric === 'signatures';
   const max = Math.max(1, ...(isCumulative ? [total] : weeks.map((value) => value.exhibitors)));
@@ -606,14 +609,15 @@ function DailySeries({ history }: { history: RenewalHistory }) {
   const [hasExplored, setHasExplored] = useState(false);
   const explorerHeading = useId();
   const dayAnchor = useId();
-  const [selected, setSelected] = useState(0);
+  const [selection, setSelected] = useState(0);
   const [detail, setDetail] = useState<Detail | null>(null);
   const summary = metricSummaries(history.days);
   const registeredSales = history.days.reduce((sum, day) => sum + day.sales, 0);
   const active = summary.find(({ id }) => id === metric) ?? summary[0];
+  const selected = Math.min(selection, history.days.length - 1);
   const day = history.days[selected];
   const pinDay = (index: number) => {
-    if (index === selected) return;
+    if (index === selection) return;
     setSelected(index);
     setDetail(null);
   };
@@ -632,7 +636,7 @@ function DailySeries({ history }: { history: RenewalHistory }) {
   };
 
   const inspector = <DayInspector day={day} index={selected} days={history.days}
-    detail={detail} onDetail={setDetail} onSelect={pinDay} />;
+    detail={selected === selection ? detail : null} onDetail={setDetail} onSelect={pinDay} />;
 
   return (
     <>
@@ -689,9 +693,10 @@ function DailySeries({ history }: { history: RenewalHistory }) {
 
 function RenewalHistoryBody({ projectId }: { projectId: string }) {
   const query = useQuery({
-    queryKey: ['commercial-renewal-history', projectId],
+    queryKey: [...COMMERCIAL_RENEWAL_HISTORY_KEY, projectId],
     queryFn: () => loadHistory(projectId),
     gcTime: 0,
+    refetchOnWindowFocus: true,
     retry: false,
     meta: { persist: false },
   });

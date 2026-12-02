@@ -3,6 +3,7 @@ import type { QueryClient } from '@tanstack/react-query';
 export const COMMERCIAL_MAP_REFRESH_DEBOUNCE_MS = 400;
 const MAP_KEY = ['commercial-map'] as const;
 export const LOT_CONTRACT_HISTORY_KEY = ['commercial-lot-contract-history'] as const;
+export const COMMERCIAL_RENEWAL_HISTORY_KEY = ['commercial-renewal-history'] as const;
 
 export function refreshLotContractHistory(queryClient: QueryClient) {
   if (queryClient.getQueryCache().findAll({ queryKey: LOT_CONTRACT_HISTORY_KEY }).length === 0) return Promise.resolve();
@@ -66,6 +67,7 @@ function flush(queryClient: QueryClient) {
     .then(() => Promise.all([
       queryClient.invalidateQueries({ queryKey: ['commercial-sale-orders'] }, { cancelRefetch: false }),
       queryClient.invalidateQueries({ queryKey: ['commercial-sale-order-detail'] }, { cancelRefetch: false }),
+      queryClient.invalidateQueries({ queryKey: COMMERCIAL_RENEWAL_HISTORY_KEY }),
     ]))
     .then(() => queryClient.invalidateQueries({ queryKey: ['financial-operational', 'scenarios'] }, { cancelRefetch: false }))
     .catch(() => undefined)

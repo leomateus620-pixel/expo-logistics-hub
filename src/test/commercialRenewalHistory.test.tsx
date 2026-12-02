@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CommercialRenewalHistory } from '@/features/commercial-map/dashboard/CommercialRenewalHistory';
@@ -59,15 +59,14 @@ beforeEach(() => {
   database.rpc.mockReset().mockResolvedValue({ data: history, error: null });
 });
 
-function mountHistory() {
+function mountHistory(client = new QueryClient({ defaultOptions: { queries: { retry: false } } })) {
   const user = userEvent.setup();
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(<QueryClientProvider client={client}><CommercialRenewalHistory projectId="edition-2028" /></QueryClientProvider>);
   return user;
 }
 
-async function openHistory() {
-  const user = mountHistory();
+async function openHistory(client?: QueryClient) {
+  const user = mountHistory(client);
   expect(database.rpc).not.toHaveBeenCalled();
   await user.click(screen.getByRole('button', { name: 'Histórico da Renovação' }));
   const dialog = within(await screen.findByRole('dialog', { name: 'Histórico da Renovação' }));
@@ -77,6 +76,32 @@ async function openHistory() {
 }
 
 describe('Histórico da Renovação', () => {
+  it('atualiza dezembro até a última data com movimento e mantém expositores únicos no total', async () => {
+    const client = new QueryClient();
+    const { user, dialog } = await openHistory(client);
+    expect(dialog.queryByRole('button', { name: /^1 de dez/i })).not.toBeInTheDocument();
+    const extension = [
+      { day: '2026-12-01', sales: 0, lots: 0, signatures: 0, records: [] },
+      { day: '2026-12-02', sales: 2, lots: 3, signatures: 1, records: [
+        { ...firstSale, order: 'retorno-dezembro', lots: 2 },
+        { ...firstSale, order: 'novo-dezembro', company: 'novo-expositor', lots: 1, signatures: 1 },
+      ] },
+    ];
+    database.rpc.mockResolvedValue({ data: { ...history, end: '2026-12-02', days: [...days, ...extension] }, error: null });
+    await act(async () => { await client.invalidateQueries({ queryKey: ['commercial-renewal-history'] }); });
+    const december = await dialog.findByRole('button', { name: /^2 de dez.*2 expositores/i });
+    expect(dialog.getByRole('button', { name: /Expositores com vendas 20 39 vendas registradas/ })).toBeVisible();
+    expect(dialog.getByRole('button', { name: /Lotes vinculados 85/ })).toBeVisible();
+    expect(dialog.getByRole('button', { name: /Assinaturas confirmadas 2/ })).toBeVisible();
+    expect(dialog.queryByRole('button', { name: /^15 de dez/i })).not.toBeInTheDocument();
+    await user.click(december);
+    expect(december).toHaveAttribute('aria-pressed', 'true');
+
+    database.rpc.mockResolvedValue({ data: history, error: null });
+    await act(async () => { await client.invalidateQueries({ queryKey: ['commercial-renewal-history'] }); });
+    expect(await dialog.findByRole('button', { name: /^30 de nov/i })).toHaveAttribute('aria-pressed', 'true');
+  });
+
   it('opens on the chart and updates the daily scale when switching metrics', async () => {
     const { user, dialog } = await openHistory();
     expect(dialog.getByRole('tab', { name: 'Gráfico' })).toHaveAttribute('aria-selected', 'true');

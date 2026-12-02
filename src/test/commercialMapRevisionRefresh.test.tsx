@@ -20,10 +20,11 @@ describe('recarga agrupada do Mapa Comercial', () => {
     expect(a).toBe(b);
     await act(async () => { await vi.advanceTimersByTimeAsync(500); });
     await a;
-    expect(spy).toHaveBeenCalledTimes(4);
+    expect(spy).toHaveBeenCalledTimes(5);
     expect(spy).toHaveBeenCalledWith({ queryKey: ['commercial-map'] }, { cancelRefetch: false });
     expect(spy).toHaveBeenCalledWith({ queryKey: ['commercial-sale-orders'] }, { cancelRefetch: false });
     expect(spy).toHaveBeenCalledWith({ queryKey: ['commercial-sale-order-detail'] }, { cancelRefetch: false });
+    expect(spy).toHaveBeenCalledWith({ queryKey: ['commercial-renewal-history'] });
     expect(spy).toHaveBeenCalledWith({ queryKey: ['financial-operational','scenarios'] }, { cancelRefetch: false });
   });
 });

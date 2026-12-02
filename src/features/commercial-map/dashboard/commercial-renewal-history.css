@@ -295,6 +295,11 @@
   color: var(--renew-muted);
   text-transform: capitalize;
 }
+.renewal-history__months span[data-short='true'] {
+  justify-self: end;
+  padding-inline: 3px;
+  white-space: nowrap;
+}
 .renewal-history__lanes { position: relative; isolation: isolate; height: calc(var(--plot-height) + 32px); }
 .renewal-history__grid-lines {
   position: absolute;
