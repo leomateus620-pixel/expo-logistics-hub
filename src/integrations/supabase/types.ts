@@ -8245,6 +8245,8 @@ export type Database = {
           payment_method: string
           payment_type: string
           phone: string | null
+          pix_discount_amount: number
+          pix_discount_rate: number
           project_id: string
           reverted_at: string | null
           reverted_by: string | null
@@ -8279,6 +8281,8 @@ export type Database = {
           payment_method: string
           payment_type: string
           phone?: string | null
+          pix_discount_amount?: number
+          pix_discount_rate?: number
           project_id: string
           reverted_at?: string | null
           reverted_by?: string | null
@@ -8312,6 +8316,8 @@ export type Database = {
           payment_method?: string
           payment_type?: string
           phone?: string | null
+          pix_discount_amount?: number
+          pix_discount_rate?: number
           project_id?: string
           reverted_at?: string | null
           reverted_by?: string | null
@@ -8352,6 +8358,8 @@ export type Database = {
           lot_id: string
           negotiated_value: number
           payment_status: string
+          pix_net_amount: number | null
+          pix_net_fee: number | null
           reverted_at: string | null
           reverted_by: string | null
           sale_date: string
@@ -8371,6 +8379,8 @@ export type Database = {
           lot_id: string
           negotiated_value: number
           payment_status?: string
+          pix_net_amount?: number | null
+          pix_net_fee?: number | null
           reverted_at?: string | null
           reverted_by?: string | null
           sale_date: string
@@ -8389,6 +8399,8 @@ export type Database = {
           lot_id?: string
           negotiated_value?: number
           payment_status?: string
+          pix_net_amount?: number | null
+          pix_net_fee?: number | null
           reverted_at?: string | null
           reverted_by?: string | null
           sale_date?: string
