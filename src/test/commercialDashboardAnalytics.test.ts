@@ -168,6 +168,17 @@ describe('Commercial Dashboard analytics', () => {
     expect(resolveDashboardLotValue({ ...source, sales: [{ ...sale, negotiatedValue: 0 }] })).toBe(0);
   });
 
+  it('soma o líquido rateado do Pix, com taxas, sem alterar o valor integral dos lotes', () => {
+    const sold = lot('pix-sold', 'pix-sold', { status: 'SOLD' });
+    const open = lot('pix-open', 'pix-open', { status: 'SALE_OPEN' });
+    sold.sales = [{ id: 'sale-1', lotId: sold.id, status: 'CONFIRMED', negotiatedValue: 700, pixNetAmount: 642.67 }];
+    open.sales = [{ id: 'sale-2', lotId: open.id, status: 'OPEN', negotiatedValue: 350, pixNetAmount: 321.34 }];
+    const aggregate = buildCommercialDashboardSnapshot({ entities: [entity(sold.id), entity(open.id)], lots: [sold, open] }).overall;
+    expect(aggregate).toMatchObject({ soldValue: 642.67, saleOpenValue: 321.34, totalKnownValue: 964.01 });
+    expect(sold.sales[0].negotiatedValue).toBe(700);
+    expect(open.sales[0].negotiatedValue).toBe(350);
+  });
+
   it('mixes recorded sales with stage totals across all commercial statuses, excluding unavailable', () => {
     const statuses: CommercialLot['status'][] = ['SALE_OPEN', 'SOLD', 'AVAILABLE', 'RESERVED', 'IN_NEGOTIATION', 'BLOCKED', 'UNAVAILABLE'];
     const rows = statuses.map((status, index) => withDashboardValue(lot(`money-${index}`, `money-${index}`, { status }), index + 1, (index + 1) * 10));

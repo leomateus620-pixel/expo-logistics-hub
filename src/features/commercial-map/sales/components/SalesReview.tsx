@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { foodPointQuantityLabel, formatAreaSqmLabel } from '../../utils/lotPricing2028';
 import type { SalesCartSummary } from '../salesPricing';
-import { formatCents, toCents } from '../salesMoney';
+import { formatCents, salePaymentAmounts, toCents } from '../salesMoney';
 import { formatIsoDateBr } from '../salesInstallments';
 import type { SalesBuyerDraft, SalesFeesDraft, SalesPaymentDraft, SalesStage } from '../salesTypes';
 import { SALES_PAYMENT_METHOD_LABELS, SALES_STAGE_LABELS, feesTotalCents } from '../salesTypes';
@@ -21,7 +21,8 @@ interface Props {
 export function SalesReview({ summary, stage, buyer, payment, fees, spacesCents }: Props) {
   const [showFees, setShowFees] = useState(true);
   const feesCents = feesTotalCents(fees);
-  const totalCents = spacesCents + feesCents;
+  const isPix = payment.paymentMethod === 'PIX';
+  const { grossCents, discountCents, totalCents } = salePaymentAmounts(spacesCents + feesCents, isPix);
   const n = payment.installments.length;
   const packageCount = summary.lines.filter(({ entry }) => entry.commercialUnit === 'FIXED_PACKAGE').length;
   const lotCount = summary.lines.length - summary.foodPointCount - packageCount;
@@ -84,7 +85,11 @@ export function SalesReview({ summary, stage, buyer, payment, fees, spacesCents 
             </>
           )}
           {feesCents > 0 && <div><dt>Total das taxas</dt><dd>{formatCents(feesCents)}</dd></div>}
-          <div className="is-strong is-final"><dt>{feesCents > 0 ? 'Total negociado com taxas' : 'Total negociado'}</dt><dd>{formatCents(totalCents)}</dd></div>
+          {isPix && <>
+            <div><dt>Total antes do desconto</dt><dd>{formatCents(grossCents)}</dd></div>
+            <div><dt>Desconto Pix à vista (10%)</dt><dd>{formatCents(-discountCents)}</dd></div>
+          </>}
+          <div className="is-strong is-final"><dt>{isPix ? 'Total a pagar no Pix' : feesCents > 0 ? 'Total negociado com taxas' : 'Total negociado'}</dt><dd>{formatCents(totalCents)}</dd></div>
         </dl>
       </section>
 

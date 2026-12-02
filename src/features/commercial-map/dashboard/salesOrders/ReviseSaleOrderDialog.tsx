@@ -37,6 +37,7 @@ export function ReviseSaleOrderDialog({ orderId, detail, lots, entities, locatio
   const stage = String(h.stage ?? 'RENOVACAO');
   const active = detail.items.filter((i) => ['PENDING_SIGNATURE', 'SIGNED', 'LEGACY_UNVERIFIED'].includes(i.contractState));
   const hasFood = active.some((item) => item.commercialUnit === 'FOOD_POINT');
+  const hasPixDiscount = Number(h.pixDiscountRate) === 10;
   const [removed, setRemoved] = useState<Set<string>>(new Set());
   const [added, setAdded] = useState<string[]>([]);
   const [search, setSearch] = useState('');
@@ -99,6 +100,7 @@ export function ReviseSaleOrderDialog({ orderId, detail, lots, entities, locatio
     installments: detail.installments.map((i) => ({ number: i.number, amount: i.amount, paid: Boolean(i.paidAt) || i.paymentStatus === 'PAID' })),
     installmentCount: count,
     originalTotal: Number(h.negotiatedTotal ?? 0),
+    hasPixDiscount,
   });
   const remaining = active.length - removed.size + added.length;
   const changed = removed.size > 0 || added.length > 0 || feesCents !== originalFees || count !== detail.installments.length;
@@ -116,6 +118,10 @@ export function ReviseSaleOrderDialog({ orderId, detail, lots, entities, locatio
   const submit = async () => {
     if (submitting.current) return;
     if (!changed) { setError('Nenhuma alteração para salvar.'); return; }
+    if (hasPixDiscount && paidCount > 0 && (remaining === 0 || preview.total !== Number(h.negotiatedTotal))) {
+      setError('O Pix desta venda já foi recebido. Confira o pagamento no Financeiro antes de alterar o total.');
+      return;
+    }
     if (remaining === 0) {
       if (added.length > 0) { setError('A venda precisa manter ao menos um espaço.'); return; }
       if (!window.confirm('Todos os espaços serão retirados e a venda será cancelada. Os módulos ficam disponíveis e o cancelamento fica no histórico. Confirmar?')) return;
@@ -242,7 +248,7 @@ export function ReviseSaleOrderDialog({ orderId, detail, lots, entities, locatio
                     <label key={key} className="cso-attach-field"><span>{text}</span>
                       <input inputMode="decimal" value={fees[key]} disabled={busy} onChange={(e) => setFees((f) => ({ ...f, [key]: e.target.value }))} /></label>)}
                   <label className="cso-attach-field"><span>Parcelas{paidCount ? ` (${paidCount} recebida${paidCount > 1 ? 's' : ''})` : ''}</span>
-                    <input type="number" min={Math.max(1, paidCount)} max={60} value={count} disabled={busy || detail.installments.length === 0}
+                    <input type="number" min={Math.max(1, paidCount)} max={60} value={count} disabled={busy || hasPixDiscount || detail.installments.length === 0}
                       onChange={(e) => setCount(Math.max(Math.max(1, paidCount), Math.min(60, Number(e.target.value) || 1)))} /></label>
                 </div>
                 <dl className="rso-summary">
@@ -250,6 +256,7 @@ export function ReviseSaleOrderDialog({ orderId, detail, lots, entities, locatio
                   <ArrowRight aria-hidden="true" />
                   <div className="is-new"><dt>Novo total</dt><dd>{formatDashboardCurrency(preview.total)}{unknownPrice ? '*' : ''}</dd></div>
                 </dl>
+                {hasPixDiscount && <p className="cso-note">Desconto Pix à vista (10%) sobre espaços e taxas {formatDashboardCurrency(preview.discount)}.</p>}
                 {preview.schedule.length > 0 && <p className="cso-note">
                   {preview.schedule.length} parcela(s): {Array.from(new Set(preview.schedule.filter((i) => !i.paid).map((i) => formatDashboardCurrency(i.amount)))).join(' / ')} em aberto
                   {paidCount ? ' · parcelas recebidas não mudam' : ''}</p>}

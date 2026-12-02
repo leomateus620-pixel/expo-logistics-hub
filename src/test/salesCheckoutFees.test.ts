@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { splitCents, parseMoneyInputToCents, parseReaisInputToCents } from '@/features/commercial-map/sales/salesMoney';
+import { splitCents, parseMoneyInputToCents, parseReaisInputToCents, salePaymentAmounts } from '@/features/commercial-map/sales/salesMoney';
 import { buildDraftSchedule, draftsSumCents, initialSalesPayment, monthlyDueDates, redistribute } from '@/features/commercial-map/sales/salesInstallments';
 import { paymentErrors } from '@/features/commercial-map/sales/components/SalesPaymentForm';
 import { feesTotalCents } from '@/features/commercial-map/sales/salesTypes';
@@ -36,6 +36,13 @@ describe('checkout: parcelas, taxas e expositores', () => {
   it('taxas cobradas uma vez, independente da quantidade de lotes', () => {
     expect(feesTotalCents({ adminCents: 10000, ppciCents: 0, cleaningCents: 0 })).toBe(10000);
   });
+  it.each([[4, 0, 4], [5, 1, 4], [1_035_005, 103_501, 931_504], [99_999_999_999_995, 10_000_000_000_000, 89_999_999_999_995]])(
+    'aplica o desconto ao total de %i centavos com arredondamento único',
+    (gross, discount, net) => {
+      expect(salePaymentAmounts(gross, true)).toEqual({ grossCents: gross, discountCents: discount, totalCents: net });
+      expect(salePaymentAmounts(gross, false)).toEqual({ grossCents: gross, discountCents: 0, totalCents: gross });
+    },
+  );
   it('redistribui preservando datas personalizadas', () => {
     const drafts = [{ dueDate: '2026-12-10', amountCents: 1 }, { dueDate: '2027-02-20', amountCents: 1 }];
     const out = redistribute(1001, drafts);

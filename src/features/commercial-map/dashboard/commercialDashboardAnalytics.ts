@@ -64,7 +64,7 @@ export function resolveDashboardLotValue(lot: CommercialLot, stage: LotPricingSt
     const status = lot.status === 'SALE_OPEN' ? 'OPEN' : 'CONFIRMED';
     const sales = lot.sales?.filter((sale) => sale.status === status && sale.lotId === lot.id) ?? [];
     // Ambiguous or RLS-hidden records stay pending; do not substitute table prices.
-    return sales.length === 1 ? validCommercialAmount(sales[0].negotiatedValue) : null;
+    return sales.length === 1 ? validCommercialAmount(sales[0].pixNetAmount ?? sales[0].negotiatedValue) : null;
   }
   const pricing = lot.officialPricing2028;
   if (!pricing || pricing.lotId !== lot.id || pricing.entityId !== lot.entityId || pricing.resolutionStatus === 'EXCLUIDO') return null;

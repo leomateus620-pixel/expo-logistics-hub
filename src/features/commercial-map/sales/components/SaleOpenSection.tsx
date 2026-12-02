@@ -119,7 +119,12 @@ export function SaleOpenSection({ lotId, canManageSales, mapData }: {
       </p>
       <div>
         {stageLabel(order.stage) && <span>{stageLabel(order.stage)}</span>}
-        {order.negotiatedTotal !== null && <span>Total do pedido: {currency.format(order.negotiatedTotal)}</span>}
+        {order.pixDiscount && <>
+          {currentItem?.itemTotal != null && <span>Valor integral do espaço {currency.format(currentItem.itemTotal)}</span>}
+          <span>Total antes do desconto {currency.format(order.pixDiscount.gross)}</span>
+          <span>Desconto Pix à vista (10%) {currency.format(-order.pixDiscount.amount)}</span>
+        </>}
+        {order.negotiatedTotal !== null && <span>{order.pixDiscount ? 'Total líquido do pedido' : 'Total do pedido'} {currency.format(order.negotiatedTotal)}</span>}
         <span>{order.items.length} {order.items.length === 1 ? 'espaço aguardando assinatura' : 'espaços aguardando assinatura'}</span>
       </div>
       {canManageSales && currentItem && (

@@ -216,12 +216,20 @@ export interface FoodPointSaleSnapshot {
   signatureState: 'PENDING_SIGNATURE' | 'SIGNED' | 'LEGACY_UNVERIFIED';
   negotiatedValue: number | null;
   orderFees: number | null;
+  pixDiscount?: { gross: number; amount: number; net: number };
 }
 
 export async function fetchFoodPointSaleSnapshot(lotId: string): Promise<FoodPointSaleSnapshot | null> {
   const { data, error } = await callSalesRpc('get_food_point_sale_snapshot', { p_lot_id: lotId });
   if (error) throw error;
-  return data && { signatureState: data.signatureState, negotiatedValue: numeric(data.negotiatedValue), orderFees: numeric(data.orderFees) };
+  return data && {
+    signatureState: data.signatureState,
+    negotiatedValue: numeric(data.negotiatedValue),
+    orderFees: numeric(data.orderFees),
+    ...(Number(data.pixDiscountRate) === 10 ? {
+      pixDiscount: { gross: Number(data.orderSpaces) + Number(data.orderFees), amount: Number(data.pixDiscountAmount), net: Number(data.orderTotal) },
+    } : {}),
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -244,6 +252,7 @@ export interface OpenSaleOrder {
   stage: string | null;
   createdAt: string | null;
   negotiatedTotal: number | null;
+  pixDiscount?: { gross: number; amount: number };
   items: OpenSaleItem[];
 }
 
@@ -252,7 +261,7 @@ export async function fetchLotOpenSaleOrder(lotId: string): Promise<OpenSaleOrde
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data, error } = await (supabase as any)
     .from('lot_sale_order_items')
-    .select('id,order_id,lot_id,public_identifier,item_total,pricing_stage,lot_sale_orders!inner(id,buyer_name,buyer_trade_name,stage,created_at,negotiated_total,status)')
+    .select('id,order_id,lot_id,public_identifier,item_total,pricing_stage,lot_sale_orders!inner(id,buyer_name,buyer_trade_name,stage,created_at,negotiated_total,status,spaces_subtotal,fees_total,pix_discount_rate,pix_discount_amount)')
     .eq('lot_id', lotId)
     .eq('contract_state', 'PENDING_SIGNATURE')
     .eq('lot_sale_orders.status', 'CONFIRMED')
@@ -276,6 +285,9 @@ export async function fetchLotOpenSaleOrder(lotId: string): Promise<OpenSaleOrde
     stage: order.stage,
     createdAt: order.created_at,
     negotiatedTotal: order.negotiated_total === null || order.negotiated_total === undefined ? null : Number(order.negotiated_total),
+    ...(Number(order.pix_discount_rate) === 10 ? {
+      pixDiscount: { gross: Number(order.spaces_subtotal) + Number(order.fees_total), amount: Number(order.pix_discount_amount) },
+    } : {}),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     items: (siblings ?? []).map((item: any) => ({
       itemId: item.id,
@@ -292,7 +304,7 @@ const CONTRACT_ERROR_MESSAGES: Array<[RegExp, string]> = [
   [/MAP_PERMISSION_DENIED/, 'Você não tem permissão para confirmar ou cancelar vendas neste mapa.'],
   [/COMMERCIAL_PACKAGE_CONTRACT_REQUIRED/, 'Anexe o PDF assinado ao pedido do parque antes de confirmar a assinatura.'],
   [/COMMERCIAL_PACKAGE_COMPONENT/, 'Este ponto está incluído na locação do Parque Stallonne. Acesse o pedido do parque.'],
-  [/COMMERCIAL_PACKAGE_RECEIVABLE_EXISTS|TOTAL_BELOW_PAID/, 'Confira os recebíveis e pagamentos no Financeiro antes de cancelar a venda.'],
+  [/COMMERCIAL_PACKAGE_RECEIVABLE_EXISTS|TOTAL_BELOW_PAID|PIX_PAID_TOTAL_CHANGED/, 'Confira os recebíveis e pagamentos no Financeiro antes de cancelar a venda.'],
   [/ORDER_NOT_FOUND/, 'O pedido não foi encontrado. Atualize o mapa e tente novamente.'],
   [/ORDER_NOT_ACTIVE/, 'Este pedido não está mais ativo. Atualize o mapa para ver a situação atual.'],
   [/ITEM_NOT_PENDING:(.+)/, 'O item $1 não está mais aguardando assinatura. Atualize o mapa.'],

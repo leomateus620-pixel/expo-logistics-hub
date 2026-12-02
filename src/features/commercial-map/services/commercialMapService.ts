@@ -99,14 +99,14 @@ const COMMERCIAL_LOT_BASE_SELECT = `*,cession:commercial_space_cessions!lot_cess
   lot_prices(is_active,pricing_mode,base_price,price_per_sqm,asking_price,minimum_price),
   lot_reservations(status,company_name,expires_at,responsible_name),
   lot_negotiations(status,company_name),
-  lot_sales(id,lot_id,status,negotiated_value,buyer_name,buyer_trade_name,sale_date,salesperson_name,contract_number),
+  lot_sales(id,lot_id,status,negotiated_value,pix_net_amount,buyer_name,buyer_trade_name,sale_date,salesperson_name,contract_number),
   lot_contracts!lot_contracts_lot_id_fkey(is_active,contract_number)`;
 const PRICING_2028_COLUMNS = 'lot_id,entity_id,public_identifier,official_area_sqm,renovacao_total,segunda_total,renovacao_is_manual,segunda_is_manual,resolution_status';
 export const COMMERCIAL_LOT_SELECT = `*,cession:commercial_space_cessions!lot_cession_project_fk(id,beneficiary,purpose,marker),
   lot_prices(is_active,pricing_mode,base_price,price_per_sqm,asking_price,minimum_price),
   lot_reservations(status,company_name,expires_at,responsible_name),
   lot_negotiations(status,company_name),
-  lot_sales(id,lot_id,status,negotiated_value,buyer_name,buyer_trade_name,sale_date,salesperson_name,contract_number),
+  lot_sales(id,lot_id,status,negotiated_value,pix_net_amount,buyer_name,buyer_trade_name,sale_date,salesperson_name,contract_number),
   lot_contracts!lot_contracts_lot_id_fkey(is_active,contract_number),
   ${OFFICIAL_PRICING_EMBED}`;
 
@@ -147,6 +147,7 @@ export interface LotSaleHistory {
   feesTotal?: number;
   fees?: { admin: number; ppci: number; cleaning: number };
   orderTotal?: number;
+  pixDiscount?: { gross: number; amount: number };
   createdAt: string;
   saleDate: string | null;
   salespersonName: string | null;
@@ -592,7 +593,7 @@ async function fetchCommissionCommercialMap(
       lot_prices(is_active, pricing_mode, base_price, price_per_sqm, asking_price, minimum_price),
       lot_reservations(status, company_name, expires_at, responsible_name),
       lot_negotiations(status, company_name, contact_name),
-      lot_sales(id, lot_id, status, negotiated_value, buyer_name, buyer_trade_name, sale_date, salesperson_name, contract_number),
+      lot_sales(id, lot_id, status, negotiated_value, pix_net_amount, buyer_name, buyer_trade_name, sale_date, salesperson_name, contract_number),
       lot_contracts!lot_contracts_lot_id_fkey(is_active, contract_number),
       ${OFFICIAL_PRICING_EMBED}
     `).limit(1, { referencedTable: 'financial_entity.pricing' }).eq('project_id', project.id).is('archived_at', null).in('entity_id', ids)),
@@ -1428,7 +1429,7 @@ export async function fetchLotSaleHistory(lotId: string): Promise<LotSaleHistory
   if (!item) return null;
 
   const [{ data: order, error: orderError }, { data: installments, error: installmentsError }] = await Promise.all([
-    db.from('lot_sale_orders').select('id,buyer_name,buyer_trade_name,email,stage,payment_type,payment_method,created_at,spaces_subtotal,fees_total,fee_admin,fee_ppci,fee_cleaning_license,negotiated_total').eq('id', item.order_id).maybeSingle(),
+    db.from('lot_sale_orders').select('id,buyer_name,buyer_trade_name,stage,payment_type,payment_method,created_at,spaces_subtotal,fees_total,fee_admin,fee_ppci,fee_cleaning_license,negotiated_total,pix_discount_rate,pix_discount_amount').eq('id', item.order_id).maybeSingle(),
     db.from('lot_sale_installments').select('installment_number,due_date,amount,payment_status').eq('order_id', item.order_id).order('installment_number'),
   ]);
   if (orderError) throw orderError;
@@ -1449,6 +1450,9 @@ export async function fetchLotSaleHistory(lotId: string): Promise<LotSaleHistory
     feesTotal: Number(order.fees_total ?? 0),
     fees: { admin: Number(order.fee_admin ?? 0), ppci: Number(order.fee_ppci ?? 0), cleaning: Number(order.fee_cleaning_license ?? 0) },
     orderTotal: Number(order.negotiated_total ?? 0),
+    ...(Number(order.pix_discount_rate) === 10 ? {
+      pixDiscount: { gross: Number(order.spaces_subtotal) + Number(order.fees_total), amount: Number(order.pix_discount_amount) },
+    } : {}),
     createdAt: order.created_at,
     saleDate: sale?.sale_date ?? null,
     salespersonName: sale?.salesperson_name ?? null,

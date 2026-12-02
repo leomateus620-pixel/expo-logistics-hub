@@ -8,7 +8,7 @@ export const SALES_PAYMENT_METHODS = ['PIX', 'BOLETO_AVISTA', 'BOLETO_PARCELADO'
 export type SalesPaymentMethod = (typeof SALES_PAYMENT_METHODS)[number];
 
 export const SALES_PAYMENT_METHOD_LABELS: Record<SalesPaymentMethod, string> = {
-  PIX: 'PIX',
+  PIX: 'Pix à vista',
   BOLETO_AVISTA: 'Boleto à vista',
   BOLETO_PARCELADO: 'Boleto parcelado',
 };
@@ -16,6 +16,7 @@ export const SALES_PAYMENT_METHOD_LABELS: Record<SalesPaymentMethod, string> = {
 /** Rótulos para leitura de vendas antigas (inclui métodos não mais oferecidos). */
 const LEGACY_METHOD_LABELS: Record<string, string> = {
   ...SALES_PAYMENT_METHOD_LABELS,
+  PIX: 'Pix',
   BOLETO: 'Boleto',
   TRANSFERENCIA: 'Transferência',
   CARTAO: 'Cartão',
