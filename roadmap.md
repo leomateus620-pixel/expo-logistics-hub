@@ -4,6 +4,7 @@
 - [ ] Identificar a falha real na entrega do PDF da reunião Comissão Central.
 - [ ] Corrigir a etapa responsável e validar testes de download e transcrição.
 - [ ] Conferir download autenticado e abrir o arquivo gerado; acesso informado pelo usuário na prévia.
+- [ ] Testar o download com a conta da Zélia solicitada pelo usuário.
 - Não publicar nem alterar os dados ou permissões da reunião.
 
 ## Recuperação de tentativas de venda

@@ -51,7 +51,7 @@ describe('AgendaMeetingEdgeClient', () => {
     const result = await edge.exportArtifact(input);
     expect(result.fileName).toBe('reuniao-comissao-central-relatorio-v1.pdf');
     expect(result.file.type).toBe('application/pdf');
-    expect(new Uint8Array(await result.file.arrayBuffer())).toEqual(pdf);
+    expect(Array.from(new Uint8Array(await result.file.arrayBuffer()))).toEqual(Array.from(pdf));
     expect(fetcher.mock.calls[0][1]?.headers).toMatchObject({ Authorization: 'Bearer user-jwt' });
     expect(JSON.parse(String(fetcher.mock.calls[0][1]?.body))).toEqual(input);
     await expect(edge.exportArtifact(input)).rejects.toMatchObject({ code: 'invalid_export_response' });
