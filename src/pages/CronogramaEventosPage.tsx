@@ -163,6 +163,7 @@ export default function CronogramaEventosPage() {
   const [presentationLock, setPresentationLock] = useState<boolean | null>(null);
   const [completionAnnouncement, setCompletionAnnouncement] = useState('');
   const harvestCompletion = useEventHarvestCompletion();
+  const { jobs: harvestJobs } = harvestCompletion;
   const overlayIsMobilePresentation = presentationLock ?? viewportIsMobilePresentation;
   // Preserve the trigger, scroll context and form tree during rotation. Overlay CSS
   // adapts the locked presentation to the physical viewport until the interaction closes.
@@ -235,15 +236,15 @@ export default function CronogramaEventosPage() {
   const eventBuckets = useMemo(() => partitionCronogramaEvents(events, todayKey), [events, todayKey]);
   // Only the outgoing timeline card retains its pre-save appearance. History follows the saved records.
   const timelineJobs = useMemo(() => {
-    if (!Object.keys(harvestCompletion.jobs).length) return harvestCompletion.jobs;
-    const visible: typeof harvestCompletion.jobs = {};
+    if (!Object.keys(harvestJobs).length) return harvestJobs;
+    const visible: typeof harvestJobs = {};
     for (const event of events) {
       const key = getHarvestEventKey(event);
-      const job = harvestCompletion.jobs[key];
+      const job = harvestJobs[key];
       if (job && (job.phase === 'preparing' || event.status === 'completed')) visible[key] = job;
     }
     return visible;
-  }, [events, harvestCompletion.jobs]);
+  }, [events, harvestJobs]);
   const eventsForView = useMemo(() => {
     if (filters.scopeEventIds?.length) return events;
     if (activeView === 'timeline' && Object.keys(timelineJobs).length) {
