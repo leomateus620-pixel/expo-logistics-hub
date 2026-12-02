@@ -1,8 +1,10 @@
 /* One compact identity card: archive below a fixed, accessible brand lockup. */
 .fenasoja-portal__header:has(.fenasoja-history) {
   position: relative;
-  display: block;
-  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px;
+  padding: 0 6px 0 0;
   min-height: 0;
   border-color: transparent;
   background:
@@ -113,7 +115,7 @@
 .fenasoja-portal__history-toggle {
   position: absolute;
   z-index: 4;
-  right: 8px;
+  inset-inline-end: 54px;
   bottom: 5px;
   display: grid;
   place-items: center;
@@ -128,6 +130,20 @@
 .fenasoja-portal__history-toggle:hover { border-color: #d9bd7d; color: #f2dfb8; }
 .fenasoja-portal__history-toggle:focus-visible { outline: 2px solid #f2d18a; outline-offset: 3px; }
 .fenasoja-portal__history-toggle svg { width: 14px; height: 14px; }
+
+.fenasoja-portal__sign-out {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--portal-muted);
+}
+.fenasoja-portal__sign-out svg { width: 16px; height: 16px; }
+@media (hover: hover) and (pointer: fine) {
+  .fenasoja-portal__sign-out:hover { color: var(--portal-text); background: rgb(255 255 255 / 7%); }
+}
+.fenasoja-portal__sign-out:focus-visible { outline: 2px solid var(--portal-gold); outline-offset: 1px; }
 @container (max-width: 600px) {
   .fenasoja-history__viewport { mask-image: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 10px), transparent); }
   .fenasoja-history__shield { width: min(100%, calc(var(--history-brand-width, 240px) + 64px)); }
@@ -139,5 +155,7 @@
   .fenasoja-history { background: Canvas; }
   .fenasoja-history__shield { background: Canvas; }
   .fenasoja-portal__history-toggle { color: ButtonText; border-color: ButtonText; background: ButtonFace; }
+  .fenasoja-portal__sign-out { color: ButtonText; }
+  .fenasoja-portal__sign-out:focus-visible { outline-color: Highlight; }
   .fenasoja-portal__header .fenasoja-history .fenasoja-brand__wordmark { background: none; -webkit-text-fill-color: CanvasText; }
 }

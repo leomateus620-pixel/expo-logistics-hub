@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import CommissionPortalPage from '@/pages/commissions/CommissionPortalPage';
+import AdminFrame from '@/components/commissions/AdminFrame';
 import { markAlvoradaIntroStarted } from '@/features/alvorada/introSession';
 import { SELECTED_COMMISSION_STORAGE_KEY } from '@/modules/commissions/commissionRegistry';
 
@@ -76,15 +77,35 @@ beforeEach(() => {
 });
 
 describe('destinos efetivos do portal', () => {
-  it('mantém agenda, restaurante, mapa e diretório como entradas diretas', () => {
-    state.capabilities = new Set(['cronograma_eventos_access', 'venue_events_access', 'map.view']);
+  it('mantém agenda, restaurante e mapa como entradas diretas', () => {
+    state.capabilities = new Set(['cronograma_eventos_access', 'venue_events_access', 'map.view', 'mobility_access']);
     render(portalElement());
     expect(screen.getByRole('link', { name: 'Abrir agenda: Agenda Fenasoja' })).toHaveAttribute('href', '/cronograma-eventos');
     expect(screen.getByRole('link', { name: 'Abrir agenda: Agenda Restaurante e Arena' })).toHaveAttribute('href', '/eventos-restaurante-arena');
     expect(screen.getByRole('link', { name: 'Abrir mapa: Mapa Comercial' })).toHaveAttribute('href', '/mapa-comercial');
-    expect(screen.getByRole('link', { name: 'Diretório de equipes' })).toHaveAttribute('href', '/equipes');
+    expect(screen.queryByRole('link', { name: 'Diretório de equipes' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Autorização de mobilidade' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Comissões/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Financeiro|Administrador/ })).not.toBeInTheDocument();
+  });
+
+  it('reserva o diretório e o atalho autorizado de mobilidade para o menu Administrador', () => {
+    state.role = 'admin';
+    state.capabilities.add('mobility_access');
+    const home = render(portalElement());
+    expect(screen.queryByRole('link', { name: 'Diretório de equipes' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Autorização de mobilidade' })).not.toBeInTheDocument();
+    expect(within(screen.getByRole('banner')).getByRole('button', { name: 'Sair da conta' })).toBeVisible();
+    home.unmount();
+
+    const admin = <MemoryRouter initialEntries={['/admin']}><AdminFrame title="Administração" description="">Conteúdo</AdminFrame></MemoryRouter>;
+    const { rerender } = render(admin);
+    const menu = within(screen.getByRole('navigation', { name: 'Admin' }));
+    expect(menu.getByRole('link', { name: 'Diretório de equipes' })).toHaveAttribute('href', '/equipes');
+    expect(menu.getByRole('link', { name: 'Autorização de mobilidade' })).toHaveAttribute('href', '/mobility-auth');
+    state.capabilities.delete('mobility_access');
+    rerender(<MemoryRouter initialEntries={['/admin']}><AdminFrame title="Administração" description="">Conteúdo</AdminFrame></MemoryRouter>);
+    expect(menu.queryByRole('link', { name: 'Autorização de mobilidade' })).not.toBeInTheDocument();
   });
 
   it('expande apenas as frentes do usuário e mantém destinos cumulativos', () => {
@@ -160,7 +181,7 @@ describe('destinos efetivos do portal', () => {
     render(portalElement());
     expect(screen.getByText(/Nenhum acesso foi liberado/)).toBeVisible();
     expect(screen.queryByRole('link', { name: /Diretório de equipes/ })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Sair' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sair da conta' }));
     expect(state.signOut).toHaveBeenCalledOnce();
   });
 

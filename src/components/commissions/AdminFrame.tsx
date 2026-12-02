@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { LogOut, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { useCapabilities } from '@/hooks/useCapabilities';
 import { cn } from '@/lib/utils';
 import { FenasojaBrand } from '@/components/brand/FenasojaBrand';
 
@@ -13,10 +14,13 @@ interface AdminFrameProps {
 
 export default function AdminFrame({ title, description, children }: AdminFrameProps) {
   const { signOut } = useAuth();
+  const { hasCapability } = useCapabilities();
 
   const navItems = [
     { to: '/admin', label: 'Comissões' },
     { to: '/admin/geral', label: 'Visão geral' },
+    { to: '/equipes', label: 'Diretório de equipes' },
+    ...(hasCapability('mobility_access') ? [{ to: '/mobility-auth', label: 'Autorização de mobilidade' }] : []),
     { to: '/portal', label: 'Portal' },
   ];
 

@@ -11,12 +11,7 @@
 @keyframes launcher-bot-blink { 0%, 92%, 96%, 100% { opacity: 0; } 93%, 95% { opacity: 1; } }
 .workers-launcher-button--docked { flex-direction: column; gap: 1px; min-width: 56px; padding: 3px 6px; border-color: transparent; background: transparent; box-shadow: none; }
 .workers-launcher-button--floating { position: fixed; z-index: 39; right: 20px; bottom: max(24px, env(safe-area-inset-bottom)); border-radius: 999px; padding: 7px 12px; background: #121d85; }
-.workers-launcher-slot--portal { margin-left: auto; align-self: center; }
-.workers-launcher-slot--portal .workers-launcher-button { border-color: #d8b87044; background: #061e36; }
 .workers-launcher-slot--map .workers-launcher-button { color: #244c67; }
 .workers-launcher-slot--agenda .workers-launcher-button { color: #dce8f4; }
 @media (max-width: 600px) { .workers-launcher-button--docked { min-width: 44px; padding-inline: 3px; } .workers-launcher-button--docked .workers-launcher-button__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @media (prefers-reduced-motion: reduce) { .workers-launcher-button__blink { animation: none; } }
-.fenasoja-portal__header:has(.workers-launcher-slot--portal:not(:empty)) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding-right: 8px; }
-.fenasoja-portal__header:has(.workers-launcher-slot--portal:not(:empty)) .fenasoja-portal__history-toggle { right: 88px; }
-@media (max-width: 600px) { .fenasoja-portal__header:has(.workers-launcher-slot--portal:not(:empty)) .fenasoja-portal__history-toggle { right: 60px; } }
