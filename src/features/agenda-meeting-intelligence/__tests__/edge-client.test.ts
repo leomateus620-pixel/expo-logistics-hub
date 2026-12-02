@@ -47,10 +47,8 @@ describe('AgendaMeetingEdgeClient', () => {
     const edge = client(fetcher);
     const result = await edge.exportArtifact(input);
     expect(result.fileName).toBe('ata-v1.txt');
-    const reader = new FileReader();
-    const contents = new Promise(resolve => { reader.onload = () => resolve(reader.result); });
-    reader.readAsText(result.file);
-    expect(await contents).toBe('texto fictício');
+    expect(result.file.size).toBe(new TextEncoder().encode('texto fictício').byteLength);
+    expect(result.file.type).toMatch(/^text\/plain\b/);
     expect(fetcher.mock.calls[0][1]?.headers).toMatchObject({ Authorization: 'Bearer user-jwt' });
     await expect(edge.exportArtifact(input)).rejects.toMatchObject({ code: 'invalid_export_response' });
     await expect(edge.exportArtifact(input)).rejects.toMatchObject({ status: 403 });

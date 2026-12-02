@@ -223,6 +223,7 @@ describe('Fenasoja Meeting — captura independente do painel', () => {
     localStorage.clear();
     Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: vi.fn(() => 'blob:meeting-test') });
     Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() });
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
     controller = createController();
     mocks.captureHook.mockReset();
     mocks.captureHook.mockImplementation(() => {
@@ -425,6 +426,9 @@ describe('Fenasoja Meeting — captura independente do painel', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Baixar relatório em PDF/ }));
     await waitFor(() => expect(mocks.exportArtifact).toHaveBeenCalledWith(expect.objectContaining({ kind: 'report_pdf', versionId: MINUTES_ID, sessionId: SESSION_ID })));
+    await waitFor(() => expect(vi.mocked(HTMLAnchorElement.prototype.click).mock.contexts.at(-1)).toMatchObject({
+      href: 'blob:meeting-test', download: 'relatorio.pdf',
+    }));
 
     fireEvent.mouseDown(screen.getByRole('tab', { name: 'Transcrição' }));
     fireEvent.click(screen.getByRole('tab', { name: 'Transcrição' }));
