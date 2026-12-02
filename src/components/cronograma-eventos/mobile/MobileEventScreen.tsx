@@ -254,7 +254,7 @@ export function MobileEventScreen({
   const headerContent = (
     <>
       <p className="cronograma-mobile-dialog-event-title">{event.title}</p>
-      {meetingIntelligence && (!editMode || !meetingIntelligence.persistedEvent) && <EventMeetingEntry status={meeting.status} context={meetingIntelligence} entryRef={meeting.entryRef} onOpen={meeting.enter} />}
+      {meetingIntelligence && (!editMode || !meetingIntelligence.persistedEvent) && <EventMeetingEntry context={meetingIntelligence} entryRef={meeting.entryRef} onOpen={meeting.enter} />}
       <div className="cronograma-mobile-event-header-meta">
         <CronogramaCategoryMarker category={event.category} />
         {event.isOfficial && <CronogramaMetaBadge icon={Sparkles} tone="gold">Oficial</CronogramaMetaBadge>}
@@ -278,10 +278,11 @@ export function MobileEventScreen({
         bodyRef={meeting.bodyRef}
         headerContent={meeting.active ? <EventMeetingHeading title={event.title} onBack={meeting.back} /> : <>{headerContent}<CronogramaAgendaModeNotice event={event} /></>}
         onRequestClose={() => {
-          if (!saving) overlayHistory.requestClose();
+          if (meeting.active) meeting.back();
+          else if (!saving) overlayHistory.requestClose();
         }}
         closeDisabled={saving}
-        closeLabel="Fechar detalhes do evento"
+        closeLabel={meeting.active ? 'Fechar Meeting e voltar ao evento' : 'Fechar detalhes do evento'}
         returnFocusRef={returnFocusRef}
         testId="cronograma-mobile-event-dialog"
         footer={meeting.active ? null : editMode ? (
@@ -342,7 +343,7 @@ export function MobileEventScreen({
         )}
       >
 
-        {meeting.active && meetingIntelligence ? <LazyAgendaMeetingWorkspace {...meetingIntelligence} eventTitle={event.title} onStatusChange={meeting.setStatus} onBack={meeting.back} /> : <>
+        {meeting.active && meetingIntelligence ? <LazyAgendaMeetingWorkspace {...meetingIntelligence} eventTitle={event.title} onBack={meeting.back} /> : <>
         {sourceUnavailable && (
           <p className="cronograma-mobile-event-error" role="alert">
             Este evento não está mais disponível. Suas alterações continuam neste formulário.

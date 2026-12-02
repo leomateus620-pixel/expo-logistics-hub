@@ -38,7 +38,7 @@ export function uploadStatusLabel(controller: AgendaMeetingCaptureController, on
   if (!online && pending > 0) return `Sem conexão · ${pending} parte(s) guardada(s) no aparelho`;
   if (!online) return 'Sem conexão · o áudio fica guardado no aparelho';
   if (pending > 0) return `Enviando áudio · ${pending} parte(s) na fila`;
-  return 'Áudio enviado e confirmado';
+  return 'Nenhuma parte pendente';
 }
 
 interface MeetingCapturePanelProps {
@@ -63,8 +63,9 @@ export function MeetingCapturePanel({ controller, eventTitle, onCollapse, collap
     && ['paused', 'backpressure_paused', 'capture_interrupted', 'recoverable_error'].includes(phase);
   const canFinish = ['recording', 'paused', 'backpressure_paused', 'capture_interrupted', 'recoverable_error'].includes(phase);
   const canCancel = canFinish || phase === 'fatal_error';
-  const level = Math.max(0, Math.min(1, controller.mic.inputLevel ?? 0));
-  const bars = Array.from({ length: 18 }, (_, index) => Math.max(0.12, Math.min(1, level * 1.8 - index * 0.035)));
+  const input = controller.mic.inputLevel;
+  const level = phase === 'recording' && input != null && Number.isFinite(input)
+    ? Math.round(Math.max(0, Math.min(1, input)) * 100) : null;
   const microphoneLabel = controller.mic.devices.find((device) => device.deviceId === controller.mic.selectedDeviceId)?.label || 'Microfone padrão';
 
   const run = async (key: string, action: () => Promise<void>, success?: string) => {
@@ -83,7 +84,7 @@ export function MeetingCapturePanel({ controller, eventTitle, onCollapse, collap
     <section aria-label="Gravação da reunião" className="agenda-meeting__capture">
       <div className="agenda-meeting__capture-heading">
         <div>
-          <p className="agenda-meeting__eyebrow">Reunião em gravação</p>
+          <p className="agenda-meeting__eyebrow">Captura da reunião</p>
           <h3 className="agenda-meeting__title">{eventTitle}</h3>
         </div>
         <span className="agenda-meeting__status" data-state={phase === 'recording' ? 'recording' : 'ready'}>
@@ -98,16 +99,15 @@ export function MeetingCapturePanel({ controller, eventTitle, onCollapse, collap
         <span className="agenda-meeting__timer" aria-live="off">{formatDuration(state.activeDurationMs)}</span>
         <span className="agenda-meeting__session-meta">limite de 04:00:00 de gravação ativa</span>
       </div>
-      <div
-        aria-label={`Nível do microfone ${Math.round(level * 100)}%`}
-        aria-valuemax={100}
-        aria-valuemin={0}
-        aria-valuenow={Math.round(level * 100)}
-        className="agenda-meeting__meter"
-        role="meter"
-      >
-        {bars.map((scale, index) => <span key={index} style={{ opacity: 0.28 + scale * 0.72, transform: `scaleY(${phase === 'recording' ? scale : 0.12})` }} />)}
-      </div>
+      {level !== null && (
+        <div className="agenda-meeting__input">
+          <span>Nível do microfone</span>
+          <div className="agenda-meeting__meter" role="meter" aria-label="Nível do microfone"
+            aria-valuemin={0} aria-valuemax={100} aria-valuenow={level}>
+            <span style={{ transform: `scaleX(${level / 100})` }} />
+          </div>
+        </div>
+      )}
       <div className="agenda-meeting__capture-grid">
         <div className="agenda-meeting__metric">
           <span>Microfone</span>
