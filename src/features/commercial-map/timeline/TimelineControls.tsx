@@ -9,6 +9,8 @@ import {
   Clock3,
   History,
   LockKeyhole,
+  List,
+  Info,
   Pause,
   Play,
   X,
@@ -155,8 +157,8 @@ export function TimelineControls({
           <>
             <div className="ct-day">
               <div>
-                <h2>{dayTitle}</h2>
-                <time dateTime={frame.date}>{formatDay(frame.date)}</time>
+                <span>{dayTitle}</span>
+                <h2><time dateTime={frame.date}>{formatDay(frame.date)}</time></h2>
               </div>
               <button
                 className="ct-expand"
@@ -164,7 +166,7 @@ export function TimelineControls({
                 aria-controls="ct-details"
                 onClick={() => setExpanded((v) => !v)}
               >
-                {expanded ? 'Recolher' : 'Detalhes'} <ChevronDown />
+                <List aria-hidden="true" />{expanded ? 'Recolher' : 'Detalhes'} <ChevronDown aria-hidden="true" />
               </button>
             </div>
             <p className="ct-mobile-summary">
@@ -186,7 +188,7 @@ export function TimelineControls({
                 {units(frame.opened, 'venda em aberto registrada', 'vendas em aberto registradas')} ·{' '}
                 {units(frame.signed, 'lote assinado', 'lotes assinados')} no dia
               </p>
-              <h3>Empresas do dia</h3>
+              <h3>Operações do dia</h3>
               {frame.cards.map((card) => (
                 <button
                   className="ct-company"
@@ -200,7 +202,7 @@ export function TimelineControls({
                   </strong>
                   <span>{card.sectors.map(sectorName).join(' · ')}</span>
                   <b>
-                    {units(card.orders, 'venda', 'vendas')} · {units(card.lots.length, 'lote', 'lotes')}
+                    1 venda · {units(card.lots.length, 'lote', 'lotes')}
                   </b>
                   <small>
                     {[
@@ -243,7 +245,7 @@ export function TimelineControls({
               <div className="ct-stock">{frame.sold} lotes vendidos até esta data</div>
               {missing && (
                 <details className="ct-coverage">
-                  <summary>Histórico incompleto</summary>
+                  <summary><Info size={14} aria-hidden="true" />Histórico incompleto<ChevronDown size={14} aria-hidden="true" /></summary>
                   {frame.unknown > 0 && <p>{frame.unknown} lotes sem estado comprovado.</p>}
                   {frame.missingShapes > 0 && (
                     <p>{frame.missingShapes} lotes sem planta comprovada neste quadro.</p>
@@ -319,13 +321,6 @@ export function TimelineControls({
               {playing ? 'Pausar' : frame.day ? 'Continuar' : 'Reproduzir'}
             </button>
             <button
-              onClick={() => session.move(index.last ? 1 : 0)}
-              aria-label="Primeiro dia"
-              title="Primeiro dia"
-            >
-              <ChevronsLeft />
-            </button>
-            <button
               disabled={!frame.day}
               onClick={() => session.move(frame.day - 1)}
               aria-label="Dia anterior"
@@ -340,6 +335,13 @@ export function TimelineControls({
               title="Próximo dia"
             >
               <ChevronRight />
+            </button>
+            <button
+              onClick={() => session.move(index.last ? 1 : 0)}
+              aria-label="Primeiro dia"
+              title="Primeiro dia"
+            >
+              <ChevronsLeft />
             </button>
             <select
               aria-label="Velocidade"

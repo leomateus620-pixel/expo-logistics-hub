@@ -31,17 +31,20 @@ export function createReplaySession(entryView?: TimelineView) {
   let lastSector = '';
   const pause = () => {
     clearTimeout(timer);
-    store.setState({ playing: false, camera: null });
+    clearTimeout(highlight);
+    store.setState({ playing: false, camera: null, flash: empty });
   };
   function move(day: number, automatic = false) {
     const { index, frame: previous, fixed } = store.getState();
     if (!index || !previous) return;
     if (!automatic) pause();
-    const frame = index.frame(Math.max(0, Math.min(day, index.last)));
-    const next = frame.day > previous.day;
-    const before = new Map(previous.polygons.map((p) => [p.shape.lot, p]));
+    const target = Math.max(0, Math.min(day, index.last));
+    if (target === previous.day) return;
+    const frame = index.frame(target);
+    // Only playback flashes changes. Scrubbing paints the selected stock frame directly.
+    const before = automatic ? new Map(previous.polygons.map((p) => [p.shape.lot, p])) : null;
     const changed = new Set(
-      next
+      before && frame.day > previous.day
         ? frame.polygons
             .filter((p) => {
               const old = before.get(p.shape.lot);
