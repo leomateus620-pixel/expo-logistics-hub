@@ -3,7 +3,7 @@ import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { draftsToInstallments, initialSalesPayment, monthlyDueDates, redistributeAutomatic } from '../salesInstallments';
-import { formatCents, toCents } from '../salesMoney';
+import { formatCents, salePaymentAmounts, toCents } from '../salesMoney';
 import type { SalesCartSummary } from '../salesPricing';
 import { useSalesCheckout } from '../useSalesCheckout';
 import { useSalesStore } from '../useSalesSelection';
@@ -54,8 +54,9 @@ export function SalesCheckoutDialog({ summary, owner, availabilityNotices, onOpe
   const [fees, setFees] = useState<SalesFeesDraft>(EMPTY_FEES);
   const fixedPackage = summary.lines.some(({ entry }) => entry.commercialUnit === 'FIXED_PACKAGE');
   const effectiveFees = fixedPackage ? EMPTY_FEES : fees;
-  const totalCents = spacesCents + feesTotalCents(effectiveFees);
-  const [payment, setPayment] = useState<SalesPaymentDraft>(() => initialSalesPayment(totalCents));
+  const grossCents = spacesCents + feesTotalCents(effectiveFees);
+  const [payment, setPayment] = useState<SalesPaymentDraft>(() => initialSalesPayment(grossCents));
+  const { totalCents } = salePaymentAmounts(grossCents, payment.paymentMethod === 'PIX');
   const [advancing, setAdvancing] = useState(false);
   const submitting = useRef(false);
   const [uncertain, setUncertain] = useState(() => readUncertainSale(owner));
@@ -86,17 +87,18 @@ export function SalesCheckoutDialog({ summary, owner, availabilityNotices, onOpe
   }, [open, stage, summary.lines]);
 
   // Total mudou (taxas/etapa): recalcula apenas se os valores ainda são automáticos; datas preservadas.
-  const lastTotal = useRef(totalCents);
+  const lastGross = useRef(grossCents);
   useEffect(() => {
-    if (lastTotal.current === totalCents) return;
-    lastTotal.current = totalCents;
+    if (lastGross.current === grossCents) return;
+    lastGross.current = grossCents;
     setPayment((current) => {
+      const { totalCents } = salePaymentAmounts(grossCents, current.paymentMethod === 'PIX');
       if (current.paymentMethod !== 'BOLETO_PARCELADO') {
         return { ...current, installments: [{ dueDate: current.installments[0]?.dueDate ?? monthlyDueDates(1)[0], amountCents: totalCents }] };
       }
       return { ...current, installments: redistributeAutomatic(totalCents, current) };
     });
-  }, [totalCents]);
+  }, [grossCents]);
 
   const stepValid = useMemo(() => {
     if (step === 0) return Object.values(buyerErrors(buyer)).every((error) => error === null);

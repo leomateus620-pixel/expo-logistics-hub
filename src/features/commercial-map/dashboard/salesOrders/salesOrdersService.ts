@@ -2,6 +2,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { registerPrivateContractUpload } from '../../services/contractUpload';
 import { validateContractFile } from '../../utils/contracts';
 import type { CommercialUnit } from '../../types';
+import type { PixContractTerms } from './PixContractPayment';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as any;
@@ -149,6 +150,7 @@ export interface SaleContractVersion {
   uploadedBy?: string | null;
   uploadedByName?: string | null;
   coveredLotIds?: string[] | null;
+  pixTerms?: PixContractTerms | null;
 }
 
 export interface SaleContract {
@@ -279,6 +281,7 @@ export function describeReviseError(error: unknown): string {
   if (message.includes('LOT_NOT_IN_PROJECT')) return 'Algum espaço escolhido não pertence a este mapa.';
   if (message.includes('ORDER_WOULD_BE_EMPTY')) return 'A venda precisa manter ao menos um espaço. Para encerrar, cancele a venda.';
   if (message.includes('TOTAL_BELOW_PAID')) return 'O novo total ficaria abaixo do valor já recebido.';
+  if (message.includes('PIX_PAID_TOTAL_CHANGED')) return 'O Pix desta venda já foi recebido. Confira o pagamento no Financeiro antes de alterar o total.';
   if (message.includes('INVALID_INSTALLMENT_COUNT')) return 'Quantidade de parcelas inválida para os valores já recebidos.';
   if (message.includes('LOT_OUTSIDE_ORDER_SCOPE')) return 'Escolha um espaço na mesma estrutura ou no mesmo recorte comercial da venda.';
   if (message.includes('LOT_CONTRACT_ORIGIN_UNCERTAIN')) return 'Há um contrato ativo cuja venda de origem precisa ser conferida.';

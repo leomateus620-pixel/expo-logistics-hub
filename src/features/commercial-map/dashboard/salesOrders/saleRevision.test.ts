@@ -24,4 +24,11 @@ describe('previewRevision', () => {
     const r = previewRevision({ keptItemTotals: [100], addedItemTotals: [], feesCents: 0, installments: [{ number: 1, amount: 500, paid: true }, { number: 2, amount: 500, paid: false }], installmentCount: 2, originalTotal: 1000 });
     expect(r.belowPaid).toBe(true);
   });
+  it('recalcula o desconto de um Pix novo e mantém o Pix histórico pelo total original', () => {
+    const edit = { keptItemTotals: [100], addedItemTotals: [], feesCents: 1005, installments: inst(1, 99), installmentCount: 1, originalTotal: 99 };
+    expect(previewRevision({ ...edit, hasPixDiscount: true })).toMatchObject({
+      discount: 11.01, total: 99.04, schedule: [{ number: 1, amount: 99.04, paid: false }],
+    });
+    expect(previewRevision(edit)).toMatchObject({ discount: 0, total: 110.05 });
+  });
 });

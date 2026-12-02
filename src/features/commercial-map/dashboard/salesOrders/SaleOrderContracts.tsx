@@ -6,6 +6,7 @@ import { FileText } from 'lucide-react';
 import { LotContractFileButton } from '../../components/commercial/LotContractFileButton';
 import type { SaleContract } from './salesOrdersService';
 import { fmtSaleDate } from './salesOrdersPresentation';
+import { PixContractPayment } from './PixContractPayment';
 
 export function SaleOrderContract({ contract, labelOf, canReplace, onReplace, showIdentifier, archiveOrderId }: {
   archiveOrderId?: string | null; contract: SaleContract; labelOf: (lotId: string) => string; canReplace: boolean; showIdentifier?: boolean; onReplace: () => void;
@@ -39,10 +40,12 @@ export function SaleOrderContract({ contract, labelOf, canReplace, onReplace, sh
       {formerCoverage.length > 0 && <div className="cso-doc-coverage"><span>Abrangência anterior</span>
         <ul>{formerCoverage.map((lotId) => <li key={lotId}>{labelOf(lotId)}</li>)}</ul>
       </div>}
+      {active?.pixTerms && <PixContractPayment terms={active.pixTerms} />}
       {!active && <p>Sem arquivo anexado</p>}
       {contract.versions.length > 1 && <details><summary>Histórico do documento ({contract.versions.length} versões)</summary>
         <ul>{contract.versions.map((v) => <li key={v.id}><LotContractFileButton className="cso-link" version={v}>v{v.version} · {v.originalName}</LotContractFileButton><span>{fmtSaleDate(v.uploadedAt)}{v.id === active?.id ? ' · Atual' : ''}</span>
-          {v.coveredLotIds?.length ? <small>{v.coveredLotIds.map(labelOf).join(' / ')}</small> : null}</li>)}</ul>
+          {v.coveredLotIds?.length ? <small>{v.coveredLotIds.map(labelOf).join(' / ')}</small> : null}
+          {v.id !== active?.id && v.pixTerms && <PixContractPayment terms={v.pixTerms} />}</li>)}</ul>
       </details>}
     </div>
     <div className="cso-doc-actions">

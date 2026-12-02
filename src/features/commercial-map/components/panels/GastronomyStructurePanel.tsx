@@ -236,15 +236,20 @@ function FoodPointSaleFacts({ lot, canManageSales }: { lot: CommercialLot; canMa
     retry: false,
   });
   if (!snapshot.data) return null;
-  const { signatureState, negotiatedValue, orderFees } = snapshot.data;
+  const { signatureState, negotiatedValue, orderFees, pixDiscount } = snapshot.data;
   return <>
     {lot.status === 'SOLD' && <p className="gastronomy-panel__contract-status">
       {signatureState === 'SIGNED' ? 'Vendido · assinatura confirmada'
         : signatureState === 'LEGACY_UNVERIFIED' ? 'Vendido · assinatura sem verificação' : 'Vendido'}
     </p>}
     {canManageSales && (negotiatedValue != null || orderFees != null) && <dl>
-      {negotiatedValue != null && <div><dt>Valor negociado deste ponto</dt><dd>{formatBrl(negotiatedValue)}</dd></div>}
+      {negotiatedValue != null && <div><dt>{pixDiscount ? 'Valor integral deste ponto' : 'Valor negociado deste ponto'}</dt><dd>{formatBrl(negotiatedValue)}</dd></div>}
       {orderFees != null && <div><dt>Taxas do pedido</dt><dd>{formatBrl(orderFees)}</dd></div>}
+      {pixDiscount && <>
+        <div><dt>Total antes do desconto</dt><dd>{formatBrl(pixDiscount.gross)}</dd></div>
+        <div><dt>Desconto Pix à vista (10%)</dt><dd>{formatBrl(-pixDiscount.amount)}</dd></div>
+        <div><dt>Total líquido do pedido</dt><dd>{formatBrl(pixDiscount.net)}</dd></div>
+      </>}
     </dl>}
   </>;
 }

@@ -16,15 +16,23 @@ export function LotSaleHistoryCard({ sale, loading, currentIdentity }: { sale: L
 
   return (
     <section className="commercial-sale-history" aria-label="Resumo da venda e vencimentos">
-      <header><ReceiptText aria-hidden="true" /><div><strong>Venda registrada</strong><span>{dateTime.format(new Date(sale.createdAt))}</span></div><b>{formatBrl(sale.itemTotal)}</b></header>
+      <header><ReceiptText aria-hidden="true" /><div><strong>Venda registrada</strong><span>{dateTime.format(new Date(sale.createdAt))}</span></div>
+        <b aria-label={sale.pixDiscount ? `Valor integral do espaço ${formatBrl(sale.itemTotal)}` : undefined}>{formatBrl(sale.itemTotal)}</b>
+      </header>
       <p className="commercial-sale-history__trace"><strong>Comprador:</strong> {sale.buyerName} · <strong>Etapa:</strong> {sale.stage === 'RENOVACAO' ? 'Renovação' : '2ª Etapa'}{sale.salespersonName ? <> · <strong>Responsável:</strong> {sale.salespersonName}</> : null}</p>
       {currentIdentity && <p className="commercial-sale-history__trace"><strong>Identificação atual:</strong> {currentIdentity.full}</p>}
       <dl>
         <div><dt>Código registrado na venda</dt><dd>{sale.publicIdentifierSnapshot}</dd></div>
         <div><dt>Etapa</dt><dd>{sale.stage === 'RENOVACAO' ? 'Renovação' : '2ª Etapa'}</dd></div>
-        <div><dt>Forma</dt><dd>{sale.paymentType === 'CASH' ? 'À vista' : `${sale.installments.length} parcelas`} · {paymentMethodLabel(sale.paymentMethod)}</dd></div>
+        <div><dt>Forma</dt><dd>{sale.pixDiscount ? 'Pix à vista'
+          : <>{sale.paymentType === 'CASH' ? 'À vista' : `${sale.installments.length} parcelas`} · {paymentMethodLabel(sale.paymentMethod)}</>}</dd></div>
         {(sale.feesTotal ?? 0) > 0 && <div><dt>Taxas da venda</dt><dd>{formatBrl(sale.feesTotal ?? 0)} (adm. {formatBrl(sale.fees?.admin ?? 0)} · PPCI {formatBrl(sale.fees?.ppci ?? 0)} · limpeza/licença {formatBrl(sale.fees?.cleaning ?? 0)})</dd></div>}
-        {sale.orderTotal !== undefined && sale.orderTotal !== sale.itemTotal && <div><dt>Total da venda</dt><dd>{formatBrl(sale.orderTotal)} · espaços {formatBrl(sale.spacesSubtotal ?? 0)}</dd></div>}
+        {sale.pixDiscount ? <>
+          <div><dt>Total da venda antes do desconto</dt><dd>{formatBrl(sale.pixDiscount.gross)}</dd></div>
+          <div><dt>Desconto Pix à vista (10%)</dt><dd>{formatBrl(-sale.pixDiscount.amount)}</dd></div>
+          <div><dt>Total líquido da venda</dt><dd>{formatBrl(sale.orderTotal ?? null)}</dd></div>
+        </> : sale.orderTotal !== undefined && sale.orderTotal !== sale.itemTotal &&
+          <div><dt>Total da venda</dt><dd>{formatBrl(sale.orderTotal)} · espaços {formatBrl(sale.spacesSubtotal ?? 0)}</dd></div>}
         <div><dt>Área</dt><dd>{sale.officialArea.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m²</dd></div>
         {sale.contractNumber && <div><dt>Contrato</dt><dd>{sale.contractNumber}</dd></div>}
       </dl>

@@ -1,5 +1,12 @@
 /** Aritmética financeira em centavos inteiros (nunca ponto flutuante para fechar valores). */
 
+export const PIX_DISCOUNT_PERCENT = 10;
+
+export function salePaymentAmounts(grossCents: number, applyPixDiscount: boolean) {
+  const discountCents = applyPixDiscount ? Math.round(grossCents * PIX_DISCOUNT_PERCENT / 100) : 0;
+  return { grossCents, discountCents, totalCents: grossCents - discountCents };
+}
+
 export function toCents(value: number): number {
   if (!Number.isFinite(value)) return 0;
   return Math.round((value + Math.sign(value) * Number.EPSILON) * 100);

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { formatCents } from '../salesMoney';
+import { formatCents, salePaymentAmounts } from '../salesMoney';
 import {
   buildDraftSchedule, draftsSumCents, isValidIsoDate, monthlyDueDates, redistribute,
 } from '../salesInstallments';
@@ -37,7 +37,9 @@ export function paymentErrors(value: SalesPaymentDraft, totalCents: number) {
 const plural = (n: number) => `${n} parcela${n === 1 ? '' : 's'}`;
 
 export function SalesPaymentForm({ value, onChange, fees, onFeesChange, spacesCents, showErrors, fixedPackage, manualScheduleOnly }: Props) {
-  const totalCents = spacesCents + feesTotalCents(fees);
+  const grossCents = spacesCents + feesTotalCents(fees);
+  const isPix = value.paymentMethod === 'PIX';
+  const { discountCents, totalCents } = salePaymentAmounts(grossCents, isPix);
   const errors = paymentErrors(value, totalCents);
   const sumCents = draftsSumCents(value.installments);
   const diff = totalCents - sumCents;
@@ -46,15 +48,16 @@ export function SalesPaymentForm({ value, onChange, fees, onFeesChange, spacesCe
 
   const selectMethod = (method: SalesPaymentMethod) => {
     if (method === value.paymentMethod) return;
+    const { totalCents: nextTotal } = salePaymentAmounts(grossCents, method === 'PIX');
     if (method === 'BOLETO_PARCELADO') {
       const count = Math.max(2, Number(value.countInput) || 3);
       const dates = monthlyDueDates(count);
-      onChange({ paymentMethod: method, countInput: String(count), installments: buildDraftSchedule(totalCents, dates), manualAmounts: false });
+      onChange({ paymentMethod: method, countInput: String(count), installments: buildDraftSchedule(nextTotal, dates), manualAmounts: false });
       return;
     }
     // Consolida em uma única parcela (sem sobras no estado nem no envio).
     const dueDate = value.installments[0]?.dueDate || monthlyDueDates(1)[0];
-    onChange({ ...value, paymentMethod: method, installments: [{ dueDate, amountCents: totalCents }], manualAmounts: false });
+    onChange({ ...value, paymentMethod: method, installments: [{ dueDate, amountCents: nextTotal }], manualAmounts: false });
   };
 
   const parsedCount = Math.floor(Number(value.countInput));
@@ -100,7 +103,6 @@ export function SalesPaymentForm({ value, onChange, fees, onFeesChange, spacesCe
         <dl className="sales-totals">
           <div><dt>Espaços</dt><dd>{formatCents(spacesCents)}</dd></div>
           <div><dt>Taxas</dt><dd>{formatCents(feesTotalCents(fees))}</dd></div>
-          <div className="is-strong"><dt>Total da venda</dt><dd>{formatCents(totalCents)}</dd></div>
         </dl>
       </section>}
 
@@ -141,6 +143,7 @@ export function SalesPaymentForm({ value, onChange, fees, onFeesChange, spacesCe
             </div>
           )}
         </div>
+        {isPix && <p className="sales-block__hint">10% de desconto sobre o valor dos espaços e das taxas.</p>}
       </section>}
 
       <section className="sales-block" aria-labelledby="sales-schedule-title">
@@ -172,9 +175,13 @@ export function SalesPaymentForm({ value, onChange, fees, onFeesChange, spacesCe
             </li>
           ))}
         </ol>
-        <dl className="sales-totals">
-          <div><dt>Total da venda</dt><dd>{formatCents(totalCents)}</dd></div>
-          <div><dt>Soma das parcelas</dt><dd>{formatCents(sumCents)}</dd></div>
+        <dl className="sales-totals" aria-live={isPix ? 'polite' : undefined}>
+          {isPix && <>
+            <div><dt>Total antes do desconto</dt><dd>{formatCents(grossCents)}</dd></div>
+            <div><dt>Desconto Pix à vista (10%)</dt><dd>{formatCents(-discountCents)}</dd></div>
+          </>}
+          <div className="is-strong is-final"><dt>{isPix ? 'Total a pagar no Pix' : 'Total da venda'}</dt><dd>{formatCents(totalCents)}</dd></div>
+          {!single && <div><dt>Soma das parcelas</dt><dd>{formatCents(sumCents)}</dd></div>}
           {diff !== 0 && (
             <div className="is-alert"><dt>{diff > 0 ? 'Falta ajustar' : 'Excedente'}</dt><dd>{formatCents(Math.abs(diff))}</dd></div>
           )}

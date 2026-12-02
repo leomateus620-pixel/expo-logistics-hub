@@ -18,8 +18,6 @@ vi.mock('@/features/commercial-map/sales/components/SalesBuyerForm', () => ({
   SalesBuyerForm: ({ value, onChange }: { value: SalesOrderPayload['buyer']; onChange: (value: SalesOrderPayload['buyer']) => void }) =>
     <input aria-label="Expositor de teste" value={value.buyerName} onChange={(event) => onChange({ ...value, buyerName: event.target.value })} />,
 }));
-vi.mock('@/features/commercial-map/sales/components/SalesPaymentForm', () => ({ paymentErrors: () => ({}), SalesPaymentForm: () => null }));
-vi.mock('@/features/commercial-map/sales/components/SalesReview', () => ({ SalesReview: () => null }));
 
 const owner = { projectId: 'project-a', operatorId: 'operator-a' };
 const entry = { lotId: 'lot-a', publicIdentifier: 'B1-M047', displayName: 'Módulo 47', context: 'Pavilhão 1' };
@@ -154,6 +152,36 @@ async function failCheckout() {
 }
 
 describe('continuidade da tentativa original', () => {
+  it('mostra e envia o Pix líquido de espaços e taxas e mantém o preço oficial do lote', async () => {
+    mocks.submit.mockResolvedValueOnce(found.orderId);
+    mount(<SalesCheckoutDialog owner={owner} summary={summary} availabilityNotices={[]} onOpenOrder={vi.fn()} />);
+    fireEvent.change(screen.getByRole('textbox', { name: 'Expositor de teste' }), { target: { value: 'EXPOSITOR SINTÉTICO' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    const pix = await screen.findByRole('radio', { name: 'Pix à vista' });
+    fireEvent.change(screen.getByLabelText('Taxa administrativa'), { target: { value: '40' } });
+    fireEvent.change(screen.getByLabelText('PPCI'), { target: { value: '30' } });
+    fireEvent.change(screen.getByLabelText('Limpeza ou licença'), { target: { value: '30,05' } });
+    fireEvent.click(pix);
+    expect(screen.getByLabelText('Valor')).toHaveTextContent('R$ 900,04');
+    fireEvent.click(screen.getByRole('radio', { name: 'Boleto à vista' }));
+    expect(screen.getByLabelText('Valor')).toHaveTextContent('R$ 1.000,05');
+    fireEvent.click(pix);
+    fireEvent.change(screen.getByLabelText('Taxa administrativa'), { target: { value: '50' } });
+    expect(screen.getByLabelText('Valor')).toHaveTextContent('R$ 909,04');
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    expect(screen.getByText('Desconto Pix à vista (10%)').nextSibling).toHaveTextContent('R$ 101,01');
+    expect(screen.getByText('Total a pagar no Pix').nextSibling).toHaveTextContent('R$ 909,04');
+    fireEvent.click(screen.getByRole('button', { name: 'Registrar venda em aberto' }));
+    await waitFor(() => expect(mocks.submit).toHaveBeenCalledTimes(1));
+    expect(mocks.submit.mock.calls[0][0]).toMatchObject({
+      paymentMethod: 'PIX',
+      expectedPrices: { [entry.lotId]: 900 },
+      fees: { adminCents: 5000, ppciCents: 3000, cleaningCents: 3005 },
+      expectedTotal: 909.04,
+      installments: [{ number: 1, dueDate: '2026-12-05', amount: 909.04 }],
+    });
+  });
+
   it('voltar ao carrinho e reabrir não cria outro envio; reenvio preserva chave e dados', async () => {
     await failCheckout();
     const original = structuredClone(mocks.submit.mock.calls[0][0]) as SalesOrderPayload;

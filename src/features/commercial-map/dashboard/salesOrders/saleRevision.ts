@@ -1,4 +1,6 @@
 /** Prévia do recálculo de uma revisão de venda — espelha a regra do servidor (centavos inteiros). */
+import { salePaymentAmounts, toCents } from '../../sales/salesMoney';
+
 export interface RevisionInstallment { number: number; amount: number; paid: boolean }
 
 export function previewRevision(input: {
@@ -8,14 +10,14 @@ export function previewRevision(input: {
   installments: RevisionInstallment[];
   installmentCount: number;
   originalTotal: number;
+  hasPixDiscount?: boolean;
 }) {
-  const toC = (v: number) => Math.round(v * 100);
-  const subtotalCents = [...input.keptItemTotals, ...input.addedItemTotals].reduce((s, v) => s + toC(v), 0);
-  const totalCents = subtotalCents + input.feesCents;
+  const subtotalCents = [...input.keptItemTotals, ...input.addedItemTotals].reduce((sum, value) => sum + toCents(value), 0);
+  const { discountCents, totalCents } = salePaymentAmounts(subtotalCents + input.feesCents, input.hasPixDiscount === true);
   const paid = input.installments.filter((i) => i.paid);
-  const paidCents = paid.reduce((s, i) => s + toC(i.amount), 0);
+  const paidCents = paid.reduce((sum, item) => sum + toCents(item.amount), 0);
   const count = Math.max(input.installmentCount, paid.length);
-  const unchanged = totalCents === toC(input.originalTotal) && count === input.installments.length;
+  const unchanged = totalCents === toCents(input.originalTotal) && count === input.installments.length;
   let schedule: RevisionInstallment[];
   if (unchanged || input.installments.length === 0) {
     schedule = input.installments;
@@ -35,6 +37,7 @@ export function previewRevision(input: {
   return {
     subtotal: subtotalCents / 100,
     total: totalCents / 100,
+    discount: discountCents / 100,
     paid: paidCents / 100,
     belowPaid: totalCents < paidCents,
     schedule,

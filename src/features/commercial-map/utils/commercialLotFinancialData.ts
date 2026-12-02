@@ -6,6 +6,7 @@ export interface PersistedLotSaleRow {
   lot_id: string;
   status: string;
   negotiated_value: number | string | null;
+  pix_net_amount?: number | string | null;
 }
 
 export interface OfficialLotPricing2028Row {
@@ -33,19 +34,23 @@ export function normalizeLotSales(lotId: string, rows: readonly PersistedLotSale
   const conflictingIds = new Set<string>();
   for (const row of rows ?? []) {
     if (!row.id || row.lot_id !== lotId || !SALE_STATUSES.includes(row.status as CommercialLotSale['status'])) continue;
+    const pixNetAmount = persistedAmount(row.pix_net_amount);
     const sale: CommercialLotSale = {
       id: row.id, lotId, status: row.status as CommercialLotSale['status'], negotiatedValue: persistedAmount(row.negotiated_value),
+      ...(pixNetAmount === null ? {} : { pixNetAmount }),
     };
     const observed = sales.get(sale.id) ?? new Map<CommercialLotSale['status'], CommercialLotSale>();
     const existing = observed.get(sale.status);
-    if ((observed.size > 0 && !existing) || (existing && existing.negotiatedValue !== sale.negotiatedValue)) conflictingIds.add(sale.id);
+    if ((observed.size > 0 && !existing) || (existing && (
+      existing.negotiatedValue !== sale.negotiatedValue || existing.pixNetAmount !== sale.pixNetAmount
+    ))) conflictingIds.add(sale.id);
     observed.set(sale.status, sale);
     sales.set(sale.id, observed);
   }
   // Retain every observed status of a conflicting identity, with no usable amount.
   // Dropping it could turn another active sale into an apparently unique value.
   return [...sales.entries()].flatMap(([id, observed]) => [...observed.values()].map((sale) =>
-    conflictingIds.has(id) ? { ...sale, negotiatedValue: null } : sale));
+    conflictingIds.has(id) ? { id, lotId, status: sale.status, negotiatedValue: null } : sale));
 }
 
 export function normalizeOfficialLotPricing2028(

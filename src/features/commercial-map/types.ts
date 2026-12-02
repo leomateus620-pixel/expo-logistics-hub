@@ -166,6 +166,7 @@ export interface CommercialLotSale {
   lotId: string;
   status: 'OPEN' | 'CONFIRMED' | 'REVERTED';
   negotiatedValue: number | null;
+  pixNetAmount?: number;
 }
 
 /** Totals resolved by the existing official pricing view, including overrides. */

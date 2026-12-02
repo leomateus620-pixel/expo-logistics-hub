@@ -17,6 +17,7 @@ import { useSalesOrdersUiStore, type SalesOrdersDetailTab, type SalesOrdersRecor
 import { refreshLotContractHistory, scheduleCommercialMapRefresh } from '../../queries/commercialMapRefresh';
 import { foodPointQuantityLabel } from '../../utils/lotPricing2028';
 import { packageIncludedPoints } from '../../utils/commercialPackage';
+import { PixContractPayment } from './PixContractPayment';
 
 const ITEM_STATE_LABEL: Record<string, string> = {
   PENDING_SIGNATURE: 'Venda em aberto', SIGNED: 'Vendido · assinatura confirmada',
@@ -109,6 +110,12 @@ export function SaleOrderDetail({ record, data, orgId, canManageContracts, canMa
   if (!detail.data || !itemPresentation || !currentRecord) return null;
   const d = detail.data;
   const h = d.header;
+  const pixTerms = Number(h.pixDiscountRate) === 10 && h.kind === 'ORDER' ? {
+    reference: currentRecord.reference,
+    gross: Number(h.spacesSubtotal) + Number(h.feesTotal),
+    discount: Number(h.pixDiscountAmount),
+    net: Number(h.negotiatedTotal),
+  } : null;
   const { activeItems, activeSubtotal, hasCancelled, groupedItems, attachmentItems } = itemPresentation;
   const hasFood = d.items.some((item) => item.commercialUnit === 'FOOD_POINT');
   const onlyFood = activeItems.length > 0 && activeItems.every((item) => item.commercialUnit === 'FOOD_POINT');
@@ -190,7 +197,11 @@ export function SaleOrderDetail({ record, data, orgId, canManageContracts, canMa
               <div><dt>Taxa administrativa</dt><dd>{formatDashboardCurrency(moneyValue(h.feeAdmin))}</dd></div>
               <div><dt>PPCI</dt><dd>{formatDashboardCurrency(moneyValue(h.feePpci))}</dd></div>
               <div><dt>Limpeza / licença</dt><dd>{formatDashboardCurrency(moneyValue(h.feeCleaning))}</dd></div>
-              <div className="is-total"><dt>Total registrado</dt><dd>{formatDashboardCurrency(moneyValue(h.negotiatedTotal))}</dd></div>
+              {pixTerms && <>
+                <div><dt>Total antes do desconto</dt><dd>{formatDashboardCurrency(pixTerms.gross)}</dd></div>
+                <div><dt>Desconto Pix à vista (10%)</dt><dd>{formatDashboardCurrency(-pixTerms.discount)}</dd></div>
+              </>}
+              <div className="is-total"><dt>{pixTerms ? 'Total líquido registrado' : 'Total registrado'}</dt><dd>{formatDashboardCurrency(moneyValue(h.negotiatedTotal))}</dd></div>
               {hasCancelled && <div><dt>Subtotal dos espaços ativos</dt><dd>{formatDashboardCurrency(activeSubtotal)}</dd></div>}
             </dl> : <dl className="cso-kv"><div className="is-total"><dt>Valor negociado (legado)</dt><dd>{formatDashboardCurrency(moneyValue(h.negotiatedTotal))}</dd></div><div><dt>Data da venda</dt><dd>{fmtSaleDate(h.saleDate)}</dd></div></dl>}
             {hasCancelled && <p className="cso-note">O total original e os espaços cancelados permanecem registrados. Alterações de lotes ficam disponíveis na aba Espaços.</p>}
@@ -221,6 +232,7 @@ export function SaleOrderDetail({ record, data, orgId, canManageContracts, canMa
           <p className="cso-contract-signature"><span>Assinatura dos espaços</span><strong>{signatureSummary(currentRecord)}</strong></p>
           {hasPackageComponents && <p className="cso-note">Os três pontos pertencem ao Parque Stallonne.</p>}
           {canReconcile && <button type="button" className="cso-view" onClick={() => setReconcileOpen(true)}>Conciliar contrato do parque</button>}
+          {pixTerms && contracts !== null && <PixContractPayment terms={pixTerms} allowCopy={canManageContracts && h.status === 'CONFIRMED'} />}
           {contracts === null ? <p className="cso-state"><ShieldAlert aria-hidden="true" />Consulta de documentos restrita ao seu perfil.</p>
             : contracts.every(c => c.isActive === false) ? <p className="cso-state">Sem arquivo anexado.</p>
               : <ul className="cso-docs">{contracts.filter(c => c.isActive !== false).map((contract) => <SaleOrderContract key={contract.contractId} contract={contract}
@@ -254,7 +266,7 @@ export function SaleOrderDetail({ record, data, orgId, canManageContracts, canMa
         scheduleCommercialMapRefresh(queryClient),
       ]);
     }} />}
-    {attachOpen && orgId && h.orderId && <AttachOrderContractDialog orgId={orgId} orderId={h.orderId} items={attachmentItems} contract={attachOpen.contract} onClose={() => setAttachOpen(null)} onAttached={async () => {
+    {attachOpen && orgId && h.orderId && <AttachOrderContractDialog orgId={orgId} orderId={h.orderId} items={attachmentItems} contract={attachOpen.contract} pixTerms={pixTerms} onClose={() => setAttachOpen(null)} onAttached={async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['commercial-sale-order-detail', record.recordId] }),
         queryClient.invalidateQueries({ queryKey: ['commercial-sale-orders'] }),

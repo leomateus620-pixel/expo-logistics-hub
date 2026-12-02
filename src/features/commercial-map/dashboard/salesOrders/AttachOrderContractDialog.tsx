@@ -6,13 +6,15 @@ import { attachOrderContract, describeSalesError, type SaleContract } from './sa
 import { uploadLotContract } from '../../services/commercialMapService';
 import type { CommercialUnit } from '../../types';
 import type { SalesSelectionEntry } from '../../sales/salesTypes';
+import { PixContractPayment, type PixContractTerms } from './PixContractPayment';
 import './attach-order-contract.css';
 
-export function AttachOrderContractDialog({ orgId, orderId, items, contract, onClose, onAttached }: {
+export function AttachOrderContractDialog({ orgId, orderId, items, contract, pixTerms, onClose, onAttached }: {
   orgId: string;
   orderId: string;
   items: { lotId: string; saleId?: string | null; label: string; commercialUnit?: CommercialUnit; includedPoints?: SalesSelectionEntry['includedPoints'] }[];
   contract: SaleContract | null;
+  pixTerms?: PixContractTerms | null;
   onClose: () => void;
   onAttached: () => Promise<void>;
 }) {
@@ -110,6 +112,7 @@ export function AttachOrderContractDialog({ orgId, orderId, items, contract, onC
               </div>}
               <section className="cso-attach-section" aria-labelledby={`${scopeName}-file-title`}>
                 <h3 id={`${scopeName}-file-title`}><span aria-hidden="true">01</span> Arquivo e identificação</h3>
+                {pixTerms && <PixContractPayment terms={pixTerms} allowCopy />}
                 <label className={`cso-attach-file${file ? ' has-file' : ''}${busy ? ' is-disabled' : ''}`}>
                   {file ? <FileText aria-hidden="true" /> : <Upload aria-hidden="true" />}
                   <span className="cso-attach-file-copy">
