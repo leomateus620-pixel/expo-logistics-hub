@@ -1,6 +1,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useState } from 'react';
-import { CalendarDays, CalendarPlus, ChevronDown } from 'lucide-react';
+import { BarChart3, CalendarDays, CalendarPlus, ChevronDown, Info } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type {
   AgendaCallbacks,
   AgendaDashboardViewModel,
@@ -38,6 +39,7 @@ import { AgendaTimeline } from './AgendaTimeline';
 import { DocumentsPanel } from './DocumentsPanel';
 import { EventDetailSheet } from './EventDetail';
 import { EventFormSheet, type AgendaEventDraft } from './EventFormShell';
+import { CommissionAboutContent } from './CommissionWorkspaceShell';
 import { WorkspaceButton } from './primitives';
 
 export interface CommissionAgendaPageProps extends AgendaCallbacks {
@@ -57,6 +59,7 @@ export interface CommissionAgendaPageProps extends AgendaCallbacks {
   getEventHistory?: (eventId: string) => EventHistoryEntry[];
   onSubmitEvent?: (draft: AgendaEventDraft, editing: AgendaEventViewModel | null) => boolean | Promise<boolean>;
   canCreate?: boolean;
+  saving?: boolean;
   canEditEvent?: (event: AgendaEventViewModel['id']) => boolean;
   ownerUnitId?: string;
   meetingOrgId?: string | null;
@@ -85,6 +88,7 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
   getEventHistory,
   onSubmitEvent,
   canCreate = true,
+  saving = false,
   canEditEvent = () => true,
   ownerUnitId,
   meetingOrgId,
@@ -161,7 +165,7 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
     onOpenEvent?.(event);
   };
   const openCreate = () => {
-    if (!canCreate) return;
+    if (!canCreate || saving) return;
     setEditingEvent(null);
     setFormOpen(true);
     onCreateEvent?.();
@@ -191,50 +195,67 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
     },
   }));
 
-  if (state === 'loading') {
-    return <div className={cn('ua-page', className)}><AgendaPageSkeleton /></div>;
-  }
+  const isEmptyAgenda = decoratedEvents.length === 0;
+  const header = (
+    <header className="ua-agenda-header">
+      <div className="ua-agenda-header__identity">
+        <span className="cw-brief-header__icon"><CalendarDays aria-hidden="true" /></span>
+        <div>
+          <h1 className="ws-title">Agenda</h1>
+          <p className="ws-meta-secondary">{unit.name}</p>
+        </div>
+      </div>
+      {state === 'ready' && <div className="ua-agenda-header__actions">
+        {!isEmptyAgenda && <AgendaToolbar
+          search={filters.search}
+          onSearchChange={(search) => patch({ search })}
+          activeFilters={activeFilters}
+          onOpenFilters={() => setFiltersOpen(true)}
+          view={filters.view}
+          onViewChange={(view) => patch({ view })}
+        />}
+        <Popover>
+          <PopoverTrigger asChild>
+            <WorkspaceButton icon={BarChart3} variant="ghost" className="ua-agenda-summary-trigger" aria-label="Resumo da agenda" title="Resumo da agenda">
+              <span>Resumo</span><ChevronDown aria-hidden="true" className="ua-agenda-summary-trigger__indicator" />
+            </WorkspaceButton>
+          </PopoverTrigger>
+          <PopoverContent align="end" aria-label="Resumo da agenda" className="unit-workspace commission-workspace-agenda-popover ua-agenda-summary-panel">
+            <h2 className="ws-section-title">Resumo da agenda</h2>
+            <AgendaDashboard dashboard={resolvedDashboard} showNextEvent={false} onOpenDocuments={() => openDocuments()} />
+            <details className="ua-agenda-about">
+              <summary className="ws-focus"><Info aria-hidden="true" /> Sobre a unidade <ChevronDown aria-hidden="true" className="ua-agenda-about__indicator" /></summary>
+              <CommissionAboutContent unit={unit} />
+            </details>
+          </PopoverContent>
+        </Popover>
+        {canCreate && !isEmptyAgenda && <WorkspaceButton icon={CalendarPlus} onClick={openCreate} className="ua-agenda-header__create cw-primary-action"
+          disabled={saving} aria-label={saving ? 'Salvando evento' : 'Criar evento'} title="Criar evento">
+          <span className="ua-agenda-create__label">{saving ? 'Salvando…' : 'Criar evento'}</span>
+          <span className="ua-agenda-create__label-short" aria-hidden="true">{saving ? 'Salvando…' : 'Criar'}</span>
+        </WorkspaceButton>}
+      </div>}
+    </header>
+  );
 
-  if (state === 'error') {
+  if (state !== 'ready') {
     return (
       <div className={cn('ua-page', className)}>
-        <AgendaPageHeader unit={unit} />
-        <AgendaErrorState onRetry={onRetry} />
+        {header}
+        {state === 'loading' ? <AgendaPageSkeleton /> : <AgendaErrorState onRetry={onRetry} />}
       </div>
     );
   }
 
-  const isEmptyAgenda = decoratedEvents.length === 0;
-
   return (
     <div className={cn('ua-page', className)}>
-      <div className="ua-agenda-heading">
-        <AgendaPageHeader unit={unit} count={visibleEvents.length} year={filters.year} />
-        <details className="ua-agenda-summary">
-          <summary className="ws-focus" aria-label="Resumo da agenda">
-            <CalendarDays aria-hidden="true" className="ua-agenda-summary__icon" />
-            <span>Resumo</span>
-            <ChevronDown aria-hidden="true" className="ua-agenda-summary__indicator" />
-          </summary>
-          <AgendaDashboard dashboard={resolvedDashboard} showNextEvent={false} onOpenDocuments={() => openDocuments()} />
-        </details>
-      </div>
+      {header}
 
       {isEmptyAgenda ? (
-        <AgendaNoEventsState unitLabel={unitLabel} onCreateEvent={canCreate ? openCreate : undefined} />
+        <AgendaNoEventsState unitLabel={unitLabel} onCreateEvent={canCreate && !saving ? openCreate : undefined} />
       ) : (
         <>
-          <section className="ua-command-surface" aria-label="Busca e filtros da agenda">
-            <AgendaToolbar
-              search={filters.search}
-              onSearchChange={(search) => patch({ search })}
-              activeFilters={activeFilters}
-              onOpenFilters={() => setFiltersOpen(true)}
-              view={filters.view}
-              onViewChange={(view) => patch({ view })}
-            />
-            <span className="ua-result-count sr-only" aria-live="polite">{visibleEvents.length} {visibleEvents.length === 1 ? 'evento' : 'eventos'}</span>
-          </section>
+          <span className="sr-only" aria-live="polite">{visibleEvents.length} {visibleEvents.length === 1 ? 'evento' : 'eventos'}</span>
 
           <div className="ua-layout">
             <div className="min-w-0">
@@ -257,7 +278,7 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
                 hasAnyFilter ? (
                   <AgendaSearchEmptyState onClear={clearFilters} />
                 ) : (
-                  <AgendaNoEventsState unitLabel={unitLabel} onCreateEvent={canCreate ? openCreate : undefined} />
+                  <AgendaNoEventsState unitLabel={unitLabel} />
                 )
               ) : (
                 <AgendaTimeline
@@ -341,29 +362,3 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
     </div>
   );
 });
-
-/* ─────────────────────────── Cabeçalho da Agenda ─────────────────────────── */
-
-export interface AgendaPageHeaderProps {
-  unit: CommissionUnitViewModel;
-  count?: number;
-  year?: number;
-  onCreateEvent?: () => void;
-}
-
-export function AgendaPageHeader({ unit, count, year, onCreateEvent }: AgendaPageHeaderProps) {
-  return (
-    <header className="ua-header">
-      <div className="min-w-0">
-        <p className="ua-header__eyebrow ws-label">Agenda {unitArticleLabel(unit.type)}</p>
-        <h2 className="ua-header__title ws-title">Agenda</h2>
-        {count !== undefined && <p className="ua-header__meta ws-meta-secondary">
-          {count} {count === 1 ? 'evento' : 'eventos'}{year && ` · ${year}`}
-        </p>}
-      </div>
-      {onCreateEvent && (
-        <WorkspaceButton variant="primary" icon={CalendarPlus} onClick={onCreateEvent} className="hidden md:inline-flex">Criar evento</WorkspaceButton>
-      )}
-    </header>
-  );
-}

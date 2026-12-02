@@ -1,8 +1,10 @@
 import { useEffect, useRef, useId } from 'react';
 import { CalendarDays, ListTree, Search, SlidersHorizontal, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { AgendaMonthFilter, AgendaStatusFilter, AgendaViewMode } from '../types';
 import { AGENDA_STATUS_FILTER_LABELS, MONTH_LONG_LABELS, MONTH_SHORT_LABELS } from '../lib/agenda-presentation';
+import { IconButton } from './primitives';
 
 /* ─────────────────────────────── Busca ───────────────────────────────────── */
 
@@ -100,11 +102,19 @@ export interface AgendaToolbarProps {
 export function AgendaToolbar({ search, onSearchChange, activeFilters, onOpenFilters, view, onViewChange, className }: AgendaToolbarProps) {
   return (
     <div className={cn('ua-agenda-tools', className)}>
-      <div className="ua-agenda-tools__search" role="search" aria-label="Busca na agenda">
-        <AgendaSearch value={search} onChange={onSearchChange} placeholder="Buscar na agenda…" />
-        <AgendaFilterButton activeCount={activeFilters} onClick={onOpenFilters} />
-      </div>
       <AgendaViewToggle value={view} onChange={onViewChange} />
+      <Popover>
+        <PopoverTrigger asChild>
+          <IconButton icon={Search} label={search.trim() ? 'Buscar na agenda, busca ativa' : 'Buscar na agenda'}
+            className="ua-agenda-search-toggle" data-active={!!search.trim() || undefined} />
+        </PopoverTrigger>
+        <PopoverContent align="end" aria-label="Busca na agenda" className="unit-workspace commission-workspace-agenda-popover ua-agenda-search-panel">
+          <div role="search" aria-label="Eventos da agenda">
+            <AgendaSearch value={search} onChange={onSearchChange} placeholder="Evento, pessoa ou local…" />
+          </div>
+        </PopoverContent>
+      </Popover>
+      <AgendaFilterButton activeCount={activeFilters} onClick={onOpenFilters} />
     </div>
   );
 }
