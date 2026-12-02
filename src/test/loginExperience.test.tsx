@@ -31,9 +31,11 @@ function renderRoutes(path: string, state?: unknown) {
       <CurrentLocation />
       <Routes>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/login/admin" element={<LoginPage />} />
         <Route path="/login/:moduleSlug" element={<LoginPage />} />
         <Route path="/" element={<AuthGuard><Internal /></AuthGuard>} />
         <Route path="/portal" element={<AuthGuard><Internal /></AuthGuard>} />
+        <Route path="/admin" element={<AuthGuard><CapabilityGuard capability="test-admin"><h1>Admin protegido</h1></CapabilityGuard></AuthGuard>} />
         <Route path="/cronograma-eventos" element={<AuthGuard><CapabilityGuard capability="cronograma_eventos_access"><h1>Agenda protegida</h1></CapabilityGuard></AuthGuard>} />
         <Route path="/.lovable/oauth/consent" element={<LoginPage technical />} />
         <Route path="/areas/:slug/:token" element={<h1>Consulta pública</h1>} />
@@ -91,6 +93,14 @@ describe('login global', () => {
     renderRoutes('/login', { returnTo: '/cronograma-eventos' });
     expect(await screen.findByText('Portal e Ecossistema')).toBeVisible();
     expect(screen.getByTestId('route')).toHaveTextContent('/portal');
+  });
+
+  it('trata a entrada legada exata de administração com o guard da rota', async () => {
+    auth.user = { id: 'authorized-user' };
+    access.allowed = true;
+    renderRoutes('/login/admin');
+    expect(await screen.findByRole('heading', { name: 'Admin protegido' })).toBeVisible();
+    expect(screen.getByTestId('route')).toHaveTextContent('/admin');
   });
 
   it('volta ao portal sem usar destinos externos ou inválidos', async () => {

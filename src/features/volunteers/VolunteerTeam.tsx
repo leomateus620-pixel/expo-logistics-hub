@@ -376,15 +376,12 @@ export function VolunteerTeam({ unit }: { unit: OrgUnit }) {
       members={members}
       management={management}
       savePhoto={async (id, version, photo, requestId) => {
-        const result = await saveVolunteerAvatar(
-          unit.id,
-          id,
-          version,
-          photo,
-          requestId,
-        );
-        await management.invalidate();
-        return result;
+        try {
+          return await saveVolunteerAvatar(unit.id, id, version, photo, requestId);
+        } finally {
+          // Reopening after a conflict needs the latest version and authoritative photo.
+          await management.invalidate();
+        }
       }}
     />
   );

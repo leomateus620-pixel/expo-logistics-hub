@@ -23,7 +23,8 @@ export default function LoginPage({ technical = false }: { technical?: boolean }
   if (!technical && loading) return <AuthStatus />;
   if (!technical && user) {
     const state = location.state as { returnTo?: unknown } | null;
-    const destination = recognizeLoginReturn(state?.returnTo ?? legacyLoginDestination(moduleSlug)) ?? '/portal';
+    const legacySlug = /^\/login\/admin\/?$/i.test(location.pathname) ? 'admin' : moduleSlug;
+    const destination = recognizeLoginReturn(state?.returnTo ?? legacyLoginDestination(legacySlug)) ?? '/portal';
     return <Navigate to={destination} replace state={destination === '/portal' ? null : { resumingLogin: true }} />;
   }
 
