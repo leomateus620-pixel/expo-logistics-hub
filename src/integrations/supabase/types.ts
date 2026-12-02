@@ -14064,6 +14064,15 @@ export type Database = {
         Args: { p_event_id: string; p_org_id: string; p_user_id: string }
         Returns: boolean
       }
+      agenda_meeting_event_permissions: {
+        Args: { p_event_id: string; p_org_id: string }
+        Returns: {
+          can_delete: boolean
+          can_edit_links: boolean
+          can_operate: boolean
+          can_read: boolean
+        }[]
+      }
       agenda_meeting_expire_stale_captures: {
         Args: { p_stale_seconds?: number }
         Returns: number
@@ -14268,6 +14277,10 @@ export type Database = {
       agenda_meeting_strip_text_overlap: {
         Args: { p_current: string; p_previous: string }
         Returns: string
+      }
+      agenda_meeting_visible_session_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
       }
       agenda_meeting_write_audit: {
         Args: {
