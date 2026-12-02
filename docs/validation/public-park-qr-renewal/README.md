@@ -30,7 +30,7 @@ O catálogo confirma a etapa `RENOVACAO` e a edição Fenasoja 2028. Os pedidos 
 
 ## Publicação e retorno
 
-1. Depois dos guards do PR, publicar pelo projeto Fenasoja Log no Lovable. Confirmar que o build corresponde ao commit integrado e que os dois domínios servem o bundle novo. O cliente aceita a projeção anterior durante a janela de publicação e já limita o que a ficha mostra.
+1. Depois de verificar os contratos no ambiente local, publicar pelo projeto Fenasoja Log no Lovable. Confirmar que o build corresponde ao commit integrado e que os dois domínios servem o bundle novo. O cliente aceita a projeção anterior durante a janela de publicação e já limita o que a ficha mostra.
 2. Executar a saída de `node scripts/public-park/migration-envelope.mjs --apply` pelo conector Lovable. O envelope registra SQL e SHA-256 no mesmo lote transacional em `supabase_migrations.schema_migrations`. A versão sem `--apply` só valida em transação revertida.
 3. Conferir os dois domínios, o Parque anônimo, os links dedicados, a Lista, interiores e a rota de QR com parque ativo. Na Gestão, ler o QR existente e o painel de histórico. A verificação de QR expirado usa fixture.
 4. Manter a projeção SQL restritiva em um rollback de interface. Restaurar a experiência anterior só com um cliente que aceite a ausência de preço. Em emergência, pausar a publicação do Parque pelo controle existente em `app_private.park_publication`. Para retirar o painel, revogar a execução de `commercial_renewal_history` e retirar o botão. Preservar o histórico dos QR emitidos.
