@@ -1,7 +1,8 @@
+import { GastroEmblem } from './GastroEmblem';
 import { useState, type FormEvent } from 'react';
 import { CalendarDays, CalendarRange, CalendarFold, Check, ChevronDown, Columns2 } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { displayDay, isEditionDay, periodLabel, type readPeriod } from './period';
+import { displayDay, isEditionDay, localDay, periodLabel, type readPeriod } from './period';
 import type { GastroContext } from './context';
 
 export function comparisonPeriod(params: URLSearchParams) {
@@ -69,25 +70,10 @@ export function DashboardHeader({
   return (
     <header className="gastro-dashboard-header">
       <div className="gastro-heading-lockup">
-        <svg
-          className="gastro-panel-emblem"
-          width="44"
-          height="44"
-          viewBox="0 0 44 44"
-          fill="none"
-          aria-hidden="true"
-        >
-          <rect width="44" height="44" rx="12" fill="oklch(var(--brand-navy-900))" />
-          <path
-            d="M7 29h30M10 26c1-8 6-13 12-13s11 5 12 13H10Z"
-            stroke="oklch(var(--brand-gold-500))"
-            strokeWidth="2.2"
-            strokeLinejoin="round"
-          />
-          <path d="M21 13c0-4 2-7 7-8 0 4-2 7-7 8Z" fill="#79d5a4" />
-          <path d="M14 33h16" stroke="oklch(var(--brand-gold-500))" strokeLinecap="round" strokeWidth="2" />
-        </svg>
-        <h1>Painel da Gastronomia</h1>
+        <GastroEmblem />
+        <div><h1>Painel da Gastronomia</h1>
+          <p className="gastro-period-caption">{period.from === period.to && localDay() === period.from ? 'Hoje · ' : ''}{periodLabel(period.from, period.to)}</p>
+        </div>
       </div>
       <Popover open={open} onOpenChange={toggle}>
         <PopoverTrigger asChild>
@@ -96,7 +82,7 @@ export function DashboardHeader({
             aria-label={'Selecionar período · ' + label + (compare ? ' · comparação ligada' : '')}
           >
             <CalendarRange aria-hidden size={19} />
-            <span>{label}</span>
+            <span>{period.mode === 'dia' ? 'Dia' : period.mode === 'intervalo' ? 'Intervalo' : 'Edição'}</span>
             {compare && <Columns2 aria-label="Comparação ligada" size={15} />}
             <ChevronDown aria-hidden size={14} />
           </button>
