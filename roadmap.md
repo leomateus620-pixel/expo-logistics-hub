@@ -1,10 +1,10 @@
 # Roadmap
 
 ## Fenasoja Meeting — erro ao baixar relatório
-- [ ] Identificar a falha real na entrega do PDF da reunião Comissão Central.
-- [ ] Corrigir a etapa responsável e validar testes de download e transcrição.
-- [ ] Conferir download autenticado e abrir o arquivo gerado; acesso informado pelo usuário na prévia.
-- [ ] Testar o download com a conta da Zélia solicitada pelo usuário.
+- [x] Confirmar divergência de implantação: serviço devolvia JSON (HTTP 200, ~949 bytes), cliente exige arquivo PDF; arquivo privado existente tinha 298.011 bytes.
+- [x] Reimplantar somente agenda-meeting-export com fonte existente de entrega binária autenticada; melhorar mensagem de resposta incompatível e validar 24 testes do cliente/tela.
+- [x] Conferir entrega real pelo cliente da aplicação como Leonardo e Zélia: PDF da reunião com 298.011 bytes, sete páginas abertas e inspecionadas, sem cortes ou sobreposições; transcrição PDF como Zélia com 321.361 bytes e 15 páginas.
+- [ ] Conferir clique no botão em sessão navegável — bloqueio: sessão restaurada abre “Não foi possível verificar sua sessão”; entrega autenticada real foi validada diretamente pelo cliente da aplicação, não por clique. Versões anteriores exercitadas nos testes, só versão 1 existente nesta reunião.
 - Não publicar nem alterar os dados ou permissões da reunião.
 
 ## Recuperação de tentativas de venda
