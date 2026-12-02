@@ -421,14 +421,14 @@
   align-items: center;
   gap: 10px;
 }
-@media (min-width: 1201px) and (max-width: 1400px) {
+@media (min-width: 1280px) and (max-width: 1400px) {
   .park-header { gap: 6px; }
   .park-nav { gap: 0; }
   .park-nav button { gap: 4px; padding-inline: 5px; }
   .park-nav button span { flex: none; max-width: 12em; }
   .park-legend { padding-inline: 6px; }
 }
-@media (max-width: 1200px) {
+@media (max-width: 1279px) {
   .park-header {
     justify-content: space-between;
   }
