@@ -64,6 +64,7 @@
   --overview-red-100: #fae6e3;
   --overview-red-50: #fdf4f3;
 
+  --overview-brand-gold: oklch(var(--brand-gold-500));
   --overview-brand-indigo: oklch(var(--brand-indigo-500, 31.52% 0.1686 268.03));
   --overview-brand-orange: oklch(var(--brand-orange-500, 69.79% 0.1781 49.36));
   --overview-brand-navy: oklch(var(--brand-navy-900, 21.07% 0.062 255.67));
@@ -120,7 +121,7 @@
 }
 .commercial-dashboard-overview-header__mark svg { width: 20px; height: 20px; }
 .commercial-dashboard-overview-header__mark .is-blue { fill: var(--overview-blue-400); }
-.commercial-dashboard-overview-header__mark .is-orange { fill: var(--overview-orange-600); }
+.commercial-dashboard-overview-header__mark .is-gold { fill: var(--overview-brand-gold); }
 .commercial-dashboard-overview-header__mark .is-blue-deep { fill: var(--overview-blue-800); }
 .commercial-dashboard-overview-header__mark .is-base { stroke: var(--overview-ink-soft); stroke-opacity: .45; stroke-width: 1.5; }
 .commercial-dashboard-overview-header h1 {

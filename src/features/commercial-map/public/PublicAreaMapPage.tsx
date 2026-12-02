@@ -134,7 +134,9 @@ function PublicAreaMap({ slug, token }: { slug: string; token: string }) {
     setInitialized(true);
     return () => { useSalesStore.setState({ salesModeActive: previousSales }); useCommercialMapStore.setState(previous); releaseCommercialMapBootVisit(owner); };
   }, [slug, usesParkContext]);
-  useEffect(() => { if (area) void loadPublicCanvas().catch(() => undefined); }, [area]);
+  useEffect(() => {
+    if (area && webglAvailable && viewMode === 'map') void loadPublicCanvas().catch(() => undefined);
+  }, [area, webglAvailable, viewMode]);
   const authorized = Boolean(data);
   useEffect(() => { if (authorized) track('area_visit', { once: 'area_visit', metadata: { slug } }); }, [authorized, slug, track]);
   const enteredInterior = useRef<string | null>(null);
@@ -151,6 +153,8 @@ function PublicAreaMap({ slug, token }: { slug: string; token: string }) {
     if (renderState === 'ready' && data) track('map_ready', { once: 'map_ready', metadata: { lots: data.scope.lotCount } });
   }, [data, renderState, track]);
 
+  const listTrigger = useRef<HTMLButtonElement | null>(null);
+  const mapButton = useRef<HTMLButtonElement>(null);
   const lastSelection = useRef<string | null>(null);
   useEffect(() => {
     const lotId = (selectedModuleId ? lotIdByModuleKey.get(selectedModuleId) : null)
@@ -191,7 +195,12 @@ function PublicAreaMap({ slug, token }: { slug: string; token: string }) {
       setLotGoneNotice(true);
     }
   }, [closeDetails, data, lots, selectedLotId]);
-  const selectFromList = (lot: PublicLot) => {
+  const dismissDetails = () => {
+    closeDetails();
+    (listTrigger.current?.isConnected ? listTrigger.current : mapButton.current)?.focus({ preventScroll: true });
+  };
+  const selectFromList = (lot: PublicLot, trigger: HTMLButtonElement) => {
+    listTrigger.current = trigger;
     // The list remains usable even before the renderer/module index is ready.
     setSelectedLotId(lot.id);
     setLotGoneNotice(false);
@@ -241,7 +250,7 @@ function PublicAreaMap({ slug, token }: { slug: string; token: string }) {
         <p>{data ? <>{data.scope.lotCount} lotes · {formatAreaSqmLabel(data.scope.officialAreaSqm) ?? '—'}<span className="public-map-area-description"> de metragem comercial</span></> : 'Carregando…'}</p>
       </div>
       <div className="public-map-view-switch" role="group" aria-label="Modo de visualização">
-        <button type="button" aria-pressed={showMap} disabled={!webglAvailable} onClick={() => setViewMode('map')}><MapIcon aria-hidden="true" /><span>Mapa</span></button>
+        <button type="button" ref={mapButton} aria-pressed={showMap} disabled={!webglAvailable} onClick={() => setViewMode('map')}><MapIcon aria-hidden="true" /><span>Mapa</span></button>
         <button type="button" aria-pressed={!showMap} onClick={() => setViewMode('list')}><LayoutList aria-hidden="true" /><span>Lista</span></button>
         {usesParkContext && showMap && <button type="button" className="public-map-refit" aria-label="Reenquadrar área" title="Reenquadrar área" onClick={refitArea}><Crosshair aria-hidden="true" /><span>Reenquadrar área</span></button>}
       </div>
@@ -275,7 +284,7 @@ function PublicAreaMap({ slug, token }: { slug: string; token: string }) {
       </div>}
       {data && !showMap && <PublicLotList lots={lots} selectedLotId={selectedLotId} onSelect={selectFromList}
         areaName={data.scope.name} companiesByEntityId={showCompanies ? companies.byEntityId : undefined} />}
-      {selectedLot && <PublicLotDetails lot={selectedLot} onClose={closeDetails} compact={usesParkContext} areaName={data?.scope.name}
+      {selectedLot && <PublicLotDetails lot={selectedLot} onClose={dismissDetails} compact={usesParkContext} areaName={data?.scope.name}
         useCompanyIdentity={showCompanies} company={selectedCompany} companyLogoUrl={selectedCompany ? companyDetailLogos.data?.[selectedLot.id] : undefined}
         onFocusCompany={webglAvailable ? focusSelectedCompany : undefined} />}
     </div>

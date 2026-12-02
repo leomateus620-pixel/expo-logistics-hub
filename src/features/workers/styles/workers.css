@@ -1031,7 +1031,7 @@
 }
 
 .workers-scope .worker-workspace-brand>span>span {
-  color:var(--worker-accent)
+  color:oklch(var(--brand-gold-700))
 }
 
 .workers-scope .worker-workspace-brand>div {

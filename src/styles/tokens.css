@@ -64,8 +64,6 @@
   --emblem-gold-deep: var(--brand-gold-500);
   --emblem-blue: 74% 0.125 255.72;
   --emblem-green: 76% 0.125 171.97;
-  --emblem-orange: var(--brand-orange-400);
-  --emblem-orange-deep: var(--brand-orange-500);
   --emblem-green-deep: var(--brand-green);
   --emblem-cream-deep: 86% 0.060 80.62;
   --emblem-indigo: 74% 0.105 278;
@@ -123,6 +121,7 @@
   --info: var(--semantic-blue-600);
   --info-foreground: var(--neutral-0);
   --gold: var(--brand-gold-500);
+  --icon-gold: var(--brand-gold-700);
   --gold-foreground: var(--brand-navy-900);
   --cream: var(--brand-cream);
   --cream-foreground: var(--brand-navy-900);
@@ -214,6 +213,7 @@
 
 .dark {
   color-scheme: dark;
+  --icon-gold: var(--brand-gold-400);
 
   --background: var(--brand-navy-950);
   --foreground: var(--brand-soft-white);

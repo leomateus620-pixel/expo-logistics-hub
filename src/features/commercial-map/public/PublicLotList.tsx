@@ -19,7 +19,7 @@ export const PublicLotList = memo(function PublicLotList({
 }: {
   lots: PublicLot[];
   selectedLotId: string | null;
-  onSelect: (lot: PublicLot) => void;
+  onSelect: (lot: PublicLot, trigger: HTMLButtonElement) => void;
   areaName?: string | null;
   pricingInSheet?: boolean;
   companiesByEntityId?: ReadonlyMap<string, PublicSoldCompanyGroup>;
@@ -29,7 +29,7 @@ export const PublicLotList = memo(function PublicLotList({
   const filtered = useMemo(() => {
     if (!term.trim()) return lots;
     // Índice público: identificadores do lote + nome de exibição autorizado (já resolvido no servidor).
-    return lots.filter((lot) => matchesBuyerNames(term, lot.displayName, lot.publicIdentifier, lot.block, lot.cession?.beneficiary, lot.cession?.purpose,
+    return lots.filter((lot) => matchesBuyerNames(term, lot.displayName, lot.publicIdentifier, lot.lotNumber, lot.block, lot.cession?.beneficiary, lot.cession?.purpose,
       companiesByEntityId ? companiesByEntityId.get(lot.entityId)?.tradeName : lot.buyerName));
   }, [companiesByEntityId, lots, term]);
 
@@ -49,6 +49,7 @@ export const PublicLotList = memo(function PublicLotList({
         {filtered.map((lot) => {
           const company = lot.availability === 'SOLD' && !lot.packageRole && !lot.cession
             ? (companiesByEntityId ? companiesByEntityId.get(lot.entityId)?.tradeName : lot.buyerName) : null;
+          const identity = resolveLotIdentity(lot, null, null, areaName);
           const offer = pricingInSheet ? null : publicSecondStageOffer(lot);
           const cession = [lot.cession?.beneficiary, lot.cession?.purpose].filter(Boolean).join(' · ');
           return <li key={lot.id}>
@@ -56,14 +57,18 @@ export const PublicLotList = memo(function PublicLotList({
               type="button"
               aria-pressed={selectedLotId === lot.id}
               className={selectedLotId === lot.id ? 'is-selected' : ''}
-              onClick={() => onSelect(lot)}
+              onClick={(event) => onSelect(lot, event.currentTarget)}
             >
-               <strong>{resolveLotIdentity(lot, null, null, areaName).full}</strong>
-              <span>{formatAreaSqmLabel(lot.officialAreaSqm) ?? 'Metragem não informada'}</span>
-              {lot.packageRole === 'COMPONENT' && <span>{STALLONNE_INCLUDED_LABEL}</span>}
-              {cession && <span>{cession}</span>}
-              {offer && <span>{formatBrl(offer.total)} · Segunda Etapa</span>}
-              <small data-availability={publicAvailability(lot.availability, lot.cession)}>{publicAvailabilityLabel(lot)}</small>
+              <span className="public-map-list-identity">
+                <strong>{identity.title}</strong>
+                {identity.location && <span>{identity.location}</span>}
+              </span>
+              <span className="public-map-details-badge" data-availability={publicAvailability(lot.availability, lot.cession)}
+                data-fair-use={lot.cession?.marker === 'FENASOJA' || undefined}>{publicAvailabilityLabel(lot)}</span>
+              <span className="public-map-list-size">{formatAreaSqmLabel(lot.officialAreaSqm) ?? 'Metragem não informada'}</span>
+              {lot.packageRole === 'COMPONENT' && <small>{STALLONNE_INCLUDED_LABEL}</small>}
+              {cession && <small>{cession}</small>}
+              {offer && <small>{formatBrl(offer.total)} · Segunda Etapa</small>}
               {company && <small className="public-map-list-company">{company}</small>}
             </button>
           </li>;

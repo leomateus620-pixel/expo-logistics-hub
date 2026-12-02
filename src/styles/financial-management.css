@@ -770,8 +770,8 @@
   flex: 0 0 auto;
   place-items: center;
   border-radius: 0.6rem;
-  background: oklch(var(--brand-orange-500) / 0.12);
-  color: oklch(var(--brand-orange-700));
+  background: oklch(var(--brand-gold-500) / 0.12);
+  color: oklch(var(--icon-gold));
 }
 
 .financial-quality-note--information .financial-quality-note__icon {
@@ -1664,7 +1664,7 @@
   background: oklch(var(--brand-orange-500) / 0.07);
 }
 
-.financial-detail-block--quality h3 svg { color: oklch(var(--brand-orange-500)); }
+.financial-detail-block--quality h3 svg { color: oklch(var(--icon-gold)); }
 
 .financial-detail-list { display: grid; gap: 0; }
 .financial-detail-list > div { display: flex; justify-content: space-between; gap: 0.8rem; border-bottom: 1px solid oklch(var(--border) / 0.5); padding: 0.5rem 0; font-size: 0.65rem; }

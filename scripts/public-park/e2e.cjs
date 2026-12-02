@@ -23,6 +23,7 @@ const draw = (page, name, mobile) =>
     quality: 86,
   });
 async function nav(page, name) {
+  if (name === 'Pavilhões') return page.getByRole('button', { name, exact: true }).click();
   const toggle = page.getByRole('button', { name: 'Áreas', exact: true });
   if ((await toggle.isVisible()) && (await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click();
   const shortcut = page.locator('#park-areas').getByRole('button', { name, exact: true });
@@ -153,8 +154,10 @@ async function resources(page) {
       assert(!(await calls(p)).some((r) => r.name === 'public_park_lot'));
       assert.equal(await p.locator('header').count(), 1);
       const legend = p.locator('.park-legend');
+      if (mobile) await p.getByRole('button', { name: 'Legenda' }).click();
       for (const label of ['Disponível', 'Vendido', 'Bloqueado', 'Cedido a empresa ou instituição', 'Uso Fenasoja'])
         assert(await legend.getByText(label, { exact: true }).isVisible());
+      if (mobile) await p.getByRole('button', { name: 'Legenda' }).click();
       assert.equal(await p.locator('[data-park-entrance="pavilhao-7"]').count(), 0);
       assert(await p.evaluate(() => document.documentElement.scrollWidth === innerWidth));
       const baseView = await pose(p),

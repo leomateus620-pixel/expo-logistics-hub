@@ -501,7 +501,7 @@
 .auth-panel__eyebrow svg {
   width: 0.85rem;
   height: 0.85rem;
-  color: oklch(var(--brand-orange-700));
+  color: oklch(var(--brand-gold-700));
 }
 
 .auth-panel__heading h1,

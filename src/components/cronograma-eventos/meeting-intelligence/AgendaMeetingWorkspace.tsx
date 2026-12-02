@@ -5,6 +5,8 @@ import {
   AudioLines,
   Check,
   CheckCircle2,
+  ChevronDown,
+  Pause,
   Download,
   FileText,
   History,
@@ -59,6 +61,7 @@ import { MeetingDisclosureSummary } from './MeetingDisclosureSummary';
 import { MeetingReportView, modelLabel } from './MeetingReportView';
 import {
   errorCodeOf,
+  isMeetingProcessing,
   formatClock,
   formatDateTime,
   formatDuration,
@@ -79,7 +82,6 @@ type ConfirmIntent =
   | { kind: 'submit-revision'; transcriptId: string }
   | null;
 
-const PROCESSING_STAGES = new Set<ServerStage>(['transcribing', 'generating_report', 'recording', 'paused']);
 const REPORT_PENDING_TEXT = 'O relatório aparecerá aqui assim que a transcrição completa for consolidada e analisada.';
 const REPORT_EMPTY_TEXT: Partial<Record<ServerStage, string>> = {
   no_speech: 'Nenhuma fala identificada: não há relatório para esta reunião.',
@@ -106,7 +108,7 @@ function SessionHistory({ sessions, selectedId, onSelect, loading }: {
       {sessions.map((session, index) => {
         const stage = serverStageOf(session);
         return (
-          <button className="agenda-meeting__session" data-selected={selectedId === session.id} key={session.id} onClick={() => onSelect(session.id)} type="button">
+          <button className="agenda-meeting__session" aria-pressed={selectedId === session.id} data-selected={selectedId === session.id} key={session.id} onClick={() => onSelect(session.id)} type="button">
             <span>
               <span className="agenda-meeting__session-title">Reunião {sessions.length - index}</span>
               <span className="agenda-meeting__session-meta">
@@ -114,7 +116,7 @@ function SessionHistory({ sessions, selectedId, onSelect, loading }: {
                 {session.pipeline === 'legacy_pre_audio' ? ' · registro anterior' : ''}
               </span>
             </span>
-            <span className="agenda-meeting__status" data-state={PROCESSING_STAGES.has(stage) ? 'recording' : 'ready'}>{SERVER_STAGE_LABELS[stage]}</span>
+            <span className="agenda-meeting__status" data-state={stage === 'recording' ? 'recording' : undefined}>{stage === 'report_ready' ? 'Aguardando revisão' : SERVER_STAGE_LABELS[stage]}</span>
           </button>
         );
       })}
@@ -231,11 +233,11 @@ function StageBanner({ detail, stage, canReview, busyKey, onRun, onConfirm }: {
   switch (stage) {
     case 'transcribing':
       text = stats?.expectedSegments
-        ? `Finalizando transcrição: ${stats.transcribedSegments} de ${stats.expectedSegments} parte(s) de áudio transcritas pelo Gemini 3.5 Transcribe.`
+        ? `Finalizando transcrição: ${stats.transcribedSegments} de ${stats.expectedSegments} parte(s) de áudio transcritas.`
         : `Transcrevendo o áudio recebido (${stats?.transcribedSegments ?? 0} parte(s) prontas).`;
       break;
     case 'generating_report':
-      text = 'Transcrição consolidada. O GPT-6.1 Sol está gerando o relatório.';
+      text = 'Transcrição consolidada. Gerando o relatório.';
       break;
     case 'no_speech':
       text = 'Nenhuma fala identificada. A gravação foi transcrita, mas não há conteúdo para relatório.';
@@ -260,7 +262,11 @@ function StageBanner({ detail, stage, canReview, busyKey, onRun, onConfirm }: {
   const showRetryReport = canReview && detail.retryableStage === 'analysis' && stage !== 'no_speech' && stage !== 'needs_gap_decision';
   return (
     <div className="agenda-meeting__stage" data-tone={tone} role="status">
-      {PROCESSING_STAGES.has(stage) ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : tone ? <AlertTriangle className="h-4 w-4 shrink-0" /> : <CheckCircle2 className="h-4 w-4 shrink-0" />}
+      {isMeetingProcessing(stage) ? <span className="meeting-processing-orb" aria-hidden="true" />
+        : stage === 'recording' ? <Mic size={16} aria-hidden="true" />
+        : stage === 'paused' ? <Pause size={16} aria-hidden="true" />
+        : tone ? <AlertTriangle size={16} aria-hidden="true" />
+        : <FileText size={16} aria-hidden="true" />}
       <span className="flex-1">{text}</span>
       {showRetryTranscription && (
         <button className="agenda-meeting__button agenda-meeting__button--compact" disabled={busyKey !== null} onClick={() => onRun('retry_transcription', {}, 'retry-transcription')} type="button">
@@ -281,9 +287,10 @@ function StageBanner({ detail, stage, canReview, busyKey, onRun, onConfirm }: {
   );
 }
 
-function SessionDetail({ detail, minutes, canReview, canDelete, busyKey, members, onRun, onDownload, onConfirm, editing, setEditing, editedSegments, setEditedSegments }: {
+function SessionDetail({ detail, minutes, localCapture, canReview, canDelete, busyKey, members, onRun, onDownload, onConfirm, editing, setEditing, editedSegments, setEditedSegments }: {
   detail: AgendaMeetingSessionDetail;
   minutes: AgendaMeetingSessionDetail['minutesVersions'][number] | null;
+  localCapture: boolean;
   canReview: boolean;
   canDelete: boolean;
   busyKey: string | null;
@@ -299,6 +306,8 @@ function SessionDetail({ detail, minutes, canReview, canDelete, busyKey, members
   const [tab, setTab] = useState<DetailTab>('report');
   const [highlight, setHighlight] = useState<string | null>(null);
   const stage = serverStageOf(detail);
+  const showServerStage = stage !== 'report_ready' && stage !== 'reviewed'
+    && !(localCapture && (stage === 'created' || stage === 'recording' || stage === 'paused'));
   const latestTranscript = detail.transcriptVersions[detail.transcriptVersions.length - 1] ?? null;
   const [selectedTranscriptId, setSelectedTranscriptId] = useState<string | null>(null);
   const [transcriptExpanded, setTranscriptExpanded] = useState(false);
@@ -338,7 +347,7 @@ function SessionDetail({ detail, minutes, canReview, canDelete, busyKey, members
 
   return (
     <section className="agenda-meeting__detail" aria-label="Resultado da reunião">
-      {(!minutes || stage !== 'report_ready' && stage !== 'reviewed') && <StageBanner busyKey={busyKey} canReview={canReview} detail={detail} onConfirm={onConfirm} onRun={onRun} stage={stage} />}
+      {showServerStage && <StageBanner busyKey={busyKey} canReview={canReview} detail={detail} onConfirm={onConfirm} onRun={onRun} stage={stage} />}
       {isLegacy && (
         <div className="agenda-meeting__notice">Registro anterior ao upgrade: o texto foi reconhecido pelo navegador durante a reunião e nenhum áudio foi guardado.</div>
       )}
@@ -428,10 +437,11 @@ function SessionDetail({ detail, minutes, canReview, canDelete, busyKey, members
               {!transcriptExpanded && (
                 <p className="agenda-meeting__preview">{shortPreview(transcript.segments.find((segment) => segment.text.trim())?.text || 'Nenhuma fala identificada nos trechos disponíveis.')}</p>
               )}
-              <button className="agenda-meeting__button" type="button" aria-expanded={transcriptExpanded} onClick={() => setTranscriptExpanded(!transcriptExpanded)}>
-                {transcriptExpanded ? 'Recolher transcrição' : 'Ver transcrição completa'}
+              <button className="agenda-meeting__button" type="button" aria-expanded={transcriptExpanded} aria-controls={'transcript-' + transcript.id} onClick={() => setTranscriptExpanded(!transcriptExpanded)}>
+                <AudioLines size={16} aria-hidden="true" />{transcriptExpanded ? 'Recolher transcrição' : 'Ver transcrição completa'}
+                <ChevronDown size={16} aria-hidden="true" className={transcriptExpanded ? 'rotate-180' : undefined} />
               </button>
-              {transcriptExpanded && <>
+              <div id={'transcript-' + transcript.id} hidden={!transcriptExpanded}>{transcriptExpanded && <>
               <div className="agenda-meeting__downloads">
                 <button className="agenda-meeting__button" disabled={busyKey !== null} onClick={() => onDownload('transcript_txt', transcript.id)} type="button">
                   {busyKey === `download:transcript_txt:${transcript.id}` ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}Baixar TXT
@@ -462,7 +472,7 @@ function SessionDetail({ detail, minutes, canReview, canDelete, busyKey, members
                   </button>
                 </div>
               )}
-              </>}
+              </>}</div>
             </>
           ) : (
             <div className="agenda-meeting__empty">A transcrição completa aparece aqui depois que todas as partes de áudio forem transcritas e consolidadas.</div>
@@ -510,7 +520,7 @@ function SessionDetail({ detail, minutes, canReview, canDelete, busyKey, members
   );
 }
 
-function PersistedMeetingWorkspace({ eventId, orgId, eventTitle, canRecord, canReview, canDelete, onCollapse, onStatusChange }: Omit<AgendaMeetingWorkspaceProps, 'onBack'> & { eventId: string; orgId: string; onCollapse: () => void }) {
+function PersistedMeetingWorkspace({ eventId, orgId, eventTitle, canRecord, canReview, canDelete, onCollapse }: Omit<AgendaMeetingWorkspaceProps, 'onBack'> & { eventId: string; orgId: string; onCollapse: () => void }) {
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const { myRole } = useCurrentOrg();
@@ -550,14 +560,6 @@ function PersistedMeetingWorkspace({ eventId, orgId, eventTitle, canRecord, canR
   const versions = detail?.minutesVersions ?? [];
   const minutes = versions.find((version) => version.id === selectedMinutesId)
     ?? [...versions].reverse().find((version) => version.state !== 'superseded') ?? versions[versions.length - 1] ?? null;
-  // Only publish status confirmed for the most recent session of this open event.
-  const latestSession = sessionsQuery.data?.[0];
-  const latestStage = detail && detail.id === latestSession?.id && !detailQuery.isError && !sessionsQuery.isError
-    ? serverStageOf(detail) : null;
-  const latestStatus = !minutes && (latestStage === 'report_ready' || latestStage === 'reviewed') ? null : latestStage;
-  useEffect(() => {
-    onStatusChange?.(latestStatus === 'reviewed' ? 'Relatório revisado' : latestStatus ? SERVER_STAGE_LABELS[latestStatus] : null);
-  }, [latestStatus, onStatusChange]);
   const previousOwned = useRef(ownsMeeting);
 
   useEffect(() => {
@@ -690,6 +692,7 @@ function PersistedMeetingWorkspace({ eventId, orgId, eventTitle, canRecord, canR
       {detailQuery.isError && <div className="agenda-meeting__error">Esta reunião não pôde ser lida com suas permissões atuais.</div>}
       {detail && (
         <SessionDetail key={detail.id}
+          localCapture={ownsMeeting && detail.id === liveSessionId}
           minutes={minutes}
           busyKey={busyKey}
           canDelete={Boolean(canDeleteDetail)}
@@ -742,7 +745,7 @@ function PersistedMeetingWorkspace({ eventId, orgId, eventTitle, canRecord, canR
         </button>
       </div>
       {sessionsQuery.isError && <div className="agenda-meeting__error">Não foi possível consultar o histórico com sua sessão atual.</div>}
-      <SessionHistory loading={sessionsQuery.isLoading} onSelect={setSelectedSessionId} selectedId={currentSessionId} sessions={sessionsQuery.data ?? []} />
+      {!sessionsQuery.isError && <SessionHistory loading={sessionsQuery.isLoading} onSelect={setSelectedSessionId} selectedId={currentSessionId} sessions={sessionsQuery.data ?? []} />}
 
       <AlertDialog open={confirm !== null} onOpenChange={(open) => { if (!open) setConfirm(null); }}>
         <AlertDialogContent className="agenda-meeting__confirmation" overlayClassName="agenda-meeting__confirmation-overlay">

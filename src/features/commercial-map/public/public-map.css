@@ -126,9 +126,9 @@
 
 .public-map-list li button {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto minmax(6rem, .23fr);
   align-items: center;
-  gap: 10px;
+  gap: 3px 14px;
   width: 100%;
   min-height: 52px;
   padding: 10px 14px;
@@ -140,7 +140,16 @@
 }
 
 .public-map-list li button.is-selected { border-color: oklch(var(--primary)); }
-.public-map-list li button strong { font-weight: 700; }
+.public-map-list-identity { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; overflow-wrap: anywhere; }
+.public-map-list-identity strong { font-size: .95rem; font-weight: 750; }
+.public-map-list-identity > span { color: oklch(var(--muted-foreground)); }
+.public-map-list-size { text-align: right; font-variant-numeric: tabular-nums; }
+.public-map-list li button:focus-visible { outline-offset: -3px; }
+.public-map-list-search:focus-within { outline: 2px solid #377ddd; }
+@media (max-width: 600px) {
+  .public-map-list li button { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 8px; }
+  .public-map-list-size { grid-column: 1 / -1; text-align: left; }
+}
 .public-map-list li button small { grid-column: 1 / -1; color: oklch(var(--muted-foreground)); }
 .public-map-list li button .public-map-list-company { color: oklch(var(--foreground)); font-weight: 600; overflow-wrap: anywhere; }
 .public-map-list-empty { padding: 18px; color: oklch(var(--muted-foreground)); font-size: 0.85rem; }
@@ -226,6 +235,11 @@
 .public-map-details-company button:hover { background: #e5effb; }
 .public-map-details-company button svg { width: 14px; height: 14px; }
 
+.public-map-details-size { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; margin-block: 4px 12px; }
+.public-map-details-size dt { font-size: .78rem; color: oklch(var(--muted-foreground)); }
+.public-map-details-size dd { font-size: 1.12rem; font-weight: 750; }
+.public-map-details-expand svg { width: 16px; height: 16px; }
+.public-map-details-expand[aria-expanded='true'] svg:last-child { transform: rotate(180deg); }
 .public-map-details-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .public-map-details-grid dt { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: oklch(var(--muted-foreground)); }
 .public-map-details-grid dd { font-size: 0.86rem; font-weight: 600; }
@@ -288,7 +302,7 @@
   .public-map-legend__statuses { gap: 8px 12px; }
   .public-map-details.is-compact { max-height: 29dvh; }
   .public-map-details.is-compact.is-expanded { max-height: min(65dvh, 100% - 12px); }
-  .public-map-details-expand { display: block; width: 100%; font-size: 0.8rem; }
+  .public-map-details-expand { display: flex; gap: 8px; align-items: center; justify-content: center; width: 100%; font-size: 0.8rem; }
   .public-map-details {
     right: 8px;
     left: 8px;

@@ -166,7 +166,7 @@ export default function Sidebar({ collapsed, onToggle, isMobile, mobileOpen, onM
                   <>
                     <Icon
                       className={cn('shrink-0', mobile ? 'w-5 h-5' : 'w-4 h-4')}
-                      style={{ color: isActive ? 'oklch(var(--action))' : 'inherit' }}
+                      style={{ color: isActive ? 'oklch(var(--brand-gold-400))' : 'inherit' }}
                       aria-hidden="true"
                     />
                     {!collapsed && <span className="truncate">{label}</span>}

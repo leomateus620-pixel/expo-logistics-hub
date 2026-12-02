@@ -34,7 +34,7 @@ it('descarta o lote de dados atrasado de uma sessão anterior', async () => {
   fireEvent.change(slider, { target: { value: '10' } });
   expect(slow.mock.calls[0][1].aborted).toBe(true);
   await act(async () => complete({ ...data, firstAt: null }));
-  expect(screen.getByRole('heading', { name: 'Dia 10' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: '10 de janeiro de 2020' })).toBeInTheDocument();
   expect(first.store.getState().frame).toBeNull();
   expect(load).toHaveBeenCalledTimes(1);
   fireEvent.click(screen.getByRole('button', { name: 'Ir para hoje' }));

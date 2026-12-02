@@ -24,7 +24,7 @@ interface Props {
 
 const cfgMap: Record<Variant, { border: string; icon: string; spark: string; label: string }> = {
   primary: { border: 'border-t-primary', icon: 'bg-accent text-primary', spark: 'oklch(var(--primary))', label: 'text-primary' },
-  accent: { border: 'border-t-action', icon: 'bg-action/12 text-[oklch(var(--brand-orange-700))]', spark: 'oklch(var(--action))', label: 'text-[oklch(var(--brand-orange-700))]' },
+  accent: { border: 'border-t-action', icon: 'bg-gold/10 text-[oklch(var(--icon-gold))]', spark: 'oklch(var(--action))', label: 'text-[oklch(var(--brand-orange-700))]' },
   success: { border: 'border-t-success', icon: 'bg-success/10 text-success', spark: 'oklch(var(--success))', label: 'text-success' },
   warning: { border: 'border-t-warning', icon: 'bg-warning/15 text-warning-foreground', spark: 'oklch(var(--warning))', label: 'text-warning-foreground' },
 };

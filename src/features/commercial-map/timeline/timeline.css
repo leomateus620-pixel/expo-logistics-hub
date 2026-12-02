@@ -116,16 +116,17 @@
   padding-bottom: 18px;
 }
 .ct-day h2 {
-  font-size: clamp(28px, 3vw, 42px);
+  font-size: clamp(22px, 2.3vw, 32px);
   font-weight: 650;
   letter-spacing: -0.05em;
   margin: 0;
   line-height: 1.06;
   color: #fff;
 }
-.ct-day time {
+.ct-day > div > span {
   display: block;
-  margin-top: 5px;
+  margin-bottom: 4px;
+  font-weight: 650;
   color: #d2dcd2;
 }
 .ct-details {
@@ -205,8 +206,15 @@
   font-size: 12px;
 }
 .ct-coverage summary {
+  display: inline-flex; align-items: center; gap: 6px; list-style: none;
   color: #ecd098;
   cursor: pointer;
+}
+.ct-coverage summary::-webkit-details-marker { display: none; }
+.ct-coverage[open] summary svg:last-child { transform: rotate(180deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .ct-company[aria-pressed='true'] { animation: ct-select-order .32s ease-out; }
+  @keyframes ct-select-order { from { background: #42513c; } }
 }
 .ct-legend {
   gap: 5px 13px;
@@ -239,7 +247,7 @@
   display: block;
   width: 100%;
   margin: 0;
-  height: 19px;
+  height: 28px;
   accent-color: #c7df9b;
   touch-action: pan-y;
 }
@@ -286,7 +294,7 @@
 .ct-actions button,
 .ct-actions select {
   min-width: 34px;
-  min-height: 33px;
+  min-height: 40px;
   justify-content: center;
 }
 .ct-actions .ct-play {
@@ -340,9 +348,9 @@
     padding: 0 12px 6px;
   }
   .ct-day h2 {
-    font-size: 24px;
+    font-size: 21px;
   }
-  .ct-day time {
+  .ct-day > div > span {
     font-size: 12px;
     margin: 0;
   }
@@ -350,7 +358,7 @@
     display: flex;
     font-size: 12px !important;
   }
-  .ct-expanded .ct-expand svg {
+  .ct-expanded .ct-expand svg:last-child {
     transform: rotate(180deg);
   }
   .ct-legend {

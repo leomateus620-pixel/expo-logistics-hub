@@ -177,8 +177,8 @@ function Harness({ children }: { children: ReactNode }) {
 function Workspace({ eventId, title, manage = true }: { eventId: string | null; title: string; manage?: boolean }) {
   const context = { eventId, orgId: ORG_ID, persistedEvent: Boolean(eventId), canDelete: manage, canRecord: manage, canReview: manage };
   const meeting = useEventMeetingView(true, context);
-  if (!meeting.active) return <EventMeetingEntry status={meeting.status} context={context} entryRef={meeting.entryRef} onOpen={meeting.enter} />;
-  return <><EventMeetingHeading title={title} onBack={meeting.back} /><AgendaMeetingWorkspace {...context} eventTitle={title} onStatusChange={meeting.setStatus} onBack={meeting.back} /></>;
+  if (!meeting.active) return <EventMeetingEntry context={context} entryRef={meeting.entryRef} onOpen={meeting.enter} />;
+  return <><EventMeetingHeading title={title} onBack={meeting.back} /><AgendaMeetingWorkspace {...context} eventTitle={title} onBack={meeting.back} /></>;
 }
 
 const pendingCoverage: NonNullable<AgendaMeetingSessionDetail['coverageStats']> = {
@@ -239,6 +239,17 @@ describe('Fenasoja Meeting — captura independente do painel', () => {
     expect(screen.getByRole('button', { name: /Fenasoja Meeting/ })).toBeDisabled();
     expect(mocks.captureHook).not.toHaveBeenCalled();
     expect(mocks.sessionsHook).not.toHaveBeenCalled();
+  });
+
+  it('confirma a versão do relatório no evento antes de anunciar disponibilidade', () => {
+    mocks.sessionsHook.mockReturnValue({ data: [summary] });
+    mocks.detailHook.mockReturnValue({ data: { ...detail, minutesVersions: [] } });
+    const view = render(<Harness><Workspace eventId={EVENT_A} title="Conselho" /></Harness>);
+    expect(screen.getByRole('button', { name: /Abrir Meeting/ })).toHaveTextContent('Reunião sem relatório');
+    mocks.sessionsHook.mockReturnValue({ data: [], isError: true });
+    view.rerender(<Harness><Workspace eventId={EVENT_B} title="Outro evento" /></Harness>);
+    expect(screen.getByRole('button', { name: /Abrir Meeting/ })).toHaveTextContent('Não foi possível consultar');
+    expect(controller.start).not.toHaveBeenCalled();
   });
 
   it('exige confirmação de que os participantes foram informados', () => {
@@ -424,7 +435,7 @@ describe('Fenasoja Meeting — captura independente do painel', () => {
     render(<Harness><Workspace eventId={EVENT_A} title="Conselho" manage={false} /></Harness>);
     const open = screen.getByRole('button', { name: /Abrir Meeting/ });
     expect(open).not.toHaveTextContent(/GPT|Gemini/);
-    expect(mocks.sessionsHook).not.toHaveBeenCalled();
+    expect(open).toHaveTextContent('Relatório disponível');
     fireEvent.click(open);
     const pdf = await screen.findByRole('button', { name: 'Baixar relatório em PDF' });
     expect(screen.queryByRole('button', { name: /revisão humana|Gerar nova versão|Excluir relatório/i })).not.toBeInTheDocument();
@@ -437,7 +448,7 @@ describe('Fenasoja Meeting — captura independente do painel', () => {
     expect(mocks.control).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Voltar ao evento' }));
     expect(screen.getByRole('button', { name: /Abrir Meeting/ })).toHaveFocus();
-    expect(screen.getByText('Relatório pronto · revisão pendente')).toBeVisible();
+    expect(screen.getByText('Relatório disponível')).toBeVisible();
   });
 
   it('abre o trecho da versão corrigida que originou o relatório', async () => {

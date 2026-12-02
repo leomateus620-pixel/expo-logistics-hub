@@ -86,14 +86,14 @@ describe('Linha do tempo comercial', () => {
     d.lots.push({ ...d.lots[6], id: 'H' });
     d.events.push({ ...d.events[d.events.length - 1], lot: 'H', order: 'unknown-order' });
     const f = indexTimeline(d).frame(10);
-    expect(f.cards).toHaveLength(4);
-    expect(f.cards.find((c) => c.id === 'canonical-1')).toMatchObject({
-      orders: 2,
-      completed: 2,
-      lots: ['A', 'B', 'C', 'D', 'E'],
+    expect(f.cards).toHaveLength(5);
+    expect(f.cards.find((c) => c.id === 'order1')).toMatchObject({
+      completed: 1,
+      lots: ['A', 'B', 'C', 'D'],
       sectors: ['espaco-automovel', 'exporural'],
     });
-    expect(f.cards.find((c) => c.id === 'canonical-2').name).toBe('Mesmo nome');
+    expect(f.cards.find((c) => c.id === 'orderE')).toMatchObject({ name: 'Mesmo nome', lots: ['E'] });
+    expect(f.cards.find((c) => c.id === 'orderF').name).toBe('Mesmo nome');
     expect(f.cards.filter((c) => c.name === 'Empresa não identificada')).toHaveLength(2);
   });
   it('usa o azul no fechamento quando registro e assinatura ocorrem no mesmo dia civil', () => {
@@ -156,7 +156,9 @@ describe('Linha do tempo comercial', () => {
     expect(paused.day).toBe(10);
     vi.advanceTimersByTime(10000);
     expect(session.store.getState().frame).toBe(paused);
-    session.select('canonical-1');
+    session.select('order1');
+    session.move(10);
+    expect(session.store.getState()).toMatchObject({ selected: 'order1', flash: new Set() });
     session.fix();
     session.play();
     vi.advanceTimersByTime(2399);
@@ -169,7 +171,7 @@ describe('Linha do tempo comercial', () => {
     vi.advanceTimersByTime(10000);
     expect(session.store.getState()).toMatchObject({ playing: false, frame: { day: 2, sold: 1 } });
     session.play();
-    session.select('canonical-1');
+    session.select('order1');
     vi.advanceTimersByTime(3000);
     expect(session.store.getState().frame.day).toBe(2);
     session.dispose();

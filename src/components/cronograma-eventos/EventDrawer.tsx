@@ -227,11 +227,11 @@ export function EventDrawer({
 
   return (
     <>
-      <Sheet open={open} onOpenChange={handleOpenChange}>
+      <Sheet open={open} onOpenChange={(next) => { if (!next && meeting.active) meeting.back(); else handleOpenChange(next); }}>
         <SheetContent
           className="cronograma-drawer"
           overlayClassName="cronograma-drawer-overlay"
-          closeLabel="Fechar detalhes do evento"
+          closeLabel={meeting.active ? 'Fechar Meeting e voltar ao evento' : 'Fechar detalhes do evento'}
           onCloseAutoFocus={(closeEvent) => {
             const focusTarget = resolveCronogramaReturnFocus(returnFocusRef?.current);
             if (!focusTarget) return;
@@ -250,7 +250,7 @@ export function EventDrawer({
                 <EventMeetingHeading title={event.title} onBack={meeting.back} />
               </div>
               <div ref={meeting.bodyRef} className="cronograma-drawer-body meeting-screen-body">
-                <LazyAgendaMeetingWorkspace {...meetingIntelligence} eventTitle={event.title} onStatusChange={meeting.setStatus} onBack={meeting.back} />
+                <LazyAgendaMeetingWorkspace {...meetingIntelligence} eventTitle={event.title} onBack={meeting.back} />
               </div>
             </>
           ) : <>
@@ -267,7 +267,7 @@ export function EventDrawer({
               </div>
               <div className="meeting-event-title">
                 <SheetTitle className="cronograma-drawer-title">{event.title}</SheetTitle>
-                {meetingIntelligence && (!editMode || !meetingIntelligence.persistedEvent) && <EventMeetingEntry status={meeting.status} context={meetingIntelligence} entryRef={meeting.entryRef} onOpen={meeting.enter} />}
+                {meetingIntelligence && (!editMode || !meetingIntelligence.persistedEvent) && <EventMeetingEntry context={meetingIntelligence} entryRef={meeting.entryRef} onOpen={meeting.enter} />}
               </div>
               <SheetDescription className={editMode ? 'sr-only' : 'cronograma-drawer-description'}>
                 {editMode ? `Formulário de edição de ${event.title}.` : event.summary}

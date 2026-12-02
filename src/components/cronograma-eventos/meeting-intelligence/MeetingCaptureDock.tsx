@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CircleStop, Mic, MicOff, PanelTopOpen } from 'lucide-react';
 import { toast } from 'sonner';
@@ -40,6 +40,7 @@ export function MeetingCaptureDock() {
   const online = useOnlineStatus();
   const desktop = useIsDesktop();
   const [confirmFinish, setConfirmFinish] = useState(false);
+  const reopenButton = useRef<HTMLButtonElement>(null);
   if (!capture?.target || !capture.controller || !capture.isActive) return null;
   const { controller, target } = capture;
   const phase = controller.state.phase;
@@ -59,7 +60,7 @@ export function MeetingCaptureDock() {
         </span>
       </span>
       <span className="meeting-dock__actions">
-        <button className="meeting-dock__button" onClick={capture.openPanel} type="button">
+        <button ref={reopenButton} className="meeting-dock__button" onClick={capture.openPanel} type="button">
           <PanelTopOpen className="h-4 w-4" />Reabrir
         </button>
         {canFinish && (
@@ -81,7 +82,12 @@ export function MeetingCaptureDock() {
           if (capture.isActive) toast.info(COLLAPSE_NOTICE);
         }
       }}>
-        <SheetContent overlayClassName="meeting-dock__overlay" className="meeting-dock__sheet" side={desktop ? 'right' : 'bottom'}>
+        <SheetContent onCloseAutoFocus={(event) => {
+          if (reopenButton.current) {
+            event.preventDefault();
+            reopenButton.current.focus({ preventScroll: true });
+          }
+        }} overlayClassName="meeting-dock__overlay" className="meeting-dock__sheet" side={desktop ? 'right' : 'bottom'}>
           <SheetHeader className="sr-only">
             <SheetTitle>Reunião em gravação</SheetTitle>
             <SheetDescription>Controles da gravação em andamento.</SheetDescription>

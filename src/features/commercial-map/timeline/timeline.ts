@@ -64,7 +64,7 @@ function append<K, V>(map: Map<K, V[]>, key: K, value: V) {
 }
 function summarize(events: Movement[], sectors: Map<string, Sector>) {
   const groups = new Map<string, Movement[]>();
-  for (const e of events) append(groups, e.company ?? 'unknown:' + e.order, e);
+  for (const e of events) append(groups, e.order, e);
   const distinct = (rows: Movement[], kind: Kind, field: 'order' | 'lot') =>
     new Set(rows.filter((e) => e.kind === kind).map((e) => e[field])).size;
   const cards = Array.from(groups, ([id, rows]) => ({
@@ -73,7 +73,6 @@ function summarize(events: Movement[], sectors: Map<string, Sector>) {
     sectors: [...new Set(rows.map((e) => sectors.get(e.lot)!))],
     // A milestone covers the whole original order, including lots signed on an earlier day.
     lots: [...new Set(rows.map((e) => e.lot))],
-    orders: new Set(rows.map((e) => e.order)).size,
     kinds: new Set(rows.map((e) => e.kind)),
     completed: distinct(rows, 'completed', 'order'),
   })).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR') || a.id.localeCompare(b.id));

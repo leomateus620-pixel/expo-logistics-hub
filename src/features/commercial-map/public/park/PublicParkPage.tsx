@@ -23,6 +23,7 @@ import {
   Ban,
   Factory,
   LayoutList,
+  ListFilter,
   Layers,
   Map as MapIcon,
   Minus,
@@ -120,8 +121,10 @@ export default function PublicParkPage() {
   const [selection, setSelection] = useState<{ id: string; scope: string } | null>(null);
   const [refit, setRefit] = useState(0);
   const [rendererFailed, setRendererFailed] = useState(false);
-  const [openDirectory, setOpenDirectory] = useState(false);
-  const [areasOpen, setAreasOpen] = useState(false);
+  const [openDirectory, setOpenDirectory] = useState<boolean | null>(null);
+  const [menu, setMenu] = useState<'areas' | 'legend' | null>(null);
+  const areasOpen = menu === 'areas';
+  const legendButton = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
   const areasButton = useRef<HTMLButtonElement>(null);
   const exteriorCam = useRef<PublicNavigation | null>(null),
@@ -223,12 +226,12 @@ export default function PublicParkPage() {
     lastFocused.current?.focus({ preventScroll: true });
   }, [close]);
   const onSelect = useCallback(
-    (lot: PublicLot) => {
+    (lot: PublicLot, trigger?: HTMLButtonElement) => {
       const current = lots.find((l) => l.id === lot.id);
       if (!current) return;
       const active = document.activeElement;
-      lastFocused.current = active instanceof HTMLElement && active.closest('.park-scene, .park-lists')
-        ? active : null;
+      lastFocused.current = trigger ?? (active instanceof HTMLElement && active.closest('.park-scene')
+        ? active : document.querySelector<HTMLElement>('.park-scene'));
       setSelection({ id: current.id, scope: current.scope });
       trackPark(current.scope, 'detail');
     },
@@ -255,8 +258,8 @@ export default function PublicParkPage() {
   useLayoutEffect(() => {
     close();
     setRendererFailed(false);
-    setOpenDirectory(false);
-    setAreasOpen(false);
+    setOpenDirectory(null);
+    setMenu(null);
     if (priorView.current && !view) {
       origin.current = priorView.current;
       focusOrigin.current = true;
@@ -306,7 +309,7 @@ export default function PublicParkPage() {
   const failure = useCallback(() => setRendererFailed(true), []);
   const enter = (slug: string, control: 'pin' | 'directory' = 'pin') => {
     if (!scopes?.includes(slug)) return;
-    setAreasOpen(false);
+    setMenu(null);
     if (!inside) returnScope.current = area;
     originControl.current = control;
     origin.current = slug;
@@ -320,15 +323,16 @@ export default function PublicParkPage() {
     route(next, listRequested);
   };
   const shortcut = (scope: string | null) => {
-    setAreasOpen(false);
+    if (areasOpen) areasButton.current?.focus({ preventScroll: true });
+    setMenu(null);
     close();
     exteriorCam.current = null;
     setRefit((f) => f + 1);
-    setOpenDirectory(false);
+    setOpenDirectory(null);
     route(scope, listRequested);
   };
   const pavilions = (scopes ?? []).filter(isPavilion).sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
-  const directory = openDirectory || area === 'pavilhoes' || (list && !area);
+  const directory = openDirectory ?? (area === 'pavilhoes' || (list && !area));
   const showDirectory = pavilions.length > 0 && directory;
   const retry = () => {
     setRendererFailed(false);
@@ -367,14 +371,14 @@ export default function PublicParkPage() {
   }, [list, inside, valid, showDirectory, scopes]);
 
   useEffect(() => {
-    if (!areasOpen) return;
+    if (!menu) return;
     const outside = (e: PointerEvent) => {
-      if (!header.current?.contains(e.target as Node)) setAreasOpen(false);
+      if (!header.current?.contains(e.target as Node)) setMenu(null);
     };
     const escape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setAreasOpen(false);
-        areasButton.current?.focus();
+        setMenu(null);
+        (menu === 'areas' ? areasButton : legendButton).current?.focus();
       }
     };
     document.addEventListener('pointerdown', outside);
@@ -383,7 +387,7 @@ export default function PublicParkPage() {
       document.removeEventListener('pointerdown', outside);
       document.removeEventListener('keydown', escape);
     };
-  }, [areasOpen]);
+  }, [menu]);
   return (
     <main className="public-map-shell park-shell">
       <header ref={header} className="park-header">
@@ -400,7 +404,7 @@ export default function PublicParkPage() {
           ref={areasButton}
           aria-expanded={areasOpen}
           aria-controls="park-areas"
-          onClick={() => setAreasOpen((v) => !v)}
+          onClick={() => setMenu(areasOpen ? null : 'areas')}
         >
           <Layers />
           Áreas{areasOpen ? <ChevronUp /> : <ChevronDown />}
@@ -422,58 +426,50 @@ export default function PublicParkPage() {
                 </button>
               );
             })}
-          {pavilions.length > 0 && (
+        </nav>
+        <div className="park-tools">
+          <div className="park-switch" role="group" aria-label="Visualização">
             <button
-              aria-pressed={area === 'pavilhoes' || inside}
-              aria-expanded={showDirectory}
-              aria-controls="park-pavilions"
-              onClick={() => {
-                setAreasOpen(false);
-                if (inside) setOpenDirectory((v) => !v);
-                else if (area === 'pavilhoes') shortcut(null);
-                else shortcut('pavilhoes');
-              }}
+              aria-label="Mapa"
+              title="Mapa"
+              aria-pressed={!list}
+              disabled={webgl === false}
+              onClick={() => route(area, false, false, location.state)}
             >
-              <Warehouse />
-              Pavilhões{showDirectory ? <ChevronUp /> : <ChevronDown />}
+              <MapIcon />
+              <span>Mapa</span>
+            </button>
+            <button
+              aria-label="Lista"
+              title="Lista"
+              aria-pressed={list}
+              onClick={() => route(area, true, false, location.state)}
+            >
+              <LayoutList aria-hidden="true" /><span>Lista</span>
+            </button>
+          </div>
+          {pavilions.length > 0 && (
+            <button className="park-directory-toggle" type="button" aria-expanded={showDirectory}
+              aria-controls="park-pavilions" onClick={() => {
+                setMenu(null);
+                if (inside || (area && area !== 'pavilhoes') || (list && !area)) setOpenDirectory(!showDirectory);
+                else shortcut(area === 'pavilhoes' ? null : 'pavilhoes');
+              }}>
+              <Warehouse aria-hidden="true" />Pavilhões{showDirectory ? <ChevronUp /> : <ChevronDown />}
             </button>
           )}
-        </nav>
-        <div className="park-legend" aria-label="Disponibilidade">
+          <button className="park-legend-toggle" type="button" ref={legendButton} aria-controls="park-legend"
+            aria-expanded={menu === 'legend'} onClick={() => setMenu(menu === 'legend' ? null : 'legend')}>
+            <ListFilter aria-hidden="true" />Legenda{menu === 'legend' ? <ChevronUp /> : <ChevronDown />}
+          </button>
+        </div>
+        <div id="park-legend" className="park-legend" role="group" aria-label="Disponibilidade" data-open={menu === 'legend'}>
           <span><Circle aria-hidden="true" />Disponível</span>
           <span><Check aria-hidden="true" />Vendido</span>
           <span className="park-legend-blocked"><Minus aria-hidden="true" />Bloqueado</span>
           <span className="park-legend-cession"><Ban aria-hidden="true" />Cedido a empresa ou instituição</span>
           <span><img src={fairSymbol} alt="" />Uso Fenasoja</span>
-          {pavilions.length > 0 && <button type="button" className="park-legend-pavilions"
-            aria-label="Pavilhões numerados no mapa. Ver pavilhões publicados"
-            aria-expanded={showDirectory} aria-controls="park-pavilions"
-            onClick={() => {
-              if (area === 'pavilhoes') shortcut(null);
-              else setOpenDirectory((open) => !open);
-            }}>
-            <i aria-hidden="true">{pavilions[0].split('-').at(-1)}</i>Pavilhões numerados
-          </button>}
-        </div>
-        <div className="park-switch" role="group" aria-label="Visualização">
-          <button
-            aria-label="Mapa"
-            title="Mapa"
-            aria-pressed={!list}
-            disabled={webgl === false}
-            onClick={() => route(area, false, false, location.state)}
-          >
-            <MapIcon />
-            <span>Mapa</span>
-          </button>
-          <button
-            aria-label="Lista"
-            title="Lista"
-            aria-pressed={list}
-            onClick={() => route(area, true, false, location.state)}
-          >
-            <LayoutList aria-hidden="true" />
-          </button>
+          {pavilions.length > 0 && <span><i className="park-legend-number" aria-hidden="true">{pavilions[0].split('-').at(-1)}</i>Pavilhões numerados</span>}
         </div>
       </header>
       <div className="park-body">
@@ -488,7 +484,7 @@ export default function PublicParkPage() {
               <ArrowLeft />
               {inside ? 'Voltar ao parque' : 'Voltar à vista geral'}
             </button>
-            {inside && valid && <strong>{scopeName(area)}</strong>}
+            {valid && <strong>{area === 'pavilhoes' ? 'Pavilhões' : scopeName(area)}</strong>}
           </div>
         )}
         {valid && showDirectory && (
@@ -589,7 +585,7 @@ export default function PublicParkPage() {
             <div className="park-detail-status" role="status">
               {detail.isError ? 'Ficha temporariamente indisponível.' : 'Carregando ficha…'}
               {detail.isError && <button onClick={() => void detail.refetch()}>Tentar novamente</button>}
-              <button onClick={close}>Fechar</button>
+              <button onClick={dismiss}>Fechar</button>
             </div>
           ))}
       </div>

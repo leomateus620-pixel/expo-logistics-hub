@@ -301,7 +301,7 @@
 .cronograma-mobile-filter-pill svg {
   width: 1rem;
   height: 1rem;
-  color: oklch(var(--brand-orange-500));
+  color: oklch(var(--brand-gold-700));
 }
 
 .cronograma-mobile-filter-pill[data-open] {

@@ -132,7 +132,7 @@ export const COMMISSION_MAP_PORTALS: readonly CommissionMapPortalConfig[] = [
         tone: 'amber',
         accentColor: 'hsl(16 45% 42%)',
         accentGradient: 'from-orange-800/28 via-amber-500/12 to-transparent',
-        iconBackground: 'bg-orange-800/10 text-orange-800 dark:text-orange-200',
+        iconBackground: 'bg-gold/10 text-[oklch(var(--icon-gold))]',
         surfaceTint: 'bg-orange-800/[0.06]',
         chartThemeKey: 'automotive-commercial',
         motionHint: 'vitrine automotiva e circulação',

@@ -95,7 +95,7 @@ export function InfoGlyph(props: GlyphProps) {
 export function DashboardMarkGlyph(props: GlyphProps) {
   return <Glyph {...props}>
     <rect className="is-blue" x="4.6" y="11.2" width="3.7" height="8.3" rx="1.25" stroke="none" />
-    <rect className="is-orange" x="10.15" y="7.6" width="3.7" height="11.9" rx="1.25" stroke="none" />
+    <rect className="is-gold" x="10.15" y="7.6" width="3.7" height="11.9" rx="1.25" stroke="none" />
     <rect className="is-blue-deep" x="15.7" y="4.5" width="3.7" height="15" rx="1.25" stroke="none" />
     <path className="is-base" d="M3.4 21h17.2" />
   </Glyph>;

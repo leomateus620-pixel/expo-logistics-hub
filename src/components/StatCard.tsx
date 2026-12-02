@@ -30,7 +30,7 @@ const variantConfig = {
     progress: 'bg-primary',
   },
   accent: {
-    icon: 'bg-action/10 text-[oklch(var(--brand-orange-700))]',
+    icon: 'bg-gold/10 text-[oklch(var(--icon-gold))]',
     progress: 'bg-action',
   },
   success: {

@@ -129,6 +129,7 @@ export function errorCodeOf(error: unknown): string {
 }
 
 export type ServerStage =
+  | 'created'
   | 'recording'
   | 'paused'
   | 'interrupted'
@@ -144,6 +145,7 @@ export type ServerStage =
   | 'cancelled';
 
 export const SERVER_STAGE_LABELS: Record<ServerStage, string> = {
+  created: 'Reunião criada',
   recording: 'Gravando',
   paused: 'Pausada',
   interrupted: 'Gravação interrompida',
@@ -159,12 +161,17 @@ export const SERVER_STAGE_LABELS: Record<ServerStage, string> = {
   cancelled: 'Cancelada',
 };
 
+export function isMeetingProcessing(stage: ServerStage) {
+  return stage === 'transcribing' || stage === 'generating_report';
+}
+
 export function serverStageOf(session: AgendaMeetingSessionSummary & {
   errorCode?: string | null;
   retryableStage?: string | null;
   unresolvedSequences?: number[];
   reportQueued?: boolean;
 }): ServerStage {
+  if (session.state === 'created' && session.captureState === 'idle') return 'created';
   if (session.state === 'cancelled') return 'cancelled';
   if (session.captureState === 'recording') return 'recording';
   if (session.captureState === 'paused') return 'paused';

@@ -133,7 +133,7 @@ export default function CommissionSidebar({ module, menuItems, mobileOpen, onMob
             <FinancialEditionSwitch value={edition} onChange={changeEdition} />
           </div>
         ) : <div className="flex items-center gap-3 rounded-lg bg-sidebar-accent p-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-action text-action-foreground">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gold text-gold-foreground">
             <ModuleIcon className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="min-w-0">
@@ -181,7 +181,7 @@ export default function CommissionSidebar({ module, menuItems, mobileOpen, onMob
                 )
               }
             >
-              <Icon className="h-4 w-4 shrink-0 group-aria-[current=page]:text-action" aria-hidden="true" />
+              <Icon className="h-4 w-4 shrink-0 group-aria-[current=page]:text-gold" aria-hidden="true" />
               <span className="truncate">{item.label}</span>
             </NavLink>
           );

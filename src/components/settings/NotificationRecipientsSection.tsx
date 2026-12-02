@@ -85,8 +85,8 @@ export default function NotificationRecipientsSection() {
           {recipients.map((r) => (
             <div key={r.id} className="flex items-center justify-between gap-3 p-3 rounded-lg bg-muted/50 border border-border/40">
               <div className="flex items-center gap-3 min-w-0 flex-1">
-                <div className="w-9 h-9 rounded-xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center shrink-0">
-                  <Plane className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                <div className="w-9 h-9 rounded-xl bg-gold/15 border border-gold/30 flex items-center justify-center shrink-0">
+                  <Plane className="w-4 h-4 text-[oklch(var(--icon-gold))]" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">

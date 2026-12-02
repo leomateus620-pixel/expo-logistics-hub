@@ -45,8 +45,9 @@ export interface UseAgendaMeetingSessionsOptions {
   orgId: string | null;
   eventId: string | null;
   enabled?: boolean;
+  staleTime?: number;
   client?: AgendaMeetingEdgeClient;
-  refetchInterval?: number | false;
+  refetchInterval?: number | false | ((sessions: AgendaMeetingSessionSummary[] | undefined) => number | false);
 }
 
 export interface UseAgendaMeetingSessionDetailOptions extends Omit<UseAgendaMeetingSessionsOptions, 'refetchInterval'> {
@@ -78,6 +79,7 @@ export function useAgendaMeetingSessions(options: UseAgendaMeetingSessionsOption
   const client = useMemo(() => options.client ?? new AgendaMeetingEdgeClient(), [options.client]);
   const enabled = Boolean(options.enabled !== false && options.orgId && options.eventId);
 
+  const interval = options.refetchInterval;
   return useQuery<AgendaMeetingSessionSummary[]>({
     queryKey: agendaMeetingQueryKeys.sessions(options.orgId, options.eventId),
     enabled,
@@ -90,9 +92,9 @@ export function useAgendaMeetingSessions(options: UseAgendaMeetingSessionsOption
       });
       return result.sessions;
     },
-    staleTime: 15_000,
+    staleTime: options.staleTime ?? 15_000,
     retry: 1,
-    refetchInterval: options.refetchInterval ?? false,
+    refetchInterval: typeof interval === 'function' ? (query) => interval(query.state.data) : interval ?? false,
     meta: { persist: false },
   });
 }
@@ -119,7 +121,7 @@ export function useAgendaMeetingSessionDetail(options: UseAgendaMeetingSessionDe
         }),
       );
     },
-    staleTime: 10_000,
+    staleTime: options.staleTime ?? 10_000,
     retry: 1,
     refetchInterval: options.refetchInterval ? (query) => options.refetchInterval?.(query.state.data) ?? false : false,
     meta: { persist: false },
