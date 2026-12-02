@@ -253,6 +253,13 @@
       "when": 1796240272236,
       "tag": "0035_commercial_renewal_december",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796245442484,
+      "tag": "0036_agenda_meeting_pending_actions_by_session",
+      "breakpoints": true
     }
   ]
 }
