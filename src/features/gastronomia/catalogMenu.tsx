@@ -1,6 +1,8 @@
+import { useFinanceReport } from './useFinanceReport';
+import { PointPeriodSummary } from './PointPeriodSummary';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertCircle, Archive, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, ClipboardCheck, FileText, GlassWater, History, Link2, MapPin, Navigation, Pencil, Plus, ReceiptText, Store, Ticket, Unlink, Users, Zap } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Archive, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, ClipboardCheck, Clock3, FileText, GlassWater, History, Link2, MapPin, Navigation, Pencil, Plus, ReceiptText, Store, Unlink, Users } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { useCapabilities } from '@/hooks/useCapabilities';
@@ -37,6 +39,7 @@ export default function CatalogMenu({menu,projectId,userId,day,from,to}:MenuProp
   const action=params.get('acao')||'', requestedSupplier=params.get('alvoFornecedor')||params.get('fornecedor');
   const supplier=data?.suppliers.find(s=>s.id===requestedSupplier);
   const point=data?.points.find(p=>p.id===(params.get('alvoPonto')||params.get('ponto')));
+  const finance=useFinanceReport({projectId,userId,from,to},menu!=='fornecedores'||action==='ficha');
   const formOpen=Object.prototype.hasOwnProperty.call(actions,action);
   const paneOpen=formOpen||action==='historico'||action==='ficha';
   const history=useQuery({queryKey:['gastronomia',userId,projectId,'historico',requestedSupplier],enabled:action==='historico'&&Boolean(requestedSupplier),
@@ -85,9 +88,11 @@ export default function CatalogMenu({menu,projectId,userId,day,from,to}:MenuProp
   const isFiltered=Boolean(params.get('ponto')||params.get('q')||params.get('estrutura')||params.get('fornecedor'));
   const details=(p:CatalogPoint)=><div className="space-y-3 break-words">
     <div><span className="text-sm text-muted-foreground">{p.structure_name} · {p.structure_code}</span><h3 className="text-lg font-semibold">{p.name}</h3>
-    <p>{p.food_type||'Tipo a conferir'}</p></div>
+    <p>{p.public_identifier && <strong>{p.public_identifier} · </strong>}{p.food_type||'Tipo a conferir'}</p></div>
+    <div className="text-sm"><span className="text-muted-foreground">Operação no dia · </span><strong>{p.operator_name||'Sem operador identificado'}</strong></div>
+    <PointPeriodSummary point={p} query={finance} params={params} returnTo={locationEntry.pathname+locationEntry.search} />
+    <details className="gastro-disclosure"><summary><FileText size={17}/>Cadastro, contrato e origem do preço<ChevronDown size={16}/></summary>
     <dl className="grid gap-2 text-sm">
-      <div><dt className="text-muted-foreground">Operação no dia</dt><dd>{p.operator_name||'Sem operador identificado'}</dd></div>
       {p.operator_conflict&&<div className="rounded-lg border gastro-attention p-3"><dt className="flex items-center gap-1 font-semibold"><AlertCircle size={16}/>Vínculo a conciliar</dt>
         <dd>Operacional: {p.operator_name} · Comercial: {p.commercial_operator_name}</dd></div>}
       <div><dt className="text-muted-foreground">Situação comercial</dt><dd>{statusLabel(p)}{p.cession_id&&' · '+(p.cession_beneficiary||'Cessão')}</dd></div>
@@ -97,18 +102,18 @@ export default function CatalogMenu({menu,projectId,userId,day,from,to}:MenuProp
       <div><dt className="text-muted-foreground">Origem do preço</dt><dd>{[p.price_workbook,p.price_sheet,p.price_cell].filter(Boolean).join(' · ')||'Sem referência registrada'}</dd></div>
       <div><dt className="text-muted-foreground">Referência física</dt><dd>{p.physical_reference||p.structure_name} · {p.precision}</dd></div>
       {p.link_since&&<div><dt className="text-muted-foreground">Vigência do vínculo operacional</dt><dd>{dateBr(p.link_since)} até {p.link_until?dateBr(p.link_until):'encerramento'}</dd></div>}
-    </dl>
-    <div className="flex flex-wrap gap-1.5">
+    </dl></details>
+    <div className="mt-3 flex flex-wrap gap-1.5">
       <Button asChild variant="outline" className={touch}><Link to={catalogBase+'/mapa-comercial?lote='+p.id}><Navigation/>Ver no mapa 3D</Link></Button>
       {(p.order_id||p.cession_id) && hasCapability('map.view') && (hasCapability('map.manage_sales')||hasCapability('map.manage_contracts'))&&
         <Button asChild variant="outline" className={touch}><Link to={'/mapa-comercial?lote='+p.id}><FileText/>Consultar contrato no mapa</Link></Button>}
       {p.operator_id&&<Button asChild variant="outline" className={touch}><Link to={path('fornecedores',{fornecedor:p.operator_id})}><Users/>Fornecedor</Link></Button>}
       <Button asChild variant="outline" className={touch}><Link to={path('locacoes',{ponto:p.id})}><FileText/>Locação</Link></Button>
-      <Button asChild variant="outline" className={touch}><Link to={path('energia',{ponto:p.id})}><Zap/>Energia</Link></Button>
-      <Button asChild variant="outline" className={touch}><Link to={path('gastos-por-ponto',{ponto:p.id})}><Ticket/>Vales e acerto</Link></Button>
       <Button type="button" variant="outline" className={touch} onClick={()=>open('vincular',{lot:p.id,supplier:p.operator_id||undefined})}><Link2/>Vincular operador</Button>
       {p.link_id&&<Button type="button" variant="outline" className={touch} onClick={()=>open('encerrar',{lot:p.id})}><Unlink/>Encerrar vínculo</Button>}
     </div>
+    <details className="gastro-disclosure"><summary><History size={17}/>Histórico do ponto<ChevronDown size={16}/></summary>
+      <HistoryList changes={data.changes.filter(change=>change.lot_id===p.id)}/></details>
   </div>;
   const providerCard=(s:CatalogSupplier)=>{
     const points=data.points.filter(p=>p.operator_id===s.id||p.commercial_operator_id===s.id);
@@ -168,7 +173,10 @@ export default function CatalogMenu({menu,projectId,userId,day,from,to}:MenuProp
           </summary>
           <ul className="divide-y border-t">{points.map(x=><li key={x.id} className="space-y-2 p-4 text-sm">
             <h4 className="break-words font-semibold">{x.name} · {x.food_type||'Tipo a conferir'}</h4>
-            <p>{x.operator_name||'Sem vínculo operacional'}</p>
+            <p>{[x.public_identifier,x.operator_name||'Sem vínculo operacional'].filter(Boolean).join(' · ')}</p>
+            {x.operator_conflict ? <p className="gastro-point-state"><AlertCircle size={15}/>Vínculo a conciliar</p> :
+              finance.data?.points.some(total=>total.lot_id===x.id&&total.operator_id===x.operator_id&&total.pending_days.length>0) &&
+              <p className="gastro-point-state"><Clock3 size={15}/>Energia a conferir</p>}
             {location?<p className="text-muted-foreground">{x.physical_reference||x.structure_name} · {x.precision}</p>:<>
               <p className="flex flex-wrap items-center gap-1.5"><ClipboardCheck size={16}/>{statusLabel(x)} · {stageLabel(x.stage)}</p>
               <p className="tabular-nums">{x.package_role==='COMPONENT'?'Valor incluído no pacote comercial':x.reference_price==null?'Valor de tabela a definir':'Tabela '+currency(x.reference_price)}
@@ -197,7 +205,8 @@ export default function CatalogMenu({menu,projectId,userId,day,from,to}:MenuProp
           ?<p className="mt-6">Registro indisponível neste catálogo.</p>:<CatalogForm key={action+String(requestedSupplier)+String(point?.id)+formSerial} {...{projectId,userId,day,catalog:data,action:action as CatalogAction}}
           initialSupplier={action==='cadastrar'?undefined:supplier} initialPoint={point} onBusyChange={busy=>{saving.current=busy}}
           onSaved={another=>{setNotice('Operação registrada.');if(another){setFormSerial(s=>s+1)}else close()}}/>)}
-        {action==='ficha'&&<div className="mt-6">{point?details(point):<p>Ponto indisponível neste catálogo.</p>}</div>}
+        {action==='ficha'&&<Button className="mt-2 min-h-11" variant="ghost" onClick={close}><ArrowLeft/>Voltar à lista</Button>}
+        {action==='ficha'&&<div className="mt-3">{point?details(point):<p>Ponto indisponível neste catálogo.</p>}</div>}
         {action==='historico'&&<div className="mt-6 space-y-4">{history.isLoading?<p>Carregando histórico…</p>:history.isError?<Button variant="outline" onClick={()=>void history.refetch()}>Erro ao consultar · Tentar novamente</Button>:
         <HistoryList changes={history.data||[]}/>}
         {supplier&&supplier.version>0&&<Button variant="outline" className={touch} onClick={()=>open('arquivar',{supplier:supplier.id})}><Archive/>Arquivar cadastro</Button>}</div>}

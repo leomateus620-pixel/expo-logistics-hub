@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useFinanceReport } from './useFinanceReport';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, ChevronDown, ClipboardCheck, Clock3, Download, History, ListFilter, Plus, ReceiptText, RotateCcw, Search, Settings2, Ticket, Users, Zap } from 'lucide-react';
+import { AlertCircle, ArrowLeft, CheckCircle2, ChevronDown, ClipboardCheck, Clock3, Download, History, ListFilter, Plus, ReceiptText, RotateCcw, Search, Settings2, Ticket, Users, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { useGastroCatalog, searchKey } from './catalog';
@@ -9,7 +9,7 @@ import { exportReport, type MenuProps, type ReportSection } from './shared';
 import { periodLabel } from './period';
 import { FinanceOriginsDialog, FinanceOriginTrigger, FinanceStat as Stat, financeOrigins, type OriginMetric, type Selection, type SourceScope } from './financeOrigins';
 import { FinanceForm, type FormContext, type PointOption } from './financeForm';
-import { categories, categoryKeys, commissionBalance, commissionJournal, dateBR, financeReport, financeSections, financeIndicators, filterFinance, inPeriod, money, movements, number, readStatement, statementSections, timestamp, unitLabel, unknownQuantity, type Category, type FinEvent, type FinanceArea, type FinanceReport, type PointTotal, type Version } from './finance';
+import { categories, categoryKeys, commissionBalance, commissionJournal, dateBR, financeSections, financeIndicators, filterFinance, inPeriod, money, movements, number, readStatement, statementSections, timestamp, unitLabel, unknownQuantity, type Category, type FinEvent, type FinanceArea, type FinanceReport, type PointTotal, type Version } from './finance';
 
 const actionNames = { entregar:'issue', devolver:'return', receber:'receipt', energia:'energy', tarifa:'tariff', previsao:'forecast' } as const;
 const actionButtons = 'min-h-11 max-w-full whitespace-normal';
@@ -62,9 +62,11 @@ export function FinanceMenu({menu,...props}:MenuProps&{menu:FinanceArea}) {
    navigate(location.pathname+location.search+location.hash,{state:{...location.state,financeOriginKey:key},preventScrollReset:true});
  };
  const sourceVisible=origin&&origin.owner===originOwner&&location.state?.financeOriginKey===origin.key;
- const reportQuery=useQuery({queryKey:['gastronomia',props.userId,props.projectId,'finance',props.from,props.to],queryFn:()=>financeReport(props.projectId,props.from,props.to),meta:{persist:false}});
+ const reportQuery=useFinanceReport(props);
+ const returnTo=location.state?.gastroPointReturn;
+ const fromPoint=typeof returnTo==='string' && /^\/comissoes\/gastronomia\/(?:locais|locacoes|fornecedores)\?/.test(returnTo);
  const catalog=useGastroCatalog(props.projectId,props.day||props.to);
- const setFilter=(key:string,val:string)=>setParams(p=>{const n=new URLSearchParams(p);if(val)n.set(key,val);else n.delete(key);return n;},{replace:true,preventScrollReset:true});
+ const setFilter=(key:string,val:string)=>setParams(p=>{const n=new URLSearchParams(p);if(val)n.set(key,val);else n.delete(key);return n;},{replace:true,preventScrollReset:true,state:location.state});
  const action=(ctx:FormContext)=>{focus.current=document.activeElement as HTMLElement;setNotice('');setForm(ctx);setFormKey(x=>x+1);};
  const close=()=>{setForm(null);if(params.has('acao'))setFilter('acao','');};
  if(reportQuery.isError || (menu!=='consumo' && catalog.isError))return <div role="alert" className={card}>Erro ao consultar · {String((reportQuery.error??catalog.error)?.message)} <Button variant="outline" onClick={()=>{reportQuery.refetch();catalog.refetch();}}>Tentar novamente</Button></div>;
@@ -74,7 +76,7 @@ export function FinanceMenu({menu,...props}:MenuProps&{menu:FinanceArea}) {
  const q=params.get('q')??'', filter=params.get('filtro')??'', cat=params.get('tipo') as Category|null, unit=params.get('comissao'), point=params.get('ponto'), supplier=params.get('fornecedor');
  const day=props.day||props.from;
  const requested=actionNames[params.get('acao') as keyof typeof actionNames];
- const shown=form??(requested?{kind:requested,lot:point??undefined,unit:unit??undefined}:null);
+ const shown=form??(requested?{kind:requested,lot:point??undefined,unit:unit??undefined,operator:supplier??undefined}:null);
  const events=report.events.filter(e=>inPeriod(report,e));
  const allPoints=catalog.data?.points??[];
  const remaining=report.points.filter(p=>!allPoints.some(x=>x.id===p.lot_id&&x.operator_id===p.operator_id));
@@ -90,8 +92,8 @@ export function FinanceMenu({menu,...props}:MenuProps&{menu:FinanceArea}) {
   return {p,total,history,readings,versions};
  }).filter(({p,total,readings})=>(!point||p.id===point)&&(!supplier||p.operator_id===supplier)&&searchKey([p.name,p.structure_name,p.food_type,p.operator_name].join(' ')).includes(searchKey(q))
    && (!filter || filter==='pagar'&&(total?.energy_ready||total?.energy_partial)&&(total.approved_balance>0) || filter==='receber'&&(total?.energy_ready||total?.energy_partial)&&(total.approved_balance<0)||
-   filter==='recebimentos'&&events.some(e=>e.kind==='receipt'&&e.lot_id===p.id&&!e.superseded)||filter==='cobrada'&&(Boolean(total?.coverage?.length)||readings.some(e=>e.energy!.verification==='approved'))||
-   filter==='medida'&&readings.some(e=>['measured','exchange'].includes(e.energy!.mode))||filter==='pendente'&&!total?.energy_ready));
+   filter==='recebimentos'&&events.some(e=>e.kind==='receipt'&&e.lot_id===p.id&&e.operator_id===p.operator_id&&!e.superseded)||filter==='cobrada'&&(Boolean(total?.coverage?.length)||readings.some(e=>e.energy!.verification==='approved'))||
+   filter==='medida'&&readings.some(e=>['measured','exchange'].includes(e.energy!.mode))||filter==='pendente'&&(Boolean(total?.pending_days.length)||readings.some(e=>e.energy?.verification==='pending'))));
  const issuePdf=async(title:string,sections:ReportSection[])=>{try{await exportReport({title,sections,period:periodLabel(props.from,props.to),userId:props.userId,projectId:props.projectId,operator:user?.user_metadata?.full_name??user?.email??props.userId});}catch(e){setError(e instanceof Error?e.message:'Erro ao emitir.');}};
  const versionPdf=async(v:Version)=>{try{const snapshot=await readStatement(props.projectId,v.event_id);await issuePdf('Acerto '+snapshot.point_name+' v'+v.version,statementSections(snapshot,v));}catch(e){setError(e instanceof Error?e.message:'Erro ao consultar versão.');}};
  const currentKind=menu==='consumo'?'issue':menu==='energia'?'energy':'receipt';
@@ -107,8 +109,9 @@ export function FinanceMenu({menu,...props}:MenuProps&{menu:FinanceArea}) {
  });
  const maximum=Math.max(0,...daily.map(x=>x.count));
  return <FinanceOriginTrigger.Provider value={openOrigin({})}><section className="min-w-0 space-y-4">
+  {fromPoint && <Link className="gastro-point-return" replace to={returnTo}><ArrowLeft size={16}/>Voltar à ficha do ponto</Link>}
   <div className="flex flex-wrap items-center gap-2">
-   <Button className={actionButtons+' gastro-primary'} onClick={()=>action({kind:currentKind,lot:point??undefined,unit:unit??undefined})}><Plus size={17}/>{menu==='consumo'?'Entregar vales':menu==='energia'?'Registrar leitura':'Receber vales de um ponto'}</Button>
+   <Button className={actionButtons+' gastro-primary'} onClick={()=>action({kind:currentKind,lot:point??undefined,unit:unit??undefined,operator:supplier??undefined})}><Plus size={17}/>{menu==='consumo'?'Entregar vales':menu==='energia'?'Registrar leitura':'Receber vales de um ponto'}</Button>
    <Button variant="outline" className={actionButtons} onClick={()=>action({kind:'tariff'})}><Settings2 size={16}/>Configurar tarifas</Button>
    {menu==='energia'&&<Button variant="outline" className={actionButtons} onClick={()=>setFilter('filtro',filter==='pendente'?'':'pendente')}><Clock3 size={16}/>Leituras pendentes</Button>}
   </div>
@@ -155,12 +158,12 @@ export function FinanceMenu({menu,...props}:MenuProps&{menu:FinanceArea}) {
     const k=readings[readings.length-1]?.energy;
     const coverage=total?.coverage??[];
     const v=versions.find(v=>v.day===day),state=v?.state;
-    const balance=total?.balance??0, status=(k?.mode==='exempt'&&k.verification==='approved'||!k&&coverage.length>0&&coverage.every(b=>b.mode==='exempt'))?'Isento':total?.energy_ready?'Energia aprovada':'A conferir';
+    const balance=total?.balance??0, status=(k?.mode==='exempt'&&k.verification==='approved'||!k&&coverage.length>0&&coverage.every(b=>b.mode==='exempt'))?'Isento':total?.energy_ready?'Energia aprovada':total?.energy_partial?'Energia parcialmente apurada':k||total?.pending_days.length?'A conferir':'Sem lançamento de energia';
     return <FinanceOriginTrigger.Provider key={p.id+(p.operator_id??'')} value={openOrigin({lot:p.id,operator:p.operator_id||undefined})}><article className={card}><div className="flex items-start gap-3">{menu==='energia'?<Zap className="mt-1 shrink-0 gastro-ink" size={20}/>:<ReceiptText className="mt-1 shrink-0 gastro-ink" size={20}/>}<div className="min-w-0"><p className="text-xs text-muted-foreground">{p.structure_name}{p.food_type?' · '+p.food_type:''}</p><h3 className="font-semibold">{p.name}</h3><p className="text-sm">{p.operator_name??'Operador a vincular'}</p></div></div>
-     {menu==='energia'?<><p className={statusClass}>{total?.energy_ready?<CheckCircle2 size={16}/>:<Clock3 size={16}/>} {status}</p><dl className="grid grid-cols-2 gap-3"><Stat metric="meter" label="Inicial / final" value={k?.initial_kwh!=null?number(k.initial_kwh)+' / '+(k.final_kwh==null?'a conferir':number(k.final_kwh))+' kWh':coverage.length?'Contabilizada em '+dateBR(coverage[0].accounted_on):'Leitura pendente'}/><Stat metric="consumption" label="Consumo do período" value={readings.some(e=>e.energy!.kwh!=null)?number(sum(readings.map(e=>e.energy!.kwh??0)))+' kWh':readings.length?'A conferir':'Sem lançamentos'}/><Stat metric="charged" label="Energia cobrada" value={coverage.length||readings.some(e=>e.energy?.charged_cents!=null)?money(total!.charged):'A definir'}/></dl>
+     {menu==='energia'?<><p className={statusClass}>{total?.energy_ready?<CheckCircle2 size={16}/>:<Clock3 size={16}/>} {status}</p><dl className="grid grid-cols-2 gap-3"><Stat metric="meter" label="Inicial / final" value={k?.initial_kwh!=null?number(k.initial_kwh)+' / '+(k.final_kwh==null?'a conferir':number(k.final_kwh))+' kWh':coverage.length?'Contabilizada em '+dateBR(coverage[0].accounted_on):k||total?.pending_days.length?'Leitura pendente':'Sem leitura registrada'}/><Stat metric="consumption" label="Consumo do período" value={readings.some(e=>e.energy!.kwh!=null)?number(sum(readings.map(e=>e.energy!.kwh??0)))+' kWh':readings.length?'A conferir':'Sem lançamentos'}/><Stat metric="charged" label="Energia cobrada" value={coverage.length||readings.some(e=>e.energy?.charged_cents!=null)?money(total!.charged):'A definir'}/></dl>
       <Button variant="outline" className={actionButtons} onClick={()=>action({kind:'energy',lot:p.id,operator:p.operator_id??undefined,source:k?.verification==='pending'?readings[readings.length-1]:undefined})}><Zap size={16}/>Registrar leitura</Button>
-     </>:<><p className={statusClass}>{state==='close'||state==='pay'?<CheckCircle2 size={16}/>:<ClipboardCheck size={16}/>} {state?movements[state]:'Em apuração'} · {total?.energy_ready?status:total?.energy_partial?'Energia parcialmente apurada':'Aguardando apuração de energia'}</p>
-      <dl className="grid grid-cols-2 gap-3"><Stat metric="credit" label="Crédito bruto" value={total?money(total.credit):'Sem lançamentos'}/><Stat metric="charged" label="Energia deduzida" value={total?.energy_ready||total?.charged?money(total.charged):'A conferir'}/><Stat metric="balance" label={!total?.energy_ready?'Saldo parcial':balance<0?'Fornecedor deve à Fenasoja':balance>0?'Fenasoja paga ao fornecedor':'Saldo do ponto'} value={total?money(total.energy_ready?Math.abs(balance):balance):'Sem lançamentos'}/></dl>
+     </>:<><p className={statusClass}>{state==='close'||state==='pay'?<CheckCircle2 size={16}/>:<ClipboardCheck size={16}/>} {state?movements[state]:'Em apuração'} · {total?.energy_ready?status:total?.energy_partial?'Energia parcialmente apurada':total?.pending_days.length||k?'Aguardando apuração de energia':'Sem lançamento de energia'}</p>
+      <dl className="grid grid-cols-2 gap-3"><Stat metric="credit" label="Crédito bruto" value={total&&history.some(e=>e.kind==='receipt'&&!e.superseded)?money(total.credit):'Sem lançamentos'}/><Stat metric="charged" label="Energia deduzida" value={total?.energy_ready||total?.charged?money(total.charged):'A conferir'}/><Stat metric="balance" label={!total?.energy_ready?'Saldo parcial':balance<0?'Fornecedor deve à Fenasoja':balance>0?'Fenasoja paga ao fornecedor':'Saldo do ponto'} value={total?money(total.energy_ready?Math.abs(balance):balance):'Sem lançamentos'}/></dl>
       {total?.energy_partial&&<p className="text-sm"><button type="button" aria-haspopup="dialog" className="min-h-11 rounded-md text-left font-medium hover:underline" onClick={()=>openOrigin({lot:p.id,operator:p.operator_id||undefined})('approvedBalance','Saldo com energia conferida',money(total.approved_balance))}>Saldo com energia conferida · {money(total.approved_balance)}</button>. Dias pendentes · {total.pending_days.map(dateBR).join(', ')||'Leitura a conferir'}.</p>}
       <div className="flex flex-wrap gap-2">{(!state||state==='reopen')&&<Button variant="outline" className={actionButtons} onClick={()=>action({kind:'receipt',lot:p.id,operator:p.operator_id??undefined})}><Ticket size={16}/>Receber vales</Button>}
        {props.from===props.to&&p.operator_id&&<>{(!state||state==='reopen'||state==='review')&&<Button variant="outline" className={actionButtons} onClick={()=>action({kind:state==='review'?'close':'review',lot:p.id,operator:p.operator_id!,version:v})}>{state==='review'?'Fechar acerto':'Conferir acerto'}</Button>}{(state==='review'||state==='close')&&<Button variant="ghost" className={actionButtons} onClick={()=>action({kind:'reopen',lot:p.id,operator:p.operator_id!,version:v})}>Reabrir</Button>}{state==='close'&&<Button variant="outline" className={actionButtons} onClick={()=>action({kind:'pay',lot:p.id,operator:p.operator_id!,version:v})}>Registrar liquidação</Button>}</>}

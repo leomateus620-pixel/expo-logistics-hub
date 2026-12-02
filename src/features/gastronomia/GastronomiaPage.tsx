@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
-import { CalendarDays, ChevronRight, Search, UtensilsCrossed } from 'lucide-react';
+import { CalendarDays, ChevronRight, Search } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { getCommissionModule } from '@/modules/commissions/commissionRegistry';
 import { useGastroContext } from './context';
+import { GastroEmblem } from './GastroEmblem';
 import { DashboardHeader } from './DashboardHeader';
 import { Dashboard } from './Dashboard';
 import CatalogMenu from './catalogMenu';
@@ -58,7 +59,6 @@ export default function GastronomiaPage() {
   const catalog = catalogMenus.find((k) => k === slug);
   const dashboard = slug === 'dashboard';
   const title = dashboard ? 'Painel da Gastronomia' : menu.label;
-  const Icon = menu.icon;
   function setParam(key: string, value: string) {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
@@ -80,13 +80,10 @@ export default function GastronomiaPage() {
         />
       ) : (
         <header className="gastro-header">
-          <div className="gastro-kicker">
-            <UtensilsCrossed size={14} />
-            Gastronomia <span>/</span> Fenasoja {context.edition}
-          </div>
-          <div className="gastro-title">
-            <h1>{title}</h1>
-            <Icon aria-hidden size={26} />
+          <div className="gastro-heading-lockup">
+            <GastroEmblem />
+            <div><p className="gastro-kicker">Gastronomia · Fenasoja {context.edition}</p>
+              <h1>{title}</h1></div>
           </div>
           <div className="gastro-period">
             <label>

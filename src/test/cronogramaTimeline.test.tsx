@@ -642,9 +642,8 @@ describe('componentes críticos preservados', () => {
     expect(card).toHaveAttribute('aria-disabled', 'true');
     expect(card.closest('.cronograma-harvest-slot')).toHaveAttribute('data-harvest-phase', 'harvesting');
     expect(container.querySelector('.cronograma-harvest-animation')).toBeInTheDocument();
-    expect(container.querySelector('.cronograma-harvest-field')).toBeInTheDocument();
-    expect(container.querySelector('.cronograma-harvest-combine')).toBeInTheDocument();
-    expect(container.querySelectorAll('.cronograma-harvest-dust > i')).toHaveLength(7);
+    expect(container.querySelector('.cronograma-harvest-animation')).toHaveTextContent('Concluído');
+    expect(container.querySelector(".cronograma-harvest-animation[data-phase='harvesting'] svg")).toBeInTheDocument();
 
     fireEvent.click(card);
     expect(onOpen).not.toHaveBeenCalled();

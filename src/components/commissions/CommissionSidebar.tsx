@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { resolveOfficialUnit } from '@/modules/commissions/officialCommissionCatalog';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { CalendarDays, ChevronLeft, LogOut, Menu, X } from 'lucide-react';
+import { CalendarDays, ChevronLeft, FileBarChart2, LogOut, Menu, X } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
 import {
@@ -13,6 +13,13 @@ import {
 import { FenasojaBrand } from '@/components/brand/FenasojaBrand';
 import { FinancialEditionSwitch } from '@/features/financial-management/operational/FinancialEditionSwitch';
 import { useFinancialEditionSelection } from '@/features/financial-management/operational/useFinancialEditionSelection';
+
+const gastroMenuGroups = [
+  { label: 'Operação do dia', paths: ['consumo', 'distribuicao-bebidas', 'energia'] },
+  { label: 'Cadastros', paths: ['locais', 'locacoes', 'fornecedores'] },
+  { label: 'Acompanhamento', paths: ['gastos-por-ponto', 'relatorios'] },
+];
+const groupedGastroPaths = new Set(gastroMenuGroups.flatMap(group => group.paths));
 
 interface CommissionSidebarProps {
   module: CommissionModule;
@@ -102,6 +109,49 @@ export default function CommissionSidebar({ module, menuItems, mobileOpen, onMob
     };
   }, [mobileOpen, onMobileClose]);
 
+  function renderItem(item: CommissionMenuItem) {
+    const Icon = item.icon;
+    let target = item.path.startsWith('/') ? item.path : getModuleRoute(module, item.path);
+    if (module.slug === 'gastronomia' && !['mapa-comercial','equipe','agenda'].includes(item.path)) {
+      const current = new URLSearchParams(location.search);
+      const period = new URLSearchParams();
+      for (const key of ['dia','de','ate','periodo']) {
+        const value = current.get(key);
+        if (value) period.set(key,value);
+      }
+      if (period.size) target += '?' + period.toString();
+    }
+    if (isFinancial) {
+      if (edition === '2028' && ((item.path === 'receitas-projetadas' && isRevenueView)
+        || (item.path === 'despesas-previstas' && isExpenseView))) {
+        // A entrada anterior continua a representar o contexto que o usuário abriu.
+        target = location.pathname;
+      }
+      const [pathname, search = ''] = target.split('?');
+      const params = new URLSearchParams(search);
+      params.set('edicao', edition);
+      target = `${pathname}?${params.toString()}`;
+    }
+    return (
+      <NavLink
+        key={item.path}
+        to={target}
+        onClick={onMobileClose}
+        className={({ isActive }) =>
+          cn(
+            'group flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold transition-colors duration-150 focus-ring',
+            isActive
+              ? 'bg-sidebar-accent text-sidebar-accent-foreground'
+              : 'text-sidebar-foreground/70 hover:bg-white/[0.07] hover:text-sidebar-foreground'
+          )
+        }
+      >
+        <Icon className="h-4 w-4 shrink-0 group-aria-[current=page]:text-gold" aria-hidden="true" />
+        <span className="truncate">{item.label}</span>
+      </NavLink>
+    );
+  }
+
   const nav = (
     <aside
       className="commission-sidebar flex h-full w-[288px] flex-col overflow-hidden border-r border-sidebar-border bg-sidebar text-sidebar-foreground"
@@ -144,48 +194,22 @@ export default function CommissionSidebar({ module, menuItems, mobileOpen, onMob
       </div>
 
       <nav className="premium-sidebar-scrollbar flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label={`Menu ${module.name}`}>
-        {items.map((item) => {
-          const Icon = item.icon;
-          let target = item.path.startsWith('/') ? item.path : getModuleRoute(module, item.path);
-          if (module.slug === 'gastronomia' && !['mapa-comercial','equipe','agenda'].includes(item.path)) {
-            const current = new URLSearchParams(location.search);
-            const period = new URLSearchParams();
-            for (const key of ['dia','de','ate','periodo']) {
-              const value = current.get(key);
-              if (value) period.set(key,value);
-            }
-            if (period.size) target += '?' + period.toString();
-          }
-          if (isFinancial) {
-            if (edition === '2028' && ((item.path === 'receitas-projetadas' && isRevenueView)
-              || (item.path === 'despesas-previstas' && isExpenseView))) {
-              // A entrada anterior continua a representar o contexto que o usuário abriu.
-              target = location.pathname;
-            }
-            const [pathname, search = ''] = target.split('?');
-            const params = new URLSearchParams(search);
-            params.set('edicao', edition);
-            target = `${pathname}?${params.toString()}`;
-          }
-          return (
-            <NavLink
-              key={item.path}
-              to={target}
-              onClick={onMobileClose}
-              className={({ isActive }) =>
-                cn(
-                  'group flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold transition-colors duration-150 focus-ring',
-                  isActive
-                    ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-                    : 'text-sidebar-foreground/70 hover:bg-white/[0.07] hover:text-sidebar-foreground'
-                )
+        {module.slug === 'gastronomia' ? <>
+          {items.filter(item => item.path === 'dashboard').map(renderItem)}
+          {gastroMenuGroups.map(group => {
+            const children = group.paths.flatMap(path => {
+              const item = items.find(candidate => candidate.path === path);
+              if (item) return [item];
+              if (path === 'relatorios' && items.some(candidate => candidate.path === 'dashboard')) {
+                return [{ path, label: 'Relatórios', description: 'Relatório gerencial do período.', icon: FileBarChart2 }];
               }
-            >
-              <Icon className="h-4 w-4 shrink-0 group-aria-[current=page]:text-gold" aria-hidden="true" />
-              <span className="truncate">{item.label}</span>
-            </NavLink>
-          );
-        })}
+              return [];
+            });
+            return children.length > 0 && <div role="group" aria-label={group.label} key={group.label}>
+              <p className="gastro-nav-heading">{group.label}</p>{children.map(renderItem)}</div>;
+          })}
+          {items.filter(item => item.path !== 'dashboard' && !groupedGastroPaths.has(item.path)).map(renderItem)}
+        </> : items.map(renderItem)}
       </nav>
 
       <div className="space-y-2 border-t border-sidebar-border p-4">

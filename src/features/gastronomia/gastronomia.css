@@ -841,3 +841,53 @@
     transform: rotate(3deg);
   }
 }
+
+.commission-sidebar[data-commission="gastronomia"] .gastro-nav-heading {
+  margin: .8rem .75rem .15rem;
+  color: oklch(var(--sidebar-foreground) / .77);
+  font-size: .72rem;
+  font-weight: 650;
+}
+.gastro-period-caption { margin-top: .22rem; color: oklch(var(--muted-foreground)); font-size: .82rem; }
+.gastro-review, .gastro-point-period {
+  min-width: 0;
+  border: 1px solid oklch(var(--border));
+  border-inline-start: 3px solid var(--gastro-gold);
+  border-radius: .85rem;
+  padding: clamp(.85rem, 2vw, 1.2rem);
+  background: oklch(var(--card));
+  color: oklch(var(--card-foreground));
+}
+.gastro-review > header, .gastro-point-period > header, .gastro-point-state, .gastro-review-state {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+}
+.gastro-review header h2, .gastro-operation-group > h2 { font-size: 1.07rem; font-weight: 700; }
+.gastro-review > header svg, .gastro-point-period > header svg { color: var(--gastro-ink, currentColor); }
+.gastro-review ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .6rem; margin-top: .65rem; }
+.gastro-review li a { display: flex; align-items: start; gap: .6rem; height: 100%; padding: .7rem; border-radius: .55rem; border: 1px solid oklch(var(--border)); }
+.gastro-review li a > span { display: grid; flex: 1; min-width: 0; gap: .16rem; overflow-wrap: anywhere; }
+.gastro-review li svg, .gastro-point-state svg, .gastro-review-state svg { flex: none; }
+.gastro-review :is(p,li), .gastro-point-period, .gastro-disclosure { font-size: .875rem; }
+.gastro-review > p, .gastro-operator > p, .gastro-point-period > p { margin-top: .5rem; }
+.gastro-review a:hover, .gastro-point-links a:hover { border-color: var(--gastro-gold); }
+.gastro-review :is(p a,button), .gastro-point-period button { padding-block: .4rem; font-weight: 650; text-decoration: underline; text-underline-offset: .16em; }
+.gastro-operation-group { display: grid; gap: .65rem; }
+.gastro-disclosure { border-top: 1px solid oklch(var(--border)); padding-block: .25rem; }
+.gastro-disclosure > summary, .gastro-point-return, .gastro-point-links a { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font-weight: 650; }
+.gastro-disclosure > summary { width: 100%; cursor: pointer; list-style: none; }
+.gastro-disclosure > summary::-webkit-details-marker { display: none; }
+.gastro-disclosure > summary svg:last-child { margin-inline-start: auto; }
+.gastro-disclosure[open] > summary svg:last-child { transform: rotate(180deg); }
+.gastro-point-period h4, .gastro-operator > strong { font-weight: 700; }
+.gastro-operator { margin-top: .65rem; border-top: 1px solid oklch(var(--border)); padding-top: .65rem; }
+.gastro-operator dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.8rem, 1fr)); gap: .65rem; margin-block: .75rem .3rem; }
+.gastro-operator dt { color: oklch(var(--muted-foreground)); font-size: .76rem; }
+.gastro-operator dd { font-weight: 650; font-variant-numeric: tabular-nums; }
+.gastro-point-links { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
+.gastro-point-links a, .gastro-point-return { text-decoration: underline; text-underline-offset: .19em; }
+@media (max-width: 600px) {
+  .gastro-dashboard-header .gastro-period-trigger { width: auto; padding-inline: .45rem; }
+  .gastro-dashboard-header .gastro-period-trigger span { display: inline; }
+}

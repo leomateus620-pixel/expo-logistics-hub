@@ -312,7 +312,7 @@ export function MobileEventScreen({
                     className="is-wide rounded-xl"
                   >
                     {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
-                    Marcar como concluído
+                    {saving ? 'Salvando conclusão…' : 'Marcar como concluído'}
                   </Button>
                 )}
                 <Button type="button" variant="outline" onClick={overlayHistory.requestClose} disabled={saving} className="rounded-xl">

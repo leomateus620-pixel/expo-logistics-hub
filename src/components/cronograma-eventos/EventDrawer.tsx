@@ -523,7 +523,7 @@ export function EventDrawer({
                   {canManage && event.status !== 'completed' && (
                     <Button type="button" variant="outline" onClick={handleMarkCompleted} disabled={saving} className="cronograma-complete-action rounded-lg">
                       {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
-                      Marcar concluído
+                      {saving ? 'Salvando conclusão…' : 'Marcar concluído'}
                     </Button>
                   )}
                   <Button type="button" variant="outline" onClick={requestClose} disabled={saving} className="rounded-lg">Fechar</Button>

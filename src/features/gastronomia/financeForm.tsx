@@ -72,6 +72,9 @@ export function FinanceForm({ctx,report,points,scope,onClose,onComplete,returnFo
   const again=((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement|null)?.value==='again';
   setError('');
   try {
+   if(pointNeeded && ctx.operator && ctx.lot===values.lot && pointed?.operator_id!==ctx.operator) {
+     throw Error('O operador selecionado não é o responsável nesta data. Confira o dia e o vínculo do ponto.');
+   }
    if(voucher&&!selectedItems.length) throw Error('Informe pelo menos uma quantidade.');
    if(values.detail && selectedItems.some(item=>Object.values(item.nominal??{}).reduce((a,b)=>a+b,0)!==item.quantity))throw Error('Distribua a quantidade de cada tipo entre os integrantes selecionados.');
    if(kind==='energy'&&kwh!=null&&kwh<0)throw Error('A leitura final é menor que a inicial. Corrija as leituras ou registre a troca do medidor.');

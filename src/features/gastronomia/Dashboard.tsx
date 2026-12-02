@@ -5,6 +5,8 @@ import { getCommissionModule } from '@/modules/commissions/commissionRegistry';
 import { useGastroCatalog } from './catalog';
 import { financeReport } from './finance';
 import { loadBeverageReport, useBeverageReport } from './beverage';
+import { useFinanceReport } from './useFinanceReport';
+import { OperationReview } from './OperationReview';
 import { CalendarForm } from './CalendarForm';
 import { BeverageIcon, EnergyIcon, SettlementIcon, VoucherIcon } from './menuIcons';
 import type { MenuProps } from './shared';
@@ -47,11 +49,7 @@ export function Dashboard({
 }: MenuProps & { context: GastroContext; params: URLSearchParams }) {
   const [, setParams] = useSearchParams();
   const catalog = useGastroCatalog(props.projectId, props.day || props.to, props.from, props.to);
-  const finance = useQuery({
-    queryKey: ['gastronomia', props.userId, props.projectId, 'finance', props.from, props.to],
-    queryFn: () => financeReport(props.projectId, props.from, props.to),
-    retry: 1,
-  });
+  const finance = useFinanceReport(props);
   const beverages = useBeverageReport(props.projectId, props.from, props.to, props.userId);
   const compare = comparisonPeriod(params);
   const comparison = useQuery({
@@ -130,6 +128,7 @@ export function Dashboard({
           </Link>
         ))}
       </nav>
+      <OperationReview query={finance} params={params} />
       {planning && !context.starts_on && <CalendarForm context={context} />}
       {compare && (comparison.isPending || comparison.isError) && (
         <div role="status">
@@ -142,16 +141,17 @@ export function Dashboard({
           )}
         </div>
       )}
-      <div className="gastro-chart-grid">
-        {renderChart(order[0])}
-        <div className="gastro-live-context">
-          <DashboardMapSlot />
-        </div>
-        {renderChart(order[1])}
-        <div className="gastro-live-context">
-          <DashboardAgenda {...props} orgId={context.org_id} edition={context.edition} />
-        </div>
-        {order.slice(2).map(renderChart)}
+      <section className="gastro-operation-group" aria-label="Operação do período">
+        <h2>Operação do período</h2>
+        <div className="gastro-chart-grid">{order.filter(key => !['locacoes', 'locais', 'fornecedores'].includes(key)).map(renderChart)}</div>
+      </section>
+      <section className="gastro-operation-group" aria-label="Cadastros da feira">
+        <h2>Cadastros da feira</h2>
+        <div className="gastro-chart-grid">{order.filter(key => ['locacoes', 'locais', 'fornecedores'].includes(key)).map(renderChart)}</div>
+      </section>
+      <div className="gastro-live-context">
+        <DashboardMapSlot />
+        <DashboardAgenda {...props} orgId={context.org_id} edition={context.edition} />
       </div>
       {!!context.starts_on && <CalendarForm context={context} />}
     </>
