@@ -34,3 +34,9 @@ As capturas confrontam a versão publicada anterior com o build candidato, usand
 A ficha foi aberta com clique e toque sobre S18 e R35. S18 apresentou o selo azul de uso da feira e R35 manteve a empresa autorizada na ficha. O carregamento da cena e os gestos usaram somente as leituras públicas da publicação. A leitura em massa de marcas saiu do mapa. A matriz de escopos, o roteiro de revogação e a comparação original de desempenho do Parque Completo encontram-se no [registro da publicação](../public-park/README.md).
 
 Para reverter a interface, publique pelo Lovable a revisão anterior do frontend. Os vínculos de cessão e seus eventos de auditoria permanecem no cadastro. Qualquer alteração posterior de destinação deve passar pela Gestão.
+
+## Visibilidade no zoom distante
+
+O piso comercial usa um deslocamento de profundidade proporcional à inclinação da superfície. A marca da Fenasoja e o símbolo de cessão institucional usam o mesmo fator do piso, com uma diferença de duas unidades de profundidade para o desenho ficar completo. A geometria das edificações continua participando da oclusão.
+
+Com Chrome e Playwright disponíveis, execute `node scripts/public-park/cession-depth.cjs`. O ensaio lê os pixels do WebGL em duas resoluções, três distâncias e duas inclinações. Compara o desenho da marca no lote com a referência integral e verifica que uma edificação opaca cobre a marca. `PLAYWRIGHT_MODULE` aceita o caminho de uma instalação existente.

@@ -39,6 +39,7 @@ import { resolveLotIdentity } from '../../utils/lotIdentity';
 import { SoldLotLocks } from './SoldLotLocks';
 import { ExternalLotFrames } from './ExternalLotFrames';
 import { EXTERNAL_LOT_PALETTE, externalLotUsesGrass, isExternalPresentationLot, lotPresentationLift } from '../../utils/externalLotPresentation';
+import { lotSurfaceDepthBias } from './groundMarkerProjection';
 import { createExternalLotStatusAttributes, updateExternalLotStatusAttributes } from '../../utils/externalLotStatus';
 import { installExternalLotPresentationDiagnostics, markExternalLotPresentationBatch } from '../../utils/externalLotPresentationDiagnostics';
 import { toCommercialPhase, type Coordinate } from '../../types';
@@ -1663,13 +1664,11 @@ function BatchedLots({
       return nonIndexed;
     });
     const vertexCount = sourceGeometries.reduce((sum, geometry) => sum + geometry.getAttribute('position').count, 0);
-    const material = publicPolicy ? new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -2 }) : new THREE.MeshStandardMaterial({
+    const material = publicPolicy ? new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false, ...lotSurfaceDepthBias }) : new THREE.MeshStandardMaterial({
       color: '#ffffff',
       roughness: 0.94,
       metalness: 0,
-      polygonOffset: true,
-      polygonOffsetFactor: -3,
-      polygonOffsetUnits: -2,
+      ...lotSurfaceDepthBias,
     });
     // Standard already receives the park's grain/roughness/normal detail below.
     // Avoid stacking a second procedural texture over the eligible grass.
