@@ -1,0 +1,63 @@
+{
+  "publicacao": "09fa5ae53aebf09e5d0a05d03fea62fb1e4fba14",
+  "telas": {
+    "Parque Completo": {
+      "desktop": {
+        "poses": 36,
+        "posesComVariasMarcas": 31,
+        "maiorDiferencaPx": 0.0,
+        "p95IntervaloRafMs": 16.8,
+        "fichaS18UsoFenasoja": true,
+        "fichaR35EmpresaAutorizada": true,
+        "chamadasNaVistaInicial": [
+          "public_park_manifest",
+          "public_park_track",
+          "public_park_geometry",
+          "public_park_inventory"
+        ]
+      },
+      "celular": {
+        "poses": 36,
+        "posesComVariasMarcas": 22,
+        "maiorDiferencaPx": 0.0,
+        "p95IntervaloRafMs": 16.7,
+        "fichaS18UsoFenasoja": true,
+        "fichaR35EmpresaAutorizada": true,
+        "chamadasNaVistaInicial": [
+          "public_park_manifest",
+          "public_park_track",
+          "public_park_inventory",
+          "public_park_geometry"
+        ]
+      }
+    },
+    "Exporural dedicada": {
+      "desktop": {
+        "poses": 18,
+        "posesComVariasMarcas": 17,
+        "maiorDiferencaPx": 0.0,
+        "p95IntervaloRafMs": 16.7,
+        "fichaS18UsoFenasoja": true,
+        "fichaR35EmpresaAutorizada": true,
+        "chamadasNaVistaInicial": [
+          "public_map_context",
+          "public_map_inventory",
+          "public_map_track"
+        ]
+      },
+      "celular": {
+        "poses": 18,
+        "posesComVariasMarcas": 12,
+        "maiorDiferencaPx": 0.0,
+        "p95IntervaloRafMs": 16.8,
+        "fichaS18UsoFenasoja": true,
+        "fichaR35EmpresaAutorizada": true,
+        "chamadasNaVistaInicial": [
+          "public_map_context",
+          "public_map_inventory",
+          "public_map_track"
+        ]
+      }
+    }
+  }
+}

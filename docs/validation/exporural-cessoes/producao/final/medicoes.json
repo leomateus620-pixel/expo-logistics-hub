@@ -1,0 +1,3114 @@
+{
+  "edicao": 2028,
+  "publicacao": "09fa5ae53aebf09e5d0a05d03fea62fb1e4fba14",
+  "telas": {
+    "Parque Completo": {
+      "antes": {
+        "desktop": {
+          "poses": 36,
+          "vistasComDuasOuMaisMarcas": 32,
+          "diferencaMaximaPx": 24.0,
+          "amostras": [
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 14,
+              "maiorPx": 21
+            },
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 8,
+              "menorPx": 26,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 4,
+              "menorPx": 10,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 8,
+              "maiorPx": 17.0
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 8,
+              "menorPx": 13,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 8,
+              "menorPx": 17.0,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 32,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 4,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 4,
+              "menorPx": 34.0,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 12.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 5,
+              "menorPx": 26,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 4,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 34,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 2,
+              "menorPx": 13,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 1,
+              "menorPx": 34.0,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 18,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 4,
+              "menorPx": 24,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 2,
+              "menorPx": 34.0,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "r29",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 20.0,
+              "maiorPx": 30.0
+            },
+            {
+              "fileira": "r29",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 2,
+              "menorPx": 34.0,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "r29",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 0,
+              "menorPx": null,
+              "maiorPx": null
+            },
+            {
+              "fileira": "r29",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 9,
+              "maiorPx": 22.0
+            },
+            {
+              "fileira": "r29",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 6,
+              "menorPx": 11,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "r29",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 1,
+              "menorPx": 28.0,
+              "maiorPx": 28.0
+            },
+            {
+              "fileira": "s18",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 34,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s18",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 4,
+              "menorPx": 34,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s18",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 3,
+              "menorPx": 34.0,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s18",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 21,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s18",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 4,
+              "menorPx": 34,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s18",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 3,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s24",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s24",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 3,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s24",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 1,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s24",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 20.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s24",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 4,
+              "menorPx": 28,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s24",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 2,
+              "menorPx": 34,
+              "maiorPx": 34
+            }
+          ],
+          "abriuFichas": true,
+          "chamadasNaVistaGeral": [
+            "public_park_manifest",
+            "public_park_track",
+            "public_park_geometry",
+            "public_park_inventory",
+            "public_park_marks"
+          ],
+          "p95IntervaloRafMs": 16.7,
+          "webglSaudavelAposGesto": true,
+          "novasTentativas": 0
+        },
+        "celular": {
+          "poses": 36,
+          "vistasComDuasOuMaisMarcas": 23,
+          "diferencaMaximaPx": 23.0,
+          "amostras": [
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 11.0,
+              "maiorPx": 16
+            },
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 8,
+              "menorPx": 20.0,
+              "maiorPx": 31
+            },
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 5,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 7,
+              "maiorPx": 12
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 8,
+              "menorPx": 11,
+              "maiorPx": 26.0
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 4,
+              "menorPx": 16,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 24,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 4,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 4,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 7,
+              "menorPx": 11.0,
+              "maiorPx": 26.0
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 6,
+              "menorPx": 14.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 4,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 1,
+              "menorPx": 34.0,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 1,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 0,
+              "menorPx": null,
+              "maiorPx": null
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 1,
+              "menorPx": 27.0,
+              "maiorPx": 27.0
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 1,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 0,
+              "menorPx": null,
+              "maiorPx": null
+            },
+            {
+              "fileira": "r29",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 16.0,
+              "maiorPx": 18
+            },
+            {
+              "fileira": "r29",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 1,
+              "menorPx": 33.0,
+              "maiorPx": 33.0
+            },
+            {
+              "fileira": "r29",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 0,
+              "menorPx": null,
+              "maiorPx": null
+            },
+            {
+              "fileira": "r29",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 8.0,
+              "maiorPx": 13.0
+            },
+            {
+              "fileira": "r29",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 2,
+              "menorPx": 16,
+              "maiorPx": 20
+            },
+            {
+              "fileira": "r29",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 1,
+              "menorPx": 27.0,
+              "maiorPx": 27.0
+            },
+            {
+              "fileira": "s18",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 25.0,
+              "maiorPx": 29
+            },
+            {
+              "fileira": "s18",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 3,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s18",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 3,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s18",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 17,
+              "maiorPx": 25
+            },
+            {
+              "fileira": "s18",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 3,
+              "menorPx": 30.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s18",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 3,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s24",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 2,
+              "menorPx": 11,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s24",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 1,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s24",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 1,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s24",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 2,
+              "menorPx": 26,
+              "maiorPx": 32.0
+            },
+            {
+              "fileira": "s24",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 1,
+              "menorPx": 34.0,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s24",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 1,
+              "menorPx": 34,
+              "maiorPx": 34
+            }
+          ],
+          "abriuFichas": true,
+          "chamadasNaVistaGeral": [
+            "public_park_manifest",
+            "public_park_track",
+            "public_park_geometry",
+            "public_park_inventory",
+            "public_park_marks"
+          ],
+          "p95IntervaloRafMs": 16.7,
+          "webglSaudavelAposGesto": true,
+          "novasTentativas": 0
+        }
+      },
+      "depois": {
+        "desktop": {
+          "poses": 36,
+          "vistasComDuasOuMaisMarcas": 31,
+          "diferencaMaximaPx": 0.0,
+          "amostras": [
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 14.52,
+              "maiorPx": 14.52
+            },
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 8,
+              "menorPx": 27.455,
+              "maiorPx": 27.455
+            },
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 3,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 11.016,
+              "maiorPx": 11.016
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 8,
+              "menorPx": 19.621,
+              "maiorPx": 19.621
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 8,
+              "menorPx": 27.55,
+              "maiorPx": 27.55
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 32.164,
+              "maiorPx": 32.164
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 4,
+              "menorPx": 34.0,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 4,
+              "menorPx": 34,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 20.689,
+              "maiorPx": 20.689
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 6,
+              "menorPx": 25.934,
+              "maiorPx": 25.934
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 4,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 34,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 2,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 1,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 23.628,
+              "maiorPx": 23.628
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 4,
+              "menorPx": 29.855,
+              "maiorPx": 29.855
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 1,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "r29",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 20.696,
+              "maiorPx": 20.696
+            },
+            {
+              "fileira": "r29",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 2,
+              "menorPx": 34,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "r29",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 0,
+              "menorPx": null,
+              "maiorPx": null
+            },
+            {
+              "fileira": "r29",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 12.787,
+              "maiorPx": 12.787
+            },
+            {
+              "fileira": "r29",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 6,
+              "menorPx": 16.755,
+              "maiorPx": 16.755
+            },
+            {
+              "fileira": "r29",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 1,
+              "menorPx": 18.104,
+              "maiorPx": 18.104
+            },
+            {
+              "fileira": "s18",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s18",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 4,
+              "menorPx": 34,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s18",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 3,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s18",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 30.122,
+              "maiorPx": 30.122
+            },
+            {
+              "fileira": "s18",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 4,
+              "menorPx": 34,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s18",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 3,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s24",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 34.0,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s24",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 3,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s24",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 1,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s24",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 27.079,
+              "maiorPx": 27.079
+            },
+            {
+              "fileira": "s24",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 4,
+              "menorPx": 34,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s24",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 2,
+              "menorPx": 34,
+              "maiorPx": 34
+            }
+          ],
+          "abriuFichas": true,
+          "chamadasNaVistaGeral": [
+            "public_park_manifest",
+            "public_park_track",
+            "public_park_geometry",
+            "public_park_inventory"
+          ],
+          "p95IntervaloRafMs": 16.8,
+          "webglSaudavelAposGesto": true,
+          "novasTentativas": 0
+        },
+        "celular": {
+          "poses": 36,
+          "vistasComDuasOuMaisMarcas": 22,
+          "diferencaMaximaPx": 0.0,
+          "amostras": [
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 11.207,
+              "maiorPx": 11.207
+            },
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 8,
+              "menorPx": 21.085,
+              "maiorPx": 21.085
+            },
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 5,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 8.117,
+              "maiorPx": 8.117
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 8,
+              "menorPx": 16.445,
+              "maiorPx": 16.445
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 4,
+              "menorPx": 24.296,
+              "maiorPx": 24.296
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 5,
+              "menorPx": 24.932,
+              "maiorPx": 24.932
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 4,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 4,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 7,
+              "menorPx": 16.873,
+              "maiorPx": 16.873
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 6,
+              "menorPx": 26.098,
+              "maiorPx": 26.098
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 4,
+              "menorPx": 33.755,
+              "maiorPx": 33.755
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 1,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 1,
+              "menorPx": 34.0,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 0,
+              "menorPx": null,
+              "maiorPx": null
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 1,
+              "menorPx": 24.627,
+              "maiorPx": 24.627
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 1,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 0,
+              "menorPx": null,
+              "maiorPx": null
+            },
+            {
+              "fileira": "r29",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 16.019,
+              "maiorPx": 16.019
+            },
+            {
+              "fileira": "r29",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 1,
+              "menorPx": 34.0,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "r29",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 0,
+              "menorPx": null,
+              "maiorPx": null
+            },
+            {
+              "fileira": "r29",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 11.233,
+              "maiorPx": 11.233
+            },
+            {
+              "fileira": "r29",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 2,
+              "menorPx": 17.656,
+              "maiorPx": 17.656
+            },
+            {
+              "fileira": "r29",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 1,
+              "menorPx": 28.994,
+              "maiorPx": 28.994
+            },
+            {
+              "fileira": "s18",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 26.837,
+              "maiorPx": 26.837
+            },
+            {
+              "fileira": "s18",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 3,
+              "menorPx": 34.0,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s18",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 3,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s18",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 23.902,
+              "maiorPx": 23.902
+            },
+            {
+              "fileira": "s18",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 3,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s18",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 3,
+              "menorPx": 34.0,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s24",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 1,
+              "menorPx": 34.0,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s24",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 1,
+              "menorPx": 34.0,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s24",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 1,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s24",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 2,
+              "menorPx": 26.681,
+              "maiorPx": 26.681
+            },
+            {
+              "fileira": "s24",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 1,
+              "menorPx": 34.0,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s24",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 1,
+              "menorPx": 34,
+              "maiorPx": 34
+            }
+          ],
+          "abriuFichas": true,
+          "chamadasNaVistaGeral": [
+            "public_park_manifest",
+            "public_park_track",
+            "public_park_inventory",
+            "public_park_geometry"
+          ],
+          "p95IntervaloRafMs": 16.7,
+          "webglSaudavelAposGesto": true,
+          "novasTentativas": 0
+        }
+      }
+    },
+    "Exporural dedicada": {
+      "antes": {
+        "desktop": {
+          "poses": 18,
+          "vistasComDuasOuMaisMarcas": 17,
+          "diferencaMaximaPx": 26.0,
+          "amostras": [
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 12.0,
+              "maiorPx": 18.0
+            },
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 8,
+              "menorPx": 22,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 4,
+              "menorPx": 8.0,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 7.0,
+              "maiorPx": 14.0
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 8,
+              "menorPx": 11.0,
+              "maiorPx": 31
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 8,
+              "menorPx": 15.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 27,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 4,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 4,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 10.0,
+              "maiorPx": 29
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 5,
+              "menorPx": 22.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 4,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 3,
+              "menorPx": 11.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 1,
+              "menorPx": 34.0,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 15.0,
+              "maiorPx": 29.0
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 4,
+              "menorPx": 21,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 2,
+              "menorPx": 33.0,
+              "maiorPx": 34
+            }
+          ],
+          "abriuFichas": true,
+          "chamadasNaVistaGeral": [
+            "public_map_context",
+            "public_map_inventory",
+            "public_map_track",
+            "commercial-sale-logo-urls"
+          ],
+          "p95IntervaloRafMs": 16.7,
+          "webglSaudavelAposGesto": true,
+          "novasTentativas": 1
+        },
+        "celular": {
+          "poses": 18,
+          "vistasComDuasOuMaisMarcas": 12,
+          "diferencaMaximaPx": 21.0,
+          "amostras": [
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 10,
+              "maiorPx": 16
+            },
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 8,
+              "menorPx": 20,
+              "maiorPx": 30
+            },
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 5,
+              "menorPx": 33,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 6,
+              "maiorPx": 12
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 8,
+              "menorPx": 11.0,
+              "maiorPx": 25
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 4,
+              "menorPx": 15.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 24,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 4,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 4,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 7,
+              "menorPx": 10,
+              "maiorPx": 25
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 6,
+              "menorPx": 13,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 4,
+              "menorPx": 34,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 1,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 1,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 0,
+              "menorPx": null,
+              "maiorPx": null
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 1,
+              "menorPx": 26.0,
+              "maiorPx": 26.0
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 1,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 0,
+              "menorPx": null,
+              "maiorPx": null
+            }
+          ],
+          "abriuFichas": true,
+          "chamadasNaVistaGeral": [
+            "public_map_context",
+            "public_map_inventory",
+            "public_map_track",
+            "commercial-sale-logo-urls"
+          ],
+          "p95IntervaloRafMs": 16.7,
+          "webglSaudavelAposGesto": true,
+          "novasTentativas": 1
+        }
+      },
+      "depois": {
+        "desktop": {
+          "poses": 18,
+          "vistasComDuasOuMaisMarcas": 17,
+          "diferencaMaximaPx": 0.0,
+          "amostras": [
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 12.414,
+              "maiorPx": 12.414
+            },
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 8,
+              "menorPx": 23.472,
+              "maiorPx": 23.472
+            },
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 3,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 9.418,
+              "maiorPx": 9.418
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 8,
+              "menorPx": 16.774,
+              "maiorPx": 16.774
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 8,
+              "menorPx": 23.552,
+              "maiorPx": 23.552
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 27.497,
+              "maiorPx": 27.497
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 4,
+              "menorPx": 34.0,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 4,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 17.687,
+              "maiorPx": 17.687
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 6,
+              "menorPx": 22.172,
+              "maiorPx": 22.172
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 4,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 2,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 1,
+              "menorPx": 34.0,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 20.199,
+              "maiorPx": 20.199
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 4,
+              "menorPx": 25.523,
+              "maiorPx": 25.523
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 2,
+              "menorPx": 30.317,
+              "maiorPx": 30.317
+            }
+          ],
+          "abriuFichas": true,
+          "chamadasNaVistaGeral": [
+            "public_map_context",
+            "public_map_inventory",
+            "public_map_track"
+          ],
+          "p95IntervaloRafMs": 16.7,
+          "webglSaudavelAposGesto": true,
+          "novasTentativas": 0
+        },
+        "celular": {
+          "poses": 18,
+          "vistasComDuasOuMaisMarcas": 12,
+          "diferencaMaximaPx": 0.0,
+          "amostras": [
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 10.845,
+              "maiorPx": 10.845
+            },
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 8,
+              "menorPx": 20.404,
+              "maiorPx": 20.404
+            },
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 5,
+              "menorPx": 34,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 7.855,
+              "maiorPx": 7.855
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 8,
+              "menorPx": 15.914,
+              "maiorPx": 15.914
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 4,
+              "menorPx": 23.511,
+              "maiorPx": 23.511
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 5,
+              "menorPx": 24.128,
+              "maiorPx": 24.128
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 4,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 4,
+              "menorPx": 34,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 7,
+              "menorPx": 16.329,
+              "maiorPx": 16.329
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 6,
+              "menorPx": 25.255,
+              "maiorPx": 25.255
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 4,
+              "menorPx": 32.445,
+              "maiorPx": 32.445
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 1,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 1,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 0,
+              "menorPx": null,
+              "maiorPx": null
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 1,
+              "menorPx": 23.831,
+              "maiorPx": 23.831
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 1,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 0,
+              "menorPx": null,
+              "maiorPx": null
+            }
+          ],
+          "abriuFichas": true,
+          "chamadasNaVistaGeral": [
+            "public_map_context",
+            "public_map_inventory",
+            "public_map_track"
+          ],
+          "p95IntervaloRafMs": 16.8,
+          "webglSaudavelAposGesto": true,
+          "novasTentativas": 0
+        }
+      }
+    },
+    "Gestão": {
+      "antes": {
+        "desktop": {
+          "poses": 36,
+          "vistasComDuasOuMaisMarcas": 32,
+          "diferencaMaximaPx": 21.0,
+          "amostras": [
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 16.0,
+              "maiorPx": 24.0
+            },
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 8,
+              "menorPx": 30.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 4,
+              "menorPx": 30.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 4,
+              "menorPx": 29.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 4,
+              "menorPx": 17.0,
+              "maiorPx": 21
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 10,
+              "maiorPx": 16
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 8,
+              "menorPx": 8.0,
+              "maiorPx": 14.0
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 8,
+              "menorPx": 7.0,
+              "maiorPx": 12.0
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 13.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 5,
+              "menorPx": 29.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 4,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 2,
+              "menorPx": 15,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 1,
+              "menorPx": 34.0,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 20.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 4,
+              "menorPx": 27,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 2,
+              "menorPx": 24,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "r29",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 22.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "r29",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 2,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "r29",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 0,
+              "menorPx": null,
+              "maiorPx": null
+            },
+            {
+              "fileira": "r29",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 10,
+              "maiorPx": 25.0
+            },
+            {
+              "fileira": "r29",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 6,
+              "menorPx": 13.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "r29",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 1,
+              "menorPx": 31.0,
+              "maiorPx": 31.0
+            },
+            {
+              "fileira": "s18",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s18",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 4,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s18",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 3,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s18",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 24.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s18",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 4,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s18",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 3,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s24",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s24",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 3,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s24",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 1,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s24",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 23,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s24",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 4,
+              "menorPx": 32.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s24",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 2,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            }
+          ],
+          "webglSaudavel": true
+        },
+        "celular": {
+          "poses": 36,
+          "vistasComDuasOuMaisMarcas": 19,
+          "diferencaMaximaPx": 24,
+          "amostras": [
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 12,
+              "maiorPx": 19
+            },
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 8,
+              "menorPx": 23.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 5,
+              "menorPx": 34,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 17,
+              "maiorPx": 24.0
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 4,
+              "menorPx": 11.0,
+              "maiorPx": 15
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 6,
+              "menorPx": 6,
+              "maiorPx": 7
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 2,
+              "menorPx": 6,
+              "maiorPx": 6
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 0,
+              "menorPx": null,
+              "maiorPx": null
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 0,
+              "menorPx": null,
+              "maiorPx": null
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 0,
+              "menorPx": null,
+              "maiorPx": null
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 6,
+              "menorPx": 10,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 4,
+              "menorPx": 34,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 1,
+              "menorPx": 34.0,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 1,
+              "menorPx": 34.0,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 0,
+              "menorPx": null,
+              "maiorPx": null
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 1,
+              "menorPx": 31.0,
+              "maiorPx": 31.0
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 1,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 0,
+              "menorPx": null,
+              "maiorPx": null
+            },
+            {
+              "fileira": "r29",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 19.0,
+              "maiorPx": 21
+            },
+            {
+              "fileira": "r29",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 1,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "r29",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 0,
+              "menorPx": null,
+              "maiorPx": null
+            },
+            {
+              "fileira": "r29",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 9,
+              "maiorPx": 14.0
+            },
+            {
+              "fileira": "r29",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 2,
+              "menorPx": 19.0,
+              "maiorPx": 23
+            },
+            {
+              "fileira": "r29",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 1,
+              "menorPx": 30,
+              "maiorPx": 30
+            },
+            {
+              "fileira": "s18",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 20,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s18",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 3,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s18",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 3,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s18",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 11,
+              "maiorPx": 28
+            },
+            {
+              "fileira": "s18",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 3,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s18",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 3,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s24",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 1,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s24",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 1,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s24",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 1,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s24",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 2,
+              "menorPx": 29,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s24",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 1,
+              "menorPx": 34.0,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s24",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 1,
+              "menorPx": 34,
+              "maiorPx": 34
+            }
+          ],
+          "webglSaudavel": true
+        }
+      },
+      "depois": {
+        "desktop": {
+          "poses": 36,
+          "vistasComDuasOuMaisMarcas": 31,
+          "diferencaMaximaPx": 0.0,
+          "amostras": [
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 16.4,
+              "maiorPx": 16.4
+            },
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 8,
+              "menorPx": 31.009,
+              "maiorPx": 31.009
+            },
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 4,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 4,
+              "menorPx": 27.442,
+              "maiorPx": 27.442
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 4,
+              "menorPx": 14.669,
+              "maiorPx": 14.669
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 11.331,
+              "maiorPx": 11.331
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 8,
+              "menorPx": 9.219,
+              "maiorPx": 9.219
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 8,
+              "menorPx": 7.918,
+              "maiorPx": 7.918
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 23.367,
+              "maiorPx": 23.367
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 6,
+              "menorPx": 29.292,
+              "maiorPx": 29.292
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 4,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 2,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 1,
+              "menorPx": 34.0,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 26.686,
+              "maiorPx": 26.686
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 4,
+              "menorPx": 33.72,
+              "maiorPx": 33.72
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 1,
+              "menorPx": 34.0,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "r29",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 23.376,
+              "maiorPx": 23.376
+            },
+            {
+              "fileira": "r29",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 2,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "r29",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 0,
+              "menorPx": null,
+              "maiorPx": null
+            },
+            {
+              "fileira": "r29",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 14.443,
+              "maiorPx": 14.443
+            },
+            {
+              "fileira": "r29",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 6,
+              "menorPx": 18.923,
+              "maiorPx": 18.923
+            },
+            {
+              "fileira": "r29",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 1,
+              "menorPx": 20.447,
+              "maiorPx": 20.447
+            },
+            {
+              "fileira": "s18",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s18",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 4,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s18",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 3,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s18",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s18",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 4,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s18",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 3,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s24",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s24",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 3,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s24",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 1,
+              "menorPx": 34.0,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s24",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 30.583,
+              "maiorPx": 30.583
+            },
+            {
+              "fileira": "s24",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 4,
+              "menorPx": 34,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s24",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 2,
+              "menorPx": 34,
+              "maiorPx": 34
+            }
+          ],
+          "webglSaudavel": true
+        },
+        "celular": {
+          "poses": 36,
+          "vistasComDuasOuMaisMarcas": 22,
+          "diferencaMaximaPx": 0.0,
+          "amostras": [
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 12.805,
+              "maiorPx": 12.805
+            },
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 8,
+              "menorPx": 24.091,
+              "maiorPx": 24.091
+            },
+            {
+              "fileira": "rs",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 6,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 15.102,
+              "maiorPx": 15.102
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 4,
+              "menorPx": 9.705,
+              "maiorPx": 9.705
+            },
+            {
+              "fileira": "rs",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 8,
+              "menorPx": 4.625,
+              "maiorPx": 4.625
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 8,
+              "menorPx": 3.681,
+              "maiorPx": 3.681
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 8,
+              "menorPx": 3.114,
+              "maiorPx": 3.114
+            },
+            {
+              "fileira": "r69",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 8,
+              "menorPx": 2.783,
+              "maiorPx": 2.783
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 7,
+              "menorPx": 19.279,
+              "maiorPx": 19.279
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 5,
+              "menorPx": 29.818,
+              "maiorPx": 29.818
+            },
+            {
+              "fileira": "r69",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 4,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 1,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 1,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s25",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 0,
+              "menorPx": null,
+              "maiorPx": null
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 1,
+              "menorPx": 28.137,
+              "maiorPx": 28.137
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 1,
+              "menorPx": 34.0,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s25",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 0,
+              "menorPx": null,
+              "maiorPx": null
+            },
+            {
+              "fileira": "r29",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 19.105,
+              "maiorPx": 19.105
+            },
+            {
+              "fileira": "r29",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 1,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "r29",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 0,
+              "menorPx": null,
+              "maiorPx": null
+            },
+            {
+              "fileira": "r29",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 12.834,
+              "maiorPx": 12.834
+            },
+            {
+              "fileira": "r29",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 2,
+              "menorPx": 20.173,
+              "maiorPx": 20.173
+            },
+            {
+              "fileira": "r29",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 1,
+              "menorPx": 33.127,
+              "maiorPx": 33.127
+            },
+            {
+              "fileira": "s18",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 30.668,
+              "maiorPx": 30.668
+            },
+            {
+              "fileira": "s18",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 3,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s18",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 3,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s18",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 4,
+              "menorPx": 27.309,
+              "maiorPx": 27.309
+            },
+            {
+              "fileira": "s18",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 3,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s18",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 3,
+              "menorPx": 34.0,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s24",
+              "vista": "aerea",
+              "zoom": "longe",
+              "marcasSimultaneas": 1,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s24",
+              "vista": "aerea",
+              "zoom": "medio",
+              "marcasSimultaneas": 1,
+              "menorPx": 34.0,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s24",
+              "vista": "aerea",
+              "zoom": "perto",
+              "marcasSimultaneas": 1,
+              "menorPx": 34,
+              "maiorPx": 34
+            },
+            {
+              "fileira": "s24",
+              "vista": "inclinada",
+              "zoom": "longe",
+              "marcasSimultaneas": 2,
+              "menorPx": 30.485,
+              "maiorPx": 30.485
+            },
+            {
+              "fileira": "s24",
+              "vista": "inclinada",
+              "zoom": "medio",
+              "marcasSimultaneas": 1,
+              "menorPx": 34.0,
+              "maiorPx": 34.0
+            },
+            {
+              "fileira": "s24",
+              "vista": "inclinada",
+              "zoom": "perto",
+              "marcasSimultaneas": 1,
+              "menorPx": 34,
+              "maiorPx": 34
+            }
+          ],
+          "webglSaudavel": true
+        }
+      }
+    }
+  },
+  "celular": "Chrome emulado, 390 × 844",
+  "desktop": "Chrome, 1280 × 760",
+  "areas": [
+    "Exporural",
+    "Indústria, Comércio e Serviços — área externa",
+    "Espaço do Automóvel"
+  ],
+  "pavilhoes": [
+    1,
+    3,
+    5,
+    8,
+    12,
+    13,
+    14
+  ],
+  "homologacao": {
+    "pavilhoes": {
+      "desktop": [
+        1,
+        3,
+        5,
+        8,
+        12,
+        13,
+        14
+      ],
+      "celular": [
+        1,
+        3,
+        5,
+        8,
+        12,
+        13,
+        14
+      ]
+    },
+    "semWebGL": true,
+    "trocaRapida": true,
+    "redeIndisponivel": true,
+    "erros": []
+  }
+}

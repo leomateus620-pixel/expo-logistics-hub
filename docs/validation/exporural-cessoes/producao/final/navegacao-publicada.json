@@ -1,0 +1,130 @@
+{
+  "desktop": {
+    "setores": [
+      {
+        "nome": "Exporural",
+        "linhas": 108,
+        "canvas": 0
+      },
+      {
+        "nome": "Indústria, Comércio e Serviços — área externa",
+        "linhas": 105,
+        "canvas": 0
+      },
+      {
+        "nome": "Espaço do Automóvel",
+        "linhas": 64,
+        "canvas": 0
+      }
+    ],
+    "pavilhoes": [
+      {
+        "numero": 1,
+        "canvasPronto": 1,
+        "linhas": 190,
+        "fichaAbriu": true
+      },
+      {
+        "numero": 3,
+        "canvasPronto": 1,
+        "linhas": 214,
+        "fichaAbriu": true
+      },
+      {
+        "numero": 5,
+        "canvasPronto": 1,
+        "linhas": 81,
+        "fichaAbriu": true
+      },
+      {
+        "numero": 8,
+        "canvasPronto": 1,
+        "linhas": 114,
+        "fichaAbriu": true
+      },
+      {
+        "numero": 12,
+        "canvasPronto": 1,
+        "linhas": 258,
+        "fichaAbriu": true
+      },
+      {
+        "numero": 13,
+        "canvasPronto": 1,
+        "linhas": 104,
+        "fichaAbriu": true
+      },
+      {
+        "numero": 14,
+        "canvasPronto": 1,
+        "linhas": 186,
+        "fichaAbriu": true
+      }
+    ],
+    "erros": 0
+  },
+  "celular": {
+    "setores": [
+      {
+        "nome": "Exporural",
+        "linhas": 108,
+        "canvas": 0
+      },
+      {
+        "nome": "Indústria, Comércio e Serviços — área externa",
+        "linhas": 105,
+        "canvas": 0
+      },
+      {
+        "nome": "Espaço do Automóvel",
+        "linhas": 64,
+        "canvas": 0
+      }
+    ],
+    "pavilhoes": [
+      {
+        "numero": 1,
+        "canvasPronto": 1,
+        "linhas": 190,
+        "fichaAbriu": true
+      },
+      {
+        "numero": 3,
+        "canvasPronto": 1,
+        "linhas": 214,
+        "fichaAbriu": true
+      },
+      {
+        "numero": 5,
+        "canvasPronto": 1,
+        "linhas": 81,
+        "fichaAbriu": true
+      },
+      {
+        "numero": 8,
+        "canvasPronto": 1,
+        "linhas": 114,
+        "fichaAbriu": true
+      },
+      {
+        "numero": 12,
+        "canvasPronto": 1,
+        "linhas": 258,
+        "fichaAbriu": true
+      },
+      {
+        "numero": 13,
+        "canvasPronto": 1,
+        "linhas": 104,
+        "fichaAbriu": true
+      },
+      {
+        "numero": 14,
+        "canvasPronto": 1,
+        "linhas": 186,
+        "fichaAbriu": true
+      }
+    ],
+    "erros": 0
+  }
+}

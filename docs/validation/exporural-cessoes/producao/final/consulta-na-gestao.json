@@ -1,0 +1,87 @@
+{
+  "fichas": [
+    {
+      "cor": "rgb(23, 74, 120)",
+      "corIcone": "rgb(23, 74, 120)",
+      "destinacao": "Fenasoja · Encerramento da Colheita Nacional da Soja",
+      "lote": "Lote 18 · Quadra S · Exporural",
+      "selo": "Uso Fenasoja"
+    },
+    {
+      "cor": "rgb(23, 74, 120)",
+      "corIcone": "rgb(23, 74, 120)",
+      "destinacao": "Fenasoja · Encerramento da Colheita Nacional da Soja",
+      "lote": "Lote 19 · Quadra S · Exporural",
+      "selo": "Uso Fenasoja"
+    },
+    {
+      "cor": "rgb(23, 74, 120)",
+      "corIcone": "rgb(23, 74, 120)",
+      "destinacao": "Fenasoja · Encerramento da Colheita Nacional da Soja",
+      "lote": "Lote 20 · Quadra S · Exporural",
+      "selo": "Uso Fenasoja"
+    },
+    {
+      "cor": "rgb(23, 74, 120)",
+      "corIcone": "rgb(23, 74, 120)",
+      "destinacao": "Fenasoja · QG da Exporural",
+      "lote": "Lote 24 · Quadra S · Exporural",
+      "selo": "Uso Fenasoja"
+    }
+  ],
+  "dashboard": {
+    "areasExternas": true,
+    "blocoDeCessoes": false,
+    "temAcessar": true,
+    "intervaloCssPx": 16
+  },
+  "operacoes": [
+    {
+      "operacao": "Espaço Palco Semear",
+      "historico": true,
+      "instrumento": true,
+      "lotes": [
+        "Q-R-69",
+        "Q-R-70",
+        "Q-R-71",
+        "Q-R-72"
+      ],
+      "situacao": true
+    },
+    {
+      "operacao": "Emater Ascar",
+      "historico": true,
+      "instrumento": true,
+      "lotes": [
+        "Q-S-25",
+        "Q-S-26",
+        "Q-V-01",
+        "Q-V-02",
+        "Q-V-03",
+        "Q-V-04",
+        "Q-V-05"
+      ],
+      "situacao": true
+    },
+    {
+      "operacao": "Encerramento da Colheita Nacional da Soja",
+      "historico": true,
+      "instrumento": true,
+      "lotes": [
+        "Q-S-18",
+        "Q-S-19",
+        "Q-S-20"
+      ],
+      "situacao": true
+    },
+    {
+      "operacao": "QG da Exporural",
+      "historico": true,
+      "instrumento": true,
+      "lotes": [
+        "Q-S-24"
+      ],
+      "situacao": true
+    }
+  ]
+}

@@ -1,0 +1,379 @@
+{
+  "antes": [
+    {
+      "device": "desktop",
+      "view": "mapa",
+      "cache": "frio",
+      "ms": 6767,
+      "bytes": 2113609,
+      "bundle": "index-CYaWokXp.js",
+      "canvases": 1
+    },
+    {
+      "device": "desktop",
+      "view": "mapa",
+      "cache": "quente",
+      "ms": 4880,
+      "bytes": 805347,
+      "bundle": "index-CYaWokXp.js",
+      "canvases": 1
+    },
+    {
+      "device": "desktop",
+      "view": "lista",
+      "cache": "frio",
+      "ms": 3014,
+      "bytes": 331772,
+      "bundle": "index-CYaWokXp.js",
+      "canvases": 0
+    },
+    {
+      "device": "desktop",
+      "view": "lista",
+      "cache": "quente",
+      "ms": 1983,
+      "bytes": 45585,
+      "bundle": "index-CYaWokXp.js",
+      "canvases": 0
+    },
+    {
+      "device": "celular",
+      "view": "mapa",
+      "cache": "frio",
+      "ms": 5975,
+      "bytes": 2113097,
+      "bundle": "index-CYaWokXp.js",
+      "canvases": 1
+    },
+    {
+      "device": "celular",
+      "view": "mapa",
+      "cache": "quente",
+      "ms": 4733,
+      "bytes": 805324,
+      "bundle": "index-CYaWokXp.js",
+      "canvases": 1
+    },
+    {
+      "device": "celular",
+      "view": "lista",
+      "cache": "frio",
+      "ms": 2987,
+      "bytes": 331648,
+      "bundle": "index-CYaWokXp.js",
+      "canvases": 0
+    },
+    {
+      "device": "celular",
+      "view": "lista",
+      "cache": "quente",
+      "ms": 1922,
+      "bytes": 45535,
+      "bundle": "index-CYaWokXp.js",
+      "canvases": 0
+    }
+  ],
+  "publicado": [
+    [
+      {
+        "device": "desktop",
+        "view": "mapa",
+        "cache": "frio",
+        "ms": 13901,
+        "bytes": 1411673,
+        "bundle": "index-DKXiM25c.js",
+        "canvases": 1
+      },
+      {
+        "device": "desktop",
+        "view": "mapa",
+        "cache": "quente",
+        "ms": 4767,
+        "bytes": 579389,
+        "bundle": "index-DKXiM25c.js",
+        "canvases": 1
+      },
+      {
+        "device": "desktop",
+        "view": "lista",
+        "cache": "frio",
+        "ms": 2470,
+        "bytes": 347218,
+        "bundle": "index-DKXiM25c.js",
+        "canvases": 0
+      },
+      {
+        "device": "desktop",
+        "view": "lista",
+        "cache": "quente",
+        "ms": 1928,
+        "bytes": 45515,
+        "bundle": "index-DKXiM25c.js",
+        "canvases": 0
+      },
+      {
+        "device": "celular",
+        "view": "mapa",
+        "cache": "frio",
+        "ms": 5097,
+        "bytes": 2075809,
+        "bundle": "index-DKXiM25c.js",
+        "canvases": 1
+      },
+      {
+        "device": "celular",
+        "view": "mapa",
+        "cache": "quente",
+        "ms": 4186,
+        "bytes": 753693,
+        "bundle": "index-DKXiM25c.js",
+        "canvases": 1
+      },
+      {
+        "device": "celular",
+        "view": "lista",
+        "cache": "frio",
+        "ms": 2494,
+        "bytes": 347918,
+        "bundle": "index-DKXiM25c.js",
+        "canvases": 0
+      },
+      {
+        "device": "celular",
+        "view": "lista",
+        "cache": "quente",
+        "ms": 1914,
+        "bytes": 45518,
+        "bundle": "index-DKXiM25c.js",
+        "canvases": 0
+      }
+    ],
+    [
+      {
+        "device": "desktop",
+        "view": "mapa",
+        "cache": "frio",
+        "ms": 6634,
+        "bytes": 2097408,
+        "bundle": "index-DKXiM25c.js",
+        "canvases": 1
+      },
+      {
+        "device": "desktop",
+        "view": "mapa",
+        "cache": "quente",
+        "ms": 4246,
+        "bytes": 775138,
+        "bundle": "index-DKXiM25c.js",
+        "canvases": 1
+      },
+      {
+        "device": "desktop",
+        "view": "lista",
+        "cache": "frio",
+        "ms": 2472,
+        "bytes": 347267,
+        "bundle": "index-DKXiM25c.js",
+        "canvases": 0
+      },
+      {
+        "device": "desktop",
+        "view": "lista",
+        "cache": "quente",
+        "ms": 2402,
+        "bytes": 45518,
+        "bundle": "index-DKXiM25c.js",
+        "canvases": 0
+      },
+      {
+        "device": "celular",
+        "view": "mapa",
+        "cache": "frio",
+        "ms": 5649,
+        "bytes": 2097110,
+        "bundle": "index-DKXiM25c.js",
+        "canvases": 1
+      },
+      {
+        "device": "celular",
+        "view": "mapa",
+        "cache": "quente",
+        "ms": 4592,
+        "bytes": 775141,
+        "bundle": "index-DKXiM25c.js",
+        "canvases": 1
+      },
+      {
+        "device": "celular",
+        "view": "lista",
+        "cache": "frio",
+        "ms": 2509,
+        "bytes": 347298,
+        "bundle": "index-DKXiM25c.js",
+        "canvases": 0
+      },
+      {
+        "device": "celular",
+        "view": "lista",
+        "cache": "quente",
+        "ms": 2410,
+        "bytes": 44823,
+        "bundle": "index-DKXiM25c.js",
+        "canvases": 0
+      }
+    ],
+    [
+      {
+        "device": "desktop",
+        "view": "mapa",
+        "cache": "frio",
+        "ms": 5423,
+        "bytes": 2097235,
+        "bundle": "index-DKXiM25c.js",
+        "canvases": 1
+      },
+      {
+        "device": "desktop",
+        "view": "mapa",
+        "cache": "quente",
+        "ms": 4289,
+        "bytes": 774354,
+        "bundle": "index-DKXiM25c.js",
+        "canvases": 1
+      },
+      {
+        "device": "desktop",
+        "view": "lista",
+        "cache": "frio",
+        "ms": 2481,
+        "bytes": 347878,
+        "bundle": "index-DKXiM25c.js",
+        "canvases": 0
+      },
+      {
+        "device": "desktop",
+        "view": "lista",
+        "cache": "quente",
+        "ms": 1918,
+        "bytes": 45531,
+        "bundle": "index-DKXiM25c.js",
+        "canvases": 0
+      },
+      {
+        "device": "celular",
+        "view": "mapa",
+        "cache": "frio",
+        "ms": 5100,
+        "bytes": 2097307,
+        "bundle": "index-DKXiM25c.js",
+        "canvases": 1
+      },
+      {
+        "device": "celular",
+        "view": "mapa",
+        "cache": "quente",
+        "ms": 4651,
+        "bytes": 774439,
+        "bundle": "index-DKXiM25c.js",
+        "canvases": 1
+      },
+      {
+        "device": "celular",
+        "view": "lista",
+        "cache": "frio",
+        "ms": 2469,
+        "bytes": 349052,
+        "bundle": "index-DKXiM25c.js",
+        "canvases": 0
+      },
+      {
+        "device": "celular",
+        "view": "lista",
+        "cache": "quente",
+        "ms": 1915,
+        "bytes": 45515,
+        "bundle": "index-DKXiM25c.js",
+        "canvases": 0
+      }
+    ]
+  ],
+  "resumoPublicado": [
+    {
+      "device": "desktop",
+      "view": "mapa",
+      "cache": "frio",
+      "medianaMs": 6634,
+      "minimoMs": 5423,
+      "maximoMs": 13901,
+      "medianaBytes": 2097235
+    },
+    {
+      "device": "desktop",
+      "view": "mapa",
+      "cache": "quente",
+      "medianaMs": 4289,
+      "minimoMs": 4246,
+      "maximoMs": 4767,
+      "medianaBytes": 774354
+    },
+    {
+      "device": "desktop",
+      "view": "lista",
+      "cache": "frio",
+      "medianaMs": 2472,
+      "minimoMs": 2470,
+      "maximoMs": 2481,
+      "medianaBytes": 347267
+    },
+    {
+      "device": "desktop",
+      "view": "lista",
+      "cache": "quente",
+      "medianaMs": 1928,
+      "minimoMs": 1918,
+      "maximoMs": 2402,
+      "medianaBytes": 45518
+    },
+    {
+      "device": "celular",
+      "view": "mapa",
+      "cache": "frio",
+      "medianaMs": 5100,
+      "minimoMs": 5097,
+      "maximoMs": 5649,
+      "medianaBytes": 2097110
+    },
+    {
+      "device": "celular",
+      "view": "mapa",
+      "cache": "quente",
+      "medianaMs": 4592,
+      "minimoMs": 4186,
+      "maximoMs": 4651,
+      "medianaBytes": 774439
+    },
+    {
+      "device": "celular",
+      "view": "lista",
+      "cache": "frio",
+      "medianaMs": 2494,
+      "minimoMs": 2469,
+      "maximoMs": 2509,
+      "medianaBytes": 347918
+    },
+    {
+      "device": "celular",
+      "view": "lista",
+      "cache": "quente",
+      "medianaMs": 1915,
+      "minimoMs": 1914,
+      "maximoMs": 2410,
+      "medianaBytes": 45515
+    }
+  ],
+  "amostrasPorCondicao": {
+    "antes": 1,
+    "publicado": 3
+  },
+  "rede": "Domínio oficial, conexão real sem limitação artificial, Chrome no mesmo Mac. Celular emulado."
+}

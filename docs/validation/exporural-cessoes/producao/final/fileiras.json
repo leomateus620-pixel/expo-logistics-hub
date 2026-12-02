@@ -1,0 +1,62 @@
+{
+  "Parque Completo": {
+    "antes": {
+      "posesVerificadas": 72,
+      "dezMarcasDentroDosPropriosLotes": true,
+      "deslocamentoMaximoDasAncoras": 0,
+      "distanciaMaximaAoEixoEntreExtremos": {
+        "R69–R72": 1.364144,
+        "S18–S20": 1.843364
+      }
+    },
+    "depois": {
+      "posesVerificadas": 72,
+      "dezMarcasDentroDosPropriosLotes": true,
+      "deslocamentoMaximoDasAncoras": 0,
+      "distanciaMaximaAoEixoEntreExtremos": {
+        "R69–R72": 0.0,
+        "S18–S20": 0.0
+      }
+    }
+  },
+  "Gestão": {
+    "antes": {
+      "posesVerificadas": 72,
+      "dezMarcasDentroDosPropriosLotes": true,
+      "deslocamentoMaximoDasAncoras": 0,
+      "distanciaMaximaAoEixoEntreExtremos": {
+        "R69–R72": 1.364116,
+        "S18–S20": 1.843344
+      }
+    },
+    "depois": {
+      "posesVerificadas": 72,
+      "dezMarcasDentroDosPropriosLotes": true,
+      "deslocamentoMaximoDasAncoras": 0,
+      "distanciaMaximaAoEixoEntreExtremos": {
+        "R69–R72": 0.0,
+        "S18–S20": 0.0
+      }
+    }
+  },
+  "Exporural dedicada": {
+    "antes": {
+      "posesVerificadas": 36,
+      "dezMarcasDentroDosPropriosLotes": true,
+      "deslocamentoMaximoDasAncoras": 0,
+      "distanciaMaximaAoEixoEntreExtremos": {
+        "R69–R72": 1.364116,
+        "S18–S20": 1.843344
+      }
+    },
+    "depois": {
+      "posesVerificadas": 36,
+      "dezMarcasDentroDosPropriosLotes": true,
+      "deslocamentoMaximoDasAncoras": 0,
+      "distanciaMaximaAoEixoEntreExtremos": {
+        "R69–R72": 0.0,
+        "S18–S20": 0.0
+      }
+    }
+  }
+}
