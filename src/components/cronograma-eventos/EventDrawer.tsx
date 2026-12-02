@@ -88,6 +88,7 @@ interface EventDrawerProps {
   historyError?: unknown;
   canViewHistory?: boolean;
   meetingIntelligence?: AgendaMeetingContext;
+  canEditLinks?: boolean;
 }
 
 
@@ -108,6 +109,7 @@ export function EventDrawer({
   historyError,
   canViewHistory = false,
   meetingIntelligence,
+  canEditLinks = true,
 }: EventDrawerProps) {
   const [editMode, setEditMode] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -296,6 +298,7 @@ export function EventDrawer({
             {editMode ? (
               <EventForm
                 event={event}
+                canEditLinks={canEditLinks}
                 formId="cronograma-drawer-edit-form"
                 onSubmit={handleSave}
                 onCancel={handleCancelEdit}

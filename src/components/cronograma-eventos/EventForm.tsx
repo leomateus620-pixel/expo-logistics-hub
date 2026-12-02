@@ -110,6 +110,7 @@ export function EventForm({
   defaultYear,
   showSubevents = true,
   showRelational = true,
+  canEditLinks = true,
 }: {
   event?: CronogramaEvent | null;
   onSubmit: (event: CronogramaEvent) => Promise<void> | void;
@@ -124,6 +125,7 @@ export function EventForm({
   defaultYear?: CronogramaEvent['year'];
   showSubevents?: boolean;
   showRelational?: boolean;
+  canEditLinks?: boolean;
 }) {
   const submissionPending = useRef(false);
   const [localSubmitError, setLocalSubmitError] = useState<string | null>(null);
@@ -356,8 +358,8 @@ export function EventForm({
         pendingReason: form.pendingReason?.trim() || undefined,
         decisionNeeded: form.decisionNeeded?.trim() || undefined,
         subevents: normalizedSubevents,
-        commissionsRel: selectionsToCommissionLinks(commissionSelections, commissions),
-        responsiblesRel: normalizedResponsibles,
+        commissionsRel: canEditLinks ? selectionsToCommissionLinks(commissionSelections, commissions) : event?.commissionsRel,
+        responsiblesRel: canEditLinks ? normalizedResponsibles : event?.responsiblesRel,
       });
     } catch (error) {
       setLocalSubmitError(error instanceof Error ? error.message : 'Não foi possível salvar. Seus campos foram preservados.');
@@ -623,6 +625,7 @@ export function EventForm({
           <div className="cronograma-relations-section__fields">
 
             <RelationalMultiSelect
+              disabled={!canEditLinks}
               label={ORG_UNIT_SELECT_LABEL}
               placeholder="Buscar comissão, assessoria ou responsável"
               triggerLabel="Selecionar comissão ou assessoria"
@@ -642,6 +645,7 @@ export function EventForm({
 
 
             <RelationalMultiSelect
+              disabled={!canEditLinks}
               label="Responsáveis do evento"
               placeholder="Buscar pessoa por nome ou função"
               triggerLabel="Selecionar responsáveis"

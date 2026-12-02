@@ -1,3 +1,7 @@
+import type { ReactNode } from 'react';
+import { meetingContext, useMeetingEventPermissions } from '@/features/agenda-meeting-intelligence/hooks/useMeetingEventPermissions';
+import { EventMeetingEntry, EventMeetingHeading, useEventMeetingView } from '@/components/cronograma-eventos/meeting-intelligence/EventMeetingEntry';
+import { LazyAgendaMeetingWorkspace } from '@/components/cronograma-eventos/meeting-intelligence/LazyAgendaMeetingWorkspace';
 import { CalendarDays, Clock3, Edit3, FileText, History, MapPin, Share2, Users } from 'lucide-react';
 import type { AgendaEventViewModel, DocumentViewModel, EventHistoryEntry } from '../types';
 import { formatLongDate, formatTimeRange, getDateParts, getEventDuration } from '../lib/agenda-presentation';
@@ -10,6 +14,7 @@ import { WorkspaceSheet } from './WorkspaceSheet';
 export interface EventDetailProps {
   event: AgendaEventViewModel;
   unitId?: string;
+  meetingEntry?: ReactNode;
   documents?: DocumentViewModel[];
   history?: EventHistoryEntry[];
   todayKey?: string;
@@ -22,7 +27,7 @@ export interface EventDetailProps {
 }
 
 /** Visual shell of the event detail. Used inside the side panel / full page. */
-export function EventDetail({ event, unitId, documents = [], history = [], todayKey, onEdit, onOpenDocuments, onOpenDocument, onDownloadDocument, onAddDocument, onShare }: EventDetailProps) {
+export function EventDetail({ event, unitId, meetingEntry, documents = [], history = [], todayKey, onEdit, onOpenDocuments, onOpenDocument, onDownloadDocument, onAddDocument, onShare }: EventDetailProps) {
   const duration = getEventDuration(event);
   const { weekday } = getDateParts(event.date);
   const people = event.people ?? [];
@@ -69,6 +74,7 @@ export function EventDetail({ event, unitId, documents = [], history = [], today
         {onShare && <WorkspaceButton size="sm" icon={Share2} onClick={() => onShare(event)}>Compartilhar</WorkspaceButton>}
       </div>
 
+      {meetingEntry}
       <section className="ua-detail__section" aria-labelledby={`ua-detail-people-${event.id}`}>
         <h3 id={`ua-detail-people-${event.id}`} className="ua-detail__section-title ws-label" style={{ color: 'var(--text-muted)' }}>
           Responsáveis <span className="ws-caption" style={{ fontWeight: 600 }}>{people.length}</span>
@@ -149,17 +155,34 @@ export function EventDetail({ event, unitId, documents = [], history = [], today
   );
 }
 
+function UnitEventDetail({ orgId, ...props }: EventDetailProps & { orgId: string }) {
+  const { event } = props;
+  const access = useMeetingEventPermissions(orgId, event.id);
+  const context = meetingContext(orgId, event.id, access);
+  const view = useEventMeetingView(true, context);
+  if (view.active && context) return (
+    <>
+      <EventMeetingHeading title={event.title} onBack={view.back} />
+      <LazyAgendaMeetingWorkspace {...context} eventTitle={event.title} onBack={view.back} />
+    </>
+  );
+  return <EventDetail {...props} meetingEntry={context && <EventMeetingEntry context={context} entryRef={view.entryRef} onOpen={view.enter} />} />;
+}
+
 export interface EventDetailSheetProps extends Omit<EventDetailProps, 'event'> {
+  meetingOrgId?: string | null;
   event: AgendaEventViewModel | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   unitLabel: string;
 }
 
-export function EventDetailSheet({ event, open, onOpenChange, unitLabel, ...props }: EventDetailSheetProps) {
+export function EventDetailSheet({ event, open, onOpenChange, unitLabel, meetingOrgId, ...props }: EventDetailSheetProps) {
   return (
     <WorkspaceSheet open={open && Boolean(event)} onOpenChange={onOpenChange} eyebrow="Evento" title={unitLabel}>
-      {event && <EventDetail event={event} {...props} />}
+      {event && open && (meetingOrgId
+        ? <UnitEventDetail key={event.id} orgId={meetingOrgId} event={event} {...props} />
+        : <EventDetail event={event} {...props} />)}
     </WorkspaceSheet>
   );
 }

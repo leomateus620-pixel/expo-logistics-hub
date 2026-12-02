@@ -68,7 +68,12 @@ vi.mock('@/integrations/supabase/client', () => ({
   supabase: { auth: { onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => undefined } } }) } },
 }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: '9dd0d8d4-cb4f-4c0a-bd5e-e900e6698955' } }) }));
-vi.mock('@/hooks/useCurrentOrg', () => ({ useCurrentOrg: () => ({ myRole: 'gestor' }) }));
+vi.mock('@/hooks/useCurrentOrg', () => ({ useCurrentOrg: () => ({ orgId: ORG_ID, myRole: 'gestor' }) }));
+vi.mock('@/features/agenda-meeting-intelligence/hooks/useMeetingEventPermissions', () => ({
+  fetchMeetingEventPermissions: async () => ({ can_operate: true }),
+  useMeetingEventPermissions: (_org: string, event?: string) => event
+    ? { can_read: true, can_operate: true, can_delete: true, can_edit_links: true } : undefined,
+}));
 
 const EVENT_A = '64ac2654-48cb-4bca-ab17-78367d8c41cb';
 const EVENT_B = '7d1d0b8e-1111-4bca-ab17-78367d8c41cb';
@@ -216,6 +221,8 @@ function openMeetingResult(patch: Partial<AgendaMeetingSessionDetail>) {
 describe('Fenasoja Meeting — captura independente do painel', () => {
   beforeEach(() => {
     localStorage.clear();
+    Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: vi.fn(() => 'blob:meeting-test') });
+    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() });
     controller = createController();
     mocks.captureHook.mockReset();
     mocks.captureHook.mockImplementation(() => {
@@ -404,7 +411,7 @@ describe('Fenasoja Meeting — captura independente do painel', () => {
   it('mostra o relatório estruturado, a marca de parcial, lacunas, trechos sem fala e downloads', async () => {
     mocks.sessionsHook.mockReturnValue({ data: [summary], isLoading: false, isFetching: false, isError: false, refetch: vi.fn() });
     mocks.detailHook.mockReturnValue({ data: detail, isLoading: false, isError: false });
-    mocks.exportArtifact.mockResolvedValue({ url: 'https://signed.example/file.pdf', fileName: 'relatorio.pdf', reused: false });
+    mocks.exportArtifact.mockResolvedValue({ file: new Blob(['PDF']), fileName: 'relatorio.pdf' });
     render(<Harness><Workspace eventId={EVENT_A} title="Reunião A" /></Harness>);
     fireEvent.click(screen.getByRole('button', { name: /Fenasoja Meeting/ }));
 
@@ -431,7 +438,7 @@ describe('Fenasoja Meeting — captura independente do painel', () => {
     const draft = { ...detail.minutesVersions[0], version: 2 };
     mocks.sessionsHook.mockReturnValue({ data: [summary] });
     mocks.detailHook.mockReturnValue({ data: { ...detail, minutesVersions: [previous, draft] } });
-    mocks.exportArtifact.mockResolvedValue({ url: '#export', fileName: 'ata.pdf' });
+    mocks.exportArtifact.mockResolvedValue({ file: new Blob(['PDF']), fileName: 'ata.pdf' });
     render(<Harness><Workspace eventId={EVENT_A} title="Conselho" manage={false} /></Harness>);
     const open = screen.getByRole('button', { name: /Abrir Meeting/ });
     expect(open).not.toHaveTextContent(/GPT|Gemini/);

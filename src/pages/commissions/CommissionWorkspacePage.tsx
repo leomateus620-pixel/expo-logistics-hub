@@ -387,6 +387,7 @@ export default function CommissionWorkspacePage({ module, entry }: CommissionWor
               element={
                 <CommissionAgendaPage
                   ref={agendaRef}
+                  meetingOrgId={orgId}
                   unit={unit}
                   events={events}
                   documents={documents}

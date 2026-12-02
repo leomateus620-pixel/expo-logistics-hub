@@ -1025,6 +1025,10 @@ export function useCronogramaEventos() {
 
     const target = cascadeCompletion(next);
     const payload = toRpcEventPayload(target, orgId);
+    if (isUuid(current.id)) {
+      if (JSON.stringify(current.commissionsRel) === JSON.stringify(target.commissionsRel)) delete payload.commissions;
+      if (JSON.stringify(current.responsiblesRel) === JSON.stringify(target.responsiblesRel)) delete payload.responsibles;
+    }
     const data = await cronogramaSaveEvent(payload, next.lockVersion ?? current.lockVersion ?? null);
     return cascadeCompletion(fromDbRow(data));
   };

@@ -59,6 +59,7 @@ export interface CommissionAgendaPageProps extends AgendaCallbacks {
   canCreate?: boolean;
   canEditEvent?: (event: AgendaEventViewModel['id']) => boolean;
   ownerUnitId?: string;
+  meetingOrgId?: string | null;
   /** Initial filter overrides (e.g. from the URL). */
   initialFilters?: Partial<AgendaFilterState>;
   className?: string;
@@ -86,6 +87,7 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
   canCreate = true,
   canEditEvent = () => true,
   ownerUnitId,
+  meetingOrgId,
   initialFilters,
   className,
   compactSummary = false,
@@ -283,6 +285,7 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
       />
 
       <EventDetailSheet
+        meetingOrgId={meetingOrgId}
         open={detailOpen}
         onOpenChange={setDetailOpen}
         event={selectedEvent}
@@ -299,6 +302,7 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
       />
 
       <EventFormSheet
+        meetingOrgId={meetingOrgId}
         open={formOpen}
         onOpenChange={setFormOpen}
         event={editingEvent}

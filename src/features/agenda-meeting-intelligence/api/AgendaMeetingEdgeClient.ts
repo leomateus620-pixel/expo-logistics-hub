@@ -281,14 +281,14 @@ export class AgendaMeetingEdgeClient {
     return { receipt };
   }
 
-  /** Generates (or reuses) the stored export of an exact version and returns a short-lived URL. */
+  /** Downloads an exact version under the current user session. */
   async exportArtifact(input: {
     eventId: string;
     orgId: string;
     sessionId: string;
     kind: 'report_pdf' | 'transcript_pdf' | 'transcript_txt';
     versionId: string;
-  }): Promise<{ url: string; fileName: string; reused: boolean }> {
+  }): Promise<{ file: Blob; fileName: string }> {
     const token = await this.getAccessToken();
     const response = await fetchWithTimeout(
       this.fetcher,
@@ -304,12 +304,16 @@ export class AgendaMeetingEdgeClient {
       },
       EXPORT_TIMEOUT_MS,
     );
-    const payload = await safeJson(response);
-    if (!response.ok) throw classifyHttpError(response.status, payload);
-    if (!isRecord(payload) || payload.ok !== true || typeof payload.url !== 'string' || typeof payload.fileName !== 'string') {
+    if (!response.ok) throw classifyHttpError(response.status, await safeJson(response));
+    const isText = input.kind === 'transcript_txt';
+    const mediaType = response.headers.get('Content-Type')?.split(';')[0].trim();
+    if (mediaType !== (isText ? 'text/plain' : 'application/pdf')) {
       throw new AgendaMeetingEdgeError('invalid_export_response', false, response.status);
     }
-    return { url: payload.url, fileName: payload.fileName, reused: payload.reused === true };
+    const disposition = response.headers.get('Content-Disposition') ?? '';
+    const fileName = /filename="([a-zA-Z0-9_.-]+)"/.exec(disposition)?.[1]
+      ?? (isText ? 'transcricao.txt' : 'reuniao.pdf');
+    return { file: await response.blob(), fileName };
   }
 
   list(input: {

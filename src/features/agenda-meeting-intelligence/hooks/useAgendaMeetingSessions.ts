@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useAuth } from '@/hooks/useAuth';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { AgendaMeetingEdgeClient } from '../api/AgendaMeetingEdgeClient';
@@ -11,15 +12,18 @@ import type {
 
 export const agendaMeetingQueryKeys = {
   all: ['agenda-meeting-intelligence'] as const,
-  sessions: (orgId: string | null, eventId: string | null) =>
-    [...agendaMeetingQueryKeys.all, 'sessions', orgId, eventId] as const,
-  detail: (orgId: string | null, eventId: string | null, sessionId: string | null) =>
-    [...agendaMeetingQueryKeys.all, 'detail', orgId, eventId, sessionId] as const,
+  event: (userId: string | null, orgId: string | null, eventId: string | null) =>
+    [...agendaMeetingQueryKeys.all, userId, orgId, eventId] as const,
+  sessions: (userId: string | null, orgId: string | null, eventId: string | null) =>
+    [...agendaMeetingQueryKeys.event(userId, orgId, eventId), 'sessions'] as const,
+  detail: (userId: string | null, orgId: string | null, eventId: string | null, sessionId: string | null) =>
+    [...agendaMeetingQueryKeys.event(userId, orgId, eventId), 'detail', sessionId] as const,
 };
 
 export function useAgendaMeetingMemberOptions(orgId: string | null, enabled = true) {
+  const { user } = useAuth();
   return useQuery<AgendaMeetingMemberOption[]>({
-    queryKey: [...agendaMeetingQueryKeys.all,'member-options',orgId],
+    queryKey: [...agendaMeetingQueryKeys.all,'member-options',user?.id,orgId],
     enabled: Boolean(enabled && orgId),
     queryFn: async () => {
       if (!orgId) return [];
@@ -79,10 +83,11 @@ export function useAgendaMeetingSessions(options: UseAgendaMeetingSessionsOption
   const client = useMemo(() => options.client ?? new AgendaMeetingEdgeClient(), [options.client]);
   const enabled = Boolean(options.enabled !== false && options.orgId && options.eventId);
 
+  const { user } = useAuth();
   const interval = options.refetchInterval;
   return useQuery<AgendaMeetingSessionSummary[]>({
-    queryKey: agendaMeetingQueryKeys.sessions(options.orgId, options.eventId),
-    enabled,
+    queryKey: agendaMeetingQueryKeys.sessions(user?.id ?? null, options.orgId, options.eventId),
+    enabled: enabled && Boolean(user),
     queryFn: async () => {
       if (!options.orgId || !options.eventId) return [];
       const result = await client.list({
@@ -105,9 +110,10 @@ export function useAgendaMeetingSessionDetail(options: UseAgendaMeetingSessionDe
     options.enabled !== false && options.orgId && options.eventId && options.sessionId,
   );
 
+  const { user } = useAuth();
   return useQuery<AgendaMeetingSessionDetail>({
-    queryKey: agendaMeetingQueryKeys.detail(options.orgId, options.eventId, options.sessionId),
-    enabled,
+    queryKey: agendaMeetingQueryKeys.detail(user?.id ?? null, options.orgId, options.eventId, options.sessionId),
+    enabled: enabled && Boolean(user),
     queryFn: async () => {
       if (!options.orgId || !options.eventId || !options.sessionId) {
         throw new Error('meeting_detail_context_required');

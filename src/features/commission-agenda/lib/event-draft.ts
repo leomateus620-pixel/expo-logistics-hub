@@ -54,7 +54,8 @@ export function draftToSaveEventPayload(
     },
   ];
 
-  for (const unitId of draft.unitIds) {
+  const preserveLinks = Boolean(editing && draft.preserveEventLinks);
+  for (const unitId of preserveLinks ? [] : draft.unitIds) {
     const linked = editing?.units?.find(unit => unit.id === unitId);
     const resolved = linked?.commissionId && linked.slug
       ? { commissionId: linked.commissionId, slug: linked.slug, name: linked.name } : resolveUnit(unitId);
@@ -70,7 +71,8 @@ export function draftToSaveEventPayload(
   }
 
   const responsibles: NonNullable<CronogramaSaveEventPayload['responsibles']> = [];
-  draft.peopleIds.forEach((personId, index) => {
+  const peopleIds = preserveLinks ? [] : draft.peopleIds;
+  peopleIds.forEach((personId, index) => {
     const existing = editing?.people?.find(person => person.id === personId);
     const person: PersonSummary | undefined = resolvePerson(personId) ?? existing ?? draft.externalPeople?.find(person => person.id === personId);
     if (!person) throw new Error('Uma pessoa selecionada não pôde ser identificada. Revise os convidados.');
@@ -109,10 +111,8 @@ export function draftToSaveEventPayload(
     end_time: draft.endTime || null,
     commission_slug: owner.slug,
     commission_name: owner.name,
-    responsible_name: responsibles[0]?.name ?? null,
     has_exact_date: Boolean(startDate),
-    commissions,
-    responsibles,
+    ...(!preserveLinks && { commissions, responsibles, responsible_name: responsibles[0]?.name ?? null }),
   };
 }
 

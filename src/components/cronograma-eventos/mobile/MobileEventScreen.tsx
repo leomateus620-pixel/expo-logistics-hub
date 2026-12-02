@@ -68,6 +68,7 @@ export function MobileEventScreen({
   canViewHistory = false,
   sourceUnavailable = false,
   meetingIntelligence,
+  canEditLinks = true,
 }: {
   event: CronogramaEvent | null;
   open: boolean;
@@ -86,6 +87,7 @@ export function MobileEventScreen({
   canViewHistory?: boolean;
   sourceUnavailable?: boolean;
   meetingIntelligence?: AgendaMeetingContext;
+  canEditLinks?: boolean;
 }) {
   const [editMode, setEditMode] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -354,6 +356,7 @@ export function MobileEventScreen({
         {editMode ? (
           <EventForm
             event={event}
+            canEditLinks={canEditLinks}
             formId="cronograma-mobile-event-form"
             presentation="mobile"
             onSubmit={(nextEvent) => performSave(nextEvent)}

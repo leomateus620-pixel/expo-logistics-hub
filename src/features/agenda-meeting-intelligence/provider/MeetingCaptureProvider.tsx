@@ -1,5 +1,9 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/hooks/useAuth';
+import { useCurrentOrg } from '@/hooks/useCurrentOrg';
+import { fetchMeetingEventPermissions, useMeetingEventPermissions } from '../hooks/useMeetingEventPermissions';
+import { BINDING_KEY, meetingRecoveryStorage, recoverLegacyMeeting } from './recoveryStorage';
 import type { AgendaMeetingCaptureController, AgendaMeetingCapturePhase, AgendaMeetingStartInput } from '../types';
 import {
   MEETING_CAPTURE_OWNED_PHASES,
@@ -11,21 +15,22 @@ import type { PendingMeetingStart } from './MeetingCaptureEngine';
 
 const MeetingCaptureEngine = lazy(() => import('./MeetingCaptureEngine'));
 
-export const MEETING_CAPTURE_BINDING_KEY = 'fenasoja:agenda-meeting:binding:v1';
+export const MEETING_CAPTURE_BINDING_KEY = BINDING_KEY;
 const RECOVERY_PREFIX = 'fenasoja:agenda-meeting:recovery:v1:';
 const CAPTURE_LOCK = 'fenasoja-agenda-meeting-capture';
 
-function readStoredTarget(): MeetingCaptureTarget | null {
+function readStoredTarget(storage?: Storage): MeetingCaptureTarget | null {
+  if (!storage) return null;
   try {
-    const raw = JSON.parse(localStorage.getItem(MEETING_CAPTURE_BINDING_KEY) ?? 'null');
+    const raw = JSON.parse(storage.getItem(MEETING_CAPTURE_BINDING_KEY) ?? 'null');
     if (raw && typeof raw.eventId === 'string' && typeof raw.orgId === 'string') {
       return { eventId: raw.eventId, orgId: raw.orgId, eventTitle: typeof raw.eventTitle === 'string' ? raw.eventTitle : 'Reunião' };
     }
     // A recovery record without binding (older client): rebind to its event.
-    for (let index = 0; index < localStorage.length; index += 1) {
-      const key = localStorage.key(index);
+    for (let index = 0; index < storage.length; index += 1) {
+      const key = storage.key(index);
       if (!key?.startsWith(RECOVERY_PREFIX)) continue;
-      const record = JSON.parse(localStorage.getItem(key) ?? 'null');
+      const record = JSON.parse(storage.getItem(key) ?? 'null');
       if (record && typeof record.eventId === 'string' && typeof record.orgId === 'string') {
         return { eventId: record.eventId, orgId: record.orgId, eventTitle: 'Reunião em andamento' };
       }
@@ -36,10 +41,10 @@ function readStoredTarget(): MeetingCaptureTarget | null {
   return null;
 }
 
-function writeStoredTarget(target: MeetingCaptureTarget | null) {
+function writeStoredTarget(storage: Storage | undefined, target: MeetingCaptureTarget | null) {
   try {
-    if (target) localStorage.setItem(MEETING_CAPTURE_BINDING_KEY, JSON.stringify(target));
-    else localStorage.removeItem(MEETING_CAPTURE_BINDING_KEY);
+    if (target) storage?.setItem(MEETING_CAPTURE_BINDING_KEY, JSON.stringify(target));
+    else storage?.removeItem(MEETING_CAPTURE_BINDING_KEY);
   } catch {
     // Binding persistence is best effort; recovery records remain authoritative.
   }
@@ -52,7 +57,24 @@ const RELEASE_PHASES = new Set<AgendaMeetingCapturePhase>(['analysis_queued', 'r
  * modals; the heavy engine is loaded only when a meeting starts or must be recovered.
  */
 export function MeetingCaptureProvider({ children }: { children: ReactNode }) {
-  const [target, setTarget] = useState<MeetingCaptureTarget | null>(() => readStoredTarget());
+  const { user } = useAuth();
+  const { orgId } = useCurrentOrg();
+  return <AccountCaptureProvider key={`${user?.id}/${orgId}`} userId={user?.id} orgId={orgId}>{children}</AccountCaptureProvider>;
+}
+
+function AccountCaptureProvider({ userId, orgId, children }: { userId?: string; orgId: string | null; children: ReactNode }) {
+  const storage = useMemo(() => userId && orgId ? meetingRecoveryStorage(userId, orgId) : undefined, [userId, orgId]);
+  const [target, setTarget] = useState<MeetingCaptureTarget | null>(() => readStoredTarget(storage));
+  const access = useMeetingEventPermissions(orgId, target?.eventId);
+  const [verifiedEvent, setVerifiedEvent] = useState<string | null>(null);
+  useEffect(() => {
+    if (!userId || !orgId || !storage) return;
+    let current = true;
+    void recoverLegacyMeeting(userId, orgId, storage).then(() => {
+      if (current) setTarget(existing => existing ?? readStoredTarget(storage));
+    }).catch(() => undefined);
+    return () => { current = false; };
+  }, [userId, orgId, storage]);
   const [controller, setController] = useState<AgendaMeetingCaptureController | null>(null);
   const [pendingStart, setPendingStart] = useState<PendingMeetingStart | null>(null);
   const [dockHost, setDockHost] = useState<HTMLElement | null>(null);
@@ -64,7 +86,7 @@ export function MeetingCaptureProvider({ children }: { children: ReactNode }) {
   const releasingRef = useRef(false);
 
   const phase = controller?.state.phase ?? 'idle';
-  const isActive = Boolean(target && controller && MEETING_CAPTURE_OWNED_PHASES.has(phase));
+  const isActive = Boolean(target && access?.can_operate && controller && MEETING_CAPTURE_OWNED_PHASES.has(phase));
 
   const releaseLock = useCallback(() => {
     lockReleaseRef.current?.();
@@ -75,9 +97,19 @@ export function MeetingCaptureProvider({ children }: { children: ReactNode }) {
     setTarget(null);
     setController(null);
     setPanelOpen(false);
-    writeStoredTarget(null);
+    setVerifiedEvent(null);
+    writeStoredTarget(storage, null);
     releaseLock();
-  }, [releaseLock]);
+  }, [releaseLock, storage]);
+
+  useEffect(() => releaseLock, [releaseLock]);
+  useEffect(() => {
+    if (!target || !access) return;
+    if (access.can_operate) { setVerifiedEvent(target.eventId); return; }
+    pendingStart?.reject(new Error('meeting_forbidden'));
+    setPendingStart(null);
+    unbind();
+  }, [access, pendingStart, target, unbind]);
 
   const acquireLock = useCallback(async () => {
     if (lockReleaseRef.current) return true;
@@ -98,9 +130,13 @@ export function MeetingCaptureProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const startFor = useCallback(async (next: MeetingCaptureTarget, input: AgendaMeetingStartInput) => {
-    if (isActive) throw new Error('meeting_capture_already_active');
+    if (!userId || next.orgId !== orgId) throw new Error('meeting_forbidden');
+    if (target && controller && MEETING_CAPTURE_OWNED_PHASES.has(phase)) throw new Error('meeting_capture_already_active');
+    const currentAccess = await fetchMeetingEventPermissions(next.orgId, next.eventId);
+    if (!currentAccess?.can_operate) throw new Error('meeting_forbidden');
     if (!(await acquireLock())) throw new Error('meeting_capture_active_other_tab');
-    writeStoredTarget(next);
+    setVerifiedEvent(next.eventId);
+    writeStoredTarget(storage, next);
     setTarget(next);
     await new Promise<void>((resolve, reject) => {
       pendingIdRef.current += 1;
@@ -109,7 +145,7 @@ export function MeetingCaptureProvider({ children }: { children: ReactNode }) {
       releaseLock();
       throw error;
     });
-  }, [acquireLock, isActive, releaseLock]);
+  }, [acquireLock, controller, orgId, phase, releaseLock, storage, target, userId]);
 
   const handlePending = useCallback((id: number) => {
     setPendingStart((current) => (current?.id === id ? null : current));
@@ -172,13 +208,14 @@ export function MeetingCaptureProvider({ children }: { children: ReactNode }) {
   return (
     <MeetingCaptureContext.Provider value={value}>
       {children}
-      {target && (
+      {target && (access?.can_operate || (access === undefined && target.eventId === verifiedEvent)) && (
         <Suspense fallback={null}>
           <MeetingCaptureEngine
             key={`${target.orgId}:${target.eventId}`}
             onController={setController}
             onPendingHandled={handlePending}
             pendingStart={pendingStart}
+            recoveryStorage={storage ?? null}
             target={target}
           />
         </Suspense>
