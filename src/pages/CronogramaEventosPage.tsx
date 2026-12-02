@@ -696,7 +696,10 @@ export default function CronogramaEventosPage() {
     }
     const source = sourceById.get(event.id) ?? (event.sourceKey ? sourceById.get(event.sourceKey) : undefined);
     if (!source) throw new Error('Evento indisponível. Atualize o cronograma e tente novamente.');
-    if (source.status === 'concluido') return;
+    if (source.status === 'concluido') {
+      if (event.status === 'completed') throw new Error('O evento já foi concluído. Reabra a ficha para conferir as alterações.');
+      return;
+    }
     const snapshot = adaptCronogramaEvent(source, todayKey);
     const key = getHarvestEventKey(snapshot);
     if (!harvestCompletion.prepare(snapshot)) throw new Error('A conclusão deste evento já está em andamento.');
