@@ -13,6 +13,7 @@ import {
 import { createPortal } from 'react-dom';
 import { Building2, LogOut, MapPinned, Pause, Play, X } from 'lucide-react';
 import CommissionCard from '@/components/commissions/CommissionCard';
+import { FenasojaSoyField } from '@/components/brand/FenasojaSoyField';
 import { FenasojaPortalHistory } from '@/components/portal/FenasojaPortalHistory';
 import { readGallerySession } from '@/components/portal/history/galleryTimeline';
 import { FenasojaPortalHero } from '@/components/portal/FenasojaPortalHero';
@@ -168,7 +169,7 @@ export default function CommissionPortalPage() {
 
     const { canAccess } = resolveModuleAccess(module, false, moduleAccessContext);
     const map = getCommissionMapPortal(module.slug);
-    if (map && hasCapability('map.view')) return allowedAccess(commercialMapDestination.route);
+    if (canAccess && map && hasCapability('map.view')) return allowedAccess(commercialMapDestination.route);
     if (canAccess && (!map || hasCapability(map.capability))) return allowedAccess(getCommissionDestination(module));
 
     return deniedAccess(
@@ -408,31 +409,7 @@ export default function CommissionPortalPage() {
 
   return (
     <div ref={portalRef} className="fenasoja-portal">
-      <div className="fenasoja-portal__atmosphere" aria-hidden="true">
-        <picture>
-          <source
-            media="(max-width: 900px) and (orientation: portrait)"
-            type="image/avif"
-            srcSet="/portal/soybean-atmosphere-2028-portrait.avif"
-          />
-          <source
-            media="(max-width: 900px) and (orientation: portrait)"
-            type="image/webp"
-            srcSet="/portal/soybean-atmosphere-2028-portrait.webp"
-          />
-          <source
-            media="(max-width: 900px) and (orientation: portrait)"
-            srcSet="/portal/soybean-atmosphere-2028-portrait.jpg"
-          />
-          <source type="image/avif" srcSet="/portal/soybean-atmosphere-2028-landscape.avif" />
-          <source type="image/webp" srcSet="/portal/soybean-atmosphere-2028-landscape.webp" />
-          <img
-            src="/portal/soybean-atmosphere-2028-landscape.jpg"
-            alt=""
-            decoding="async"
-          />
-        </picture>
-      </div>
+      <FenasojaSoyField className="fenasoja-portal__atmosphere" />
 
       <main className="fenasoja-portal__shell">
         <header className="fenasoja-portal__header portal-reveal">

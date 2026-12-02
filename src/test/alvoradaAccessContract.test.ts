@@ -96,7 +96,7 @@ describe('contrato de acesso: ecossistema direto e introdução embutida na cont
     expect(portalPage).toMatch(/<FenasojaPortalHero\b[^>]*onIntroReleased=\{releaseHistory\}/);
     expect(portalPage).toContain('introSuppressed={ecosystemOpen}');
     expect(portalHero).toMatch(/presentation !== 'done'[\s\S]*?onIntroReleased\(\)/);
-    expect(portalHero).toContain('<OfficialCountdownCompact concealed={introActive} />');
+    expect(portalHero).toContain('<OfficialCountdownCompact concealed={introActive} canOpen={canOpenCountdown} />');
     expect(portalHero).toContain("const loadAlvoradaIntro = () => import('@/features/alvorada/AlvoradaIntro')");
     expect(portalHero).toContain('const AlvoradaIntro = lazy(loadAlvoradaIntro)');
     expect(portalHero).not.toMatch(/createPortal|role="dialog"|aria-modal/);
@@ -152,7 +152,7 @@ describe('contrato de acesso: ecossistema direto e introdução embutida na cont
     expect(alvoradaCss).toContain('alvorada-overlay-exit 400ms');
     expect(intro).not.toContain('reducedMotion');
     expect(source('src/features/alvorada/SceneController.tsx')).not.toContain('sampleReducedAlvorada');
-    expect(portalHero).not.toContain('matchMedia');
+    expect(portalHero).toContain('prefers-reduced-motion: reduce');
     expect(portalHero).toContain('data-alvorada-motion={ALVORADA_MOTION_MODE}');
   });
 });

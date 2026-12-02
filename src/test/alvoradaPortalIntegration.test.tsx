@@ -73,20 +73,34 @@ vi.mock('@/features/alvorada/organizational', () => ({
 }));
 
 vi.mock('@/hooks/useAuth', () => ({
-  useAuth: () => ({ loading: false, user: null }),
+  useAuth: () => ({ loading: false, user: { id: 'portal-reader' }, signOut: vi.fn() }),
 }));
 
 vi.mock('@/hooks/useCapabilities', () => ({
   useCapabilities: () => ({
     capSet: new Set<string>(),
-    hasCapability: () => false,
-    hasFullAccess: false,
+    hasCapability: () => true,
+    hasFullAccess: true,
     isLoading: false,
   }),
 }));
 
 vi.mock('@/hooks/useCurrentOrg', () => ({
-  useCurrentOrg: () => ({ hasOrg: true, isLoading: false, myRole: null }),
+  useCurrentOrg: () => ({ hasOrg: true, isLoading: false, myRole: 'admin', orgId: 'fixture-org' }),
+}));
+
+vi.mock('@/hooks/useOrgCommissions', () => ({
+  useOrgCommissions: () => ({ units: [], directoryPeople: [], isLoading: false, error: null, refetch: vi.fn() }),
+}));
+vi.mock('@/hooks/useFinancialModuleAccess', () => ({
+  useFinancialModuleAccess: () => ({ canAccess: true, isLoading: false, isError: false }),
+}));
+vi.mock('@/features/gastronomia/context', () => ({
+  useGastroContext: () => ({ data: { edition: 2028 }, isPending: false, isError: false, isFetchedAfterMount: true }),
+}));
+
+vi.mock('@/features/commercial-map/hooks/useCommercialMapPrewarm', () => ({
+  useCommercialMapPrewarm: () => ({ onNavigate: vi.fn(), onIntent: vi.fn() }),
 }));
 
 vi.mock('@/features/alvorada/capabilities', () => ({
@@ -436,29 +450,22 @@ describe('integração do portal: ecossistema direto e introdução embutida na 
     }
   });
 
-  it('conserva o renderizador canônico quando o usuário prefere movimento reduzido', async () => {
+  it('abre a contagem sem carregar a introdução quando o usuário prefere movimento reduzido', async () => {
     (window.matchMedia as unknown as ReturnType<typeof vi.fn>).mockImplementation((query: string) => ({
       matches: query.includes('prefers-reduced-motion'),
       media: query,
-      onchange: null,
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
       addListener: vi.fn(),
       removeListener: vi.fn(),
-      dispatchEvent: vi.fn(),
     }));
     integrationMocks.rendererTier = 'hardware';
 
     renderPortal();
-    const intro = await screen.findByTestId('alvorada-intro', {}, { timeout: 5000 });
-    await waitFor(() => expect(intro).toHaveAttribute('data-host-state', 'ready'));
-    expect(intro).not.toHaveAttribute('data-static-reason');
-    expect(intro).toHaveAttribute('data-renderer', 'webgl');
-    expect(intro).toHaveAttribute('data-motion', 'canonical');
-    expect(intro).toHaveAttribute('data-visual-engine', 'webgl-canonical');
-    expect(intro).toHaveAttribute('data-stage', 'preparing');
-    expect(intro.querySelector('.alvorada-narrative')).toBeNull();
-    expect(integrationMocks.canvasMounts).toBe(1);
+    expect(await screen.findByRole('timer')).toBeVisible();
+    expect(screen.queryByTestId('portal-alvorada-intro')).not.toBeInTheDocument();
+    expect(integrationMocks.canvasMounts).toBe(0);
+    expect(integrationMocks.warmAssets).not.toHaveBeenCalled();
   });
 
   it('aguarda toda a saída da Alvorada antes de iniciar a faixa contínua e preserva a contagem', async () => {
@@ -511,7 +518,7 @@ describe('integração do portal: ecossistema direto e introdução embutida na 
     expect(history).toHaveAttribute('data-running', 'false');
     expect(integrationMocks.prepareGallery).not.toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: 'Pausar faixa histórica' })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Entrar para acessar: Administrador' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Abrir administração: Administrador' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Abrir Ecossistema Fenasoja' })).toBeEnabled();
   });
 

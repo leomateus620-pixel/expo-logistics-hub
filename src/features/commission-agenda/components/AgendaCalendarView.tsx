@@ -118,7 +118,7 @@ export function AgendaCalendarView({ events, year, month, todayKey, selectedDay,
         {listEvents.length === 0 ? (
           <AgendaEmptyState compact title="Sem eventos neste período" detail="Escolha outro dia ou mês para ver os compromissos." />
         ) : (
-          listEvents.map((event) => <AgendaEventCompactCard key={event.id} event={event} onOpen={onOpenEvent} />)
+          listEvents.map((event) => <AgendaEventCompactCard key={event.id} event={event} todayKey={todayKey} onOpen={onOpenEvent} />)
         )}
       </div>
     </div>

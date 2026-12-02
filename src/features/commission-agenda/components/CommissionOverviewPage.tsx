@@ -81,8 +81,8 @@ export function CommissionOverviewPage({
 
           {state === 'error' ? <AgendaErrorState onRetry={onRetry} label="os próximos eventos" /> : loading ? (
             <div className="grid gap-2" role="status" aria-label="Carregando próximos eventos">
-              <AgendaEventCardSkeleton />
-              <AgendaEventCardSkeleton />
+              <AgendaEventCardSkeleton compact />
+              <AgendaEventCardSkeleton compact />
             </div>
           ) : nextEvents.length === 0 ? (
             <AgendaEmptyState
@@ -110,7 +110,7 @@ export function CommissionOverviewPage({
             <ul className="grid gap-2" aria-label="Próximos eventos">
               {nextEvents.map((event) => (
                 <li key={event.id}>
-                  <AgendaEventCompactCard event={event} onOpen={onOpenEvent} />
+                  <AgendaEventCompactCard event={event} todayKey={todayKey} onOpen={onOpenEvent} />
                 </li>
               ))}
             </ul>

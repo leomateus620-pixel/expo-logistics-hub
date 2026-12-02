@@ -1,13 +1,16 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useParams } from 'react-router-dom';
-import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { FenasojaBrand } from '@/components/brand/FenasojaBrand';
+import { FenasojaSoyField } from '@/components/brand/FenasojaSoyField';
+import fenasojaSymbol from '@/assets/brand/fenasoja-symbol-144.webp';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/useAuth';
 import { AuthStatus, SessionVerificationError } from '@/features/portal-auth/AuthStatus';
 import { legacyLoginDestination, recognizeLoginReturn } from '@/features/portal-auth/loginReturn';
+import '@/styles/fenasoja-login.css';
 
 export default function LoginPage({ technical = false }: { technical?: boolean }) {
   const { signIn, user, loading, verificationError, expired } = useAuth();
@@ -52,24 +55,25 @@ export default function LoginPage({ technical = false }: { technical?: boolean }
   };
 
   return (
-    <main className="grid min-h-[100dvh] place-items-center bg-background px-4 py-8">
-      <section className="grid w-full max-w-[26rem] gap-6 rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8" aria-labelledby="global-login-title">
-        <header className="grid gap-5">
-          <FenasojaBrand tone="light" subtitle="Gestão" />
-          <h1 id="global-login-title" className="text-2xl font-semibold tracking-tight text-foreground">Entrar no Fenasoja Gestão</h1>
+    <main className="fenasoja-login">
+      <FenasojaSoyField className="fenasoja-login__atmosphere" priority />
+      <section className="fenasoja-login__panel" aria-labelledby="global-login-title">
+        <header className="fenasoja-login__header">
+          <FenasojaBrand tone="dark" markSrc={fenasojaSymbol} />
+          <h1 id="global-login-title">Entrar no Fenasoja Gestão</h1>
         </header>
-        {expired && <p role="status" className="rounded-lg bg-muted p-3 text-sm text-foreground">Sua sessão expirou. Entre novamente para continuar.</p>}
-        <form className="grid gap-5" onSubmit={submit} aria-busy={submitting}>
+        {expired && <p role="status" className="fenasoja-login__notice"><AlertCircle aria-hidden="true" />Sua sessão expirou. Entre novamente para continuar.</p>}
+        <form className="grid gap-4" onSubmit={submit} aria-busy={submitting}>
           <div className="grid gap-2">
             <Label htmlFor="login-email">E-mail</Label>
             <Input id="login-email" name="email" type="email" inputMode="email" autoComplete="username" autoCapitalize="none" spellCheck={false}
-              required readOnly={submitting} className="h-12 rounded-lg text-base" aria-describedby={error ? 'login-error' : undefined} />
+              required readOnly={submitting} className="h-12 text-base md:text-base" aria-describedby={error ? 'login-error' : undefined} />
           </div>
           <div className="grid gap-2">
             <Label htmlFor="login-password">Senha</Label>
             <div className="relative">
               <Input id="login-password" name="password" ref={passwordInput} type={showPassword ? 'text' : 'password'}
-                autoComplete="current-password" required readOnly={submitting} className="h-12 rounded-lg pe-14 text-base"
+                autoComplete="current-password" required readOnly={submitting} className="h-12 pe-14 text-base md:text-base"
                 aria-describedby={error ? 'login-error' : undefined} />
               <Button type="button" variant="ghost" size="icon" className="absolute inset-y-0 end-0 h-12 w-12 rounded-lg"
                 aria-label="Mostrar senha" aria-pressed={showPassword} onClick={() => setShowPassword((visible) => !visible)}>
@@ -77,10 +81,11 @@ export default function LoginPage({ technical = false }: { technical?: boolean }
               </Button>
             </div>
           </div>
-          {error && <p id="login-error" role="alert" className="text-sm text-destructive">{error}</p>}
-          <Button type="submit" disabled={submitting} className="h-12 rounded-lg">
-            {submitting && <Loader2 className="mr-2 h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />}
+          {error && <p id="login-error" role="alert" className="fenasoja-login__notice"><AlertCircle aria-hidden="true" />{error}</p>}
+          <Button type="submit" disabled={submitting} size="lg" className="fenasoja-login__submit">
+            {submitting && <Loader2 className="motion-safe:animate-spin" aria-hidden="true" />}
             {submitting ? 'Entrando…' : 'Entrar'}
+            {!submitting && <ArrowRight aria-hidden="true" />}
           </Button>
         </form>
       </section>

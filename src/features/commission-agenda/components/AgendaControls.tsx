@@ -1,4 +1,4 @@
-import { useEffect, useRef, useId, type ReactNode } from 'react';
+import { useEffect, useRef, useId } from 'react';
 import { CalendarDays, ListTree, Search, SlidersHorizontal, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { AgendaMonthFilter, AgendaStatusFilter, AgendaViewMode } from '../types';
@@ -72,7 +72,7 @@ export interface AgendaViewToggleProps {
 
 export function AgendaViewToggle({ value, onChange, className }: AgendaViewToggleProps) {
   return (
-    <div className={cn('ua-segmented ua-segmented--compact', className)} role="group" aria-label="Modo de visualização">
+    <div className={cn('ua-segmented', className)} role="group" aria-label="Modo de visualização">
       <button type="button" className="ua-segmented__item ws-focus" aria-pressed={value === 'timeline'} onClick={() => onChange('timeline')} aria-label="Linha do tempo" title="Linha do tempo">
         <ListTree aria-hidden="true" />
         <span>Linha do tempo</span>
@@ -94,21 +94,17 @@ export interface AgendaToolbarProps {
   onOpenFilters: () => void;
   view: AgendaViewMode;
   onViewChange: (value: AgendaViewMode) => void;
-  periodControls?: ReactNode;
-  statusControl?: ReactNode;
   className?: string;
 }
 
-export function AgendaToolbar({ search, onSearchChange, activeFilters, onOpenFilters, view, onViewChange, periodControls, statusControl, className }: AgendaToolbarProps) {
+export function AgendaToolbar({ search, onSearchChange, activeFilters, onOpenFilters, view, onViewChange, className }: AgendaToolbarProps) {
   return (
-    <div className={cn('ua-toolbar', className)} role="search">
-      <AgendaSearch value={search} onChange={onSearchChange} />
-      {periodControls && <div className="ua-toolbar__period">{periodControls}</div>}
-      {statusControl && <div className="ua-toolbar__status">{statusControl}</div>}
-      <div className="ua-toolbar__controls">
-        <AgendaFilterButton activeCount={activeFilters} onClick={onOpenFilters} className="flex-1 md:flex-none" />
-        <AgendaViewToggle value={view} onChange={onViewChange} />
+    <div className={cn('ua-agenda-tools', className)}>
+      <div className="ua-agenda-tools__search" role="search" aria-label="Busca na agenda">
+        <AgendaSearch value={search} onChange={onSearchChange} placeholder="Buscar na agenda…" />
+        <AgendaFilterButton activeCount={activeFilters} onClick={onOpenFilters} />
       </div>
+      <AgendaViewToggle value={view} onChange={onViewChange} />
     </div>
   );
 }
@@ -185,7 +181,7 @@ export function AgendaMonthSelector({ value, onChange, counts = {}, currentMonth
   if (compact) {
     return (
       <label htmlFor={selectId} className={cn('ua-period-field ua-period-field--month', className)}>
-        <span>Período</span>
+        <span>Mês</span>
         <select id={selectId} value={value} onChange={(event) => onChange(event.target.value === 'all' ? 'all' : Number(event.target.value))}>
           <option value="all">Todos os meses{typeof totalCount === 'number' ? ` (${totalCount})` : ''}</option>
           {MONTH_LONG_LABELS.map((label, index) => (
@@ -243,7 +239,7 @@ export function AgendaStatusTabs({ value, onChange, counts = {}, className }: Ag
   return (
     <div className={cn('ua-status-tabs', className)} role="group" aria-label="Situação dos eventos">
       <label htmlFor={selectId} className="ua-status-select">
-        <span>Mostrar eventos</span>
+        <span>Exibir eventos</span>
         <select id={selectId} value={value} onChange={(event) => onChange(event.target.value as AgendaStatusFilter)}>
           {STATUS_ORDER.map((status) => <option key={status} value={status}>{AGENDA_STATUS_FILTER_LABELS[status]}{typeof counts[status] === 'number' ? ` (${counts[status]})` : ''}</option>)}
         </select>

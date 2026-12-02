@@ -181,14 +181,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       clearTimeout(timer);
       try {
         const started = performance.now();
-        const { data, error, status } = await supabase.rpc('fenasoja_session_status' as never);
+        const { data, error, status } = await supabase.rpc('fenasoja_session_status');
         if (!active || currentKey.current !== key) return;
         if (status === 401 || error?.code === 'PGRST301' || error?.code === 'PGRST303') {
           void terminate(true);
           return;
         }
-        const payload = data as unknown;
-        const remaining = payload && typeof payload === 'object' && 'remaining_ms' in payload ? payload.remaining_ms : null;
+        const remaining = data && typeof data === 'object' && !Array.isArray(data) ? data.remaining_ms : null;
         if (error || typeof remaining !== 'number' || !Number.isFinite(remaining)) throw new Error('Session verification failed');
         deadline = started + remaining;
         if (performance.now() >= deadline) {

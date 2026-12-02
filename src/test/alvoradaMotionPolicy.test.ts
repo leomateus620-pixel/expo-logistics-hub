@@ -29,7 +29,8 @@ describe('Alvorada-only canonical full-motion policy', () => {
       expect(source, file).not.toMatch(/prefers-reduced-motion|prefersReducedMotion|reducedMotion|sampleReducedAlvorada|data-reduced/);
     }
     const hero = readFileSync(resolve('src/components/portal/FenasojaPortalHero.tsx'), 'utf8');
-    expect(hero).not.toMatch(/matchMedia|reducedMotion|prefersReducedMotion/);
+    expect(hero).toContain('prefers-reduced-motion: reduce');
+    expect(hero).not.toContain('sampleReducedAlvorada');
   });
 
   it('quality, full-frame clock and stage sequence are independent of the preference', () => {

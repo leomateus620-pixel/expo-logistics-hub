@@ -15037,6 +15037,10 @@ export type Database = {
         }
         Returns: Json
       }
+      fenasoja_session_status: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       financial_accessible_org_ids: {
         Args: Record<PropertyKey, never>
         Returns: string[]

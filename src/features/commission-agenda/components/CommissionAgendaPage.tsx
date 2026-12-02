@@ -63,7 +63,6 @@ export interface CommissionAgendaPageProps extends AgendaCallbacks {
   /** Initial filter overrides (e.g. from the URL). */
   initialFilters?: Partial<AgendaFilterState>;
   className?: string;
-  compactSummary?: boolean;
   onCloseEvent?: () => void;
 }
 
@@ -91,7 +90,6 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
   meetingOrgId,
   initialFilters,
   className,
-  compactSummary = false,
   onCreateEvent,
   onOpenEvent,
   onCloseEvent,
@@ -145,7 +143,8 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
   }, [decoratedEvents, filters, todayKey]);
 
   const activeSecondary = countActiveSecondaryFilters(filters.secondary);
-  const hasAnyFilter = activeSecondary > 0 || filters.search.trim().length > 0 || filters.status !== 'all' || filters.month !== 'all';
+  const activeFilters = activeSecondary + Number(filters.status !== 'all') + Number(filters.month !== 'all') + Number(filters.year !== currentYear);
+  const hasAnyFilter = activeFilters > 0 || filters.search.trim().length > 0;
   const unitLabel = unitArticleLabel(unit.type);
 
   const patch = useCallback((next: Partial<AgendaFilterState>) => setFilters((current) => ({ ...current, ...next })), []);
@@ -153,7 +152,7 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
   const changeYear = (year: number) => { patch({ year, month: 'all' }); onYearChange?.(year); };
   const clearFilters = () => {
     setSelectedDay(null);
-    setFilters(createDefaultFilters(filters.year));
+    setFilters((current) => ({ ...createDefaultFilters(currentYear), view: current.view }));
   };
 
   const openEvent = (event: AgendaEventViewModel) => {
@@ -210,12 +209,11 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
   return (
     <div className={cn('ua-page', className)}>
       <div className="ua-agenda-heading">
-        <AgendaPageHeader unit={unit} count={decoratedEvents.length} nextEvent={resolvedDashboard.nextEvent} view={filters.view} />
+        <AgendaPageHeader unit={unit} count={visibleEvents.length} year={filters.year} />
         <details className="ua-agenda-summary">
           <summary className="ws-focus" aria-label="Resumo da agenda">
             <CalendarDays aria-hidden="true" className="ua-agenda-summary__icon" />
-            <span className="ua-agenda-summary__label">Resumo<span className="ua-agenda-summary__label-suffix"> da agenda</span></span>
-            {!compactSummary && <span className="ua-agenda-summary__signals">{resolvedDashboard.upcoming} futuros · {resolvedDashboard.completed} concluídos</span>}
+            <span>Resumo</span>
             <ChevronDown aria-hidden="true" className="ua-agenda-summary__indicator" />
           </summary>
           <AgendaDashboard dashboard={resolvedDashboard} showNextEvent={false} onOpenDocuments={() => openDocuments()} />
@@ -230,15 +228,10 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
             <AgendaToolbar
               search={filters.search}
               onSearchChange={(search) => patch({ search })}
-              activeFilters={activeSecondary}
+              activeFilters={activeFilters}
               onOpenFilters={() => setFiltersOpen(true)}
               view={filters.view}
               onViewChange={(view) => patch({ view })}
-              periodControls={<>
-                <AgendaYearSelector compact years={years} value={filters.year} currentYear={currentYear} onChange={changeYear} />
-                <AgendaMonthSelector compact value={filters.month} onChange={changeMonth} counts={monthCounts} currentMonth={filters.year === currentYear ? currentMonth : null} totalCount={yearEvents.length} />
-              </>}
-              statusControl={<AgendaStatusTabs value={filters.status} onChange={(status) => patch({ status })} counts={statusCounts} />}
             />
             <span className="ua-result-count sr-only" aria-live="polite">{visibleEvents.length} {visibleEvents.length === 1 ? 'evento' : 'eventos'}</span>
           </section>
@@ -269,7 +262,6 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
               ) : (
                 <AgendaTimeline
                   events={visibleEvents}
-                  unitId={unit.id}
                   todayKey={todayKey}
                   onOpen={openEvent}
                   onEdit={openEdit}
@@ -304,6 +296,12 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
         people={people}
         locations={locations}
         resultCount={visibleEvents.length}
+        onReset={clearFilters}
+        controls={<>
+          <AgendaYearSelector compact years={years} value={filters.year} currentYear={currentYear} onChange={changeYear} />
+          <AgendaMonthSelector compact value={filters.month} onChange={changeMonth} counts={monthCounts} currentMonth={filters.year === currentYear ? currentMonth : null} totalCount={yearEvents.length} />
+          <AgendaStatusTabs value={filters.status} onChange={(status) => patch({ status })} counts={statusCounts} />
+        </>}
       />
 
       <EventDetailSheet
@@ -349,20 +347,18 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
 export interface AgendaPageHeaderProps {
   unit: CommissionUnitViewModel;
   count?: number;
-  nextEvent?: AgendaDashboardViewModel['nextEvent'];
-  view?: AgendaFilterState['view'];
+  year?: number;
   onCreateEvent?: () => void;
 }
 
-export function AgendaPageHeader({ unit, count, nextEvent, view = 'timeline', onCreateEvent }: AgendaPageHeaderProps) {
+export function AgendaPageHeader({ unit, count, year, onCreateEvent }: AgendaPageHeaderProps) {
   return (
     <header className="ua-header">
       <div className="min-w-0">
         <p className="ua-header__eyebrow ws-label">Agenda {unitArticleLabel(unit.type)}</p>
-        <h2 className="ua-header__title ws-title">{view === 'calendar' ? 'Calendário' : 'Linha do tempo'}</h2>
+        <h2 className="ua-header__title ws-title">Agenda</h2>
         {count !== undefined && <p className="ua-header__meta ws-meta-secondary">
-          {count === 0 ? 'Nenhum evento cadastrado' : `${count} ${count === 1 ? 'evento vinculado' : 'eventos vinculados'}`}
-          {nextEvent && <> · próximo em {nextEvent.date.slice(8, 10)}/{nextEvent.date.slice(5, 7)}</>}
+          {count} {count === 1 ? 'evento' : 'eventos'}{year && ` · ${year}`}
         </p>}
       </div>
       {onCreateEvent && (

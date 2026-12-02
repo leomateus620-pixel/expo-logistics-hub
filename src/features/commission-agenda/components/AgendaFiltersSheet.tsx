@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Check, RotateCcw } from 'lucide-react';
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -22,6 +23,8 @@ export interface AgendaFiltersProps {
   locations: string[];
   resultCount?: number;
   onClose?: () => void;
+  controls?: ReactNode;
+  onReset?: () => void;
 }
 
 function ChipGroup<T extends string>({ label, options, value, onSelect, render }: {
@@ -46,10 +49,11 @@ function ChipGroup<T extends string>({ label, options, value, onSelect, render }
   );
 }
 
-export function AgendaFilters({ value, onChange, people, locations, resultCount, onClose }: AgendaFiltersProps) {
+export function AgendaFilters({ value, onChange, people, locations, resultCount, onClose, controls, onReset }: AgendaFiltersProps) {
   const set = <K extends keyof AgendaSecondaryFilters>(key: K, next: AgendaSecondaryFilters[K]) => onChange({ ...value, [key]: next });
   return (
     <div className="ua-filters">
+      {controls && <div className="ua-filter-date-fields">{controls}</div>}
       <ChipGroup
         label="Status"
         options={['all', ...STATUS_OPTIONS] as Array<EventStatus | 'all'>}
@@ -76,14 +80,14 @@ export function AgendaFilters({ value, onChange, people, locations, resultCount,
         render={(option) => (option === 'all' ? 'Todos' : option)}
       />
       <ChipGroup
-        label="Período"
+        label="Intervalo relativo"
         options={PERIOD_OPTIONS.map((option) => option.value)}
         value={value.period}
         onSelect={(next) => set('period', next)}
         render={(option) => PERIOD_OPTIONS.find((item) => item.value === option)?.label ?? option}
       />
       <div className="ua-filters__footer">
-        <WorkspaceButton variant="ghost" icon={RotateCcw} onClick={() => onChange({ ...DEFAULT_SECONDARY_FILTERS })}>Limpar</WorkspaceButton>
+        <WorkspaceButton variant="ghost" icon={RotateCcw} onClick={onReset ?? (() => onChange({ ...DEFAULT_SECONDARY_FILTERS }))}>Limpar</WorkspaceButton>
         <WorkspaceButton variant="primary" onClick={onClose}>
           {typeof resultCount === 'number' ? `Ver ${resultCount} ${resultCount === 1 ? 'evento' : 'eventos'}` : 'Aplicar'}
         </WorkspaceButton>
@@ -108,7 +112,7 @@ export function AgendaFiltersSheet({ open, onOpenChange, ...props }: AgendaFilte
         <DrawerContent className="unit-workspace ua-bottom-sheet">
           <div className="px-4 pt-3">
             <DrawerTitle className="ws-section-title" style={{ color: 'var(--text-primary)' }}>Filtros</DrawerTitle>
-            <DrawerDescription className="ws-meta-secondary">Refine a agenda por status, responsável, local e período.</DrawerDescription>
+            <DrawerDescription className="ws-meta-secondary">Escolha o período, a situação ou os responsáveis dos eventos.</DrawerDescription>
           </div>
           <div className="ua-bottom-sheet__body">
             <AgendaFilters {...props} onClose={close} />
@@ -119,7 +123,7 @@ export function AgendaFiltersSheet({ open, onOpenChange, ...props }: AgendaFilte
   }
 
   return (
-    <WorkspaceSheet open={open} onOpenChange={onOpenChange} eyebrow="Agenda" title="Filtros" description="Refine a agenda por status, responsável, local e período.">
+    <WorkspaceSheet open={open} onOpenChange={onOpenChange} eyebrow="Agenda" title="Filtros" description="Escolha o período, a situação ou os responsáveis dos eventos.">
       <AgendaFilters {...props} onClose={close} />
     </WorkspaceSheet>
   );

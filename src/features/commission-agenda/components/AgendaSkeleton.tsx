@@ -44,24 +44,16 @@ export function AgendaKpiSkeleton() {
   );
 }
 
-export function AgendaEventCardSkeleton() {
+export function AgendaEventCardSkeleton({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="ws-card ua-event-card">
-      <Bone className="h-[60px] w-12 rounded-xl" />
-      <div className="ua-event-card__body">
-        <div className="flex items-center justify-between gap-3">
-          <Bone className="h-3.5 w-32" />
-          <Bone className="h-5 w-20 rounded-full" />
-        </div>
-        <Bone className="h-4 w-[min(100%,360px)]" />
-        <div className="flex flex-wrap items-center gap-4">
-          <Bone className="h-6 w-36" />
-          <Bone className="h-3.5 w-28" />
-        </div>
-        <div className="flex items-center gap-2">
-          <Bone className="h-5 w-20 rounded-full" />
-          <Bone className="h-5 w-16 rounded-full" />
-        </div>
+    <div className={`ua-scheduled-row ${compact ? 'ua-scheduled-row--compact' : 'ua-scheduled-row--full'}`}>
+      <div className="ua-event-schedule">
+        <Bone className="h-3 w-16" />
+        <Bone className="h-3 w-12" />
+      </div>
+      <div className="ua-scheduled-row__body py-2">
+        <Bone className="h-4 w-[min(100%,250px)]" />
+        <Bone className="h-3 w-[min(100%,160px)]" />
       </div>
     </div>
   );
@@ -75,8 +67,7 @@ export function AgendaTimelineSkeleton({ rows = 4 }: { rows?: number }) {
           <Bone className="h-5 w-40" />
           <Bone className="h-3 w-16" />
         </div>
-        <div className="ua-day-group">
-          <div className="ua-day-heading"><Bone className="h-3 w-36" /><span className="ua-day-heading__line" /></div>
+        <div className="ua-month-section__events">
           {Array.from({ length: rows }, (_, index) => <AgendaEventCardSkeleton key={index} />)}
         </div>
       </div>
@@ -125,17 +116,14 @@ export function EventDetailSkeleton() {
 
 export function AgendaPageSkeleton() {
   return (
-    <div className="ua-page" aria-busy="true">
-      <div className="ua-header">
-        <div className="grid gap-2">
-          <Bone className="h-3 w-24" />
-          <Bone className="h-6 w-48" />
-        </div>
+    <div className="ua-page" role="status" aria-label="Carregando agenda" aria-busy="true">
+      <div className="ua-agenda-heading">
+        <Bone className="h-6 w-32" />
+        <Bone className="h-6 w-20" />
       </div>
-      <AgendaKpiSkeleton />
-      <div className="ua-toolbar">
-        <Bone className="h-11 rounded-[10px]" />
-        <div className="flex gap-2"><Bone className="h-11 w-28 rounded-[10px]" /><Bone className="h-11 w-24 rounded-[10px]" /></div>
+      <div className="ua-agenda-tools">
+        <Bone className="h-11 w-[min(100%,390px)] rounded-lg" />
+        <Bone className="h-11 w-48 rounded-lg" />
       </div>
       <AgendaTimelineSkeleton rows={3} />
     </div>

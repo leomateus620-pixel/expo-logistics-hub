@@ -360,7 +360,6 @@ export default function CommissionWorkspacePage({ module, entry }: CommissionWor
         navigation={navigation}
         section={section}
         identitySection={isSojaStore ? 'agenda' : undefined}
-        identityTitle={isSojaStore ? 'Agenda' : undefined}
         action={!canCreate || section === 'team' || storeSection || (isSojaStore && section !== 'agenda') ? undefined : { label: saving ? 'Salvando…' : 'Criar evento', icon: CalendarPlus, onClick: requestCreate }}
       >
         <PageTransition>
@@ -420,7 +419,6 @@ export default function CommissionWorkspacePage({ module, entry }: CommissionWor
                   events={events}
                   documents={documents}
                   state={state}
-                  compactSummary={isSojaStore}
                   peopleOptions={peopleOptions}
                   unitOptions={unitOptions}
                   onRetry={retry}

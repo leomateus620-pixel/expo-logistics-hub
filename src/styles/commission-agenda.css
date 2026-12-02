@@ -40,7 +40,7 @@
   --status-requested: oklch(48% 0.11 76);
   --status-requested-bg: oklch(var(--brand-gold-500) / 0.16);
   --status-requested-border: oklch(var(--brand-gold-500) / 0.42);
-  --status-confirmed: oklch(42% 0.10 172);
+  --status-confirmed: oklch(43% 0.084 178);
   --status-confirmed-bg: oklch(var(--brand-green) / 0.13);
   --status-confirmed-border: oklch(var(--brand-green) / 0.36);
   --status-draft: oklch(var(--neutral-600));
@@ -49,12 +49,15 @@
   --status-completed: oklch(var(--brand-indigo-500));
   --status-completed-bg: oklch(var(--brand-indigo-500) / 0.08);
   --status-completed-border: oklch(var(--brand-indigo-500) / 0.24);
-  --status-cancelled: oklch(var(--semantic-red-700));
-  --status-cancelled-bg: oklch(var(--semantic-red-500) / 0.08);
-  --status-cancelled-border: oklch(var(--semantic-red-500) / 0.26);
-  --status-rescheduled: oklch(var(--brand-orange-700));
-  --status-rescheduled-bg: oklch(var(--brand-orange-500) / 0.12);
-  --status-rescheduled-border: oklch(var(--brand-orange-500) / 0.36);
+  --status-cancelled: oklch(46% 0.052 255);
+  --status-cancelled-bg: oklch(var(--brand-blue) / 0.07);
+  --status-cancelled-border: oklch(var(--brand-blue) / 0.22);
+  --status-rescheduled: var(--status-confirmed);
+  --status-rescheduled-bg: var(--status-confirmed-bg);
+  --status-rescheduled-border: var(--status-confirmed-border);
+  --ws-danger: oklch(var(--semantic-red-700));
+  --ws-danger-bg: oklch(var(--semantic-red-500) / 0.08);
+  --ws-danger-border: oklch(var(--semantic-red-500) / 0.26);
 
   /* Escala de espaçamento fixa. */
   --space-1: 4px;
@@ -739,9 +742,9 @@
 }
 
 .cw-unit-status--light[data-status='restricted'] {
-  border-color: var(--status-cancelled-border);
-  background: var(--status-cancelled-bg);
-  color: var(--status-cancelled);
+  border-color: var(--ws-danger-border);
+  background: var(--ws-danger-bg);
+  color: var(--ws-danger);
 }
 
 /* Chip de tipo (Comissão / Assessoria). */
@@ -2090,9 +2093,9 @@
   height: 18px;
 }
 
-.ua-document__type[data-kind='pdf'] { --ua-doc-fg: var(--status-cancelled); }
+.ua-document__type[data-kind='pdf'] { --ua-doc-fg: var(--ws-danger); }
 .ua-document__type[data-kind='sheet'] { --ua-doc-fg: var(--status-confirmed); }
-.ua-document__type[data-kind='image'] { --ua-doc-fg: var(--status-rescheduled); }
+.ua-document__type[data-kind='image'] { --ua-doc-fg: oklch(var(--brand-orange-700)); }
 .ua-document__type[data-kind='presentation'] { --ua-doc-fg: var(--status-requested); }
 
 .ua-document__type-label {
@@ -2201,8 +2204,8 @@
 }
 
 .ua-empty__icon[data-tone='danger'] {
-  background: var(--status-cancelled-bg);
-  color: var(--status-cancelled);
+  background: var(--ws-danger-bg);
+  color: var(--ws-danger);
 }
 
 .ua-empty__title {

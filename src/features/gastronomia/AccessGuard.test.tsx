@@ -1,4 +1,5 @@
 import { render, screen, fireEvent } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, expect, it, vi } from 'vitest';
 import { getCommissionModule } from '@/modules/commissions/commissionRegistry';
@@ -18,8 +19,8 @@ it('aguarda o servidor com acesso antigo em cache e descarta os dados do módulo
   client.setQueryData(financeKey,{balance:125});
   client.setQueryData(contextKey,{project_id:'projeto'});
   client.setQueryData(['outro-modulo'],{keep:true});
-  const element=()=> <QueryClientProvider client={client}><GastroAccessGuard module={getCommissionModule('gastronomia')!}>
-    <p>Diário autorizado</p></GastroAccessGuard></QueryClientProvider>;
+  const element=()=> <QueryClientProvider client={client}><MemoryRouter><GastroAccessGuard module={getCommissionModule('gastronomia')!}>
+    <p>Diário autorizado</p></GastroAccessGuard></MemoryRouter></QueryClientProvider>;
   Object.assign(access,{data:{project_id:'projeto'},isSuccess:true,isFetching:true});
   const view=render(element());
   expect(screen.getByText('Consultando acesso à Gastronomia…')).toBeInTheDocument();

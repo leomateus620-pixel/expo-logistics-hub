@@ -1,0 +1,123 @@
+.fenasoja-login {
+  --background: var(--brand-navy-800);
+  --foreground: var(--brand-soft-white);
+  --border: 67% .05 251;
+  --ring: var(--brand-gold-400);
+  --accent: var(--brand-navy-900);
+  --accent-foreground: var(--brand-soft-white);
+  --action: var(--brand-gold-400);
+  --action-foreground: var(--brand-navy-900);
+  display: grid;
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  align-items: start;
+  justify-items: center;
+  padding: clamp(2.25rem, 12svh, 6.5rem) 1rem 2rem;
+  background: oklch(var(--brand-navy-900));
+  color: oklch(var(--brand-soft-white));
+  color-scheme: dark;
+}
+
+.fenasoja-login__atmosphere,
+.fenasoja-login__atmosphere::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.fenasoja-login__atmosphere {
+  z-index: -1;
+}
+
+.fenasoja-login__atmosphere :is(picture, img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.fenasoja-login__atmosphere img {
+  object-fit: cover;
+  object-position: 62% 50%;
+}
+
+.fenasoja-login__atmosphere::after {
+  content: '';
+  background: linear-gradient(180deg, oklch(var(--brand-navy-900) / .54), transparent 73%);
+}
+
+.fenasoja-login__panel {
+  display: grid;
+  gap: 1.4rem;
+  width: min(100%, 25rem);
+  min-width: 0;
+  border: 1px solid oklch(var(--brand-soft-white) / .28);
+  border-top-color: oklch(var(--brand-gold-400) / .65);
+  border-radius: 1.25rem;
+  padding: clamp(1.15rem, 4vw, 2rem);
+  background: oklch(var(--brand-navy-900) / .94);
+  box-shadow: 0 20px 60px oklch(var(--brand-navy-950) / .34);
+}
+
+.fenasoja-login__header {
+  display: grid;
+  justify-items: start;
+  gap: 1.05rem;
+}
+
+.fenasoja-login__header h1 {
+  max-width: 20ch;
+  font-size: clamp(1.45rem, 1.08rem + 1vw, 1.8rem);
+  font-weight: 750;
+  letter-spacing: -.035em;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+.fenasoja-login__panel :is(input, button):focus-visible {
+  outline: 2px solid oklch(var(--brand-gold-400));
+  outline-offset: 2px;
+}
+
+.fenasoja-login__panel input:autofill {
+  border-color: oklch(var(--brand-gold-400));
+}
+
+.fenasoja-login__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: .55rem;
+  margin: 0;
+  border-radius: .65rem;
+  padding: .7rem .8rem;
+  background: oklch(var(--brand-gold-400) / .12);
+  color: oklch(var(--brand-cream));
+  font-size: .875rem;
+  line-height: 1.45;
+}
+
+.fenasoja-login__notice svg {
+  flex: 0 0 1rem;
+  width: 1rem;
+  height: 1rem;
+  margin-top: .12rem;
+  color: oklch(var(--brand-gold-400));
+}
+
+.fenasoja-login__submit {
+  margin-top: .2rem;
+}
+
+@media (min-width: 48rem) and (orientation: landscape) {
+  .fenasoja-login {
+    align-items: center;
+    justify-items: start;
+    padding: 2rem clamp(3.25rem, 10vw, 12rem);
+  }
+
+  .fenasoja-login__atmosphere::after {
+    background:
+      linear-gradient(90deg, oklch(var(--brand-navy-900) / .74), oklch(var(--brand-navy-900) / .19) 50%, transparent 80%),
+      linear-gradient(180deg, oklch(var(--brand-navy-900) / .16), transparent 60%, oklch(var(--brand-navy-950) / .16));
+  }
+}
