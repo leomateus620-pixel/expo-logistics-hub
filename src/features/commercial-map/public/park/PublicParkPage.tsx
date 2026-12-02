@@ -25,6 +25,7 @@ import {
   LayoutList,
   Layers,
   Map as MapIcon,
+  Minus,
   Sprout,
   Trees,
   Warehouse,
@@ -66,10 +67,10 @@ const options = {
   refetchOnWindowFocus: false,
   meta: { persist: false },
 } as const;
-const sectorNavigation = {
-  exporural: { Icon: Sprout, text: 'Exporural' },
-  'industria-comercio-servicos-externo': { Icon: Factory, text: 'Indústria e Comércio' },
-  'espaco-automovel': { Icon: CarFront, text: 'Automóvel' },
+const sectorIcons = {
+  exporural: Sprout,
+  'industria-comercio-servicos-externo': Factory,
+  'espaco-automovel': CarFront,
 };
 const isPavilion = (slug: string | null) => getPublicArea(slug)?.kind === 'PAVILION';
 
@@ -412,11 +413,12 @@ export default function PublicParkPage() {
           {Object.keys(sectorNames)
             .filter((slug) => scopes?.includes(slug))
             .map((slug) => {
-              const { Icon, text } = sectorNavigation[slug as keyof typeof sectorNavigation];
+              const Icon = sectorIcons[slug as keyof typeof sectorIcons];
+              const label = scopeName(slug);
               return (
-                <button key={slug} aria-label={scopeName(slug)} title={scopeName(slug)} aria-pressed={slug === area} onClick={() => shortcut(slug)}>
+                <button key={slug} aria-pressed={slug === area} onClick={() => shortcut(slug)}>
                   <Icon aria-hidden="true" />
-                  {text}
+                  <span>{label}</span>
                 </button>
               );
             })}
@@ -440,7 +442,8 @@ export default function PublicParkPage() {
         <div className="park-legend" aria-label="Disponibilidade">
           <span><Circle aria-hidden="true" />Disponível</span>
           <span><Check aria-hidden="true" />Vendido</span>
-          <span><Ban aria-hidden="true" />Cedido a empresa ou instituição</span>
+          <span className="park-legend-blocked"><Minus aria-hidden="true" />Bloqueado</span>
+          <span className="park-legend-cession"><Ban aria-hidden="true" />Cedido a empresa ou instituição</span>
           <span><img src={fairSymbol} alt="" />Uso Fenasoja</span>
           {pavilions.length > 0 && <button type="button" className="park-legend-pavilions"
             aria-label="Pavilhões numerados no mapa. Ver pavilhões publicados"

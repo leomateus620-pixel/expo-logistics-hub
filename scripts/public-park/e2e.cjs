@@ -25,7 +25,9 @@ const draw = (page, name, mobile) =>
 async function nav(page, name) {
   const toggle = page.getByRole('button', { name: 'Áreas', exact: true });
   if ((await toggle.isVisible()) && (await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click();
-  await page.locator('#park-areas').getByRole('button', { name, exact: true }).click();
+  const shortcut = page.locator('#park-areas').getByRole('button', { name, exact: true });
+  assert.equal((await shortcut.innerText()).trim(), name);
+  await shortcut.click();
 }
 async function openRoom(page, n) {
   if (!(await page.locator('[data-directory-entry="pavilhao-' + n + '"]').isVisible())) await nav(page, 'Pavilhões');
@@ -150,6 +152,9 @@ async function resources(page) {
       assert.deepEqual(rec.initialPlans, []);
       assert(!(await calls(p)).some((r) => r.name === 'public_park_lot'));
       assert.equal(await p.locator('header').count(), 1);
+      const legend = p.locator('.park-legend');
+      for (const label of ['Disponível', 'Vendido', 'Bloqueado', 'Cedido a empresa ou instituição', 'Uso Fenasoja'])
+        assert(await legend.getByText(label, { exact: true }).isVisible());
       assert.equal(await p.locator('[data-park-entrance="pavilhao-7"]').count(), 0);
       assert(await p.evaluate(() => document.documentElement.scrollWidth === innerWidth));
       const baseView = await pose(p),
