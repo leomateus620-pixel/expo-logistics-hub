@@ -38,7 +38,9 @@ export function CommercialDashboardScopeCard({ scopeId, title, aggregate, select
   const context = identity === 'gastronomy' ? gastronomyUnit : pavilionNumber !== undefined ? 'lotes' : 'espaços';
   const progressText = progress.percentage === null ? 'Sem base de cálculo' : `${formatted} comercializados`;
   const note: ReactNode = <>
-    {aggregate.unavailableLots > 0
+    {aggregate.byStatus.CEDED.lotCount > 0
+      ? 'Espaços cedidos e indisponíveis ficam fora da base comercial. '
+      : aggregate.unavailableLots > 0
       ? `${formatDashboardInteger(aggregate.unavailableLots)} ${aggregate.unavailableLots === 1 ? 'indisponível permanece' : 'indisponíveis permanecem'} no total cadastral e ${aggregate.unavailableLots === 1 ? 'não entra' : 'não entram'} no percentual comercial. `
       : 'O total cadastral e a base comercial coincidem neste recorte. '}
     {progress.inconsistent && 'Os estados comercializados excedem a base ou contêm valores negativos. A barra é limitada visualmente; confira os registros. '}

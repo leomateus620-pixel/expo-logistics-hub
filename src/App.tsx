@@ -51,6 +51,9 @@ import { resolveCommissionRouteModule, resolveOfficialUnit } from '@/modules/com
 import {
   getCommissionModule,
 } from './modules/commissions/commissionRegistry';
+import PresidentEntry from './features/commercial-map/presidency/PresidentEntry';
+import type { CommercialMapSegmentId } from './features/commercial-map/data/commercialMapSegments';
+import { resolveMapPermissions } from './features/commercial-map/utils/permissions';
 import { getCommissionMapPortal } from './modules/commissions/commissionMapPortalRegistry';
 
 const Dashboard = lazyWithRetry(() => import('./pages/Dashboard'));
@@ -272,6 +275,16 @@ function FullMapViewerRedirect({ children }: { children: import('react').ReactNo
   return <>{children}</>;
 }
 
+function CommissionMapEntry({ slug, children }: { slug: CommercialMapSegmentId; children: ReactNode }) {
+  const { hasCapability, capSet, isLoading } = useCapabilities();
+  const org = useCurrentOrg();
+  if (isLoading || org.isLoading) return <CommercialMapBootLoader force />;
+  const permissions = resolveMapPermissions(org.myRole, capSet);
+  if (hasCapability('map.view') || permissions.canManageSales || permissions.canManageContracts || permissions.canEdit
+    || permissions.canEditGeometry || permissions.canManageLots || permissions.canManageLayers) return <>{children}</>;
+  return <PresidentEntry slug={slug} surface="consulta" fallback={children} />;
+}
+
 function CommissionModuleRoutes() {
   const location = useLocation();
   const { moduleSlug } = useParams();
@@ -300,37 +313,37 @@ function CommissionModuleRoutes() {
     return <Navigate to="/comissoes/logistica/dashboard" replace />;
   }
 
+  const commercialSlug = mapPortal?.id ?? (module.slug === 'gastronomia' ? 'gastronomia' : null);
+  const presidentSurface = location.pathname.match(/\/mapa-comercial\/(consulta|dashboard)\/?$/)?.[1];
+  if (commercialSlug && (presidentSurface === 'consulta' || presidentSurface === 'dashboard')) {
+    return <AuthGuard><OrgGuard><PresidentEntry slug={commercialSlug} surface={presidentSurface} /></OrgGuard></AuthGuard>;
+  }
+
   if (module.slug === 'gastronomia' && /\/mapa-comercial\/?$/.test(location.pathname)) {
-    return <AuthGuard><OrgGuard><FullMapViewerRedirect><GastroAccessGuard module={module}>
+    return <AuthGuard><OrgGuard><CommissionMapEntry slug="gastronomia"><FullMapViewerRedirect><GastroAccessGuard module={module}>
       <CommissionLayout module={module} variant="map"><Suspended>
         <CommissionCommercialMapPage portal={{id:'gastronomia',segmentId:'gastronomia'}} />
       </Suspended></CommissionLayout>
-    </GastroAccessGuard></FullMapViewerRedirect></OrgGuard></AuthGuard>;
+    </GastroAccessGuard></FullMapViewerRedirect></CommissionMapEntry></OrgGuard></AuthGuard>;
   }
 
   if (mapPortal) {
-    return (
-      <AuthGuard>
-        <OrgGuard>
-          <FullMapViewerRedirect>
-          <ModuleAccessGuard module={module}>
-            <CommissionLayout module={module} variant="map">
-              <Suspended>
-                <Routes>
-                  <Route index element={<Navigate to="mapa-comercial" replace />} />
-                  <Route
-                    path="mapa-comercial"
-                    element={<CommissionCommercialMapPage portal={mapPortal} />}
-                  />
-                  <Route path="*" element={<LoginResumeNotFound />} />
-                </Routes>
-              </Suspended>
-            </CommissionLayout>
-          </ModuleAccessGuard>
-          </FullMapViewerRedirect>
-        </OrgGuard>
-      </AuthGuard>
-    );
+    const existingMap = <FullMapViewerRedirect>
+      <ModuleAccessGuard module={module}>
+        <CommissionLayout module={module} variant="map">
+          <Suspended><Routes>
+            <Route index element={<Navigate to="mapa-comercial" replace />} />
+            <Route path="mapa-comercial" element={<CommissionCommercialMapPage portal={mapPortal} />} />
+            <Route path="*" element={<LoginResumeNotFound />} />
+          </Routes></Suspended>
+        </CommissionLayout>
+      </ModuleAccessGuard>
+    </FullMapViewerRedirect>;
+    const mapEntry = [module.basePath, mapPortal.basePath, `/comissoes/${moduleSlug}`].some(base =>
+      [base, base + '/mapa-comercial'].includes(location.pathname.replace(/\/$/, '')));
+    return <AuthGuard><OrgGuard>{mapEntry
+      ? <CommissionMapEntry slug={mapPortal.id}>{existingMap}</CommissionMapEntry>
+      : existingMap}</OrgGuard></AuthGuard>;
   }
 
   if (isDerivedFront && officialUnit) {

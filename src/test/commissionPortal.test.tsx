@@ -7,6 +7,7 @@ import { markAlvoradaIntroStarted } from '@/features/alvorada/introSession';
 import { SELECTED_COMMISSION_STORAGE_KEY } from '@/modules/commissions/commissionRegistry';
 
 const state = vi.hoisted(() => ({
+  president: false,
   financial: false,
   gastronomy: false,
   signOut: vi.fn(),
@@ -20,6 +21,10 @@ const state = vi.hoisted(() => ({
   units: new Set<string>(),
 }));
 
+vi.mock('@/features/commercial-map/presidency/access', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@/features/commercial-map/presidency/access')>(),
+  usePresidentScopes: () => ({ isSuccess: true, data: state.president ? [{ slug: 'exporural', commission_id: 'commission', project_id: 'project' }] : [] }),
+}));
 vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({ user: { id: 'authenticated' }, session: null, loading: state.authLoading, signOut: state.signOut }),
 }));
@@ -63,6 +68,7 @@ beforeEach(() => {
   markAlvoradaIntroStarted();
   localStorage.clear();
   sessionStorage.clear();
+  state.president = false;
   state.financial = false;
   state.gastronomy = false;
   state.signOut.mockClear();
@@ -121,6 +127,17 @@ describe('destinos efetivos do portal', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Recolher comissões/ }));
     expect(screen.queryByRole('link', { name: /Abrir frente/ })).not.toBeInTheDocument();
+  });
+
+  it('oferece a dashboard pela atribuição, inclusive sem capability de mapa', () => {
+    state.president = true;
+    const view = render(portalElement());
+    const link = screen.getByRole('link', { name: /Dashboard · Exporural/ });
+    expect(link).toHaveAttribute('href', '/comissoes/exporural/mapa-comercial/dashboard');
+    expect(screen.queryByRole('link', { name: 'Abrir mapa: Mapa Comercial' })).toBeNull();
+    state.president = false;
+    view.rerender(portalElement());
+    expect(screen.queryByRole('link', { name: /Dashboard · Exporural/ })).toBeNull();
   });
 
   it('preserva o portal setorial para uma conta sem acesso ao mapa integral', () => {
