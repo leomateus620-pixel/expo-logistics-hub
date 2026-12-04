@@ -55,6 +55,7 @@ interface LotChartRow {
 interface LotChartProps extends ChartProps {
   /** The workspace presentation is opt-in; segment and financial charts keep their layout. */
   variant?: 'default' | 'workspace';
+  units?: boolean;
 }
 
 function canHover() {
@@ -70,9 +71,10 @@ export function CommercialDashboardLotChart({
   onToggleStatus,
   compact = false,
   metric = 'lots',
-  variant = 'default',
+  variant = 'default', units = false,
 }: LotChartProps) {
   const workspace = variant === 'workspace';
+  const plural = units ? 'unidades' : 'lotes';
   const formatPercentage = workspace ? formatDashboardCommercialProgress : formatDashboardPercentage;
   const soldAreaPending = aggregate.byStatus.SOLD.areaPendingCount;
   const soldPercentage = metric === 'area'
@@ -85,12 +87,12 @@ export function CommercialDashboardLotChart({
         : 'Percentual da área vendida pendente porque não há base de área oficial válida.')
       : `${formatPercentage(soldPercentage)} da área oficial conhecida foi classificada como vendida: ${formatDashboardAreaWithCoverage(aggregate.soldAreaSqm, aggregate.soldLots, soldAreaPending, aggregate.commercialLots)} de ${formatDashboardArea(aggregate.totalAreaSqm)}.${aggregate.lotsWithoutOfficialArea > 0 ? ' Cobertura de área parcial.' : ''}`)
     : (aggregate.commercialLots > 0
-      ? `${formatPercentage(soldPercentage)} dos lotes comerciais foram vendidos: ${formatDashboardInteger(aggregate.soldLots)} de ${formatDashboardInteger(aggregate.commercialLots)}.`
+      ? `${formatPercentage(soldPercentage)} ${units ? 'das unidades comerciais foram vendidas' : 'dos lotes comerciais foram vendidos'}: ${formatDashboardInteger(aggregate.soldLots)} de ${formatDashboardInteger(aggregate.commercialLots)}.`
       : 'Percentual vendido pendente porque não há lotes comerciais cadastrados.');
   // The four displayed phases group legacy operational states without rewriting them.
   const rows: LotChartRow[] = AREA_STATUSES.flatMap((status) => {
     const summary = phaseSummary(aggregate, status);
-    return summary.lotCount > 0 ? [{
+    return status !== 'CEDED' && summary.lotCount > 0 ? [{
       status,
       name: STATUS_CONFIG[status].label,
       areaSqm: summary.areaSqm,
@@ -106,17 +108,19 @@ export function CommercialDashboardLotChart({
         <OverviewInfo label="Informações da distribuição comercial" title="Como ler a distribuição"
           lead={metric === 'area'
             ? 'O gráfico e a lista mostram a área oficial conhecida por situação. O centro indica somente a área classificada como vendida.'
+            : units ? 'O gráfico e a lista mostram as unidades por situação. O centro indica a proporção de unidades vendidas.'
             : 'O gráfico e a lista mostram a quantidade de lotes por situação. O centro indica somente os lotes classificados como vendidos.'}
           facts={[
-            ['Base de lotes comerciais', formatDashboardInteger(aggregate.commercialLots)],
+            [units ? 'Unidades comerciais' : 'Base de lotes comerciais', formatDashboardInteger(aggregate.commercialLots)],
             ['Área oficial conhecida', formatDashboardAreaWithCoverage(aggregate.totalAreaSqm, aggregate.commercialLots, aggregate.lotsWithoutOfficialArea, aggregate.commercialLots)],
             ['Lotes sem área oficial', formatDashboardInteger(aggregate.lotsWithoutOfficialArea)],
             ['Indisponíveis fora da base', formatDashboardInteger(aggregate.unavailableLots)],
+            ['Cedidos fora da base', formatDashboardInteger(aggregate.byStatus.CEDED.lotCount)],
           ]}
           note={<>{aggregate.lotsWithoutOfficialArea > 0 && 'Cobertura parcial: percentuais de área usam somente a metragem oficial conhecida; área ausente não equivale a zero. '}
             {aggregate.commercialLots === 0 && 'Não há base comercial para calcular percentuais. '}
             {metric === 'area' && aggregate.totalAreaSqm <= 0 && 'Não há área oficial positiva para calcular percentuais de área. '}
-            Bloqueados participam da base comercial. Indisponíveis permanecem na planta e ficam fora dos percentuais.
+            Bloqueados participam da base comercial. Indisponíveis e cedidos permanecem na planta e ficam fora dos percentuais.
             {' '}Selecione uma situação para destacá-la na planta, preservando todos os espaços e totais.</>} />
       </div>}
       {rows.length > 0 && (metric === 'lots' || aggregate.totalAreaSqm > 0) ? (
@@ -174,7 +178,7 @@ export function CommercialDashboardLotChart({
             </ResponsiveContainer>
             <div className="commercial-dashboard-donut-center">
               <strong>{workspace ? formatPercentage(soldPercentage) : formatDashboardPercentage(metric === 'area' ? aggregate.soldAreaPercentage : aggregate.soldLotPercentage)}</strong>
-              <span>{metric === 'area' ? 'área vendida' : 'lotes vendidos'}</span>
+              <span>{metric === 'area' ? 'área vendida' : units ? 'unidades vendidas' : 'lotes vendidos'}</span>
             </div>
           </div>
           {!workspace && <div className="commercial-dashboard-donut-detail">
@@ -188,10 +192,10 @@ export function CommercialDashboardLotChart({
         <div className="commercial-dashboard-chart-empty">{metric === 'area' && aggregate.commercialLots > 0 ? 'Área oficial pendente de cadastro para compor o gráfico.' : 'Ainda não há lotes comerciais cadastrados para compor o gráfico.'}</div>
       )}
 
-      <div className="commercial-dashboard-status-list" aria-label="Distribuição comercial por quantidade de lotes e área">
+      <div className="commercial-dashboard-status-list" aria-label={units ? 'Distribuição comercial por unidades' : 'Distribuição comercial por quantidade de lotes e área'}>
         {workspace ? <div className="commercial-dashboard-legend-heading">
           <span aria-hidden="true">Situação</span>
-          <span aria-hidden="true">{metric === 'area' ? 'Área oficial' : 'Lotes'}</span><span aria-hidden="true">%</span>
+          <span aria-hidden="true">{metric === 'area' ? 'Área oficial' : units ? 'Unidades' : 'Lotes'}</span><span aria-hidden="true">%</span>
         </div> : <div className="commercial-dashboard-legend-heading" aria-hidden="true"><span>Situação</span><span>Lotes</span><span>Área oficial</span><span>% {metric === 'area' ? 'área' : 'lotes'}</span></div>}
         {AREA_STATUSES.map((status) => {
           const summary = phaseSummary(aggregate, status);
@@ -210,14 +214,14 @@ export function CommercialDashboardLotChart({
             onBlur={() => onHoverStatus(null)}
             onClick={() => onToggleStatus(status)}
             aria-pressed={highlightedStatus === status}
-            aria-label={workspace
-              ? `${STATUS_CONFIG[status].label}: ${selectedValue}${metric === 'lots' ? ' lotes' : ''}, ${selectedPercentage === null ? 'sem base de cálculo' : `${formatPercentage(selectedPercentage)} ${metric === 'area' ? 'da área oficial conhecida' : 'dos lotes comerciais'}`}${summary.areaPendingCount ? `, ${summary.areaPendingCount} sem área oficial` : ''}`
+            aria-label={workspace && status === 'CEDED' ? [STATUS_CONFIG[status].label, selectedValue, 'fora dos percentuais comerciais'].join(', ') : workspace
+              ? `${STATUS_CONFIG[status].label}: ${selectedValue}${metric === 'lots' ? ' ' + plural : ''}, ${selectedPercentage === null ? 'sem base de cálculo' : `${formatPercentage(selectedPercentage)} ${metric === 'area' ? 'da área oficial conhecida' : units ? 'das unidades comerciais' : 'dos lotes comerciais'}`}${summary.areaPendingCount ? `, ${summary.areaPendingCount} sem área oficial` : ''}`
               : `${STATUS_CONFIG[status].label}: ${formatDashboardInteger(summary.lotCount)} lotes, ${aggregate.commercialLots > 0 ? formatDashboardPercentage(summary.lotPercentage) : 'percentual pendente'} dos lotes, ${formatDashboardAreaWithCoverage(summary.areaSqm, summary.lotCount, summary.areaPendingCount, aggregate.commercialLots)}, ${aggregate.totalAreaSqm > 0 ? formatDashboardPercentage(summary.areaPercentage) : 'percentual pendente'} da área${summary.areaPendingCount ? `, ${summary.areaPendingCount} sem área oficial` : ''}`}
           >
             <i style={{ backgroundColor: STATUS_CONFIG[status].color }} aria-hidden="true" />
             <span>{STATUS_CONFIG[status].label}</span>
             {workspace ? <><strong className="commercial-dashboard-workspace-legend-value">{selectedValue}</strong>
-              <small>{formatPercentage(selectedPercentage)}</small></> : <><strong>{formatDashboardInteger(summary.lotCount)}</strong>
+              <small>{status === 'CEDED' ? 'Fora do %' : formatPercentage(selectedPercentage)}</small></> : <><strong>{formatDashboardInteger(summary.lotCount)}</strong>
             <span className="commercial-dashboard-legend-area">{formatDashboardAreaWithCoverage(summary.areaSqm, summary.lotCount, summary.areaPendingCount, aggregate.commercialLots)}
               {summary.areaPendingCount > 0 && <small>{summary.areaPendingCount} sem área</small>}
             </span>

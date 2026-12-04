@@ -4,7 +4,7 @@ import { COMMERCIAL_PHASES, STATUS_CONFIG } from '../constants';
 import { toCommercialPhase, type CommercialStatus } from '../types';
 import { formatAreaSqmLabel, formatBrl } from '../utils/lotPricing2028';
 import { resolveLotIdentity } from '../utils/lotIdentity';
-import { getCommercialMiniMapGeometry, buildCommercialMiniMapViewBox, commercialMiniMapNumberLabel, type CommercialMiniMapItem, type MiniMapBounds, type MiniMapOutline } from './commercialDashboardGeometry';
+import { buildCommercialMiniMapGeometry, getCommercialMiniMapGeometry, buildCommercialMiniMapViewBox, commercialMiniMapNumberLabel, type CommercialMiniMapItem, type MiniMapBounds, type MiniMapOutline } from './commercialDashboardGeometry';
 import type { CommercialPavilionWayfindingMarkerKind } from '../utils/commercialPavilionWayfinding';
 import { CommercialDashboardLotContextCard } from './CommercialDashboardLotContextCard';
 import './commercial-dashboard-pavilion-inspection.css';
@@ -27,6 +27,9 @@ export interface MiniMapPresentationMemory {
 }
 export interface CommercialMiniMapProps {
   items: readonly CommercialMiniMapItem[];
+  /** Keep the projection in the mounted authenticated workspace only. */
+  scopedInspection?: boolean;
+  locateEntityId?: string;
   title: string;
   highlightedStatus?: CommercialStatus | null;
   onViewLot: (entityId: string) => void;
@@ -101,7 +104,7 @@ const MiniMapLotPath = memo(function MiniMapLotPath({
 
 /** SVG only. Shapes, identifiers, status and selection use the same query snapshot. */
 export const CommercialMiniMap = memo(function CommercialMiniMap({
-  items, title, highlightedStatus = null, onViewLot, className = '',
+  items, title, scopedInspection = false, locateEntityId, highlightedStatus = null, onViewLot, className = '',
   outlines = EMPTY_OUTLINES, accesses = EMPTY_ACCESSES, numbered = false, hideStatusLegend = false, selection, contentEnvelope, numberLabelPixels = 11,
   presentation: variant = 'default', presentationMemory,
   annotationLayout, selectedCompanyId = null, contractEntityIds, onSelectCompany, companyEntityIds, commercialFilter = 'all', showAnnotationConnections = true,
@@ -109,7 +112,7 @@ export const CommercialMiniMap = memo(function CommercialMiniMap({
   const pavilionPresentation = variant === 'pavilion';
   const selectId = useId();
   const contextCardId = useId();
-  const geometry = useMemo(() => getCommercialMiniMapGeometry(items, outlines, contentEnvelope), [items, outlines, contentEnvelope]);
+  const geometry = useMemo(() => (scopedInspection ? buildCommercialMiniMapGeometry : getCommercialMiniMapGeometry)(items, outlines, contentEnvelope), [items, outlines, contentEnvelope, scopedInspection]);
   const [hoveredEntityId, setHoveredEntityId] = useState<string | null>(null);
   const [focusedEntityId, setFocusedEntityId] = useState<string | null>(null);
   const [dismissedEntityId, setDismissedEntityId] = useState<string | null>(null);
@@ -273,6 +276,14 @@ export const CommercialMiniMap = memo(function CommercialMiniMap({
       setRevealRevision((value) => value + 1);
     }
   }, [geometry.lotsByEntityId]);
+  const located = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    if (!locateEntityId) { located.current = null; return; }
+    if (located.current === locateEntityId || !geometry.lotsByEntityId.has(locateEntityId)) return;
+    if (zoom < 2) { setZoom(2); return; }
+    revealPavilionLot(locateEntityId);
+    located.current = locateEntityId;
+  }, [locateEntityId, geometry, zoom, revealPavilionLot]);
   const choosePavilionLot = useCallback((id: string | null, origin: HTMLElement | SVGElement, reveal = false) => {
     contextOriginRef.current = origin;
     pointerPreviewBlockedRef.current = false;
@@ -590,7 +601,7 @@ export const CommercialMiniMap = memo(function CommercialMiniMap({
       {activeLot ? <><strong>{identity(activeLot)}</strong>
          <span>{activeLot.lot.officialAreaSqm != null && Number.isFinite(activeLot.lot.officialAreaSqm) && activeLot.lot.officialAreaSqm > 0 ? formatAreaSqmLabel(activeLot.lot.officialAreaSqm) : 'Área oficial pendente'} · {STATUS_CONFIG[displayStatus(activeLot.lot.status)].label}</span>
         {validValue(activeLot.value) && <span>{formatBrl(activeLot.value)} · {activeLot.lot.status === 'SALE_OPEN' || activeLot.lot.status === 'SOLD' ? 'valor negociado gravado' : 'tabela oficial selecionada'}</span>}
-        {activeSelected && <button type="button" onClick={() => onViewLot(activeLot.entity.id)}>Ver no mapa <ArrowUpRight aria-hidden="true" /></button>}
+        {activeSelected && <button type="button" onClick={() => onViewLot(activeLot.entity.id)}>{scopedInspection ? 'Abrir ficha' : 'Ver no mapa'} <ArrowUpRight aria-hidden="true" /></button>}
       </> : <span>Selecione um espaço na planta ou na lista para consultar seus dados.</span>}
     </div>}
   </section>;

@@ -174,6 +174,12 @@ function finishAccumulator(accumulator: MutableAggregate): DashboardAggregate {
   });
 }
 
+export function aggregateDashboardRecords(records: readonly DashboardLotRecord[]): DashboardAggregate {
+  const accumulator = makeAccumulator();
+  for (const record of records) addRecord(accumulator, record);
+  return finishAccumulator(accumulator);
+}
+
 /**
  * Builds one spatial and financial snapshot from the map query's in-memory data.
  * Segment membership is resolved once with the map's canonical index; each lot

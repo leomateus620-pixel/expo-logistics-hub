@@ -8,7 +8,8 @@ import { CommercialMapBootLoader } from './components/CommercialMapBootLoader';
 import { useCommercialMapBootVisit } from './hooks/useCommercialMapBootVisit';
 import { useExporuralRevisionSelection } from './hooks/useExporuralRevisionSelection';
 import { Profiler, lazy, Suspense, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { presidentPath, usePresidentScopes } from './presidency/access';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -232,6 +233,8 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
     if (webglAvailable) void preloadCommercialMapCanvas().catch(() => undefined);
   }, [webglAvailable]);
   const resolvedPermissions = useMapPermissions();
+  const presidentScopes = usePresidentScopes();
+  const navigate = useNavigate();
   const isPreview = commercialMapDiagnosticsEnabled && Boolean(previewData);
   useEffect(() => { if (isPreview) markCommercialMapStage('fixture-data-ready'); }, [isPreview]);
   const permissions = isCommissionScope || isPreview ? COMMISSION_READ_ONLY_PERMISSIONS : resolvedPermissions;
@@ -270,6 +273,8 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
   const [dashboardOpen, setDashboardOpen] = useState(false);
   const [recoveredSalesOpen, setRecoveredSalesOpen] = useState(false);
   const dashboardAvailable = permissions.canViewMapAnalytics && !isPreview && !isCommissionScope && !visitEnabled;
+  const presidentDashboard = !dashboardAvailable && !isPreview && !visitEnabled && presidentScopes.isSuccess
+    ? presidentScopes.data.find(item => item.project_id === mapQuery.data?.project?.id && (!lockedSegmentId || item.slug === lockedSegmentId)) : undefined;
   const recoveredSalesAvailable = permissions.canManageSales && !isPreview && !isCommissionScope && !visitEnabled;
   const dashboardVisible = dashboardAvailable || (recoveredSalesOpen && recoveredSalesAvailable);
   const [saleResolution, setSaleResolution] = useState<SaleInspectionResolution | null>(null);
@@ -880,8 +885,8 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
         publicLinksAvailable={permissions.canViewMapAnalytics}
         managementActions={managementActions}
         dashboardOpen={dashboardOpen}
-        dashboardAvailable={dashboardAvailable}
-        onOpenDashboard={() => setDashboardOpen(true)}
+        dashboardAvailable={dashboardAvailable || Boolean(presidentDashboard)}
+        onOpenDashboard={() => presidentDashboard ? navigate(presidentPath(presidentDashboard.slug, 'dashboard')) : setDashboardOpen(true)}
         salesAvailable={webglAvailable && data.source === 'database' && permissions.canManageSales}
         visitAvailable={(areaScope === 'park' || isCommissionScope) && webglAvailable && !interiorEntity && !lunarCinematicUiActive && !soyHarvestActive && !christmasSessionOpen}
         visitEntityId={visitEntityId}

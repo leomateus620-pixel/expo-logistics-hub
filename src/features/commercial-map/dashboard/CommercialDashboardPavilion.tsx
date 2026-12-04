@@ -25,6 +25,14 @@ interface PavilionProps {
   canManageSales?: boolean;
   onOpenOrder?: (order: OccupancyOrder) => void;
 }
+/** Read-only floorplan with no occupancy, companies or export provider. */
+export function PresidentPavilionPlan({ snapshot, onViewLot, selection, highlightedStatus, locateEntityId }: PavilionProps & { locateEntityId?: string }) {
+  const geometry = useMemo(() => buildDashboardPavilionGeometry(snapshot), [snapshot]);
+  return <CommercialMiniMap scopedInspection locateEntityId={locateEntityId} numbered title={snapshot.definition.officialName}
+    items={geometry.records} outlines={geometry.outlines} accesses={geometry.accesses}
+    contentEnvelope={geometry.contentEnvelope} onViewLot={onViewLot} selection={selection}
+    highlightedStatus={highlightedStatus} hideStatusLegend />;
+}
 function ConnectedPavilion(props: PavilionProps & { projectId: string }) {
   const occupancy = usePavilionOccupancy(props.projectId, props.snapshot, props.dataUpdatedAt ?? 0);
   return <PavilionWorkspace {...props} payload={occupancy.payload} exportBlocked={occupancy.isRefreshing} message={occupancy.message} onRetry={() => void occupancy.retry()} />;

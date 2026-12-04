@@ -38,6 +38,7 @@ export function recognizeLoginReturn(value: unknown): string | null {
     recognized = section === 'equipe' || Boolean(module && (
       !section || official && section === 'agenda'
       || mapPortal && section === 'mapa-comercial'
+      || (mapPortal || module.slug === 'gastronomia') && /^mapa-comercial\/(consulta|dashboard)$/.test(section)
       || module.menus.some((menu) => menu.path === section)
       || workspace && WORKSPACE_PATHS.has(section)
       || module.slug === 'logistica' && section === 'agenda-operacional'

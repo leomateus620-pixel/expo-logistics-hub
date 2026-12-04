@@ -18,6 +18,7 @@ import { readGallerySession } from '@/components/portal/history/galleryTimeline'
 import { FenasojaPortalHero } from '@/components/portal/FenasojaPortalHero';
 import { PortalPrimaryEntry } from '@/components/portal/PortalPrimaryEntry';
 import type { PortalAccessPresentation } from '@/components/portal/portalTypes';
+import { presidentPath, usePresidentScopes } from '@/features/commercial-map/presidency/access';
 import { useAuth } from '@/hooks/useAuth';
 import { useCapabilities } from '@/hooks/useCapabilities';
 import { useCurrentOrg } from '@/hooks/useCurrentOrg';
@@ -114,6 +115,8 @@ export default function CommissionPortalPage() {
   const [expandedEntry, setExpandedEntry] = useState<PortalEntryId | null>(null);
   const gastronomyAccess = useGastroContext();
   const directory = useOrgCommissions();
+  const president = usePresidentScopes();
+  const presidentScopes = president.isSuccess ? president.data : [];
   const [ecosystemParams, setEcosystemParams] = useSearchParams();
   const ecosystemLocation = readEcosystemLocation(ecosystemParams);
   const ecosystemOpen = ecosystemLocation !== null;
@@ -442,9 +445,15 @@ export default function CommissionPortalPage() {
 
         <FenasojaPortalHero onIntroReleased={releaseHistory} introSuppressed={ecosystemOpen}
           canOpenCountdown={agendaFenasojaAccess.state === 'allowed'} />
-        {!visibleEntries.length && !sectorMaps.length && <p className="rounded-lg bg-black/50 p-4 text-white">
+        {!visibleEntries.length && !sectorMaps.length && !presidentScopes.length && <p className="rounded-lg bg-black/50 p-4 text-white">
           {hasOrg ? 'Sua conta ainda não tem módulos disponíveis neste portal.' : 'Nenhum acesso foi liberado para sua conta na organização.'}
         </p>}
+        {presidentScopes.length > 0 && <nav className="mb-4 flex flex-wrap gap-2" aria-label="Dashboards das presidências">
+          {presidentScopes.map(scope => <Link key={scope.commission_id} to={presidentPath(scope.slug, 'dashboard')}
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/30 bg-black/50 px-4 text-white focus-visible:outline">
+            <MapPinned className="size-4" aria-hidden="true" /> Dashboard · {getCommissionMapPortal(scope.slug)?.name ?? 'Gastronomia'}
+          </Link>)}
+        </nav>}
         {sectorMaps.length > 0 && <nav className="mb-4 flex flex-wrap gap-2" aria-label="Mapas comerciais por setor">
           {sectorMaps.map((portal) => <Link key={portal.id} to={portal.mapPath}
             className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/30 bg-black/40 px-4 text-sm text-white focus-visible:outline focus-visible:outline-2">

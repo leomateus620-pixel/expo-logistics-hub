@@ -28,6 +28,10 @@ let updateGalleryIntersection: ((visible: boolean) => void) | null = null;
 const originalAnimate = Object.getOwnPropertyDescriptor(Element.prototype, 'animate');
 let historyAnimations: { node: Element; animation: Animation }[] = [];
 
+vi.mock('@/features/commercial-map/presidency/access', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@/features/commercial-map/presidency/access')>(),
+  usePresidentScopes: () => ({ isSuccess: true, data: [] }),
+}));
 vi.mock('@/components/portal/history/prepareGalleryAssets', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/components/portal/history/prepareGalleryAssets')>();
   return {
