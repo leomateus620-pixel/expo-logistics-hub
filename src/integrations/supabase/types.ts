@@ -15964,6 +15964,25 @@ export type Database = {
         Args: { p_at?: string; p_view?: string }
         Returns: Json
       }
+      president_map_detail: {
+        Args: {
+          p_lot_id: string
+          p_org_id: string
+          p_project_id: string
+          p_slug: string
+        }
+        Returns: Json
+      }
+      president_map_inventory: {
+        Args: {
+          p_known_revision?: string
+          p_org_id: string
+          p_project_id: string
+          p_slug: string
+        }
+        Returns: Json
+      }
+      president_map_scopes: { Args: { p_org_id: string }; Returns: Json }
       public_map_context: {
         Args: { _slug: string; _token: string }
         Returns: Json
