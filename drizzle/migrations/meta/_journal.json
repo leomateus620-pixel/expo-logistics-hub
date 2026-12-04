@@ -274,6 +274,13 @@
       "when": 1796360910715,
       "tag": "0038_president_map_portal",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1796361351957,
+      "tag": "0039_president_map_portal_refine",
+      "breakpoints": true
     }
   ]
 }
