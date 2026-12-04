@@ -19,7 +19,9 @@ interface PortalPrimaryEntryProps {
   access: PortalAccessPresentation;
   children?: ReactNode;
   controlRef?: Ref<HTMLButtonElement>;
-  entry: PortalPrimaryEntryConfig;
+  entry: PortalPrimaryEntryConfig | {
+    id: 'dashboard-presidencia'; kind: 'direct'; title: string; description: string; emblem: ReactNode; commissionId: string;
+  };
   expanded?: boolean;
   index: number;
   onSelect?: () => void;
@@ -36,7 +38,7 @@ function AccessIcon({ state }: Pick<PortalAccessPresentation, 'state'>) {
 }
 
 function getActionLabel(
-  entry: PortalPrimaryEntryConfig,
+  entry: PortalPrimaryEntryProps['entry'],
   access: PortalAccessPresentation,
   expanded: boolean,
 ) {
@@ -45,6 +47,7 @@ function getActionLabel(
   }
 
   if (access.state === 'allowed') {
+    if (entry.id === 'dashboard-presidencia') return 'Abrir dashboard';
     if (entry.id === 'mapa-comercial') return 'Abrir mapa';
     if (entry.id === 'financeiro') return 'Abrir financeiro';
     if (entry.id === 'administrador') return 'Abrir administração';
@@ -71,12 +74,14 @@ export function PortalPrimaryEntry({
   onIntent,
   onToggle,
 }: PortalPrimaryEntryProps) {
-  const panelId = `portal-entry-panel-${entry.id}`;
-  const statusId = `portal-entry-status-${entry.id}`;
+  const dashboard = entry.id === 'dashboard-presidencia';
+  const id = dashboard ? entry.id + '-' + entry.commissionId : entry.id;
+  const panelId = `portal-entry-panel-${id}`;
+  const statusId = `portal-entry-status-${id}`;
   const isExpandable = entry.kind === 'expandable';
   const actionLabel = getActionLabel(entry, access, expanded);
   const stateDescription = access.detail ?? access.label;
-  const phrases = resolvePortalActionPhrases(entry.id, access.state, expanded, actionLabel);
+  const phrases = dashboard ? [actionLabel] : resolvePortalActionPhrases(entry.id, access.state, expanded, actionLabel);
 
   const content = (
     <>
@@ -84,11 +89,11 @@ export function PortalPrimaryEntry({
         {String(index + 1).padStart(2, '0')}
       </span>
       <span className="portal-primary-entry__icon" aria-hidden="true">
-        <PortalModuleEmblem
+        {dashboard ? entry.emblem : <PortalModuleEmblem
           module={entry.id}
           active={expanded}
           muted={access.state === 'denied'}
-        />
+        />}
       </span>
       <span className="portal-primary-entry__copy">
         <span className="portal-primary-entry__title" data-testid="portal-primary-title">
@@ -117,7 +122,8 @@ export function PortalPrimaryEntry({
   return (
     <article
       className="portal-primary-entry portal-tone"
-      {...getPortalModuleTone(entry.id)}
+      {...getPortalModuleTone(dashboard ? 'mapa-comercial' : entry.id)}
+      data-commercial-entry={dashboard || entry.id === 'mapa-comercial' || undefined}
       data-expanded={expanded}
       data-kind={entry.kind}
       data-access-state={access.state}

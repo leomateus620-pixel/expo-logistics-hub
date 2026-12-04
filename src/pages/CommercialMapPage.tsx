@@ -1,10 +1,12 @@
 import CommercialMapWorkspace from '@/features/commercial-map/CommercialMapPage';
 import { CommercialMapShell } from '@/features/commercial-map/components/shell/CommercialMapShell';
 
-export default function CommercialMapPage() {
+import type { PresidentOwner } from '@/features/commercial-map/presidency/usePresidentInventory';
+
+export default function CommercialMapPage({ president }: { president?: PresidentOwner }) {
   return (
     <CommercialMapShell>
-      <CommercialMapWorkspace />
+      <CommercialMapWorkspace president={president} />
     </CommercialMapShell>
   );
 }

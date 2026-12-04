@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, ArrowUpRight, ChartNoAxesColumnIncreasing, Clock3, MapPinned, Search, Utensils } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { getCommissionMapPortal } from '@/modules/commissions/commissionMapPortalRegistry';
@@ -16,6 +16,7 @@ import { GastroEmblem } from '@/features/gastronomia/GastroEmblem';
 import fenasojaSymbol from '@/assets/brand/fenasoja-symbol-144.webp';
 import { formatDashboardArea as area, formatDashboardCurrency as price } from '../dashboard/commercialDashboardFormatters';
 import { presidentPath, presidentRpc, type ScopedInventory, type PresidentScope } from './access';
+import { usePresidentInventory } from './usePresidentInventory';
 import { contextLabel, presentInventory } from './inventory';
 import { StructureMap } from './StructureMap';
 import type { DashboardLotRecord } from '../dashboard/commercialDashboardTypes';
@@ -25,7 +26,7 @@ import '../dashboard/commercial-dashboard-scope-cards.css';
 import '../dashboard/commercial-dashboard-workspace-analysis.css';
 import './president.css';
 
-type Props = { userId: string; orgId: string; scope: PresidentScope; surface: 'dashboard' | 'consulta' };
+type Props = { userId: string; orgId: string; scope: PresidentScope; surface: 'dashboard' | 'consulta'; onClose?: () => void; onLocate?: (entityId: string) => void };
 const normal = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
 const phase = (status: CommercialStatus) => status === 'UNAVAILABLE' ? status : toCommercialPhase(status);
 function title(record: DashboardLotRecord) {
@@ -38,26 +39,7 @@ function locationLabel(record: DashboardLotRecord) {
 }
 
 export default function PresidentWorkspace(props: Props) {
-  const { userId, orgId, scope } = props;
-  const client = useQueryClient();
-  const key = ['president-inventory', userId, orgId, scope.project_id, scope.commission_id, scope.slug];
-  const args = { p_org_id: orgId, p_project_id: scope.project_id, p_slug: scope.slug };
-  const query = useQuery({
-    queryKey: key,
-    queryFn: async ({ signal }): Promise<ScopedInventory | null> => {
-      const previous = client.getQueryData<ScopedInventory | null>(key);
-      try {
-        const result = await presidentRpc('president_map_inventory', { ...args, p_known_revision: previous?.revision ?? null }, signal);
-        if (result.lots !== null && result.contexts !== null) return result;
-        if (previous && result.revision === previous.revision) return previous;
-        throw new Error('Revisão do inventário inconsistente.');
-      } catch (error) {
-        if ((error as { code?: string }).code !== '42501') throw error;
-        void client.invalidateQueries({ queryKey: ['president-scopes', userId, orgId] });
-        return null;
-      }
-    }, gcTime: 0, staleTime: 0, retry: false, refetchInterval: 60_000, meta: { persist: false },
-  });
+  const query = usePresidentInventory(props);
   const refresh = useCallback(async () => {
     const result = await query.refetch({ cancelRefetch: false });
     return Boolean(result.isSuccess && result.data);
@@ -70,7 +52,7 @@ export default function PresidentWorkspace(props: Props) {
   return <PresidentView {...props} inventory={query.data} updatedAt={query.dataUpdatedAt} refresh={refresh} />;
 }
 
-export function PresidentView({ scope, orgId, userId, surface, inventory, updatedAt, refresh }: Props & {
+export function PresidentView({ scope, orgId, userId, surface, inventory, updatedAt, refresh, onClose, onLocate }: Props & {
   inventory: ScopedInventory; updatedAt: number; refresh: () => Promise<boolean>;
 }) {
   const model = useMemo(() => presentInventory(scope, inventory), [scope, inventory]);
@@ -143,6 +125,7 @@ export function PresidentView({ scope, orgId, userId, surface, inventory, update
   });
   useEffect(() => { if ((detail.error as { code?: string } | null)?.code === '42501') void refresh(); }, [detail.error, refresh]);
   const locate = (record: DashboardLotRecord) => {
+    if (onLocate) { onLocate(record.entity.id); return; }
     const next = new URLSearchParams({ recorte: record.entity.parentEntityId ?? (industry ? 'external' : 'all'), espaco: record.lot.id, localizar: record.lot.id });
     navigate({ pathname: presidentPath(scope.slug, 'consulta'), search: next.toString() });
   };
@@ -161,8 +144,8 @@ export function PresidentView({ scope, orgId, userId, surface, inventory, update
     <header className="president-top"><Link to="/portal" aria-label="Voltar ao portal"><ArrowLeft /></Link>
       <div className="president-brand"><img src={fenasojaSymbol} alt="" />FENASOJA <b>2028</b></div>
       <span className="president-updated"><Clock3 /> Atualizado às {new Date(updatedAt).toLocaleTimeString('pt-BR')}</span>
-      <Link className="president-switch" to={{ pathname: presidentPath(scope.slug, dashboard ? 'consulta' : 'dashboard'), search: location.search }}>
-        {dashboard ? <MapPinned /> : <ChartNoAxesColumnIncreasing />}{dashboard ? 'Mapa' : 'Dashboard'}</Link>
+      {onClose ? <button className="president-switch" onClick={onClose}><MapPinned />Voltar ao mapa</button> : <Link className="president-switch" to={{ pathname: presidentPath(scope.slug, dashboard ? 'consulta' : 'dashboard'), search: location.search }}>
+        {dashboard ? <MapPinned /> : <ChartNoAxesColumnIncreasing />}{dashboard ? 'Mapa' : 'Dashboard'}</Link>}
     </header>
     <div className="president-body"><div className="president-title"><span className="president-emblem">{emblem}</span><div>
       <p>{dashboard ? 'Dashboard Comercial' : 'Mapa Comercial'}</p><h1>{name}</h1></div></div>

@@ -8,8 +8,11 @@ import { CommercialMapBootLoader } from './components/CommercialMapBootLoader';
 import { useCommercialMapBootVisit } from './hooks/useCommercialMapBootVisit';
 import { useExporuralRevisionSelection } from './hooks/useExporuralRevisionSelection';
 import { Profiler, lazy, Suspense, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from 'react';
-import { presidentPath, usePresidentScopes } from './presidency/access';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { usePresidentScopes } from './presidency/access';
+import { presidentSceneKey, usePresidentMap } from './presidency/usePresidentMap';
+import type { PresidentOwner } from './presidency/usePresidentInventory';
+import { PresidentMapDetails } from './presidency/PresidentMapDetails';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -174,7 +177,12 @@ function CommercialDashboardSkeleton() {
   </div>;
 }
 
+const EMPTY_ENTITIES: CommercialMapData['entities'] = [];
+const EMPTY_LOTS: CommercialMapData['lots'] = [];
+const PresidentWorkspace = lazy(() => import('./presidency/PresidentWorkspace'));
+
 interface CommercialMapPageProps {
+  president?: PresidentOwner;
   scope?: CommercialMapQueryScope;
   /** Official fixtures for the DEV-only interface diagnostics route. */
   previewData?: CommercialMapData;
@@ -213,11 +221,31 @@ const COMMISSION_READ_ONLY_PERMISSIONS: MapPermissions = {
   isMapAdmin: false,
 };
 
-export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewWebGLUnavailable = false }: CommercialMapPageProps) {
+export default function CommercialMapPage(props: CommercialMapPageProps) {
   useCommercialMapBootVisit();
+  return props.president ? <PresidentMapLoader president={props.president} /> : <StandardMapLoader {...props} />;
+}
+
+function StandardMapLoader(props: CommercialMapPageProps) {
+  const mapQuery = useCommercialMap(props.scope ?? FULL_COMMERCIAL_MAP_SCOPE);
+  return <MapWorkspace {...props} mapQuery={mapQuery} />;
+}
+
+function PresidentMapLoader({ president }: { president: PresidentOwner }) {
+  const { userId, orgId, scope } = president;
+  const owner = useMemo(() => ({ userId, orgId, scope }), [userId, orgId, scope]);
+  const mapQuery = usePresidentMap(owner);
+  return <MapWorkspace president={owner} mapQuery={mapQuery} />;
+}
+
+type MapLoadState = Pick<ReturnType<typeof useCommercialMap>, 'data' | 'dataUpdatedAt' | 'isLoading' | 'isError' | 'isFetching' | 'failureCount' | 'error'>
+  & { refetch: (options?: { cancelRefetch?: boolean }) => Promise<unknown>; verifySearch?: () => Promise<boolean> };
+
+function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewWebGLUnavailable = false, president, mapQuery }:
+  CommercialMapPageProps & { mapQuery: MapLoadState }) {
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
-  const isCommissionScope = scope.mode === 'commission';
+  const isCommissionScope = Boolean(president) || scope.mode === 'commission';
   const lockedSegmentId = scope.mode === 'commission'
     ? scope.segmentId as CommercialMapSegmentId
     : null;
@@ -225,7 +253,6 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
   const areaScope: CommercialMapAreaScope = lockedSegmentId ?? 'park';
   const isExporural = areaScope === 'exporural';
   const registeredScopedSegment = areaScope === 'park' ? null : getCommercialMapSegment(areaScope);
-  const mapQuery = useCommercialMap(scope);
   const { available: webglAvailable, retry: retryWebGL, attempts: webglAttempts, canRetry: canRetryWebGL } = useWebGLAvailability(Boolean(previewData && previewWebGLUnavailable));
   useEffect(() => {
     markCommercialMapStage('route-mounted');
@@ -234,7 +261,6 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
   }, [webglAvailable]);
   const resolvedPermissions = useMapPermissions();
   const presidentScopes = usePresidentScopes();
-  const navigate = useNavigate();
   const isPreview = commercialMapDiagnosticsEnabled && Boolean(previewData);
   useEffect(() => { if (isPreview) markCommercialMapStage('fixture-data-ready'); }, [isPreview]);
   const permissions = isCommissionScope || isPreview ? COMMISSION_READ_ONLY_PERMISSIONS : resolvedPermissions;
@@ -270,13 +296,16 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
   const requestLunarLaunchReturn = useCommercialMapStore((state) => state.requestLunarLaunchReturn);
   const lastInteriorEntityId = useRef<string | null>(null);
   const [publishReason, setPublishReason] = useState('Publicação após revisão cartográfica e comercial');
-  const [dashboardOpen, setDashboardOpen] = useState(false);
+  const [internalDashboardOpen, setDashboardOpen] = useState(false);
   const [recoveredSalesOpen, setRecoveredSalesOpen] = useState(false);
   const dashboardAvailable = permissions.canViewMapAnalytics && !isPreview && !isCommissionScope && !visitEnabled;
   const presidentDashboard = !dashboardAvailable && !isPreview && !visitEnabled && presidentScopes.isSuccess
-    ? presidentScopes.data.find(item => item.project_id === mapQuery.data?.project?.id && (!lockedSegmentId || item.slug === lockedSegmentId)) : undefined;
+    ? presidentScopes.data.find(item => item.project_id === mapQuery.data?.project?.id && (!president || item.commission_id === president.scope.commission_id) && (!lockedSegmentId || item.slug === lockedSegmentId)) : undefined;
   const recoveredSalesAvailable = permissions.canManageSales && !isPreview && !isCommissionScope && !visitEnabled;
-  const dashboardVisible = dashboardAvailable || (recoveredSalesOpen && recoveredSalesAvailable);
+  const presidentPanel = Boolean(presidentDashboard) && searchParams.get('painel') === 'dashboard';
+  const internalDashboardVisible = dashboardAvailable || (recoveredSalesOpen && recoveredSalesAvailable);
+  const dashboardOpen = Boolean(presidentPanel) || (internalDashboardOpen && internalDashboardVisible);
+  const dashboardVisible = Boolean(presidentPanel) || internalDashboardVisible;
   const [saleResolution, setSaleResolution] = useState<SaleInspectionResolution | null>(null);
   useEffect(() => () => useSaleInspectionStore.getState().clear(), []);
   const dashboardOverlayRef = useRef<HTMLDivElement>(null);
@@ -286,13 +315,19 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
   const closeDashboard = useCallback(() => {
     setDashboardOpen(false);
     setRecoveredSalesOpen(false);
+    if (presidentPanel) setSearchParams(current => {
+      const next = new URLSearchParams(current);
+      next.delete('painel');
+      next.delete('ficha');
+      return next;
+    }, { replace: true });
     window.requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(
       '[data-commercial-dashboard-trigger]',
     )?.focus());
-  }, []);
+  }, [presidentPanel, setSearchParams]);
   const technicalValidationAllowed = !isCommissionScope
     && canUseTechnicalValidationOverlay(areaScope, permissions);
-  const mapScopeKey = scope.mode === 'commission'
+  const mapScopeKey = president ? presidentSceneKey(president) : scope.mode === 'commission'
     ? `commission:${scope.commissionId}:${scope.segmentId}`
     : 'full-map';
   const lunarLaunchActive = lunarLaunchPhase !== 'idle';
@@ -403,12 +438,29 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
     () => (isCommissionScope ? new Set(scopedData.entities.map((entity) => entity.id)) as ReadonlySet<string> : null),
     [isCommissionScope, scopedData.entities],
   );
+  const enterablePavilionIds = useMemo(() => president ? new Set(scopedData.entities.flatMap(entity =>
+    entity.classification === 'INTERNAL_STAND' && entity.parentEntityId ? [entity.parentEntityId] : [])) : undefined,
+  [president, scopedData.entities]);
   const parkingAvailable = rearParkingVisibleInArea(areaScope) && !hydrologicalModeActive
     && rearParkingLayerPresentation(data?.entities ?? [], layerVisibility, layerOpacity).visible;
   useEffect(() => {
     if (!parkingAvailable && parkingInspectionOpen) closeParkingInspection();
   }, [closeParkingInspection, parkingAvailable, parkingInspectionOpen]);
-  const mapFilter = useMapEntityFilter(scopedData.entities, scopedData.lots);
+  const mapSearch = useCommercialMapStore(state => state.search);
+  const [verifiedSearch, setVerifiedSearch] = useState('');
+  const verifySearch = useRef(mapQuery.verifySearch);
+  verifySearch.current = mapQuery.verifySearch;
+  useEffect(() => {
+    setVerifiedSearch('');
+    if (!president || !mapSearch.trim()) return;
+    let current = true;
+    const timer = window.setTimeout(() => { void verifySearch.current?.().then(allowed => {
+      if (current && allowed) setVerifiedSearch(mapSearch);
+    }); }, 200);
+    return () => { current = false; window.clearTimeout(timer); };
+  }, [president, mapSearch]);
+  const pendingSearch = president && mapSearch.trim() && verifiedSearch !== mapSearch;
+  const mapFilter = useMapEntityFilter(pendingSearch ? EMPTY_ENTITIES : scopedData.entities, pendingSearch ? EMPTY_LOTS : scopedData.lots);
   // DOM controls commit the current selection first; scene styling can render
   // concurrently using the existing objects. React discards superseded results.
   const presentation = useMemo(() => ({
@@ -817,7 +869,7 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
       recordId: record.recordId, reference: record.reference, displayName: record.buyerTradeName?.trim() || record.displayName, lotIds: resolution.allLotIds,
     });
     setSaleResolution(resolution);
-    setDashboardOpen(false);
+    if (dashboardOpen) closeDashboard();
     if (activeSegmentId) clearSegmentFocus();
     if (useCommercialMapStore.getState().workspaceMode !== '3d') setWorkspaceMode('3d');
     window.requestAnimationFrame(() => startSaleOverview(resolution));
@@ -856,7 +908,7 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
   const handleDashboardViewLot = (entityId: string) => {
     const entity = data.entities.find((candidate) => candidate.id === entityId);
     if (!entity) return;
-    setDashboardOpen(false);
+    if (dashboardOpen) closeDashboard();
     if (activeSegmentId && !isCommissionScope) clearSegmentFocus();
     const moduleTarget = resolveCommercialPavilionModuleNavigationTarget(entity);
     if (moduleTarget) {
@@ -867,6 +919,12 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
     useCommercialMapStore.getState().selectEntityFromExplorer(entityId);
   };
 
+  const foodChildren = new Set(president && selectedEntity && !selectedLot
+    ? scopedData.entities.filter(entity => entity.parentEntityId === selectedEntity.id && entity.classification === 'FOOD_POINT').map(entity => entity.id) : []);
+  const selectedModule = president && interiorEntity && selectedModuleId
+    ? buildPavilionModuleCommercialIndex(interiorEntity, data.entities, data.lots).get(selectedModuleId) : null;
+  const presidentDetails = president && selectedEntity ? <PresidentMapDetails owner={president} entity={selectedEntity} lot={selectedLot}
+    revision={data.revision} locate={handleDashboardViewLot} childrenLots={foodChildren.size ? scopedData.lots.filter(lot => foodChildren.has(lot.entityId)) : undefined} /> : null;
   return (
     <OrderDocumentsContext.Provider value={recoveredSalesAvailable && permissions.canManageContracts && !dashboardOpen
       ? orderId => openRecoveredOrder(orderId, 'contracts') : null}>
@@ -886,7 +944,10 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
         managementActions={managementActions}
         dashboardOpen={dashboardOpen}
         dashboardAvailable={dashboardAvailable || Boolean(presidentDashboard)}
-        onOpenDashboard={() => presidentDashboard ? navigate(presidentPath(presidentDashboard.slug, 'dashboard')) : setDashboardOpen(true)}
+        onOpenDashboard={() => {
+          if (!presidentDashboard) { setDashboardOpen(true); return; }
+          setSearchParams(current => { const next = new URLSearchParams(current); next.set('painel', 'dashboard'); return next; });
+        }}
         salesAvailable={webglAvailable && data.source === 'database' && permissions.canManageSales}
         visitAvailable={(areaScope === 'park' || isCommissionScope) && webglAvailable && !interiorEntity && !lunarCinematicUiActive && !soyHarvestActive && !christmasSessionOpen}
         visitEntityId={visitEntityId}
@@ -902,14 +963,15 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
           activeSegmentId={activeSegmentId}
           onSegmentSelect={handleSegmentSelect}
           onSegmentClear={handleSegmentClear}
-          scopeTitle={scopedSegment?.name}
+          scopeTitle={scopedSegment?.name ?? (president && getCommercialMapSegment(president.scope.slug)?.name)}
           isCommissionScope={isCommissionScope}
           interiorEntity={interiorEntity}
           matchingEntityIds={mapFilter.matchingEntityIds}
           filtersActive={mapFilter.hasActiveCriteria}
           christmasAction={christmasEligible ? { disabled: christmasBlocked || christmasSessionOpen, start: startChristmas } : undefined}
           moduleSaleActive={selectedModuleSaleActive}
-          moduleCard={interiorPavilionPlan && interiorEntity ? <PavilionModuleCard
+          moduleCard={president ? (selectedModule ? <PresidentMapDetails embedded owner={president} entity={selectedModule.entity}
+            lot={selectedModule.lot} locate={handleDashboardViewLot} revision={data.revision} /> : null) : interiorPavilionPlan && interiorEntity ? <PavilionModuleCard
             embedded
             plan={interiorPavilionPlan}
             pavilion={interiorEntity}
@@ -956,6 +1018,8 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
                   parkingOwnerEntities={commissionSceneEntities ?? data.entities}
                   siteEnvironmentEntities={commissionSceneEntities ?? data.entities}
                   interactiveEntityIds={commissionInteractiveEntityIds}
+                  enterablePavilionIds={enterablePavilionIds}
+                  publicFocusEntityIds={president ? commissionInteractiveEntityIds : undefined}
                   lots={scopedData.lots}
                   calibration={data.calibration}
                   matchingEntityIds={scenePresentation.matchingEntityIds}
@@ -1078,12 +1142,12 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
                 >
                   <MapPanelBoundary resetKey={selectedEntity.id}>
                     <Suspense fallback={<EntityDetailsPanelSkeleton />}>
-                      <EntityDetailsPanel onLocate={handleDashboardViewLot} entity={selectedEntity} lot={selectedLot} entities={scopedData.entities} lots={scopedData.lots} permissions={permissions} />
+                      {president ? presidentDetails : <EntityDetailsPanel onLocate={handleDashboardViewLot} entity={selectedEntity} lot={selectedLot} entities={scopedData.entities} lots={scopedData.lots} permissions={permissions} />}
                     </Suspense>
                   </MapPanelBoundary>
                 </div>
               )}
-            {!replay && !visitEnabled && workspaceMode === '3d' && !interiorEntityId && activePanel === 'calibration' && <MapFeatureBoundary id="calibration"><CalibrationPanel project={data.project} calibration={data.calibration} /></MapFeatureBoundary>}
+            {!replay && !visitEnabled && workspaceMode === '3d' && !interiorEntityId && !president && activePanel === 'calibration' && <MapFeatureBoundary id="calibration"><CalibrationPanel project={data.project} calibration={data.calibration} /></MapFeatureBoundary>}
           </>
         )}
 
@@ -1103,12 +1167,12 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
           </div>
         )}
 
-        {workspaceMode === 'create' && (
+        {!president && workspaceMode === 'create' && (
           <div className="commercial-map-workspace-layer">
             <MapFeatureBoundary id="create"><LotCreationWorkspace project={data.project} calibration={data.calibration} layers={data.layers} entities={scopedData.entities} /></MapFeatureBoundary>
           </div>
         )}
-        {workspaceMode === 'edit' && selectedGeometryEntity && (
+        {!president && workspaceMode === 'edit' && selectedGeometryEntity && (
           <div className="commercial-map-workspace-layer">
             <MapFeatureBoundary id={selectedGeometryEntity.id}><GeometryEditor entity={selectedGeometryEntity} calibration={data.calibration} /></MapFeatureBoundary>
           </div>
@@ -1125,8 +1189,8 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
         {!webglAvailable && selectedEntity && activePanel === 'details' && (
           <MapFeatureBoundary id={selectedEntity.id}>
             <Suspense fallback={<EntityDetailsPanelSkeleton />}>
-            <EntityDetailsPanel onLocate={handleDashboardViewLot} entity={selectedEntity} lot={selectedLot} entities={scopedData.entities}
-              lots={scopedData.lots} permissions={permissions} sceneAvailable={false} />
+            {president ? presidentDetails : <EntityDetailsPanel onLocate={handleDashboardViewLot} entity={selectedEntity} lot={selectedLot} entities={scopedData.entities}
+              lots={scopedData.lots} permissions={permissions} sceneAvailable={false} />}
             </Suspense>
           </MapFeatureBoundary>
         )}
@@ -1184,7 +1248,10 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
           >
             <MapPanelBoundary resetKey="dashboard" title="Dashboard indisponível">
               <Suspense fallback={<CommercialDashboardSkeleton />}>
-                <CommercialDashboard
+                {presidentPanel && presidentDashboard
+                  ? <PresidentWorkspace scope={presidentDashboard} userId={presidentScopes.userId!}
+                    orgId={presidentScopes.orgId!} surface="dashboard" onClose={closeDashboard} onLocate={handleDashboardViewLot} />
+                  : <CommercialDashboard
                   data={data}
                   dataUpdatedAt={mapQuery.dataUpdatedAt}
                   inventoryRevision={data.revision}
@@ -1198,7 +1265,7 @@ export default function CommercialMapPage({ scope = FULL_COMMERCIAL_MAP_SCOPE, p
                   salesOnly={!dashboardAvailable}
                   scrollContainer={getDashboardScrollContainer}
                   onViewSale={handleDashboardViewSale}
-                />
+                />}
               </Suspense>
             </MapPanelBoundary>
           </div>

@@ -1,0 +1,7 @@
+.president-map-details { background:#fff; color:#163148; padding:1rem; overflow:auto; max-height:65dvh; }
+.president-map-details header { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+.president-map-details h2 { font-weight:700; }
+.president-map-details button { min-height:44px; min-width:44px; display:flex; align-items:center; gap:.4rem; }
+.president-map-details button:focus-visible { outline:2px solid #226594; outline-offset:2px; }
+.president-map-details dl { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.65rem; margin-top:1rem; font-size:.88rem; }
+.president-map-details dd { font-weight:650; text-align:right; }

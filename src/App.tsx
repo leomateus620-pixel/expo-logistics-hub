@@ -51,6 +51,7 @@ import { resolveCommissionRouteModule, resolveOfficialUnit } from '@/modules/com
 import {
   getCommissionModule,
 } from './modules/commissions/commissionRegistry';
+import { standardPresidentMap, usePresidentScopes } from './features/commercial-map/presidency/access';
 import PresidentEntry from './features/commercial-map/presidency/PresidentEntry';
 import type { CommercialMapSegmentId } from './features/commercial-map/data/commercialMapSegments';
 import { resolveMapPermissions } from './features/commercial-map/utils/permissions';
@@ -211,17 +212,26 @@ function SessionScope({ children }: { children: ReactNode }) {
 
 
 function CommercialMapRoute() {
-  return (
-    <AuthGuard>
-      <OrgGuard>
-        <CapabilityGuard capability="map.view">
-          <Suspended>
-            <CommercialMapPage />
-          </Suspended>
-        </CapabilityGuard>
-      </OrgGuard>
-    </AuthGuard>
-  );
+  return <AuthGuard><OrgGuard><CommercialMapAdmission /></OrgGuard></AuthGuard>;
+}
+
+function CommercialMapAdmission() {
+  const { hasCapability, isLoading } = useCapabilities();
+  const access = usePresidentScopes();
+  const { search } = useLocation();
+  const requested = new URLSearchParams(search).get('presidencia');
+  if (isLoading) return <CommercialMapBootLoader force />;
+  if (!requested && hasCapability('map.view')) return <Suspended><CommercialMapPage /></Suspended>;
+  if (access.isPending || (!access.isFetchedAfterMount && access.isFetching)) return <CommercialMapBootLoader force />;
+  if (access.isError) return <main className="p-6"><p role="alert">Não foi possível verificar o acesso ao mapa.</p>
+    <button className="min-h-11 underline" onClick={() => void access.refetch()}>Tentar novamente</button></main>;
+  const scopes = access.data ?? [];
+  const scope = requested ? scopes.find(item => item.slug === requested) : scopes[0];
+  if (scope && access.userId && access.orgId) return <Suspended><CommercialMapPage
+    key={[access.userId, access.orgId, scope.project_id, scope.commission_id].join('/')}
+    president={{ userId: access.userId, orgId: access.orgId, scope }} /></Suspended>;
+  if (requested) return <Navigate to="/portal" replace />;
+  return <CapabilityGuard capability="map.view"><Suspended><CommercialMapPage /></Suspended></CapabilityGuard>;
 }
 
 function LogisticaModuleRoutes() {
@@ -316,7 +326,7 @@ function CommissionModuleRoutes() {
   const commercialSlug = mapPortal?.id ?? (module.slug === 'gastronomia' ? 'gastronomia' : null);
   const presidentSurface = location.pathname.match(/\/mapa-comercial\/(consulta|dashboard)\/?$/)?.[1];
   if (commercialSlug && (presidentSurface === 'consulta' || presidentSurface === 'dashboard')) {
-    return <AuthGuard><OrgGuard><PresidentEntry slug={commercialSlug} surface={presidentSurface} /></OrgGuard></AuthGuard>;
+    return <AuthGuard><OrgGuard><Navigate replace to={standardPresidentMap(commercialSlug, presidentSurface, location.search)} /></OrgGuard></AuthGuard>;
   }
 
   if (module.slug === 'gastronomia' && /\/mapa-comercial\/?$/.test(location.pathname)) {

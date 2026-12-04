@@ -80,7 +80,7 @@ describe('renderer operacional do interior comercial', () => {
     const dock = read('src/features/commercial-map/components/dock/CommercialMapDock.tsx');
     const legend = read('src/features/commercial-map/components/panels/ContextualMapLegend.tsx');
 
-    expect(page).toMatch(/<CommercialMapDock[\s\S]*?interiorEntity=\{interiorEntity\}[\s\S]*?moduleCard=\{interiorPavilionPlan && interiorEntity \? <PavilionModuleCard/);
+    expect(page).toMatch(/<CommercialMapDock[\s\S]*?interiorEntity=\{interiorEntity\}[\s\S]*?moduleCard=\{president \?[\s\S]*?<PresidentMapDetails embedded[\s\S]*?: interiorPavilionPlan && interiorEntity \? <PavilionModuleCard/);
     expect(page).toMatch(/<PavilionModuleCard\s+embedded[\s\S]*?permissions=\{permissions\}/);
     expect(dock).toContain('<ContextualMapLegend');
     expect(dock).toContain('interiorEntity={interiorEntity}');

@@ -26,7 +26,7 @@ describe('arquitetura independente do Mapa Comercial', () => {
     const logisticsLayout = read('src/components/Layout.tsx');
 
     expect(routePage).toContain('<CommercialMapShell>');
-    expect(routePage).toContain('<CommercialMapWorkspace />');
+    expect(routePage).toContain('<CommercialMapWorkspace president={president} />');
     expect(shell).toContain('Mapa Comercial');
     expect(shell).toContain('to="/portal"');
     expect(shell).toContain("navigate('/portal', { replace: true })");
