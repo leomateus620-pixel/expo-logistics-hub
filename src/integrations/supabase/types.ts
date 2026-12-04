@@ -13492,6 +13492,7 @@ export type Database = {
           checkin_em: string | null
           checkout_em: string | null
           created_at: string | null
+          cycle_year: number | null
           email: string | null
           hotel_nome: string | null
           id: string | null
@@ -13508,6 +13509,7 @@ export type Database = {
           checkin_em?: string | null
           checkout_em?: string | null
           created_at?: string | null
+          cycle_year?: number | null
           email?: never
           hotel_nome?: string | null
           id?: string | null
@@ -13523,6 +13525,7 @@ export type Database = {
           checkin_em?: string | null
           checkout_em?: string | null
           created_at?: string | null
+          cycle_year?: number | null
           email?: never
           hotel_nome?: string | null
           id?: string | null

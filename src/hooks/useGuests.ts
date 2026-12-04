@@ -13,7 +13,8 @@ export function useGuests() {
     queryKey: ['guests', orgId, cycleYear],
     queryFn: async () => {
       if (!orgId) return [];
-      const { data } = await (supabase as any).from('guests_safe').select('*').eq('org_id', orgId).eq('cycle_year', cycleYear).order('nome');
+      const { data, error } = await (supabase as any).from('guests_safe').select('*').eq('org_id', orgId).eq('cycle_year', cycleYear).order('nome');
+      if (error) throw error;
       return data || [];
     },
     enabled: !!orgId,

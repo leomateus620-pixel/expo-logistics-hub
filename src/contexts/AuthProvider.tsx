@@ -10,6 +10,8 @@ const LAST_USER_KEY = 'fenasoja-last-user-id';
 const ORG_KEY = 'fenasoja_org_id';
 const ENDED_SESSION_KEY = 'fenasoja-ended-session';
 const CHECK_INTERVAL_MS = 60_000;
+// A verified session survives transient check failures (weak signal, brief offline) until its server deadline.
+const RETRY_INTERVAL_MS = 10_000;
 
 interface AuthContextValue {
   user: User | null;
@@ -168,6 +170,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!key) return;
     let active = true;
     let busy = false;
+    let verified = false;
+    let failed = false;
     let deadline: number | undefined;
     let timer: ReturnType<typeof setTimeout>;
 
@@ -194,15 +198,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           void terminate(true);
           return;
         }
+        verified = true;
+        failed = false;
         setChecked({ key, result: 'valid' });
         try { if (owner.current) localStorage.setItem(LAST_USER_KEY, owner.current); } catch { /* storage is optional */ }
       } catch {
-        if (active && currentKey.current === key) setChecked({ key, result: 'error' });
+        failed = true;
+        // Keep an already verified session mounted: the local deadline still ends it on time,
+        // and explicit rejections (401/PGRST301/PGRST303) still terminate it above.
+        if (active && currentKey.current === key && !verified) setChecked({ key, result: 'error' });
       } finally {
         busy = false;
         if (active && currentKey.current === key) {
           const untilDeadline = deadline === undefined ? CHECK_INTERVAL_MS : deadline - performance.now();
-          timer = setTimeout(verify, Math.max(0, Math.min(untilDeadline, CHECK_INTERVAL_MS)));
+          const interval = failed && verified ? RETRY_INTERVAL_MS : CHECK_INTERVAL_MS;
+          timer = setTimeout(verify, Math.max(0, Math.min(untilDeadline, interval)));
         }
       }
     };

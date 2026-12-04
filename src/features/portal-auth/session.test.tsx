@@ -93,6 +93,23 @@ it('keeps the original deadline through a token refresh and expires an open tab'
   expect(sdk.signOut).toHaveBeenCalledWith({ scope: 'local' });
 });
 
+it('keeps a verified session mounted through a brief connection drop', async () => {
+  vi.useFakeTimers();
+  sdk.rpc.mockResolvedValueOnce(valid())
+    .mockResolvedValueOnce({ data: null, error: { code: '', message: 'Failed to fetch' }, status: 0 })
+    .mockResolvedValue(valid());
+  renderAuth();
+  await act(async () => {});
+  expect(screen.getByRole('status')).toHaveTextContent('person-a');
+  await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+  expect(sdk.rpc).toHaveBeenCalledTimes(2);
+  expect(screen.getByRole('status')).toHaveTextContent('person-a');
+  await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
+  expect(sdk.rpc).toHaveBeenCalledTimes(3);
+  expect(screen.getByRole('status')).toHaveTextContent('person-a');
+  expect(sdk.signOut).not.toHaveBeenCalled();
+});
+
 it('consumes the welcome once per login and organization', () => {
   startPasswordWelcome('session-login');
   expect(hasPendingWelcome('session-login', 'org-a')).toBe(true);
