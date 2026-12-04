@@ -281,6 +281,13 @@
       "when": 1796361351957,
       "tag": "0039_president_map_portal_refine",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796362707990,
+      "tag": "0040_president_map_gastronomy_footprint",
+      "breakpoints": true
     }
   ]
 }
