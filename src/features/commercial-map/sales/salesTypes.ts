@@ -66,8 +66,13 @@ export interface SalesFeesDraft {
   cleaningCents: number;
 }
 
-export interface SalesInstallmentDraft {
+export interface SalesDueDateDraft {
   dueDate: string;
+  /** Ausente em cronogramas sem origem registrada. */
+  dueDateMode?: 'MONTHLY' | 'CUSTOM';
+}
+
+export interface SalesInstallmentDraft extends SalesDueDateDraft {
   amountCents: number;
   manualAmount?: boolean;
 }
@@ -79,6 +84,9 @@ export interface SalesPaymentDraft {
   installments: SalesInstallmentDraft[];
   /** true quando algum valor foi editado à mão — não recalcular sozinho. */
   manualAmounts: boolean;
+  /** Entrada ainda não confirmada; o cronograma conserva a última data válida. */
+  firstDueDateInput?: string;
+  previousDueDates?: SalesDueDateDraft[];
 }
 
 export interface SalesInstallment {

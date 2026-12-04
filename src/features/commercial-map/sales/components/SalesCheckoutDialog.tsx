@@ -222,7 +222,7 @@ export function SalesCheckoutDialog({ summary, owner, availabilityNotices, onOpe
               ))}
             </ol>
 
-            <div className="sales-checkout-dialog__body">
+            <div className="sales-checkout-dialog__body" key={step}>
               {step === 0 && (
                 <SalesBuyerForm
                   value={buyer}

@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { splitCents, parseMoneyInputToCents, parseReaisInputToCents, salePaymentAmounts } from '@/features/commercial-map/sales/salesMoney';
-import { buildDraftSchedule, draftsSumCents, initialSalesPayment, monthlyDueDates, redistribute } from '@/features/commercial-map/sales/salesInstallments';
+import {
+  buildDraftSchedule, conflictingDueDates, dueDateSnapshot, draftsSumCents, initialSalesPayment, monthlyDueDates,
+  redistribute, redistributeAutomatic, rescheduleMonthlyDates, resizeMonthlySchedule,
+} from '@/features/commercial-map/sales/salesInstallments';
 import { paymentErrors } from '@/features/commercial-map/sales/components/SalesPaymentForm';
 import { feesTotalCents } from '@/features/commercial-map/sales/salesTypes';
 import { matchesExhibitor } from '@/features/commercial-map/sales/exhibitorService';
@@ -20,6 +23,38 @@ describe('checkout: parcelas, taxas e expositores', () => {
   });
   it('sequência mensal no dia 5 a partir de 05/12/2026 sem pular janeiro', () => {
     expect(monthlyDueDates(4)).toEqual(['2026-12-05', '2027-01-05', '2027-02-05', '2027-03-05']);
+  });
+  it.each([[2027, 28], [2028, 29]])('ajusta fevereiro de %i para o dia %i e retoma o dia 31 em março', (year, day) => {
+    expect(monthlyDueDates(4, `${year - 1}-12-31`)).toEqual([
+      `${year - 1}-12-31`, `${year}-01-31`, `${year}-02-${day}`, `${year}-03-31`,
+    ]);
+  });
+  it('regenera os 17 vencimentos da simulação e preserva os 691.900 centavos', () => {
+    const initial = initialSalesPayment(691_900).installments;
+    const installments = rescheduleMonthlyDates(initial, '2027-01-01');
+    expect(installments.map((item) => item.dueDate)).toEqual(monthlyDueDates(17, '2027-01-01'));
+    expect(installments[16].dueDate).toBe('2028-05-01');
+    expect(installments.every((item) => item.amountCents === 40_700)).toBe(true);
+    expect(draftsSumCents(installments)).toBe(691_900);
+    for (const invalid of ['', '2027-01', '2027-02-29', '2028-04-31']) {
+      expect(rescheduleMonthlyDates(installments, invalid)).toBe(installments);
+    }
+  });
+  it('preserva a origem, detecta conflitos e calcula novas posições sem usar a exceção como base', () => {
+    const payment = initialSalesPayment(691_901);
+    const installments = payment.installments.slice(0, 2);
+    installments[1] = { dueDate: '2027-01-15', dueDateMode: 'CUSTOM', amountCents: 22, manualAmount: true };
+    const updated = rescheduleMonthlyDates(installments, '2027-01-31');
+    expect(updated[1]).toEqual(installments[1]);
+    expect([...conflictingDueDates(updated)]).toEqual([0, 1]);
+    const resized = resizeMonthlySchedule(691_901, updated, 36);
+    expect(resized.map((item) => item.dueDate).slice(0, 3)).toEqual(['2027-01-31', '2027-01-15', '2027-03-31']);
+    expect(resized[35].dueDate).toBe('2029-12-31');
+    expect(resizeMonthlySchedule(691_901, resized, 2).map((item) => item.dueDate)).toEqual(['2027-01-31', '2027-01-15']);
+    expect(draftsSumCents(resized)).toBe(691_901);
+    for (const schedule of [redistribute(691_999, updated), redistributeAutomatic(691_999, { ...payment, installments: updated, manualAmounts: true })]) {
+      expect(dueDateSnapshot(schedule)).toEqual(dueDateSnapshot(updated));
+    }
   });
   it('divide centavos de forma exata e determinística', () => {
     expect(splitCents(100000, 3)).toEqual([33334, 33333, 33333]);
