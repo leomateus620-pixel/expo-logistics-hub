@@ -158,7 +158,7 @@ interface CommercialMapState {
   dockSection: CommercialMapDockSection | null;
   setDockExpanded: (expanded: boolean) => void;
   setDockSection: (section: CommercialMapDockSection | null) => void;
-  activateScope: (scopeKey: string, segmentId: CommercialMapSegmentId | null) => void;
+  activateScope: (scopeKey: string | null, segmentId: CommercialMapSegmentId | null) => void;
   setSelectedEntityId: (id: string | null, options?: { focus: boolean }) => void;
   clearLotInspection: () => void;
   enterInterior: (id: string) => void;

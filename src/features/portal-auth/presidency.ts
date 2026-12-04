@@ -3,6 +3,7 @@ import { resolveOfficialUnit } from '@/modules/commissions/officialCommissionCat
 import type { CommissionModule } from '@/modules/commissions/commissionRegistry';
 
 export interface PresidencyDestination {
+  kind?: 'module' | 'dashboard';
   unitId: string;
   name: string;
   module: CommissionModule;

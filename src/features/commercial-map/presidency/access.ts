@@ -8,7 +8,7 @@ const scopeSchema = z.object({
   project_id: z.string(), commission_id: z.string(),
   slug: z.enum(['exporural', 'industria-comercio-servicos', 'espaco-automovel', 'gastronomia']),
 });
-const polygon = z.object({
+export const polygon = z.object({
   type: z.literal('Polygon'), coordinates: z.array(z.array(z.tuple([z.number(), z.number()]).transform(([x, y]): [number, number] => [x, y]))),
 }).nullable();
 const detailFields = z.object({
@@ -63,4 +63,19 @@ export function usePresidentScopes() {
     meta: { persist: false },
   });
   return { ...query, userId: user?.id, orgId };
+}
+
+/** Compatibility links retain the selected lot and dashboard filters on the native map. */
+export function standardPresidentMap(slug: string, surface: 'consulta' | 'dashboard', search = '') {
+  const params = new URLSearchParams(search);
+  params.set('presidencia', slug);
+  if (surface === 'dashboard') params.set('painel', 'dashboard');
+  else {
+    params.delete('painel');
+    const selected = params.get('ficha') ?? params.get('localizar') ?? params.get('espaco');
+    if (selected) params.set('lote', selected);
+    params.delete('ficha');
+    params.delete('localizar');
+  }
+  return '/mapa-comercial?' + params.toString();
 }

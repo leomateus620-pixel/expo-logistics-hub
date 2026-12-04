@@ -1,0 +1,46 @@
+.president-portal-emblem {
+  --commission-ink: #f4c465;
+  display: inline-grid; place-items: center; isolation: isolate; flex: 0 0 auto;
+  width: 3rem; height: 3rem; position: relative; border-radius: .9rem;
+  background: linear-gradient(150deg,#25415e,#0c2034 74%);
+  color: var(--commission-ink); border: 1px solid color-mix(in srgb,var(--commission-ink) 55%,#29405a);
+  box-shadow: inset 0 1px 0 #ffffff30;
+}
+.president-portal-emblem[data-commission="exporural"] { --commission-ink: #a0df94; }
+.president-portal-emblem[data-commission="industria-comercio-servicos"] { --commission-ink: #8cd8fa; }
+.president-portal-emblem[data-commission="espaco-automovel"] { --commission-ink: #ffb087; }
+.president-portal-emblem > svg { width: 65%; height: 65%; }
+.president-portal-emblem > .gastro-panel-emblem { width: 90%; height: 90%; }
+.president-portal-emblem > .president-portal-emblem__chart {
+  position: absolute; right: -.23rem; bottom: -.18rem; width: 1.32rem; height: 1.32rem;
+  border-radius: .42rem; padding: .19rem; color: #092039; background: var(--commission-ink); box-shadow: 0 0 0 2px #112539;
+}
+.president-welcome[role="dialog"] {
+  width: min(29rem,calc(100vw - 2rem)); color-scheme: dark; color: #fff; background: #10253c;
+  border: 1px solid #547088; border-top: 3px solid #f3c466; backdrop-filter: none;
+  padding: clamp(1.15rem,4vw,1.75rem); box-shadow: 0 22px 80px #0008;
+}
+.president-welcome h2 { padding-right: 2.6rem; font-size: 1.38rem; line-height: 1.22; color: #fff; }
+.president-welcome p { color: #d3dfeb; }
+.president-welcome ul { display:grid; gap:.65rem; max-height:48dvh; overflow:auto; padding:.25rem; margin:-.25rem; }
+.president-welcome__choice { display:flex; align-items:center; gap:.85rem; min-height:4.6rem; padding:.7rem .85rem;
+  border:1px solid #57738b; border-radius:.85rem; background:#1b354d; color:white; }
+.president-welcome__choice:hover { background:#244560; }
+.president-welcome__copy { flex:1; min-width:0; font-weight:700; line-height:1.25; overflow-wrap:anywhere; }
+.president-welcome__copy small { display:block; margin-top:.3rem; font-weight:450; color:#d3dfeb; font-size:.84rem; }
+.president-welcome__choice > svg { color:#ffd578; width:1.1rem; flex:none; }
+.president-welcome button { color:#f0f6fa; }
+.president-welcome button:last-child { min-width:44px; min-height:44px; }
+.president-welcome__continue { min-height:44px; border-radius:.6rem; font-weight:650; background:#10253c; border:1px solid #688197; }
+.president-welcome :is(a,button):focus-visible { outline:3px solid #ffdb87; outline-offset:2px; }
+
+@media (min-width: 1024px) {
+  .fenasoja-portal__hub[data-has-presidency] { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .fenasoja-portal__hub[data-has-presidency] > article { grid-column:1 / -1; }
+  .fenasoja-portal__hub[data-has-presidency] > [data-commercial-entry] { grid-column:auto; }
+  .fenasoja-portal__hub[data-has-presidency] [data-commercial-entry] .portal-primary-entry__control {
+    grid-template-columns: 48px minmax(0,1fr); grid-template-areas:'icon copy' '. action'; gap:.5rem 1rem; min-height:100%;
+  }
+  .fenasoja-portal__hub[data-has-presidency] [data-commercial-entry] .portal-primary-entry__index { display:none; }
+  .fenasoja-portal__hub[data-has-presidency] [data-commercial-entry] .portal-primary-entry__action { width:100%; justify-content:space-between; }
+}

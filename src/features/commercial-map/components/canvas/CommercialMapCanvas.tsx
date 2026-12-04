@@ -354,6 +354,7 @@ interface CommercialMapCanvasProps {
    * Ausente em mapa administrativo, comissões e vendas.
    */
   interactiveEntityIds?: ReadonlySet<string> | null;
+  enterablePavilionIds?: ReadonlySet<string>;
   /** Consulta pública: entidades que definem o enquadramento inicial. */
   publicFocusEntityIds?: ReadonlySet<string> | null;
   publicScenePolicy?: PublicExternalScenePolicy | null;
@@ -5085,6 +5086,7 @@ export const CommercialParkScene = memo(function Scene({
   isolatedArea,
   segmentOverride,
   interactiveEntityIds = null,
+  enterablePavilionIds,
   publicFocusEntityIds = null,
   publicCompanyGroups,
   publicLotNumberInventory,
@@ -5344,8 +5346,9 @@ export const CommercialParkScene = memo(function Scene({
   const handleEnterInterior = useCallback((entityId: string) => {
     if (isChristmasCameraOwned() || useVisitStore.getState().enabled) return;
     if (interactiveEntityIds && !interactiveEntityIds.has(entityId)) return;
+    if (enterablePavilionIds && !enterablePavilionIds.has(entityId)) return;
     enterInterior(entityId);
-  }, [enterInterior, interactiveEntityIds]);
+  }, [enterInterior, interactiveEntityIds, enterablePavilionIds]);
   const handleEntityFocus = useCallback(() => {
     if (useVisitStore.getState().enabled) return;
     const { selectedEntityId, selectionWithoutFocusId } = useCommercialMapStore.getState();

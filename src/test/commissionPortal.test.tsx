@@ -132,12 +132,13 @@ describe('destinos efetivos do portal', () => {
   it('oferece a dashboard pela atribuição, inclusive sem capability de mapa', () => {
     state.president = true;
     const view = render(portalElement());
-    const link = screen.getByRole('link', { name: /Dashboard · Exporural/ });
+    const link = screen.getByRole('link', { name: /Abrir dashboard: Dashboard da Exporural/ });
     expect(link).toHaveAttribute('href', '/comissoes/exporural/mapa-comercial/dashboard');
-    expect(screen.queryByRole('link', { name: 'Abrir mapa: Mapa Comercial' })).toBeNull();
+    expect(link.closest('article')).toHaveClass('portal-primary-entry');
+    expect(screen.getByRole('link', { name: 'Abrir mapa: Mapa Comercial' })).toHaveAttribute('href', '/mapa-comercial');
     state.president = false;
     view.rerender(portalElement());
-    expect(screen.queryByRole('link', { name: /Dashboard · Exporural/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Abrir dashboard: Dashboard da Exporural/ })).toBeNull();
   });
 
   it('preserva o portal setorial para uma conta sem acesso ao mapa integral', () => {
