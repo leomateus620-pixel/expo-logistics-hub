@@ -1,4 +1,4 @@
-import type { SalesInstallment, SalesInstallmentDraft, SalesPaymentDraft } from './salesTypes';
+import type { SalesDueDateDraft, SalesInstallment, SalesInstallmentDraft, SalesPaymentDraft } from './salesTypes';
 import { splitCents, toCents } from './salesMoney';
 
 /** Primeiro vencimento padrão do boleto parcelado (dia 5, a partir de dezembro/2026). */
@@ -9,14 +9,14 @@ export function initialSalesPayment(totalCents: number): SalesPaymentDraft {
   return {
     paymentMethod: 'BOLETO_PARCELADO',
     countInput: String(DEFAULT_INSTALLMENT_COUNT),
-    installments: buildDraftSchedule(totalCents, monthlyDueDates(DEFAULT_INSTALLMENT_COUNT)),
+    installments: buildMonthlyDraftSchedule(totalCents, DEFAULT_INSTALLMENT_COUNT),
     manualAmounts: false,
   };
 }
 
 export function addMonthsIso(isoDate: string, months: number): string {
+  if (!isValidIsoDate(isoDate)) return isoDate;
   const [year, month, day] = isoDate.split('-').map(Number);
-  if (!year || !month || !day) return isoDate;
   const base = new Date(Date.UTC(year, month - 1 + months, 1));
   const lastDay = new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth() + 1, 0)).getUTCDate();
   base.setUTCDate(Math.min(day, lastDay));
@@ -33,9 +33,48 @@ export function buildDraftSchedule(totalCents: number, dueDates: string[]): Sale
   return dueDates.map((dueDate, index) => ({ dueDate, amountCents: amounts[index] }));
 }
 
+export function buildMonthlyDraftSchedule(totalCents: number, count: number, start?: string): SalesInstallmentDraft[] {
+  return buildDraftSchedule(totalCents, monthlyDueDates(count, start)).map((item) => ({ ...item, dueDateMode: 'MONTHLY' }));
+}
+
+export function resizeMonthlySchedule(totalCents: number, installments: SalesInstallmentDraft[], count: number): SalesInstallmentDraft[] {
+  const dates = monthlyDueDates(count, installments[0]?.dueDate);
+  const resized = dates.map<SalesInstallmentDraft>((dueDate, index) => installments[index] ?? { dueDate, dueDateMode: 'MONTHLY', amountCents: 0 });
+  return redistribute(totalCents, resized);
+}
+
+export function rescheduleMonthlyDates(
+  installments: SalesInstallmentDraft[], start: string, restore?: 'all' | number,
+): SalesInstallmentDraft[] {
+  if (!isValidIsoDate(start)) return installments;
+  const dates = monthlyDueDates(installments.length, start);
+  return installments.map((item, index) => {
+    const automatic = index === 0 || item.dueDateMode === 'MONTHLY';
+    const update = typeof restore === 'number' ? restore === index : restore === 'all' || automatic;
+    return update ? { ...item, dueDate: dates[index], dueDateMode: 'MONTHLY' } : item;
+  });
+}
+
+export function dueDateSnapshot(installments: SalesInstallmentDraft[]): SalesDueDateDraft[] {
+  return installments.map(({ dueDate, dueDateMode }) => ({ dueDate, dueDateMode }));
+}
+
+export function conflictingDueDates(installments: SalesInstallmentDraft[]): Set<number> {
+  const conflicts = new Set<number>();
+  installments.forEach(({ dueDate }, index) => {
+    const previous = installments[index - 1]?.dueDate;
+    if (previous && isValidIsoDate(previous) && isValidIsoDate(dueDate) && dueDate <= previous) {
+      conflicts.add(index - 1);
+      conflicts.add(index);
+    }
+  });
+  return conflicts;
+}
+
 /** Redistribui valores mantendo as datas (inclusive personalizadas). */
 export function redistribute(totalCents: number, drafts: SalesInstallmentDraft[]): SalesInstallmentDraft[] {
-  return buildDraftSchedule(totalCents, drafts.map((item) => item.dueDate));
+  const amounts = splitCents(totalCents, drafts.length);
+  return drafts.map(({ dueDate, dueDateMode }, index) => ({ dueDate, dueDateMode, amountCents: amounts[index] }));
 }
 
 /** Preserve values entered by the seller when the subtotal or fees change. */

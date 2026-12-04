@@ -90,7 +90,7 @@ describe('locação integral no checkout comercial', () => {
     const { rerender } = render(<PaymentEditor />);
     expect(screen.queryByText('Taxas da venda')).toBeNull();
     const schedule = screen.getByRole('list', { name: 'Cronograma de parcelas' });
-    const dates = within(schedule).getAllByLabelText('Vencimento');
+    const dates = within(schedule).getAllByLabelText(/vencimento/i, { selector: 'input' });
     const amounts = within(schedule).getAllByLabelText('Valor');
     expect(dates).toHaveLength(17);
 

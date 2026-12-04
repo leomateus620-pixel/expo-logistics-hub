@@ -26,7 +26,7 @@ export function PackageOrderRevision({ orgId, orderId, detail, onClose, onSaved 
   }));
   const version = useQuery({ queryKey: ['commercial-package-revision-review', orderId], queryFn: () => fetchPackageRevisionReview(orderId), staleTime: 0 });
   const fileError = file ? validateContractFile(file) || (file.type !== 'application/pdf' ? 'Selecione o original em PDF.' : '') : '';
-  const scheduleReady = !Object.values(paymentErrors(payment, totalCents)).some(Boolean)
+  const scheduleReady = !Object.values(paymentErrors(payment, totalCents, true)).some(Boolean)
     && payment.installments.every((entry, i, all) => i === 0 || entry.dueDate > all[i - 1].dueDate);
   const existingConflict = (version.data?.possibleOverlaps ?? 0) > 0 || detail.contracts?.length !== 0 || detail.installments.length !== 15
     || detail.installments.some((row) => row.paymentStatus !== 'PENDING' || row.paidAt);

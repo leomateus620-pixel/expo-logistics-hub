@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SaleAttemptCheck, SaleAttemptsRecovery } from '@/features/commercial-map/sales/components/SaleAttemptRecovery';
@@ -7,6 +7,7 @@ import { clearSaleAttempt, listSaleAttempts, readUncertainSale, startSaleAttempt
 import { useSalesStore } from '@/features/commercial-map/sales/useSalesSelection';
 import type { SalesCartSummary } from '@/features/commercial-map/sales/salesPricing';
 import type { SalesOrderPayload } from '@/features/commercial-map/sales/salesTypes';
+import { formatIsoDateBr } from '@/features/commercial-map/sales/salesInstallments';
 
 const mocks = vi.hoisted(() => ({ lookup: vi.fn(), submit: vi.fn(), refresh: vi.fn() }));
 vi.mock('@/features/commercial-map/sales/salesService', () => ({ fetchSaleAttemptResult: mocks.lookup }));
@@ -152,6 +153,55 @@ async function failCheckout() {
 }
 
 describe('continuidade da tentativa original', () => {
+  it('usa as mesmas datas e 691.900 centavos no pagamento, na revisão e no reenvio', async () => {
+    const simulation = { ...summary, valueTotal: 6919, lines: [{ ...summary.lines[0], total: 6919 }] };
+    mocks.submit.mockRejectedValueOnce(new Error('Failed to fetch'));
+    mount(<SalesCheckoutDialog owner={owner} summary={simulation} availabilityNotices={[]} onOpenOrder={vi.fn()} />);
+    const continueCheckout = () => fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    continueCheckout();
+    const first = await screen.findByLabelText('Primeiro vencimento');
+    fireEvent.change(first, { target: { value: '' } });
+    continueCheckout();
+    expect(screen.queryByRole('list', { name: 'Vencimentos finais' })).toBeNull();
+    fireEvent.change(first, { target: { value: '2027-01-01' } });
+    const list = () => within(screen.getByRole('list', { name: 'Cronograma de parcelas' }));
+    const dates = () => list().getAllByLabelText<HTMLInputElement>(/vencimento/i, { selector: 'input' }).map((input) => input.value);
+    const second = () => list().getAllByLabelText('Vencimento', { exact: true })[0];
+    fireEvent.change(second(), { target: { value: '2027-01-01' } });
+    continueCheckout();
+    expect(screen.queryByRole('list', { name: 'Vencimentos finais' })).toBeNull();
+    fireEvent.change(second(), { target: { value: '2027-02-02' } });
+    const displayedDates = dates();
+    expect(displayedDates).toHaveLength(17);
+    expect(displayedDates[16]).toBe('2028-05-01');
+    continueCheckout();
+    const reviewDates = () => within(screen.getByRole('list', { name: 'Vencimentos finais' })).getAllByRole('listitem')
+      .map((row) => row.firstElementChild?.textContent?.split(' · ')[1]);
+    expect(reviewDates()).toEqual(displayedDates.map(formatIsoDateBr));
+    fireEvent.click(screen.getByRole('button', { name: 'Voltar' }));
+    expect(dates()).toEqual(displayedDates);
+    expect(list().getByText('Personalizada')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Fechar' }));
+    act(() => useSalesStore.setState({ checkoutOpen: true }));
+    expect(dates()).toEqual(displayedDates);
+    expect(list().getByText('Personalizada')).toBeVisible();
+    continueCheckout();
+    expect(reviewDates()).toEqual(displayedDates.map(formatIsoDateBr));
+    fireEvent.click(screen.getByRole('button', { name: 'Registrar venda em aberto' }));
+    const verify = await screen.findByRole('button', { name: 'Verificar resultado' });
+    const original = mocks.submit.mock.calls[0][0] as SalesOrderPayload;
+    expect(original.installments.map(({ dueDate }) => dueDate)).toEqual(displayedDates);
+    expect(original.installments.every(({ amount }) => amount === 407)).toBe(true);
+    expect(original.installments.reduce((sum, { amount }) => sum + Math.round(amount * 100), 0)).toBe(691900);
+    expect(original.expectedTotal).toBe(6919);
+    mocks.lookup.mockResolvedValue(null);
+    fireEvent.click(verify);
+    mocks.submit.mockResolvedValueOnce(found.orderId);
+    fireEvent.click(await screen.findByRole('button', { name: 'Reenviar tentativa original' }));
+    await waitFor(() => expect(mocks.submit).toHaveBeenCalledTimes(2));
+    expect(mocks.submit.mock.calls[1][0]).toEqual(original);
+  });
+
   it('mostra e envia o Pix líquido de espaços e taxas e mantém o preço oficial do lote', async () => {
     mocks.submit.mockResolvedValueOnce(found.orderId);
     mount(<SalesCheckoutDialog owner={owner} summary={summary} availabilityNotices={[]} onOpenOrder={vi.fn()} />);
