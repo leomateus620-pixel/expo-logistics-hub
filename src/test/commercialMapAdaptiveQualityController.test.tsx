@@ -81,6 +81,7 @@ describe('único proprietário do DPR do Mapa Comercial', () => {
     runtime.gl.domElement.dataset.commercialMapReady = 'false';
     runtime.programsPreparing = true;
     render(<CommercialMapAdaptiveQualityController active initialState={initialState} capabilityHints={capabilityHints} reducedGraphics={false} />);
+    act(() => runtime.frame?.({}, .016));
     act(() => useCommercialMapStore.setState({ cameraNavigating: true }));
     act(() => runtime.frame?.({}, .016));
     act(() => useCommercialMapStore.setState({ cameraNavigating: false }));
@@ -98,6 +99,7 @@ describe('único proprietário do DPR do Mapa Comercial', () => {
   it('retém somente a última base enquanto shaders de uma camada opcional estão pendentes', () => {
     const props = { active: true, initialState, capabilityHints, reducedGraphics: false };
     const view = render(<CommercialMapAdaptiveQualityController {...props} />);
+    act(() => runtime.frame?.({}, .016));
     runtime.setDpr.mockClear();
     runtime.programsPreparing = true;
     act(() => useCommercialMapStore.setState({ cameraNavigating: true }));
@@ -115,12 +117,14 @@ describe('único proprietário do DPR do Mapa Comercial', () => {
     Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: 1 });
     runtime.setStoreDprOnly(.9);
     render(<CommercialMapAdaptiveQualityController active initialState={initialState} capabilityHints={capabilityHints} reducedGraphics={false} />);
+    act(() => runtime.frame?.({}, .016));
     expect(runtime.setDpr).toHaveBeenCalledExactlyOnceWith(1);
     expect(runtime.get().viewport.dpr).toBe(1);
   });
 
   it('conserva a restauração da visita quando a compilação adia entrada e saída', () => {
     render(<CommercialMapAdaptiveQualityController active initialState={initialState} capabilityHints={capabilityHints} reducedGraphics={false} />);
+    act(() => runtime.frame?.({}, .016));
     const originalDpr = runtime.gl.getPixelRatio();
     runtime.setDpr.mockClear(); runtime.programsPreparing = true;
     let release: () => void = () => undefined;
@@ -138,6 +142,7 @@ describe('único proprietário do DPR do Mapa Comercial', () => {
     const onQualityChange = vi.fn();
     const props = { active: true, initialState, capabilityHints, reducedGraphics: false, onQualityChange };
     const view = render(<CommercialMapAdaptiveQualityController {...props} />);
+    act(() => runtime.frame?.({}, .016));
     expect(onQualityChange.mock.lastCall?.[0].sceneTier).toBe('HIGH');
     for (let cycle = 0; cycle < 20; cycle++) {
       const tier = cycle % 2 ? 'MEDIUM' : 'LOW';
@@ -157,6 +162,7 @@ describe('único proprietário do DPR do Mapa Comercial', () => {
 
   it('mantém DPR nas bordas, no movimento contínuo e durante o damping de gestos repetidos', () => {
     render(<CommercialMapAdaptiveQualityController active initialState={initialState} capabilityHints={capabilityHints} reducedGraphics={false} />);
+    act(() => runtime.frame?.({}, .016));
     const baseDpr = runtime.gl.getPixelRatio();
     runtime.setDpr.mockClear();
     runtime.invalidate.mockClear();
@@ -179,6 +185,7 @@ describe('único proprietário do DPR do Mapa Comercial', () => {
     const qualityChange = vi.fn();
     const props = { active: true, initialState, capabilityHints, onQualityChange: qualityChange };
     const view = render(<CommercialMapAdaptiveQualityController {...props} reducedGraphics={false} />);
+    act(() => runtime.frame?.({}, .016));
     const baseDpr = runtime.gl.getPixelRatio();
     runtime.setDpr.mockClear();
     runtime.invalidate.mockClear();
@@ -197,6 +204,8 @@ describe('único proprietário do DPR do Mapa Comercial', () => {
       viewportWidth: 1280, viewportHeight: 800, devicePixelRatio: 2, reducedGraphics: true,
     });
     act(() => useCommercialMapStore.setState({ cameraNavigating: false }));
+    expect(runtime.setDpr).not.toHaveBeenCalled();
+    act(() => runtime.frame?.({}, .016));
     expect(runtime.setDpr).toHaveBeenCalledExactlyOnceWith(reducedDpr);
     expect(runtime.invalidate).toHaveBeenCalledTimes(1);
     act(() => vi.advanceTimersByTime(1000));
@@ -206,6 +215,7 @@ describe('único proprietário do DPR do Mapa Comercial', () => {
   it('retém a base do viewport e da orientação mais recente durante o gesto', () => {
     const props = { active: true, initialState, capabilityHints, reducedGraphics: false };
     const view = render(<CommercialMapAdaptiveQualityController {...props} />);
+    act(() => runtime.frame?.({}, .016));
     const baseDpr = runtime.gl.getPixelRatio();
     runtime.setDpr.mockClear();
     act(() => useCommercialMapStore.setState({ cameraNavigating: true }));
@@ -220,6 +230,8 @@ describe('único proprietário do DPR do Mapa Comercial', () => {
       ...capabilityHints, qualityTier: initialState.tier,
     });
     act(() => useCommercialMapStore.setState({ cameraNavigating: false }));
+    expect(runtime.setDpr).not.toHaveBeenCalled();
+    act(() => runtime.frame?.({}, .016));
     expect(runtime.setDpr).toHaveBeenCalledExactlyOnceWith(nextDpr);
     expect(runtime.get().viewport.dpr).toBe(nextDpr);
   });
@@ -228,6 +240,7 @@ describe('único proprietário do DPR do Mapa Comercial', () => {
     const qualityChange = vi.fn();
     const props = { active: true, initialState, capabilityHints, reducedGraphics: false, onQualityChange: qualityChange };
     const view = render(<CommercialMapAdaptiveQualityController {...props} />);
+    act(() => runtime.frame?.({}, .016));
     act(() => useCommercialMapStore.setState({ cameraNavigating: true }));
     runtime.size = { width: 390, height: 844 };
     view.rerender(<CommercialMapAdaptiveQualityController {...props} capabilityHints={{ deviceMemoryGb: 3, hardwareConcurrency: 4 }} />);
@@ -236,6 +249,7 @@ describe('único proprietário do DPR do Mapa Comercial', () => {
     expect(deferredQuality.tier).not.toBe(initialState.tier);
 
     act(() => useCommercialMapStore.setState({ cameraNavigating: false }));
+    act(() => runtime.frame?.({}, .016));
     const writesAfterGesture = runtime.setDpr.mock.calls.length;
     act(() => {
       vi.advanceTimersByTime(600);
@@ -252,6 +266,7 @@ describe('único proprietário do DPR do Mapa Comercial', () => {
     render(<CommercialMapAdaptiveQualityController
       active initialState={initialState} capabilityHints={capabilityHints} reducedGraphics={false}
     />);
+    act(() => runtime.frame?.({}, .016));
     const baseDpr = runtime.gl.getPixelRatio();
     runtime.setDpr.mockClear();
     act(() => useCommercialMapStore.setState({ cameraNavigating: true }));
@@ -274,6 +289,7 @@ describe('único proprietário do DPR do Mapa Comercial', () => {
       reducedGraphics={false}
       onQualityChange={qualityChange}
     />);
+    act(() => runtime.frame?.({}, .016));
     runtime.setDpr.mockClear();
     act(() => useCommercialMapStore.setState({ cameraNavigating: true }));
     act(() => {
@@ -292,6 +308,8 @@ describe('único proprietário do DPR do Mapa Comercial', () => {
     expect(pending).toMatchObject({ logicalTier: 'LOW', effectTier: 'LOW', sceneTier: 'HIGH', effectiveDpr: 1.75, baseDpr: 1 });
 
     act(() => useCommercialMapStore.setState({ cameraNavigating: false }));
+    expect(runtime.setDpr).not.toHaveBeenCalled();
+    act(() => runtime.frame?.({}, .016));
     expect(runtime.setDpr).toHaveBeenCalledExactlyOnceWith(1);
     expect(runtime.gl.getPixelRatio()).toBe(1);
     act(() => vi.advanceTimersByTime(650));
@@ -301,11 +319,13 @@ describe('único proprietário do DPR do Mapa Comercial', () => {
   it('mantém o orçamento reduzido aplicado entre gestos sem novas trocas de efeito ou resolução', () => {
     const qualityChange = vi.fn();
     render(<CommercialMapAdaptiveQualityController active initialState={{ ...initialState, tier: 'HIGH' }} capabilityHints={capabilityHints} reducedGraphics={false} onQualityChange={qualityChange} />);
+    act(() => runtime.frame?.({}, .016));
     act(() => useCommercialMapStore.setState({ cameraNavigating: true }));
     act(() => { for (let frame = 0; frame < 91; frame += 1) runtime.frame?.({}, 0.03); });
     act(() => useCommercialMapStore.setState({ cameraNavigating: false }));
     act(() => vi.advanceTimersByTime(650));
     expect(qualityChange.mock.lastCall?.[0]).toMatchObject({ tier: 'MEDIUM', effectTier: 'MEDIUM', sceneTier: 'MEDIUM' });
+    act(() => runtime.frame?.({}, .016));
     qualityChange.mockClear(); runtime.setDpr.mockClear();
     for (let cycle = 0; cycle < 20; cycle++) {
       act(() => useCommercialMapStore.setState({ cameraNavigating: true }));
@@ -320,6 +340,7 @@ describe('único proprietário do DPR do Mapa Comercial', () => {
   it('não trata o intervalo ocioso inicial como stall, mas conta stalls no gesto ativo', () => {
     const onQualityChange = vi.fn();
     render(<CommercialMapAdaptiveQualityController active initialState={initialState} capabilityHints={capabilityHints} reducedGraphics={false} onQualityChange={onQualityChange} />);
+    act(() => runtime.frame?.({}, .016));
     act(() => useCommercialMapStore.setState({ cameraNavigating: true }));
     act(() => runtime.frame?.({}, 10));
     expect(onQualityChange.mock.lastCall?.[0].tier).toBe('HIGH');
@@ -330,14 +351,15 @@ describe('único proprietário do DPR do Mapa Comercial', () => {
   it('restaura o orçamento anterior após 20 visitas sem recriar o proprietário do DPR', () => {
     const onQualityChange = vi.fn();
     render(<CommercialMapAdaptiveQualityController active initialState={initialState} capabilityHints={capabilityHints} reducedGraphics={false} onQualityChange={onQualityChange} />);
+    act(() => runtime.frame?.({}, .016));
     const originalDpr = runtime.gl.getPixelRatio();
     const originalTier = onQualityChange.mock.lastCall?.[0].sceneTier;
     for (let cycle = 0; cycle < 20; cycle++) {
       let release: () => void = () => undefined;
-      act(() => { release = beginVisitQualitySession(); });
+      act(() => { release = beginVisitQualitySession(); runtime.frame?.({}, .016); });
       expect(runtime.gl.getPixelRatio()).toBe(1.1);
       expect(onQualityChange.mock.lastCall?.[0].sceneTier).toBe('MEDIUM');
-      act(() => release());
+      act(() => { release(); runtime.frame?.({}, .016); });
       expect(runtime.gl.getPixelRatio()).toBe(originalDpr);
       expect(onQualityChange.mock.lastCall?.[0].sceneTier).toBe(originalTier);
       expect(readVisitQuality().enabled).toBe(false);
@@ -348,9 +370,10 @@ describe('único proprietário do DPR do Mapa Comercial', () => {
   it('mantém DPR na caminhada e aplica a redução medida ao parar sem degradar o modo tradicional', () => {
     const onQualityChange = vi.fn();
     render(<CommercialMapAdaptiveQualityController active initialState={initialState} capabilityHints={capabilityHints} reducedGraphics={false} onQualityChange={onQualityChange} />);
+    act(() => runtime.frame?.({}, .016));
     const originalDpr = runtime.gl.getPixelRatio();
     let release: () => void = () => undefined;
-    act(() => { release = beginVisitQualitySession(); setVisitQualityMotion(true); });
+    act(() => { release = beginVisitQualitySession(); runtime.frame?.({}, .016); setVisitQualityMotion(true); });
     try {
       runtime.setDpr.mockClear();
       visitRuntime.renderingActive = true;
@@ -373,7 +396,7 @@ describe('único proprietário do DPR do Mapa Comercial', () => {
       expect(runtime.setDpr).toHaveBeenCalledExactlyOnceWith(0.85);
       expect(readVisitQuality().preset).toBe('PERFORMANCE');
       expect(useCommercialMapStore.getState().cameraNavigating).toBe(false);
-    } finally { act(() => release()); }
+    } finally { act(() => { release(); runtime.frame?.({}, .016); }); }
     expect(runtime.gl.getPixelRatio()).toBe(originalDpr);
     expect(onQualityChange.mock.lastCall?.[0]).toMatchObject({ tier: 'HIGH', sceneTier: 'HIGH' });
   });
@@ -381,6 +404,7 @@ describe('único proprietário do DPR do Mapa Comercial', () => {
   it('amostra animação com compositor em repouso e ignora preparação e mudança de caminho', () => {
     const onQualityChange = vi.fn();
     render(<CommercialMapAdaptiveQualityController active initialState={initialState} capabilityHints={capabilityHints} reducedGraphics={false} onQualityChange={onQualityChange} />);
+    act(() => runtime.frame?.({}, .016));
     const run = (count: number) => {
       for (let i = 0; i < count; i++) {
         Object.assign(commercialMapFrameActivity(runtime.gl), { requested: 1, path: 'post' });

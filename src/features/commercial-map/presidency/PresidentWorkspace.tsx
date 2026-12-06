@@ -45,11 +45,13 @@ export default function PresidentWorkspace(props: Props) {
     return Boolean(result.isSuccess && result.data);
   }, [query.refetch]);
   if (query.isPending) return <p className="p-6" role="status">Carregando os espaços da comissão…</p>;
-  if (!query.data || query.isError) return <main className="p-6 space-y-4">
+  if (!query.data) return <main className="p-6 space-y-4">
     <h1>Consulta comercial</h1><p role="alert">{query.isError ? 'Não foi possível atualizar o inventário.' : 'O acesso a este recorte foi encerrado.'}</p>
     {query.isError && <button className="underline" onClick={() => void refresh()}>Tentar novamente</button>} <Link to="/portal">Voltar ao portal</Link>
   </main>;
-  return <PresidentView {...props} inventory={query.data} updatedAt={query.dataUpdatedAt} refresh={refresh} />;
+  return <>{query.isError && <p role="status" className="p-2">Inventário sem atualização.{' '}
+    <button className="underline" onClick={() => void refresh()}>Tentar novamente</button></p>}
+    <PresidentView {...props} inventory={query.data} updatedAt={query.dataUpdatedAt} refresh={refresh} /></>;
 }
 
 export function PresidentView({ scope, orgId, userId, surface, inventory, updatedAt, refresh, onClose, onLocate }: Props & {

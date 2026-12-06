@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useCurrentOrg } from '@/hooks/useCurrentOrg';
 import { useAuth } from '@/hooks/useAuth';
-import { gastroRpc } from './shared';
+import { isAccessRejection, isTemporaryAccessFailure } from '@/features/portal-auth/accessFailure';
+import { supabase } from '@/integrations/supabase/client';
 
 export interface GastroContext {
   project_id: string;
@@ -14,9 +15,14 @@ export interface GastroContext {
 export function useGastroContext(enabled = true) {
   const { user } = useAuth();
   const { orgId } = useCurrentOrg();
-  return useQuery({
+  const query = useQuery({
     queryKey: ['gastronomia', user?.id, 'context', orgId],
-    queryFn: () => gastroRpc<GastroContext | null>('gastro_context', { p_org: orgId }),
+    queryFn: async ({ signal }) => {
+      const { data, error, status } = await supabase.rpc('gastro_context', { p_org: orgId! }).abortSignal(signal);
+      if (error && isAccessRejection(error)) return null;
+      if (error) throw Object.assign(error, { status });
+      return data as unknown as GastroContext | null;
+    },
     enabled: enabled && Boolean(user && orgId),
     meta: { persist: false },
     staleTime: 0,
@@ -25,4 +31,5 @@ export function useGastroContext(enabled = true) {
     refetchInterval: 30000,
     retry: 1,
   });
+  return { ...query, data: query.isError && !isTemporaryAccessFailure(query.error) ? undefined : query.data };
 }

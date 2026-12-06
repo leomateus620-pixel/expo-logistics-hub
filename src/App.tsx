@@ -22,6 +22,7 @@ import { LogisticsCycleProvider } from './contexts/LogisticsCycleProvider';
 import { useAuth } from './hooks/useAuth';
 import { useCapabilities } from './hooks/useCapabilities';
 import { useCurrentOrg } from './hooks/useCurrentOrg';
+import { sessionIdentity } from '@/features/portal-auth/session';
 import { AuthStatus } from '@/features/portal-auth/AuthStatus';
 import { isLoginResume } from '@/features/portal-auth/loginReturn';
 import AuthGuard from './components/AuthGuard';
@@ -196,9 +197,11 @@ function LoginResumeNotFound() {
 
 /** Clear organization-bound state before mounting the next workspace. */
 function SessionScope({ children }: { children: ReactNode }) {
-  const { user } = useAuth();
+  const { user, session } = useAuth();
   const { orgId } = useCurrentOrg();
-  const scope = `${user?.id ?? ''}:${orgId ?? ''}`;
+  const { pathname } = useLocation();
+  const publicArea = pathname.startsWith('/areas/');
+  const scope = [sessionIdentity(session), user?.id, orgId].join('/');
   const [mountedScope, setMountedScope] = useState(scope);
   useLayoutEffect(() => {
     if (scope === mountedScope) return;
@@ -207,6 +210,7 @@ function SessionScope({ children }: { children: ReactNode }) {
     queryClient.removeQueries(onlyThisOrganization);
     setMountedScope(scope);
   }, [scope, mountedScope]);
+  if (publicArea) return <Fragment key="public-area">{children}</Fragment>;
   return scope === mountedScope ? <Fragment key={scope}>{children}</Fragment> : <AuthStatus />;
 }
 
@@ -222,8 +226,8 @@ function CommercialMapAdmission() {
   const requested = new URLSearchParams(search).get('presidencia');
   if (isLoading) return <CommercialMapBootLoader force />;
   if (!requested && hasCapability('map.view')) return <Suspended><CommercialMapPage /></Suspended>;
-  if (access.isPending || (!access.isFetchedAfterMount && access.isFetching)) return <CommercialMapBootLoader force />;
-  if (access.isError) return <main className="p-6"><p role="alert">Não foi possível verificar o acesso ao mapa.</p>
+  if (access.isPending) return <CommercialMapBootLoader force />;
+  if (access.isError && !access.data) return <main className="p-6"><p role="alert">Não foi possível verificar o acesso ao mapa.</p>
     <button className="min-h-11 underline" onClick={() => void access.refetch()}>Tentar novamente</button></main>;
   const scopes = access.data ?? [];
   const scope = requested ? scopes.find(item => item.slug === requested) : scopes[0];

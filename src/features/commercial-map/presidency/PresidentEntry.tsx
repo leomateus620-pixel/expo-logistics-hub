@@ -14,7 +14,7 @@ export default function PresidentEntry({ slug, surface, fallback }: {
   const access = usePresidentScopes();
   const location = useLocation();
   const [, setParams] = useSearchParams();
-  const scope = access.isSuccess && access.data.find(item => item.slug === slug);
+  const scope = access.data?.find(item => item.slug === slug);
   const previous = useRef<string | null>(null);
   const owner = scope ? [access.userId, access.orgId, scope.project_id, scope.commission_id].join('/') : null;
   useLayoutEffect(() => {
@@ -22,7 +22,7 @@ export default function PresidentEntry({ slug, surface, fallback }: {
     if (previous.current && previous.current !== owner) setParams({}, { replace: true });
     previous.current = owner;
   }, [owner, access.isPending, setParams]);
-  if (access.isPending || (!access.isFetchedAfterMount && access.isFetching)) return loading;
+  if (access.isPending) return loading;
   if (!scope || !access.orgId || !access.userId) return fallback ?? <main className="p-6 space-y-3">
     <h1 className="text-xl font-semibold">Dashboard da comissão</h1>
     <p role="status">{access.isError ? 'Não foi possível verificar o acesso.' : 'Esta consulta exige uma atribuição ativa à presidência da comissão.'}</p>

@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { CommercialMapBootLoader } from './CommercialMapBootLoader';
 import { getCommercialMapBootSnapshot, subscribeCommercialMapBoot } from '../utils/performanceDiagnostics';
 import {
@@ -28,6 +28,11 @@ export function CommercialMapRendererStatus({ active = true, onOpenList }: { act
   const [status, setStatus] = useState<RenderHealthStatus>('ready');
   const boot = useSyncExternalStore(subscribeCommercialMapBoot, getCommercialMapBootSnapshot, getCommercialMapBootSnapshot);
 
+  const presentedVisit = useRef<number>();
+  useEffect(() => {
+    if (boot.commercialMapReady) presentedVisit.current = boot.startedAt;
+  }, [boot.commercialMapReady, boot.startedAt]);
+
   useEffect(() => {
     const updateStatus = () => {
       const health = readCommercialMapRenderHealth(currentMapCanvas());
@@ -54,24 +59,29 @@ export function CommercialMapRendererStatus({ active = true, onOpenList }: { act
 
   // A degraded renderer must pass the same boot barrier as the normal path.
   // Keep recovery actions reachable while the initial cover is still present.
-  if (!boot.commercialMapReady || status === 'ready') return <CommercialMapBootLoader active={active}
+  if (!boot.commercialMapReady && presentedVisit.current !== boot.startedAt) return <CommercialMapBootLoader active={active}
     onOpenList={onOpenList} error={status === 'failed' ? RENDER_STATUS_MESSAGES.failed : undefined}
     onRetry={() => {
       if (readCommercialMapRenderHealth(currentMapCanvas())?.status === 'failed') retry();
       else window.location.reload();
     }} />;
 
+  if (boot.commercialMapReady && status === 'ready') return null;
+  const notice = status === 'ready' ? 'recovering' : status;
   return (
     <div
       className="commercial-map-renderer-status"
-      data-render-status={status}
+      data-render-status={notice}
       role="status"
       aria-live="polite"
       aria-atomic="true"
     >
-      <span>{RENDER_STATUS_MESSAGES[status]}</span>
+      <span>{RENDER_STATUS_MESSAGES[notice]}</span>
       {status === 'failed' && (
-        <button type="button" onClick={retry}>Recuperar mapa</button>
+        <>
+          <button type="button" onClick={retry}>Recuperar mapa</button>
+          {onOpenList && <button type="button" onClick={onOpenList}>Abrir lista</button>}
+        </>
       )}
     </div>
   );

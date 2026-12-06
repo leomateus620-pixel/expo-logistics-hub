@@ -3,7 +3,7 @@ import { isPublicParkPath, resolveCanonicalRedirect } from '@/features/commercia
 import { sectorNames } from '@/features/commercial-map/public/park/parkData';
 import openings from '@/features/commercial-map/data/pavilionExteriorOpenings.json';
 import { COMMERCIAL_PAVILION_MODULE_PLANS } from '@/features/commercial-map/utils/commercialPavilionModules';
-import { loadPavilionPlan } from '@/features/commercial-map/utils/loadPavilionPlan';
+import { loadPavilionPlan, readPavilionPlan } from '@/features/commercial-map/utils/loadPavilionPlan';
 
 describe('Parque Completo', () => {
   it('abre no host canônico e mantém apenas a navegação publicável ao mudar de domínio', () => {
@@ -31,7 +31,9 @@ describe('Parque Completo', () => {
   });
   it('usa precisamente a planta e as aberturas do modelo nativo de cada pavilhão', async () => {
     for (const plan of Object.values(COMMERCIAL_PAVILION_MODULE_PLANS)) {
-      expect(await loadPavilionPlan(plan.publicIdentifier)).toEqual(plan);
+      // The management page already owns this plan before a user selects its roof.
+      expect(readPavilionPlan(plan.publicIdentifier)).toBe(plan);
+      expect(await loadPavilionPlan(plan.publicIdentifier)).toBe(plan);
       const structural = plan.wallAccesses.filter((a) => a.structuralOpening !== false);
       expect(openings[plan.publicIdentifier]).toEqual({
         projection: plan.projection,

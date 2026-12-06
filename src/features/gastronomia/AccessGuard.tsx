@@ -19,19 +19,19 @@ export default function GastroAccessGuard({
   const client = useQueryClient();
   const revoked = context.isSuccess && context.data === null;
   useEffect(() => {
-    if (revoked || context.isError)
+    if (revoked || (context.isError && !context.data))
       client.removeQueries({
         predicate: (q) => q.queryKey[0] === 'gastronomia' && q.queryKey[2] !== 'context',
       });
-  }, [revoked, context.isError, client]);
-  if (context.isError)
+  }, [revoked, context.isError, context.data, client]);
+  if (context.isError && context.data === undefined)
     return (
       <main className="p-6">
         <h1>Erro ao consultar o acesso à Gastronomia</h1>
         <Button onClick={() => context.refetch()}>Tentar novamente</Button>
       </main>
     );
-  if (context.isPending || (!context.isFetchedAfterMount && context.isFetching))
+  if (context.isPending)
     return (
       <p role="status" className="p-6">
         Consultando acesso à Gastronomia…

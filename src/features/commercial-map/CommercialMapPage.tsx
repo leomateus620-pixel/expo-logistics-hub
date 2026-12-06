@@ -299,8 +299,8 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
   const [internalDashboardOpen, setDashboardOpen] = useState(false);
   const [recoveredSalesOpen, setRecoveredSalesOpen] = useState(false);
   const dashboardAvailable = permissions.canViewMapAnalytics && !isPreview && !isCommissionScope && !visitEnabled;
-  const presidentDashboard = !dashboardAvailable && !isPreview && !visitEnabled && presidentScopes.isSuccess
-    ? presidentScopes.data.find(item => item.project_id === mapQuery.data?.project?.id && (!president || item.commission_id === president.scope.commission_id) && (!lockedSegmentId || item.slug === lockedSegmentId)) : undefined;
+  const presidentDashboard = !dashboardAvailable && !isPreview && !visitEnabled
+    ? presidentScopes.data?.find(item => item.project_id === mapQuery.data?.project?.id && (!president || item.commission_id === president.scope.commission_id) && (!lockedSegmentId || item.slug === lockedSegmentId)) : undefined;
   const recoveredSalesAvailable = permissions.canManageSales && !isPreview && !isCommissionScope && !visitEnabled;
   const presidentPanel = Boolean(presidentDashboard) && searchParams.get('painel') === 'dashboard';
   const internalDashboardVisible = dashboardAvailable || (recoveredSalesOpen && recoveredSalesAvailable);

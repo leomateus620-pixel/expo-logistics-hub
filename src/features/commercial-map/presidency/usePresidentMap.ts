@@ -1,3 +1,4 @@
+import { isAccessRejection, isTemporaryAccessFailure } from '@/features/portal-auth/accessFailure';
 import { useEffect, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
@@ -81,12 +82,15 @@ export function usePresidentMap(owner: PresidentOwner) {
   const park = useQuery({
     queryKey, queryFn: async ({ signal }) => {
       const previous = client.getQueryData<Park>(queryKey);
-      const { data, error } = await supabase.rpc('president_map_park_context', {
+      const { data, error, status } = await supabase.rpc('president_map_park_context', {
         p_org_id: orgId, p_project_id: scope.project_id, p_slug: scope.slug, p_known_revision: previous?.revision ?? null,
       }).abortSignal(signal);
       if (error) {
-        if (error.code === '42501') void client.invalidateQueries({ queryKey: ['president-scopes', userId, orgId] });
-        throw error;
+        if (isAccessRejection(error)) {
+          void client.invalidateQueries({ queryKey: ['president-scopes', userId, orgId] });
+          return null;
+        }
+        throw Object.assign(error, { status });
       }
       const result = z.union([unchanged, parkSchema]).parse(data);
       if (result.entities !== null && result.layers !== null) return result;
@@ -94,15 +98,16 @@ export function usePresidentMap(owner: PresidentOwner) {
       throw new Error('Revisão da planta inconsistente.');
     }, gcTime: 0, staleTime: 0, retry: false, refetchInterval: 60_000, meta: { persist: false },
   });
-  const data = useMemo(() => inventory.data && park.data && !park.isError && !inventory.isError
-    ? buildPresidentScene(owner, inventory.data, park.data) : undefined, [owner, inventory.data, park.data, park.isError, inventory.isError]);
+  const geography = park.isError && !isTemporaryAccessFailure(park.error) ? undefined : park.data;
+  const data = useMemo(() => inventory.data && geography
+    ? buildPresidentScene(owner, inventory.data, geography) : undefined, [owner, inventory.data, geography]);
   useEffect(() => {
     if (!data) return;
     markCommercialMapStage('essential-data:ok');
     if (active === sceneKey) useCommercialMapStore.getState().initializeLayers(data.layers);
   }, [data, active, sceneKey]);
   return { data, dataUpdatedAt: inventory.dataUpdatedAt, error: inventory.error ?? park.error,
-    isLoading: inventory.isLoading || park.isLoading, isError: inventory.isError || park.isError || inventory.data === null,
+    isLoading: inventory.isLoading || park.isLoading, isError: inventory.isError || park.isError || inventory.data === null || park.data === null,
     isFetching: inventory.isFetching || park.isFetching, failureCount: Math.max(inventory.failureCount, park.failureCount),
     verifySearch: async () => {
       const result = await inventory.refetch({ cancelRefetch: false });

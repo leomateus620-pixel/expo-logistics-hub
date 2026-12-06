@@ -1,3 +1,4 @@
+import { isTemporaryAccessFailure } from '@/features/portal-auth/accessFailure';
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -25,12 +26,12 @@ async function readPages<T>(
   fetchPage: (
     from: number,
     to: number,
-  ) => PromiseLike<{ data: T[] | null; error: unknown }>,
+  ) => PromiseLike<{ data: T[] | null; error: unknown; status?: number }>,
 ): Promise<T[]> {
   const rows: T[] = [];
   for (let from = 0; ; from += 1000) {
-    const { data, error } = await fetchPage(from, from + 999);
-    if (error) throw error;
+    const { data, error, status } = await fetchPage(from, from + 999);
+    if (error) throw Object.assign(error, { status });
     rows.push(...(data ?? []));
     if (!data || data.length < 1000) return rows;
   }
@@ -47,7 +48,7 @@ export function useOrgCommissions() {
     staleTime: 15_000,
     refetchInterval: 30_000,
     meta: { persist: false },
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const [commissions, links, people] = await Promise.all([
         readPages((from, to) =>
           supabase
@@ -58,7 +59,7 @@ export function useOrgCommissions() {
             .eq("org_id", orgId!)
             .eq("is_active", true)
             .order("id")
-            .range(from, to),
+            .range(from, to).abortSignal(signal),
         ),
         readPages((from, to) =>
           supabase
@@ -70,7 +71,7 @@ export function useOrgCommissions() {
             .eq("active", true)
             .order("display_order")
             .order("id")
-            .range(from, to),
+            .range(from, to).abortSignal(signal),
         ),
         // Historical events retain inactive people; new invitation options use active links only.
         readPages((from, to) =>
@@ -79,7 +80,7 @@ export function useOrgCommissions() {
             .select("id,display_name,user_id,avatar_path,legacy_photo,version")
             .eq("org_id", orgId!)
             .order("id")
-            .range(from, to),
+            .range(from, to).abortSignal(signal),
         ),
       ]);
       const paths = [
@@ -154,10 +155,11 @@ export function useOrgCommissions() {
       return { units: sortOrgUnits(units), directoryPeople };
     },
   });
-  const units = query.data?.units ?? [];
+  const current = !query.isError || isTemporaryAccessFailure(query.error) ? query.data : undefined;
+  const units = current?.units ?? [];
   return {
     units,
-    directoryPeople: query.data?.directoryPeople ?? [],
+    directoryPeople: current?.directoryPeople ?? [],
     commissions: units.map(
       (unit): OrgCommission => ({
         id: unit.id,

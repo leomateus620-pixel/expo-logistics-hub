@@ -3,7 +3,7 @@ import { fetchPublicInventory, PublicMapAccessError } from '@/features/commercia
 import { readPublicNavigation, savePublicNavigation, takePublicNavigation } from '@/features/commercial-map/public/publicNavigation';
 import { servedEntryAssets } from '@/features/commercial-map/public/useAppBuildFreshness';
 const fake = vi.hoisted(() => ({ response: { data:null, error:null } as { data:unknown; error:{message:string}|null }, signal:undefined as AbortSignal|undefined }));
-vi.mock('@/integrations/supabase/client', () => ({ supabase:{ rpc: () => ({ abortSignal: (signal:AbortSignal) => {
+vi.mock('@/integrations/supabase/client', () => ({ publicSupabase:{ rpc: () => ({ abortSignal: (signal:AbortSignal) => {
   fake.signal=signal;
   return signal.aborted ? Promise.resolve({ data:null, error:{message:'aborted'} }) : Promise.resolve(fake.response);
 } }) } }));

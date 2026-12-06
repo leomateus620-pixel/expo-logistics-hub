@@ -74,7 +74,7 @@ function AuthorizedPreview({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const { search } = useLocation();
   const allowed =
-    !!user && !!context.data && context.isSuccess && (context.isFetchedAfterMount || !context.isFetching);
+    !!user && !!context.data;
   if (!allowed || !context.data || !user) return <>{children}</>;
   const period = readPeriod(new URLSearchParams(search), context.data);
   const scope = {
