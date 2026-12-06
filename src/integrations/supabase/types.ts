@@ -15052,6 +15052,10 @@ export type Database = {
         }
         Returns: Json
       }
+      fenasoja_session_gate: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       fenasoja_session_status: {
         Args: Record<PropertyKey, never>
         Returns: Json
