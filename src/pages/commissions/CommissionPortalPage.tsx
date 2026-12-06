@@ -531,7 +531,7 @@ export default function CommissionPortalPage() {
                           <div className="portal-commissions-grid" aria-label={`${group.label} disponíveis no portal`}>
                             {group.items.map(({ entry: unit, module }) => {
                               const people = byUnit.get(unit.id) ?? fallbackPeople(unit);
-                              return (
+                              const card = (
                                 <CommissionCard
                                   key={unit.id}
                                   module={module}
@@ -542,6 +542,11 @@ export default function CommissionPortalPage() {
                                   members={people.members}
                                 />
                               );
+                              if (mapAccess.state === 'allowed' || !getCommissionMapPortal(module.slug)) return card;
+                              return <div key={unit.id} className="portal-sector-map-entry">
+                                <MapPreferencesDialog />
+                                {card}
+                              </div>;
                             })}
                           </div>
                         )}

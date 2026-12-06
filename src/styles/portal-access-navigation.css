@@ -1214,6 +1214,12 @@
   }
 }
 
+.portal-sector-map-entry {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  color: oklch(var(--brand-soft-white));
+}
+
 .portal-map-preferences {
   position: relative;
   z-index: 3;
