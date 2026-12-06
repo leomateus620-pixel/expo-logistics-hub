@@ -2275,6 +2275,42 @@ export type Database = {
           },
         ]
       }
+      commercial_map_user_preferences: {
+        Row: {
+          appearance: string
+          hydrology_enabled: boolean
+          night_enabled: boolean
+          quality: string
+          rain_enabled: boolean
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          appearance?: string
+          hydrology_enabled?: boolean
+          night_enabled?: boolean
+          quality?: string
+          rain_enabled?: boolean
+          user_id?: string
+        }
+        Update: {
+          appearance?: string
+          hydrology_enabled?: boolean
+          night_enabled?: boolean
+          quality?: string
+          rain_enabled?: boolean
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "commercial_map_user_preferences_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       commercial_package_components: {
         Row: {
           component_lot_id: string
