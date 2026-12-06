@@ -1213,3 +1213,50 @@
     display: none;
   }
 }
+
+.portal-map-preferences {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0.75rem 0 auto;
+  padding: 0.25rem 0.5rem;
+  color: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.portal-map-preferences:hover { text-decoration: underline; }
+.portal-map-preferences:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; border-radius: 8px; }
+
+.portal-map-preferences-dialog {
+  color-scheme: light;
+  --background: var(--neutral-0);
+  --foreground: var(--brand-navy-900);
+  --muted-foreground: var(--neutral-600);
+  --primary: var(--brand-indigo-500);
+  --ring: var(--brand-blue);
+  background-color: oklch(var(--background));
+  color: oklch(var(--foreground));
+}
+
+.portal-map-preferences-dialog select {
+  border-color: oklch(var(--neutral-500));
+  background-color: oklch(var(--background));
+  color: oklch(var(--foreground));
+}
+
+.portal-map-preferences-dialog [role="switch"][data-state="unchecked"] {
+  background-color: oklch(var(--neutral-600));
+}
+
+.portal-map-preferences-dialog :focus-visible {
+  outline: 2px solid oklch(var(--ring));
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  .portal-map-preferences-dialog [role="switch"] { border-color: ButtonText; }
+  .portal-map-preferences-dialog :focus-visible { outline-color: Highlight; }
+}

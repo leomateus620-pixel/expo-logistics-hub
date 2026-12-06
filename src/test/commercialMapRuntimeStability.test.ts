@@ -82,7 +82,10 @@ describe('contrato de estabilidade do mapa comercial', () => {
   it('compartilha controles e câmera com todos os interiores sem cortina ou recriação do exterior', () => {
     const canvas = read('src/features/commercial-map/components/canvas/CommercialMapCanvas.tsx');
     expect(canvas.match(/<OrbitControls\b/g)).toHaveLength(1);
-    expect(canvas).toContain('<group ref={exteriorGroup} visible={!interiorEntity}>');
+    expect(canvas).toContain('<group ref={exteriorGroup} visible={exteriorVisible}>');
+    expect(canvas).toContain("const exteriorVisible = !interiorEntity || (!publicPolicy && interiorKind === 'commercial-pavilion'");
+    expect(canvas).toContain('interiorCameraRequest?.entityId !== interiorEntity.id');
+    expect(canvas).toContain('transition.durationMs === 0 ? 1 : resolveCameraTransitionProgress(');
     expect(canvas).toContain('raycaster.layers.set(interiorEntityId ? 1 : 0)');
     expect(canvas).toContain("'interior-return'");
     expect(canvas).not.toContain('PavilionInteriorTransitionOverlay');

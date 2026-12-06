@@ -149,7 +149,7 @@ describe('controles do modo Rede Hidrológica', () => {
 
     expect(page).toContain("hydrologicalModeActive ? 'is-hydrological-mode' : ''");
     expect(page).toMatch(
-      /\{hydrologicalModeActive\s*\? <HydrologicalNetworkLegend \/>\s*: null\}/,
+      /\{hydrologicalModeActive\s*\? <Suspense fallback=\{null\}><HydrologicalNetworkLegend \/><\/Suspense>\s*: null\}/,
     );
     expect(page).toContain('<CommercialMapDock');
     expect(page).toContain('interiorEntity={interiorEntity}');

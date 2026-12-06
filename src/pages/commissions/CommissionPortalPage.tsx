@@ -12,6 +12,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { Building2, LogOut, MapPinned, Pause, Play, X } from 'lucide-react';
+import { MapPreferencesDialog } from '@/features/commercial-map/preferences/MapPreferencesDialog';
 import CommissionCard from '@/components/commissions/CommissionCard';
 import { FenasojaSoyField } from '@/components/brand/FenasojaSoyField';
 import { FenasojaPortalHistory } from '@/components/portal/FenasojaPortalHistory';
@@ -462,6 +463,7 @@ export default function CommissionPortalPage() {
           {hasOrg ? 'Sua conta ainda não tem módulos disponíveis neste portal.' : 'Nenhum acesso foi liberado para sua conta na organização.'}
         </p>}
         {sectorMaps.length > 0 && <nav className="mb-4 flex flex-wrap gap-2" aria-label="Mapas comerciais por setor">
+          {!visibleEntries.some(entry => entry.id === 'mapa-comercial') && <MapPreferencesDialog />}
           {sectorMaps.map((portal) => <Link key={portal.id} to={portal.mapPath}
             className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/30 bg-black/40 px-4 text-sm text-white focus-visible:outline focus-visible:outline-2">
             <MapPinned className="size-4" aria-hidden="true" /> Mapa · {portal.name}
@@ -488,6 +490,7 @@ export default function CommissionPortalPage() {
             <PortalPrimaryEntry
               key={entry.id}
               entry={entry}
+              settings={entry.id === 'mapa-comercial' ? <MapPreferencesDialog /> : undefined}
               index={index + (index >= mapIndex ? dashboards.length : 0)}
               controlRef={entry.kind === 'expandable'
                 ? (node) => {

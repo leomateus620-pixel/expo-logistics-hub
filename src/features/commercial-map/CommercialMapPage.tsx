@@ -75,7 +75,7 @@ const ResultsPanel = lazy(() => import('./components/panels/EntityExplorer').the
 const CalibrationPanel = lazy(() => import('./components/panels/CalibrationPanel').then((m) => ({ default: m.CalibrationPanel })));
 const CommercialDashboard = lazy(() => import('./dashboard/CommercialDashboard'));
 import { PavilionModuleCard } from './components/panels/PavilionModuleCard';
-import { HydrologicalNetworkLegend } from './components/panels/HydrologicalNetworkLegend';
+import { ManagedMapPreferences } from './preferences/ManagedMapPreferences';
 import { ParkingInspector } from './components/panels/ParkingInspector';
 import { MapPanelBoundary } from './components/panels/MapPanelBoundary';
 import { resolveStrategicLandmarkKind } from './utils/landmarks';
@@ -136,6 +136,8 @@ function failureReference(error: unknown) {
   const e = (error ?? {}) as { code?: unknown; status?: unknown; name?: unknown };
   return String(e.code || e.status || '') || classifyCommercialMapFailure(error);
 }
+
+const HydrologicalNetworkLegend = lazy(() => import('./components/panels/HydrologicalNetworkLegend').then(module => ({ default: module.HydrologicalNetworkLegend })));
 
 function MapPageSkeleton({ recovering = false }: { recovering?: boolean }) {
   return (
@@ -228,14 +230,15 @@ export default function CommercialMapPage(props: CommercialMapPageProps) {
 
 function StandardMapLoader(props: CommercialMapPageProps) {
   const mapQuery = useCommercialMap(props.scope ?? FULL_COMMERCIAL_MAP_SCOPE);
-  return <MapWorkspace {...props} mapQuery={mapQuery} />;
+  const workspace = <MapWorkspace {...props} mapQuery={mapQuery} />;
+  return props.previewData ? workspace : <ManagedMapPreferences>{workspace}</ManagedMapPreferences>;
 }
 
 function PresidentMapLoader({ president }: { president: PresidentOwner }) {
   const { userId, orgId, scope } = president;
   const owner = useMemo(() => ({ userId, orgId, scope }), [userId, orgId, scope]);
   const mapQuery = usePresidentMap(owner);
-  return <MapWorkspace president={owner} mapQuery={mapQuery} />;
+  return <ManagedMapPreferences><MapWorkspace president={owner} mapQuery={mapQuery} /></ManagedMapPreferences>;
 }
 
 type MapLoadState = Pick<ReturnType<typeof useCommercialMap>, 'data' | 'dataUpdatedAt' | 'isLoading' | 'isError' | 'isFetching' | 'failureCount' | 'error'>
@@ -1103,7 +1106,7 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
                   />}
                   <div className="commercial-map-cinematic-legend">
                     {hydrologicalModeActive
-                      ? <HydrologicalNetworkLegend />
+                      ? <Suspense fallback={null}><HydrologicalNetworkLegend /></Suspense>
                       : null}
                   </div>
                   {parkingAvailable && !lunarCinematicUiActive && (
@@ -1130,7 +1133,7 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
               />
               </MapFeatureBoundary>
             )}
-            {!replay && !visitEnabled && workspaceMode === '3d' && !interiorEntityId && activePanel === 'results' && <MapFeatureBoundary id="results"><ResultsPanel explorer={mapFilter} /></MapFeatureBoundary>}
+            {!replay && !visitEnabled && workspaceMode === '3d' && !interiorEntityId && activePanel === 'results' && <MapFeatureBoundary id="results"><ResultsPanel explorer={mapFilter} verifying={Boolean(pendingSearch)} /></MapFeatureBoundary>}
             {!replay && workspaceMode === '3d' && !interiorEntityId
               && selectedEntity
               && (activePanel === 'details' || activePanel === 'details-layers' || lunarLaunchPreviousPanel === 'details')

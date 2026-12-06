@@ -1,3 +1,4 @@
+import { useMapFeatures } from '../../preferences/mapPreferences';
 import { advanceSunrisePlayback, hasSunrisePlaybackFinished, updateSolarShadow } from '../../utils/lightingTransition';
 import { commercialMapDiagnosticsEnabled } from '../../utils/performanceDiagnostics';
 import { COMMERCIAL_MAP_CANONICAL_CONTENT, resolveCommercialMapExecutionPolicy, resolveCommercialMapPostProcessingExecutionBudget } from '../../utils/executionPolicy';
@@ -1231,7 +1232,9 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
   const sunriseSequence = useCommercialMapStore((state) => state.sunriseSequence);
   const sunriseStartedAt = useCommercialMapStore((state) => state.sunriseStartedAt);
   const requestSunrise = useCommercialMapStore((state) => state.requestSunrise);
+  const extras = useMapFeatures();
   const rainModeActive = useCommercialMapStore((state) => state.rainModeActive);
+  // Daylight materials also consume the night uniform when rain is omitted.
   const rain = useMemo(() => commercialRainRuntime(scene), [scene]);
   const cameraNavigating = useCommercialMapStore((state) => state.cameraNavigating);
   const mode: CommercialMapEnvironmentMode = hydrologicalModeActive ? 'hydrological' : 'normal';
@@ -1395,14 +1398,14 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
     normalGroundMaterial.roughnessMap = classic.roughnessMap;
     invalidate();
   }, [activeGroundTextures, normalGroundMaterial, warmDaylight, invalidate]);
-  const hydrologicalGroundMaterial = useMemo(() => new THREE.MeshStandardMaterial({
+  const hydrologicalGroundMaterial = useMemo(() => extras.hydrology_enabled ? new THREE.MeshStandardMaterial({
     name: 'CommercialMapHydrologicalOuterGroundMaterial',
     color: COMMERCIAL_MAP_ENVIRONMENT_CONFIG.palettes.hydrological.activeGround,
     roughness: 0.98,
     metalness: 0,
     envMapIntensity: 0.08,
-  }), []);
-  const activeGroundMaterial = hydrologicalModeActive
+  }) : null, [extras.hydrology_enabled]);
+  const activeGroundMaterial = hydrologicalModeActive && hydrologicalGroundMaterial
     ? hydrologicalGroundMaterial
     : normalGroundMaterial;
   useLayoutEffect(() => publishContinuousGround(scene, {
@@ -1499,7 +1502,7 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
 
   useEffect(() => () => normalGroundMaterial.dispose(), [normalGroundMaterial]);
 
-  useEffect(() => () => hydrologicalGroundMaterial.dispose(), [hydrologicalGroundMaterial]);
+  useEffect(() => () => hydrologicalGroundMaterial?.dispose(), [hydrologicalGroundMaterial]);
 
   useEffect(() => {
     timeline.current.sequence = sunriseSequence;
@@ -1540,7 +1543,7 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
     const groundMaterials = [normalGroundMaterial, hydrologicalGroundMaterial];
     try {
       for (const groundMaterial of groundMaterials) {
-        if (staticDaylight && groundMaterial === hydrologicalGroundMaterial) continue;
+        if (!groundMaterial || (staticDaylight && groundMaterial === hydrologicalGroundMaterial)) continue;
         if (outerGround) outerGround.material = groundMaterial;
         if (outerGround) gl.compile(outerGround, camera, scene);
       }
@@ -1603,7 +1606,7 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
     const nightChanged = nightBlend !== timeline.current.nightBlend;
     timeline.current.nightBlend = nightBlend;
     commercialMapFrameActivity(gl).nightBlend = nightBlend;
-    const rainBlend = advanceRainBlend(rain.blend.value, liveState.rainModeActive, delta);
+    const rainBlend = extras.rain_enabled ? advanceRainBlend(rain.blend.value, liveState.rainModeActive, delta) : 0;
     const rainChanged = rainBlend !== rain.blend.value;
     rain.blend.value = rainBlend;
     rain.night.value = nightBlend;

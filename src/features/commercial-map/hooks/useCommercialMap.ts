@@ -226,6 +226,7 @@ export function useCommercialMap(scope: CommercialMapQueryScope = FULL_COMMERCIA
 }
 
 export interface MapEntityFilterResult {
+  appliedSearch: string;
   entities: MapEntity[];
   items: EntityExplorerItem[];
   matchingEntityIds: ReadonlySet<string>;
@@ -309,6 +310,7 @@ export function useMapEntityFilter(entities: MapEntity[], lots: CommercialLot[])
     }
 
     return {
+      appliedSearch: debouncedSearch,
       entities: [...sceneEntities.values()],
       items: [...explorerItems.values()],
       matchingEntityIds,

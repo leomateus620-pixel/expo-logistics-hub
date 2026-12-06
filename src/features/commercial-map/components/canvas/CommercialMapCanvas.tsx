@@ -118,10 +118,8 @@ import { createExporuralSouthRoadPresentationResolver, withExporuralSouthRoadPre
 import { withPavilion12TreeGroundSupport } from '../../data/pavilion12FrontTrees';
 import { CHOPP_TRUCK_SITE, resolveChoppTruckTransform } from '../../utils/choppTruck';
 import { buildElectricalSceneLayout, selectCommercialElectricalInfrastructureForScene } from '../../utils/electricalInfrastructure';
-import { selectCommercialHydrologicalInfrastructureForScene } from '../../utils/hydrologicalInfrastructure';
+import { useMapFeatures } from '../../preferences/mapPreferences';
 import {
-  HYDROLOGICAL_NODES,
-  HYDROLOGICAL_PIPE_SEGMENTS,
   type CommercialHydrologicalNode,
   type CommercialHydrologicalPipeSegment,
 } from '../../data/hydrologicalInfrastructure';
@@ -233,7 +231,6 @@ import { CommercialMapInteriorShaderWarmup } from './CommercialMapInteriorShader
 import { TechnicalValidationOverlay } from './TechnicalValidationOverlay';
 import { CommercialTreeLayer } from './CommercialTreeLayer';
 import { CommercialElectricalInfrastructureLayer } from './CommercialElectricalInfrastructureLayer';
-import { NightLightingLayer } from './NightLightingLayer';
 import { CommercialPavilionInteriorScene } from './CommercialPavilionInteriorScene';
 import { MiranteInteriorScene } from './MiranteInteriorScene';
 import { ArenaFrontInfrastructure } from './ArenaFrontInfrastructure';
@@ -307,6 +304,7 @@ const QuadrasABValidationOverlay = import.meta.env.DEV
 const CommercialHydrologicalInfrastructureLayer = lazy(async () => ({
   default: (await import('./CommercialHydrologicalInfrastructureLayer')).CommercialHydrologicalInfrastructureLayer,
 }));
+const NightLightingLayer = lazy(() => import('./NightLightingLayer').then(module => ({ default: module.NightLightingLayer })));
 const CommercialMapRainLayer = lazy(() => import('./CommercialMapRainLayer'));
 const VisitMode = lazy(() => import('../../visit/VisitMode'));
 
@@ -2814,6 +2812,7 @@ function CameraRig({
     clampTarget = true,
     nextLens: Partial<CameraLensState> = {},
     source = 'navigation',
+    presentOnNextFrame = false,
   ) => {
     if (isSoyHarvestCameraOwned() || isChristmasCameraOwned() || performance.now() - Math.max(soyRestoredAt.current, christmasRestoredAt.current) < 300
       || (useVisitStore.getState().enabled && !useCommercialMapStore.getState().interiorEntityId)
@@ -2893,7 +2892,7 @@ function CameraRig({
       };
       const travel = transition.fromPosition.distanceTo(transition.toPosition)
         + transition.fromTarget.distanceTo(transition.toTarget) * 0.65;
-      transition.durationMs = resolveCameraTransitionDuration(
+      transition.durationMs = presentOnNextFrame ? 0 : resolveCameraTransitionDuration(
         travel,
         typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches),
       );
@@ -3568,6 +3567,10 @@ function CameraRig({
 
   const queueInterior = useCallback(() => {
     if (!interiorFrame) return;
+    // A new floor plan occupies only the destination camera's view. Present its
+    // first frame at that pose, then use the usual flights for in-room navigation.
+    const enteringPavilion = !publicPolicy && Boolean(interiorFrame.pavilion)
+      && previousInteriorFrame.current?.entityId !== interiorFrame.entityId;
     setParkingControlLimits(null);
     const overview = interiorOverview.current && resolveInteriorView({
       frame: interiorFrame, action: interiorOverview.current, position: camera.position,
@@ -3577,7 +3580,7 @@ function CameraRig({
     if (overview) {
       targetPosition.current.copy(overview.position);
       targetLookAt.current.copy(overview.target);
-      startCameraMove(interiorFrame.minDistance, interiorFrame.maxDistance, true, overview, `interior-view:${interiorFrame.entityId}:refit`);
+      startCameraMove(interiorFrame.minDistance, interiorFrame.maxDistance, true, overview, `interior-view:${interiorFrame.entityId}:refit`, enteringPavilion);
       return;
     }
     const inspection = useSaleInspectionStore.getState();
@@ -3588,7 +3591,7 @@ function CameraRig({
     if (saleView) {
       targetPosition.current.copy(saleView.position);
       targetLookAt.current.copy(saleView.target);
-      startCameraMove(interiorFrame.minDistance, interiorFrame.maxDistance, true, saleView, `interior-sale:${interiorFrame.entityId}`);
+      startCameraMove(interiorFrame.minDistance, interiorFrame.maxDistance, true, saleView, `interior-sale:${interiorFrame.entityId}`, enteringPavilion);
       return;
     }
     targetPosition.current.copy(interiorFrame.position);
@@ -3597,7 +3600,7 @@ function CameraRig({
       targetPosition.current, targetLookAt.current, size.width, size.height,
       readContextualViewportInsets(gl.domElement), interiorFrame.maxDistance,
     );
-    startCameraMove(interiorFrame.minDistance, interiorFrame.maxDistance, true, { ...interiorFrame, ...contextualLens }, `interior:${interiorFrame.entityId}`);
+    startCameraMove(interiorFrame.minDistance, interiorFrame.maxDistance, true, { ...interiorFrame, ...contextualLens }, `interior:${interiorFrame.entityId}`, enteringPavilion);
   }, [camera, gl, interiorFrame, publicPolicy, size.height, size.width, startCameraMove]);
 
   resizeRefitView.current = () => {
@@ -4806,7 +4809,7 @@ function CameraRig({
     if (animating.current) {
       const transition = cameraTransition.current;
       if (transition.active && perspective) {
-        const progress = resolveCameraTransitionProgress(
+        const progress = transition.durationMs === 0 ? 1 : resolveCameraTransitionProgress(
           now - transition.startedAt,
           transition.durationMs,
         );
@@ -5003,6 +5006,28 @@ function NavigationInteractionCoordinator({
   return null;
 }
 
+type HydrologyCatalog = typeof import('../../utils/sceneHydrology');
+let hydrologyCatalog: HydrologyCatalog | undefined;
+const emptyHydrology = { nodes: [], segments: [] };
+
+function useSceneHydrology(enabled: boolean, entities: MapEntity[], active: boolean) {
+  const [catalog, setCatalog] = useState(hydrologyCatalog);
+  useEffect(() => {
+    if (!enabled || catalog) return;
+    let current = true;
+    const load = () => {
+      void import('../../utils/sceneHydrology').then(module => {
+        hydrologyCatalog = module;
+        if (current) setCatalog(module);
+      }).catch(() => { /* Retry on reconnection or the next activation. */ });
+    };
+    load();
+    window.addEventListener('online', load);
+    return () => { current = false; window.removeEventListener('online', load); };
+  }, [enabled, catalog, active]);
+  return useMemo(() => enabled && catalog ? catalog.selectSceneHydrology(entities) : emptyHydrology, [enabled, catalog, entities]);
+}
+
 function NightAwareEnvironment(props: ComponentProps<typeof CommercialMapEnvironment>) {
   const night = useCommercialMapStore((state) => state.nightModeActive);
   return <CommercialMapEnvironment {...props} nightMode={night || props.nightMode} />;
@@ -5173,14 +5198,8 @@ export const CommercialParkScene = memo(function Scene({
   const electricalSceneLayout = useMemo(() => buildElectricalSceneLayout(
     sceneElectricalInfrastructure.nodes, sceneElectricalInfrastructure.connections, entities, !isolatedArea,
   ), [sceneElectricalInfrastructure, entities, isolatedArea]);
-  const sceneHydrologicalInfrastructure = useMemo(
-    () => selectCommercialHydrologicalInfrastructureForScene(
-      HYDROLOGICAL_NODES,
-      HYDROLOGICAL_PIPE_SEGMENTS,
-      entities,
-    ),
-    [entities],
-  );
+  const extras = useMapFeatures();
+  const sceneHydrologicalInfrastructure = useSceneHydrology(extras.hydrology_enabled, entities, hydrologicalModeActive);
   const extent = useMemo(
     () => getSceneExtent(
       entities,
@@ -5870,6 +5889,8 @@ export const CommercialParkScene = memo(function Scene({
   const electricalNetworkVisible = treesVisible && !hydrologicalModeActive;
 
   const interiorKind = interiorEntity ? resolveStrategicLandmarkKind(interiorEntity) : null;
+  const exteriorVisible = !interiorEntity || (!publicPolicy && interiorKind === 'commercial-pavilion'
+    && interiorCameraRequest?.entityId !== interiorEntity.id);
   const interiorContent = interiorEntity && (
     interiorKind === 'commercial-pavilion'
       ? <CommercialPavilionInteriorScene entity={interiorEntity} entities={entities} lots={lots} reducedGraphics={reducedGraphics} onNavigate={handlePavilionInteriorNavigate} matchingEntityIds={matchingEntityIds} filtersActive={filtersActive} />
@@ -5889,7 +5910,7 @@ export const CommercialParkScene = memo(function Scene({
         ubiretamaPresentation={ubiretamaPresentation}
         extent={environmentExtent}
         shadowExtent={shadowExtent}
-        active={!interiorEntity}
+        active={exteriorVisible}
         hydrologicalModeActive={hydrologicalModeActive}
         reducedGraphics={reducedGraphics}
         adaptiveQualityTier={renderQualityTier}
@@ -5903,7 +5924,7 @@ export const CommercialParkScene = memo(function Scene({
       />}
       <InteriorCameraRequestContext.Provider value={setInteriorCameraRequest}>
         {interiorContent}
-        {!publicPavilion && <PublicContextGroup><group ref={exteriorGroup} visible={!interiorEntity}>
+        {!publicPavilion && <PublicContextGroup><group ref={exteriorGroup} visible={exteriorVisible}>
       {!publicPolicy && (!isolatedArea || isolatedArea === 'exporural')
         && (!segmentOverride || segmentOverride.id === 'exporural')
         && (!activeSegmentId || activeSegmentId === 'exporural')
@@ -6181,7 +6202,7 @@ export const CommercialParkScene = memo(function Scene({
         reducedGraphics={reducedGraphics}
       />
       </EssentialSceneLayer>}
-      {!publicPolicy && <NightLightingLayer
+      {!publicPolicy && extras.night_enabled && <DeferredSceneLayer id="night-lighting" priority={12}><NightLightingLayer
         resolvedScene={electricalSceneLayout}
         nodes={sceneElectricalInfrastructure.nodes}
         connections={sceneElectricalInfrastructure.connections}
@@ -6189,8 +6210,8 @@ export const CommercialParkScene = memo(function Scene({
         rearRoadsActive={!isolatedArea}
         polesVisible={electricalNetworkVisible}
         reducedGraphics={reducedGraphics}
-      />}
-      {!publicPolicy && <><DeferredSceneLayer id="hydrology" priority={10}>
+      /></DeferredSceneLayer>}
+      {!publicPolicy && extras.hydrology_enabled && sceneHydrologicalInfrastructure.nodes.length > 0 && <DeferredSceneLayer id="hydrology" priority={10}>
         <CommercialHydrologicalInfrastructureLayer
           nodes={sceneHydrologicalInfrastructure.nodes}
           segments={sceneHydrologicalInfrastructure.segments}
@@ -6200,10 +6221,10 @@ export const CommercialParkScene = memo(function Scene({
           reducedGraphics={reducedGraphics}
           onSelect={handleHydrologicalSelect}
         />
-      </DeferredSceneLayer>
-      <DeferredSceneLayer id="rain" priority={5}>
+      </DeferredSceneLayer>}
+      {!publicPolicy && extras.rain_enabled && <DeferredSceneLayer id="rain" priority={5}>
         <CommercialMapRainLayer entities={entities} qualityTier={renderQualityTier} active={!interiorEntity && !salesPresentationActive} />
-      </DeferredSceneLayer></>}
+      </DeferredSceneLayer>}
       {!replay && contextualLabelEntities.filter((entity) => (
         (publicPolicy?.mode === 'public-park' || !groupedPublicEntityIds.has(entity.id))
         && (!parkingInspectionOpen || ['PAVILHAO-09', 'D5', 'PISTA-CAMPEIRA', 'J'].includes(entity.publicIdentifier))

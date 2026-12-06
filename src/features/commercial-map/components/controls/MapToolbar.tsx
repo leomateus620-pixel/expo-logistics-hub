@@ -1,3 +1,4 @@
+import { useMapFeatures } from '../../preferences/mapPreferences';
 import {
   Box,
   Building2,
@@ -89,6 +90,7 @@ export function MapToolbar({
   const treesVisible = useCommercialMapStore((state) => state.treesVisible);
   const setTreesVisible = useCommercialMapStore((state) => state.setTreesVisible);
   const hydrologicalModeActive = useCommercialMapStore((state) => state.hydrologicalModeActive);
+  const extras = useMapFeatures();
   const toggleHydrologicalMode = useCommercialMapStore((state) => state.toggleHydrologicalMode);
   const sunrisePhase = useCommercialMapStore((state) => state.sunrisePhase);
   const requestSunrise = useCommercialMapStore((state) => state.requestSunrise);
@@ -183,7 +185,7 @@ export function MapToolbar({
           </TooltipTrigger>
           <TooltipContent>Centralizar seleção</TooltipContent>
         </Tooltip>
-        <Tooltip>
+        {extras.hydrology_enabled && <Tooltip>
           <TooltipTrigger asChild>
             <button
               type="button"
@@ -198,7 +200,7 @@ export function MapToolbar({
           <TooltipContent>
             {hydrologicalModeActive ? 'Sair da Rede Hidrológica' : 'Visualizar Rede Hidrológica'}
           </TooltipContent>
-        </Tooltip>
+        </Tooltip>}
         <Tooltip>
           <TooltipTrigger asChild>
             <button
@@ -213,7 +215,7 @@ export function MapToolbar({
           </TooltipTrigger>
           <TooltipContent>Amanhecer</TooltipContent>
         </Tooltip>
-        <Tooltip>
+        {extras.night_enabled && <Tooltip>
           <TooltipTrigger asChild>
             <button
               type="button"
@@ -226,7 +228,7 @@ export function MapToolbar({
             </button>
           </TooltipTrigger>
           <TooltipContent>{nightModeActive ? 'Sair do Modo Noturno' : 'Modo Noturno'}</TooltipContent>
-        </Tooltip>
+        </Tooltip>}
         <Tooltip>
           <TooltipTrigger asChild>
             <button type="button" className={layersOpen ? 'is-active' : ''} onClick={() => setActivePanel(layersOpen ? null : 'layers')} aria-label="Camadas do mapa">
@@ -305,7 +307,7 @@ export function MapToolbar({
         >
           <FenasojaLayeredViewIcon aria-hidden="true" />
         </button>
-        <button
+        {extras.hydrology_enabled && <button
           type="button"
           className={`commercial-map-hydrological-toggle ${hydrologicalModeActive ? 'is-active' : ''}`}
           onClick={toggleHydrologicalMode}
@@ -314,8 +316,8 @@ export function MapToolbar({
           data-commercial-map-control="hydrological-network"
         >
           <FenasojaHydrologyIcon aria-hidden="true" />
-        </button>
-        <button
+        </button>}
+        {extras.night_enabled && <button
           type="button"
           className={`commercial-map-night-toggle ${nightModeActive ? 'is-active' : ''}`}
           onClick={toggleNightMode}
@@ -324,8 +326,8 @@ export function MapToolbar({
           data-commercial-map-control="night-mode"
         >
           <FenasojaMoonIcon aria-hidden="true" />
-        </button>
-        <button
+        </button>}
+        {extras.rain_enabled && <button
           type="button"
           className={rainModeActive ? 'is-active' : ''}
           onClick={toggleRainMode}
@@ -334,7 +336,7 @@ export function MapToolbar({
           data-commercial-map-control="rain-mode"
         >
           <FenasojaRainIcon aria-hidden="true" />
-        </button>
+        </button>}
         <button
           type="button"
           className="commercial-map-toolbar-focus-selection"

@@ -193,6 +193,8 @@ describe('Commercial Map real readiness loader', () => {
     markCommercialMapStage('essential-data:start');
     expect(commercialMapBootProgress(getCommercialMapBootSnapshot()).progress).toBe(0);
     markCommercialMapStage('essential-data:end');
+    expect(commercialMapBootProgress(getCommercialMapBootSnapshot()).progress).toBe(0);
+    markCommercialMapStage('essential-data:ok');
     expect(commercialMapBootProgress(getCommercialMapBootSnapshot()).progress).toBe(23);
   });
 
@@ -212,14 +214,16 @@ describe('Commercial Map real readiness loader', () => {
     expect(screen.queryByRole('progressbar')).toBeNull();
   });
 
-  it('reports overlapping real spans and preserves failed then successful data retry', async () => {
+  it('records an unsuccessful data attempt without marking the renderer as failed', async () => {
     const now = vi.spyOn(performance, 'now');
     now.mockReturnValue(100);
     markCommercialMapStage('essential-data:start');
     now.mockReturnValue(500);
     markCommercialMapStage('essential-data:end', 400, true);
-    expect(getCommercialMapBootSnapshot().failed).toBe(true);
+    expect(getCommercialMapBootSnapshot().failed).toBe(false);
+    expect(commercialMapBootProgress(getCommercialMapBootSnapshot()).progress).toBe(0);
     await measureCommercialMapStage('essential-data', async () => 'success');
+    markCommercialMapStage('essential-data:ok');
     expect(getCommercialMapBootSnapshot().failed).toBe(false);
     expect(summarizeCommercialMapBoot().dataMs).toBe(400);
     expect(summarizeCommercialMapBoot().interactiveMs).toBeNull();

@@ -18,6 +18,7 @@ import { resolvePortalActionPhrases } from '@/components/portal/actions/portalAc
 interface PortalPrimaryEntryProps {
   access: PortalAccessPresentation;
   children?: ReactNode;
+  settings?: ReactNode;
   controlRef?: Ref<HTMLButtonElement>;
   entry: PortalPrimaryEntryConfig | {
     id: 'dashboard-presidencia'; kind: 'direct'; title: string; description: string; emblem: ReactNode; commissionId: string;
@@ -66,6 +67,7 @@ function getActionLabel(
 export function PortalPrimaryEntry({
   access,
   children,
+  settings,
   controlRef,
   entry,
   expanded = false,
@@ -129,6 +131,7 @@ export function PortalPrimaryEntry({
       data-access-state={access.state}
       aria-busy={access.state === 'loading' ? 'true' : undefined}
     >
+      {settings}
       {isExpandable ? (
         <button
           ref={controlRef}
