@@ -1,10 +1,10 @@
 import { markCommercialMapStage } from '../utils/performanceDiagnostics';
-import { supabase } from '@/integrations/supabase/client';
+import { publicSupabase } from '@/integrations/supabase/client';
 import type { MapEntity } from '../types';
 import type { PublicLot, PublicMapContext, PublicMapInventory } from './publicMapTypes';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const rpc = (name: string, args: Record<string, unknown>) => (supabase as any).rpc(name, args);
+const rpc = (name: string, args: Record<string, unknown>) => (publicSupabase as any).rpc(name, args);
 
 export class PublicMapAccessError extends Error {
   constructor(message = 'PUBLIC_MAP_LINK_INVALID') {

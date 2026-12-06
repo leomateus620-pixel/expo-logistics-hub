@@ -3,13 +3,16 @@ import { supabase } from '@/integrations/supabase/client';
 import { useQueryClient } from '@tanstack/react-query';
 import type { AuthError, User, Session } from '@supabase/supabase-js';
 import { clearWelcomeUnless, sessionIdentity, startPasswordWelcome } from '@/features/portal-auth/session';
+import { onSessionEnded } from '@/features/portal-auth/sessionRejection';
 import { SELECTED_COMMISSION_STORAGE_KEY } from '@/modules/commissions/commissionRegistry';
 
 const QUERY_CACHE_KEY = 'fenasoja-query-cache';
 const LAST_USER_KEY = 'fenasoja-last-user-id';
 const ORG_KEY = 'fenasoja_org_id';
 const ENDED_SESSION_KEY = 'fenasoja-ended-session';
+// Bounds detection in an idle, online tab. Protected operations check on the server.
 const CHECK_INTERVAL_MS = 60_000;
+const RESUME_COALESCE_MS = 5_000;
 // A verified session survives transient check failures (weak signal, brief offline) until its server deadline.
 const RETRY_INTERVAL_MS = 10_000;
 
@@ -48,13 +51,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [expired, setExpired] = useState(false);
   const [signedOut, setSignedOut] = useState(false);
   const [checked, setChecked] = useState<SessionCheck | null>(null);
-  const [validationAttempt, setValidationAttempt] = useState(0);
   const [administrator, setAdministrator] = useState<{ userId: string; allowed: boolean } | null>(null);
   const currentKey = useRef<string | null>(null);
   const owner = useRef(rememberedUser());
+  const generation = useRef(0);
+  const latestToken = useRef<string>();
+  const verifyCurrent = useRef<() => void>();
   const ignoredSession = useRef<string | null>(null);
 
   const clearPrivateState = useCallback(() => {
+    void client.cancelQueries();
     client.clear();
     try {
       localStorage.removeItem(QUERY_CACHE_KEY);
@@ -75,6 +81,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       key = null;
       next = null;
     }
+    generation.current++;
+    latestToken.current = next?.access_token;
     const userId = next?.user.id ?? null;
     if (isInitial && !next && owner.current && !ended) setExpired(true);
     if (owner.current !== userId || (currentKey.current && currentKey.current !== key)) {
@@ -99,7 +107,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const restore = useCallback(async () => {
     setRestoring(true);
     setInitialError(false);
+    const request = ++generation.current;
     const { data, error } = await supabase.auth.getSession();
+    if (request !== generation.current) return;
     if (error && (error.name === 'AuthRetryableFetchError' || (error.status ?? 0) >= 500)) {
       setRestoring(false);
       setInitialError(true);
@@ -144,6 +154,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     window.addEventListener('storage', syncSignOut);
     return () => {
       observed = true;
+      generation.current++;
       subscription.unsubscribe();
       window.removeEventListener('storage', syncSignOut);
     };
@@ -165,59 +176,95 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut(wasExpired ? { scope: 'local' } : undefined);
   }, [clearPrivateState, receiveSession]);
 
+  useEffect(() => onSessionEnded(authorization => {
+    if (currentKey.current && authorization === `Bearer ${latestToken.current}`) void terminate(true);
+  }), [terminate]);
+
   const key = sessionIdentity(candidate);
   useEffect(() => {
     if (!key) return;
     let active = true;
     let busy = false;
     let verified = false;
-    let failed = false;
-    let deadline: number | undefined;
+    let failures = 0;
+    let nextResumeAt = 0;
+    let deadline = Infinity;
+    let wallDeadline = Infinity;
+    let expiryTimer: ReturnType<typeof setTimeout>;
+    let request: AbortController | undefined;
+    const remainingTime = () => Math.min(deadline - performance.now(), wallDeadline - Date.now());
+    const expire = () => {
+      if (!active || currentKey.current !== key) return;
+      const remaining = remainingTime();
+      if (remaining <= 0) void terminate(true);
+      else expiryTimer = setTimeout(expire, Math.min(remaining, 2_147_483_647));
+    };
     let timer: ReturnType<typeof setTimeout>;
 
     const verify = async () => {
-      if (!active || currentKey.current !== key || busy) return;
-      if (deadline !== undefined && performance.now() >= deadline) {
+      if (!active || currentKey.current !== key) return;
+      if (remainingTime() <= 0) {
         void terminate(true);
         return;
       }
+      if (busy) return;
       busy = true;
+      const token = latestToken.current;
+      request = new AbortController();
+      const timeout = setTimeout(() => request?.abort(), 15_000);
       clearTimeout(timer);
       try {
         const started = performance.now();
-        const { data, error, status } = await supabase.rpc('fenasoja_session_status');
+        const wallStarted = Date.now();
+        const { data, error, status } = await supabase.rpc('fenasoja_session_status').abortSignal(request.signal);
         if (!active || currentKey.current !== key) return;
         if (status === 401 || error?.code === 'PGRST301' || error?.code === 'PGRST303') {
-          void terminate(true);
-          return;
+          // A rotated access token can be rejected after a successful SDK refresh.
+          if (latestToken.current === token) {
+            if (error?.code === 'PT401') { void terminate(true); return; }
+            const refreshed = await supabase.auth.refreshSession();
+            if (!active || currentKey.current !== key) return;
+            if (refreshed.error && (refreshed.error.status === 400 || refreshed.error.status === 401 || refreshed.error.status === 403)) {
+              void terminate(true);
+              return;
+            }
+          }
+          throw new Error('Session needs verification');
         }
         const remaining = data && typeof data === 'object' && !Array.isArray(data) ? data.remaining_ms : null;
         if (error || typeof remaining !== 'number' || !Number.isFinite(remaining)) throw new Error('Session verification failed');
-        deadline = started + remaining;
-        if (performance.now() >= deadline) {
+        deadline = Math.min(deadline, started + remaining);
+        wallDeadline = Math.min(wallDeadline, wallStarted + remaining);
+        if (remainingTime() <= 0) {
           void terminate(true);
           return;
         }
         verified = true;
-        failed = false;
-        setChecked({ key, result: 'valid' });
+        clearTimeout(expiryTimer);
+        expire();
+        failures = 0;
+        setChecked(previous => previous?.key === key && previous.result === 'valid' ? previous : { key, result: 'valid' });
         try { if (owner.current) localStorage.setItem(LAST_USER_KEY, owner.current); } catch { /* storage is optional */ }
       } catch {
-        failed = true;
+        failures++;
         // Keep an already verified session mounted: the local deadline still ends it on time,
         // and explicit rejections (401/PGRST301/PGRST303) still terminate it above.
         if (active && currentKey.current === key && !verified) setChecked({ key, result: 'error' });
       } finally {
+        clearTimeout(timeout);
         busy = false;
         if (active && currentKey.current === key) {
-          const untilDeadline = deadline === undefined ? CHECK_INTERVAL_MS : deadline - performance.now();
-          const interval = failed && verified ? RETRY_INTERVAL_MS : CHECK_INTERVAL_MS;
-          timer = setTimeout(verify, Math.max(0, Math.min(untilDeadline, interval)));
+          const interval = failures ? Math.min(CHECK_INTERVAL_MS, RETRY_INTERVAL_MS * 2 ** Math.min(failures - 1, 3)) : CHECK_INTERVAL_MS;
+          nextResumeAt = performance.now() + (failures ? interval : RESUME_COALESCE_MS);
+          timer = setTimeout(verify, interval);
         }
       }
     };
 
-    const recheck = () => { if (document.visibilityState !== 'hidden') void verify(); };
+    const recheck = () => {
+      if (document.visibilityState !== 'hidden' && (remainingTime() <= 0 || performance.now() >= nextResumeAt)) void verify();
+    };
+    verifyCurrent.current = verify;
     void verify();
     window.addEventListener('focus', recheck);
     window.addEventListener('online', recheck);
@@ -225,13 +272,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     document.addEventListener('visibilitychange', recheck);
     return () => {
       active = false;
+      verifyCurrent.current = undefined;
+      request?.abort();
+      clearTimeout(expiryTimer);
       clearTimeout(timer);
       window.removeEventListener('focus', recheck);
       window.removeEventListener('online', recheck);
       window.removeEventListener('pageshow', recheck);
       document.removeEventListener('visibilitychange', recheck);
     };
-  }, [key, terminate, validationAttempt]);
+  }, [key, terminate]);
 
   const session = checked?.key === key && checked?.result === 'valid' ? candidate : null;
   const user = session?.user ?? null;
@@ -260,8 +310,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const verificationError = initialError || Boolean(candidate && (!key || (checked?.key === key && checked.result === 'error')));
   const retryVerification = () => {
     if (!key) { void restore(); return; }
-    setChecked(null);
-    setValidationAttempt((attempt) => attempt + 1);
+    verifyCurrent.current?.();
   };
 
   return (

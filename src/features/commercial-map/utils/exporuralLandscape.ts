@@ -3,11 +3,12 @@ import polygonClipping from "polygon-clipping";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { MapEntity, Coordinate } from "../types";
 import { withoutClosingPoint } from "./geometry";
-import { HYDROLOGICAL_NODES } from "../data/hydrologicalInfrastructure";
+import { hydrologicalPlanPointToWorldXZ, RURAL_WELL_SOURCE } from '../data/hydrologicalRegistration';
 
-export const EXPORURAL_WELL = HYDROLOGICAL_NODES.find(
-  (node) => node.id === "well-02",
-)!;
+export const EXPORURAL_WELL = {
+  id: RURAL_WELL_SOURCE[0], type: 'well',
+  position: hydrologicalPlanPointToWorldXZ([RURAL_WELL_SOURCE[1], RURAL_WELL_SOURCE[2]]),
+};
 export const isExporuralLandscapeLot = (entity: MapEntity) =>
   entity.classification === "SELLABLE_LOT" &&
   /^Q-[RS]-\d{2}$/.test(entity.publicIdentifier) &&

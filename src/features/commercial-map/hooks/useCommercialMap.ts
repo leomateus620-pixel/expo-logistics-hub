@@ -1,3 +1,4 @@
+import { classifyCommercialMapFailure } from '../queries/commercialMapRetryPolicy';
 import { captureCommercialMapStageRecorder, getCommercialMapBootSnapshot, measureCommercialMapStage, markCommercialMapStage } from '../utils/performanceDiagnostics';
 import { createCommercialMapRouteDataObservation } from '../utils/routeDataObservation';
 import { commercialMapQueryOptions, FULL_COMMERCIAL_MAP_SCOPE } from '../queries/commercialMapQuery';
@@ -203,6 +204,7 @@ export function useCommercialMap(scope: CommercialMapQueryScope = FULL_COMMERCIA
   // Share only equal rows in the current authorized project.
   const previousLots = useMemo<{ value?: CommercialLot[] }>(() => ({}), [identity, projectId]);
   const data = useMemo(() => {
+    if (classifyCommercialMapFailure(query.error) === 'denied') return undefined;
     if (!query.data) return query.data;
     const base = reference.data?.referenceImageUrl ? { ...query.data, calibration: reference.data } : query.data;
     if (!projectId) return base;
@@ -219,11 +221,12 @@ export function useCommercialMap(scope: CommercialMapQueryScope = FULL_COMMERCIA
     const lots = replaceEqualDeep(previousLots.value ?? base.lots, applyPackageComponentStatus(enrichedLots));
     previousLots.value = lots;
     return lots === base.lots ? base : { ...base, lots };
-  }, [query.data, reference.data, projectId, buyers.data, buyers.isError, logos.data, previousLots]);
+  }, [query.data, query.error, reference.data, projectId, buyers.data, buyers.isError, logos.data, previousLots]);
   return { ...query, data };
 }
 
 export interface MapEntityFilterResult {
+  appliedSearch: string;
   entities: MapEntity[];
   items: EntityExplorerItem[];
   matchingEntityIds: ReadonlySet<string>;
@@ -307,6 +310,7 @@ export function useMapEntityFilter(entities: MapEntity[], lots: CommercialLot[])
     }
 
     return {
+      appliedSearch: debouncedSearch,
       entities: [...sceneEntities.values()],
       items: [...explorerItems.values()],
       matchingEntityIds,

@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { beginCommercialMapBoot, markCommercialMapStage } from '@/features/commercial-map/utils/performanceDiagnostics';
+import { beginCommercialMapBoot, markCommercialMapStage, resetCommercialMapReady } from '@/features/commercial-map/utils/performanceDiagnostics';
 import { CommercialMapRendererStatus } from '@/features/commercial-map/components/CommercialMapRendererStatus';
 import {
   COMMERCIAL_MAP_RENDER_HEALTH_EVENT,
@@ -109,6 +109,19 @@ describe('Commercial Map renderer recovery notice', () => {
     expect(screen.queryByRole('progressbar')).toBeNull();
     expect(document.querySelector('canvas')).toBe(canvas);
   });
+  it('keeps an admitted visit during context recovery and arms the barrier for a new visit', async () => {
+    const canvas = createCanvas();
+    render(<CommercialMapRendererStatus />);
+    act(() => {
+      resetCommercialMapReady();
+      publishCommercialMapRenderHealth(canvas, health({ status: 'context-lost', path: 'suspended' }));
+    });
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(screen.getByRole('status')).toHaveTextContent('Aguardando restauração');
+    await act(async () => { beginCommercialMapBoot(); });
+    expect(screen.getByRole('progressbar')).toBeInTheDocument();
+  });
+
   it('stays hidden when ready and when no renderer has published a state', () => {
     const canvas = createCanvas();
     render(<CommercialMapRendererStatus />);

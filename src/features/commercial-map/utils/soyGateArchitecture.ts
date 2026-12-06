@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeBufferGeometries } from 'three-stdlib';
 import { GATE_NINE_TANKS } from '../data/soyGateInfrastructure';
-import { hydrologicalPlanPointToWorldXZ } from '../data/hydrologicalInfrastructure';
+import { hydrologicalPlanPointToWorldXZ } from '../data/hydrologicalRegistration';
 import type { StrategicLandmarkBounds } from './landmarks';
 import { SOY_RESTROOM_PRESENTATION } from './soyGatePresentation';
 export { SOY_RESTROOM_PRESENTATION } from './soyGatePresentation';

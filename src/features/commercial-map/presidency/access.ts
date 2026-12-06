@@ -1,3 +1,4 @@
+import { isAccessRejection, isTemporaryAccessFailure } from '@/features/portal-auth/accessFailure';
 import { z } from 'zod';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -48,8 +49,8 @@ const responseSchemas: { [K in keyof Calls]: z.ZodType<Calls[K][1], z.ZodTypeDef
 };
 export async function presidentRpc<K extends keyof Calls>(name: K, args: Calls[K][0], signal?: AbortSignal): Promise<Calls[K][1]> {
   const request = supabase.rpc(name, args);
-  const { data, error } = await (signal ? request.abortSignal(signal) : request);
-  if (error) throw error;
+  const { data, error, status } = await (signal ? request.abortSignal(signal) : request);
+  if (error) throw Object.assign(error, { status });
   return responseSchemas[name].parse(data);
 }
 export function usePresidentScopes() {
@@ -58,11 +59,17 @@ export function usePresidentScopes() {
   const query = useQuery({
     queryKey: ['president-scopes', user?.id, orgId],
     enabled: Boolean(user && orgId),
-    queryFn: ({ signal }) => presidentRpc('president_map_scopes', { p_org_id: orgId! }, signal),
-    gcTime: 0, staleTime: 0, retry: false, refetchInterval: 60_000,
+    queryFn: async ({ signal }) => {
+      try { return await presidentRpc('president_map_scopes', { p_org_id: orgId! }, signal); }
+      catch (error) {
+        if (isAccessRejection(error)) return [];
+        throw error;
+      }
+    },
+    gcTime: 60_000, staleTime: 0, retry: false, refetchInterval: 60_000,
     meta: { persist: false },
   });
-  return { ...query, userId: user?.id, orgId };
+  return { ...query, data: query.isError && !isTemporaryAccessFailure(query.error) ? undefined : query.data, userId: user?.id, orgId };
 }
 
 /** Compatibility links retain the selected lot and dashboard filters on the native map. */

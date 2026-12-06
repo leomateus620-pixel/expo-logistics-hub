@@ -1,4 +1,4 @@
-import { supabase } from '@/integrations/supabase/client';
+import { publicSupabase, supabase } from '@/integrations/supabase/client';
 
 const MAX_INPUT = 12 * 1024 * 1024;
 
@@ -76,7 +76,8 @@ export async function uploadSaleLogo(orderId: string, key: string, image: Blob) 
 }
 
 export async function fetchSaleLogoUrls(input: { projectId: string } | { slug: string; token: string }): Promise<Record<string, string>> {
-  const { data, error } = await supabase.functions.invoke('commercial-sale-logo-urls', { body: input });
+  const client = 'slug' in input ? publicSupabase : supabase;
+  const { data, error } = await client.functions.invoke('commercial-sale-logo-urls', { body: input });
   if (error) return {};
   return data?.logos ?? {};
 }

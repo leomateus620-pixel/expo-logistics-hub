@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { AuthProvider } from '@/contexts/AuthProvider';
 import { useAuth } from '@/hooks/useAuth';
+import { observeSessionResponse } from './sessionRejection';
 import { hasPendingWelcome, markWelcomeSeen, startPasswordWelcome } from './session';
 
 const sdk = vi.hoisted(() => ({
@@ -20,7 +21,7 @@ vi.mock('@/integrations/supabase/client', () => ({
         return { data: { subscription: { unsubscribe: vi.fn() } } };
       },
     },
-    from: sdk.from, rpc: sdk.rpc,
+    from: sdk.from, rpc: (...args: unknown[]) => ({ abortSignal: () => sdk.rpc(...args) }),
   },
 }));
 
@@ -117,4 +118,44 @@ it('consumes the welcome once per login and organization', () => {
   expect(hasPendingWelcome('session-login', 'org-a')).toBe(false);
   expect(hasPendingWelcome('session-login', 'org-b')).toBe(true);
   expect(hasPendingWelcome('different-session', 'org-a')).toBe(false);
+});
+
+
+it('coalesces resume events and ignores a late result from the preceding session', async () => {
+  vi.useFakeTimers();
+  renderAuth();
+  await act(async () => {});
+  await act(async () => { await vi.advanceTimersByTimeAsync(6000); window.dispatchEvent(new Event('focus')); });
+  await act(async () => { document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('pageshow')); });
+  expect(sdk.rpc).toHaveBeenCalledTimes(2);
+  let finish!: (value: unknown) => void;
+  sdk.rpc.mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
+  await act(async () => { await vi.advanceTimersByTimeAsync(6000); window.dispatchEvent(new Event('online')); });
+  await act(async () => { sdk.subscriber('SIGNED_IN', makeSession('person-b', 'session-b')); });
+  await act(async () => { finish(valid(0)); });
+  expect(screen.getByRole('status')).toHaveTextContent('person-b');
+  expect(sdk.signOut).not.toHaveBeenCalled();
+});
+
+it('enforces the verified deadline even while a background request is hung', async () => {
+  vi.useFakeTimers();
+  sdk.rpc.mockResolvedValueOnce(valid(61_000)).mockReturnValueOnce(new Promise(() => {}));
+  renderAuth();
+  await act(async () => {});
+  await act(async () => { await vi.advanceTimersByTimeAsync(61_000); });
+  expect(screen.getByRole('status')).toHaveTextContent('expired');
+});
+
+it('handles a definitive rejection from a protected operation only for the current request owner', async () => {
+  const client = renderAuth();
+  await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('person-a'));
+  const ended = () => new Response(JSON.stringify({ code: 'PT401', message: 'FENASOJA_SESSION_ENDED' }), { status: 401 });
+  const authorization = (user: string, id: string) => 'Bearer ' + makeSession(user, id).access_token;
+  await act(async () => { sdk.subscriber('SIGNED_IN', makeSession('person-b', 'session-b')); });
+  await act(async () => observeSessionResponse(ended(), authorization('person-a', 'session-a')));
+  expect(screen.getByRole('status')).toHaveTextContent('person-b');
+  client.setQueryData(['private'], true);
+  await act(async () => observeSessionResponse(ended(), authorization('person-b', 'session-b')));
+  expect(screen.getByRole('status')).toHaveTextContent('expired');
+  expect(client.getQueryData(['private'])).toBeUndefined();
 });

@@ -84,7 +84,7 @@ describe('amanhecer premium compartilhado do Mapa Comercial', () => {
       'useEffect(() => () => normalGroundMaterial.dispose(), [normalGroundMaterial]);',
     );
     expect(environment).toContain('CommercialMapHydrologicalOuterGroundMaterial');
-    expect(environment).toContain('hydrologicalGroundMaterial.dispose()');
+    expect(environment).toContain('hydrologicalGroundMaterial?.dispose()');
     expect(environment).toContain('const groundMaterials = [normalGroundMaterial, hydrologicalGroundMaterial]');
     expect(environment).toContain('gl.compile(outerGround, camera, scene)');
     expect(environment).not.toContain('normalScale: activeGroundTextures ?');

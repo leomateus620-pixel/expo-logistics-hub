@@ -143,13 +143,14 @@ export function CommercialMapAdaptiveQualityController({
     idleCommitTimer.current = null;
   }, []);
 
-  const syncPixelRatio = useCallback((baseDpr?: number) => {
+  const syncPixelRatio = useCallback((baseDpr?: number, renderingFrame = false) => {
     if (baseDpr !== undefined && Number.isFinite(baseDpr) && baseDpr > 0) pendingPixelRatioBase.current = baseDpr;
     // Resizing a drawing buffer can synchronously flush programs still linking
     // in the driver. Initial camera autofit is not a reason to do that before
     // the first presentation. This gate owns adaptive DPR only; actual viewport
     // resize and camera projection remain owned by R3F.
-    if (!presentationActive.current || gl.domElement.dataset.commercialMapReady !== 'true' || isCommercialMapProgramPreparationActive(gl)) {
+    if (!presentationActive.current || gl.domElement.dataset.commercialMapReady !== 'true'
+      || gl.domElement.dataset.commercialMapPreparing || isCommercialMapProgramPreparationActive(gl)) {
       pixelRatioSyncDeferred.current = true;
       return;
     }
@@ -165,10 +166,15 @@ export function CommercialMapAdaptiveQualityController({
     // A matching GPU value alone is insufficient: an obsolete R3F DPR would
     // be reapplied by its next ResizeObserver notification.
     if (Math.abs(gl.getPixelRatio() - nextDpr) > 0.005 || Math.abs(storeDpr - nextDpr) > 0.005) {
+      // setDpr clears the drawing buffer synchronously. Commit only inside
+      // the R3F frame, before the direct/composer presenter paints that buffer.
+      if (!renderingFrame) {
+        pixelRatioState.current.effectiveDpr = gl.getPixelRatio();
+        pixelRatioSyncDeferred.current = true;
+        invalidate();
+        return;
+      }
       setDpr(nextDpr);
-      // A demand canvas must present the resized drawing buffer even when
-      // this is the last transition after OrbitControls has stopped moving.
-      invalidate();
     }
     const quality = gl.domElement?.dataset.commercialMapQuality;
     if (quality) gl.domElement.dataset.commercialMapQuality = JSON.stringify({ ...JSON.parse(quality),
@@ -424,7 +430,7 @@ export function CommercialMapAdaptiveQualityController({
     // Observe its edges here; the sole DPR owner performs no per-frame writes.
     if (pixelRatioSyncDeferred.current || pixelRatioState.current.gestureActive !== gestureActive) {
       samplingSignature.current = '';
-      syncPixelRatio();
+      syncPixelRatio(undefined, true);
     }
     const frame = activity.current;
     const now = performance.now();

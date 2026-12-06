@@ -1,5 +1,5 @@
 import { EXPORURAL_MAP_UNITS_PER_METER } from '../data/exporuralReference2026';
-import { hydrologicalPlanPointToWorldXZ } from '../data/hydrologicalInfrastructure';
+import { hydrologicalPlanPointToWorldXZ } from '../data/hydrologicalRegistration';
 import type { Coordinate } from '../types';
 
 type ReadonlyCoordinate = readonly [number, number];

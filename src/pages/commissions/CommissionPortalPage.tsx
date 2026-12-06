@@ -12,6 +12,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { Building2, LogOut, MapPinned, Pause, Play, X } from 'lucide-react';
+import { MapPreferencesDialog } from '@/features/commercial-map/preferences/MapPreferencesDialog';
 import CommissionCard from '@/components/commissions/CommissionCard';
 import { FenasojaSoyField } from '@/components/brand/FenasojaSoyField';
 import { FenasojaPortalHistory } from '@/components/portal/FenasojaPortalHistory';
@@ -118,8 +119,8 @@ export default function CommissionPortalPage() {
   const gastronomyAccess = useGastroContext();
   const directory = useOrgCommissions();
   const president = usePresidentScopes();
-  const presidentChecking = president.isPending || (!president.isFetchedAfterMount && president.isFetching);
-  const presidentScopes = president.isSuccess && !presidentChecking ? president.data : [];
+  const presidentChecking = president.isPending;
+  const presidentScopes = president.data ?? [];
   const dashboards: PresidencyDestination[] = presidentScopes.flatMap(scope => {
     const module = resolveCommissionRouteModule(scope.slug);
     if (!module) return [];
@@ -143,9 +144,8 @@ export default function CommissionPortalPage() {
   const commissionGroups = useMemo(() => getPortalCommissionGroups(), []);
   const { byUnit, memberUnitSlugs, isLoading: directoryLoading } = useCommissionPeople();
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
-  const accessLoading = authLoading || capabilitiesLoading || orgLoading || (hasOrg && (directoryLoading
-    || financialAccess.isLoading || (!gastronomyAccess.isError
-      && (gastronomyAccess.isPending || (!gastronomyAccess.isFetchedAfterMount && gastronomyAccess.isFetching)))));
+  const accessLoading = authLoading || capabilitiesLoading || orgLoading;
+  const modulesLoading = hasOrg && (directoryLoading || financialAccess.isLoading || gastronomyAccess.isPending || presidentChecking);
   const moduleAccessContext = { capSet, hasFullAccess, myRole, memberUnitSlugs, financialAccess: financialAccess.canAccess };
 
   const fallbackPeople = (entry: OfficialUnitEntry) => {
@@ -174,8 +174,8 @@ export default function CommissionPortalPage() {
     if (accessLoading) return loadingAccess();
     if (!hasOrg) return deniedAccess('Vínculo com a organização necessário.');
     if (module.slug === 'gastronomia') {
-      if (gastronomyAccess.isError) return deniedAccess('Erro ao consultar o acesso à Gastronomia. Reabra o portal para consultar novamente.');
-      if (gastronomyAccess.isPending || !gastronomyAccess.isFetchedAfterMount && gastronomyAccess.isFetching) return loadingAccess();
+      if (gastronomyAccess.isError && gastronomyAccess.data === undefined) return deniedAccess('Erro ao consultar o acesso à Gastronomia. Reabra o portal para consultar novamente.');
+      if (gastronomyAccess.isPending) return loadingAccess();
       return gastronomyAccess.data ? allowedAccess(getCommissionDestination(module)) : deniedAccess('A Gastronomia está restrita à equipe autorizada desta edição.');
     }
     if (module.sensitive && financialAccess.isLoading) return loadingAccess();
@@ -405,14 +405,13 @@ export default function CommissionPortalPage() {
   };
 
 
-  if (orgError || capabilitiesError || (hasOrg && directory.error)) {
+  if (orgError || capabilitiesError) {
     return <main className="grid min-h-[100dvh] place-items-center bg-background p-6 text-center">
       <section role="alert" className="grid gap-4 rounded-2xl border bg-card p-6">
         <h1 className="text-xl font-semibold">Não foi possível verificar seus acessos</h1>
         <button type="button" className="min-h-11 rounded-lg border px-4 focus-visible:outline" onClick={() => {
           if (orgError) void retryVerification();
           if (capabilitiesError) retryCapabilities();
-          if (directory.error) void directory.refetch();
         }}>Tentar novamente</button>
         <button type="button" className="min-h-11 rounded-lg border px-4 focus-visible:outline" onClick={() => void signOut()}>Sair</button>
       </section>
@@ -460,18 +459,21 @@ export default function CommissionPortalPage() {
 
         <FenasojaPortalHero onIntroReleased={releaseHistory} introSuppressed={ecosystemOpen}
           canOpenCountdown={agendaFenasojaAccess.state === 'allowed'} />
-        {!visibleEntries.length && !sectorMaps.length && !presidentScopes.length && <p className="rounded-lg bg-black/50 p-4 text-white">
+        {!modulesLoading && !directory.error && !visibleEntries.length && !sectorMaps.length && !presidentScopes.length && <p className="rounded-lg bg-black/50 p-4 text-white">
           {hasOrg ? 'Sua conta ainda não tem módulos disponíveis neste portal.' : 'Nenhum acesso foi liberado para sua conta na organização.'}
         </p>}
         {sectorMaps.length > 0 && <nav className="mb-4 flex flex-wrap gap-2" aria-label="Mapas comerciais por setor">
+          {!visibleEntries.some(entry => entry.id === 'mapa-comercial') && <MapPreferencesDialog />}
           {sectorMaps.map((portal) => <Link key={portal.id} to={portal.mapPath}
             className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/30 bg-black/40 px-4 text-sm text-white focus-visible:outline focus-visible:outline-2">
             <MapPinned className="size-4" aria-hidden="true" /> Mapa · {portal.name}
           </Link>)}
         </nav>}
-        {hasOrg && (financialAccess.isError || gastronomyAccess.isError || president.isError) && <p role="status" className="mb-4 rounded-lg bg-black/50 p-4 text-white">
+        {modulesLoading && !visibleEntries.length && <p role="status" className="mb-4 rounded-lg bg-black/50 p-4 text-white">Carregando os módulos disponíveis…</p>}
+        {hasOrg && (financialAccess.isError || gastronomyAccess.isError || president.isError || Boolean(directory.error)) && <p role="status" className="mb-4 rounded-lg bg-black/50 p-4 text-white">
           Não foi possível verificar todos os módulos.{' '}
           <button type="button" className="min-h-11 underline focus-visible:outline" onClick={() => {
+            if (directory.error) void directory.refetch();
             if (president.isError) void president.refetch();
             if (financialAccess.isError) financialAccess.retry();
             if (gastronomyAccess.isError) void gastronomyAccess.refetch();
@@ -488,6 +490,7 @@ export default function CommissionPortalPage() {
             <PortalPrimaryEntry
               key={entry.id}
               entry={entry}
+              settings={entry.id === 'mapa-comercial' ? <MapPreferencesDialog /> : undefined}
               index={index + (index >= mapIndex ? dashboards.length : 0)}
               controlRef={entry.kind === 'expandable'
                 ? (node) => {
@@ -528,7 +531,7 @@ export default function CommissionPortalPage() {
                           <div className="portal-commissions-grid" aria-label={`${group.label} disponíveis no portal`}>
                             {group.items.map(({ entry: unit, module }) => {
                               const people = byUnit.get(unit.id) ?? fallbackPeople(unit);
-                              return (
+                              const card = (
                                 <CommissionCard
                                   key={unit.id}
                                   module={module}
@@ -539,6 +542,11 @@ export default function CommissionPortalPage() {
                                   members={people.members}
                                 />
                               );
+                              if (mapAccess.state === 'allowed' || !getCommissionMapPortal(module.slug)) return card;
+                              return <div key={unit.id} className="portal-sector-map-entry">
+                                <MapPreferencesDialog />
+                                {card}
+                              </div>;
                             })}
                           </div>
                         )}
@@ -553,7 +561,7 @@ export default function CommissionPortalPage() {
       </main>
 
       {orgId && <PresidencyWelcome orgId={orgId} sessionId={sessionIdentity(session)}
-        ready={historyReleased && !ecosystemOpen && !presidentChecking && !accessLoading && !directory.isLoading}
+        ready={historyReleased && !ecosystemOpen && !modulesLoading && !accessLoading && !directory.error}
         retryDashboard={president.isError ? () => void president.refetch() : undefined}
         destinations={[...chairs, ...dashboards]} returnFocus={ecosystemLauncherRef} />}
 

@@ -1,3 +1,4 @@
+import { isAccessRejection, isTemporaryAccessFailure } from '@/features/portal-auth/accessFailure';
 import {
   createContext,
   useContext,
@@ -63,32 +64,37 @@ export function CapabilitiesProvider({ children }: { children: ReactNode }) {
 
   // Capabilities are always loaded for operators so a `restricted_scope`
   // marker can demote them to explicit, per-capability access.
-  const { data: capabilities = [], isLoading: capLoading, isError: capError, refetch } = useQuery({
+  const { data: capabilities, isPending: capPending, error: capError, refetch } = useQuery({
     queryKey: ["user-capabilities", user?.id, orgId],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       if (!user || !orgId) return [];
-      const { data, error } = await supabase
+      const { data, error, status } = await supabase
         .from("user_capabilities")
         .select("capability")
         .eq("user_id", user.id)
-        .eq("org_id", orgId);
-      if (error) throw error;
+        .eq("org_id", orgId)
+        .abortSignal(signal);
+      if (error && isAccessRejection(error)) return null;
+      if (error) throw Object.assign(error, { status });
       return (data || []).map((row) => row.capability);
     },
     enabled: roleResolved && myRole !== "admin" && myRole !== "gestor",
     staleTime: 60000,
+    meta: { persist: false },
   });
 
-  const capSet = useMemo(() => new Set<string>(capabilities), [capabilities]);
+  const needsCaps = roleResolved && myRole !== "admin" && myRole !== "gestor";
+  const capsAvailable = needsCaps && capabilities != null && (!capError || isTemporaryAccessFailure(capError));
+  const capSet = useMemo(() => new Set<string>(capsAvailable ? capabilities : []), [capsAvailable, capabilities]);
   const isRestricted = resolveRestrictedScope(myRole, capSet);
-  const hasFullAccessByRole = roleIsElevated && !isRestricted;
+  const hasFullAccessByRole = roleIsElevated && !isRestricted && (!needsCaps || capsAvailable);
   const hasFullAccess = hasFullAccessByRole || capSet.has("full_access");
 
   const isLoading =
     authLoading ||
     (!!user &&
       (orgLoading || (!!orgId && (myRole === null || myRole === undefined)))) ||
-    (roleResolved && myRole !== "admin" && myRole !== "gestor" && capLoading);
+    (needsCaps && capPending);
 
   const hasCapability = useCallback(
     (cap: string) => {
@@ -96,19 +102,19 @@ export function CapabilitiesProvider({ children }: { children: ReactNode }) {
         if (myRole === "admin") return true;
         if (myRole === "gestor" && VENUE_GESTOR_CAPABILITIES.has(cap))
           return true;
-        if (!isRestricted && myRole === "operador" && VENUE_OPERATOR_CAPABILITIES.has(cap))
+        if (capsAvailable && !isRestricted && myRole === "operador" && VENUE_OPERATOR_CAPABILITIES.has(cap))
           return true;
         return capSet.has(cap) || capSet.has("venue_events_full_access");
       }
       if (hasFullAccess) return true;
       return capSet.has(cap);
     },
-    [hasFullAccess, capSet, myRole, isRestricted],
+    [hasFullAccess, capSet, myRole, isRestricted, capsAvailable],
   );
 
   const value = useMemo(
-    () => ({ hasFullAccess, hasCapability, isLoading, capSet, loadError: capError, retry: () => { void refetch(); } }),
-    [hasFullAccess, hasCapability, isLoading, capSet, capError, refetch],
+    () => ({ hasFullAccess, hasCapability, isLoading, capSet, loadError: needsCaps && !capsAvailable && !capPending, retry: () => { void refetch(); } }),
+    [hasFullAccess, hasCapability, isLoading, capSet, needsCaps, capsAvailable, capPending, refetch],
   );
 
   return (

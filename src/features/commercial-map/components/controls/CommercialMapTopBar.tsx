@@ -1,3 +1,4 @@
+import { useMapFeatures } from '../../preferences/mapPreferences';
 import {
   Box,
   Layers3,
@@ -61,6 +62,7 @@ export function CommercialMapTopBar({
   const treesVisible = useCommercialMapStore((state) => state.treesVisible);
   const setTreesVisible = useCommercialMapStore((state) => state.setTreesVisible);
   const hydrologicalModeActive = useCommercialMapStore((state) => state.hydrologicalModeActive);
+  const extras = useMapFeatures();
   const toggleHydrologicalMode = useCommercialMapStore((state) => state.toggleHydrologicalMode);
   const sunrisePhase = useCommercialMapStore((state) => state.sunrisePhase);
   const requestSunrise = useCommercialMapStore((state) => state.requestSunrise);
@@ -123,7 +125,7 @@ export function CommercialMapTopBar({
 
       {renderAction('focus', Maximize2, 'Centralizar seleção', focusSelection, { disabled: !hasSelection })}
 
-      {renderAction(
+      {extras.hydrology_enabled && renderAction(
         'hydrological-network',
         FenasojaHydrologyIcon,
         hydrologicalModeActive ? 'Sair do modo Rede Hidrológica' : 'Ativar modo Rede Hidrológica',
@@ -143,7 +145,7 @@ export function CommercialMapTopBar({
         { active: sunrisePhase === 'running' },
       )}
 
-      {renderAction(
+      {extras.night_enabled && renderAction(
         'night-mode',
         FenasojaMoonIcon,
         nightModeActive ? 'Sair do Modo Noturno' : 'Ativar Modo Noturno',
@@ -151,7 +153,7 @@ export function CommercialMapTopBar({
         { active: nightModeActive, night: true },
       )}
 
-      {renderAction(
+      {extras.rain_enabled && renderAction(
         'rain-mode',
         FenasojaRainIcon,
         rainModeActive ? 'Desativar chuva' : 'Ativar chuva',

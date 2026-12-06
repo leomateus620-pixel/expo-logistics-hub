@@ -420,7 +420,7 @@ function ResultCard({
   );
 }
 
-export const ResultsPanel = memo(function ResultsPanel({ explorer }: { explorer: MapEntityFilterResult }) {
+export const ResultsPanel = memo(function ResultsPanel({ explorer, verifying = false }: { explorer: MapEntityFilterResult; verifying?: boolean }) {
   const setActivePanel = useCommercialMapStore((state) => state.setActivePanel);
   const openExplorerEntity = useOpenExplorerEntity();
   const selectedEntityId = useCommercialMapStore((state) => state.selectedEntityId);
@@ -428,6 +428,17 @@ export const ResultsPanel = memo(function ResultsPanel({ explorer }: { explorer:
   const clearExplorerFilters = useCommercialMapStore((state) => state.clearExplorerFilters);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const resultRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const search = useCommercialMapStore(state => state.search);
+  const [submitted, setSubmitted] = useState<string | null>(null);
+  const updating = verifying || explorer.appliedSearch !== search;
+  useEffect(() => {
+    if (submitted === null) return;
+    if (submitted !== search) { setSubmitted(null); return; }
+    if (updating) return;
+    setSubmitted(null);
+    const first = explorer.items[0];
+    if (first) openExplorerEntity(first);
+  }, [submitted, search, updating, explorer.items, openExplorerEntity]);
   const selectedIndex = explorer.items.findIndex((item) => item.entity.id === selectedEntityId);
   const firstTabIndex = selectedIndex >= 0 ? selectedIndex : 0;
 
@@ -446,9 +457,9 @@ export const ResultsPanel = memo(function ResultsPanel({ explorer }: { explorer:
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
       focusResult(explorer.items.length - 1);
-    } else if (event.key === 'Enter' && explorer.items.length > 0) {
+    } else if (event.key === 'Enter') {
       event.preventDefault();
-      openExplorerEntity(explorer.items[firstTabIndex] ?? explorer.items[0]);
+      setSubmitted(event.currentTarget.value);
     }
   };
 
@@ -487,7 +498,7 @@ export const ResultsPanel = memo(function ResultsPanel({ explorer }: { explorer:
         onEscape={() => setActivePanel(null)}
       />
       <ScrollArea className="commercial-map-panel-scroll">
-        <div className="commercial-map-result-list" role="listbox" aria-label={`${explorer.filteredCount} entidades encontradas`}>
+        <div className="commercial-map-result-list" aria-busy={updating} role="listbox" aria-label={`${explorer.filteredCount} entidades encontradas`}>
           {explorer.items.length === 0 && (
             <div className="commercial-map-empty commercial-map-explorer-empty">
               <SearchX />

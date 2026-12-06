@@ -1,5 +1,6 @@
 import type { MapEntity } from '../types';
-import { buildPavilionPlan, type CommercialPavilionModulePlan } from './pavilionPlanGeometry';
+import { getOrBuildPavilionPlan } from './loadPavilionPlan';
+import type { CommercialPavilionModulePlan } from './pavilionPlanGeometry';
 export * from './pavilionPlanGeometry';
 import { PAVILION1_COMMERCIAL_REFERENCE } from '../data/pavilion1CommercialReference';
 import { PAVILION12_COMMERCIAL_REFERENCE } from '../data/pavilion12CommercialReference';
@@ -17,14 +18,14 @@ import {
 } from './commercialPavilions';
 
 export const COMMERCIAL_PAVILION_MODULE_PLANS: Readonly<Record<CommercialPavilionPublicIdentifier, CommercialPavilionModulePlan>> = {
-  B1: buildPavilionPlan(PAVILION1_COMMERCIAL_REFERENCE),
-  B2: buildPavilionPlan(PAVILION14_COMMERCIAL_REFERENCE),
-  B3: buildPavilionPlan(PAVILION12_COMMERCIAL_REFERENCE),
-  B4: buildPavilionPlan(PAVILION8_COMMERCIAL_REFERENCE),
-  B5: buildPavilionPlan(PAVILION13_COMMERCIAL_REFERENCE),
-  B6: buildPavilionPlan(PAVILION3_COMMERCIAL_REFERENCE),
-  B8: buildPavilionPlan(PAVILION5_COMMERCIAL_REFERENCE),
-  B10: buildPavilionPlan(PAVILION7_COMMERCIAL_REFERENCE),
+  B1: getOrBuildPavilionPlan(PAVILION1_COMMERCIAL_REFERENCE),
+  B2: getOrBuildPavilionPlan(PAVILION14_COMMERCIAL_REFERENCE),
+  B3: getOrBuildPavilionPlan(PAVILION12_COMMERCIAL_REFERENCE),
+  B4: getOrBuildPavilionPlan(PAVILION8_COMMERCIAL_REFERENCE),
+  B5: getOrBuildPavilionPlan(PAVILION13_COMMERCIAL_REFERENCE),
+  B6: getOrBuildPavilionPlan(PAVILION3_COMMERCIAL_REFERENCE),
+  B8: getOrBuildPavilionPlan(PAVILION5_COMMERCIAL_REFERENCE),
+  B10: getOrBuildPavilionPlan(PAVILION7_COMMERCIAL_REFERENCE),
 };
 
 export function resolveCommercialPavilionModulePlan(

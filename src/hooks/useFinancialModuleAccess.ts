@@ -1,3 +1,4 @@
+import { isAccessRejection, isTemporaryAccessFailure } from '@/features/portal-auth/accessFailure';
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -12,15 +13,17 @@ export function useFinancialModuleAccess(
   const query = useQuery({
     queryKey: ["financial-operational", "module-access", orgId, user?.id],
     enabled: enabled && Boolean(orgId && user) && !loading,
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc(
+    queryFn: async ({ signal }) => {
+      const { data, error, status } = await supabase.rpc(
         "financial_can" as never,
         { _org_id: orgId, _capability: "financial_access" } as never,
-      );
-      if (error) throw new Error(error.message);
+      ).abortSignal(signal);
+      if (error && isAccessRejection(error)) return false;
+      if (error) throw Object.assign(error, { status });
       return data === true;
     },
     staleTime: 30_000,
+    meta: { persist: false },
     retry: false,
     refetchOnMount: "always",
   });
@@ -28,7 +31,7 @@ export function useFinancialModuleAccess(
     enabled &&
     Boolean(orgId && user) &&
     !loading &&
-    !query.isError &&
+    (!query.isError || isTemporaryAccessFailure(query.error)) &&
     query.dataUpdatedAt >= SESSION_STARTED_AT;
   return {
     canAccess: verified && query.data === true,

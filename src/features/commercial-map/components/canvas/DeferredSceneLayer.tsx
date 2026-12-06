@@ -3,7 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useCommercialMapStore } from '../../state/useCommercialMapStore';
 import { commercialMapDiagnosticsEnabled, getCommercialMapBootSnapshot, markCommercialMapStage } from '../../utils/performanceDiagnostics';
-import { retainHydrologyPreparationOwner } from '../../utils/hydrologyPreparationResource';
+import { useMapFeatures } from '../../preferences/mapPreferences';
 import { createSceneHydrationQueue, qualifiesCommercialMapReady, qualifiesInteractiveFrame, type SceneHydrationTask } from '../../utils/progressiveSceneBoot';
 import { COMMERCIAL_MAP_PREPARING_EVENT } from '../../utils/renderingHealth';
 import { readLatestCommercialMapRenderHealth } from '../../utils/renderingHealth';
@@ -56,13 +56,18 @@ export function scheduleCommercialMapSceneTask(canvas: HTMLCanvasElement, task: 
 /** Only engine-only / opt-in layers remain deferred. All default visible
  * structures and vegetation are committed and compiled before this barrier. */
 export function CommercialMapInteractiveBoot() {
+  const hydrologyEnabled = useMapFeatures().hydrology_enabled;
   const gl = useThree((state) => state.gl);
   const invalidate = useThree((state) => state.invalidate);
   const controls = useThree((state) => state.controls);
   const timing = useRef({ last: 0, responsive: 0, ready: false, baseline: null as number | null, reportedAt: 0 });
   useEffect(() => {
     const canvas = gl.domElement;
-    const releaseHydrologyOwner = retainHydrologyPreparationOwner(canvas);
+    let mounted = true;
+    let releaseHydrologyOwner: (() => void) | undefined;
+    if (hydrologyEnabled) void import('../../utils/hydrologyPreparationResource').then(module => {
+      if (mounted) releaseHydrologyOwner = module.retainHydrologyPreparationOwner(canvas);
+    }).catch(() => { /* The optional network can retry when it is opened. */ });
     const reset = () => {
       timing.current = { last: 0, responsive: 0, ready: false, baseline: null, reportedAt: 0 };
       canvas.dataset.commercialMapReady = 'false';
@@ -95,9 +100,10 @@ export function CommercialMapInteractiveBoot() {
       queues.get(canvas)?.dispose();
       queues.delete(canvas);
       lastInteraction.delete(canvas);
-      releaseHydrologyOwner();
+      mounted = false;
+      releaseHydrologyOwner?.();
     };
-  }, [gl, invalidate]);
+  }, [gl, hydrologyEnabled, invalidate]);
   useFrame(() => {
     const frame = timing.current;
     if (frame.ready) return;

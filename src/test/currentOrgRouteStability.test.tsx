@@ -21,7 +21,7 @@ vi.mock('@/integrations/supabase/client', () => ({
     from: () => ({
       select: () => ({
         eq: (_field: string, userId: string) => ({
-          eq: () => runtime.fetchMembership(userId),
+          eq: () => ({ abortSignal: () => runtime.fetchMembership(userId) }),
         }),
       }),
     }),
@@ -109,6 +109,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
+  vi.useRealTimers();
   cleanup();
   clients.forEach((client) => client.clear());
   clients.clear();
@@ -144,11 +146,8 @@ describe('protected map lifetime during real React Query membership revalidation
     runtime.fetchMembership.mockReturnValue(pending.promise);
     const view = render(<ProtectedMap client={client} />);
     const canvas = view.getByTestId('persistent-map');
-    act(() => {
-      client.setQueryData(['my-org-membership', 'map-user'], membership, {
-        updatedAt: Date.now() - 60_001,
-      });
-    });
+    const now = Date.now();
+    vi.spyOn(Date, 'now').mockReturnValue(now + 60_001);
     expect(runtime.fetchMembership).not.toHaveBeenCalled();
 
     view.rerender(<ProtectedMap client={client} details />);
@@ -224,7 +223,23 @@ describe('protected map lifetime during real React Query membership revalidation
     expect(client.getQueryData(['my-org-membership', 'map-user'])).toBeNull();
   });
 
-  it('remains fail-closed after a failed revalidation even with previously cached membership', async () => {
+  it('keeps the same map after exhausting retries for a temporary service outage', async () => {
+    vi.useFakeTimers();
+    const client = createClient();
+    runtime.fetchMembership.mockResolvedValue({ data: null, error: { message: 'Unavailable' }, status: 503 });
+    const view = render(<ProtectedMap client={client} />);
+    const canvas = view.getByTestId('persistent-map');
+    await act(async () => {
+      const fetching = client.refetchQueries({ queryKey: ['my-org-membership'] });
+      await vi.advanceTimersByTimeAsync(60_000);
+      await fetching;
+      await vi.advanceTimersByTimeAsync(1);
+    });
+    expect(client.getQueryState(['my-org-membership', 'map-user'])?.status).toBe('error');
+    expect(view.getByTestId('persistent-map')).toBe(canvas);
+  });
+
+  it('blocks the route on an unclassified verification failure', async () => {
     const client = createClient();
     runtime.fetchMembership.mockResolvedValue({ data: null, error: new Error('membership unavailable') });
     const view = render(<ProtectedMap client={client} />);
@@ -233,6 +248,6 @@ describe('protected map lifetime during real React Query membership revalidation
     await waitFor(() => expect(view.queryByTestId('persistent-map')).toBeNull());
     expect(client.getQueryState(['my-org-membership', 'map-user'])?.status).toBe('error');
     expect(client.getQueryData(['my-org-membership', 'map-user'])).toEqual(membership);
-    expect(runtime.fetchMembership).toHaveBeenCalledTimes(3);
+    expect(runtime.fetchMembership).toHaveBeenCalledOnce();
   }, 10_000);
 });

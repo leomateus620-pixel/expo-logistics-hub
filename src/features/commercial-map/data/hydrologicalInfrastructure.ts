@@ -1,3 +1,5 @@
+import { HYDROLOGICAL_REGISTRATION, RURAL_WELL_SOURCE, hydrologicalPlanPointToWorldXZ } from './hydrologicalRegistration';
+export { hydrologicalPlanPointToWorldXZ } from './hydrologicalRegistration';
 import type { Coordinate } from '../types';
 
 export type CommercialHydrologicalPipeCategory = 'distribution' | 'hydrant_supply';
@@ -109,11 +111,7 @@ export const HYDROLOGICAL_INFRASTRUCTURE_REFERENCE = {
   },
   calibration: {
     method: 'Registro afim por 17 marcadores verdes homólogos entre a prancha A2 hidráulica e a prancha A3 já calibrada no mapa comercial.',
-    a2PagePointToWorldXZMatrix: [
-      [0.0779550493, -0.000000633084162, -68.9292202],
-      [0.00000243943617, 0.0779440006, -48.3707964],
-      [0, 0, 1],
-    ] as const,
+    a2PagePointToWorldXZMatrix: HYDROLOGICAL_REGISTRATION,
     a2PagePointToOfficialPdfPointMatrix: [
       [3.57293976, -0.0000290163584, 190.744074],
       [0.000111807498, 3.57243336, 758.005177],
@@ -152,14 +150,6 @@ export const HYDROLOGICAL_INFRASTRUCTURE_REFERENCE = {
     },
   },
 } as const;
-
-export function hydrologicalPlanPointToWorldXZ([pdfX, pdfY]: Coordinate): Coordinate {
-  const matrix = HYDROLOGICAL_INFRASTRUCTURE_REFERENCE.calibration.a2PagePointToWorldXZMatrix;
-  return [
-    matrix[0][0] * pdfX + matrix[0][1] * pdfY + matrix[0][2],
-    matrix[1][0] * pdfX + matrix[1][1] * pdfY + matrix[1][2],
-  ];
-}
 
 const HYDROLOGICAL_PIPE_SOURCE_SPANS: readonly PipeSourceSpan[] = [
   ['distribution', null, 1012.140, 118.560, 1012.230, 123.240],
@@ -531,7 +521,7 @@ const RESERVOIR_SOURCE_POINTS = [
 
 const WELL_SOURCE_POINTS: readonly PointSourceTuple[] = [
   ['well-01', 312.56, 647.69, 'POÇO 01'],
-  ['well-02', 1027.34, 447.20, 'POÇO 02'],
+  RURAL_WELL_SOURCE,
   ['well-03', 1583.60, 861.40, 'POÇO 03'],
   ['well-04', 1528.07, 513.40, 'POÇO 04'],
 ];

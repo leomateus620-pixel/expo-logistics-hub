@@ -151,7 +151,7 @@ const OFFICIAL_BOUNDARY: NormalizedCommercialPavilionRect = {
   depth: 0.96,
 };
 
-interface OfficialCommercialPavilionReference {
+export interface OfficialCommercialPavilionReference {
   moduleGap?: number;
   publicIdentifier: CommercialPavilionPublicIdentifier;
   pavilionNumber: CommercialPavilionModuleStats['pavilionNumber'];

@@ -11,7 +11,7 @@ vi.mock("@/hooks/useAuth", () => ({
   useAuth: () => ({ user: state.user, loading: false }),
 }));
 vi.mock("@/integrations/supabase/client", () => ({
-  supabase: { rpc: state.rpc },
+  supabase: { rpc: (...args: unknown[]) => ({ abortSignal: () => state.rpc(...args) }) },
 }));
 const wrapper =
   (client: QueryClient) =>
