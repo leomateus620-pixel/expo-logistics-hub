@@ -51,3 +51,7 @@ O Chrome usou a mesma geometria de teste e estados comerciais sintéticos na bas
 | Tela 390 × 844 com toque emulado | 3,47 s / 3,36 s | 1,861 MB / 1,862 MB | 16,7 ms / 16,8 ms |
 
 [Vista inclinada antes](antes.jpg) · [Vista inclinada depois](depois.jpg) · [Prévia de R‑11](previa-r11.jpg) · [Poses e medições](metricas.json)
+
+## QR Code de longa duração (07/12/2026)
+
+A migration `20261207153000_public_park_qr_long_lived` emite um código válido durante todo o dia 15/05/2028 (Brasília) para material impresso. O prazo fixo de 120 dias vale apenas para emissões feitas após o vencimento do código atual. Cada código responde pelo próprio prazo: o emitido em 01/12/2026 segue ativo até 31/03/2027. A página `/q/<código>` aceita maiúsculas e repete a consulta em falha de conexão antes de avisar indisponibilidade. `Baixar PNG` entrega 2048 px com correção de erro Q.

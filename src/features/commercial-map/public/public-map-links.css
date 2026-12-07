@@ -138,7 +138,7 @@
 .public-map-qr { display: grid; justify-items: center; gap: 8px; padding: 8px 12px 14px; font-size: 13px; text-align: center; overflow-wrap: anywhere; }
 .public-map-qr > p a { color: #145c53; text-decoration: underline; }
 .public-map-qr img { image-rendering: pixelated; }
-.public-map-qr input { width: min(100%, 390px); padding: 6px; border: 1px solid #c5d6ca; border-radius: 6px; }
+.public-map-qr input { width: min(100%, 390px); padding: 6px; text-transform: none; border: 1px solid #c5d6ca; border-radius: 6px; }
 .public-map-qr__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .public-map-qr button, .public-map-qr__actions a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 10px; border-radius: 7px; background: #e4efe7; font-weight: 700; }
 .public-map-qr__actions svg { width: 16px; height: 16px; }

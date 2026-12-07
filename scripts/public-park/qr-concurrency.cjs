@@ -35,6 +35,7 @@ async function main() {
       INSERT INTO app_private.park_publication VALUES (true,'${uuid}',true);
     `);
     await admin.query(readFileSync('supabase/migrations/20261201210100_public_park_qr.sql','utf8'));
+    await admin.query(readFileSync('supabase/migrations/20261207153000_public_park_qr_long_lived.sql','utf8'));
     const connect = operators.map(async operator => {
       await operator.connect();
       await operator.query("SET ROLE authenticated; SET test.manager='yes'");
@@ -48,6 +49,7 @@ async function main() {
     }
     const original = await get(operators[0]);
     assert(original.active);
+    assert.equal(Date.parse(original.expiresAt), Date.parse('2028-05-16T03:00:00Z'));
     for (const concurrent of await issueAll(original.code)) assert.deepEqual(concurrent, original);
     await admin.query(`UPDATE app_private.park_qr_codes
       SET issued_at=now()-interval '2880 hours 1 second',expires_at=now()-interval '1 second'`);
@@ -56,7 +58,7 @@ async function main() {
     assert(renewed.active);
     assert.equal(Date.parse(renewed.expiresAt) - Date.parse(renewed.issuedAt), 120 * 86400_000);
     for (const second of others) assert.deepEqual(second, renewed);
-    assert.equal(first(await admin.query('SELECT count(*)::int value FROM app_private.park_qr_codes')), 2);
+    assert.equal(first(await admin.query('SELECT count(*)::int value FROM app_private.park_qr_codes')), 3);
     assert.equal(first(await admin.query('SELECT public_park_qr_resolve($1) value', [original.code])), 'expired');
     console.log('Eight separate PostgreSQL sessions returned the same issuance; the old QR stayed expired.');
   } finally {

@@ -4,7 +4,7 @@ import { Copy, Download, RotateCw } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { PUBLIC_PARK_URL } from './publicMapHost';
-import { parkQrUrl } from './publicParkQr';
+import { PARK_QR_PRINT_WIDTH, PARK_QR_RENDER, parkQrUrl } from './publicParkQr';
 
 type ParkQr = { code: string; issuedAt: string; expiresAt: string; active: boolean };
 type ParkQrRpc = {
@@ -43,19 +43,20 @@ export default function ParkQrPanel() {
   });
   const qr = current.isError ? null : current.data;
   const url = qr?.active ? parkQrUrl(qr.code) : null;
-  const [png, setPng] = useState<{ url: string; image: string }>();
+  const [png, setPng] = useState<{ url: string; image: string; print: string }>();
   const [renderFailed, setRenderFailed] = useState(false);
   const image = png?.url === url ? png.image : undefined;
+  const print = png?.url === url ? png.print : undefined;
 
   useEffect(() => {
     if (!url) return;
     let mounted = true;
     setRenderFailed(false);
-    void import('qrcode').then(({ toDataURL }) => toDataURL(url, {
-      errorCorrectionLevel: 'M', margin: 4, scale: 12,
-      color: { dark: '#0a1610', light: '#ffffff' },
-    })).then((data) => {
-      if (mounted) setPng({ url, image: data });
+    void import('qrcode').then(({ toDataURL }) => Promise.all([
+      toDataURL(url, { ...PARK_QR_RENDER, scale: 12 }),
+      toDataURL(url, { ...PARK_QR_RENDER, width: PARK_QR_PRINT_WIDTH }),
+    ])).then(([image, print]) => {
+      if (mounted) setPng({ url, image, print });
     }).catch(() => { if (mounted) setRenderFailed(true); });
     return () => { mounted = false; };
   }, [url]);
@@ -93,7 +94,7 @@ export default function ParkQrPanel() {
           <p role="status">{renderFailed ? 'Não foi possível gerar a imagem do QR Code.' : 'Preparando imagem…'}</p>}
         <input value={url} readOnly aria-label="Endereço do QR Code" onFocus={(event) => event.currentTarget.select()} />
         <div className="public-map-qr__actions">
-          {image && <a download="fenasoja-parque-completo-qr.png" href={image}><Download aria-hidden="true" />Baixar PNG</a>}
+          {print && <a download="fenasoja-parque-completo-qr.png" href={print}><Download aria-hidden="true" />Baixar PNG</a>}
           <button type="button" onClick={() => void copy()}><Copy aria-hidden="true" />Copiar link</button>
         </div>
       </> : <div className="public-map-qr__actions">
