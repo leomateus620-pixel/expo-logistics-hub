@@ -1,0 +1,132 @@
+{
+  "camera": {
+    "revision": "4b971b9a",
+    "environment": "Gestão local / Chrome / inventário UUID sintético",
+    "pavilion": "P13",
+    "before": {
+      "at": 12267,
+      "position": [
+        -2.398249193312912,
+        9.083334198760038,
+        12.269188168109938
+      ],
+      "target": [
+        -1.0520156576854116,
+        0.5824,
+        20.860995956447585
+      ],
+      "viewport": [
+        1366,
+        699
+      ],
+      "transition": {
+        "status": "completed",
+        "source": "selection:de2627e7-a244-47f4-a8a0-89543256182f",
+        "sequence": 5,
+        "startedAt": 10818.4,
+        "durationMs": 768.85,
+        "completedAt": 11589.9,
+        "elapsedMs": 771.5
+      }
+    },
+    "returnStarted": {
+      "at": 15864,
+      "position": [
+        0.5672727272727229,
+        9.97333181055569,
+        20.315259470936283
+      ],
+      "target": [
+        0.5672727272727229,
+        0.08736,
+        20.6072728307229
+      ],
+      "viewport": [
+        1366,
+        699
+      ],
+      "transition": {
+        "status": "running",
+        "source": "interior-return",
+        "sequence": 9,
+        "startedAt": 15855.1,
+        "durationMs": 529.2
+      }
+    },
+    "next": {
+      "at": 16250,
+      "position": [
+        -1.8636778001824799,
+        9.243767092517372,
+        13.719590377488739
+      ],
+      "target": [
+        -0.7601192323654284,
+        0.4931630192789036,
+        20.815259277232187
+      ],
+      "viewport": [
+        1366,
+        699
+      ],
+      "transition": {
+        "status": "running",
+        "source": "panel-layout",
+        "sequence": 10,
+        "startedAt": 16249.5,
+        "durationMs": 460
+      }
+    },
+    "after": {
+      "at": 16738,
+      "position": [
+        -1.8636778001824799,
+        9.243767092517372,
+        13.719590377488739
+      ],
+      "target": [
+        -0.7601192323654284,
+        0.4931630192789036,
+        20.815259277232187
+      ],
+      "viewport": [
+        1366,
+        699
+      ],
+      "transition": {
+        "status": "completed",
+        "source": "panel-layout",
+        "sequence": 10,
+        "startedAt": 16249.5,
+        "durationMs": 460,
+        "completedAt": 16723.3,
+        "elapsedMs": 473.8
+      }
+    },
+    "observedError": {
+      "position": 1.5540823198028064,
+      "target": 0.30863992883043195
+    }
+  },
+  "programs": {
+    "revision": "81f5c072",
+    "environment": "Gestão local / Chrome / inventário UUID sintético",
+    "retiredBeforeFirstPresentation": [
+      {
+        "program": 123,
+        "material": "MeshBasicMaterial",
+        "owner": "pavilion-progress-body"
+      },
+      {
+        "program": 124,
+        "material": "ShaderMaterial",
+        "owner": "pavilion-progress-face"
+      },
+      {
+        "program": 125,
+        "material": "ShaderMaterial",
+        "owner": "pavilion-progress-beam"
+      }
+    ]
+  }
+}

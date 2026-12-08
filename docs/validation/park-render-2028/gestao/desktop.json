@@ -1,0 +1,432 @@
+{
+  "mode": "desktop",
+  "origin": "http://127.0.0.1:4525",
+  "environment": "Rota local integrada com inventário e sessão sintéticos. Gestos móveis em emulação.",
+  "cases": [
+    {
+      "name": "programas-dos-emblemas",
+      "ok": true,
+      "submitted": [
+        "pavilion-progress-beam",
+        "pavilion-progress-body",
+        "pavilion-progress-face"
+      ],
+      "retired": [],
+      "visibility": [
+        false,
+        true
+      ],
+      "retainedAfterSunrise": 3,
+      "elapsedMs": 7272
+    },
+    {
+      "name": "area-util",
+      "ok": true,
+      "collapsed": {
+        "viewport": [
+          1366,
+          768
+        ],
+        "canvas": {
+          "x": 0,
+          "y": 64,
+          "width": 1366,
+          "height": 704
+        },
+        "dock": {
+          "x": 12,
+          "y": 78,
+          "width": 44,
+          "height": 44
+        },
+        "sceneOutsideDockPx2": 959728
+      },
+      "expanded": {
+        "viewport": [
+          1366,
+          768
+        ],
+        "canvas": {
+          "x": 274,
+          "y": 64,
+          "width": 1092,
+          "height": 704
+        },
+        "dock": {
+          "x": 0,
+          "y": 64,
+          "width": 274,
+          "height": 704
+        },
+        "sceneOutsideDockPx2": 768768
+      },
+      "elapsedMs": 2027
+    },
+    {
+      "name": "atualizar-lote",
+      "ok": true,
+      "initial": "✓\nDisponível",
+      "initialPrice": "R$ 1.000,00",
+      "status": "Venda em aberto",
+      "neighbor": "Lote 02 · Quadra D · Indústria, Comércio e Serviços",
+      "cameraDelta": 0,
+      "additionalOpenSaleVertices": 36,
+      "retainedLotBatches": 1,
+      "sameSceneCamera": true,
+      "inventoryReads": 3,
+      "elapsedMs": 7266
+    },
+    {
+      "name": "segmento",
+      "ok": true,
+      "sameScene": true,
+      "elapsedMs": 417
+    },
+    {
+      "name": "pavilhao-B10-1",
+      "ok": true,
+      "entity": "Pavilhão 7 — Agricultura Familiar / Agroindústrias",
+      "module": "Módulo 22 do Pavilhão 7",
+      "interiorControlVisibleMs": 343,
+      "returnDelta": {
+        "position": 0,
+        "target": 0
+      },
+      "resourcesAfterReturn": {
+        "geometries": 659,
+        "textures": 112,
+        "programs": 287
+      },
+      "sameCamera": true,
+      "elapsedMs": 4056
+    },
+    {
+      "name": "pavilhao-B5-2",
+      "ok": true,
+      "entity": "Pavilhão 13 — Indústria e Comércio",
+      "module": "Módulo 34 do Pavilhão 13",
+      "interiorControlVisibleMs": 335,
+      "returnDelta": {
+        "position": 0,
+        "target": 0
+      },
+      "resourcesAfterReturn": {
+        "geometries": 668,
+        "textures": 141,
+        "programs": 309
+      },
+      "sameCamera": true,
+      "elapsedMs": 4005
+    },
+    {
+      "name": "pavilhao-B3-3",
+      "ok": true,
+      "entity": "Pavilhão 12 — Indústria, Comércio e Serviços",
+      "module": "Módulo 145 do Pavilhão 12",
+      "interiorControlVisibleMs": 311,
+      "returnDelta": {
+        "position": 0,
+        "target": 0
+      },
+      "resourcesAfterReturn": {
+        "geometries": 667,
+        "textures": 143,
+        "programs": 326
+      },
+      "sameCamera": true,
+      "elapsedMs": 3591
+    },
+    {
+      "name": "pavilhao-B10-4",
+      "ok": true,
+      "entity": "Pavilhão 7 — Agricultura Familiar / Agroindústrias",
+      "module": "Módulo 22 do Pavilhão 7",
+      "interiorControlVisibleMs": 176,
+      "returnDelta": {
+        "position": 0,
+        "target": 0
+      },
+      "resourcesAfterReturn": {
+        "geometries": 660,
+        "textures": 145,
+        "programs": 330
+      },
+      "sameCamera": true,
+      "elapsedMs": 3552
+    },
+    {
+      "name": "pavilhao-B3-5",
+      "ok": true,
+      "entity": "Pavilhão 12 — Indústria, Comércio e Serviços",
+      "module": "Módulo 145 do Pavilhão 12",
+      "interiorControlVisibleMs": 308,
+      "returnDelta": {
+        "position": 0,
+        "target": 0
+      },
+      "resourcesAfterReturn": {
+        "geometries": 661,
+        "textures": 144,
+        "programs": 328
+      },
+      "sameCamera": true,
+      "elapsedMs": 3992
+    },
+    {
+      "name": "pavilhao-B5-6",
+      "ok": true,
+      "entity": "Pavilhão 13 — Indústria e Comércio",
+      "module": "Módulo 34 do Pavilhão 13",
+      "interiorControlVisibleMs": 398,
+      "returnDelta": {
+        "position": 0,
+        "target": 0
+      },
+      "resourcesAfterReturn": {
+        "geometries": 664,
+        "textures": 144,
+        "programs": 328
+      },
+      "sameCamera": true,
+      "elapsedMs": 4191
+    },
+    {
+      "name": "pavilhao-B8-7",
+      "ok": true,
+      "entity": "Pavilhão 5: Floriculturas",
+      "module": "Módulo 25 do Pavilhão 5",
+      "interiorControlVisibleMs": 289,
+      "returnDelta": {
+        "position": 0,
+        "target": 0
+      },
+      "resourcesAfterReturn": {
+        "geometries": 670,
+        "textures": 144,
+        "programs": 331
+      },
+      "sameCamera": true,
+      "elapsedMs": 4425
+    },
+    {
+      "name": "pavilhao-B1-8",
+      "ok": true,
+      "entity": "Pavilhão 1 — Indústria, Comércio e Serviços",
+      "module": "Módulo 125 do Pavilhão 1",
+      "interiorControlVisibleMs": 539,
+      "returnDelta": {
+        "position": 0,
+        "target": 0
+      },
+      "resourcesAfterReturn": {
+        "geometries": 676,
+        "textures": 146,
+        "programs": 331
+      },
+      "sameCamera": true,
+      "elapsedMs": 5215
+    },
+    {
+      "name": "pavilhao-B2-9",
+      "ok": true,
+      "entity": "Pavilhão 14 — Artesanato e Comércio",
+      "module": "Módulo 108 do Pavilhão 14",
+      "interiorControlVisibleMs": 247,
+      "returnDelta": {
+        "position": 0,
+        "target": 0
+      },
+      "resourcesAfterReturn": {
+        "geometries": 672,
+        "textures": 145,
+        "programs": 329
+      },
+      "sameCamera": true,
+      "elapsedMs": 3724
+    },
+    {
+      "name": "pavilhao-B4-10",
+      "ok": true,
+      "entity": "Pavilhão 8 — Indústria, Comércio e Serviços",
+      "module": "Módulo 85 do Pavilhão 8",
+      "interiorControlVisibleMs": 1156,
+      "returnDelta": {
+        "position": 0,
+        "target": 0
+      },
+      "resourcesAfterReturn": {
+        "geometries": 676,
+        "textures": 145,
+        "programs": 329
+      },
+      "sameCamera": true,
+      "elapsedMs": 5661
+    },
+    {
+      "name": "pavilhao-B6-11",
+      "ok": true,
+      "entity": "Pavilhão 3 — Indústria e Comércio",
+      "module": "Módulo 90 do Pavilhão 3",
+      "interiorControlVisibleMs": 185,
+      "returnDelta": {
+        "position": 0,
+        "target": 0
+      },
+      "resourcesAfterReturn": {
+        "geometries": 680,
+        "textures": 147,
+        "programs": 329
+      },
+      "sameCamera": true,
+      "elapsedMs": 3530
+    },
+    {
+      "name": "perda-de-contexto",
+      "ok": true,
+      "events": [
+        "lost",
+        "restored"
+      ],
+      "before": {
+        "camera": "09c6b135-e302-4d44-a021-ee1bc065dc44",
+        "scene": "e0697598-d692-4f34-8220-262b9fe79325",
+        "geometry": [
+          "86fa6bab-0129-4388-9b34-73984b2d1d90"
+        ],
+        "position": [
+          0.1519325264568243,
+          10.373856799408628,
+          9.974014735740308
+        ],
+        "target": [
+          2.681049425307166,
+          0.7349560872766736,
+          21.537760095897504
+        ],
+        "buffer": [
+          1092,
+          699
+        ],
+        "dpr": 1,
+        "profile": {
+          "logicalTier": "HIGH",
+          "sceneTier": "HIGH",
+          "effectTier": "HIGH",
+          "baseDpr": 1,
+          "effectiveDpr": 1,
+          "hardwareCeiling": "ULTRA",
+          "reason": "viewport-sync"
+        },
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "health": {
+          "status": "ready",
+          "path": "post",
+          "presentedFrames": 2187,
+          "contextLosses": 0,
+          "lastErrorCode": null
+        },
+        "resources": {
+          "geometries": 680,
+          "textures": 147,
+          "programs": 329
+        },
+        "frame": 23380
+      },
+      "after": {
+        "camera": "09c6b135-e302-4d44-a021-ee1bc065dc44",
+        "scene": "e0697598-d692-4f34-8220-262b9fe79325",
+        "geometry": [
+          "86fa6bab-0129-4388-9b34-73984b2d1d90"
+        ],
+        "position": [
+          0.1519325264568243,
+          10.373856799408628,
+          9.974014735740308
+        ],
+        "target": [
+          2.681049425307166,
+          0.7349560872766736,
+          21.537760095897504
+        ],
+        "buffer": [
+          1092,
+          699
+        ],
+        "dpr": 1,
+        "profile": {
+          "logicalTier": "HIGH",
+          "sceneTier": "HIGH",
+          "effectTier": "HIGH",
+          "baseDpr": 1,
+          "effectiveDpr": 1,
+          "hardwareCeiling": "ULTRA",
+          "reason": "viewport-sync"
+        },
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "health": {
+          "status": "ready",
+          "path": "direct",
+          "presentedFrames": 2223,
+          "contextLosses": 1,
+          "lastErrorCode": null
+        },
+        "resources": {
+          "geometries": 314,
+          "textures": 121,
+          "programs": 161
+        },
+        "frame": 19
+      },
+      "elapsedMs": 2155
+    }
+  ],
+  "errors": [],
+  "browser": "158.0.8127.108",
+  "initial": {
+    "camera": "09c6b135-e302-4d44-a021-ee1bc065dc44",
+    "scene": "e0697598-d692-4f34-8220-262b9fe79325",
+    "geometry": [
+      "86fa6bab-0129-4388-9b34-73984b2d1d90"
+    ],
+    "position": [
+      3.812713028754711,
+      109.95625551758472,
+      104.27856305241929
+    ],
+    "target": [
+      -2.2546344999999945,
+      0.744,
+      -0.3831818185993967
+    ],
+    "buffer": [
+      1366,
+      704
+    ],
+    "dpr": 1,
+    "profile": {
+      "logicalTier": "HIGH",
+      "sceneTier": "HIGH",
+      "effectTier": "HIGH",
+      "baseDpr": 1,
+      "effectiveDpr": 1,
+      "hardwareCeiling": "ULTRA",
+      "reason": "viewport-sync"
+    },
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "health": {
+      "status": "ready",
+      "path": "direct",
+      "presentedFrames": 1,
+      "contextLosses": 0,
+      "lastErrorCode": null
+    },
+    "resources": {
+      "geometries": 621,
+      "textures": 109,
+      "programs": 127
+    },
+    "frame": 86
+  },
+  "retired": [],
+  "mutations": 0
+}
