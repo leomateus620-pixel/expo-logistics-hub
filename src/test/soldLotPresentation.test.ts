@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { safeLotAnchor, lotPointClearance, placeSoldLock, soldLotSurfaceColor, isSoldLot } from '@/features/commercial-map/utils/soldLotPresentation';
 import { createSoldLockGeometry } from '@/features/commercial-map/utils/soldLockGeometry';
 import { OFFICIAL_REFERENCE_DATA } from '@/features/commercial-map/data/officialReference2026';
+import { distanceToSegment, pointInPolygon, SPATIAL_EPSILON } from '@/features/commercial-map/utils/spatialSurface';
 import { STATUS_CONFIG } from '@/features/commercial-map/constants';
 import type { Coordinate } from '@/features/commercial-map/types';
 
@@ -26,6 +27,25 @@ describe('official SOLD presentation', () => {
     const [x,y,z] = placement.position;
     expect(lotPointClearance([x,z], [rectangle,hole], [building])).toBeGreaterThan(placement.scale * 0.7);
     expect(y).toBeCloseTo(2.543);
+  });
+  it('matches inclusive cadastral clearance at outer edges, holes and obstacles', () => {
+    const outer: Coordinate[] = [[0, 0], [8, 0], [8, 4], [4, 4], [4, 8], [0, 8], [0, 0]];
+    const hole: Coordinate[] = [[2, 2], [2, 3], [3, 3], [3, 2], [2, 2]];
+    const obstacle: Coordinate[] = [[0, 4], [2, 4], [2, 5], [0, 5]];
+    const points: Coordinate[] = [[9, 1], [4.5, 4.5], [3.5, 3.5], [2.5, 2.5], [1, 4.5]];
+    for (const edge of [0, 2, 4, 8]) {
+      for (const offset of [-2, -0.5, 0, 0.5, 2]) points.push([edge + offset * SPATIAL_EPSILON, 2.5]);
+    }
+    for (const shell of [outer, outer.slice().reverse()]) {
+      for (const point of points) {
+        const inside = pointInPolygon(point, shell) && !pointInPolygon(point, hole) && !pointInPolygon(point, obstacle);
+        const distance = Math.min(...[shell, hole, obstacle].flatMap(ring => ring.map((a, i) =>
+          distanceToSegment(point, a, ring[(i + 1) % ring.length]))));
+        const actual = lotPointClearance(point, [shell, hole], [obstacle]);
+        expect(Math.sign(actual)).toBe(Math.sign((inside ? 1 : -1) * distance));
+        expect(Math.abs(actual)).toBeCloseTo(distance, 12);
+      }
+    }
   });
   it('scales down for tiny/narrow lots instead of expanding beyond their boundaries', () => {
     for (const width of [0.01, 0.1, 1, 10, 100]) {
