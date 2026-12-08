@@ -4,7 +4,7 @@ A entrada exercitada foi `/parque-completo`. O navegador abriu uma sessão anôn
 
 ## Aparência nas três escalas
 
-As capturas comparam a base `4b971b9a` com a revisão visual `8cbc9248`. Cada imagem preserva os 1.366 × 768 pixels de cada captura. A base ocupa a metade esquerda e a candidata, a direita. O canvas público mede 1.366 × 695 pixels. A câmera usa FOV de 38°, DPR 1, Natural quente, dia, qualidade HIGH fixada depois do primeiro gesto e o caminho de renderização direto do Parque Completo. Os cabeçalhos e controles mantêm a altura própria de cada produto.
+As capturas comparam a base `4b971b9a` com a candidata `7932a2c3`. Cada imagem preserva os 1.366 × 768 pixels de cada captura. A base ocupa a metade esquerda e a candidata, a direita. O canvas público mede 1.366 × 695 pixels. A câmera usa FOV de 38°, DPR 1, Natural quente, dia, qualidade HIGH fixada depois do primeiro gesto e o caminho de renderização direto do Parque Completo. Os cabeçalhos e controles mantêm a altura própria de cada produto.
 
 | Pose | Comparação |
 | --- | --- |
@@ -27,7 +27,7 @@ O vídeo acompanha a abertura de uma ficha pelo teclado, o acesso pelo diretóri
 | Links dedicados, base e combinado com `03ef9da1`, mesmo snapshot de escopo | Três áreas e oito pavilhões com câmera, Lista e ficha idênticas. Todos passaram o limite de 3% de pixels com diferença de canal acima de 8 e média abaixo de 1,5. A maior diferença ocorreu no P14 (1,8843%; média 0,8002). [Onze comparações](dedicados.json) |
 | WebKit 26.5, aparelho móvel emulado no Mac, build local da candidata | Ficha em Lista com toque e rotação de 390 × 844 para 844 × 390. O botão Fechar mediu 44 × 44 pixels CSS e permaneceu visível em ambos os tamanhos. [Geometria observada](webkit-list.json) |
 | PostgreSQL isolado, dados sintéticos | As projeções anônimas, chaves de revisão e regras de expiração passaram em PGlite 0.3.15. Em oito conexões PostgreSQL simultâneas, a emissão retornou o mesmo QR vigente e o código expirado continuou expirado. [Saída das suítes](sql.txt) |
-| Build da candidata em loopback com RPCs reais da publicação, Chrome anônimo (build combinado com `03ef9da1`) | Os quatro RPCs de leitura responderam 200. A ficha externa, recarga, interior do Pavilhão 13, detalhe do módulo, retorno e Lista com 277 itens passaram. Os contadores de visitas foram interceptados e o relatório guarda apenas nomes das operações e seus resultados. [Verificação integrada](live-candidate.json) |
+| Build da candidata em loopback com RPCs reais da publicação, Chrome anônimo (revisão `7932a2c3`) | Os quatro RPCs de leitura responderam 200. A ficha externa, recarga, interior do Pavilhão 13, detalhe do módulo, retorno e Lista com 277 itens passaram. Os contadores de visitas foram interceptados e o relatório guarda apenas nomes das operações e seus resultados. [Verificação integrada](live-candidate.json) |
 | Serviço publicado, Chrome anônimo, 7 de dezembro de 2026 às 21h18, horário de Brasília | O arquivo de entrada observado foi `/assets/index-D3QXaAcC.js`. A Lista mostrou 277 espaços externos. Ficha, link direto para a Lista do Pavilhão 13 com 104 espaços e retorno funcionaram. A versão Git da publicação não é exposta pelo HTML. [Requisições e contagens](public-published.json) |
 
 As contagens do ensaio correspondem ao fixture e ao horário da leitura do ambiente publicado. Nenhuma delas determina acesso no aplicativo.

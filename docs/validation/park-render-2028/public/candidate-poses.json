@@ -1,5 +1,5 @@
 {
-  "revision": "8cbc9248",
+  "revision": "7932a2c3",
   "browser": "158.0.8127.108",
   "environment": "local production build, synthetic anonymous RPC",
   "views": [
@@ -42,13 +42,13 @@
       "health": {
         "status": "ready",
         "path": "direct",
-        "presentedFrames": 412,
+        "presentedFrames": 719,
         "contextLosses": 0,
         "lastErrorCode": null
       },
       "visiblePins": 5,
       "calls": 850,
-      "triangles": 629543,
+      "triangles": 629471,
       "textures": 112,
       "geometries": 606,
       "programs": 150
@@ -92,13 +92,13 @@
       "health": {
         "status": "ready",
         "path": "direct",
-        "presentedFrames": 473,
+        "presentedFrames": 778,
         "contextLosses": 0,
         "lastErrorCode": null
       },
       "visiblePins": 0,
       "calls": 690,
-      "triangles": 615404,
+      "triangles": 615356,
       "textures": 113,
       "geometries": 611,
       "programs": 150
@@ -142,7 +142,7 @@
       "health": {
         "status": "ready",
         "path": "direct",
-        "presentedFrames": 473,
+        "presentedFrames": 778,
         "contextLosses": 0,
         "lastErrorCode": null
       },
