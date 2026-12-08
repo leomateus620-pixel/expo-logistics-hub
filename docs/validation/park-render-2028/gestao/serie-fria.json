@@ -1,0 +1,6195 @@
+{
+  "fixtureSHA256": "555fdb874e0af1b336089d62b24ce5bdd82297de409a5acd3116f4fa1adde567",
+  "revisions": {
+    "base": "4b971b9a",
+    "final": "7932a2c3"
+  },
+  "comparisons": {
+    "base": {
+      "n": 10,
+      "metrics": {
+        "shell": {
+          "median": 1047,
+          "p25": 1038.2,
+          "p75": 1108.1,
+          "min": 1011,
+          "max": 1205.3
+        },
+        "firstUsefulDraw": {
+          "median": 5440.3,
+          "p25": 5395.9,
+          "p75": 5480.9,
+          "min": 5331.3,
+          "max": 6099.6
+        },
+        "interactive": {
+          "median": 5466.6,
+          "p25": 5417.1,
+          "p75": 5515.2,
+          "min": 5366.9,
+          "max": 6126.1
+        },
+        "loaderClosed": {
+          "median": 5473.9,
+          "p25": 5424.5,
+          "p75": 5522.9,
+          "min": 5373.8,
+          "max": 6134.4
+        },
+        "firstGestureVisible": {
+          "median": 5537.9,
+          "p25": 5507.9,
+          "p75": 5586.5,
+          "min": 5438,
+          "max": 6242.4
+        },
+        "gesture": {
+          "median": 30.8,
+          "p25": 30.2,
+          "p75": 31.4,
+          "min": 29.8,
+          "max": 54.7
+        },
+        "clickToSheet": {
+          "median": 129.3,
+          "p25": 128.8,
+          "p75": 130.9,
+          "min": 127.2,
+          "max": 146.4
+        },
+        "clickToPriceObserved": {
+          "median": 179.7,
+          "p25": 178.4,
+          "p75": 195.8,
+          "min": 178.1,
+          "max": 211.5
+        },
+        "fromDataToFirstScene": {
+          "median": 1555.6,
+          "p25": 1540.6,
+          "p75": 1567.4,
+          "min": 1526.5,
+          "max": 1862.1
+        },
+        "scene": {
+          "median": 1143,
+          "p25": 1128,
+          "p75": 1153,
+          "min": 1118,
+          "max": 1450
+        },
+        "data": {
+          "median": 1056,
+          "p25": 1052,
+          "p75": 1059,
+          "min": 1043,
+          "max": 1065
+        },
+        "module": {
+          "median": 981.5,
+          "p25": 975,
+          "p75": 1024,
+          "min": 968,
+          "max": 1048
+        },
+        "rendererModule": {
+          "median": 1396,
+          "p25": 1394,
+          "p75": 1399,
+          "min": 1392,
+          "max": 1403
+        },
+        "webgl": {
+          "median": 3,
+          "p25": 3,
+          "p75": 3,
+          "min": 3,
+          "max": 3
+        },
+        "compile": {
+          "median": 112.5,
+          "p25": 110,
+          "p75": 117,
+          "min": 107,
+          "max": 171
+        },
+        "upload": {
+          "median": 127.5,
+          "p25": 126,
+          "p75": 132,
+          "min": 122,
+          "max": 139
+        },
+        "afterReadyToHydrated": {
+          "median": 9751.3,
+          "p25": 9406.8,
+          "p75": 10609.9,
+          "min": 8226.3,
+          "max": 11959.3
+        },
+        "long50": {
+          "median": 2,
+          "p25": 2,
+          "p75": 2,
+          "min": 2,
+          "max": 2
+        },
+        "long100": {
+          "median": 1,
+          "p25": 1,
+          "p75": 1,
+          "min": 1,
+          "max": 1
+        },
+        "maxTask": {
+          "median": 1242.5,
+          "p25": 1229,
+          "p75": 1248,
+          "min": 1217,
+          "max": 1595
+        },
+        "orbitP50": {
+          "median": 16.7,
+          "p25": 16.7,
+          "p75": 16.7,
+          "min": 16.7,
+          "max": 16.7
+        },
+        "orbitP95": {
+          "median": 16.8,
+          "p25": 16.7,
+          "p75": 16.8,
+          "min": 16.7,
+          "max": 16.8
+        },
+        "orbitMax": {
+          "median": 16.8,
+          "p25": 16.8,
+          "p75": 16.8,
+          "min": 16.8,
+          "max": 16.8
+        },
+        "orbitOver50": {
+          "median": 0,
+          "p25": 0,
+          "p75": 0,
+          "min": 0,
+          "max": 0
+        },
+        "completedTransferBytes": {
+          "median": 2509252,
+          "p25": 2509252,
+          "p75": 2509252,
+          "min": 2509252,
+          "max": 2509252
+        },
+        "completedEncodedBytes": {
+          "median": 2702632,
+          "p25": 2702632,
+          "p75": 2702632,
+          "min": 2702632,
+          "max": 2702632
+        },
+        "completedRequests": {
+          "median": 172,
+          "p25": 172,
+          "p75": 172,
+          "min": 172,
+          "max": 172
+        },
+        "calls": {
+          "median": 865,
+          "p25": 864,
+          "p75": 868,
+          "min": 859,
+          "max": 870
+        },
+        "triangles": {
+          "median": 807868,
+          "p25": 807856,
+          "p75": 808084,
+          "min": 807824,
+          "max": 809106
+        },
+        "programs": {
+          "median": 282,
+          "p25": 282,
+          "p75": 282,
+          "min": 282,
+          "max": 282
+        },
+        "geometries": {
+          "median": 623,
+          "p25": 623,
+          "p75": 623,
+          "min": 622,
+          "max": 624
+        },
+        "textures": {
+          "median": 139,
+          "p25": 139,
+          "p75": 139,
+          "min": 139,
+          "max": 139
+        }
+      }
+    },
+    "final": {
+      "n": 10,
+      "metrics": {
+        "shell": {
+          "median": 1145.8,
+          "p25": 1122.6,
+          "p75": 1225.8,
+          "min": 1033.5,
+          "max": 1805.9
+        },
+        "firstUsefulDraw": {
+          "median": 5367,
+          "p25": 5246,
+          "p75": 5640.5,
+          "min": 5185,
+          "max": 5875.3
+        },
+        "interactive": {
+          "median": 5392,
+          "p25": 5280.4,
+          "p75": 5676.3,
+          "min": 5211.5,
+          "max": 5898.1
+        },
+        "loaderClosed": {
+          "median": 5400,
+          "p25": 5287.7,
+          "p75": 5683.4,
+          "min": 5218.7,
+          "max": 5905.3
+        },
+        "firstGestureVisible": {
+          "median": 5462.8,
+          "p25": 5350.9,
+          "p75": 5748.1,
+          "min": 5282.2,
+          "max": 5969
+        },
+        "gesture": {
+          "median": 30.5,
+          "p25": 29.8,
+          "p75": 30.7,
+          "min": 29,
+          "max": 31.2
+        },
+        "clickToSheet": {
+          "median": 130.2,
+          "p25": 129.2,
+          "p75": 139.8,
+          "min": 128.6,
+          "max": 146.6
+        },
+        "clickToPriceObserved": {
+          "median": 179.6,
+          "p25": 179,
+          "p75": 195.3,
+          "min": 177.7,
+          "max": 212.6
+        },
+        "fromDataToFirstScene": {
+          "median": 1265.4,
+          "p25": 1248.8,
+          "p75": 1358,
+          "min": 1240.5,
+          "max": 1661.8
+        },
+        "scene": {
+          "median": 843.5,
+          "p25": 835,
+          "p75": 937,
+          "min": 831,
+          "max": 1225
+        },
+        "data": {
+          "median": 1051.5,
+          "p25": 1042,
+          "p75": 1059,
+          "min": 1040,
+          "max": 1068
+        },
+        "module": {
+          "median": 989,
+          "p25": 979,
+          "p75": 992,
+          "min": 972,
+          "max": 1023
+        },
+        "rendererModule": {
+          "median": 1399.5,
+          "p25": 1398,
+          "p75": 1402,
+          "min": 1390,
+          "max": 1407
+        },
+        "webgl": {
+          "median": 3,
+          "p25": 3,
+          "p75": 3,
+          "min": 3,
+          "max": 4
+        },
+        "compile": {
+          "median": 626.5,
+          "p25": 584,
+          "p75": 710,
+          "min": 163,
+          "max": 723
+        },
+        "upload": {
+          "median": 148,
+          "p25": 144,
+          "p75": 152,
+          "min": 138,
+          "max": 156
+        },
+        "afterReadyToHydrated": {
+          "median": 9242.4,
+          "p25": 8524.4,
+          "p75": 9722.7,
+          "min": 8458.9,
+          "max": 9808.9
+        },
+        "long50": {
+          "median": 2,
+          "p25": 2,
+          "p75": 2,
+          "min": 2,
+          "max": 2
+        },
+        "long100": {
+          "median": 1,
+          "p25": 1,
+          "p75": 1,
+          "min": 1,
+          "max": 1
+        },
+        "maxTask": {
+          "median": 941.5,
+          "p25": 929,
+          "p75": 1052,
+          "min": 926,
+          "max": 1355
+        },
+        "orbitP50": {
+          "median": 16.7,
+          "p25": 16.7,
+          "p75": 16.7,
+          "min": 16.7,
+          "max": 16.7
+        },
+        "orbitP95": {
+          "median": 16.7,
+          "p25": 16.7,
+          "p75": 16.8,
+          "min": 16.7,
+          "max": 16.8
+        },
+        "orbitMax": {
+          "median": 16.8,
+          "p25": 16.8,
+          "p75": 16.8,
+          "min": 16.8,
+          "max": 16.8
+        },
+        "orbitOver50": {
+          "median": 0,
+          "p25": 0,
+          "p75": 0,
+          "min": 0,
+          "max": 0
+        },
+        "completedTransferBytes": {
+          "median": 2507859,
+          "p25": 2507859,
+          "p75": 2507859,
+          "min": 2507859,
+          "max": 2507859
+        },
+        "completedEncodedBytes": {
+          "median": 2700939,
+          "p25": 2700939,
+          "p75": 2700939,
+          "min": 2700939,
+          "max": 2700939
+        },
+        "completedRequests": {
+          "median": 173,
+          "p25": 173,
+          "p75": 173,
+          "min": 173,
+          "max": 173
+        },
+        "calls": {
+          "median": 867,
+          "p25": 865,
+          "p75": 870,
+          "min": 864,
+          "max": 870
+        },
+        "triangles": {
+          "median": 807862,
+          "p25": 807824,
+          "p75": 808072,
+          "min": 807824,
+          "max": 808084
+        },
+        "programs": {
+          "median": 286,
+          "p25": 286,
+          "p75": 286,
+          "min": 286,
+          "max": 286
+        },
+        "geometries": {
+          "median": 623,
+          "p25": 622,
+          "p75": 623,
+          "min": 622,
+          "max": 623
+        },
+        "textures": {
+          "median": 140,
+          "p25": 140,
+          "p75": 140,
+          "min": 140,
+          "max": 140
+        }
+      }
+    }
+  },
+  "paired": {
+    "scene": {
+      "candidateFaster": 9,
+      "n": 10,
+      "medianDifferenceMs": -295.5,
+      "p25": -306,
+      "p75": -210
+    },
+    "fromDataToFirstScene": {
+      "candidateFaster": 9,
+      "n": 10,
+      "medianDifferenceMs": -292.5,
+      "p25": -304.5,
+      "p75": -205.3
+    },
+    "firstGestureVisible": {
+      "candidateFaster": 7,
+      "n": 10,
+      "medianDifferenceMs": -100.1,
+      "p25": -216,
+      "p75": 196.1
+    },
+    "gesture": {
+      "candidateFaster": 5,
+      "n": 10,
+      "medianDifferenceMs": -0.2,
+      "p25": -1,
+      "p75": 0.4
+    },
+    "clickToSheet": {
+      "candidateFaster": 4,
+      "n": 10,
+      "medianDifferenceMs": 0.9,
+      "p25": -0.5,
+      "p75": 2.4
+    },
+    "afterReadyToHydrated": {
+      "candidateFaster": 8,
+      "n": 10,
+      "medianDifferenceMs": -726.1,
+      "p25": -1433.3,
+      "p75": -148
+    }
+  },
+  "runs": [
+    {
+      "run": "01-base",
+      "browser": "158.0.8127.108",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "viewport": [
+        1366,
+        768
+      ],
+      "network": "8 Mb/s down, 2 Mb/s up, 35 ms (app and fixture API)",
+      "canvas": [
+        1366,
+        704
+      ],
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "tier": "HIGH",
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "contextLosses": 0,
+      "metrics": {
+        "shell": 1046.4000000022352,
+        "firstUsefulDraw": 5395.900000002235,
+        "interactive": 5417.10000000149,
+        "loaderClosed": 5424.5,
+        "firstGestureVisible": 5507.900000002235,
+        "gesture": 30.800000000745058,
+        "clickToSheet": 130.90000000223517,
+        "clickToPriceObserved": 179.30000000074506,
+        "fromDataToFirstScene": 1547.300000000745,
+        "scene": 1139,
+        "data": 1059,
+        "module": 971,
+        "rendererModule": 1396,
+        "webgl": 3,
+        "compile": 117,
+        "upload": 126,
+        "afterReadyToHydrated": 8226.300000000745,
+        "long50": 2,
+        "long100": 1,
+        "maxTask": 1242,
+        "orbitP50": 16.69999999999891,
+        "orbitP95": 16.799999999999272,
+        "orbitMax": 16.80000000000109,
+        "orbitOver50": 0,
+        "completedTransferBytes": 2509252,
+        "completedEncodedBytes": 2702632,
+        "completedRequests": 172,
+        "calls": 865,
+        "triangles": 807868,
+        "programs": 282,
+        "geometries": 623,
+        "textures": 139
+      },
+      "retiredProgramRecovered": true,
+      "timeline": {
+        "module-requested": 1041.4000000022352,
+        "b12-worker:start": 1041.6000000014901,
+        "b12-worker-geometry": 1847.199999999255,
+        "b12-worker-contact": 1847.300000000745,
+        "b12-worker:end": 1847.300000000745,
+        "module-ready": 2012,
+        "route-data:source": 2015,
+        "route-data-wait:start": 2015,
+        "essential-data:start": 2016,
+        "route-mounted": 2069.400000002235,
+        "inventory-transformation:start": 3063,
+        "inventory-transformation:end": 3074.900000002235,
+        "essential-data:end": 3075.10000000149,
+        "essential-data:ok": 3075.10000000149,
+        "route-data-wait:end": 3083.10000000149,
+        "b12-worker:cached": 3160.10000000149,
+        "renderer-module-requested": 3160.10000000149,
+        "essential-data:cached": 3166.199999999255,
+        "renderer-module-ready": 3465.800000000745,
+        "webgl-context:start": 3471.5,
+        "webgl-context:end": 3474.699999999255,
+        "critical-scene:start": 3483.400000002235,
+        "controls-created": 4713.199999999255,
+        "first-frame-requested": 4713.900000002235,
+        "program-retired": 4741.199999999255,
+        "essential-scene:automatic-recovery": 4741.60000000149,
+        "critical-scene:end": 4741.800000000745,
+        "compile-direct:start": 4742.900000002235,
+        "compile-direct-js": 4747,
+        "compile-direct:end": 5215.10000000149,
+        "texture-upload:programs-ready": 5215.199999999255,
+        "texture-upload:start": 5225,
+        "texture-upload:end": 5350.5,
+        "essential-scene:prepared": 5350.900000002235,
+        "first-draw": 5395.900000002235,
+        "commercial-map-ready": 5417,
+        "first-interactive": 5417.10000000149,
+        "secondary-hydration-complete": 13650.800000000745
+      },
+      "backend": [
+        [
+          "fenasoja_session_status",
+          950.1,
+          993.3,
+          41
+        ],
+        [
+          "user_roles",
+          996.8,
+          1038.4,
+          38
+        ],
+        [
+          "org_members",
+          997,
+          1039.7,
+          170
+        ],
+        [
+          "push_devices",
+          997.1,
+          1041.2,
+          22
+        ],
+        [
+          "president_map_scopes",
+          1048,
+          1095.2,
+          22
+        ],
+        [
+          "ai_workers_can_access",
+          1048.1,
+          1107,
+          25
+        ],
+        [
+          "push_devices",
+          1048.2,
+          1093.5,
+          22
+        ],
+        [
+          "commissions",
+          1048.4,
+          1096.7,
+          22
+        ],
+        [
+          "commission_responsibles",
+          1048.5,
+          1098.2,
+          22
+        ],
+        [
+          "commission_people",
+          1048.6,
+          1099.8,
+          22
+        ],
+        [
+          "commercial_map_user_preferences",
+          2021,
+          2059.8,
+          22
+        ],
+        [
+          "expire_commercial_reservations",
+          2021.6,
+          2064.2,
+          21
+        ],
+        [
+          "map_projects",
+          2021.8,
+          2061.1,
+          342
+        ],
+        [
+          "president_map_scopes",
+          2073.6,
+          2118.3,
+          22
+        ],
+        [
+          "commercial_map_revision",
+          2073.9,
+          2122.8,
+          45
+        ],
+        [
+          "map_calibrations",
+          2123.8,
+          2162.9,
+          24
+        ],
+        [
+          "map_layers",
+          2123.8,
+          2164.7,
+          919
+        ],
+        [
+          "map_entities",
+          2124.1,
+          2768,
+          97658
+        ],
+        [
+          "map_entity_geometries",
+          2124.2,
+          2569.7,
+          58759
+        ],
+        [
+          "commercial_lots",
+          2124.4,
+          2586.2,
+          62639
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2124.5,
+          2517.4,
+          48858
+        ],
+        [
+          "commercial_lots",
+          2124.7,
+          2212.7,
+          67
+        ],
+        [
+          "map_segments",
+          2124.7,
+          2215.7,
+          22
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2521.3,
+          2682.2,
+          22544
+        ],
+        [
+          "map_entity_geometries",
+          2575.4,
+          2787.2,
+          32986
+        ],
+        [
+          "commercial_lots",
+          2589.9,
+          2782.8,
+          29059
+        ],
+        [
+          "map_entities",
+          2779.5,
+          3007.8,
+          63200
+        ],
+        [
+          "commercial_map_revision",
+          3017.4,
+          3062,
+          45
+        ],
+        [
+          "commercial_map_revision",
+          3173.8,
+          3223.8,
+          45
+        ],
+        [
+          "commercial_map_lot_buyers",
+          3173.9,
+          3229.7,
+          22
+        ]
+      ]
+    },
+    {
+      "run": "01-final",
+      "browser": "158.0.8127.108",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "viewport": [
+        1366,
+        768
+      ],
+      "network": "8 Mb/s down, 2 Mb/s up, 35 ms (app and fixture API)",
+      "canvas": [
+        1366,
+        704
+      ],
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "tier": "HIGH",
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "contextLosses": 0,
+      "metrics": {
+        "shell": 1122.6000000014901,
+        "firstUsefulDraw": 5185,
+        "interactive": 5211.5,
+        "loaderClosed": 5218.699999999255,
+        "firstGestureVisible": 5282.199999999255,
+        "gesture": 30.5,
+        "clickToSheet": 129.80000000074506,
+        "clickToPriceObserved": 179.80000000074506,
+        "fromDataToFirstScene": 1274.5,
+        "scene": 845,
+        "data": 1041,
+        "module": 972,
+        "rendererModule": 1402,
+        "webgl": 3,
+        "compile": 574,
+        "upload": 153,
+        "afterReadyToHydrated": 9808.900000002235,
+        "long50": 2,
+        "long100": 1,
+        "maxTask": 947,
+        "orbitP50": 16.69999999999891,
+        "orbitP95": 16.700000000000728,
+        "orbitMax": 16.799999999999272,
+        "orbitOver50": 0,
+        "completedTransferBytes": 2507859,
+        "completedEncodedBytes": 2700939,
+        "completedRequests": 173,
+        "calls": 865,
+        "triangles": 807868,
+        "programs": 286,
+        "geometries": 623,
+        "textures": 140
+      },
+      "retiredProgramRecovered": false,
+      "timeline": {
+        "module-requested": 1115.4000000022352,
+        "b12-worker:start": 1115.5,
+        "b12-worker-geometry": 1919.5,
+        "b12-worker-contact": 1919.5,
+        "b12-worker:end": 1919.5,
+        "module-ready": 2086.900000002235,
+        "route-data:source": 2089.699999999255,
+        "route-data-wait:start": 2089.699999999255,
+        "essential-data:start": 2090.699999999255,
+        "route-mounted": 2140.800000000745,
+        "inventory-transformation:start": 3127.699999999255,
+        "inventory-transformation:end": 3132.10000000149,
+        "essential-data:end": 3132.10000000149,
+        "essential-data:ok": 3132.10000000149,
+        "route-data-wait:end": 3134.699999999255,
+        "b12-worker:cached": 3193.300000000745,
+        "renderer-module-requested": 3193.300000000745,
+        "essential-data:cached": 3199.5,
+        "renderer-module-ready": 3543.300000000745,
+        "webgl-context:start": 3549.400000002235,
+        "webgl-context:end": 3552.5,
+        "critical-scene:start": 3561.60000000149,
+        "critical-scene:end": 4406.900000002235,
+        "compile-direct:start": 4408.900000002235,
+        "compile-direct-js": 4492.900000002235,
+        "controls-created": 4497.300000000745,
+        "first-frame-requested": 4498,
+        "compile-direct:end": 4983.10000000149,
+        "texture-upload:programs-ready": 4983.10000000149,
+        "texture-upload:start": 4991.800000000745,
+        "texture-upload:end": 5144.900000002235,
+        "essential-scene:prepared": 5145.400000002235,
+        "first-draw": 5185,
+        "commercial-map-ready": 5211.400000002235,
+        "first-interactive": 5211.5,
+        "secondary-hydration-complete": 15027.60000000149
+      },
+      "backend": [
+        [
+          "fenasoja_session_status",
+          1027.4,
+          1070.4,
+          41
+        ],
+        [
+          "user_roles",
+          1074,
+          1111.1,
+          38
+        ],
+        [
+          "org_members",
+          1074.2,
+          1112.8,
+          170
+        ],
+        [
+          "push_devices",
+          1074.3,
+          1114.1,
+          22
+        ],
+        [
+          "president_map_scopes",
+          1125,
+          1172.5,
+          22
+        ],
+        [
+          "ai_workers_can_access",
+          1125.2,
+          1183.1,
+          25
+        ],
+        [
+          "push_devices",
+          1125.3,
+          1169.5,
+          22
+        ],
+        [
+          "commissions",
+          1125.4,
+          1174.2,
+          22
+        ],
+        [
+          "commission_responsibles",
+          1125.7,
+          1175.6,
+          22
+        ],
+        [
+          "commission_people",
+          1125.8,
+          1177.1,
+          22
+        ],
+        [
+          "commercial_map_user_preferences",
+          2096,
+          2134,
+          22
+        ],
+        [
+          "expire_commercial_reservations",
+          2096.7,
+          2138.6,
+          21
+        ],
+        [
+          "map_projects",
+          2096.8,
+          2135.6,
+          342
+        ],
+        [
+          "president_map_scopes",
+          2144.2,
+          2189.3,
+          22
+        ],
+        [
+          "commercial_map_revision",
+          2145.5,
+          2192.5,
+          45
+        ],
+        [
+          "map_calibrations",
+          2193.7,
+          2233.1,
+          24
+        ],
+        [
+          "map_layers",
+          2193.7,
+          2234.5,
+          919
+        ],
+        [
+          "map_entities",
+          2193.9,
+          2837.7,
+          97658
+        ],
+        [
+          "map_entity_geometries",
+          2194,
+          2639.6,
+          58759
+        ],
+        [
+          "commercial_lots",
+          2194.4,
+          2656.1,
+          62639
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2194.5,
+          2588.7,
+          48858
+        ],
+        [
+          "commercial_lots",
+          2194.7,
+          2284.1,
+          67
+        ],
+        [
+          "map_segments",
+          2194.9,
+          2285.6,
+          22
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2592.2,
+          2753.7,
+          22544
+        ],
+        [
+          "map_entity_geometries",
+          2646.7,
+          2858.6,
+          32986
+        ],
+        [
+          "commercial_lots",
+          2659.6,
+          2851.2,
+          29059
+        ],
+        [
+          "map_entities",
+          2850.1,
+          3077.5,
+          63200
+        ],
+        [
+          "commercial_map_revision",
+          3081.8,
+          3127.2,
+          45
+        ],
+        [
+          "commercial_map_revision",
+          3207,
+          3253.1,
+          45
+        ],
+        [
+          "commercial_map_lot_buyers",
+          3207.4,
+          3259.1,
+          22
+        ]
+      ]
+    },
+    {
+      "run": "02-base",
+      "browser": "158.0.8127.108",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "viewport": [
+        1366,
+        768
+      ],
+      "network": "8 Mb/s down, 2 Mb/s up, 35 ms (app and fixture API)",
+      "canvas": [
+        1366,
+        704
+      ],
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "tier": "HIGH",
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "contextLosses": 0,
+      "metrics": {
+        "shell": 1089.1000000014901,
+        "firstUsefulDraw": 5431.39999999851,
+        "interactive": 5467,
+        "loaderClosed": 5474.199999999255,
+        "firstGestureVisible": 5538.39999999851,
+        "gesture": 30.899999998509884,
+        "clickToSheet": 129.29999999701977,
+        "clickToPriceObserved": 195.79999999701977,
+        "fromDataToFirstScene": 1551.199999999255,
+        "scene": 1136,
+        "data": 1052,
+        "module": 980,
+        "rendererModule": 1397,
+        "webgl": 3,
+        "compile": 107,
+        "upload": 126,
+        "afterReadyToHydrated": 8809.699999999255,
+        "long50": 2,
+        "long100": 1,
+        "maxTask": 1229,
+        "orbitP50": 16.69999999999891,
+        "orbitP95": 16.700000000000728,
+        "orbitMax": 16.80000000000109,
+        "orbitOver50": 0,
+        "completedTransferBytes": 2509252,
+        "completedEncodedBytes": 2702632,
+        "completedRequests": 172,
+        "calls": 870,
+        "triangles": 807824,
+        "programs": 282,
+        "geometries": 622,
+        "textures": 139
+      },
+      "retiredProgramRecovered": true,
+      "timeline": {
+        "module-requested": 1081.5,
+        "b12-worker:start": 1081.6000000014901,
+        "b12-worker-geometry": 1890.800000000745,
+        "b12-worker-contact": 1890.800000000745,
+        "b12-worker:end": 1890.800000000745,
+        "module-ready": 2061.199999999255,
+        "route-data:source": 2064.300000000745,
+        "route-data-wait:start": 2064.300000000745,
+        "essential-data:start": 2065.39999999851,
+        "route-mounted": 2117.300000000745,
+        "inventory-transformation:start": 3105,
+        "inventory-transformation:end": 3117,
+        "essential-data:end": 3117.10000000149,
+        "essential-data:ok": 3117.10000000149,
+        "route-data-wait:end": 3125.300000000745,
+        "b12-worker:cached": 3203.89999999851,
+        "renderer-module-requested": 3204,
+        "essential-data:cached": 3209.89999999851,
+        "renderer-module-ready": 3514.199999999255,
+        "webgl-context:start": 3520.300000000745,
+        "webgl-context:end": 3523.5,
+        "critical-scene:start": 3532.300000000745,
+        "controls-created": 4750.300000000745,
+        "first-frame-requested": 4750.89999999851,
+        "program-retired": 4777.199999999255,
+        "essential-scene:automatic-recovery": 4777.5,
+        "critical-scene:end": 4777.699999999255,
+        "compile-direct:start": 4778.800000000745,
+        "compile-direct-js": 4783.300000000745,
+        "compile-direct:end": 5249,
+        "texture-upload:programs-ready": 5249.10000000149,
+        "texture-upload:start": 5258.5,
+        "texture-upload:end": 5384.199999999255,
+        "essential-scene:prepared": 5384.60000000149,
+        "first-draw": 5431.39999999851,
+        "commercial-map-ready": 5467,
+        "first-interactive": 5467,
+        "secondary-hydration-complete": 14283.89999999851
+      },
+      "backend": [
+        [
+          "fenasoja_session_status",
+          985.3,
+          1030.8,
+          41
+        ],
+        [
+          "user_roles",
+          1035.1,
+          1077.2,
+          38
+        ],
+        [
+          "org_members",
+          1035.5,
+          1078.7,
+          170
+        ],
+        [
+          "push_devices",
+          1035.6,
+          1080.2,
+          22
+        ],
+        [
+          "president_map_scopes",
+          1095.9,
+          1138.7,
+          22
+        ],
+        [
+          "ai_workers_can_access",
+          1096.1,
+          1152.2,
+          25
+        ],
+        [
+          "push_devices",
+          1096.2,
+          1140.2,
+          22
+        ],
+        [
+          "commissions",
+          1096.4,
+          1141.7,
+          22
+        ],
+        [
+          "commission_responsibles",
+          1096.6,
+          1143.2,
+          22
+        ],
+        [
+          "commission_people",
+          1096.8,
+          1144.7,
+          22
+        ],
+        [
+          "commercial_map_user_preferences",
+          2070.2,
+          2107.9,
+          22
+        ],
+        [
+          "expire_commercial_reservations",
+          2070.7,
+          2112.2,
+          21
+        ],
+        [
+          "map_projects",
+          2070.9,
+          2109.1,
+          342
+        ],
+        [
+          "president_map_scopes",
+          2121.4,
+          2166.3,
+          22
+        ],
+        [
+          "commercial_map_revision",
+          2121.8,
+          2170.7,
+          45
+        ],
+        [
+          "map_calibrations",
+          2171.8,
+          2211.2,
+          24
+        ],
+        [
+          "map_layers",
+          2171.9,
+          2212.5,
+          919
+        ],
+        [
+          "map_entities",
+          2172,
+          2815.6,
+          97658
+        ],
+        [
+          "map_entity_geometries",
+          2172.1,
+          2617.6,
+          58759
+        ],
+        [
+          "commercial_lots",
+          2172.4,
+          2634,
+          62639
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2172.5,
+          2565.3,
+          48858
+        ],
+        [
+          "commercial_lots",
+          2172.6,
+          2260.8,
+          67
+        ],
+        [
+          "map_segments",
+          2172.7,
+          2263.7,
+          22
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2568.9,
+          2730,
+          22544
+        ],
+        [
+          "map_entity_geometries",
+          2623.2,
+          2835.2,
+          32986
+        ],
+        [
+          "commercial_lots",
+          2638.1,
+          2830.8,
+          29059
+        ],
+        [
+          "map_entities",
+          2826.1,
+          3054.1,
+          63200
+        ],
+        [
+          "commercial_map_revision",
+          3062.3,
+          3103.9,
+          45
+        ],
+        [
+          "commercial_map_revision",
+          3217.1,
+          3265.7,
+          45
+        ],
+        [
+          "commercial_map_lot_buyers",
+          3217.1,
+          3271.7,
+          22
+        ]
+      ]
+    },
+    {
+      "run": "02-final",
+      "browser": "158.0.8127.108",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "viewport": [
+        1366,
+        768
+      ],
+      "network": "8 Mb/s down, 2 Mb/s up, 35 ms (app and fixture API)",
+      "canvas": [
+        1366,
+        704
+      ],
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "tier": "HIGH",
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "contextLosses": 0,
+      "metrics": {
+        "shell": 1805.8999999985099,
+        "firstUsefulDraw": 5875.300000000745,
+        "interactive": 5898.10000000149,
+        "loaderClosed": 5905.300000000745,
+        "firstGestureVisible": 5969,
+        "gesture": 31,
+        "clickToSheet": 128.80000000074506,
+        "clickToPriceObserved": 179.30000000074506,
+        "fromDataToFirstScene": 1246.7000000029802,
+        "scene": 835,
+        "data": 1056,
+        "module": 979,
+        "rendererModule": 1398,
+        "webgl": 3,
+        "compile": 584,
+        "upload": 156,
+        "afterReadyToHydrated": 9475.5,
+        "long50": 2,
+        "long100": 1,
+        "maxTask": 927,
+        "orbitP50": 16.69999999999891,
+        "orbitP95": 16.799999999999272,
+        "orbitMax": 16.80000000000109,
+        "orbitOver50": 0,
+        "completedTransferBytes": 2507859,
+        "completedEncodedBytes": 2700939,
+        "completedRequests": 173,
+        "calls": 864,
+        "triangles": 807856,
+        "programs": 286,
+        "geometries": 623,
+        "textures": 140
+      },
+      "retiredProgramRecovered": false,
+      "timeline": {
+        "module-requested": 1798.199999999255,
+        "b12-worker:start": 1798.300000000745,
+        "b12-worker-geometry": 2610.800000000745,
+        "b12-worker-contact": 2610.89999999851,
+        "b12-worker:end": 2610.89999999851,
+        "module-ready": 2776.800000000745,
+        "route-data:source": 2779.60000000149,
+        "route-data-wait:start": 2779.60000000149,
+        "essential-data:start": 2780.699999999255,
+        "route-mounted": 2832.699999999255,
+        "inventory-transformation:start": 3824.800000000745,
+        "inventory-transformation:end": 3836.300000000745,
+        "essential-data:end": 3836.39999999851,
+        "essential-data:ok": 3836.39999999851,
+        "route-data-wait:end": 3844.199999999255,
+        "b12-worker:cached": 3923.10000000149,
+        "renderer-module-requested": 3923.10000000149,
+        "essential-data:cached": 3929.39999999851,
+        "renderer-module-ready": 4230.300000000745,
+        "webgl-context:start": 4236.300000000745,
+        "webgl-context:end": 4239.39999999851,
+        "critical-scene:start": 4248.10000000149,
+        "critical-scene:end": 5082.699999999255,
+        "compile-direct:start": 5085.199999999255,
+        "compile-direct-js": 5159.800000000745,
+        "controls-created": 5164.199999999255,
+        "first-frame-requested": 5164.800000000745,
+        "compile-direct:end": 5668.89999999851,
+        "texture-upload:programs-ready": 5669,
+        "texture-upload:start": 5675.5,
+        "texture-upload:end": 5831.39999999851,
+        "essential-scene:prepared": 5831.89999999851,
+        "first-draw": 5875.300000000745,
+        "commercial-map-ready": 5898.10000000149,
+        "first-interactive": 5898.10000000149,
+        "secondary-hydration-complete": 15380.800000000745
+      },
+      "backend": [
+        [
+          "fenasoja_session_status",
+          1712.5,
+          1753.5,
+          41
+        ],
+        [
+          "user_roles",
+          1757.6,
+          1793.9,
+          38
+        ],
+        [
+          "org_members",
+          1757.9,
+          1795.4,
+          170
+        ],
+        [
+          "push_devices",
+          1758,
+          1797.1,
+          22
+        ],
+        [
+          "president_map_scopes",
+          1812.2,
+          1864.4,
+          22
+        ],
+        [
+          "ai_workers_can_access",
+          1812.4,
+          1868.8,
+          25
+        ],
+        [
+          "push_devices",
+          1812.5,
+          1855.7,
+          22
+        ],
+        [
+          "commissions",
+          1812.8,
+          1858.5,
+          22
+        ],
+        [
+          "commission_responsibles",
+          1812.9,
+          1860.1,
+          22
+        ],
+        [
+          "commission_people",
+          1813.1,
+          1861.6,
+          22
+        ],
+        [
+          "commercial_map_user_preferences",
+          2786.2,
+          2823,
+          22
+        ],
+        [
+          "expire_commercial_reservations",
+          2786.3,
+          2827.5,
+          21
+        ],
+        [
+          "map_projects",
+          2786.5,
+          2824.4,
+          342
+        ],
+        [
+          "president_map_scopes",
+          2836.9,
+          2882.9,
+          22
+        ],
+        [
+          "commercial_map_revision",
+          2837.3,
+          2889,
+          45
+        ],
+        [
+          "map_calibrations",
+          2890,
+          2931.1,
+          24
+        ],
+        [
+          "map_layers",
+          2890.1,
+          2932.4,
+          919
+        ],
+        [
+          "map_entities",
+          2890.3,
+          3534.2,
+          97658
+        ],
+        [
+          "map_entity_geometries",
+          2890.6,
+          3335.9,
+          58759
+        ],
+        [
+          "commercial_lots",
+          2890.6,
+          3352.6,
+          62639
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2890.7,
+          3283.4,
+          48858
+        ],
+        [
+          "commercial_lots",
+          2891,
+          2980.7,
+          67
+        ],
+        [
+          "map_segments",
+          2891.1,
+          2983.6,
+          22
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          3286,
+          3447.1,
+          22544
+        ],
+        [
+          "map_entity_geometries",
+          3342.2,
+          3553.6,
+          32986
+        ],
+        [
+          "commercial_lots",
+          3356.4,
+          3549.1,
+          29059
+        ],
+        [
+          "map_entities",
+          3545.7,
+          3774.2,
+          63200
+        ],
+        [
+          "commercial_map_revision",
+          3782.7,
+          3823.8,
+          45
+        ],
+        [
+          "commercial_map_revision",
+          3937.1,
+          3985.4,
+          45
+        ],
+        [
+          "commercial_map_lot_buyers",
+          3937.1,
+          3991.6,
+          22
+        ]
+      ]
+    },
+    {
+      "run": "03-base",
+      "browser": "158.0.8127.108",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "viewport": [
+        1366,
+        768
+      ],
+      "network": "8 Mb/s down, 2 Mb/s up, 35 ms (app and fixture API)",
+      "canvas": [
+        1366,
+        704
+      ],
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "tier": "HIGH",
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "contextLosses": 0,
+      "metrics": {
+        "shell": 1040,
+        "firstUsefulDraw": 5360.699999999255,
+        "interactive": 5381,
+        "loaderClosed": 5389.60000000149,
+        "firstGestureVisible": 5452,
+        "gesture": 31.399999998509884,
+        "clickToSheet": 128.80000000074506,
+        "clickToPriceObserved": 180,
+        "fromDataToFirstScene": 1540.5999999977648,
+        "scene": 1127,
+        "data": 1052,
+        "module": 968,
+        "rendererModule": 1400,
+        "webgl": 3,
+        "compile": 120,
+        "upload": 122,
+        "afterReadyToHydrated": 9441.099999997765,
+        "long50": 2,
+        "long100": 1,
+        "maxTask": 1233,
+        "orbitP50": 16.69999999999891,
+        "orbitP95": 16.799999999999272,
+        "orbitMax": 16.80000000000109,
+        "orbitOver50": 0,
+        "completedTransferBytes": 2509252,
+        "completedEncodedBytes": 2702632,
+        "completedRequests": 172,
+        "calls": 865,
+        "triangles": 807868,
+        "programs": 282,
+        "geometries": 623,
+        "textures": 139
+      },
+      "retiredProgramRecovered": true,
+      "timeline": {
+        "module-requested": 1032.199999999255,
+        "b12-worker:start": 1032.3999999985099,
+        "b12-worker-geometry": 1807.3999999985099,
+        "b12-worker-contact": 1807.3999999985099,
+        "b12-worker:end": 1807.3999999985099,
+        "module-ready": 2000.5,
+        "route-data:source": 2003.6000000014901,
+        "route-data-wait:start": 2003.6000000014901,
+        "essential-data:start": 2004.699999999255,
+        "route-mounted": 2052.60000000149,
+        "inventory-transformation:start": 3045,
+        "inventory-transformation:end": 3056.60000000149,
+        "essential-data:end": 3056.699999999255,
+        "essential-data:ok": 3056.800000000745,
+        "route-data-wait:end": 3065.300000000745,
+        "b12-worker:cached": 3142.5,
+        "renderer-module-requested": 3142.60000000149,
+        "essential-data:cached": 3148.699999999255,
+        "renderer-module-ready": 3452.300000000745,
+        "webgl-context:start": 3458.10000000149,
+        "webgl-context:end": 3461.199999999255,
+        "critical-scene:start": 3470.39999999851,
+        "controls-created": 4692,
+        "first-frame-requested": 4692.60000000149,
+        "program-retired": 4719.699999999255,
+        "essential-scene:automatic-recovery": 4720,
+        "critical-scene:end": 4720.199999999255,
+        "compile-direct:start": 4721.39999999851,
+        "compile-direct-js": 4727.300000000745,
+        "compile-direct:end": 5180,
+        "texture-upload:programs-ready": 5180.199999999255,
+        "texture-upload:start": 5192.800000000745,
+        "texture-upload:end": 5314.60000000149,
+        "essential-scene:prepared": 5315.10000000149,
+        "first-draw": 5360.699999999255,
+        "commercial-map-ready": 5380.89999999851,
+        "first-interactive": 5381,
+        "secondary-hydration-complete": 14830.699999999255
+      },
+      "backend": [
+        [
+          "fenasoja_session_status",
+          942.5,
+          985.8,
+          41
+        ],
+        [
+          "user_roles",
+          989.8,
+          1027.7,
+          38
+        ],
+        [
+          "org_members",
+          990,
+          1029.3,
+          170
+        ],
+        [
+          "push_devices",
+          990.2,
+          1030.8,
+          22
+        ],
+        [
+          "president_map_scopes",
+          1053.3,
+          1098.3,
+          22
+        ],
+        [
+          "ai_workers_can_access",
+          1053.5,
+          1105.8,
+          25
+        ],
+        [
+          "push_devices",
+          1053.7,
+          1093.7,
+          22
+        ],
+        [
+          "commissions",
+          1053.7,
+          1094.9,
+          22
+        ],
+        [
+          "commission_responsibles",
+          1054,
+          1099.8,
+          22
+        ],
+        [
+          "commission_people",
+          1054.2,
+          1101.3,
+          22
+        ],
+        [
+          "commercial_map_user_preferences",
+          2009.6,
+          2046,
+          22
+        ],
+        [
+          "expire_commercial_reservations",
+          2010.1,
+          2052.2,
+          21
+        ],
+        [
+          "map_projects",
+          2010.2,
+          2049.3,
+          342
+        ],
+        [
+          "president_map_scopes",
+          2056.4,
+          2104.5,
+          22
+        ],
+        [
+          "commercial_map_revision",
+          2057,
+          2110.8,
+          45
+        ],
+        [
+          "map_calibrations",
+          2111.9,
+          2152.8,
+          24
+        ],
+        [
+          "map_layers",
+          2112,
+          2154,
+          919
+        ],
+        [
+          "map_entities",
+          2112.1,
+          2755.8,
+          97658
+        ],
+        [
+          "map_entity_geometries",
+          2112.2,
+          2557.8,
+          58759
+        ],
+        [
+          "commercial_lots",
+          2112.5,
+          2574.3,
+          62639
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2112.6,
+          2505.4,
+          48858
+        ],
+        [
+          "commercial_lots",
+          2112.7,
+          2202.2,
+          67
+        ],
+        [
+          "map_segments",
+          2112.9,
+          2205.3,
+          22
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2508.8,
+          2670.2,
+          22544
+        ],
+        [
+          "map_entity_geometries",
+          2563.2,
+          2775.2,
+          32986
+        ],
+        [
+          "commercial_lots",
+          2577.9,
+          2770.7,
+          29059
+        ],
+        [
+          "map_entities",
+          2765.3,
+          2994.4,
+          63200
+        ],
+        [
+          "commercial_map_revision",
+          3003.8,
+          3044,
+          45
+        ],
+        [
+          "commercial_map_revision",
+          3156.4,
+          3205.8,
+          45
+        ],
+        [
+          "commercial_map_lot_buyers",
+          3156.5,
+          3211.8,
+          22
+        ]
+      ]
+    },
+    {
+      "run": "03-final",
+      "browser": "158.0.8127.108",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "viewport": [
+        1366,
+        768
+      ],
+      "network": "8 Mb/s down, 2 Mb/s up, 35 ms (app and fixture API)",
+      "canvas": [
+        1366,
+        704
+      ],
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "tier": "HIGH",
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "contextLosses": 0,
+      "metrics": {
+        "shell": 1143.199999999255,
+        "firstUsefulDraw": 5246,
+        "interactive": 5280.400000002235,
+        "loaderClosed": 5287.699999999255,
+        "firstGestureVisible": 5350.900000002235,
+        "gesture": 30.400000002235174,
+        "clickToSheet": 131.19999999925494,
+        "clickToPriceObserved": 179.39999999850988,
+        "fromDataToFirstScene": 1248.7999999970198,
+        "scene": 833,
+        "data": 1057,
+        "module": 991,
+        "rendererModule": 1399,
+        "webgl": 4,
+        "compile": 163,
+        "upload": 142,
+        "afterReadyToHydrated": 9025.70000000298,
+        "long50": 2,
+        "long100": 1,
+        "maxTask": 929,
+        "orbitP50": 16.69999999999891,
+        "orbitP95": 16.700000000000728,
+        "orbitMax": 16.799999999999272,
+        "orbitOver50": 0,
+        "completedTransferBytes": 2507859,
+        "completedEncodedBytes": 2700939,
+        "completedRequests": 173,
+        "calls": 868,
+        "triangles": 808084,
+        "programs": 286,
+        "geometries": 623,
+        "textures": 140
+      },
+      "retiredProgramRecovered": true,
+      "timeline": {
+        "module-requested": 1135.5,
+        "b12-worker:start": 1135.800000000745,
+        "b12-worker-geometry": 1928.300000000745,
+        "b12-worker-contact": 1928.4000000022352,
+        "b12-worker:end": 1928.4000000022352,
+        "module-ready": 2126.300000000745,
+        "route-data:source": 2129,
+        "route-data-wait:start": 2129,
+        "essential-data:start": 2130.10000000149,
+        "route-mounted": 2183.5,
+        "inventory-transformation:start": 3176.699999999255,
+        "inventory-transformation:end": 3186.60000000149,
+        "essential-data:end": 3186.800000000745,
+        "essential-data:ok": 3186.900000002235,
+        "route-data-wait:end": 3192.900000002235,
+        "b12-worker:cached": 3264.699999999255,
+        "renderer-module-requested": 3264.800000000745,
+        "essential-data:cached": 3271.5,
+        "renderer-module-ready": 3582.60000000149,
+        "webgl-context:start": 3588.60000000149,
+        "webgl-context:end": 3592.199999999255,
+        "critical-scene:start": 3602.699999999255,
+        "controls-created": 4520,
+        "first-frame-requested": 4520.5,
+        "program-retired": 4600.199999999255,
+        "essential-scene:automatic-recovery": 4600.699999999255,
+        "critical-scene:end": 4600.800000000745,
+        "compile-direct:start": 4601.900000002235,
+        "compile-direct-js": 4606,
+        "compile-direct:end": 5042.199999999255,
+        "texture-upload:programs-ready": 5042.300000000745,
+        "texture-upload:start": 5055.5,
+        "texture-upload:end": 5197.300000000745,
+        "essential-scene:prepared": 5197.900000002235,
+        "first-draw": 5246,
+        "commercial-map-ready": 5280.400000002235,
+        "first-interactive": 5280.400000002235,
+        "secondary-hydration-complete": 14313.400000002235
+      },
+      "backend": [
+        [
+          "fenasoja_session_status",
+          1044.9,
+          1086,
+          41
+        ],
+        [
+          "user_roles",
+          1089.9,
+          1131.1,
+          38
+        ],
+        [
+          "org_members",
+          1090.2,
+          1132.7,
+          170
+        ],
+        [
+          "push_devices",
+          1090.3,
+          1134.1,
+          22
+        ],
+        [
+          "president_map_scopes",
+          1146,
+          1196.8,
+          22
+        ],
+        [
+          "ai_workers_can_access",
+          1146.1,
+          1204.5,
+          25
+        ],
+        [
+          "push_devices",
+          1146.2,
+          1190.9,
+          22
+        ],
+        [
+          "commissions",
+          1146.4,
+          1192.6,
+          22
+        ],
+        [
+          "commission_responsibles",
+          1151.4,
+          1200.1,
+          22
+        ],
+        [
+          "commission_people",
+          1151.6,
+          1201.6,
+          22
+        ],
+        [
+          "commercial_map_user_preferences",
+          2135.7,
+          2173.7,
+          22
+        ],
+        [
+          "expire_commercial_reservations",
+          2136.4,
+          2178.1,
+          21
+        ],
+        [
+          "map_projects",
+          2136.5,
+          2175.1,
+          342
+        ],
+        [
+          "president_map_scopes",
+          2187.8,
+          2232,
+          22
+        ],
+        [
+          "commercial_map_revision",
+          2188.2,
+          2238.2,
+          45
+        ],
+        [
+          "map_calibrations",
+          2239.3,
+          2278.3,
+          24
+        ],
+        [
+          "map_layers",
+          2239.4,
+          2280,
+          919
+        ],
+        [
+          "map_entities",
+          2239.5,
+          2886,
+          97658
+        ],
+        [
+          "map_entity_geometries",
+          2239.7,
+          2684.9,
+          58759
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2239.9,
+          2632.6,
+          48858
+        ],
+        [
+          "commercial_lots",
+          2239.9,
+          2703,
+          62639
+        ],
+        [
+          "commercial_lots",
+          2240.1,
+          2328.1,
+          67
+        ],
+        [
+          "map_segments",
+          2240.2,
+          2331,
+          22
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2634.5,
+          2796,
+          22544
+        ],
+        [
+          "map_entity_geometries",
+          2686.9,
+          2899.6,
+          32986
+        ],
+        [
+          "commercial_lots",
+          2704.8,
+          2898,
+          29059
+        ],
+        [
+          "map_entities",
+          2894.3,
+          3123.1,
+          63200
+        ],
+        [
+          "commercial_map_revision",
+          3134.4,
+          3175.9,
+          45
+        ],
+        [
+          "commercial_map_revision",
+          3279.6,
+          3325.7,
+          45
+        ],
+        [
+          "commercial_map_lot_buyers",
+          3279.7,
+          3331.5,
+          22
+        ]
+      ]
+    },
+    {
+      "run": "04-base",
+      "browser": "158.0.8127.108",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "viewport": [
+        1366,
+        768
+      ],
+      "network": "8 Mb/s down, 2 Mb/s up, 35 ms (app and fixture API)",
+      "canvas": [
+        1366,
+        704
+      ],
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "tier": "HIGH",
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "contextLosses": 0,
+      "metrics": {
+        "shell": 1108.0999999977648,
+        "firstUsefulDraw": 5435.5,
+        "interactive": 5466.199999999255,
+        "loaderClosed": 5473.699999999255,
+        "firstGestureVisible": 5537.5,
+        "gesture": 30.200000002980232,
+        "clickToSheet": 128,
+        "clickToPriceObserved": 178.09999999776483,
+        "fromDataToFirstScene": 1533.6000000014901,
+        "scene": 1128,
+        "data": 1056,
+        "module": 982,
+        "rendererModule": 1394,
+        "webgl": 3,
+        "compile": 112,
+        "upload": 139,
+        "afterReadyToHydrated": 9892.199999999255,
+        "long50": 2,
+        "long100": 1,
+        "maxTask": 1226,
+        "orbitP50": 16.69999999999891,
+        "orbitP95": 16.700000000000728,
+        "orbitMax": 16.80000000000291,
+        "orbitOver50": 0,
+        "completedTransferBytes": 2509252,
+        "completedEncodedBytes": 2702632,
+        "completedRequests": 172,
+        "calls": 868,
+        "triangles": 808084,
+        "programs": 282,
+        "geometries": 623,
+        "textures": 139
+      },
+      "retiredProgramRecovered": true,
+      "timeline": {
+        "module-requested": 1099.699999999255,
+        "b12-worker:start": 1100,
+        "b12-worker-geometry": 1895.0999999977648,
+        "b12-worker-contact": 1895.0999999977648,
+        "b12-worker:end": 1895.199999999255,
+        "module-ready": 2081.699999999255,
+        "route-data:source": 2084.699999999255,
+        "route-data-wait:start": 2084.7999999970198,
+        "essential-data:start": 2085.89999999851,
+        "route-mounted": 2135.099999997765,
+        "inventory-transformation:start": 3129.199999999255,
+        "inventory-transformation:end": 3141.699999999255,
+        "essential-data:end": 3141.7999999970198,
+        "essential-data:ok": 3141.7999999970198,
+        "route-data-wait:end": 3149.7999999970198,
+        "b12-worker:cached": 3228.5,
+        "renderer-module-requested": 3228.5,
+        "essential-data:cached": 3234.5,
+        "renderer-module-ready": 3528.89999999851,
+        "webgl-context:start": 3535.099999997765,
+        "webgl-context:end": 3537.7999999970198,
+        "critical-scene:start": 3547.39999999851,
+        "controls-created": 4760.199999999255,
+        "first-frame-requested": 4760.89999999851,
+        "program-retired": 4789.199999999255,
+        "essential-scene:automatic-recovery": 4789.599999997765,
+        "critical-scene:end": 4789.89999999851,
+        "compile-direct:start": 4790.89999999851,
+        "compile-direct-js": 4795.5,
+        "compile-direct:end": 5251,
+        "texture-upload:programs-ready": 5251.099999997765,
+        "texture-upload:start": 5261,
+        "texture-upload:end": 5399.79999999702,
+        "essential-scene:prepared": 5400,
+        "first-draw": 5435.5,
+        "commercial-map-ready": 5466.199999999255,
+        "first-interactive": 5466.199999999255,
+        "secondary-hydration-complete": 15365.89999999851
+      },
+      "backend": [
+        [
+          "fenasoja_session_status",
+          1008.6,
+          1051.5,
+          41
+        ],
+        [
+          "user_roles",
+          1055.3,
+          1095.3,
+          38
+        ],
+        [
+          "org_members",
+          1055.6,
+          1096.7,
+          170
+        ],
+        [
+          "push_devices",
+          1055.7,
+          1098.3,
+          22
+        ],
+        [
+          "president_map_scopes",
+          1115,
+          1167.2,
+          22
+        ],
+        [
+          "ai_workers_can_access",
+          1115.2,
+          1171.8,
+          25
+        ],
+        [
+          "push_devices",
+          1115.3,
+          1158.3,
+          22
+        ],
+        [
+          "commissions",
+          1115.5,
+          1161.3,
+          22
+        ],
+        [
+          "commission_responsibles",
+          1115.8,
+          1162.5,
+          22
+        ],
+        [
+          "commission_people",
+          1115.8,
+          1164.2,
+          22
+        ],
+        [
+          "commercial_map_user_preferences",
+          2090.7,
+          2128.5,
+          22
+        ],
+        [
+          "expire_commercial_reservations",
+          2091.3,
+          2133.1,
+          21
+        ],
+        [
+          "map_projects",
+          2091.4,
+          2130.2,
+          342
+        ],
+        [
+          "president_map_scopes",
+          2139.7,
+          2182.4,
+          22
+        ],
+        [
+          "commercial_map_revision",
+          2140.1,
+          2187,
+          45
+        ],
+        [
+          "map_calibrations",
+          2188,
+          2226.2,
+          24
+        ],
+        [
+          "map_layers",
+          2188.1,
+          2227.6,
+          919
+        ],
+        [
+          "map_entities",
+          2188.2,
+          2832.2,
+          97658
+        ],
+        [
+          "map_entity_geometries",
+          2188.3,
+          2634.2,
+          58759
+        ],
+        [
+          "commercial_lots",
+          2188.5,
+          2650.6,
+          62639
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2188.6,
+          2581.8,
+          48858
+        ],
+        [
+          "commercial_lots",
+          2188.8,
+          2275.8,
+          67
+        ],
+        [
+          "map_segments",
+          2188.9,
+          2278.7,
+          22
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2585.5,
+          2746.8,
+          22544
+        ],
+        [
+          "map_entity_geometries",
+          2640,
+          2851.6,
+          32986
+        ],
+        [
+          "commercial_lots",
+          2653.9,
+          2846.1,
+          29059
+        ],
+        [
+          "map_entities",
+          2844.7,
+          3073.8,
+          63200
+        ],
+        [
+          "commercial_map_revision",
+          3083.7,
+          3128,
+          45
+        ],
+        [
+          "commercial_map_revision",
+          3241.7,
+          3289.8,
+          45
+        ],
+        [
+          "commercial_map_lot_buyers",
+          3242.3,
+          3295.7,
+          22
+        ]
+      ]
+    },
+    {
+      "run": "04-final",
+      "browser": "158.0.8127.108",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "viewport": [
+        1366,
+        768
+      ],
+      "network": "8 Mb/s down, 2 Mb/s up, 35 ms (app and fixture API)",
+      "canvas": [
+        1366,
+        704
+      ],
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "tier": "HIGH",
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "contextLosses": 0,
+      "metrics": {
+        "shell": 1157.6000000014901,
+        "firstUsefulDraw": 5229.89999999851,
+        "interactive": 5250.5,
+        "loaderClosed": 5258,
+        "firstGestureVisible": 5321.5,
+        "gesture": 30.699999999254942,
+        "clickToSheet": 128.59999999776483,
+        "clickToPriceObserved": 195.59999999776483,
+        "fromDataToFirstScene": 1240.5,
+        "scene": 831,
+        "data": 1060,
+        "module": 981,
+        "rendererModule": 1401,
+        "webgl": 3,
+        "compile": 588,
+        "upload": 148,
+        "afterReadyToHydrated": 8458.89999999851,
+        "long50": 2,
+        "long100": 1,
+        "maxTask": 926,
+        "orbitP50": 16.69999999999891,
+        "orbitP95": 16.799999999999272,
+        "orbitMax": 16.80000000000109,
+        "orbitOver50": 0,
+        "completedTransferBytes": 2507859,
+        "completedEncodedBytes": 2700939,
+        "completedRequests": 173,
+        "calls": 870,
+        "triangles": 807824,
+        "programs": 286,
+        "geometries": 622,
+        "textures": 140
+      },
+      "retiredProgramRecovered": false,
+      "timeline": {
+        "module-requested": 1150.300000000745,
+        "b12-worker:start": 1150.6000000014901,
+        "b12-worker-geometry": 1959,
+        "b12-worker-contact": 1959,
+        "b12-worker:end": 1959,
+        "module-ready": 2131.300000000745,
+        "route-data:source": 2133.89999999851,
+        "route-data-wait:start": 2133.89999999851,
+        "essential-data:start": 2135,
+        "route-mounted": 2184.800000000745,
+        "inventory-transformation:start": 3183,
+        "inventory-transformation:end": 3195.300000000745,
+        "essential-data:end": 3195.39999999851,
+        "essential-data:ok": 3195.39999999851,
+        "route-data-wait:end": 3203.60000000149,
+        "b12-worker:cached": 3281.699999999255,
+        "renderer-module-requested": 3281.699999999255,
+        "essential-data:cached": 3287.89999999851,
+        "renderer-module-ready": 3585.5,
+        "webgl-context:start": 3591.60000000149,
+        "webgl-context:end": 3594.5,
+        "critical-scene:start": 3604.89999999851,
+        "critical-scene:end": 4436.10000000149,
+        "compile-direct:start": 4438.199999999255,
+        "compile-direct-js": 4515.60000000149,
+        "controls-created": 4519.89999999851,
+        "first-frame-requested": 4520.60000000149,
+        "compile-direct:end": 5026,
+        "texture-upload:programs-ready": 5026,
+        "texture-upload:start": 5035.800000000745,
+        "texture-upload:end": 5183.800000000745,
+        "essential-scene:prepared": 5184.300000000745,
+        "first-draw": 5229.89999999851,
+        "commercial-map-ready": 5250.39999999851,
+        "first-interactive": 5250.5,
+        "secondary-hydration-complete": 13716.89999999851
+      },
+      "backend": [
+        [
+          "fenasoja_session_status",
+          1063.6,
+          1104.3,
+          41
+        ],
+        [
+          "user_roles",
+          1108,
+          1146,
+          38
+        ],
+        [
+          "org_members",
+          1108.4,
+          1147.8,
+          170
+        ],
+        [
+          "push_devices",
+          1108.5,
+          1149.2,
+          22
+        ],
+        [
+          "president_map_scopes",
+          1163.8,
+          1218.2,
+          22
+        ],
+        [
+          "ai_workers_can_access",
+          1164,
+          1222.8,
+          25
+        ],
+        [
+          "push_devices",
+          1164.2,
+          1209.1,
+          22
+        ],
+        [
+          "commissions",
+          1164.5,
+          1210.4,
+          22
+        ],
+        [
+          "commission_responsibles",
+          1164.6,
+          1212.2,
+          22
+        ],
+        [
+          "commission_people",
+          1164.7,
+          1213.6,
+          22
+        ],
+        [
+          "commercial_map_user_preferences",
+          2140.3,
+          2178.4,
+          22
+        ],
+        [
+          "expire_commercial_reservations",
+          2140.9,
+          2184.2,
+          21
+        ],
+        [
+          "map_projects",
+          2141.1,
+          2179.6,
+          342
+        ],
+        [
+          "president_map_scopes",
+          2188.6,
+          2236.4,
+          22
+        ],
+        [
+          "commercial_map_revision",
+          2189,
+          2242.7,
+          45
+        ],
+        [
+          "map_calibrations",
+          2243.7,
+          2284.8,
+          24
+        ],
+        [
+          "map_layers",
+          2243.8,
+          2286,
+          919
+        ],
+        [
+          "map_entities",
+          2244,
+          2887.7,
+          97658
+        ],
+        [
+          "map_entity_geometries",
+          2244.2,
+          2689.8,
+          58759
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2244.5,
+          2637.3,
+          48858
+        ],
+        [
+          "commercial_lots",
+          2244.5,
+          2706.3,
+          62639
+        ],
+        [
+          "commercial_lots",
+          2244.7,
+          2334.3,
+          67
+        ],
+        [
+          "map_segments",
+          2244.9,
+          2337.2,
+          22
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2639.5,
+          2797.8,
+          22544
+        ],
+        [
+          "map_entity_geometries",
+          2696.2,
+          2907.2,
+          32986
+        ],
+        [
+          "commercial_lots",
+          2709.8,
+          2901.2,
+          29059
+        ],
+        [
+          "map_entities",
+          2897.8,
+          3126.2,
+          63200
+        ],
+        [
+          "commercial_map_revision",
+          3136.1,
+          3182,
+          45
+        ],
+        [
+          "commercial_map_revision",
+          3295.3,
+          3343.8,
+          45
+        ],
+        [
+          "commercial_map_lot_buyers",
+          3295.7,
+          3349.7,
+          22
+        ]
+      ]
+    },
+    {
+      "run": "05-base",
+      "browser": "158.0.8127.108",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "viewport": [
+        1366,
+        768
+      ],
+      "network": "8 Mb/s down, 2 Mb/s up, 35 ms (app and fixture API)",
+      "canvas": [
+        1366,
+        704
+      ],
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "tier": "HIGH",
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "contextLosses": 0,
+      "metrics": {
+        "shell": 1011,
+        "firstUsefulDraw": 5331.300000000745,
+        "interactive": 5366.89999999851,
+        "loaderClosed": 5373.800000000745,
+        "firstGestureVisible": 5438,
+        "gesture": 31.5,
+        "clickToSheet": 129.30000000074506,
+        "clickToPriceObserved": 178.39999999850988,
+        "fromDataToFirstScene": 1526.5,
+        "scene": 1118,
+        "data": 1056,
+        "module": 975,
+        "rendererModule": 1396,
+        "webgl": 3,
+        "compile": 113,
+        "upload": 136,
+        "afterReadyToHydrated": 11959.300000000745,
+        "long50": 2,
+        "long100": 1,
+        "maxTask": 1217,
+        "orbitP50": 16.700000000000728,
+        "orbitP95": 16.700000000000728,
+        "orbitMax": 16.80000000000291,
+        "orbitOver50": 0,
+        "completedTransferBytes": 2509252,
+        "completedEncodedBytes": 2702632,
+        "completedRequests": 172,
+        "calls": 864,
+        "triangles": 807856,
+        "programs": 282,
+        "geometries": 623,
+        "textures": 139
+      },
+      "retiredProgramRecovered": true,
+      "timeline": {
+        "module-requested": 1003.6000000014901,
+        "b12-worker:start": 1003.6999999992549,
+        "b12-worker-geometry": 1813.6000000014901,
+        "b12-worker-contact": 1813.6000000014901,
+        "b12-worker:end": 1813.6000000014901,
+        "module-ready": 1978.199999999255,
+        "route-data:source": 1981.1000000014901,
+        "route-data-wait:start": 1981.1000000014901,
+        "essential-data:start": 1982.1000000014901,
+        "route-mounted": 2032.6000000014901,
+        "inventory-transformation:start": 3026.800000000745,
+        "inventory-transformation:end": 3037.800000000745,
+        "essential-data:end": 3038,
+        "essential-data:ok": 3038.10000000149,
+        "route-data-wait:end": 3046.5,
+        "b12-worker:cached": 3123,
+        "renderer-module-requested": 3123.10000000149,
+        "essential-data:cached": 3129,
+        "renderer-module-ready": 3428.39999999851,
+        "webgl-context:start": 3434.300000000745,
+        "webgl-context:end": 3437,
+        "critical-scene:start": 3446.60000000149,
+        "controls-created": 4649.699999999255,
+        "first-frame-requested": 4650.39999999851,
+        "program-retired": 4680,
+        "essential-scene:automatic-recovery": 4680.300000000745,
+        "critical-scene:end": 4680.60000000149,
+        "compile-direct:start": 4681.699999999255,
+        "compile-direct-js": 4686.39999999851,
+        "compile-direct:end": 5137.300000000745,
+        "texture-upload:programs-ready": 5137.39999999851,
+        "texture-upload:start": 5148.10000000149,
+        "texture-upload:end": 5283.89999999851,
+        "essential-scene:prepared": 5284.39999999851,
+        "first-draw": 5331.300000000745,
+        "commercial-map-ready": 5366.800000000745,
+        "first-interactive": 5366.89999999851,
+        "secondary-hydration-complete": 17333.10000000149
+      },
+      "backend": [
+        [
+          "fenasoja_session_status",
+          911.7,
+          954,
+          41
+        ],
+        [
+          "user_roles",
+          957.5,
+          999.3,
+          38
+        ],
+        [
+          "org_members",
+          957.8,
+          1000.9,
+          170
+        ],
+        [
+          "push_devices",
+          958,
+          1002.1,
+          22
+        ],
+        [
+          "president_map_scopes",
+          1013.6,
+          1068.3,
+          22
+        ],
+        [
+          "ai_workers_can_access",
+          1013.9,
+          1072.6,
+          25
+        ],
+        [
+          "push_devices",
+          1014,
+          1059,
+          22
+        ],
+        [
+          "commissions",
+          1014.2,
+          1060.8,
+          22
+        ],
+        [
+          "commission_responsibles",
+          1014.3,
+          1062.1,
+          22
+        ],
+        [
+          "commission_people",
+          1014.5,
+          1063.6,
+          22
+        ],
+        [
+          "commercial_map_user_preferences",
+          1986.8,
+          2023.5,
+          22
+        ],
+        [
+          "expire_commercial_reservations",
+          1987.4,
+          2029.6,
+          21
+        ],
+        [
+          "map_projects",
+          1987.5,
+          2026.3,
+          342
+        ],
+        [
+          "president_map_scopes",
+          2036.9,
+          2082.3,
+          22
+        ],
+        [
+          "commercial_map_revision",
+          2037.3,
+          2086.4,
+          45
+        ],
+        [
+          "map_calibrations",
+          2087.5,
+          2125.4,
+          24
+        ],
+        [
+          "map_layers",
+          2087.5,
+          2128.8,
+          919
+        ],
+        [
+          "map_entities",
+          2087.6,
+          2731.7,
+          97658
+        ],
+        [
+          "map_entity_geometries",
+          2087.8,
+          2533.4,
+          58759
+        ],
+        [
+          "commercial_lots",
+          2087.9,
+          2550.1,
+          62639
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2088.1,
+          2481.3,
+          48858
+        ],
+        [
+          "commercial_lots",
+          2088.2,
+          2174.9,
+          67
+        ],
+        [
+          "map_segments",
+          2088.3,
+          2179.7,
+          22
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2484.9,
+          2646.2,
+          22544
+        ],
+        [
+          "map_entity_geometries",
+          2540.6,
+          2752.6,
+          32986
+        ],
+        [
+          "commercial_lots",
+          2553.9,
+          2746.7,
+          29059
+        ],
+        [
+          "map_entities",
+          2742.6,
+          2971.7,
+          63200
+        ],
+        [
+          "commercial_map_revision",
+          2980.8,
+          3025.9,
+          45
+        ],
+        [
+          "commercial_map_revision",
+          3136.2,
+          3187.7,
+          45
+        ],
+        [
+          "commercial_map_lot_buyers",
+          3136.7,
+          3193.7,
+          22
+        ]
+      ]
+    },
+    {
+      "run": "05-final",
+      "browser": "158.0.8127.108",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "viewport": [
+        1366,
+        768
+      ],
+      "network": "8 Mb/s down, 2 Mb/s up, 35 ms (app and fixture API)",
+      "canvas": [
+        1366,
+        704
+      ],
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "tier": "HIGH",
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "contextLosses": 0,
+      "metrics": {
+        "shell": 1040.0999999977648,
+        "firstUsefulDraw": 5655.39999999851,
+        "interactive": 5681.5,
+        "loaderClosed": 5691.699999999255,
+        "firstGestureVisible": 5770.699999999255,
+        "gesture": 29,
+        "clickToSheet": 139.80000000074506,
+        "clickToPriceObserved": 190.20000000298023,
+        "fromDataToFirstScene": 1661.800000000745,
+        "scene": 1225,
+        "data": 1047,
+        "module": 991,
+        "rendererModule": 1403,
+        "webgl": 3,
+        "compile": 723,
+        "upload": 144,
+        "afterReadyToHydrated": 9722.699999999255,
+        "long50": 2,
+        "long100": 1,
+        "maxTask": 1355,
+        "orbitP50": 16.69999999999891,
+        "orbitP95": 16.700000000000728,
+        "orbitMax": 16.80000000000291,
+        "orbitOver50": 0,
+        "completedTransferBytes": 2507859,
+        "completedEncodedBytes": 2700939,
+        "completedRequests": 173,
+        "calls": 867,
+        "triangles": 808072,
+        "programs": 286,
+        "geometries": 623,
+        "textures": 140
+      },
+      "retiredProgramRecovered": false,
+      "timeline": {
+        "module-requested": 1033.8999999985099,
+        "b12-worker:start": 1034.0999999977648,
+        "b12-worker-geometry": 1988.800000000745,
+        "b12-worker-contact": 1988.800000000745,
+        "b12-worker:end": 1988.800000000745,
+        "module-ready": 2025.199999999255,
+        "route-data:source": 2028.5,
+        "route-data-wait:start": 2028.5999999977648,
+        "essential-data:start": 2029.8999999985099,
+        "route-mounted": 2087.599999997765,
+        "inventory-transformation:start": 3072.099999997765,
+        "inventory-transformation:end": 3077,
+        "essential-data:end": 3077,
+        "essential-data:ok": 3077,
+        "route-data-wait:end": 3080.300000000745,
+        "b12-worker:cached": 3155.300000000745,
+        "renderer-module-requested": 3155.39999999851,
+        "essential-data:cached": 3163.5,
+        "renderer-module-ready": 3491,
+        "webgl-context:start": 3498.199999999255,
+        "webgl-context:end": 3501.39999999851,
+        "critical-scene:start": 3513.800000000745,
+        "critical-scene:end": 4738.39999999851,
+        "compile-direct:start": 4741.39999999851,
+        "compile-direct-js": 4846.300000000745,
+        "controls-created": 4852.699999999255,
+        "first-frame-requested": 4853.699999999255,
+        "compile-direct:end": 5464.699999999255,
+        "texture-upload:programs-ready": 5464.800000000745,
+        "texture-upload:start": 5470.599999997765,
+        "texture-upload:end": 5614.800000000745,
+        "essential-scene:prepared": 5615.099999997765,
+        "first-draw": 5655.39999999851,
+        "commercial-map-ready": 5681.5,
+        "first-interactive": 5681.5,
+        "secondary-hydration-complete": 15414.39999999851
+      },
+      "backend": [
+        [
+          "fenasoja_session_status",
+          943.2,
+          985.2,
+          41
+        ],
+        [
+          "user_roles",
+          988.8,
+          1030.2,
+          38
+        ],
+        [
+          "org_members",
+          989,
+          1031.7,
+          170
+        ],
+        [
+          "push_devices",
+          989.2,
+          1033.3,
+          22
+        ],
+        [
+          "president_map_scopes",
+          1042.8,
+          1097.7,
+          22
+        ],
+        [
+          "ai_workers_can_access",
+          1043,
+          1100.9,
+          25
+        ],
+        [
+          "push_devices",
+          1043.1,
+          1088.6,
+          22
+        ],
+        [
+          "commissions",
+          1043.4,
+          1089.9,
+          22
+        ],
+        [
+          "commission_responsibles",
+          1043.9,
+          1091.8,
+          22
+        ],
+        [
+          "commission_people",
+          1044,
+          1093.3,
+          22
+        ],
+        [
+          "commercial_map_user_preferences",
+          2037.6,
+          2075.4,
+          22
+        ],
+        [
+          "expire_commercial_reservations",
+          2039.5,
+          2081.6,
+          21
+        ],
+        [
+          "map_projects",
+          2039.7,
+          2078.5,
+          342
+        ],
+        [
+          "president_map_scopes",
+          2093.7,
+          2141.8,
+          22
+        ],
+        [
+          "commercial_map_revision",
+          2094.4,
+          2144.7,
+          45
+        ],
+        [
+          "map_calibrations",
+          2145.9,
+          2186.7,
+          24
+        ],
+        [
+          "map_layers",
+          2146,
+          2188,
+          919
+        ],
+        [
+          "map_entities",
+          2146.1,
+          2791.2,
+          97658
+        ],
+        [
+          "map_entity_geometries",
+          2146.3,
+          2589.8,
+          58759
+        ],
+        [
+          "commercial_lots",
+          2146.6,
+          2608.2,
+          62639
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2146.7,
+          2537.6,
+          48858
+        ],
+        [
+          "commercial_lots",
+          2146.8,
+          2236.2,
+          67
+        ],
+        [
+          "map_segments",
+          2147,
+          2239.3,
+          22
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2538.7,
+          2701.1,
+          22544
+        ],
+        [
+          "map_entity_geometries",
+          2592,
+          2804.7,
+          32986
+        ],
+        [
+          "commercial_lots",
+          2610.2,
+          2803.2,
+          29059
+        ],
+        [
+          "map_entities",
+          2796.1,
+          3023.6,
+          63200
+        ],
+        [
+          "commercial_map_revision",
+          3028,
+          3071.7,
+          45
+        ],
+        [
+          "commercial_map_revision",
+          3173.5,
+          3221.7,
+          45
+        ],
+        [
+          "commercial_map_lot_buyers",
+          3173.7,
+          3227.7,
+          22
+        ]
+      ]
+    },
+    {
+      "run": "06-base",
+      "browser": "158.0.8127.108",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "viewport": [
+        1366,
+        768
+      ],
+      "network": "8 Mb/s down, 2 Mb/s up, 35 ms (app and fixture API)",
+      "canvas": [
+        1366,
+        704
+      ],
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "tier": "HIGH",
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "contextLosses": 0,
+      "metrics": {
+        "shell": 1205.300000000745,
+        "firstUsefulDraw": 5715.60000000149,
+        "interactive": 5748.10000000149,
+        "loaderClosed": 5755.400000002235,
+        "firstGestureVisible": 5820.400000002235,
+        "gesture": 29.800000000745058,
+        "clickToSheet": 127.20000000298023,
+        "clickToPriceObserved": 178.30000000074506,
+        "fromDataToFirstScene": 1586.699999999255,
+        "scene": 1180,
+        "data": 1059,
+        "module": 1024,
+        "rendererModule": 1394,
+        "webgl": 3,
+        "compile": 116,
+        "upload": 132,
+        "afterReadyToHydrated": 9643.199999999255,
+        "long50": 2,
+        "long100": 1,
+        "maxTask": 1280,
+        "orbitP50": 16.69999999999891,
+        "orbitP95": 16.799999999999272,
+        "orbitMax": 16.799999999999272,
+        "orbitOver50": 0,
+        "completedTransferBytes": 2509252,
+        "completedEncodedBytes": 2702632,
+        "completedRequests": 172,
+        "calls": 864,
+        "triangles": 807856,
+        "programs": 282,
+        "geometries": 623,
+        "textures": 139
+      },
+      "retiredProgramRecovered": true,
+      "timeline": {
+        "module-requested": 1198.2000000029802,
+        "b12-worker:start": 1198.4000000022352,
+        "b12-worker-geometry": 1996.800000000745,
+        "b12-worker-contact": 1996.9000000022352,
+        "b12-worker:end": 1996.9000000022352,
+        "module-ready": 2222.400000002235,
+        "route-data:source": 2225,
+        "route-data-wait:start": 2225,
+        "essential-data:start": 2226.10000000149,
+        "route-mounted": 2279.400000002235,
+        "inventory-transformation:start": 3272.7000000029802,
+        "inventory-transformation:end": 3284.5,
+        "essential-data:end": 3284.60000000149,
+        "essential-data:ok": 3284.60000000149,
+        "route-data-wait:end": 3292.400000002235,
+        "b12-worker:cached": 3371.2000000029802,
+        "renderer-module-requested": 3371.2000000029802,
+        "essential-data:cached": 3377.10000000149,
+        "renderer-module-ready": 3673.60000000149,
+        "webgl-context:start": 3679.10000000149,
+        "webgl-context:end": 3682.300000000745,
+        "critical-scene:start": 3691.300000000745,
+        "controls-created": 4956.20000000298,
+        "first-frame-requested": 4957,
+        "program-retired": 4990,
+        "essential-scene:automatic-recovery": 4990.300000000745,
+        "critical-scene:end": 4990.60000000149,
+        "compile-direct:start": 4992,
+        "compile-direct-js": 4996.800000000745,
+        "compile-direct:end": 5521.10000000149,
+        "texture-upload:programs-ready": 5521.300000000745,
+        "texture-upload:start": 5534.400000002235,
+        "texture-upload:end": 5666.300000000745,
+        "essential-scene:prepared": 5666.800000000745,
+        "first-draw": 5715.60000000149,
+        "commercial-map-ready": 5748.10000000149,
+        "first-interactive": 5748.10000000149,
+        "secondary-hydration-complete": 15398.60000000149
+      },
+      "backend": [
+        [
+          "fenasoja_session_status",
+          1102.8,
+          1149.3,
+          41
+        ],
+        [
+          "user_roles",
+          1153.2,
+          1194,
+          38
+        ],
+        [
+          "org_members",
+          1153.5,
+          1195.5,
+          170
+        ],
+        [
+          "push_devices",
+          1153.6,
+          1197,
+          22
+        ],
+        [
+          "president_map_scopes",
+          1212.1,
+          1264.4,
+          22
+        ],
+        [
+          "ai_workers_can_access",
+          1212.2,
+          1269,
+          25
+        ],
+        [
+          "push_devices",
+          1212.3,
+          1257,
+          22
+        ],
+        [
+          "commissions",
+          1212.4,
+          1258.5,
+          22
+        ],
+        [
+          "commission_responsibles",
+          1212.7,
+          1260,
+          22
+        ],
+        [
+          "commission_people",
+          1212.8,
+          1261.5,
+          22
+        ],
+        [
+          "commercial_map_user_preferences",
+          2230.9,
+          2272.2,
+          22
+        ],
+        [
+          "expire_commercial_reservations",
+          2231.8,
+          2277.2,
+          21
+        ],
+        [
+          "map_projects",
+          2231.9,
+          2274.4,
+          342
+        ],
+        [
+          "president_map_scopes",
+          2283.4,
+          2327.7,
+          22
+        ],
+        [
+          "commercial_map_revision",
+          2284.1,
+          2332.7,
+          45
+        ],
+        [
+          "map_calibrations",
+          2333.8,
+          2373.1,
+          24
+        ],
+        [
+          "map_layers",
+          2333.9,
+          2374.4,
+          919
+        ],
+        [
+          "map_entities",
+          2334.1,
+          2977.8,
+          97658
+        ],
+        [
+          "map_entity_geometries",
+          2334.3,
+          2780,
+          58759
+        ],
+        [
+          "commercial_lots",
+          2334.5,
+          2796.3,
+          62639
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2334.6,
+          2728.8,
+          48858
+        ],
+        [
+          "commercial_lots",
+          2334.7,
+          2424.2,
+          67
+        ],
+        [
+          "map_segments",
+          2334.7,
+          2425.6,
+          22
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2732.2,
+          2892.2,
+          22544
+        ],
+        [
+          "map_entity_geometries",
+          2786,
+          2997.1,
+          32986
+        ],
+        [
+          "commercial_lots",
+          2800.1,
+          2992.6,
+          29059
+        ],
+        [
+          "map_entities",
+          2990,
+          3217.7,
+          63200
+        ],
+        [
+          "commercial_map_revision",
+          3225.9,
+          3271.7,
+          45
+        ],
+        [
+          "commercial_map_revision",
+          3384.6,
+          3433.6,
+          45
+        ],
+        [
+          "commercial_map_lot_buyers",
+          3385,
+          3439.6,
+          22
+        ]
+      ]
+    },
+    {
+      "run": "06-final",
+      "browser": "158.0.8127.108",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "viewport": [
+        1366,
+        768
+      ],
+      "network": "8 Mb/s down, 2 Mb/s up, 35 ms (app and fixture API)",
+      "canvas": [
+        1366,
+        704
+      ],
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "tier": "HIGH",
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "contextLosses": 0,
+      "metrics": {
+        "shell": 1033.5,
+        "firstUsefulDraw": 5556.29999999702,
+        "interactive": 5588.599999997765,
+        "loaderClosed": 5597.29999999702,
+        "firstGestureVisible": 5676.599999997765,
+        "gesture": 29.800000000745058,
+        "clickToSheet": 129.20000000298023,
+        "clickToPriceObserved": 179,
+        "fromDataToFirstScene": 1581.800000000745,
+        "scene": 1147,
+        "data": 1040,
+        "module": 976,
+        "rendererModule": 1400,
+        "webgl": 4,
+        "compile": 710,
+        "upload": 152,
+        "afterReadyToHydrated": 8524.400000002235,
+        "long50": 2,
+        "long100": 1,
+        "maxTask": 1288,
+        "orbitP50": 16.69999999999891,
+        "orbitP95": 16.700000000000728,
+        "orbitMax": 16.80000000000109,
+        "orbitOver50": 0,
+        "completedTransferBytes": 2507859,
+        "completedEncodedBytes": 2700939,
+        "completedRequests": 173,
+        "calls": 865,
+        "triangles": 807868,
+        "programs": 286,
+        "geometries": 623,
+        "textures": 140
+      },
+      "retiredProgramRecovered": false,
+      "timeline": {
+        "module-requested": 1027,
+        "b12-worker:start": 1027.199999999255,
+        "b12-worker-geometry": 1942,
+        "b12-worker-contact": 1942,
+        "b12-worker:end": 1942.0999999977648,
+        "module-ready": 2003.199999999255,
+        "route-data:source": 2006,
+        "route-data-wait:start": 2006.0999999977648,
+        "essential-data:start": 2007.2999999970198,
+        "route-mounted": 2058.5,
+        "inventory-transformation:start": 3042.89999999851,
+        "inventory-transformation:end": 3047.599999997765,
+        "essential-data:end": 3047.699999999255,
+        "essential-data:ok": 3047.699999999255,
+        "route-data-wait:end": 3050.7999999970198,
+        "b12-worker:cached": 3128,
+        "renderer-module-requested": 3128,
+        "essential-data:cached": 3136.199999999255,
+        "renderer-module-ready": 3458.7999999970198,
+        "webgl-context:start": 3466.199999999255,
+        "webgl-context:end": 3469.7999999970198,
+        "critical-scene:start": 3482.5,
+        "critical-scene:end": 4629.89999999851,
+        "compile-direct:start": 4633.29999999702,
+        "compile-direct-js": 4747.199999999255,
+        "controls-created": 4753.699999999255,
+        "first-frame-requested": 4754.699999999255,
+        "compile-direct:end": 5343.39999999851,
+        "texture-upload:programs-ready": 5343.5,
+        "texture-upload:start": 5354.199999999255,
+        "texture-upload:end": 5505.79999999702,
+        "essential-scene:prepared": 5506.39999999851,
+        "first-draw": 5556.29999999702,
+        "commercial-map-ready": 5588.5,
+        "first-interactive": 5588.599999997765,
+        "secondary-hydration-complete": 14121.699999999255
+      },
+      "backend": [
+        [
+          "fenasoja_session_status",
+          937.8,
+          978.4,
+          41
+        ],
+        [
+          "user_roles",
+          981.8,
+          1023.5,
+          38
+        ],
+        [
+          "org_members",
+          982.1,
+          1025,
+          170
+        ],
+        [
+          "push_devices",
+          982.2,
+          1026.5,
+          22
+        ],
+        [
+          "president_map_scopes",
+          1036.4,
+          1091,
+          22
+        ],
+        [
+          "ai_workers_can_access",
+          1036.5,
+          1095.8,
+          25
+        ],
+        [
+          "push_devices",
+          1036.6,
+          1082,
+          22
+        ],
+        [
+          "commissions",
+          1036.8,
+          1083.2,
+          22
+        ],
+        [
+          "commission_responsibles",
+          1037,
+          1085.1,
+          22
+        ],
+        [
+          "commission_people",
+          1037.1,
+          1086.5,
+          22
+        ],
+        [
+          "commercial_map_user_preferences",
+          2013.5,
+          2051.1,
+          22
+        ],
+        [
+          "expire_commercial_reservations",
+          2013.7,
+          2057,
+          21
+        ],
+        [
+          "map_projects",
+          2013.8,
+          2052.5,
+          342
+        ],
+        [
+          "president_map_scopes",
+          2063.1,
+          2112.5,
+          22
+        ],
+        [
+          "commercial_map_revision",
+          2063.7,
+          2115.4,
+          45
+        ],
+        [
+          "map_calibrations",
+          2116.4,
+          2155.9,
+          24
+        ],
+        [
+          "map_layers",
+          2116.5,
+          2157.3,
+          919
+        ],
+        [
+          "map_entity_geometries",
+          2116.7,
+          2562.4,
+          58759
+        ],
+        [
+          "map_entities",
+          2116.7,
+          2763.4,
+          97658
+        ],
+        [
+          "commercial_lots",
+          2117.1,
+          2580.5,
+          62639
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2117.2,
+          2509.9,
+          48858
+        ],
+        [
+          "commercial_lots",
+          2117.3,
+          2205.5,
+          67
+        ],
+        [
+          "map_segments",
+          2117.4,
+          2208.4,
+          22
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2510.9,
+          2673.5,
+          22544
+        ],
+        [
+          "map_entity_geometries",
+          2564.2,
+          2776.8,
+          32986
+        ],
+        [
+          "commercial_lots",
+          2582.2,
+          2775.4,
+          29059
+        ],
+        [
+          "map_entities",
+          2767.4,
+          2995.9,
+          63200
+        ],
+        [
+          "commercial_map_revision",
+          3000.1,
+          3042.5,
+          45
+        ],
+        [
+          "commercial_map_revision",
+          3156.6,
+          3198.5,
+          45
+        ],
+        [
+          "commercial_map_lot_buyers",
+          3157.5,
+          3204.5,
+          22
+        ]
+      ]
+    },
+    {
+      "run": "07-base",
+      "browser": "158.0.8127.108",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "viewport": [
+        1366,
+        768
+      ],
+      "network": "8 Mb/s down, 2 Mb/s up, 35 ms (app and fixture API)",
+      "canvas": [
+        1366,
+        704
+      ],
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "tier": "HIGH",
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "contextLosses": 0,
+      "metrics": {
+        "shell": 1047.5999999977648,
+        "firstUsefulDraw": 5480.89999999851,
+        "interactive": 5515.199999999255,
+        "loaderClosed": 5522.89999999851,
+        "firstGestureVisible": 5586.5,
+        "gesture": 31.100000001490116,
+        "clickToSheet": 129.29999999701977,
+        "clickToPriceObserved": 180.69999999925494,
+        "fromDataToFirstScene": 1567.3999999985099,
+        "scene": 1153,
+        "data": 1056,
+        "module": 997,
+        "rendererModule": 1399,
+        "webgl": 3,
+        "compile": 110,
+        "upload": 128,
+        "afterReadyToHydrated": 9406.800000000745,
+        "long50": 2,
+        "long100": 1,
+        "maxTask": 1248,
+        "orbitP50": 16.69999999999891,
+        "orbitP95": 16.799999999999272,
+        "orbitMax": 16.80000000000291,
+        "orbitOver50": 0,
+        "completedTransferBytes": 2509252,
+        "completedEncodedBytes": 2702632,
+        "completedRequests": 172,
+        "calls": 868,
+        "triangles": 808084,
+        "programs": 282,
+        "geometries": 623,
+        "textures": 139
+      },
+      "retiredProgramRecovered": true,
+      "timeline": {
+        "module-requested": 1040.3999999985099,
+        "b12-worker:start": 1040.5999999977648,
+        "b12-worker-geometry": 1852.3999999985099,
+        "b12-worker-contact": 1852.5,
+        "b12-worker:end": 1852.5,
+        "module-ready": 2037.699999999255,
+        "route-data:source": 2040.8999999985099,
+        "route-data-wait:start": 2040.8999999985099,
+        "essential-data:start": 2042,
+        "route-mounted": 2095.099999997765,
+        "inventory-transformation:start": 3086.099999997765,
+        "inventory-transformation:end": 3098.099999997765,
+        "essential-data:end": 3098.300000000745,
+        "essential-data:ok": 3098.300000000745,
+        "route-data-wait:end": 3106.39999999851,
+        "b12-worker:cached": 3183.099999997765,
+        "renderer-module-requested": 3183.199999999255,
+        "essential-data:cached": 3189.199999999255,
+        "renderer-module-ready": 3494.199999999255,
+        "webgl-context:start": 3500.099999997765,
+        "webgl-context:end": 3503.300000000745,
+        "critical-scene:start": 3512.699999999255,
+        "controls-created": 4749.39999999851,
+        "first-frame-requested": 4750,
+        "program-retired": 4777.89999999851,
+        "essential-scene:automatic-recovery": 4778.199999999255,
+        "critical-scene:end": 4778.5,
+        "compile-direct:start": 4779.699999999255,
+        "compile-direct-js": 4784,
+        "compile-direct:end": 5288.300000000745,
+        "texture-upload:programs-ready": 5288.39999999851,
+        "texture-upload:start": 5302.39999999851,
+        "texture-upload:end": 5430.39999999851,
+        "essential-scene:prepared": 5430.800000000745,
+        "first-draw": 5480.89999999851,
+        "commercial-map-ready": 5515.099999997765,
+        "first-interactive": 5515.199999999255,
+        "secondary-hydration-complete": 14929.699999999255
+      },
+      "backend": [
+        [
+          "fenasoja_session_status",
+          945.4,
+          994.4,
+          41
+        ],
+        [
+          "user_roles",
+          998.7,
+          1036.5,
+          38
+        ],
+        [
+          "org_members",
+          999,
+          1037.8,
+          170
+        ],
+        [
+          "push_devices",
+          999.1,
+          1039.3,
+          22
+        ],
+        [
+          "president_map_scopes",
+          1054.5,
+          1108.2,
+          22
+        ],
+        [
+          "ai_workers_can_access",
+          1054.7,
+          1110.8,
+          25
+        ],
+        [
+          "push_devices",
+          1054.8,
+          1099.3,
+          22
+        ],
+        [
+          "commissions",
+          1055.1,
+          1100.6,
+          22
+        ],
+        [
+          "commission_responsibles",
+          1055.4,
+          1102.3,
+          22
+        ],
+        [
+          "commission_people",
+          1055.5,
+          1103.2,
+          22
+        ],
+        [
+          "commercial_map_user_preferences",
+          2046.7,
+          2088,
+          22
+        ],
+        [
+          "expire_commercial_reservations",
+          2047.5,
+          2090.8,
+          21
+        ],
+        [
+          "map_projects",
+          2047.7,
+          2089.2,
+          342
+        ],
+        [
+          "president_map_scopes",
+          2099.3,
+          2146.2,
+          22
+        ],
+        [
+          "commercial_map_revision",
+          2099.6,
+          2152.3,
+          45
+        ],
+        [
+          "map_calibrations",
+          2153.4,
+          2194.3,
+          24
+        ],
+        [
+          "map_layers",
+          2153.6,
+          2195.4,
+          919
+        ],
+        [
+          "map_entities",
+          2153.7,
+          2796.9,
+          97658
+        ],
+        [
+          "map_entity_geometries",
+          2154.1,
+          2599.3,
+          58759
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2154.2,
+          2548.4,
+          48858
+        ],
+        [
+          "commercial_lots",
+          2154.2,
+          2617.2,
+          62639
+        ],
+        [
+          "commercial_lots",
+          2154.4,
+          2243.8,
+          67
+        ],
+        [
+          "map_segments",
+          2154.4,
+          2246.7,
+          22
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2551.6,
+          2711.8,
+          22544
+        ],
+        [
+          "map_entity_geometries",
+          2605.2,
+          2816.8,
+          32986
+        ],
+        [
+          "commercial_lots",
+          2620.5,
+          2812.2,
+          29059
+        ],
+        [
+          "map_entities",
+          2808.3,
+          3037.2,
+          63200
+        ],
+        [
+          "commercial_map_revision",
+          3044.7,
+          3085.2,
+          45
+        ],
+        [
+          "commercial_map_revision",
+          3196.5,
+          3246.9,
+          45
+        ],
+        [
+          "commercial_map_lot_buyers",
+          3196.5,
+          3253.3,
+          22
+        ]
+      ]
+    },
+    {
+      "run": "07-final",
+      "browser": "158.0.8127.108",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "viewport": [
+        1366,
+        768
+      ],
+      "network": "8 Mb/s down, 2 Mb/s up, 35 ms (app and fixture API)",
+      "canvas": [
+        1366,
+        704
+      ],
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "tier": "HIGH",
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "contextLosses": 0,
+      "metrics": {
+        "shell": 1225.7999999970198,
+        "firstUsefulDraw": 5390.39999999851,
+        "interactive": 5416.099999997765,
+        "loaderClosed": 5424.29999999702,
+        "firstGestureVisible": 5487.79999999702,
+        "gesture": 30.699999999254942,
+        "clickToSheet": 130.59999999776483,
+        "clickToPriceObserved": 195.29999999701977,
+        "fromDataToFirstScene": 1251.7000000029802,
+        "scene": 841,
+        "data": 1059,
+        "module": 1019,
+        "rendererModule": 1398,
+        "webgl": 3,
+        "compile": 625,
+        "upload": 138,
+        "afterReadyToHydrated": 9258.800000000745,
+        "long50": 2,
+        "long100": 1,
+        "maxTask": 936,
+        "orbitP50": 16.69999999999891,
+        "orbitP95": 16.700000000000728,
+        "orbitMax": 16.80000000000109,
+        "orbitOver50": 0,
+        "completedTransferBytes": 2507859,
+        "completedEncodedBytes": 2700939,
+        "completedRequests": 173,
+        "calls": 870,
+        "triangles": 807824,
+        "programs": 286,
+        "geometries": 622,
+        "textures": 140
+      },
+      "retiredProgramRecovered": false,
+      "timeline": {
+        "module-requested": 1218,
+        "b12-worker:start": 1218.199999999255,
+        "b12-worker-geometry": 2022.3999999985099,
+        "b12-worker-contact": 2022.3999999985099,
+        "b12-worker:end": 2022.3999999985099,
+        "module-ready": 2236.89999999851,
+        "route-data:source": 2239.7999999970198,
+        "route-data-wait:start": 2239.7999999970198,
+        "essential-data:start": 2241.099999997765,
+        "route-mounted": 2293.599999997765,
+        "inventory-transformation:start": 3290.699999999255,
+        "inventory-transformation:end": 3300.099999997765,
+        "essential-data:end": 3300.2999999970198,
+        "essential-data:ok": 3300.2999999970198,
+        "route-data-wait:end": 3306.199999999255,
+        "b12-worker:cached": 3379,
+        "renderer-module-requested": 3379.099999997765,
+        "essential-data:cached": 3385.89999999851,
+        "renderer-module-ready": 3692,
+        "webgl-context:start": 3698.099999997765,
+        "webgl-context:end": 3701.39999999851,
+        "critical-scene:start": 3711,
+        "critical-scene:end": 4551.79999999702,
+        "compile-direct:start": 4554,
+        "compile-direct-js": 4631,
+        "controls-created": 4635.5,
+        "first-frame-requested": 4636.199999999255,
+        "compile-direct:end": 5179.099999997765,
+        "texture-upload:programs-ready": 5179.29999999702,
+        "texture-upload:start": 5194.79999999702,
+        "texture-upload:end": 5333.099999997765,
+        "essential-scene:prepared": 5333.699999999255,
+        "first-draw": 5390.39999999851,
+        "commercial-map-ready": 5416,
+        "first-interactive": 5416.099999997765,
+        "secondary-hydration-complete": 14683.099999997765
+      },
+      "backend": [
+        [
+          "fenasoja_session_status",
+          1118,
+          1167.2,
+          41
+        ],
+        [
+          "user_roles",
+          1171.3,
+          1214,
+          38
+        ],
+        [
+          "org_members",
+          1171.6,
+          1215.3,
+          170
+        ],
+        [
+          "push_devices",
+          1171.7,
+          1216.4,
+          22
+        ],
+        [
+          "president_map_scopes",
+          1232.4,
+          1284.4,
+          22
+        ],
+        [
+          "ai_workers_can_access",
+          1232.6,
+          1290.3,
+          25
+        ],
+        [
+          "push_devices",
+          1232.7,
+          1278.5,
+          22
+        ],
+        [
+          "commissions",
+          1232.8,
+          1279.6,
+          22
+        ],
+        [
+          "commission_responsibles",
+          1232.9,
+          1281.3,
+          22
+        ],
+        [
+          "commission_people",
+          1233.2,
+          1282.4,
+          22
+        ],
+        [
+          "commercial_map_user_preferences",
+          2247,
+          2286.4,
+          22
+        ],
+        [
+          "expire_commercial_reservations",
+          2247.6,
+          2289.3,
+          21
+        ],
+        [
+          "map_projects",
+          2247.8,
+          2287.7,
+          342
+        ],
+        [
+          "president_map_scopes",
+          2297,
+          2344.7,
+          22
+        ],
+        [
+          "commercial_map_revision",
+          2297.5,
+          2350.8,
+          45
+        ],
+        [
+          "map_calibrations",
+          2352.2,
+          2393,
+          24
+        ],
+        [
+          "map_layers",
+          2352.3,
+          2394,
+          919
+        ],
+        [
+          "map_entities",
+          2352.6,
+          2997.4,
+          97658
+        ],
+        [
+          "map_entity_geometries",
+          2352.7,
+          2799.1,
+          58759
+        ],
+        [
+          "commercial_lots",
+          2352.9,
+          2815.7,
+          62639
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2353,
+          2746.9,
+          48858
+        ],
+        [
+          "commercial_lots",
+          2353.1,
+          2442.3,
+          67
+        ],
+        [
+          "map_segments",
+          2353.2,
+          2445.2,
+          22
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2750,
+          2910.3,
+          22544
+        ],
+        [
+          "map_entity_geometries",
+          2804.8,
+          3016.3,
+          32986
+        ],
+        [
+          "commercial_lots",
+          2819.8,
+          3012.3,
+          29059
+        ],
+        [
+          "map_entities",
+          3006.7,
+          3234.4,
+          63200
+        ],
+        [
+          "commercial_map_revision",
+          3247.1,
+          3289.7,
+          45
+        ],
+        [
+          "commercial_map_revision",
+          3395.1,
+          3445.8,
+          45
+        ],
+        [
+          "commercial_map_lot_buyers",
+          3395.7,
+          3451.7,
+          22
+        ]
+      ]
+    },
+    {
+      "run": "08-base",
+      "browser": "158.0.8127.108",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "viewport": [
+        1366,
+        768
+      ],
+      "network": "8 Mb/s down, 2 Mb/s up, 35 ms (app and fixture API)",
+      "canvas": [
+        1366,
+        704
+      ],
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "tier": "HIGH",
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "contextLosses": 0,
+      "metrics": {
+        "shell": 1038.199999999255,
+        "firstUsefulDraw": 5445,
+        "interactive": 5465.900000002235,
+        "loaderClosed": 5473.5,
+        "firstGestureVisible": 5537,
+        "gesture": 30.099999997764826,
+        "clickToSheet": 129.60000000149012,
+        "clickToPriceObserved": 179.20000000298023,
+        "fromDataToFirstScene": 1560,
+        "scene": 1148,
+        "data": 1065,
+        "module": 981,
+        "rendererModule": 1403,
+        "webgl": 3,
+        "compile": 110,
+        "upload": 126,
+        "afterReadyToHydrated": 10609.900000002235,
+        "long50": 2,
+        "long100": 1,
+        "maxTask": 1243,
+        "orbitP50": 16.700000000000728,
+        "orbitP95": 16.700000000000728,
+        "orbitMax": 16.799999999999272,
+        "orbitOver50": 0,
+        "completedTransferBytes": 2509252,
+        "completedEncodedBytes": 2702632,
+        "completedRequests": 172,
+        "calls": 865,
+        "triangles": 807868,
+        "programs": 282,
+        "geometries": 623,
+        "textures": 139
+      },
+      "retiredProgramRecovered": true,
+      "timeline": {
+        "module-requested": 1029.699999999255,
+        "b12-worker:start": 1029.9000000022352,
+        "b12-worker-geometry": 1830.6000000014901,
+        "b12-worker-contact": 1830.6000000014901,
+        "b12-worker:end": 1830.6000000014901,
+        "module-ready": 2010.800000000745,
+        "route-data:source": 2014,
+        "route-data-wait:start": 2014,
+        "essential-data:start": 2015,
+        "route-mounted": 2071.5,
+        "inventory-transformation:start": 3068.900000002235,
+        "inventory-transformation:end": 3080.300000000745,
+        "essential-data:end": 3080.400000002235,
+        "essential-data:ok": 3080.400000002235,
+        "route-data-wait:end": 3088.5,
+        "b12-worker:cached": 3166.400000002235,
+        "renderer-module-requested": 3166.5,
+        "essential-data:cached": 3172.5,
+        "renderer-module-ready": 3474.400000002235,
+        "webgl-context:start": 3480.199999999255,
+        "webgl-context:end": 3483.300000000745,
+        "critical-scene:start": 3492.400000002235,
+        "controls-created": 4723.10000000149,
+        "first-frame-requested": 4723.699999999255,
+        "program-retired": 4752.199999999255,
+        "essential-scene:automatic-recovery": 4752.60000000149,
+        "critical-scene:end": 4752.900000002235,
+        "compile-direct:start": 4754.10000000149,
+        "compile-direct-js": 4758.400000002235,
+        "compile-direct:end": 5264.199999999255,
+        "texture-upload:programs-ready": 5264.400000002235,
+        "texture-upload:start": 5273.900000002235,
+        "texture-upload:end": 5399.699999999255,
+        "essential-scene:prepared": 5400.10000000149,
+        "first-draw": 5445,
+        "commercial-map-ready": 5465.800000000745,
+        "first-interactive": 5465.900000002235,
+        "secondary-hydration-complete": 16083.400000002235
+      },
+      "backend": [
+        [
+          "fenasoja_session_status",
+          921.9,
+          975,
+          41
+        ],
+        [
+          "user_roles",
+          979.1,
+          1024.6,
+          38
+        ],
+        [
+          "org_members",
+          979.3,
+          1026.5,
+          170
+        ],
+        [
+          "push_devices",
+          979.4,
+          1027.7,
+          22
+        ],
+        [
+          "president_map_scopes",
+          1052.1,
+          1100.9,
+          22
+        ],
+        [
+          "ai_workers_can_access",
+          1052.3,
+          1105.8,
+          25
+        ],
+        [
+          "push_devices",
+          1052.4,
+          1092.4,
+          22
+        ],
+        [
+          "commissions",
+          1052.6,
+          1095.4,
+          22
+        ],
+        [
+          "commission_responsibles",
+          1052.6,
+          1096.9,
+          22
+        ],
+        [
+          "commission_people",
+          1052.9,
+          1098.3,
+          22
+        ],
+        [
+          "commercial_map_user_preferences",
+          2019.9,
+          2061.4,
+          22
+        ],
+        [
+          "expire_commercial_reservations",
+          2020.5,
+          2065.7,
+          21
+        ],
+        [
+          "map_projects",
+          2020.7,
+          2062.8,
+          342
+        ],
+        [
+          "president_map_scopes",
+          2075.8,
+          2124,
+          22
+        ],
+        [
+          "commercial_map_revision",
+          2076.2,
+          2130.3,
+          45
+        ],
+        [
+          "map_calibrations",
+          2131.5,
+          2172.4,
+          24
+        ],
+        [
+          "map_layers",
+          2131.7,
+          2173.6,
+          919
+        ],
+        [
+          "map_entities",
+          2131.8,
+          2776.9,
+          97658
+        ],
+        [
+          "map_entity_geometries",
+          2131.9,
+          2577.2,
+          58759
+        ],
+        [
+          "commercial_lots",
+          2132.2,
+          2595.3,
+          62639
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2132.4,
+          2526.6,
+          48858
+        ],
+        [
+          "commercial_lots",
+          2132.5,
+          2221.9,
+          67
+        ],
+        [
+          "map_segments",
+          2132.7,
+          2224.5,
+          22
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2530,
+          2691.1,
+          22544
+        ],
+        [
+          "map_entity_geometries",
+          2581.8,
+          2794.8,
+          32986
+        ],
+        [
+          "commercial_lots",
+          2598.6,
+          2789.8,
+          29059
+        ],
+        [
+          "map_entities",
+          2789.2,
+          3018.4,
+          63200
+        ],
+        [
+          "commercial_map_revision",
+          3026.8,
+          3067.9,
+          45
+        ],
+        [
+          "commercial_map_revision",
+          3180.2,
+          3229.8,
+          45
+        ],
+        [
+          "commercial_map_lot_buyers",
+          3180.7,
+          3235.6,
+          22
+        ]
+      ]
+    },
+    {
+      "run": "08-final",
+      "browser": "158.0.8127.108",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "viewport": [
+        1366,
+        768
+      ],
+      "network": "8 Mb/s down, 2 Mb/s up, 35 ms (app and fixture API)",
+      "canvas": [
+        1366,
+        704
+      ],
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "tier": "HIGH",
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "contextLosses": 0,
+      "metrics": {
+        "shell": 1148.5,
+        "firstUsefulDraw": 5343.60000000149,
+        "interactive": 5368,
+        "loaderClosed": 5375.699999999255,
+        "firstGestureVisible": 5437.800000000745,
+        "gesture": 30.5,
+        "clickToSheet": 129.30000000074506,
+        "clickToPriceObserved": 178.40000000223517,
+        "fromDataToFirstScene": 1256.3999999985099,
+        "scene": 842,
+        "data": 1068,
+        "module": 1023,
+        "rendererModule": 1407,
+        "webgl": 3,
+        "compile": 628,
+        "upload": 148,
+        "afterReadyToHydrated": 9791.20000000298,
+        "long50": 2,
+        "long100": 1,
+        "maxTask": 934,
+        "orbitP50": 16.69999999999891,
+        "orbitP95": 16.80000000000109,
+        "orbitMax": 16.80000000000109,
+        "orbitOver50": 0,
+        "completedTransferBytes": 2507859,
+        "completedEncodedBytes": 2700939,
+        "completedRequests": 173,
+        "calls": 864,
+        "triangles": 807856,
+        "programs": 286,
+        "geometries": 623,
+        "textures": 140
+      },
+      "retiredProgramRecovered": false,
+      "timeline": {
+        "module-requested": 1142.6000000014901,
+        "b12-worker:start": 1142.699999999255,
+        "b12-worker-geometry": 1949.5,
+        "b12-worker-contact": 1949.6000000014901,
+        "b12-worker:end": 1949.6000000014901,
+        "module-ready": 2165.300000000745,
+        "route-data:source": 2168,
+        "route-data-wait:start": 2168.10000000149,
+        "essential-data:start": 2169.199999999255,
+        "route-mounted": 2225.900000002235,
+        "inventory-transformation:start": 3225.10000000149,
+        "inventory-transformation:end": 3236.699999999255,
+        "essential-data:end": 3236.900000002235,
+        "essential-data:ok": 3236.900000002235,
+        "route-data-wait:end": 3244.800000000745,
+        "b12-worker:cached": 3323.5,
+        "renderer-module-requested": 3323.5,
+        "essential-data:cached": 3330.60000000149,
+        "renderer-module-ready": 3633.60000000149,
+        "webgl-context:start": 3639.300000000745,
+        "webgl-context:end": 3642.400000002235,
+        "critical-scene:start": 3651.300000000745,
+        "critical-scene:end": 4493,
+        "compile-direct:start": 4495.5,
+        "compile-direct-js": 4569.10000000149,
+        "controls-created": 4573.699999999255,
+        "first-frame-requested": 4574.400000002235,
+        "compile-direct:end": 5123.900000002235,
+        "texture-upload:programs-ready": 5124,
+        "texture-upload:start": 5136.900000002235,
+        "texture-upload:end": 5284.900000002235,
+        "essential-scene:prepared": 5285.5,
+        "first-draw": 5343.60000000149,
+        "commercial-map-ready": 5368,
+        "first-interactive": 5368,
+        "secondary-hydration-complete": 15166.900000002235
+      },
+      "backend": [
+        [
+          "fenasoja_session_status",
+          1053.4,
+          1096.8,
+          41
+        ],
+        [
+          "user_roles",
+          1099.8,
+          1138.6,
+          38
+        ],
+        [
+          "org_members",
+          1100.1,
+          1140.5,
+          170
+        ],
+        [
+          "push_devices",
+          1100.2,
+          1141.7,
+          22
+        ],
+        [
+          "president_map_scopes",
+          1154.3,
+          1207.3,
+          22
+        ],
+        [
+          "ai_workers_can_access",
+          1154.5,
+          1212.4,
+          25
+        ],
+        [
+          "push_devices",
+          1154.6,
+          1200.3,
+          22
+        ],
+        [
+          "commissions",
+          1154.8,
+          1202,
+          22
+        ],
+        [
+          "commission_responsibles",
+          1154.9,
+          1203.2,
+          22
+        ],
+        [
+          "commission_people",
+          1155,
+          1204.5,
+          22
+        ],
+        [
+          "commercial_map_user_preferences",
+          2175.4,
+          2217.7,
+          22
+        ],
+        [
+          "expire_commercial_reservations",
+          2175.5,
+          2220.2,
+          21
+        ],
+        [
+          "map_projects",
+          2175.6,
+          2218.9,
+          342
+        ],
+        [
+          "president_map_scopes",
+          2229.5,
+          2280.2,
+          22
+        ],
+        [
+          "commercial_map_revision",
+          2230,
+          2283.4,
+          45
+        ],
+        [
+          "map_calibrations",
+          2285,
+          2325.6,
+          24
+        ],
+        [
+          "map_layers",
+          2285,
+          2326.5,
+          919
+        ],
+        [
+          "map_entities",
+          2285.2,
+          2929.8,
+          97658
+        ],
+        [
+          "map_entity_geometries",
+          2285.5,
+          2731.9,
+          58759
+        ],
+        [
+          "commercial_lots",
+          2285.6,
+          2748.3,
+          62639
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2285.7,
+          2679.1,
+          48858
+        ],
+        [
+          "commercial_lots",
+          2286,
+          2376.2,
+          67
+        ],
+        [
+          "map_segments",
+          2286.1,
+          2377.9,
+          22
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2681.2,
+          2839.8,
+          22544
+        ],
+        [
+          "map_entity_geometries",
+          2738.4,
+          2949.3,
+          32986
+        ],
+        [
+          "commercial_lots",
+          2752.7,
+          2943.3,
+          29059
+        ],
+        [
+          "map_entities",
+          2941.8,
+          3169.9,
+          63200
+        ],
+        [
+          "commercial_map_revision",
+          3180.4,
+          3224,
+          45
+        ],
+        [
+          "commercial_map_revision",
+          3339.1,
+          3385.7,
+          45
+        ],
+        [
+          "commercial_map_lot_buyers",
+          3339.1,
+          3391.8,
+          22
+        ]
+      ]
+    },
+    {
+      "run": "09-base",
+      "browser": "158.0.8127.108",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "viewport": [
+        1366,
+        768
+      ],
+      "network": "8 Mb/s down, 2 Mb/s up, 35 ms (app and fixture API)",
+      "canvas": [
+        1366,
+        704
+      ],
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "tier": "HIGH",
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "contextLosses": 0,
+      "metrics": {
+        "shell": 1025.1000000014901,
+        "firstUsefulDraw": 5457.39999999851,
+        "interactive": 5480.699999999255,
+        "loaderClosed": 5488.800000000745,
+        "firstGestureVisible": 5552,
+        "gesture": 30.600000001490116,
+        "clickToSheet": 146.39999999850988,
+        "clickToPriceObserved": 195.89999999850988,
+        "fromDataToFirstScene": 1563.300000000745,
+        "scene": 1147,
+        "data": 1043,
+        "module": 1037,
+        "rendererModule": 1392,
+        "webgl": 3,
+        "compile": 111,
+        "upload": 127,
+        "afterReadyToHydrated": 9859.5,
+        "long50": 2,
+        "long100": 1,
+        "maxTask": 1243,
+        "orbitP50": 16.700000000000728,
+        "orbitP95": 16.799999999999272,
+        "orbitMax": 16.799999999999272,
+        "orbitOver50": 0,
+        "completedTransferBytes": 2509252,
+        "completedEncodedBytes": 2702632,
+        "completedRequests": 172,
+        "calls": 859,
+        "triangles": 809106,
+        "programs": 282,
+        "geometries": 624,
+        "textures": 139
+      },
+      "retiredProgramRecovered": true,
+      "timeline": {
+        "module-requested": 1017.3999999985099,
+        "b12-worker:start": 1017.6999999992549,
+        "b12-worker-geometry": 1831.300000000745,
+        "b12-worker-contact": 1831.3999999985099,
+        "b12-worker:end": 1831.3999999985099,
+        "module-ready": 2054.699999999255,
+        "route-data:source": 2057.699999999255,
+        "route-data-wait:start": 2057.800000000745,
+        "essential-data:start": 2058.89999999851,
+        "route-mounted": 2108.699999999255,
+        "inventory-transformation:start": 3098,
+        "inventory-transformation:end": 3102.300000000745,
+        "essential-data:end": 3102.300000000745,
+        "essential-data:ok": 3102.300000000745,
+        "route-data-wait:end": 3105.199999999255,
+        "b12-worker:cached": 3165.10000000149,
+        "renderer-module-requested": 3165.10000000149,
+        "essential-data:cached": 3171.10000000149,
+        "renderer-module-ready": 3500.300000000745,
+        "webgl-context:start": 3506.10000000149,
+        "webgl-context:end": 3509.199999999255,
+        "critical-scene:start": 3518.60000000149,
+        "controls-created": 4749.800000000745,
+        "first-frame-requested": 4750.60000000149,
+        "program-retired": 4777.89999999851,
+        "essential-scene:automatic-recovery": 4778.300000000745,
+        "critical-scene:end": 4778.5,
+        "compile-direct:start": 4779.800000000745,
+        "compile-direct-js": 4785.60000000149,
+        "compile-direct:end": 5277.89999999851,
+        "texture-upload:programs-ready": 5278,
+        "texture-upload:start": 5287.10000000149,
+        "texture-upload:end": 5414,
+        "essential-scene:prepared": 5414.300000000745,
+        "first-draw": 5457.39999999851,
+        "commercial-map-ready": 5480.699999999255,
+        "first-interactive": 5480.699999999255,
+        "secondary-hydration-complete": 15348.300000000745
+      },
+      "backend": [
+        [
+          "fenasoja_session_status",
+          921.4,
+          964.8,
+          41
+        ],
+        [
+          "user_roles",
+          968.9,
+          1012.8,
+          38
+        ],
+        [
+          "org_members",
+          969.2,
+          1014.6,
+          170
+        ],
+        [
+          "push_devices",
+          969.3,
+          1016,
+          22
+        ],
+        [
+          "president_map_scopes",
+          1027.7,
+          1080.2,
+          22
+        ],
+        [
+          "ai_workers_can_access",
+          1027.8,
+          1086.4,
+          25
+        ],
+        [
+          "push_devices",
+          1027.9,
+          1072.5,
+          22
+        ],
+        [
+          "commissions",
+          1028,
+          1074,
+          22
+        ],
+        [
+          "commission_responsibles",
+          1028.1,
+          1076,
+          22
+        ],
+        [
+          "commission_people",
+          1028.4,
+          1077.2,
+          22
+        ],
+        [
+          "commercial_map_user_preferences",
+          2064.6,
+          2101.9,
+          22
+        ],
+        [
+          "expire_commercial_reservations",
+          2064.7,
+          2106.3,
+          21
+        ],
+        [
+          "map_projects",
+          2064.8,
+          2103.3,
+          342
+        ],
+        [
+          "president_map_scopes",
+          2111.6,
+          2158.8,
+          22
+        ],
+        [
+          "commercial_map_revision",
+          2112.2,
+          2163.4,
+          45
+        ],
+        [
+          "map_calibrations",
+          2164.4,
+          2204,
+          24
+        ],
+        [
+          "map_layers",
+          2164.6,
+          2205.1,
+          919
+        ],
+        [
+          "map_entities",
+          2164.6,
+          2808.4,
+          97658
+        ],
+        [
+          "map_entity_geometries",
+          2164.9,
+          2610.4,
+          58759
+        ],
+        [
+          "commercial_lots",
+          2165.3,
+          2628.4,
+          62639
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2165.4,
+          2559.5,
+          48858
+        ],
+        [
+          "commercial_lots",
+          2165.5,
+          2253.5,
+          67
+        ],
+        [
+          "map_segments",
+          2165.5,
+          2256.4,
+          22
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2562.6,
+          2719.8,
+          22544
+        ],
+        [
+          "map_entity_geometries",
+          2618.3,
+          2829.3,
+          32986
+        ],
+        [
+          "commercial_lots",
+          2632.5,
+          2823.4,
+          29059
+        ],
+        [
+          "map_entities",
+          2821,
+          3049.8,
+          63200
+        ],
+        [
+          "commercial_map_revision",
+          3053.7,
+          3097.7,
+          45
+        ],
+        [
+          "commercial_map_revision",
+          3178.6,
+          3229.9,
+          45
+        ],
+        [
+          "commercial_map_lot_buyers",
+          3178.8,
+          3235.8,
+          22
+        ]
+      ]
+    },
+    {
+      "run": "09-final",
+      "browser": "158.0.8127.108",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "viewport": [
+        1366,
+        768
+      ],
+      "network": "8 Mb/s down, 2 Mb/s up, 35 ms (app and fixture API)",
+      "canvas": [
+        1366,
+        704
+      ],
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "tier": "HIGH",
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "contextLosses": 0,
+      "metrics": {
+        "shell": 1334.5,
+        "firstUsefulDraw": 5640.5,
+        "interactive": 5676.29999999702,
+        "loaderClosed": 5683.39999999851,
+        "firstGestureVisible": 5748.099999997765,
+        "gesture": 31.199999999254942,
+        "clickToSheet": 144.39999999850988,
+        "clickToPriceObserved": 177.69999999925494,
+        "fromDataToFirstScene": 1358,
+        "scene": 937,
+        "data": 1043,
+        "module": 992,
+        "rendererModule": 1390,
+        "webgl": 3,
+        "compile": 710,
+        "upload": 144,
+        "afterReadyToHydrated": 9226,
+        "long50": 2,
+        "long100": 1,
+        "maxTask": 1052,
+        "orbitP50": 16.69999999999891,
+        "orbitP95": 16.700000000000728,
+        "orbitMax": 16.799999999999272,
+        "orbitOver50": 0,
+        "completedTransferBytes": 2507859,
+        "completedEncodedBytes": 2700939,
+        "completedRequests": 173,
+        "calls": 867,
+        "triangles": 808072,
+        "programs": 286,
+        "geometries": 623,
+        "textures": 140
+      },
+      "retiredProgramRecovered": false,
+      "timeline": {
+        "module-requested": 1329.5,
+        "b12-worker:start": 1329.699999999255,
+        "b12-worker-geometry": 2186.39999999851,
+        "b12-worker-contact": 2186.39999999851,
+        "b12-worker:end": 2186.39999999851,
+        "module-ready": 2321.2999999970198,
+        "route-data:source": 2323.699999999255,
+        "route-data-wait:start": 2323.699999999255,
+        "essential-data:start": 2324.699999999255,
+        "route-mounted": 2380.39999999851,
+        "inventory-transformation:start": 3362.099999997765,
+        "inventory-transformation:end": 3367.599999997765,
+        "essential-data:end": 3367.7999999970198,
+        "essential-data:ok": 3367.7999999970198,
+        "route-data-wait:end": 3371.39999999851,
+        "b12-worker:cached": 3435.2999999970198,
+        "renderer-module-requested": 3435.2999999970198,
+        "essential-data:cached": 3441.7999999970198,
+        "renderer-module-ready": 3770.2999999970198,
+        "webgl-context:start": 3776.699999999255,
+        "webgl-context:end": 3779.2999999970198,
+        "critical-scene:start": 3788.7999999970198,
+        "critical-scene:end": 4725.29999999702,
+        "compile-direct:start": 4727.79999999702,
+        "compile-direct-js": 4820.79999999702,
+        "controls-created": 4826.5,
+        "first-frame-requested": 4827.39999999851,
+        "compile-direct:end": 5437.599999997765,
+        "texture-upload:programs-ready": 5437.699999999255,
+        "texture-upload:start": 5448.5,
+        "texture-upload:end": 5592.89999999851,
+        "essential-scene:prepared": 5593.29999999702,
+        "first-draw": 5640.5,
+        "commercial-map-ready": 5676.199999999255,
+        "first-interactive": 5676.29999999702,
+        "secondary-hydration-complete": 14909.39999999851
+      },
+      "backend": [
+        [
+          "fenasoja_session_status",
+          1242.6,
+          1285.6,
+          41
+        ],
+        [
+          "user_roles",
+          1288.5,
+          1326.3,
+          38
+        ],
+        [
+          "org_members",
+          1288.8,
+          1327.8,
+          170
+        ],
+        [
+          "push_devices",
+          1288.9,
+          1329.1,
+          22
+        ],
+        [
+          "president_map_scopes",
+          1336.3,
+          1393.3,
+          22
+        ],
+        [
+          "ai_workers_can_access",
+          1336.5,
+          1397,
+          25
+        ],
+        [
+          "push_devices",
+          1336.6,
+          1381.4,
+          22
+        ],
+        [
+          "commissions",
+          1336.7,
+          1383.4,
+          22
+        ],
+        [
+          "commission_responsibles",
+          1336.9,
+          1384.4,
+          22
+        ],
+        [
+          "commission_people",
+          1337,
+          1386.4,
+          22
+        ],
+        [
+          "commercial_map_user_preferences",
+          2329.6,
+          2373.4,
+          22
+        ],
+        [
+          "map_projects",
+          2329.8,
+          2374.5,
+          342
+        ],
+        [
+          "expire_commercial_reservations",
+          2329.8,
+          2376.4,
+          21
+        ],
+        [
+          "president_map_scopes",
+          2384.9,
+          2430.3,
+          22
+        ],
+        [
+          "commercial_map_revision",
+          2385.4,
+          2433.3,
+          45
+        ],
+        [
+          "map_calibrations",
+          2434.3,
+          2473.8,
+          24
+        ],
+        [
+          "map_layers",
+          2434.4,
+          2475,
+          919
+        ],
+        [
+          "map_entity_geometries",
+          2434.5,
+          2880.3,
+          58759
+        ],
+        [
+          "map_entities",
+          2434.5,
+          3081.2,
+          97658
+        ],
+        [
+          "commercial_lots",
+          2434.6,
+          2898.2,
+          62639
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2434.8,
+          2827.7,
+          48858
+        ],
+        [
+          "commercial_lots",
+          2434.9,
+          2524.9,
+          67
+        ],
+        [
+          "map_segments",
+          2435.2,
+          2526.3,
+          22
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2828.5,
+          2991.3,
+          22544
+        ],
+        [
+          "map_entity_geometries",
+          2882,
+          3094.3,
+          32986
+        ],
+        [
+          "commercial_lots",
+          2899.9,
+          3093.1,
+          29059
+        ],
+        [
+          "map_entities",
+          3084.9,
+          3313.5,
+          63200
+        ],
+        [
+          "commercial_map_revision",
+          3318.4,
+          3361.7,
+          45
+        ],
+        [
+          "commercial_map_revision",
+          3449.8,
+          3499.7,
+          45
+        ],
+        [
+          "commercial_map_lot_buyers",
+          3450.3,
+          3505.7,
+          22
+        ]
+      ]
+    },
+    {
+      "run": "10-base",
+      "browser": "158.0.8127.108",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "viewport": [
+        1366,
+        768
+      ],
+      "network": "8 Mb/s down, 2 Mb/s up, 35 ms (app and fixture API)",
+      "canvas": [
+        1366,
+        704
+      ],
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "tier": "HIGH",
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "contextLosses": 0,
+      "metrics": {
+        "shell": 1120.800000000745,
+        "firstUsefulDraw": 6099.60000000149,
+        "interactive": 6126.10000000149,
+        "loaderClosed": 6134.400000002235,
+        "firstGestureVisible": 6242.400000002235,
+        "gesture": 54.69999999925494,
+        "clickToSheet": 143.80000000074506,
+        "clickToPriceObserved": 211.5,
+        "fromDataToFirstScene": 1862.0999999977648,
+        "scene": 1450,
+        "data": 1049,
+        "module": 1048,
+        "rendererModule": 1393,
+        "webgl": 3,
+        "compile": 171,
+        "upload": 131,
+        "afterReadyToHydrated": 11491.199999999255,
+        "long50": 2,
+        "long100": 1,
+        "maxTask": 1595,
+        "orbitP50": 16.700000000000728,
+        "orbitP95": 16.799999999999272,
+        "orbitMax": 16.80000000000291,
+        "orbitOver50": 0,
+        "completedTransferBytes": 2509252,
+        "completedEncodedBytes": 2702632,
+        "completedRequests": 172,
+        "calls": 870,
+        "triangles": 807824,
+        "programs": 282,
+        "geometries": 622,
+        "textures": 139
+      },
+      "retiredProgramRecovered": true,
+      "timeline": {
+        "module-requested": 1115.4000000022352,
+        "b12-worker:start": 1115.5,
+        "b12-worker-geometry": 1954.5,
+        "b12-worker-contact": 1954.5,
+        "b12-worker:end": 1954.5,
+        "module-ready": 2163.900000002235,
+        "route-data:source": 2167,
+        "route-data-wait:start": 2167.10000000149,
+        "essential-data:start": 2168.10000000149,
+        "route-mounted": 2219.800000000745,
+        "inventory-transformation:start": 3208,
+        "inventory-transformation:end": 3217.300000000745,
+        "essential-data:end": 3217.400000002235,
+        "essential-data:ok": 3217.400000002235,
+        "route-data-wait:end": 3223.5,
+        "b12-worker:cached": 3295.60000000149,
+        "renderer-module-requested": 3295.60000000149,
+        "essential-data:cached": 3301.5,
+        "renderer-module-ready": 3612.400000002235,
+        "webgl-context:start": 3618,
+        "webgl-context:end": 3620.900000002235,
+        "critical-scene:start": 3629.5,
+        "controls-created": 5205.900000002235,
+        "first-frame-requested": 5206.900000002235,
+        "program-retired": 5253.800000000745,
+        "essential-scene:automatic-recovery": 5254.400000002235,
+        "critical-scene:end": 5254.800000000745,
+        "compile-direct:start": 5256.70000000298,
+        "compile-direct-js": 5264.5,
+        "compile-direct:end": 5903.400000002235,
+        "texture-upload:programs-ready": 5903.5,
+        "texture-upload:start": 5913.900000002235,
+        "texture-upload:end": 6044.800000000745,
+        "essential-scene:prepared": 6045.300000000745,
+        "first-draw": 6099.60000000149,
+        "commercial-map-ready": 6126.10000000149,
+        "first-interactive": 6126.10000000149,
+        "secondary-hydration-complete": 17625.60000000149
+      },
+      "backend": [
+        [
+          "fenasoja_session_status",
+          1023.4,
+          1068.3,
+          41
+        ],
+        [
+          "user_roles",
+          1071.1,
+          1111.4,
+          38
+        ],
+        [
+          "org_members",
+          1071.4,
+          1113.6,
+          170
+        ],
+        [
+          "push_devices",
+          1071.6,
+          1114.7,
+          22
+        ],
+        [
+          "president_map_scopes",
+          1123,
+          1177.8,
+          22
+        ],
+        [
+          "ai_workers_can_access",
+          1123.2,
+          1180.8,
+          25
+        ],
+        [
+          "push_devices",
+          1123.3,
+          1168.9,
+          22
+        ],
+        [
+          "commissions",
+          1123.6,
+          1170,
+          22
+        ],
+        [
+          "commission_responsibles",
+          1123.7,
+          1172,
+          22
+        ],
+        [
+          "commission_people",
+          1123.8,
+          1173.2,
+          22
+        ],
+        [
+          "commercial_map_user_preferences",
+          2173.8,
+          2212.7,
+          22
+        ],
+        [
+          "expire_commercial_reservations",
+          2173.9,
+          2217.2,
+          21
+        ],
+        [
+          "map_projects",
+          2174.1,
+          2214.5,
+          342
+        ],
+        [
+          "president_map_scopes",
+          2223.7,
+          2271.2,
+          22
+        ],
+        [
+          "commercial_map_revision",
+          2224.3,
+          2275.4,
+          45
+        ],
+        [
+          "map_calibrations",
+          2276.3,
+          2316.3,
+          24
+        ],
+        [
+          "map_layers",
+          2276.4,
+          2317.4,
+          919
+        ],
+        [
+          "map_entity_geometries",
+          2276.6,
+          2722.9,
+          58759
+        ],
+        [
+          "map_entities",
+          2276.6,
+          2923.8,
+          97658
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2276.9,
+          2670.2,
+          48858
+        ],
+        [
+          "commercial_lots",
+          2276.9,
+          2740.8,
+          62639
+        ],
+        [
+          "commercial_lots",
+          2277.2,
+          2367.1,
+          67
+        ],
+        [
+          "map_segments",
+          2277.3,
+          2369,
+          22
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2671.2,
+          2833.7,
+          22544
+        ],
+        [
+          "map_entity_geometries",
+          2725,
+          2937.4,
+          32986
+        ],
+        [
+          "commercial_lots",
+          2742.6,
+          2935.9,
+          29059
+        ],
+        [
+          "map_entities",
+          2928.2,
+          3156.4,
+          63200
+        ],
+        [
+          "commercial_map_revision",
+          3162.6,
+          3207.4,
+          45
+        ],
+        [
+          "commercial_map_revision",
+          3310.7,
+          3357.4,
+          45
+        ],
+        [
+          "commercial_map_lot_buyers",
+          3310.9,
+          3363.3,
+          22
+        ]
+      ]
+    },
+    {
+      "run": "10-final",
+      "browser": "158.0.8127.108",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "viewport": [
+        1366,
+        768
+      ],
+      "network": "8 Mb/s down, 2 Mb/s up, 35 ms (app and fixture API)",
+      "canvas": [
+        1366,
+        704
+      ],
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "tier": "HIGH",
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "contextLosses": 0,
+      "metrics": {
+        "shell": 1137.7999999970198,
+        "firstUsefulDraw": 5325.39999999851,
+        "interactive": 5350.5,
+        "loaderClosed": 5359.199999999255,
+        "firstGestureVisible": 5421.599999997765,
+        "gesture": 29.699999999254942,
+        "clickToSheet": 146.59999999776483,
+        "clickToPriceObserved": 212.59999999776483,
+        "fromDataToFirstScene": 1333.3999999985099,
+        "scene": 907,
+        "data": 1042,
+        "module": 987,
+        "rendererModule": 1397,
+        "webgl": 3,
+        "compile": 628,
+        "upload": 151,
+        "afterReadyToHydrated": 8507.699999999255,
+        "long50": 2,
+        "long100": 1,
+        "maxTask": 1012,
+        "orbitP50": 16.69999999999891,
+        "orbitP95": 16.700000000000728,
+        "orbitMax": 16.80000000000109,
+        "orbitOver50": 0,
+        "completedTransferBytes": 2507859,
+        "completedEncodedBytes": 2700939,
+        "completedRequests": 173,
+        "calls": 870,
+        "triangles": 807824,
+        "programs": 286,
+        "geometries": 622,
+        "textures": 140
+      },
+      "retiredProgramRecovered": false,
+      "timeline": {
+        "module-requested": 1129.699999999255,
+        "b12-worker:start": 1129.8999999985099,
+        "b12-worker-geometry": 1980.7999999970198,
+        "b12-worker-contact": 1980.7999999970198,
+        "b12-worker:end": 1980.7999999970198,
+        "module-ready": 2116.599999997765,
+        "route-data:source": 2119.199999999255,
+        "route-data-wait:start": 2119.199999999255,
+        "essential-data:start": 2120.199999999255,
+        "route-mounted": 2172.39999999851,
+        "inventory-transformation:start": 3157.7999999970198,
+        "inventory-transformation:end": 3161.599999997765,
+        "essential-data:end": 3161.699999999255,
+        "essential-data:ok": 3161.699999999255,
+        "route-data-wait:end": 3164.2999999970198,
+        "b12-worker:cached": 3222.7999999970198,
+        "renderer-module-requested": 3222.7999999970198,
+        "essential-data:cached": 3229.099999997765,
+        "renderer-module-ready": 3569.7999999970198,
+        "webgl-context:start": 3575.39999999851,
+        "webgl-context:end": 3578.5,
+        "critical-scene:start": 3588.099999997765,
+        "critical-scene:end": 4495.099999997765,
+        "compile-direct:start": 4497.29999999702,
+        "compile-direct-js": 4583.5,
+        "controls-created": 4587.89999999851,
+        "first-frame-requested": 4588.699999999255,
+        "compile-direct:end": 5125.39999999851,
+        "texture-upload:programs-ready": 5125.5,
+        "texture-upload:start": 5132.5,
+        "texture-upload:end": 5283.89999999851,
+        "essential-scene:prepared": 5284.199999999255,
+        "first-draw": 5325.39999999851,
+        "commercial-map-ready": 5350.39999999851,
+        "first-interactive": 5350.5,
+        "secondary-hydration-complete": 13866.89999999851
+      },
+      "backend": [
+        [
+          "fenasoja_session_status",
+          1024.2,
+          1075.3,
+          41
+        ],
+        [
+          "user_roles",
+          1079.5,
+          1124.9,
+          38
+        ],
+        [
+          "org_members",
+          1079.8,
+          1126.7,
+          170
+        ],
+        [
+          "push_devices",
+          1079.9,
+          1128,
+          22
+        ],
+        [
+          "president_map_scopes",
+          1144.9,
+          1196.5,
+          22
+        ],
+        [
+          "ai_workers_can_access",
+          1145.1,
+          1201.7,
+          25
+        ],
+        [
+          "push_devices",
+          1145.3,
+          1188.2,
+          22
+        ],
+        [
+          "commissions",
+          1145.4,
+          1191,
+          22
+        ],
+        [
+          "commission_responsibles",
+          1145.6,
+          1192.1,
+          22
+        ],
+        [
+          "commission_people",
+          1145.7,
+          1194.2,
+          22
+        ],
+        [
+          "commercial_map_user_preferences",
+          2125.1,
+          2166.2,
+          22
+        ],
+        [
+          "expire_commercial_reservations",
+          2125.2,
+          2169,
+          21
+        ],
+        [
+          "map_projects",
+          2125.8,
+          2167.4,
+          342
+        ],
+        [
+          "president_map_scopes",
+          2176.6,
+          2225.9,
+          22
+        ],
+        [
+          "commercial_map_revision",
+          2177.1,
+          2232.3,
+          45
+        ],
+        [
+          "map_calibrations",
+          2233.3,
+          2272.4,
+          24
+        ],
+        [
+          "map_layers",
+          2233.4,
+          2273.8,
+          919
+        ],
+        [
+          "map_entities",
+          2233.6,
+          2878.5,
+          97658
+        ],
+        [
+          "map_entity_geometries",
+          2233.9,
+          2680.4,
+          58759
+        ],
+        [
+          "commercial_lots",
+          2234,
+          2698.6,
+          62639
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2234.2,
+          2628.2,
+          48858
+        ],
+        [
+          "commercial_lots",
+          2234.3,
+          2322.2,
+          67
+        ],
+        [
+          "map_segments",
+          2234.5,
+          2325,
+          22
+        ],
+        [
+          "commercial_lot_pricing_2028",
+          2629.6,
+          2791.5,
+          22544
+        ],
+        [
+          "map_entity_geometries",
+          2682.5,
+          2894.5,
+          32986
+        ],
+        [
+          "commercial_lots",
+          2700.4,
+          2891.8,
+          29059
+        ],
+        [
+          "map_entities",
+          2884.2,
+          3112.5,
+          63200
+        ],
+        [
+          "commercial_map_revision",
+          3116.9,
+          3157.5,
+          45
+        ],
+        [
+          "commercial_map_revision",
+          3237,
+          3283.5,
+          45
+        ],
+        [
+          "commercial_map_lot_buyers",
+          3237.1,
+          3289.5,
+          22
+        ]
+      ]
+    }
+  ]
+}
