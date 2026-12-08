@@ -6,7 +6,7 @@ A base local reproduzida foi `4b971b9a`, revisão de `origin/main` consultada no
 
 O carregador da Gestão atribui 23 pontos aos dados essenciais. O próximo avanço depende da montagem da cena. O tempo nessa faixa inclui a parte ainda pendente do módulo do renderer, a criação do WebGL, a construção de geometrias e materiais e o commit da árvore da cena. Depois ainda ocorrem a submissão dos programas, o preparo das texturas, os desenhos válidos da tentativa e a ativação dos controles. O observador do ensaio acompanha o fechamento do carregador, arrasta a câmera com o mouse e espera mudança de orientação, um novo frame de render e um callback adicional de animação.
 
-Uma execução representativa da candidata intermediária `8cbc9248` na Gestão ilustra a sobreposição. São tempos de relógio do navegador desde a navegação direta, em segundos. A rede emulada aplicou 8 Mb/s de download, 2 Mb/s de upload e 35 ms de latência ao código e à API sintética. A tabela usa a execução 03, identificada nos resultados desta etapa.
+Uma execução representativa da candidata intermediária `8cbc9248` na Gestão ilustra a sobreposição. São tempos de relógio do navegador desde a navegação direta, em segundos. A rede emulada aplicou 8 Mb/s de download, 2 Mb/s de upload e 35 ms de latência ao código e à API sintética. A tabela usa a execução 03, identificada nos [resultados desta etapa](gestao/serie-intermediaria.json).
 
 | Trabalho | Início | Fim | Dependência e evidência |
 | --- | ---: | ---: | --- |
