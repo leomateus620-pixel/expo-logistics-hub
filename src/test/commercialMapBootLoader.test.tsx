@@ -27,12 +27,14 @@ describe('Commercial Map real readiness loader', () => {
     await act(async () => markCommercialMapStage('commercial-map-ready'));
     expect(screen.queryByRole('progressbar')).toBeNull();
   });
-  it('opens the authorized list as soon as data is ready while the scene continues preparing', () => {
+  it('opens the authorized list as soon as data is ready while the scene continues preparing', async () => {
     const list = vi.fn();
     render(<CommercialMapBootLoader onOpenList={list} />);
     expect(screen.queryByRole('button', { name: 'Abrir lista' })).toBeNull();
-    act(() => markCommercialMapStage('essential-data:ok'));
-    act(() => markCommercialMapStage('critical-scene:start'));
+    await act(async () => {
+      markCommercialMapStage('essential-data:ok');
+      markCommercialMapStage('critical-scene:start');
+    });
     expect(screen.getByRole('status')).toHaveTextContent('Montando terreno, vias e lotes');
     fireEvent.click(screen.getByRole('button', { name: 'Abrir lista' }));
     expect(list).toHaveBeenCalledOnce();
