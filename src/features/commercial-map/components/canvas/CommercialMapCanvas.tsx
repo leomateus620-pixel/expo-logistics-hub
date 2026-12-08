@@ -5560,7 +5560,7 @@ export const CommercialParkScene = memo(function Scene({
     ? gastronomyMarkerAnchors.find(({ id }) => id === selectedEntityId)?.position
     : undefined;
   const allowPavilionMarkers = !replay && !publicPolicy && !publicPavilion && !interiorEntity && !visitEnabled
-    && !hydrologicalModeActive && !lunarCinematicActive && !soyCinematicActive && !christmasActive && !sunriseRunning
+    && !hydrologicalModeActive && !lunarCinematicActive && !soyCinematicActive && !christmasActive
     && !parkingInspectionOpen && !isolatedArea && !segmentOverride
     && (!activeSegmentId || activeSegmentId === 'industria-comercio-servicos');
   const pavilionMarkerAnchors = useMemo(() => {
@@ -6278,6 +6278,7 @@ export const CommercialParkScene = memo(function Scene({
         )}
       {!fixedOverview && pavilionMarkerAnchors.length > 0 && <ExteriorPavilionMarkers
         anchors={pavilionMarkerAnchors}
+        visible={!sunriseRunning}
         night={nightAtmosphereActive}
         qualityTier={renderQualityTier}
       />}
