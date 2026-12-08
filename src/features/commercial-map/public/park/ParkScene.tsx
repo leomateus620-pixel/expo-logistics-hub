@@ -16,7 +16,7 @@ import type { PublicNavigation } from '../publicNavigation';
 import { publicFocusBounds, type PublicExternalScenePolicy } from '../publicScenePolicy';
 import { getPublicSoldCompanies } from '../publicSoldCompanies';
 import { usePublicMapRenderState } from '../usePublicMapRenderState';
-import { scopeName, sectorNames, type ParkLot, type ParkShape } from './parkData';
+import { parkNumberOrder, scopeName, sectorNames, type ParkLot, type ParkShape } from './parkData';
 import { parkAnchors, type ParkAnchor } from './parkWayfinding';
 import { resolveLotIdentity } from '../../utils/lotIdentity';
 import { formatAreaSqmLabel } from '../../utils/lotPricing2028';
@@ -188,7 +188,7 @@ function OverlayProjection({
 }
 
 function SectorBorders({ shapes, lots }: Pick<Props, 'shapes' | 'lots'>) {
-  const blocks = JSON.stringify(lots.map((l) => [l.entityId, l.scope, l.block]));
+  const blocks = useMemo(() => JSON.stringify(lots.map((l) => [l.entityId, l.scope, l.block])), [lots]);
   const geometry = useMemo(() => {
     const byId = new Map(shapes.map((s) => [s.id, s]));
     const groups = new Map<string, { scope: string; points: [number, number][]; height: number }>();
@@ -316,7 +316,7 @@ export default function ParkScene({
   }, [inside, refit, scope]);
 
   // Geometry and admission stay stable during availability-only revisions.
-  const membership = JSON.stringify(lots.map((l) => [l.entityId, l.id, l.scope]));
+  const membership = useMemo(() => JSON.stringify(lots.map((l) => [l.entityId, l.id, l.scope])), [lots]);
   const members = useMemo(() => JSON.parse(membership) as [string, string, string][], [membership]);
   const policy = useMemo<PublicExternalScenePolicy>(() => {
     const ids = new Set(members.map(([id]) => id));
@@ -357,7 +357,7 @@ export default function ParkScene({
     [entities, inside, members, origin, shapes],
   );
   const focusableLots = useMemo(() => lots.filter((lot) => !scope || scope === 'pavilhoes' || lot.scope === scope)
-    .sort((a, b) => a.publicIdentifier.localeCompare(b.publicIdentifier, 'pt-BR', { numeric: true })), [lots, scope]);
+    .sort((a, b) => parkNumberOrder.compare(a.publicIdentifier, b.publicIdentifier)), [lots, scope]);
   const [keyboardIndex, setKeyboardIndex] = useState(0);
   const [keyboardActive, setKeyboardActive] = useState(false);
   const focusedLot = focusableLots[keyboardIndex] ?? focusableLots[0];

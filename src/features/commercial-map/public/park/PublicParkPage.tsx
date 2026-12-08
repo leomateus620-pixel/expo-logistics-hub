@@ -45,6 +45,7 @@ import {
   getLots,
   getManifest,
   ParkUnavailable,
+  parkNumberOrder,
   scopeName,
   sectorNames,
   trackPark,
@@ -194,7 +195,7 @@ export default function PublicParkPage() {
       rows.sort(
         (a, b) =>
           (a.block ?? '').localeCompare(b.block ?? '', 'pt-BR') ||
-          (a.lotNumber ?? a.displayName).localeCompare(b.lotNumber ?? b.displayName, 'pt-BR', { numeric: true }),
+          parkNumberOrder.compare(a.lotNumber ?? a.displayName, b.lotNumber ?? b.displayName),
       );
     return groups;
   }, [lots]);
@@ -331,7 +332,7 @@ export default function PublicParkPage() {
     setOpenDirectory(null);
     route(scope, listRequested);
   };
-  const pavilions = (scopes ?? []).filter(isPavilion).sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
+  const pavilions = useMemo(() => (scopes ?? []).filter(isPavilion).sort(parkNumberOrder.compare), [scopes]);
   const directory = openDirectory ?? (area === 'pavilhoes' || (list && !area));
   const showDirectory = pavilions.length > 0 && directory;
   const retry = () => {

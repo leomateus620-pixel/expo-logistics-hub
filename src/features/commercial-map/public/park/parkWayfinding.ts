@@ -4,7 +4,7 @@ import { pavilionSalesProgressAnchor } from '../../components/canvas/pavilionSal
 import type { Coordinate, MapEntity } from '../../types';
 import { exporuralPavilion5ExteriorLift } from '../../utils/exporuralLandscape';
 import { lotPointClearance, safeLotAnchor } from '../../utils/soldLotPresentation';
-import type { ParkShape } from './parkData';
+import { parkNumberOrder, type ParkShape } from './parkData';
 
 export type ParkAnchor = {
   slug: string;
@@ -41,7 +41,7 @@ export function parkAnchors(
     const insetRoof = shape.rings.map((ring) => ring.map(([x, z]): Coordinate =>
       [position.x + .82 * (x - position.x), position.z + .82 * (z - position.z)]));
     return [{ slug: shape.roof, position, fit: createMapSurfaceProjector(levelMapSurface(insetRoof, position.y)), entrance: true }];
-  }).sort((a, b) => Number(b.slug === origin) - Number(a.slug === origin) || a.slug.localeCompare(b.slug, 'pt-BR', { numeric: true }));
+  }).sort((a, b) => Number(b.slug === origin) - Number(a.slug === origin) || parkNumberOrder.compare(a.slug, b.slug));
 
   const areas = Object.entries(streets).flatMap(([slug, street]) => {
     if (!scopes.has(slug)) return [];
