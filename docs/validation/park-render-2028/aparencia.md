@@ -17,6 +17,12 @@ Comparação local entre a base `4b971b9a` e o renderer com as alterações até
 
 A pastagem na vista geral conserva variação de tom, com contraste P90−P10 verde de 27 para 14 níveis. Na vista baixa o salto médio de cor entre duas linhas que atravessam o horizonte passa de 57,4 para 6,3 numa escala de 0 a 255. A copa ganha a cor própria da família na mesma posição. A máscara azul no recorte de situação pública coincide nos 1.717 pixels, com a mesma mediana RGB de 73, 129 e 188. A projeção e a legenda seguem as regras da publicação. [Manifesto e medições do Parque Completo](recortes-public.json)
 
+## As duas entradas na candidata
+
+As câmeras coincidem em posição, alvo e campo de visão de 38°. O navegador aplicou HIGH e o mesmo DPR nas seis imagens. O público acrescenta os identificadores e filtros da publicação. A Gestão acrescenta sua barra de navegação e a situação de Venda em aberto. Os cabeçalhos das duas rotas ocupam alturas diferentes; nas capturas completas abaixo é possível comparar a área de cena que sobra em cada interface.
+
+![Comparação simultânea da candidata nas três poses. Gestão à esquerda e Parque Completo à direita.](paridade-rotas.webp)
+
 ## Recursos e CPU
 
 O ruído determinístico de solo usa um canal de 8 bits. A amostragem, os 65.536 valores, as coordenadas de mundo e a cadeia de mipmaps permanecem equivalentes. O tamanho teórico do armazenamento dos texels de 256² até 1² passa de 349.524 para 87.381 bytes, uma redução de 75%. O consumo medido pelo driver pode diferir.
