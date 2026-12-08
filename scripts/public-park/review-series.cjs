@@ -53,6 +53,13 @@ async function main() {
             await page.keyboard.press('Enter');
             await page.waitForFunction(() => !!window.publicMilestones.detailFrame);
             Object.assign(row.milestones, await page.evaluate(() => window.publicMilestones));
+            row.detailRpc = await page.evaluate(() => {
+              const request = performance.getEntriesByType('resource')
+                .find(resource => resource.name.endsWith('/__fixture/public_park_lot'));
+              return request && { startMs: request.startTime, endMs: request.responseEnd, encodedBytes: request.encodedBodySize };
+            });
+            assert(row.detailRpc, 'First authorized selection must fetch its separate detail');
+
             assert.deepEqual(errors, []);
             data.rows.push({ round, build, cache, ...row });
             fs.writeFileSync(output, JSON.stringify(data, null, 2) + '\n');
