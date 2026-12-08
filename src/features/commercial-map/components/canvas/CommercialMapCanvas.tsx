@@ -230,6 +230,7 @@ import { StrategicLandmarkMesh, StrategicLandmarkSelectionShaderWarmup } from '.
 import { CommercialMapInteriorShaderWarmup } from './CommercialMapInteriorShaderWarmup';
 import { TechnicalValidationOverlay } from './TechnicalValidationOverlay';
 import { CommercialTreeLayer } from './CommercialTreeLayer';
+import { createInternalLeafAtlas } from '../../utils/internalTreeVisuals';
 import { CommercialElectricalInfrastructureLayer } from './CommercialElectricalInfrastructureLayer';
 import { CommercialPavilionInteriorScene } from './CommercialPavilionInteriorScene';
 import { MiranteInteriorScene } from './MiranteInteriorScene';
@@ -5704,6 +5705,11 @@ export const CommercialParkScene = memo(function Scene({
       treeRemainsVisibleWithSelectedApollo(tree, memorialCenter)
     ));
   }, [rearRoadCompatibleSceneTrees, selectedLunarTreeEntity]);
+  // Both tree layers use the same leaf texture for the lifetime of this canvas.
+  const needsLeafAtlas = rearRoadCompatibleSceneTrees.length > 0
+    || (!isolatedArea && publicPolicy?.vegetationEnabled !== false);
+  const parkLeafAtlas = useMemo(() => needsLeafAtlas ? createInternalLeafAtlas() : null, [needsLeafAtlas]);
+  useEffect(() => () => parkLeafAtlas?.dispose(), [parkLeafAtlas]);
   useEffect(() => {
     if (!commercialMapDiagnosticsEnabled) return;
     gl.domElement.dataset.commercialMapInventory = JSON.stringify({
@@ -5989,6 +5995,7 @@ export const CommercialParkScene = memo(function Scene({
         <group visible={!hydrologicalModeActive}>
           <EssentialSceneLayer id="rear-environment">
           <RearParkEnvironmentLayer
+            leafAtlas={parkLeafAtlas}
             ubiretamaPresentation={ubiretamaPresentation}
             reducedGraphics={reducedGraphics}
             preserveVisitTreePlacement={visitEnabled}
@@ -6191,6 +6198,7 @@ export const CommercialParkScene = memo(function Scene({
       )}
       {(!publicPolicy || naturalPark) && <EssentialSceneLayer id="vegetation">
       <CommercialTreeLayer
+        leafAtlas={parkLeafAtlas}
         trees={presentedSceneTrees}
         surfaceEntities={treeSurfaceEntities}
         visible={treesVisible && !hydrologicalModeActive && !salesPresentationActive}

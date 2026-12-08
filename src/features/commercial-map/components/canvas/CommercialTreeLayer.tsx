@@ -32,7 +32,7 @@ import { applyParkSurfaceDetail } from './parkSurfaceMaterial';
 import { isVegetationPilotEnabled, isVegetationPilotTree } from '../../utils/vegetationPilot';
 import { VegetationPilotTreeLayer } from './VegetationPilotTreeLayer';
 import { VegetationPilotGroundLayer } from './VegetationPilotGroundLayer';
-import { createInternalFoliageMaterial, createInternalLeafAtlas, createInternalLeafLobe, internalTreeCrownCastsShadow, isInternalParkVegetationPoint, INTERNAL_TREE_TRUNK_RADIUS_FACTOR } from '../../utils/internalTreeVisuals';
+import { createInternalFoliageMaterial, createInternalLeafLobe, internalTreeCrownCastsShadow, isInternalParkVegetationPoint, INTERNAL_TREE_TRUNK_RADIUS_FACTOR } from '../../utils/internalTreeVisuals';
 import { createPilotBarkMaterial } from './vegetationPilotMaterial';
 import { commercialTreeWoodStructure } from '../../utils/commercialTreeWoodStructure';
 import { CommercialTreeSpecimens } from './CommercialTreeSpecimens';
@@ -146,7 +146,9 @@ export const QUADRAS_AB_TREE_PRESENTATION_DRAW_CALLS = {
   reducedGraphicsShadowPass: 3,
 } as const;
 
-const QUADRAS_AB_FOLIAGE_PALETTES: Readonly<Record<CommercialTreeSpeciesGroup, readonly [string, string, string, string]>> = {
+type TreePalettes = Readonly<Record<CommercialTreeSpeciesGroup, readonly [string, string, string, string]>>;
+
+const QUADRAS_AB_FOLIAGE_PALETTES: TreePalettes = {
   MATURE_BROADLEAF: ['#3e603c', '#4c6c42', '#597849', '#678553'],
   OPEN_CANOPY: ['#46653e', '#547347', '#62804e', '#718d58'],
   ORNAMENTAL_COMPACT: ['#405f3a', '#4c6c42', '#587849', '#668451'],
@@ -161,11 +163,19 @@ const QUADRAS_AB_TRUNK_PALETTES: Record<CommercialTreeSpeciesGroup, readonly [st
 };
 
 // eslint-disable-next-line react-refresh/only-export-components
-export const COMMERCIAL_TREE_FOLIAGE_PALETTES: Readonly<Record<CommercialTreeSpeciesGroup, readonly [string, string, string, string]>> = {
+export const COMMERCIAL_TREE_FOLIAGE_PALETTES: TreePalettes = {
   MATURE_BROADLEAF: ['#81a878', '#8db585', '#9ac292', '#a7cd9f'],
   OPEN_CANOPY: ['#86ad7d', '#93b98a', '#a0c697', '#aed2a4'],
   ORNAMENTAL_COMPACT: ['#7ea474', '#8ab081', '#97bc8e', '#a4c99b'],
   FLOWERING_ORNAMENTAL: ['#839b78', '#aa7284', '#bd7f91', '#cc8e9e'],
+};
+
+// eslint-disable-next-line react-refresh/only-export-components
+export const PERIMETER_TREE_FOLIAGE_PALETTES: TreePalettes = {
+  MATURE_BROADLEAF: ['#5e8244', '#71954e', '#83a454', '#96b15b'],
+  OPEN_CANOPY: ['#628742', '#7a9949', '#8aa84f', '#a0b65a'],
+  ORNAMENTAL_COMPACT: ['#597e48', '#698f4b', '#7d9f52', '#8daa59'],
+  FLOWERING_ORNAMENTAL: ['#668447', '#78954e', '#899f55', '#97aa5d'],
 };
 
 const TRUNK_PALETTES: Record<CommercialTreeSpeciesGroup, readonly [string, string]> = {
@@ -334,20 +344,36 @@ function createIrregularContactPatchGeometry() {
   return geometry;
 }
 
-export function createTreeMaterials(shadowTexture: THREE.Texture, referenceQuadras = false, reducedGraphics = false, leafAtlas: THREE.Texture | null = null) {
-  const materials = {
-    trunk: new THREE.MeshStandardMaterial({
+export function createTreeMaterials(
+  shadowTexture: THREE.Texture,
+  {
+    referenceQuadras = false,
+    reducedGraphics = false,
+    internalPark = false,
+    leafAtlas = null,
+  }: {
+    referenceQuadras?: boolean;
+    reducedGraphics?: boolean;
+    internalPark?: boolean;
+    leafAtlas?: THREE.Texture | null;
+  } = {},
+) {
+  const trunk = internalPark
+    ? createPilotBarkMaterial()
+    : new THREE.MeshStandardMaterial({
       color: '#ffffff',
       roughness: 0.96,
       metalness: 0,
-      // InstancedMesh instanceColor is independent of geometry vertex colors.
-      // Cylinders, crown lobes and contact patches carry no color attribute.
-      // Their authored per-instance palette supplies the complete albedo.
       transparent: true,
       emissive: '#261b13',
       emissiveIntensity: 0.08,
-    }),
-    crown: new THREE.MeshStandardMaterial({
+    });
+  // These instanced trunks already get their complete pigment from instanceColor.
+  trunk.vertexColors = false;
+  if (!internalPark) applyParkSurfaceDetail(trunk, 'volume', reducedGraphics);
+  return {
+    trunk,
+    crown: leafAtlas ? createInternalFoliageMaterial(leafAtlas) : new THREE.MeshStandardMaterial({
       color: '#ffffff',
       roughness: 0.94,
       metalness: 0,
@@ -356,7 +382,7 @@ export function createTreeMaterials(shadowTexture: THREE.Texture, referenceQuadr
       // the directional-light response or making the foliage self-lit.
       emissive: referenceQuadras ? '#354629' : '#416946',
       emissiveIntensity: referenceQuadras ? 0.075 : 0.3,
-    }) as THREE.MeshStandardMaterial | THREE.MeshLambertMaterial,
+    }),
     contactPatch: new THREE.MeshStandardMaterial({
       color: '#ffffff',
       roughness: 1,
@@ -381,17 +407,6 @@ export function createTreeMaterials(shadowTexture: THREE.Texture, referenceQuadr
       polygonOffsetUnits: -1,
     }),
   };
-  if (leafAtlas) {
-    materials.trunk.dispose();
-    materials.crown.dispose();
-    materials.trunk = createPilotBarkMaterial();
-    // Instance colors are sufficient; these geometries have no vertex color attribute.
-    materials.trunk.vertexColors = false;
-    materials.crown = createInternalFoliageMaterial(leafAtlas);
-    materials.contactPatch.vertexColors = false;
-  }
-  if (!leafAtlas) applyParkSurfaceDetail(materials.trunk, 'volume', reducedGraphics);
-  return materials;
 }
 
 /**
@@ -566,7 +581,10 @@ function CommercialTreeInstances({
   const { camera, gl, invalidate } = useThree();
   const effectiveReducedGraphics = resolveCommercialMapContentPolicy(qualityTier, reducedGraphics).reducedGraphics;
   const execution = resolveCommercialMapExecutionPolicy(qualityTier);
+  const perimeterFoliage = Boolean(leafAtlas) && !internalPark;
   const crownShadowAllowed = !internalPark || internalTreeCrownCastsShadow(qualityTier);
+  const foliagePalettes = referenceQuadras ? QUADRAS_AB_FOLIAGE_PALETTES
+    : perimeterFoliage ? PERIMETER_TREE_FOLIAGE_PALETTES : COMMERCIAL_TREE_FOLIAGE_PALETTES;
   const lodElapsed = useRef(Number.POSITIVE_INFINITY);
   const lobeCount = effectiveReducedGraphics
     ? COMMERCIAL_TREE_REDUCED_CANOPY_LOBES
@@ -608,31 +626,34 @@ function CommercialTreeInstances({
   };
   const geometries = useMemo(() => ({
     trunk: new THREE.CylinderGeometry(
-      0.62,
+      perimeterFoliage ? 0.12 : 0.62,
       1,
       1,
       referenceQuadras ? 12 : effectiveReducedGraphics ? 6 : 8,
       2,
     ),
     branch: new THREE.CylinderGeometry(0.42, 0.74, 1, 6, 1),
-    crown: internalPark ? createInternalLeafLobe() : createCrownGeometry(effectiveReducedGraphics, referenceQuadras),
+    crown: perimeterFoliage
+      ? createInternalLeafLobe(38, 1.16)
+      : internalPark ? createInternalLeafLobe() : createCrownGeometry(effectiveReducedGraphics, referenceQuadras),
     shadow: new THREE.PlaneGeometry(2, 2, 1, 1),
     contactPatch: createIrregularContactPatchGeometry(),
-  }), [effectiveReducedGraphics, referenceQuadras, internalPark]);
+  }), [effectiveReducedGraphics, internalPark, perimeterFoliage, referenceQuadras]);
   const shadowTexture = useMemo(createSoftShadowTexture, []);
   const materials = useMemo(
-    () => createTreeMaterials(shadowTexture, referenceQuadras, effectiveReducedGraphics, leafAtlas),
-    [effectiveReducedGraphics, referenceQuadras, shadowTexture, leafAtlas],
+    () => createTreeMaterials(shadowTexture, { referenceQuadras, reducedGraphics: effectiveReducedGraphics, internalPark, leafAtlas }),
+    [effectiveReducedGraphics, internalPark, referenceQuadras, shadowTexture, leafAtlas],
   );
 
   useLayoutEffect(() => {
-    materials.crown.color.setRGB(warm ? 1.04 : 1, 1, warm ? 1.09 : 1);
+    const tinted = warm && !perimeterFoliage;
+    materials.crown.color.setRGB(tinted ? 1.04 : 1, 1, tinted ? 1.09 : 1);
     if (materials.crown instanceof THREE.MeshStandardMaterial) {
       materials.crown.roughness = warm ? .85 : .94;
       materials.crown.emissiveIntensity = referenceQuadras ? .075 : warm ? .18 : .3;
     }
     invalidate();
-  }, [materials, referenceQuadras, warm, invalidate]);
+  }, [materials, perimeterFoliage, referenceQuadras, warm, invalidate]);
 
   useLayoutEffect(() => {
     const trunkMesh = trunkRef.current;
@@ -664,18 +685,22 @@ function CommercialTreeInstances({
       const [x, z] = tree.position;
       const groundY = surfaceResolver.groundElevation(tree);
       const trunkPalette = (referenceQuadras ? QUADRAS_AB_TRUNK_PALETTES : TRUNK_PALETTES)[tree.speciesGroup];
-      const foliagePalette = (referenceQuadras ? QUADRAS_AB_FOLIAGE_PALETTES : COMMERCIAL_TREE_FOLIAGE_PALETTES)[tree.speciesGroup];
+      const foliagePalette = foliagePalettes[tree.speciesGroup];
       const profile = commercialTreePresentationProfile(tree);
       const forecourt = eventCenterForecourtTreeProfile(tree);
       const wood = forecourt?.wood ?? commercialTreeWoodStructure(tree);
       const variation = commercialArvoredoTreeVariation(tree.id);
       const trunkScale = (variation?.trunk ?? 1) * (internalPark ? INTERNAL_TREE_TRUNK_RADIUS_FACTOR : 1);
+      const crownBaseY = groundY + tree.trunkHeight + tree.crownHeight * 0.32;
+      // The tapered stem reaches the centre of the foliage while the planted
+      // base and lower forks keep their registered positions.
+      const trunkHeight = perimeterFoliage ? tree.trunkHeight + tree.crownHeight * 0.48 : wood.trunkHeight;
 
-      transform.position.set(x, groundY + wood.trunkHeight / 2, z);
+      transform.position.set(x, groundY + trunkHeight / 2, z);
       transform.rotation.set(0, profile.rotation, 0);
       transform.scale.set(
         tree.trunkRadius * profile.trunkScaleX * (forecourt?.trunkRadiusScale ?? 1) * trunkScale,
-        wood.trunkHeight,
+        trunkHeight,
         tree.trunkRadius * profile.trunkScaleZ * (forecourt?.trunkRadiusScale ?? 1) * trunkScale,
       );
       transform.updateMatrix();
@@ -685,26 +710,33 @@ function CommercialTreeInstances({
 
       for (let branchIndex = 0; branchIndex < COMMERCIAL_TREE_BRANCHES; branchIndex += 1) {
         const instanceIndex = treeIndex * COMMERCIAL_TREE_BRANCHES + branchIndex;
-        const angle = profile.rotation + tree.visualVariant * 0.71 + branchIndex * Math.PI * 0.93;
         start.set(x, groundY + wood.branches[branchIndex].startY, z);
-        end.set(
-          x + Math.cos(angle) * tree.canopyRadius * 0.3 * (forecourt?.branchSpreadScale ?? 1),
-          groundY + wood.branches[branchIndex].endY,
-          z + Math.sin(angle) * tree.canopyRadius * 0.3 * (forecourt?.branchSpreadScale ?? 1),
-        );
+        if (perimeterFoliage) {
+          // The lower leaf masses expose their forks. Grow the existing limbs
+          // into the foliage instead of pointing them towards empty space.
+          const lobe = crownLobeTransform(tree, Math.min(1 + branchIndex * 2, lobeCount - 1), lobeCount);
+          end.set(x + lobe.offsetX, crownBaseY + lobe.offsetY + lobe.lift - lobe.scaleY * 0.18, z + lobe.offsetZ);
+        } else {
+          const angle = profile.rotation + tree.visualVariant * 0.71 + branchIndex * Math.PI * 0.93;
+          end.set(
+            x + Math.cos(angle) * tree.canopyRadius * 0.3 * (forecourt?.branchSpreadScale ?? 1),
+            groundY + wood.branches[branchIndex].endY,
+            z + Math.sin(angle) * tree.canopyRadius * 0.3 * (forecourt?.branchSpreadScale ?? 1),
+          );
+        }
         direction.subVectors(end, start);
         midpoint.addVectors(start, end).multiplyScalar(0.5);
         quaternion.setFromUnitVectors(UNIT_Y, direction.clone().normalize());
         transform.position.copy(midpoint);
         transform.quaternion.copy(quaternion);
-        const branchRadius = tree.trunkRadius * 0.52 * (forecourt?.branchRadiusScale ?? 1) * trunkScale;
+        const branchRadius = tree.trunkRadius * (perimeterFoliage ? 0.4 : 0.52)
+          * (forecourt?.branchRadiusScale ?? 1) * trunkScale;
         transform.scale.set(branchRadius, direction.length(), branchRadius);
         transform.updateMatrix();
         branchMesh.setMatrixAt(instanceIndex, transform.matrix);
         branchMesh.setColorAt(instanceIndex, trunkColor);
       }
 
-      const crownBaseY = groundY + tree.trunkHeight + tree.crownHeight * 0.32;
       for (let lobeIndex = 0; lobeIndex < lobeCount; lobeIndex += 1) {
         const instanceIndex = treeIndex * lobeCount + lobeIndex;
         const lobe = crownLobeTransform(tree, lobeIndex, lobeCount, referenceQuadras);
@@ -791,12 +823,14 @@ function CommercialTreeInstances({
     invalidate();
   }, [
     effectiveReducedGraphics,
+    foliagePalettes,
     gl,
     invalidate,
     lobeCount,
     lodPlan,
     referenceQuadras,
     internalPark,
+    perimeterFoliage,
     surfaceResolver,
   ]);
 
@@ -879,7 +913,7 @@ function CommercialTreeInstances({
     const progress = visibilityProgress.current;
     group.position.y = (1 - progress) * -0.16;
     materials.trunk.opacity = progress;
-    materials.crown.opacity = progress * (referenceQuadras ? 1 : 0.95);
+    materials.crown.opacity = progress * (referenceQuadras || perimeterFoliage ? 1 : 0.95);
     materials.shadow.opacity = SHADOW_OPACITY * progress;
     // The warm ground already contains registered litter and exposed soil.
     // Keep only a small trunk contact and let the actual sun cast the canopy.
@@ -910,7 +944,8 @@ function CommercialTreeInstances({
       name={referenceQuadras ? 'camada-arvores-quadras-ab' : 'camada-arvores-comerciais'}
       visible={visible || visibilityProgress.current > 0.002}
       userData={{
-        presentationVariant: internalPark ? 'internal-leaf-clusters' : referenceQuadras ? 'quadras-ab-reference' : 'legacy',
+        presentationVariant: internalPark ? 'internal-leaf-clusters'
+          : perimeterFoliage ? 'perimeter-leaf-clusters' : 'quadras-ab-reference',
         treeCount: trees.length,
         vegetationLodTier: renderedLodTier,
         visibleTreeCount: jsxLodCounts.trees,
@@ -972,12 +1007,13 @@ function CommercialTreeInstances({
   );
 }
 
-export const CommercialTreeLayer = memo(function CommercialTreeLayer(props: {
+export const CommercialTreeLayer = memo(function CommercialTreeLayer({ leafAtlas, ...props }: {
   trees: readonly CommercialMapTree[];
   surfaceEntities: readonly MapEntity[];
   visible: boolean;
   reducedGraphics: boolean;
   qualityTier?: CommercialMapQualityTier;
+  leafAtlas: THREE.Texture | null;
 }) {
   const pilotEnabled = isVegetationPilotEnabled();
   const { instances, specimens } = useMemo(() => partitionCommercialTreeSpecimens(props.trees), [props.trees]);
@@ -989,9 +1025,6 @@ export const CommercialTreeLayer = memo(function CommercialTreeLayer(props: {
     internal: instances.filter((tree) => isInternalParkVegetationPoint(tree.position)
       && (pilotEnabled ? !isVegetationPilotTree(tree) : tree.area !== 'QUADRA_A' && tree.area !== 'QUADRA_B')),
   }), [instances, pilotEnabled]);
-  const usesLeafAtlas = treeGroups.internal.length > 0 || specimens.length > 0;
-  const leafAtlas = useMemo(() => usesLeafAtlas ? createInternalLeafAtlas() : null, [usesLeafAtlas]);
-  useEffect(() => () => leafAtlas?.dispose(), [leafAtlas]);
   const lodScene = useMemo(() => resolveCommercialTreeLodSceneMetrics(props.trees), [props.trees]);
   const qualityTier = props.qualityTier ?? 'HIGH';
   const content = resolveCommercialMapContentPolicy(qualityTier, props.reducedGraphics);
@@ -1011,6 +1044,7 @@ export const CommercialTreeLayer = memo(function CommercialTreeLayer(props: {
           qualityTier={qualityTier}
           lodScene={lodScene}
           surfaceResolver={surfaceResolver}
+          leafAtlas={leafAtlas}
         />
       )}
       {treeGroups.internal.length > 0 && (

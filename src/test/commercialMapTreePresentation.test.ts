@@ -6,6 +6,7 @@ import { COMMERCIAL_MAP_TREES } from '@/features/commercial-map/data/commercialT
 import {
   COMMERCIAL_TREE_FOLIAGE_PALETTES,
   COMMERCIAL_TREE_PRESENTATION_DRAW_CALLS,
+  PERIMETER_TREE_FOLIAGE_PALETTES,
   QUADRAS_AB_TREE_PRESENTATION_DRAW_CALLS,
   createCrownGeometry,
   createTreeMaterials,
@@ -234,6 +235,34 @@ describe('apresentação profissional e instanciada das árvores comerciais', ()
     } finally {
       mesh.dispose(); crown.dispose(); shadow.dispose();
       Object.values(materials).forEach(material => material.dispose());
+    }
+  });
+
+  it('renders perimeter leaves with the shared cutout and green pigments across the palette', () => {
+    const shadow = new THREE.Texture();
+    const atlas = new THREE.Texture();
+    const materials = createTreeMaterials(shadow, { leafAtlas: atlas });
+    try {
+      expect(materials.crown).toBeInstanceOf(THREE.MeshLambertMaterial);
+      expect(materials.crown.map).toBe(atlas);
+      expect(materials.crown.transparent).toBe(false);
+      expect(materials.crown.alphaTest).toBeGreaterThan(0);
+      expect(materials.crown.vertexColors).toBe(false);
+      const color = new THREE.Color();
+      for (const palette of Object.values(PERIMETER_TREE_FOLIAGE_PALETTES)) {
+        for (const hex of palette) {
+          color.set(hex);
+          const { h, s, l } = color.getHSL({ h: 0, s: 0, l: 0 }, THREE.SRGBColorSpace);
+          expect(h, hex).toBeGreaterThan(0.17);
+          expect(h, hex).toBeLessThan(0.34);
+          expect(s, hex).toBeGreaterThan(0.27);
+          expect(l, hex).toBeLessThan(0.57);
+        }
+      }
+    } finally {
+      Object.values(materials).forEach(material => material.dispose());
+      atlas.dispose();
+      shadow.dispose();
     }
   });
 
