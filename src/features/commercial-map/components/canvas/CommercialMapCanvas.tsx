@@ -3610,6 +3610,13 @@ function CameraRig({
     if (preserveManualView.current) {
       if (!(camera instanceof THREE.PerspectiveCamera)) return;
       const viewOffset = contextualCameraViewOffset(size.width, size.height, readContextualViewportInsets(gl.domElement));
+      const transition = cameraTransition.current;
+      // The exterior dock often finishes resizing before the return flight.
+      // Reframe its destination lens without freezing an intermediate orbit.
+      if (transition.active && transition.source === 'interior-return') {
+        transition.toLens.viewOffset = viewOffset;
+        return;
+      }
       const current = readContextualCameraViewOffset(camera);
       if (Math.abs(viewOffset.x - current.x) + Math.abs(viewOffset.y - current.y) < 0.001) return;
       targetPosition.current.copy(camera.position);
