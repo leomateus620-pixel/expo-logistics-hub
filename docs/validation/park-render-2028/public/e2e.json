@@ -18,58 +18,58 @@
       "cycles": [
         {
           "canvases": 1,
-          "geometries": 484,
+          "geometries": 436,
           "textures": 97,
-          "programs": 118,
-          "heap": 51892228,
-          "backingStorage": 24293006
+          "programs": 117,
+          "heap": 52643380,
+          "backingStorage": 28821007
         },
         {
           "canvases": 1,
-          "geometries": 484,
-          "textures": 97,
-          "programs": 118,
-          "heap": 53215652,
-          "backingStorage": 28825093
+          "geometries": 424,
+          "textures": 98,
+          "programs": 117,
+          "heap": 52745672,
+          "backingStorage": 28823866
         },
         {
           "canvases": 1,
-          "geometries": 484,
+          "geometries": 436,
           "textures": 97,
-          "programs": 118,
-          "heap": 54294660,
-          "backingStorage": 28831580
+          "programs": 117,
+          "heap": 54321068,
+          "backingStorage": 28831061
         },
         {
           "canvases": 1,
-          "geometries": 484,
+          "geometries": 424,
           "textures": 97,
-          "programs": 118,
-          "heap": 56270200,
-          "backingStorage": 28838123
+          "programs": 111,
+          "heap": 56376576,
+          "backingStorage": 28837145
         },
         {
           "canvases": 1,
-          "geometries": 484,
-          "textures": 97,
-          "programs": 118,
-          "heap": 56852668,
-          "backingStorage": 28846024
+          "geometries": 424,
+          "textures": 98,
+          "programs": 117,
+          "heap": 56610316,
+          "backingStorage": 28845023
         },
         {
           "canvases": 1,
-          "geometries": 484,
+          "geometries": 436,
           "textures": 97,
-          "programs": 118,
-          "heap": 57694252,
-          "backingStorage": 28850506
+          "programs": 117,
+          "heap": 58393656,
+          "backingStorage": 28850576
         }
       ],
       "initialPlans": [],
       "pointerToSheetMs": {
-        "exporural": 37.600000001490116,
-        "industria-comercio-servicos-externo": 46.30000000074506,
-        "espaco-automovel": 36
+        "exporural": 200.69999999925494,
+        "industria-comercio-servicos-externo": 330.5999999977648,
+        "espaco-automovel": 284.30000000074506
       }
     },
     "celular": {
@@ -92,62 +92,75 @@
           "canvases": 1,
           "geometries": 479,
           "textures": 97,
-          "programs": 118,
-          "heap": 50799892,
-          "backingStorage": 24292957
+          "programs": 117,
+          "heap": 51677524,
+          "backingStorage": 24293443
         },
         {
           "canvases": 1,
           "geometries": 479,
           "textures": 97,
-          "programs": 118,
-          "heap": 53143780,
-          "backingStorage": 28825158
+          "programs": 117,
+          "heap": 52481760,
+          "backingStorage": 24297146
         },
         {
           "canvases": 1,
           "geometries": 479,
           "textures": 97,
-          "programs": 122,
-          "heap": 55542004,
-          "backingStorage": 38733317
+          "programs": 117,
+          "heap": 53569488,
+          "backingStorage": 24310082
         },
         {
           "canvases": 1,
           "geometries": 479,
           "textures": 97,
-          "programs": 118,
-          "heap": 55953036,
-          "backingStorage": 38739787
+          "programs": 117,
+          "heap": 55478636,
+          "backingStorage": 28838551
         },
         {
           "canvases": 1,
           "geometries": 479,
           "textures": 97,
-          "programs": 122,
-          "heap": 58240736,
-          "backingStorage": 38747716
+          "programs": 117,
+          "heap": 56741008,
+          "backingStorage": 28846424
         },
         {
           "canvases": 1,
-          "geometries": 479,
-          "textures": 98,
-          "programs": 127,
-          "heap": 59174408,
-          "backingStorage": 38752284
+          "geometries": 470,
+          "textures": 97,
+          "programs": 111,
+          "heap": 56621992,
+          "backingStorage": 28849948
         }
       ],
       "initialPlans": [],
       "pointerToSheetMs": {
-        "exporural": 65.89999999850988,
-        "industria-comercio-servicos-externo": 49.5,
-        "espaco-automovel": 36.80000000074506
+        "exporural": 825.5,
+        "industria-comercio-servicos-externo": 98.19999999925494,
+        "espaco-automovel": 114.90000000223517
       }
     }
   },
   "events": [],
+  "contextRestoration": {
+    "restored": true,
+    "sameCanvas": true,
+    "health": {
+      "status": "ready",
+      "path": "direct",
+      "presentedFrames": 88,
+      "contextLosses": 1,
+      "lastErrorCode": null
+    },
+    "ready": true
+  },
   "dedicatedCessionColors": true,
   "noWebGL": true,
   "race": true,
-  "networkFallback": true
+  "networkFallback": true,
+  "unpublished": true
 }
