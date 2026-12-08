@@ -8,7 +8,9 @@ import {
   buildRearPoleInstances,
   buildRearTreeInstances,
   sourcePolygonToLocal,
+  type RearTreeInstance,
 } from '../../data/rearParkEnvironment';
+import { createInternalFoliageMaterial, createInternalLeafLobe } from '../../utils/internalTreeVisuals';
 import { disposeInstancedMesh } from '../../utils/instancedMeshDisposal';
 import { buildRearTerrainPatchGeometry } from '../../utils/rearTerrainGeometry';
 import { alignContinuousGroundUv, useContinuousGround } from '../../utils/continuousGroundMaterial';
@@ -17,6 +19,7 @@ import { UBIRETAMA_PRESENTATION_HANDOFF, ubiretamaPresentationDistance, type Ubi
 
 interface RearParkEnvironmentLayerProps {
   reducedGraphics: boolean;
+  leafAtlas: THREE.Texture | null;
   /** Visit colliders keep the same physical tree inventory across quality tiers. */
   preserveVisitTreePlacement?: boolean;
   visible?: boolean;
@@ -26,18 +29,25 @@ interface RearParkEnvironmentLayerProps {
 
 const NO_RAYCAST = () => undefined;
 
+const CROWN_PALETTES = {
+  canopy: [new THREE.Color('#648544'), new THREE.Color('#8fa957')],
+  grove: [new THREE.Color('#59804a'), new THREE.Color('#82a457')],
+  scrub: [new THREE.Color('#70844a'), new THREE.Color('#98aa5b')],
+} satisfies Record<RearTreeInstance['species'], [THREE.Color, THREE.Color]>;
+
 /**
  * Extensão irregular e contínua do terreno até além da BR-472, com vegetação
  * instanciada e iluminação localizada. Nenhuma geometria oficial é alterada.
  */
 export const RearParkEnvironmentLayer = memo(function RearParkEnvironmentLayer({
   reducedGraphics,
+  leafAtlas,
   preserveVisitTreePlacement = false,
   visible = true,
   vegetationVisible = true,
   ubiretamaPresentation,
 }: RearParkEnvironmentLayerProps) {
-  const vegetationEnabled = useSceneVegetationEnabled();
+  const showTrees = useSceneVegetationEnabled() && leafAtlas !== null;
   const scene = useThree((state) => state.scene);
   const invalidate = useThree((state) => state.invalidate);
   const continuousGround = useContinuousGround(scene);
@@ -63,19 +73,19 @@ export const RearParkEnvironmentLayer = memo(function RearParkEnvironmentLayer({
   // Both tiers stay resident. Quality changes update references and instance
   // counts instead of reconstructing R3F objects with `dispose={null}`.
   const treeResources = useMemo(() => ({
-    trunk: vegetationEnabled ? {
+    trunk: showTrees ? {
       full: new THREE.CylinderGeometry(0.055, 0.085, 1, 6),
       reduced: new THREE.CylinderGeometry(0.055, 0.085, 1, 4),
     } : null,
-    canopy: vegetationEnabled ? {
-      full: new THREE.IcosahedronGeometry(0.5, 1),
-      reduced: new THREE.IcosahedronGeometry(0.5, 0),
+    canopy: showTrees ? {
+      full: createInternalLeafLobe(32, 1.12).scale(0.5, 0.5, 0.5),
+      reduced: createInternalLeafLobe(10, 1.23).scale(0.5, 0.5, 0.5),
     } : null,
-    trunkMaterial: vegetationEnabled ? new THREE.MeshStandardMaterial({ color: '#6a5340', roughness: 0.95, metalness: 0 }) : null,
-    canopyMaterial: vegetationEnabled ? new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.92, metalness: 0, flatShading: true }) : null,
+    trunkMaterial: showTrees ? new THREE.MeshStandardMaterial({ color: '#6a5340', roughness: 0.95, metalness: 0 }) : null,
+    canopyMaterial: showTrees ? createInternalFoliageMaterial(leafAtlas) : null,
     poleGeometry: new THREE.CylinderGeometry(0.022, 0.03, 0.84, 5),
     poleMaterial: new THREE.MeshStandardMaterial({ color: '#9aa0a2', roughness: 0.7, metalness: 0.2 }),
-  }), [vegetationEnabled]);
+  }), [leafAtlas, showTrees]);
 
   useEffect(() => () => {
     treeResources.trunk?.full.dispose();
@@ -89,10 +99,10 @@ export const RearParkEnvironmentLayer = memo(function RearParkEnvironmentLayer({
   }, [treeResources]);
 
   const trees = useMemo(
-    () => (vegetationEnabled && vegetationVisible ? buildRearTreeInstances(reducedGraphics && !preserveVisitTreePlacement)
+    () => (showTrees && vegetationVisible ? buildRearTreeInstances(reducedGraphics && !preserveVisitTreePlacement)
       .filter(tree => !ubiretamaPresentation || tree.z >= UBIRETAMA_PRESENTATION_HANDOFF[1]
         || ubiretamaPresentationDistance([tree.x, tree.z], ubiretamaPresentation) > tree.scale * .5) : []),
-    [reducedGraphics, preserveVisitTreePlacement, vegetationEnabled, vegetationVisible, ubiretamaPresentation],
+    [reducedGraphics, preserveVisitTreePlacement, showTrees, vegetationVisible, ubiretamaPresentation],
   );
   const poles = useMemo(() => buildRearPoleInstances(reducedGraphics), [reducedGraphics]);
 
@@ -116,7 +126,8 @@ export const RearParkEnvironmentLayer = memo(function RearParkEnvironmentLayer({
         new THREE.Vector3(canopyScale, canopyScale * (0.85 + tree.tint * 0.5), canopyScale),
       );
       canopy.setMatrixAt(index, matrix);
-      color.setHSL(0.26 - tree.tint * 0.05, 0.32 + tree.tint * 0.16, 0.24 + tree.tint * 0.12);
+      const [shade, sunlight] = CROWN_PALETTES[tree.species];
+      color.copy(shade).lerp(sunlight, tree.tint);
       canopy.setColorAt(index, color);
 
       matrix.compose(
@@ -173,6 +184,7 @@ export const RearParkEnvironmentLayer = memo(function RearParkEnvironmentLayer({
       ))}
 
       {treeResources.trunk && treeResources.canopy && treeResources.trunkMaterial && treeResources.canopyMaterial && <><instancedMesh
+        name="rear-park-trunks"
         ref={trunkRef}
         args={[treeResources.trunk.full, treeResources.trunkMaterial, REAR_ENVIRONMENT_BUDGET.maximumTreeInstances]}
         geometry={treeResources.trunk[reducedGraphics ? 'reduced' : 'full']}
@@ -181,6 +193,7 @@ export const RearParkEnvironmentLayer = memo(function RearParkEnvironmentLayer({
         dispose={null}
       />
       <instancedMesh
+        name="rear-park-canopies"
         ref={canopyRef}
         args={[treeResources.canopy.full, treeResources.canopyMaterial, REAR_ENVIRONMENT_BUDGET.maximumTreeInstances]}
         geometry={treeResources.canopy[reducedGraphics ? 'reduced' : 'full']}
