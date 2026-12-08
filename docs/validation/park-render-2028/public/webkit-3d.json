@@ -1,0 +1,48 @@
+{
+  "engine": "26.5",
+  "environment": "Playwright WebKit mobile emulation on Mac M5; local production, synthetic anonymous RPC",
+  "errors": [],
+  "views": [
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "contentWidth": 390,
+      "canvas": [
+        390,
+        737.984375
+      ],
+      "dpr": 1,
+      "health": {
+        "status": "ready",
+        "path": "direct",
+        "presentedFrames": 2,
+        "contextLosses": 0,
+        "lastErrorCode": null
+      }
+    },
+    {
+      "viewport": [
+        844,
+        390
+      ],
+      "contentWidth": 844,
+      "canvas": [
+        844,
+        311
+      ],
+      "dpr": 1,
+      "health": {
+        "status": "ready",
+        "path": "direct",
+        "presentedFrames": 19,
+        "contextLosses": 0,
+        "lastErrorCode": null
+      }
+    }
+  ],
+  "exteriorTap": true,
+  "interiorTap": true,
+  "back": true
+}
