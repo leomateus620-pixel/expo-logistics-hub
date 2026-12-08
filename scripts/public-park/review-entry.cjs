@@ -32,9 +32,13 @@ async function configure(page, ctx) {
 }
 
 async function measureEntry(page, url) {
-  const ready = () => page.locator('.park-scene[data-ready=true] canvas').waitFor({ timeout: 90000 });
   await page.goto(url, { waitUntil: 'commit' });
-  await ready();
+  // A locator visibility wait backs off up to hundreds of milliseconds. Sample
+  // readiness each animation frame so input follows the actual unlock.
+  await page.waitForFunction(() => Boolean(window.publicMilestones?.ready), null, {
+    polling: 'raf',
+    timeout: 90000,
+  });
   const box = await page.locator('.park-scene canvas').boundingBox();
   const point = { x: box.x + box.width * 0.6, y: box.y + box.height * 0.62 };
   await page.mouse.move(point.x, point.y);
