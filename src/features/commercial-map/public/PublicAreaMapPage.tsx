@@ -148,7 +148,8 @@ function PublicAreaMap({ slug, token }: { slug: string; token: string }) {
 
   const sceneReady = initialized && Boolean(data) && (!usesParkContext || Boolean(context.data));
   const showMap = viewMode === 'map' && webglAvailable;
-  const renderState = usePublicMapRenderState(sceneReady && webglAvailable, rendererAttempt + renderRetry);
+  const canvasHost = useRef<HTMLDivElement>(null);
+  const renderState = usePublicMapRenderState(canvasHost, sceneReady && webglAvailable, rendererAttempt + renderRetry);
   useEffect(() => {
     if (renderState === 'ready' && data) track('map_ready', { once: 'map_ready', metadata: { lots: data.scope.lotCount } });
   }, [data, renderState, track]);
@@ -224,7 +225,7 @@ function PublicAreaMap({ slug, token }: { slug: string; token: string }) {
     setRendererAttempt(n => n + 1);
   }, []);
   const retry = () => {
-    const canvas = document.querySelector('.public-map-canvas canvas');
+    const canvas = canvasHost.current?.querySelector('canvas');
     if (canvas) {
       canvas.dispatchEvent(new Event(COMMERCIAL_MAP_RENDER_RETRY_EVENT));
       setRenderRetry(n => n + 1);
@@ -266,7 +267,7 @@ function PublicAreaMap({ slug, token }: { slug: string; token: string }) {
         <button onClick={() => setViewMode('list')}>Ver lista de lotes</button>
       </div>}
       {lotGoneNotice && <p className="public-map-notice" role="status">Este lote não está mais disponível para consulta nesta área.<button onClick={() => setLotGoneNotice(false)}>Entendi</button></p>}
-      {sceneReady && webglAvailable && <div className={'public-map-canvas' + (!showMap ? ' is-concealed' : '')} aria-hidden={!showMap}>
+      {sceneReady && webglAvailable && <div ref={canvasHost} className={'public-map-canvas' + (!showMap ? ' is-concealed' : '')} aria-hidden={!showMap}>
         <PublicCanvasBoundary key={rendererAttempt} fallback={fallback} onFailure={recoverImport}>
           <Suspense fallback={null}><CommercialMapCanvas entities={sceneEntities} lots={canvasLots} calibration={null} matchingEntityIds={EMPTY_MATCHES} filtersActive={false}
             sceneSegmentId={null} sceneInteriorEntityId={pavilionEntity?.id ?? null} isolatedArea={null}

@@ -5,8 +5,7 @@ import { useCommercialMapStore } from '../../state/useCommercialMapStore';
 import { commercialMapDiagnosticsEnabled, getCommercialMapBootSnapshot, markCommercialMapStage } from '../../utils/performanceDiagnostics';
 import { useMapFeatures } from '../../preferences/mapPreferences';
 import { createSceneHydrationQueue, qualifiesCommercialMapReady, qualifiesInteractiveFrame, type SceneHydrationTask } from '../../utils/progressiveSceneBoot';
-import { COMMERCIAL_MAP_PREPARING_EVENT } from '../../utils/renderingHealth';
-import { readLatestCommercialMapRenderHealth } from '../../utils/renderingHealth';
+import { COMMERCIAL_MAP_PREPARING_EVENT, COMMERCIAL_MAP_READY_EVENT, readLatestCommercialMapRenderHealth } from '../../utils/renderingHealth';
 import { isCommercialSceneCompiling, prepareCommercialSceneLayer } from '../../utils/sceneShaderWarmup';
 
 const queues = new WeakMap<HTMLCanvasElement, ReturnType<typeof createSceneHydrationQueue>>();
@@ -148,6 +147,7 @@ export function CommercialMapInteractiveBoot() {
       gl.domElement.dataset.commercialMapReady = 'true';
       markCommercialMapStage('commercial-map-ready');
       markCommercialMapStage('first-interactive');
+      gl.domElement.dispatchEvent(new Event(COMMERCIAL_MAP_READY_EVENT, { bubbles: true }));
       queueFor(gl.domElement).start();
     } else if (!gl.domElement.dataset.commercialMapPreparationError) invalidate();
   }, -0.5);

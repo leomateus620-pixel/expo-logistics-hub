@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 import {
+  COMMERCIAL_MAP_READY_EVENT,
   COMMERCIAL_MAP_RENDER_HEALTH_EVENT,
   COMMERCIAL_MAP_PREPARING_EVENT,
   readLatestCommercialMapRenderHealth,
@@ -10,16 +11,12 @@ export type PublicMapRenderState = 'preparing' | 'recovering' | 'slow' | 'ready'
 /** Tempo máximo tolerado até a primeira imagem antes de oferecer alternativa. */
 const SLOW_AFTER_MS = 12_000;
 
-function publicCanvas(): HTMLCanvasElement | null {
-  return document.querySelector<HTMLCanvasElement>('.public-map-canvas canvas');
-}
-
 /**
  * Estado real de apresentação do mapa público: só vira `ready` depois que o
  * renderizador confirma quadros apresentados. Nenhuma tela preta silenciosa:
  * a demora vira `slow` e a falha do contexto gráfico vira `failed`.
  */
-export function usePublicMapRenderState(enabled: boolean, attempt = 0): PublicMapRenderState {
+export function usePublicMapRenderState(host: RefObject<HTMLDivElement>, enabled: boolean, attempt = 0): PublicMapRenderState {
   const [state, setState] = useState<PublicMapRenderState>('preparing');
 
   useEffect(() => {
@@ -31,8 +28,9 @@ export function usePublicMapRenderState(enabled: boolean, attempt = 0): PublicMa
       setState((current) => (current === 'preparing' ? 'slow' : current));
     }, SLOW_AFTER_MS);
 
-    const read = () => {
-      const canvas = publicCanvas();
+    const read = (event?: Event) => {
+      const canvas = host.current?.querySelector('canvas') ?? null;
+      if (event && event.target !== canvas) return;
       if (canvas?.dataset.commercialMapPreparationError) { setState('failed'); return; }
       const health = readLatestCommercialMapRenderHealth(canvas);
       if (!health) return;
@@ -40,7 +38,7 @@ export function usePublicMapRenderState(enabled: boolean, attempt = 0): PublicMa
         setState('failed');
         return;
       }
-      if (health.presentedFrames > 0 && publicCanvas()?.dataset.commercialMapReady === 'true' && (health.status === 'ready' || health.status === 'degraded')) {
+      if (health.presentedFrames > 0 && canvas?.dataset.commercialMapReady === 'true' && (health.status === 'ready' || health.status === 'degraded')) {
         if (slowTimer !== null) { window.clearTimeout(slowTimer); slowTimer = null; }
         setState('ready');
       } else if (health.status === 'context-lost' || health.status === 'recovering') {
@@ -50,6 +48,7 @@ export function usePublicMapRenderState(enabled: boolean, attempt = 0): PublicMa
       }
     };
 
+    window.addEventListener(COMMERCIAL_MAP_READY_EVENT, read);
     window.addEventListener(COMMERCIAL_MAP_RENDER_HEALTH_EVENT, read);
     window.addEventListener(COMMERCIAL_MAP_PREPARING_EVENT, read);
     const poll = window.setInterval(read, 500);
@@ -58,10 +57,11 @@ export function usePublicMapRenderState(enabled: boolean, attempt = 0): PublicMa
     return () => {
       if (slowTimer !== null) window.clearTimeout(slowTimer);
       window.clearInterval(poll);
+      window.removeEventListener(COMMERCIAL_MAP_READY_EVENT, read);
       window.removeEventListener(COMMERCIAL_MAP_RENDER_HEALTH_EVENT, read);
       window.removeEventListener(COMMERCIAL_MAP_PREPARING_EVENT, read);
     };
-  }, [attempt, enabled]);
+  }, [attempt, enabled, host]);
 
   return state;
 }

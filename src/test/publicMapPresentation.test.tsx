@@ -8,7 +8,7 @@ import { usePublicCanvasLots } from '@/features/commercial-map/public/usePublicM
 import { publicContextLabels } from '@/features/commercial-map/public/publicContextLabels';
 import { createPublicExternalScenePolicy } from '@/features/commercial-map/public/publicScenePolicy';
 import { usePublicMapRenderState } from '@/features/commercial-map/public/usePublicMapRenderState';
-import { publishCommercialMapRenderHealth, COMMERCIAL_MAP_PREPARING_EVENT } from '@/features/commercial-map/utils/renderingHealth';
+import { publishCommercialMapRenderHealth, COMMERCIAL_MAP_PREPARING_EVENT, COMMERCIAL_MAP_READY_EVENT } from '@/features/commercial-map/utils/renderingHealth';
 import type { PublicLot, PublicMapInventory } from '@/features/commercial-map/public/publicMapTypes';
 import type { MapEntity } from '@/features/commercial-map/types';
 
@@ -76,11 +76,43 @@ describe('authorized context labels',()=>{
   });
 });
 describe('public presentation readiness',()=>{
+  it('opens on its own interactive frame and rejects other canvases and stale attempts', () => {
+    vi.useFakeTimers();
+    const host = document.createElement('div');
+    const canvas = document.createElement('canvas');
+    const foreign = document.createElement('canvas');
+    host.append(canvas);
+    document.body.append(host, foreign);
+    const owner = { current: host };
+    const hook = renderHook(() => usePublicMapRenderState(owner, true));
+    const health = {status:'ready' as const, path:'direct' as const, presentedFrames:2, contextLosses:0, lastErrorCode:null};
+    act(() => publishCommercialMapRenderHealth(canvas, health));
+    const signal = (target: HTMLCanvasElement) => target.dispatchEvent(new Event(COMMERCIAL_MAP_READY_EVENT, {bubbles:true}));
+
+    canvas.dataset.commercialMapReady = 'true';
+    act(() => { signal(foreign); });
+    expect(hook.result.current).toBe('preparing');
+    act(() => { signal(canvas); });
+    expect(hook.result.current).toBe('ready');
+
+    act(() => {
+      canvas.dataset.commercialMapReady = 'false';
+      publishCommercialMapRenderHealth(canvas, {...health, status:'context-lost', path:'suspended'});
+      signal(canvas);
+    });
+    expect(hook.result.current).toBe('recovering');
+    act(() => { publishCommercialMapRenderHealth(canvas, health); signal(canvas); });
+    expect(hook.result.current).toBe('recovering');
+    act(() => { canvas.dataset.commercialMapReady = 'true'; signal(canvas); });
+    expect(hook.result.current).toBe('ready');
+  });
+
   it('requires fresh prepared draws, distinguishes restoration from failure and retires an obsolete ready state',()=>{
     vi.useFakeTimers();
     const host=document.createElement('div');host.className='public-map-canvas';
     const canvas=document.createElement('canvas');host.append(canvas);document.body.append(host);
-    const hook=renderHook(()=>usePublicMapRenderState(true));
+    const hostRef = {current:host};
+    const hook=renderHook(()=>usePublicMapRenderState(hostRef, true));
     const health={status:'ready' as const,path:'direct' as const,presentedFrames:4,contextLosses:0,lastErrorCode:null};
     act(()=>publishCommercialMapRenderHealth(canvas,health));expect(hook.result.current).toBe('preparing');
     act(()=>{canvas.dataset.commercialMapReady='true';vi.advanceTimersByTime(500);});expect(hook.result.current).toBe('ready');

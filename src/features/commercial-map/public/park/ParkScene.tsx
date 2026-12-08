@@ -254,7 +254,8 @@ export default function ParkScene({
   const markPresented = useCallback(() => setPresented(true), []);
   const [initialView] = useState(() => camera.current && structuredClone(camera.current));
   const nodes = useRef(new Map<string, HTMLElement>());
-  const renderState = usePublicMapRenderState(initialized);
+  const canvasHost = useRef<HTMLDivElement>(null);
+  const renderState = usePublicMapRenderState(canvasHost, initialized);
   const ready = presented && renderState === 'ready';
   const sent = useRef(false);
   useEffect(() => {
@@ -382,7 +383,7 @@ export default function ParkScene({
     </>
   );
   return (
-    <div className="park-scene public-map-canvas" data-ready={ready}
+    <div ref={canvasHost} className="park-scene public-map-canvas" data-ready={ready}
       tabIndex={ready && focusableLots.length ? 0 : -1}
       role="region" aria-label="Mapa de lotes. Use as setas para percorrer e Enter para abrir a ficha."
       onFocus={(event) => { if (event.target === event.currentTarget && ready) chooseLot(keyboardIndex); }}
