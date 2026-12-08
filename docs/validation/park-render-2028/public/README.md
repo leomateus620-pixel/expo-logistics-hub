@@ -88,6 +88,20 @@ Os tempos de ação são medianas de três sessões por condição. O p95 utiliz
 
 Para repetir, use `PARK_MOBILE_CPU=1 PARK_FIXTURE=/tmp/park-fixture.json node scripts/public-park/review-series.cjs PORTA_BASE PORTA_CANDIDATA /tmp/mobile.json 3`.
 
+## Smoke com renderização por software
+
+O Chrome abriu uma sessão fria por revisão em 800 × 600, DPR 1, rede de 8/2 Mb/s com 35 ms e CPU sem limitação. Cada tentativa teve teto de 45 s. A string do contexto WebGL confirmou ANGLE/Vulkan com dispositivo e driver SwiftShader nas duas aberturas.
+
+| Observação (s) | Base | Candidata |
+| --- | ---: | ---: |
+| Navegação até liberar os controles | 7,10 | 6,67 |
+| Navegação até o primeiro quadro com resposta ao arrasto | 29,73 | 29,37 |
+| Início do arrasto até o quadro observado | 2,78 | 2,84 |
+
+As duas tentativas concluíram o gesto sem perda de contexto. O tempo desde a navegação incorpora a entrega do comando pela automação. Um par por software permite verificar o caminho funcional e expõe a demora do arrasto nesse ambiente. A variabilidade e o desempenho de placas físicas exigem outras amostras. [Observações e renderer](software-smoke.json)
+
+Para repetir, execute `node scripts/public-park/software-smoke.cjs PORTA_BASE PORTA_CANDIDATA /tmp/software.json`.
+
 ## Diagnóstico de CPU isolado
 
 A preparação dos 44 rótulos territoriais percorre contornos para posicionar nomes de ruas e quadras. A base testava pertinência e distância separadamente e calculava uma raiz por aresta. A candidata acumula a distância ao quadrado e a paridade de cruzamentos na mesma passagem e aplica a raiz ao mínimo. Uma âncora oficial válida também dispensa a busca de um ponto alternativo por subdivisão. Dez execuções alternadas em Node 24.22.3 deram medianas de **14,04 ms na base e 7,46 ms na candidata**. O ensaio conferiu o mesmo identificador, ponto e folga em todos os rótulos, com tolerância de 10⁻⁸. A comparação de limite, furos, obstáculos e orientações do contorno fica em `soldLotPresentation.test.ts`. [Amostras](anchors-cpu.json)
