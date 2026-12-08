@@ -11,7 +11,7 @@ A medição em pixels CSS descreve o espaço para a cena e a cobertura do painel
 | 390 × 844, Chromium emulado | 273.780 px² | 38.098 px² | Cerca de 98 px acima do painel |
 | 390 × 844, WebKit emulado | 273.774 px² | 38.092 px² | Cerca de 98 px acima do painel |
 
-O painel ocupa 274 px na lateral dos desktops. No celular, o mesmo controle abre uma folha inferior de 658,31 px e sobrepõe a maior parte da cena. Esta é uma limitação observada para enxergar e tocar lotes enquanto a folha está expandida. Os dois navegadores móveis emulados abriram o lote por interação no canvas e concluíram a volta do pavilhão. [Continuidade e áreas medidas](continuidade.md)
+O painel ocupa 274 px na lateral dos desktops. No celular, o mesmo controle abre uma folha inferior de 658,31 px e sobrepõe a maior parte da cena. Esta é uma limitação observada para enxergar e tocar lotes enquanto a folha está expandida. O controle **Resumir painel do mapa** permite voltar à altura intermediária, e o gesto para baixo também permite recolher a folha. Os dois navegadores móveis emulados abriram o lote por interação no canvas e concluíram a volta do pavilhão. [Continuidade e áreas medidas](continuidade.md)
 
 ## Parque Completo
 
