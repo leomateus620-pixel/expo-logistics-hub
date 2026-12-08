@@ -167,6 +167,32 @@ async function resources(page) {
       if (mobile) await p.getByRole('button', { name: 'Legenda' }).click();
       assert.equal(await p.locator('[data-park-entrance="pavilhao-7"]').count(), 0);
       assert(await p.evaluate(() => document.documentElement.scrollWidth === innerWidth));
+      if (!mobile) {
+        await p.evaluate(() => {
+          const canvas = window.qaRoot().gl.domElement;
+          const extension = canvas.getContext('webgl2').getExtension('WEBGL_lose_context');
+          if (!extension) throw Error('WEBGL_lose_context unavailable');
+          window.publicLoss = { recovered: false, canvas };
+          canvas.addEventListener('webglcontextrestored', () => { window.publicLoss.recovered = true; }, { once: true });
+          canvas.addEventListener('webglcontextlost', () => {
+            window.publicLoss.restore = () => extension.restoreContext();
+          }, { once: true });
+          extension.loseContext();
+        });
+        await p.waitForFunction(() => window.publicLoss.restore && document.querySelector('.park-scene')?.dataset.ready === 'false');
+        await p.evaluate(() => window.publicLoss.restore());
+        await ready(p);
+        report.contextRestoration = await p.evaluate(() => {
+          const canvas = window.qaRoot().gl.domElement;
+          return {
+            restored: window.publicLoss.recovered, sameCanvas: canvas === window.publicLoss.canvas,
+            health: JSON.parse(canvas.dataset.commercialMapRenderHealth),
+            ready: canvas.dataset.commercialMapReady === 'true',
+          };
+        });
+        assert(report.contextRestoration.restored && report.contextRestoration.sameCanvas && report.contextRestoration.ready);
+        assert.equal(report.contextRestoration.health.contextLosses, 1);
+      }
       const baseView = await pose(p),
         box = await p.locator('.park-scene canvas').boundingBox();
       for (const code of ['B12', 'C1']) {
