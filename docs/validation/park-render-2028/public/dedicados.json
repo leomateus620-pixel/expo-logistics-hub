@@ -1,0 +1,90 @@
+[
+  {
+    "scope": "exporural",
+    "cameraEqual": true,
+    "listEqual": true,
+    "detailEqual": true,
+    "pixelsAbove8Pct": 0.0039,
+    "meanMaxChannelDifference": 0.0015
+  },
+  {
+    "scope": "industria-comercio-servicos-externo",
+    "cameraEqual": true,
+    "listEqual": true,
+    "detailEqual": true,
+    "pixelsAbove8Pct": 0,
+    "meanMaxChannelDifference": 0
+  },
+  {
+    "scope": "espaco-automovel",
+    "cameraEqual": true,
+    "listEqual": true,
+    "detailEqual": true,
+    "pixelsAbove8Pct": 0,
+    "meanMaxChannelDifference": 0
+  },
+  {
+    "scope": "pavilhao-1",
+    "cameraEqual": true,
+    "listEqual": true,
+    "detailEqual": true,
+    "pixelsAbove8Pct": 0,
+    "meanMaxChannelDifference": 0
+  },
+  {
+    "scope": "pavilhao-3",
+    "cameraEqual": true,
+    "listEqual": true,
+    "detailEqual": true,
+    "pixelsAbove8Pct": 0,
+    "meanMaxChannelDifference": 0
+  },
+  {
+    "scope": "pavilhao-5",
+    "cameraEqual": true,
+    "listEqual": true,
+    "detailEqual": true,
+    "pixelsAbove8Pct": 0.635,
+    "meanMaxChannelDifference": 0.2911
+  },
+  {
+    "scope": "pavilhao-7",
+    "cameraEqual": true,
+    "listEqual": true,
+    "detailEqual": true,
+    "pixelsAbove8Pct": 0.2918,
+    "meanMaxChannelDifference": 0.0926
+  },
+  {
+    "scope": "pavilhao-8",
+    "cameraEqual": true,
+    "listEqual": true,
+    "detailEqual": true,
+    "pixelsAbove8Pct": 0,
+    "meanMaxChannelDifference": 0
+  },
+  {
+    "scope": "pavilhao-12",
+    "cameraEqual": true,
+    "listEqual": true,
+    "detailEqual": true,
+    "pixelsAbove8Pct": 0,
+    "meanMaxChannelDifference": 0
+  },
+  {
+    "scope": "pavilhao-13",
+    "cameraEqual": true,
+    "listEqual": true,
+    "detailEqual": true,
+    "pixelsAbove8Pct": 1.0723,
+    "meanMaxChannelDifference": 0.5694
+  },
+  {
+    "scope": "pavilhao-14",
+    "cameraEqual": true,
+    "listEqual": true,
+    "detailEqual": true,
+    "pixelsAbove8Pct": 1.8843,
+    "meanMaxChannelDifference": 0.8002
+  }
+]
