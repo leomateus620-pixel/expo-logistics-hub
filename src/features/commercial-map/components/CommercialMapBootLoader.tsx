@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { List } from 'lucide-react';
 import { getCommercialMapBootSnapshot, subscribeCommercialMapBoot, type CommercialMapBootSnapshot } from '../utils/performanceDiagnostics';
 import { useCommercialMapBootWait } from '../hooks/useCommercialMapBootWait';
 import './commercial-map-boot-loader.css';
@@ -27,6 +28,11 @@ export function CommercialMapBootLoader({ force = false, active = true, error, r
   const stalled = useCommercialMapBootWait(`${boot.startedAt}:${boot.preparationAttempt}:${current}`,
     milestones[current].label, waiting && !failed && !recovering, active);
   if (!waiting && !error) return null;
+  const canRetry = Boolean(failed || stalled);
+  const showList = Boolean(onOpenList) && (done[0] || canRetry);
+  let phase: string = milestones[current].label;
+  if (current === 1 && boot.marks['critical-scene:start'] !== undefined) phase = 'Montando terreno, vias e lotes';
+  if (current === 2 && boot.marks['texture-upload:start'] !== undefined) phase = 'Preparando as texturas do parque';
   return <section className="commercial-map-boot" aria-label="Carregamento do Mapa Comercial"
     data-map-boot={failed ? 'failed' : recovering ? 'recovering' : stalled ? 'slow' : 'loading'} data-map-boot-wait={stalled ? JSON.stringify(stalled) : undefined}>
     <div className="commercial-map-boot__glow" aria-hidden="true" />
@@ -44,7 +50,7 @@ export function CommercialMapBootLoader({ force = false, active = true, error, r
         ? `Reconectando ao servidor… ${milestones[current].label}`
         : stalled
         ? 'O mapa está demorando mais que o esperado neste dispositivo. Você pode tentar novamente ou consultar a lista.'
-        : milestones[current].label)}</p>
+        : phase)}</p>
       <div className="commercial-map-boot__meter" role="progressbar" aria-label="Preparação do mapa" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
         <span style={{ width: `${progress}%` }} />
       </div>
@@ -52,11 +58,10 @@ export function CommercialMapBootLoader({ force = false, active = true, error, r
       <ol>{milestones.map((stage, index) => <li key={stage.label} data-state={done[index] ? 'done' : current === index ? 'active' : 'pending'}>
         <span aria-hidden="true">{done[index] ? '✓' : current === index ? '●' : '○'}</span>{stage.label}
       </li>)}</ol>
-      {(failed || stalled) && <div className="commercial-map-boot__actions">
-        <button type="button" onClick={onRetry ?? (() => window.location.reload())}>Tentar novamente</button>
-        {onOpenList && <button type="button" onClick={onOpenList}>Abrir lista</button>}
+      {(canRetry || showList) && <div className="commercial-map-boot__actions">
+        {canRetry && <button type="button" onClick={onRetry ?? (() => window.location.reload())}>Tentar novamente</button>}
+        {showList && <button type="button" onClick={onOpenList}><List aria-hidden="true" size={16} />Abrir lista</button>}
       </div>}
-      <small>Preparando o parque completo para você explorar.</small>
     </div>
   </section>;
 }
