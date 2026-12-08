@@ -39,6 +39,7 @@ async function run() {
     });
     observer.observe(document, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['data-commercial-map-ready'] });
   });
+  if (portal || warm) await ctx.addInitScript(() => performance.setResourceTimingBufferSize(2000));
   const page = await ctx.newPage();
   const report = { browser: browser.version(), environment: 'local integrated, synthetic session and synthetic PostgREST',
     network: slowNetwork ? '8 Mb/s down, 2 Mb/s up, 35 ms (app and fixture API)' : 'loopback',
@@ -74,11 +75,17 @@ async function run() {
       await link.waitFor();
       const linkVisible = await page.evaluate(() => performance.now());
       if (portal === 'prewarmed') {
-        await page.waitForFunction(() => performance.getEntriesByName('portal-prewarm:complete').length > 0);
+        await page.waitForFunction(() => performance.getEntriesByName('portal-prewarm:complete').length > 0, null, { timeout: 90000 }).catch(async error => {
+          const stages = await page.evaluate(() => (window.__commercialMapPrewarm?.events ?? []).map(e => e.name));
+          throw Error('Portal prewarm did not finish: ' + JSON.stringify(stages), { cause: error });
+        });
       }
       report.portal = await page.evaluate(({ scenario, linkVisible }) => ({
         scenario, linkVisible, canvases: document.querySelectorAll('canvas').length,
-        prewarmEvents: (window.__commercialMapPrewarm?.events ?? []).map(({ name, at }) => ({ name, at })),
+        mapCanvases: document.querySelectorAll('.commercial-map-canvas canvas').length,
+        prewarmEvents: performance.getEntriesByType('mark')
+          .filter(mark => /^portal-prewarm:(start|complete|(modules|data|cpu|assets)(:start|:failed)?)$/.test(mark.name))
+          .map(({ name, startTime }) => ({ name, at: startTime })),
         completedResources: performance.getEntriesByType('resource').length,
       }), { scenario: portal, linkVisible });
       await link.evaluate(el => el.addEventListener('click', () => {
@@ -92,6 +99,12 @@ async function run() {
     await ready();
     if (warm) {
       await page.waitForFunction(() => document.querySelector('canvas')?.dataset.commercialMapHydration === 'complete');
+      report.beforeReload = await page.evaluate(() => ({
+        closed: window.reviewTimes.loaderClosed, hydrated: performance.getEntriesByName('commercial-map:secondary-hydration-complete').at(-1)?.startTime,
+        mapCanvases: document.querySelectorAll('.commercial-map-canvas canvas').length,
+        completedRequests: performance.getEntriesByType('resource').length,
+        transferBytes: performance.getEntriesByType('resource').reduce((total, r) => total + r.transferSize, 0),
+      }));
       await page.reload({ waitUntil: 'commit' }); await ready();
     }
     const box = await canvas.boundingBox();
