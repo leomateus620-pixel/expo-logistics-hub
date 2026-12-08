@@ -25,8 +25,11 @@ async function main() {
     await page.evaluate(() => {
       const qa = window.__benvenutoQa;
       qa.map.setState({ sunrisePhase: 'complete', sunriseStartedAt: null, nightModeActive: false, rainModeActive: false });
-      const control = qa.data.entities.find(e => e.publicIdentifier === 'Q-V-06');
-      window.dispatchEvent(new CustomEvent('commercial-map:qa-lot-status', { detail: { entityId: control.id, status: 'BLOCKED' } }));
+      const cases = [['Q-D-01', 'SOLD'], ['Q-D-02', 'SALE_OPEN'], ['Q-D-03', 'AVAILABLE'], ['Q-V-06', 'BLOCKED']];
+      for (const [identifier, status] of cases) {
+        const { id } = qa.data.entities.find(e => e.publicIdentifier === identifier);
+        window.dispatchEvent(new CustomEvent('commercial-map:qa-lot-status', { detail: { entityId: id, status } }));
+      }
     });
     const view = views.find(item => item.name === '05-pavilhoes');
     await pose(page, view);

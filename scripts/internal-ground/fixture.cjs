@@ -65,7 +65,8 @@ exports.install = async (context, tables = {}, { network = false } = {}) => {
       target.pathname.endsWith("/rest/v1/rpc/expire_commercial_reservations")
     )
       response = 0;
-    else if (table === "ai_workers_can_access") response = false;
+    else if (["financial_can", "ai_workers_can_access"].includes(table)) response = false;
+    else if (table === "gastro_context") response = null;
     else if (table === "commercial-sale-logo-urls") response = { logos: {} };
     else if (table === "workers-routines" && command === "snapshot") {
       response = { serverNow: new Date().toISOString(), routines: [], runs: [], events: [], memories: [], alerts: [] };

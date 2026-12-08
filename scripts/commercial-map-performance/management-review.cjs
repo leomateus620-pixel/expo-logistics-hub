@@ -12,6 +12,8 @@ const tables = JSON.parse(fs.readFileSync(inventory));
 const capture = process.env.MAP_REVIEW_CAPTURE === '1';
 const slowNetwork = process.env.MAP_REVIEW_NETWORK === '8mbps';
 const warm = process.env.MAP_REVIEW_REOPEN === '1';
+const portal = process.env.MAP_REVIEW_PORTAL;
+if (portal && !['immediate', 'prewarmed'].includes(portal)) throw Error('Unexpected Portal scenario');
 
 async function run() {
   fs.mkdirSync(output, { recursive: true });
@@ -62,7 +64,31 @@ async function run() {
   const ready = () => page.waitForFunction(() => window.reviewRoot() && window.reviewTimes.loaderClosed);
   const canvas = page.locator('.commercial-map-canvas canvas');
   try {
-    await page.goto('http://127.0.0.1:' + port + '/mapa-comercial?qualityQa=HIGH', { waitUntil: 'commit' });
+    const origin = 'http://127.0.0.1:' + port;
+    if (portal) {
+      if (portal === 'immediate') await ctx.addInitScript(() => {
+        Object.defineProperty(navigator.connection, 'saveData', { get: () => true });
+      });
+      await page.goto(origin + '/portal', { waitUntil: 'commit' });
+      const link = page.locator('.portal-primary-entry__control[href="/mapa-comercial"]').first();
+      await link.waitFor();
+      const linkVisible = await page.evaluate(() => performance.now());
+      if (portal === 'prewarmed') {
+        await page.waitForFunction(() => performance.getEntriesByName('portal-prewarm:complete').length > 0);
+      }
+      report.portal = await page.evaluate(({ scenario, linkVisible }) => ({
+        scenario, linkVisible, canvases: document.querySelectorAll('canvas').length,
+        prewarmEvents: (window.__commercialMapPrewarm?.events ?? []).map(({ name, at }) => ({ name, at })),
+        completedResources: performance.getEntriesByType('resource').length,
+      }), { scenario: portal, linkVisible });
+      await link.evaluate(el => el.addEventListener('click', () => {
+        window.reviewTimes.portalClick = performance.now();
+      }, { once: true }));
+      await link.click();
+      await page.waitForURL('**/mapa-comercial');
+    } else {
+      await page.goto(origin + '/mapa-comercial?qualityQa=HIGH', { waitUntil: 'commit' });
+    }
     await ready();
     if (warm) {
       await page.waitForFunction(() => document.querySelector('canvas')?.dataset.commercialMapHydration === 'complete');

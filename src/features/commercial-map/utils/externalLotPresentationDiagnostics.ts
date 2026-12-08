@@ -45,6 +45,13 @@ function effectivelyVisible(object: THREE.Object3D) {
   return true;
 }
 
+// Three allocates the optional batch color texture on the first setColorAt.
+// A batch driven entirely by per-vertex attributes uses a white instance factor.
+function readInstanceColor(mesh: THREE.BatchedMesh, index: number, target: THREE.Color) {
+  if (Reflect.get(mesh, '_colorsTexture') === null) target.setRGB(1, 1, 1);
+  else mesh.getColorAt(index, target);
+}
+
 /** On-demand snapshot, never a frame callback. Inputs are already-authorized data. */
 export function captureExternalLotPresentationDiagnostics({ entities, lots, scene, publicScene = false, projectId }: DiagnosticInput) {
   const lotsByEntity = new Map(lots.map(lot => [lot.entityId, lot]));
@@ -54,7 +61,7 @@ export function captureExternalLotPresentationDiagnostics({ entities, lots, scen
     const surfaceIds = object.userData[BATCH_DIAGNOSTIC_KEY] as Record<string, number> | undefined;
     if (surfaceIds && object instanceof THREE.BatchedMesh) {
       for (const [entityId, batchId] of Object.entries(surfaceIds)) {
-        object.getColorAt(batchId, color);
+        readInstanceColor(object, batchId, color);
         object.getMatrixAt(batchId, matrix);
         const range = object.getGeometryRangeAt(object.getGeometryIdAt(batchId));
         const turf = object.geometry.getAttribute('exporuralTurf');
@@ -73,7 +80,7 @@ export function captureExternalLotPresentationDiagnostics({ entities, lots, scen
     if (object.name === 'external-lot-status-frames' && object instanceof THREE.BatchedMesh) {
       const ids = object.userData.instanceIdsByEntityId as Record<string, number> | undefined;
       for (const [entityId, batchId] of Object.entries(ids ?? {})) {
-        object.getColorAt(batchId, color);
+        readInstanceColor(object, batchId, color);
         rendered.set(entityId, { ...rendered.get(entityId), frame: {
           batchId, meshUuid: object.uuid, visible: effectivelyVisible(object) && object.getVisibleAt(batchId), color: `#${color.getHexString()}`,
         } });

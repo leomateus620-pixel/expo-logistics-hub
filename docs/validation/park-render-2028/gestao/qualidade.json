@@ -1,0 +1,298 @@
+{
+  "build": "8cbfefe1",
+  "browser": "Chrome 158, Apple M5",
+  "condition": "QA local. Alternância de tiers no mesmo canvas, em paralelo às regressões funcionais. Durações excluídas da comparação de tempo.",
+  "ready": {
+    "ready": "true",
+    "errors": [],
+    "health": {
+      "status": "ready",
+      "path": "direct",
+      "presentedFrames": 1,
+      "contextLosses": 0,
+      "lastErrorCode": null
+    }
+  },
+  "changes": [
+    {
+      "cycle": 1,
+      "tier": "HIGH",
+      "dpr": 1,
+      "shadow": 2048,
+      "effectivePath": "post",
+      "parity": {
+        "inventory": true,
+        "materials": true,
+        "lifecycle": true,
+        "tierApplied": true,
+        "effects": true
+      }
+    },
+    {
+      "cycle": 2,
+      "tier": "MEDIUM",
+      "dpr": 1,
+      "shadow": 1536,
+      "effectivePath": "direct",
+      "parity": {
+        "inventory": true,
+        "materials": true,
+        "lifecycle": true,
+        "tierApplied": true,
+        "effects": true
+      }
+    },
+    {
+      "cycle": 3,
+      "tier": "LOW",
+      "dpr": 1,
+      "shadow": 1024,
+      "effectivePath": "direct",
+      "parity": {
+        "inventory": true,
+        "materials": true,
+        "lifecycle": true,
+        "tierApplied": true,
+        "effects": true
+      }
+    },
+    {
+      "cycle": 4,
+      "tier": "HIGH",
+      "dpr": 1,
+      "shadow": 2048,
+      "effectivePath": "post",
+      "parity": {
+        "inventory": true,
+        "materials": true,
+        "lifecycle": true,
+        "tierApplied": true,
+        "effects": true
+      }
+    },
+    {
+      "cycle": 5,
+      "tier": "MEDIUM",
+      "dpr": 1,
+      "shadow": 1536,
+      "effectivePath": "direct",
+      "parity": {
+        "inventory": true,
+        "materials": true,
+        "lifecycle": true,
+        "tierApplied": true,
+        "effects": true
+      }
+    },
+    {
+      "cycle": 6,
+      "tier": "LOW",
+      "dpr": 1,
+      "shadow": 1024,
+      "effectivePath": "direct",
+      "parity": {
+        "inventory": true,
+        "materials": true,
+        "lifecycle": true,
+        "tierApplied": true,
+        "effects": true
+      }
+    },
+    {
+      "cycle": 7,
+      "tier": "HIGH",
+      "dpr": 1,
+      "shadow": 2048,
+      "effectivePath": "post",
+      "parity": {
+        "inventory": true,
+        "materials": true,
+        "lifecycle": true,
+        "tierApplied": true,
+        "effects": true
+      }
+    },
+    {
+      "cycle": 8,
+      "tier": "MEDIUM",
+      "dpr": 1,
+      "shadow": 1536,
+      "effectivePath": "direct",
+      "parity": {
+        "inventory": true,
+        "materials": true,
+        "lifecycle": true,
+        "tierApplied": true,
+        "effects": true
+      }
+    },
+    {
+      "cycle": 9,
+      "tier": "LOW",
+      "dpr": 1,
+      "shadow": 1024,
+      "effectivePath": "direct",
+      "parity": {
+        "inventory": true,
+        "materials": true,
+        "lifecycle": true,
+        "tierApplied": true,
+        "effects": true
+      }
+    },
+    {
+      "cycle": 10,
+      "tier": "HIGH",
+      "dpr": 1,
+      "shadow": 2048,
+      "effectivePath": "post",
+      "parity": {
+        "inventory": true,
+        "materials": true,
+        "lifecycle": true,
+        "tierApplied": true,
+        "effects": true
+      }
+    },
+    {
+      "cycle": 11,
+      "tier": "MEDIUM",
+      "dpr": 1,
+      "shadow": 1536,
+      "effectivePath": "direct",
+      "parity": {
+        "inventory": true,
+        "materials": true,
+        "lifecycle": true,
+        "tierApplied": true,
+        "effects": true
+      }
+    },
+    {
+      "cycle": 12,
+      "tier": "LOW",
+      "dpr": 1,
+      "shadow": 1024,
+      "effectivePath": "direct",
+      "parity": {
+        "inventory": true,
+        "materials": true,
+        "lifecycle": true,
+        "tierApplied": true,
+        "effects": true
+      }
+    },
+    {
+      "cycle": 13,
+      "tier": "HIGH",
+      "dpr": 1,
+      "shadow": 2048,
+      "effectivePath": "post",
+      "parity": {
+        "inventory": true,
+        "materials": true,
+        "lifecycle": true,
+        "tierApplied": true,
+        "effects": true
+      }
+    },
+    {
+      "cycle": 14,
+      "tier": "MEDIUM",
+      "dpr": 1,
+      "shadow": 1536,
+      "effectivePath": "direct",
+      "parity": {
+        "inventory": true,
+        "materials": true,
+        "lifecycle": true,
+        "tierApplied": true,
+        "effects": true
+      }
+    },
+    {
+      "cycle": 15,
+      "tier": "LOW",
+      "dpr": 1,
+      "shadow": 1024,
+      "effectivePath": "direct",
+      "parity": {
+        "inventory": true,
+        "materials": true,
+        "lifecycle": true,
+        "tierApplied": true,
+        "effects": true
+      }
+    },
+    {
+      "cycle": 16,
+      "tier": "HIGH",
+      "dpr": 1,
+      "shadow": 2048,
+      "effectivePath": "post",
+      "parity": {
+        "inventory": true,
+        "materials": true,
+        "lifecycle": true,
+        "tierApplied": true,
+        "effects": true
+      }
+    },
+    {
+      "cycle": 17,
+      "tier": "MEDIUM",
+      "dpr": 1,
+      "shadow": 1536,
+      "effectivePath": "direct",
+      "parity": {
+        "inventory": true,
+        "materials": true,
+        "lifecycle": true,
+        "tierApplied": true,
+        "effects": true
+      }
+    },
+    {
+      "cycle": 18,
+      "tier": "LOW",
+      "dpr": 1,
+      "shadow": 1024,
+      "effectivePath": "direct",
+      "parity": {
+        "inventory": true,
+        "materials": true,
+        "lifecycle": true,
+        "tierApplied": true,
+        "effects": true
+      }
+    },
+    {
+      "cycle": 19,
+      "tier": "HIGH",
+      "dpr": 1,
+      "shadow": 2048,
+      "effectivePath": "post",
+      "parity": {
+        "inventory": true,
+        "materials": true,
+        "lifecycle": true,
+        "tierApplied": true,
+        "effects": true
+      }
+    },
+    {
+      "cycle": 20,
+      "tier": "MEDIUM",
+      "dpr": 1,
+      "shadow": 1536,
+      "effectivePath": "direct",
+      "parity": {
+        "inventory": true,
+        "materials": true,
+        "lifecycle": true,
+        "tierApplied": true,
+        "effects": true
+      }
+    }
+  ]
+}
