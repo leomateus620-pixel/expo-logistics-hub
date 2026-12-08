@@ -291,7 +291,7 @@ function CommercialDashboardBody({ data, dataUpdatedAt, isFetching, onClose, onV
             facts: [['Composição', `Vendas + tabela oficial (${pricingStage === 'RENOVACAO' ? 'Renovação' : '2ª Etapa'})`]],
             note: 'A cobertura indica quantos espaços têm valor registrado.' }} />
       </section>
-      <CommercialSalesProgress aggregate={overall} fillMemory={progressFillRef} />
+      <CommercialSalesProgress aggregate={overall} fillMemory={progressFillRef} spaceScopes={snapshot} />
       <section className="commercial-dashboard-overview__kpis" aria-label="Indicadores comerciais principais">
         <OverviewKpi tone="spaces" label={overall.commercialFoodPoints > 0 ? 'Espaços comercializáveis' : 'Espaços comerciais'} icon={<ModulesGlyph />} value={formatDashboardInteger(overall.commercialLots)}
           info={{ label: 'Informações sobre espaços comerciais', title: 'Espaços comerciais',
