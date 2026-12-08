@@ -90,6 +90,7 @@ VISIT_BASE_URL=http://127.0.0.1:4520 VISIT_OUTPUT=/tmp/park-review/quality \
   node scripts/commercial-map-performance/quality-parity.cjs
 PARK_URL=http://127.0.0.1:4520 PARK_PROFILE=classic PARK_OUTPUT=/tmp/park-review/classic \
   node scripts/commercial-map-performance/park-appearance-parity.cjs
+node -e "require('node:fs').writeFileSync('dist-qa/qa-build-manifest.json', JSON.stringify({ revision: process.argv[1] }))" "$(git rev-parse HEAD)"
 PARK_URL=http://127.0.0.1:4520 PARK_OUTPUT=/tmp/park-review/weather \
   node scripts/commercial-map-performance/park-weather.cjs
 ```

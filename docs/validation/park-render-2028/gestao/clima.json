@@ -1,0 +1,543 @@
+{
+  "browser": "158.0.8127.108",
+  "views": {
+    "memorial-antes": {
+      "position": [
+        -29.438181818181814,
+        1.5,
+        11.532727312048191
+      ],
+      "target": [
+        -26.138181818181813,
+        0,
+        7.832727312048192
+      ],
+      "trees": true,
+      "treeGroups": 2,
+      "power": true,
+      "lunar": true,
+      "apollo": true,
+      "marker": {
+        "color": "f3f1e9",
+        "uniformColor": "f3f1e9",
+        "map": "",
+        "width": 512,
+        "height": 1024,
+        "textureUploaded": true,
+        "probe": [
+          215,
+          217,
+          212,
+          255
+        ],
+        "receivesShadows": false
+      },
+      "treeCasterBatches": 5,
+      "hydrology": false,
+      "profile": "warm-natural",
+      "phase": "complete",
+      "sequence": 1,
+      "startedAt": null,
+      "progress": 1,
+      "rain": 0,
+      "night": 0,
+      "sun": 2.2632,
+      "sunColor": "ffe6be",
+      "positionSun": [
+        -3.089995454545452,
+        84.99529937767083,
+        -191.28574982984622
+      ],
+      "fog": "adc7ce",
+      "health": {
+        "status": "ready",
+        "path": "direct",
+        "presentedFrames": 487,
+        "contextLosses": 0,
+        "lastErrorCode": null
+      }
+    },
+    "dia": {
+      "position": [
+        9,
+        8.8,
+        31
+      ],
+      "target": [
+        -9,
+        0.8,
+        12
+      ],
+      "trees": true,
+      "treeGroups": 2,
+      "power": true,
+      "lunar": true,
+      "apollo": true,
+      "marker": {
+        "color": "f3f1e9",
+        "uniformColor": "f3f1e9",
+        "map": "",
+        "width": 512,
+        "height": 1024,
+        "textureUploaded": true,
+        "probe": [
+          215,
+          217,
+          212,
+          255
+        ],
+        "receivesShadows": false
+      },
+      "treeCasterBatches": 5,
+      "hydrology": false,
+      "profile": "warm-natural",
+      "phase": "complete",
+      "sequence": 1,
+      "startedAt": null,
+      "progress": 1,
+      "rain": 0,
+      "night": 0,
+      "sun": 2.2632,
+      "sunColor": "ffe6be",
+      "positionSun": [
+        -3.089995454545452,
+        84.99529937767083,
+        -191.28574982984622
+      ],
+      "fog": "adc7ce",
+      "health": {
+        "status": "ready",
+        "path": "direct",
+        "presentedFrames": 487,
+        "contextLosses": 0,
+        "lastErrorCode": null
+      }
+    },
+    "chuva": {
+      "position": [
+        9,
+        8.8,
+        31
+      ],
+      "target": [
+        -9,
+        0.8,
+        12
+      ],
+      "trees": true,
+      "treeGroups": 2,
+      "power": true,
+      "lunar": true,
+      "apollo": true,
+      "marker": {
+        "color": "e1dfd8",
+        "uniformColor": "e1dfd8",
+        "map": "",
+        "width": 512,
+        "height": 1024,
+        "textureUploaded": true,
+        "probe": [
+          215,
+          217,
+          212,
+          255
+        ],
+        "receivesShadows": false
+      },
+      "treeCasterBatches": 5,
+      "hydrology": false,
+      "profile": "warm-natural",
+      "phase": "complete",
+      "sequence": 1,
+      "startedAt": null,
+      "progress": 1,
+      "rain": 1,
+      "night": 0,
+      "sun": 0.7380000000000001,
+      "sunColor": "ffd7a0",
+      "positionSun": [
+        -3.089995454545452,
+        84.99529937767083,
+        -191.28574982984622
+      ],
+      "fog": "96adb7",
+      "health": {
+        "status": "ready",
+        "path": "direct",
+        "presentedFrames": 592,
+        "contextLosses": 0,
+        "lastErrorCode": null
+      }
+    },
+    "arvore-lunar": {
+      "position": [
+        -29.438181818181814,
+        1.5,
+        11.532727312048191
+      ],
+      "target": [
+        -26.138181818181813,
+        0,
+        7.832727312048192
+      ],
+      "trees": true,
+      "treeGroups": 2,
+      "power": true,
+      "lunar": true,
+      "apollo": true,
+      "marker": {
+        "color": "f3f1e9",
+        "uniformColor": "f3f1e9",
+        "map": "",
+        "width": 512,
+        "height": 1024,
+        "textureUploaded": true,
+        "probe": [
+          215,
+          217,
+          212,
+          255
+        ],
+        "receivesShadows": false
+      },
+      "treeCasterBatches": 5,
+      "hydrology": false,
+      "profile": "warm-natural",
+      "phase": "complete",
+      "sequence": 1,
+      "startedAt": null,
+      "progress": 1,
+      "rain": 0,
+      "night": 0,
+      "sun": 2.2632,
+      "sunColor": "ffe6be",
+      "positionSun": [
+        -3.089995454545452,
+        84.99529937767083,
+        -191.28574982984622
+      ],
+      "fog": "adc7ce",
+      "health": {
+        "status": "ready",
+        "path": "direct",
+        "presentedFrames": 712,
+        "contextLosses": 0,
+        "lastErrorCode": null
+      }
+    },
+    "arvores-ocultas": {
+      "position": [
+        -29.438181818181814,
+        1.5,
+        11.532727312048191
+      ],
+      "target": [
+        -26.138181818181813,
+        0,
+        7.832727312048192
+      ],
+      "trees": false,
+      "treeGroups": 0,
+      "power": false,
+      "lunar": false,
+      "apollo": true,
+      "marker": {
+        "color": "f3f1e9",
+        "uniformColor": "f3f1e9",
+        "map": "",
+        "width": 512,
+        "height": 1024,
+        "textureUploaded": true,
+        "probe": [
+          215,
+          217,
+          212,
+          255
+        ],
+        "receivesShadows": false
+      },
+      "treeCasterBatches": 0,
+      "hydrology": false,
+      "profile": "warm-natural",
+      "phase": "complete",
+      "sequence": 1,
+      "startedAt": null,
+      "progress": 1,
+      "rain": 0,
+      "night": 0,
+      "sun": 2.2632,
+      "sunColor": "ffe6be",
+      "positionSun": [
+        -3.089995454545452,
+        84.99529937767083,
+        -191.28574982984622
+      ],
+      "fog": "adc7ce",
+      "health": {
+        "status": "ready",
+        "path": "direct",
+        "presentedFrames": 955,
+        "contextLosses": 0,
+        "lastErrorCode": null
+      }
+    },
+    "hidrologia": {
+      "position": [
+        9,
+        8.8,
+        31
+      ],
+      "target": [
+        -9,
+        0.8,
+        12
+      ],
+      "trees": true,
+      "treeGroups": 0,
+      "power": false,
+      "lunar": true,
+      "apollo": true,
+      "marker": {
+        "color": "eaede4",
+        "uniformColor": "eaede4",
+        "map": "",
+        "width": 512,
+        "height": 1024,
+        "textureUploaded": true,
+        "probe": [
+          215,
+          217,
+          212,
+          255
+        ],
+        "receivesShadows": false
+      },
+      "treeCasterBatches": 0,
+      "hydrology": true,
+      "profile": "warm-natural",
+      "phase": "complete",
+      "sequence": 1,
+      "startedAt": null,
+      "progress": 1,
+      "rain": 0,
+      "night": 0,
+      "sun": 2.08,
+      "sunColor": "ffd7a0",
+      "positionSun": [
+        -3.089995454545452,
+        84.99529937767083,
+        -191.28574982984622
+      ],
+      "fog": "b2d1d6",
+      "health": {
+        "status": "ready",
+        "path": "direct",
+        "presentedFrames": 1009,
+        "contextLosses": 0,
+        "lastErrorCode": null
+      }
+    },
+    "amanhecer": {
+      "position": [
+        -49,
+        10.1,
+        -32
+      ],
+      "target": [
+        1,
+        1.4,
+        0
+      ],
+      "trees": true,
+      "treeGroups": 2,
+      "power": true,
+      "lunar": true,
+      "apollo": true,
+      "marker": {
+        "color": "f3f1e9",
+        "uniformColor": "f3f1e9",
+        "map": "",
+        "width": 512,
+        "height": 1024,
+        "textureUploaded": true,
+        "probe": [
+          215,
+          217,
+          212,
+          255
+        ],
+        "receivesShadows": false
+      },
+      "treeCasterBatches": 5,
+      "hydrology": false,
+      "profile": "warm-natural",
+      "phase": "running",
+      "sequence": 2,
+      "startedAt": 26058.5,
+      "progress": 0.0706141085813408,
+      "rain": 0,
+      "night": 0,
+      "sun": 0.05914572829185424,
+      "sunColor": "ffd8a2",
+      "positionSun": [
+        -3.089995454545452,
+        4.146978901875831,
+        -209.31090605733226
+      ],
+      "fog": "bbccd1",
+      "health": {
+        "status": "ready",
+        "path": "direct",
+        "presentedFrames": 1177,
+        "contextLosses": 0,
+        "lastErrorCode": null
+      }
+    }
+  },
+  "errors": [],
+  "revision": "0aee0d7d7ad5722bc653d6b86bc9b377ce753bff",
+  "secondRainCycle": {
+    "wet": {
+      "color": "e1dfd8",
+      "uniformColor": "e1dfd8",
+      "map": "",
+      "width": 512,
+      "height": 1024,
+      "textureUploaded": true,
+      "probe": [
+        215,
+        217,
+        212,
+        255
+      ],
+      "receivesShadows": false
+    },
+    "dry": {
+      "color": "f3f1e9",
+      "uniformColor": "f3f1e9",
+      "map": "",
+      "width": 512,
+      "height": 1024,
+      "textureUploaded": true,
+      "probe": [
+        215,
+        217,
+        212,
+        255
+      ],
+      "receivesShadows": false
+    }
+  },
+  "classicDuringSunrise": {
+    "position": [
+      -49,
+      10.1,
+      -32
+    ],
+    "target": [
+      1,
+      1.4,
+      0
+    ],
+    "trees": true,
+    "treeGroups": 2,
+    "power": true,
+    "lunar": true,
+    "apollo": true,
+    "marker": {
+      "color": "f3f1e9",
+      "uniformColor": "f3f1e9",
+      "map": "",
+      "width": 512,
+      "height": 1024,
+      "textureUploaded": true,
+      "probe": [
+        215,
+        217,
+        212,
+        255
+      ],
+      "receivesShadows": false
+    },
+    "treeCasterBatches": 5,
+    "hydrology": false,
+    "profile": "classic",
+    "phase": "running",
+    "sequence": 2,
+    "startedAt": 26058.5,
+    "progress": 0.08051258014831084,
+    "rain": 0,
+    "night": 0,
+    "sun": 0.08043554646238248,
+    "sunColor": "ffd7a0",
+    "positionSun": [
+      -3.089995454545452,
+      5.034864604784433,
+      -209.2913949840949
+    ],
+    "fog": "bcccd1",
+    "health": {
+      "status": "ready",
+      "path": "direct",
+      "presentedFrames": 1177,
+      "contextLosses": 0,
+      "lastErrorCode": null
+    }
+  },
+  "afterAppearanceSwitch": {
+    "position": [
+      -49,
+      10.1,
+      -32
+    ],
+    "target": [
+      1,
+      1.4,
+      0
+    ],
+    "trees": true,
+    "treeGroups": 2,
+    "power": true,
+    "lunar": true,
+    "apollo": true,
+    "marker": {
+      "color": "f3f1e9",
+      "uniformColor": "f3f1e9",
+      "map": "",
+      "width": 512,
+      "height": 1024,
+      "textureUploaded": true,
+      "probe": [
+        215,
+        217,
+        212,
+        255
+      ],
+      "receivesShadows": false
+    },
+    "treeCasterBatches": 5,
+    "hydrology": false,
+    "profile": "warm-natural",
+    "phase": "running",
+    "sequence": 2,
+    "startedAt": 26058.5,
+    "progress": 0.08051258014831084,
+    "rain": 0,
+    "night": 0,
+    "sun": 0.08043554646238248,
+    "sunColor": "ffd7a0",
+    "positionSun": [
+      -3.089995454545452,
+      5.034864604784433,
+      -209.2913949840949
+    ],
+    "fog": "bcccd1",
+    "health": {
+      "status": "ready",
+      "path": "direct",
+      "presentedFrames": 1177,
+      "contextLosses": 0,
+      "lastErrorCode": null
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "base": {
+    "entry": "src/pages/CommercialMapPage.tsx",
+    "staticBytes": 2296156,
+    "staticGzipBytes": 701366,
+    "rendererRequiredBeforeQuery": false,
+    "physicsRequiredBeforeQuery": false,
+    "pdfRequiredBeforeQuery": false
+  },
+  "candidate": {
+    "entry": "src/pages/CommercialMapPage.tsx",
+    "staticBytes": 2289394,
+    "staticGzipBytes": 699341,
+    "rendererRequiredBeforeQuery": false,
+    "physicsRequiredBeforeQuery": false,
+    "pdfRequiredBeforeQuery": false
+  }
+}
