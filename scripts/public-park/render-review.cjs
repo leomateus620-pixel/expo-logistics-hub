@@ -11,6 +11,28 @@ if (!/^\d+$/.test(port) || !output) throw Error('Expected fixture port and outpu
 fs.mkdirSync(output, { recursive: true });
 const url = 'http://mapafenasoja.com:' + port + '/parque-completo';
 
+async function settledPose(page) {
+  const read = () =>
+    page.evaluate(() => {
+      const { camera, controls } = window.qaRoot();
+      return { position: camera.position.toArray(), target: controls.target.toArray(), zoom: camera.zoom };
+    });
+  let previous = await read();
+  for (let i = 0; i < 24; i++) {
+    await page.waitForTimeout(125);
+    const current = await read();
+    const near = (a, b) => a.every((v, j) => Math.abs(v - b[j]) < 1e-4);
+    if (
+      near(current.position, previous.position) &&
+      near(current.target, previous.target) &&
+      current.zoom === previous.zoom
+    )
+      return current;
+    previous = current;
+  }
+  throw Error('Camera did not settle');
+}
+
 async function run() {
   const browser = await launch();
   const ctx = await context(browser);
@@ -100,6 +122,7 @@ async function run() {
     await capture('ficha');
     await page.getByRole('button', { name: 'Fechar ficha do lote' }).click();
     await page.getByRole('button', { name: 'Pavilhões', exact: true }).click();
+    report.entryPose = await settledPose(page);
     await page.locator('[data-directory-entry="pavilhao-13"]').click();
     await page.waitForURL((u) => u.searchParams.get('area') === 'pavilhao-13');
     await ready();
@@ -113,13 +136,69 @@ async function run() {
     await page.getByRole('button', { name: 'Voltar ao parque' }).click();
     await ready();
     if (process.env.PARK_VIDEO === '1') await page.screencast.stop();
-    report.returnPose = await page.evaluate(() => ({
-      position: window.qaRoot().camera.position.toArray(),
-      target: window.qaRoot().controls.target.toArray(),
-    }));
+    report.returnPose = await settledPose(page);
+    for (const key of ['position', 'target']) {
+      assert(
+        report.returnPose[key].every((v, i) => Math.abs(v - report.entryPose[key][i]) < 0.015),
+        'Return must restore the exterior ' + key,
+      );
+    }
+    assert.equal(report.returnPose.zoom, report.entryPose.zoom);
     const areas = page.getByRole('button', { name: 'Áreas', exact: true });
     if ((await areas.isVisible()) && (await areas.getAttribute('aria-expanded')) === 'false') await areas.click();
     await page.locator('#park-areas').getByRole('button', { name: 'Exporural', exact: true }).click();
+    if (process.env.PARK_REVIEW_REVISION === '1') {
+      await ready();
+      // Choose an authorized lot using the map's keyboard navigation. Move
+      // the fixture revision on the RPC boundary, as a confirmed sale would.
+      await stage.focus();
+      await page.keyboard.press('Home');
+      let available = false;
+      for (let i = 0; i < 12; i++) {
+        await page.keyboard.press('Enter');
+        const badge = page.locator('.public-map-details [data-availability]').first();
+        await badge.waitFor();
+        if ((await badge.innerText()).trim() === 'Disponível') {
+          available = true;
+          break;
+        }
+        await page.getByRole('button', { name: 'Fechar ficha do lote' }).click();
+        await stage.focus();
+        await page.keyboard.press('ArrowRight');
+      }
+      assert(available, 'An available authorized lot is required in the synthetic inventory');
+      // A status-only change may rebuild buyer marks, but must retain the
+      // cadastral label buffer, geometry query and renderer of this view.
+      const before = await page.evaluate(() => {
+        const state = window.qaRoot();
+        const labelGeometry = state.scene.getObjectByName('public-authorized-lot-numbers')?.geometry.uuid;
+        const calls = window.parkQA.requests;
+        const id = JSON.parse(calls.filter((r) => r.name === 'public_park_lot').at(-1).body)._lot;
+        window.parkQA.revision = 'sale-' + id;
+        window.qaStatusCanvas = state.gl.domElement;
+        const geometryCalls = calls.filter((r) => r.name === 'public_park_geometry').length;
+        document.dispatchEvent(new Event('visibilitychange'));
+        return { labelGeometry, geometryCalls };
+      });
+      assert(before.labelGeometry);
+      await page.waitForFunction(
+        () => document.querySelector('.public-map-details [data-availability]')?.textContent.includes('Vendido'),
+        null,
+        { timeout: 25000 },
+      );
+      report.revision = await page.evaluate((previous) => {
+        const state = window.qaRoot();
+        return {
+          canvasRetained: state.gl.domElement === window.qaStatusCanvas,
+          numberGeometryRetained:
+            state.scene.getObjectByName('public-authorized-lot-numbers')?.geometry.uuid === previous.labelGeometry,
+          geometryRequestsUnchanged:
+            window.parkQA.requests.filter((r) => r.name === 'public_park_geometry').length === previous.geometryCalls,
+        };
+      }, before);
+      assert(Object.values(report.revision).every(Boolean));
+      await page.getByRole('button', { name: 'Fechar ficha do lote' }).click();
+    }
     await page.getByRole('button', { name: 'Lista', exact: true }).click();
     await page.locator('.public-map-list li button').first().waitFor();
     assert.equal(await page.locator('canvas').count(), 0);

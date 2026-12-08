@@ -47,6 +47,6 @@ exports.context = async (browser, mobile = false) => {
   });
   return ctx;
 };
-exports.park = 'http://mapafenasoja.com:56330/parque-completo';
+exports.park = 'http://mapafenasoja.com:' + (process.env.PARK_CANDIDATE_PORT || 56330) + '/parque-completo';
 exports.area = (port, slug) =>
   'http://mapafenasoja.com:' + port + '/areas/' + slug + '/synthetic-fixture-reference-only';

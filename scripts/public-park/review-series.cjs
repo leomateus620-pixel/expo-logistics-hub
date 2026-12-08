@@ -3,8 +3,8 @@ const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const { launch, context } = require('./browser-common.cjs');
 const { configure, measureEntry } = require('./review-entry.cjs');
-const [before, after, output, runs = '10'] = process.argv.slice(2);
-if (![before, after, runs].every((n) => /^\d+$/.test(n)) || !output || Number(runs) === 0)
+const [before, after, output, runs = '10', first = '1'] = process.argv.slice(2);
+if (![before, after, runs, first].every((n) => /^\d+$/.test(n)) || !output || Number(runs) === 0 || Number(first) === 0)
   throw Error('Expected baseline port, candidate port, JSON output and optional rounds');
 async function main() {
   const browser = await launch();
@@ -17,7 +17,7 @@ async function main() {
     rows: [],
   };
   try {
-    for (let round = 1; round <= Number(runs); round++) {
+    for (let round = Number(first); round < Number(first) + Number(runs); round++) {
       const pair = [
         ['base', before],
         ['candidate', after],

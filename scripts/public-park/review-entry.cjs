@@ -9,9 +9,10 @@ async function configure(page, ctx) {
       for (const e of list.getEntries()) tasks.push([e.startTime, e.duration]);
     }).observe({ entryTypes: ['longtask'] });
     const marks = (window.publicMilestones = {});
-    new MutationObserver(() => {
+    new MutationObserver((_, observer) => {
       if (!marks.interface && document.querySelector('.park-header')) marks.interface = performance.now();
       if (!marks.ready && document.querySelector('.park-scene[data-ready=true] canvas')) {
+        observer.disconnect();
         marks.ready = performance.now();
         const resource = performance.getEntriesByType('resource');
         marks.readyBytes =
@@ -39,19 +40,26 @@ async function measureEntry(page, url) {
   await page.mouse.move(point.x, point.y);
   await page.evaluate(() => {
     const state = window.qaRoot();
-    const original = state.camera.quaternion.clone();
     document.addEventListener(
       'pointerdown',
       () => {
         window.publicMilestones.firstPointer = performance.now();
-        function sample() {
-          if (!original.equals(state.camera.quaternion)) {
-            requestAnimationFrame(() => {
-              window.publicMilestones.gestureFrame = performance.now();
-            });
-          } else requestAnimationFrame(sample);
-        }
-        requestAnimationFrame(sample);
+        document.addEventListener(
+          'pointermove',
+          () => {
+            window.publicMilestones.firstMove = performance.now();
+            const original = state.camera.quaternion.clone();
+            function sample() {
+              if (!original.equals(state.camera.quaternion)) {
+                requestAnimationFrame(() => {
+                  window.publicMilestones.gestureFrame = performance.now();
+                });
+              } else requestAnimationFrame(sample);
+            }
+            requestAnimationFrame(sample);
+          },
+          { once: true, capture: true },
+        );
       },
       { once: true, capture: true },
     );
@@ -88,9 +96,30 @@ async function measureEntry(page, url) {
       })),
     summary: window.__commercialMapPerformance?.summary,
     phases: window.__commercialMapPerformance?.events
-      ?.filter((e) => /critical-scene|shader|frame-presented|interactive-ready|hydration:complete/.test(e.name))
+      ?.filter((e) =>
+        /critical-scene|shader|frame-presented|interactive-ready|secondary-hydration-complete/.test(e.name),
+      )
       .map(({ name, at, duration }) => ({ name, at, duration })),
     gestureIntervals: window.gestureIntervals,
+    throughGestureAssets: (() => {
+      const staticResources = performance
+        .getEntriesByType('resource')
+        .filter((r) => new URL(r.name).origin === location.origin);
+      const matched = (pattern) => {
+        const requests = staticResources.filter((r) => pattern.test(new URL(r.name).pathname));
+        return {
+          requests: requests.length,
+          bodyBytes: requests.reduce((n, r) => n + r.encodedBodySize, 0),
+          transferBytes: requests.reduce((n, r) => n + r.transferSize, 0),
+        };
+      };
+      return {
+        b12: matched(/\/maps\/headquarters-b12\//),
+        rasters: matched(/\/maps\/fenasoja-(oficial|legenda)-/),
+        scripts: matched(/\/assets\/.*\.js$/),
+        materials: matched(/\/maps\/materials\//),
+      };
+    })(),
     resourceBytesAfterGesture: performance.getEntriesByType('resource').reduce((sum, r) => sum + r.transferSize, 0),
     longTasks: window.publicLongTasks,
     tier: JSON.parse(window.qaRoot().gl.domElement.dataset.commercialMapExecution).tier,

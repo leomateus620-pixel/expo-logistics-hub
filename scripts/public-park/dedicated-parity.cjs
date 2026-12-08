@@ -79,11 +79,11 @@ async function snapshot(browser, port, slug) {
       rows.push({ scope, cameraEqual: true, listEqual: true, detailEqual: true, ...pixel });
       fs.writeFileSync(reportPath, JSON.stringify(rows, null, 2) + '\n');
       console.log(rows.at(-1));
-      assert(
-        pixel.meanMaxChannelDifference < 1.5 && pixel.pixelsAbove8Pct < 3,
-        'Diferença visual relevante em ' + scope,
-      );
     }
+    // Keep all scopes in the report when an intended material change crosses
+    // the strict visual threshold. The assertion still fails the overall run.
+    const changed = rows.filter(row => row.meanMaxChannelDifference >= 1.5 || row.pixelsAbove8Pct >= 3);
+    assert.deepEqual(changed.map(row => row.scope), [], 'Diferença visual relevante nos escopos listados');
   } finally {
     await browser.close();
   }

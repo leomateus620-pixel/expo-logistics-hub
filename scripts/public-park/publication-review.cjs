@@ -30,7 +30,16 @@ async function main() {
     errors: [],
   };
   page.on('pageerror', (e) => report.errors.push(e.name));
-  await page.route('**/rest/v1/rpc/public_park_track', (route) => route.fulfill({ status: 204 }));
+  await page.route('**/rest/v1/rpc/public_park_track', (route) =>
+    route.fulfill({
+      status: 204,
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Headers': 'apikey, content-type',
+        'Access-Control-Allow-Methods': 'POST, OPTIONS',
+      },
+    }),
+  );
   page.on('response', (r) => {
     const u = new URL(r.url());
     if (!u.pathname.includes('/rpc/public_park_')) return;
