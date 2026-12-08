@@ -341,9 +341,8 @@ function createTreeMaterials(shadowTexture: THREE.Texture, referenceQuadras = fa
       roughness: 0.96,
       metalness: 0,
       // InstancedMesh instanceColor is independent of geometry vertex colors.
-      // A/B geometries have no color attribute, so enabling vertexColors would
-      // multiply every PBR albedo by the missing attribute's default black.
-      vertexColors: !referenceQuadras,
+      // Cylinders, crown lobes and contact patches carry no color attribute.
+      // Their authored per-instance palette supplies the complete albedo.
       transparent: true,
       emissive: '#261b13',
       emissiveIntensity: 0.08,
@@ -352,7 +351,6 @@ function createTreeMaterials(shadowTexture: THREE.Texture, referenceQuadras = fa
       color: '#ffffff',
       roughness: 0.94,
       metalness: 0,
-      vertexColors: !referenceQuadras,
       transparent: true,
       // A small green bounce keeps shaded crowns readable without flattening
       // the directional-light response or making the foliage self-lit.
@@ -363,7 +361,6 @@ function createTreeMaterials(shadowTexture: THREE.Texture, referenceQuadras = fa
       color: '#ffffff',
       roughness: 1,
       metalness: 0,
-      vertexColors: !referenceQuadras,
       transparent: true,
       opacity: CONTACT_PATCH_OPACITY,
       depthWrite: false,

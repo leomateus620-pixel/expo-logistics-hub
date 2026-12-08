@@ -209,7 +209,12 @@ describe('apresentação profissional e instanciada das árvores comerciais', ()
     expect(rendererSource.match(/lodScene=\{lodScene\}/g)).toHaveLength(3);
     expect(rendererSource).toContain('isInternalParkVegetationPoint(tree.position)');
     expect(rendererSource.match(/<CommercialTreeInstances\b/g)).toHaveLength(3);
-    expect(rendererSource).toContain('vertexColors: !referenceQuadras');
+    // Instanced colors multiply the geometry's vertex color if both are enabled.
+    // The legacy lobes and cylinders supply only instanceColor.
+    const materials = rendererSource.slice(rendererSource.indexOf('function createTreeMaterials('),
+      rendererSource.indexOf('if (leafAtlas)'));
+    expect(materials).not.toContain('vertexColors:');
+    expect(rendererSource).toContain('crownMesh.setColorAt(instanceIndex, crownColor)');
     expect(rendererSource).toContain('referenceQuadras ? mergeVertices(sourceGeometry, 1e-5) : sourceGeometry');
     expect(rendererSource).toContain('if (referenceQuadras) sourceGeometry.dispose()');
     expect(rendererSource).toContain('availableRadius / Math.max(transform.scaleX, transform.scaleZ)');
