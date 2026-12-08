@@ -45,6 +45,9 @@ async function capture(page) {
     try {
       const context = await browser.newContext(mobile ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }
         : { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+      if (process.env.STARTUP_LOCAL_SESSION === '1') {
+        await require('../internal-ground/fixture.cjs').installLoopbackSession(context, base);
+      }
       if (appearance) await context.addInitScript(value => localStorage.setItem('commercial-map:appearance', value), appearance);
       if (process.env.STARTUP_GL_PROBE === '1') await context.addInitScript(installCommercialMapGlProgramProbe);
       await context.addInitScript(() => {
