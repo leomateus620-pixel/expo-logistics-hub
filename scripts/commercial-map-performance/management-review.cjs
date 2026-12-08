@@ -40,6 +40,13 @@ async function run() {
     observer.observe(document, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['data-commercial-map-ready'] });
   });
   if (portal || warm) await ctx.addInitScript(() => performance.setResourceTimingBufferSize(2000));
+  if (portal) await ctx.addInitScript(() => {
+    if (!PerformanceObserver.supportedEntryTypes.includes('longtask')) return;
+    window.portalLongTasks = [];
+    new PerformanceObserver(list => {
+      for (const task of list.getEntries()) window.portalLongTasks.push([task.startTime, task.duration]);
+    }).observe({ type: 'longtask', buffered: true });
+  });
   const page = await ctx.newPage();
   const report = { browser: browser.version(), environment: 'local integrated, synthetic session and synthetic PostgREST',
     network: slowNetwork ? '8 Mb/s down, 2 Mb/s up, 35 ms (app and fixture API)' : 'loopback',
@@ -93,6 +100,7 @@ async function run() {
       }, { once: true }));
       await link.click();
       await page.waitForURL('**/mapa-comercial');
+      report.portal.longTasksBeforeClick = await page.evaluate(() => window.portalLongTasks?.filter(([start]) => start < window.reviewTimes.portalClick));
     } else {
       await page.goto(origin + '/mapa-comercial?qualityQa=HIGH', { waitUntil: 'commit' });
     }
