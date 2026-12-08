@@ -367,8 +367,25 @@ export function commercialSiteCellIntersectsHardMask(
 ) {
   const bounds = commercialSitePolygonBounds(polygon);
   if (!boundsOverlap(bounds, mask.bounds, mask.clearance)) return false;
-  return commercialSitePolygonInteriorsOverlap(polygon, mask.polygon)
-    || commercialSitePolygonDistance(polygon, mask.polygon) <= mask.clearance + EPSILON;
+  const ring = mask.polygon;
+  if (polygon.length < 3 || ring.length < 3) return commercialSitePolygonDistance(polygon, ring) <= mask.clearance + EPSILON;
+  const limit = mask.clearance + EPSILON;
+  // Containment handles disjoint boundaries. A partial overlap or a clearance
+  // violation needs an edge in the expanded cell bounds. Long concave road
+  // masks can span an entire sector even when every edge is far from a blade.
+  if (pointInPolygon(polygon[0], ring, EPSILON) || pointInPolygon(ring[0], polygon, EPSILON)) return true;
+  for (let j = 0; j < ring.length; j++) {
+    const a = ring[j], b = ring[(j + 1) % ring.length];
+    if (Math.max(a[0], b[0]) < bounds.minimumX - limit || Math.min(a[0], b[0]) > bounds.maximumX + limit
+      || Math.max(a[1], b[1]) < bounds.minimumZ - limit || Math.min(a[1], b[1]) > bounds.maximumZ + limit) continue;
+    for (let i = 0; i < polygon.length; i++) {
+      const p = polygon[i], q = polygon[(i + 1) % polygon.length];
+      if (properSegmentsIntersect(a, b, p, q)
+        || distanceToSegment(a, p, q) <= limit || distanceToSegment(b, p, q) <= limit
+        || distanceToSegment(p, a, b) <= limit || distanceToSegment(q, a, b) <= limit) return true;
+    }
+  }
+  return false;
 }
 
 function cellInsideEnvelope(polygon: readonly CommercialSitePoint[], envelope: readonly CommercialSitePoint[]) {
