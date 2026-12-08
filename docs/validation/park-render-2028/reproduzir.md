@@ -77,3 +77,21 @@ node scripts/public-park/review-series.cjs 56331 56332 /tmp/park-review/public-s
 node scripts/commercial-map-performance/park-layout-cpu.cjs 4b971b9a
 node scripts/commercial-map-performance/pavilion-materials-cpu.cjs 4b971b9a
 ```
+
+## Prontidão, clima e qualidade
+
+Os scripts de qualidade usam a rota interna de QA no build instrumentado. A sessão sintética é instalada somente em loopback. A revisão da fixture aceita as fases comerciais oficiais no evento que simula mudança de status.
+
+```sh
+export MAP_QA_LOCAL_SESSION=1
+BOOT_BASE_URL=http://127.0.0.1:4520 BOOT_OUTPUT=/tmp/park-review/boot BOOT_EXPECT_READY=1 \
+  node scripts/commercial-map-performance/boot-readiness.cjs
+VISIT_BASE_URL=http://127.0.0.1:4520 VISIT_OUTPUT=/tmp/park-review/quality \
+  node scripts/commercial-map-performance/quality-parity.cjs
+PARK_URL=http://127.0.0.1:4520 PARK_PROFILE=classic PARK_OUTPUT=/tmp/park-review/classic \
+  node scripts/commercial-map-performance/park-appearance-parity.cjs
+PARK_URL=http://127.0.0.1:4520 PARK_OUTPUT=/tmp/park-review/weather \
+  node scripts/commercial-map-performance/park-weather.cjs
+```
+
+Cronometre cada série com uma única instância do navegador de benchmark em atividade. Os ensaios de falha, vídeo, React, timer da GPU e isolamento de materiais têm execução própria. A rede limitada usa o mesmo perfil para os dois builds. Registre processos de renderização concorrentes, o primeiro e o último quadro, a dispersão e a ordem dos pares.
