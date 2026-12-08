@@ -1,0 +1,251 @@
+{
+  "route": "public",
+  "base": {
+    "01-geral": {
+      "position": [
+        2,
+        123,
+        108
+      ],
+      "target": [
+        0,
+        0,
+        -13
+      ],
+      "fov": 38,
+      "tier": "HIGH",
+      "dpr": 1,
+      "viewportPx": [
+        1366,
+        768
+      ],
+      "sha256": "dd3e73bf3714a03445fe23068f58b80f27bd423d6a30fc03734294b2eed7f72e"
+    },
+    "03-horizonte": {
+      "position": [
+        -48.99999999999999,
+        10.100000000000005,
+        -32.00000000000001
+      ],
+      "target": [
+        1,
+        1.4,
+        0
+      ],
+      "fov": 38,
+      "tier": "HIGH",
+      "dpr": 1,
+      "viewportPx": [
+        1366,
+        768
+      ],
+      "sha256": "f3f5cb245891b25198a071666c87f4d98e96b940e22c914426c025ac75f119f2"
+    },
+    "05-pavilhoes": {
+      "position": [
+        9,
+        8.799999999999997,
+        31
+      ],
+      "target": [
+        -9,
+        0.8,
+        12
+      ],
+      "fov": 38,
+      "tier": "HIGH",
+      "dpr": 1,
+      "viewportPx": [
+        1366,
+        768
+      ],
+      "sha256": "103fbbb1c1558162e85691cdd51edd2567ddfe8dbc3e16693dec078efec01da8"
+    }
+  },
+  "candidate": {
+    "01-geral": {
+      "position": [
+        2,
+        123,
+        108
+      ],
+      "target": [
+        0,
+        0,
+        -13
+      ],
+      "fov": 38,
+      "tier": "HIGH",
+      "dpr": 1,
+      "viewportPx": [
+        1366,
+        768
+      ],
+      "sha256": "4390442b3e873a6b150950c5bc47428c0d4cde5d9879a6f80bc445ed387e5344"
+    },
+    "03-horizonte": {
+      "position": [
+        -48.99999999999999,
+        10.100000000000005,
+        -32.00000000000001
+      ],
+      "target": [
+        1,
+        1.4,
+        0
+      ],
+      "fov": 38,
+      "tier": "HIGH",
+      "dpr": 1,
+      "viewportPx": [
+        1366,
+        768
+      ],
+      "sha256": "f7bbd76245fa5c78cb3376cc68288c2f4be41dbcc58938ad03843ff6f419daec"
+    },
+    "05-pavilhoes": {
+      "position": [
+        9,
+        8.799999999999997,
+        31
+      ],
+      "target": [
+        -9,
+        0.8,
+        12
+      ],
+      "fov": 38,
+      "tier": "HIGH",
+      "dpr": 1,
+      "viewportPx": [
+        1366,
+        768
+      ],
+      "sha256": "13ef2921e7e93667ba671be6c7056e77bf0177efe766df36aebbec9c2f2b6947"
+    }
+  },
+  "crops": [
+    [
+      "Pastagem externa",
+      "01-geral",
+      [
+        60,
+        121,
+        420,
+        242
+      ]
+    ],
+    [
+      "Horizonte",
+      "03-horizonte",
+      [
+        460,
+        218,
+        820,
+        339
+      ]
+    ],
+    [
+      "Copa em primeiro plano",
+      "03-horizonte",
+      [
+        233,
+        597,
+        593,
+        718
+      ]
+    ],
+    [
+      "Cobertura e fachada",
+      "05-pavilhoes",
+      [
+        151,
+        465,
+        511,
+        586
+      ]
+    ],
+    [
+      "Vias, lote e hachura",
+      "05-pavilhoes",
+      [
+        714,
+        400,
+        1074,
+        521
+      ]
+    ],
+    [
+      "Controles e legenda",
+      "01-geral",
+      [
+        120,
+        0,
+        480,
+        78
+      ]
+    ]
+  ],
+  "baselineMetrics": {
+    "commercialInk": {
+      "blue": {
+        "pixels": 1717,
+        "maskSha256": "973bd8da3b45f6761e0444f3e364b15a0c1975257a4ac000931be5e9c8290abe",
+        "medianRgb": [
+          73.0,
+          129.0,
+          188.0
+        ]
+      }
+    },
+    "pastureGreenP10": 134.0,
+    "pastureGreenP90": 161.0,
+    "pastureGreenSpread": 27.0,
+    "horizonRows": [
+      277,
+      283
+    ],
+    "skyRgb": [
+      190.0,
+      201.0,
+      206.1
+    ],
+    "landRgb": [
+      141.7,
+      164.0,
+      119.1
+    ],
+    "horizonMeanChannelJump": 57.4
+  },
+  "candidateMetrics": {
+    "commercialInk": {
+      "blue": {
+        "pixels": 1717,
+        "maskSha256": "973bd8da3b45f6761e0444f3e364b15a0c1975257a4ac000931be5e9c8290abe",
+        "medianRgb": [
+          73.0,
+          129.0,
+          188.0
+        ]
+      }
+    },
+    "pastureGreenP10": 139.0,
+    "pastureGreenP90": 153.0,
+    "pastureGreenSpread": 14.0,
+    "horizonRows": [
+      277,
+      283
+    ],
+    "skyRgb": [
+      189.0,
+      201.5,
+      204.8
+    ],
+    "landRgb": [
+      172.0,
+      199.9,
+      204.4
+    ],
+    "horizonMeanChannelJump": 6.3
+  }
+}
