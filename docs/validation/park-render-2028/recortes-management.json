@@ -1,0 +1,269 @@
+{
+  "route": "management",
+  "base": {
+    "01-geral": {
+      "position": [
+        2,
+        123,
+        108
+      ],
+      "target": [
+        0,
+        0,
+        -13
+      ],
+      "fov": 38,
+      "tier": "HIGH",
+      "dpr": 1,
+      "viewportPx": [
+        1366,
+        768
+      ],
+      "sha256": "0504e85011085b1234268851c7ced3b2bf5e8677136f5ef40bbc849eba81b8df"
+    },
+    "03-horizonte": {
+      "position": [
+        -48.99999999999999,
+        10.100000000000005,
+        -32.00000000000001
+      ],
+      "target": [
+        1,
+        1.4,
+        0
+      ],
+      "fov": 38,
+      "tier": "HIGH",
+      "dpr": 1,
+      "viewportPx": [
+        1366,
+        768
+      ],
+      "sha256": "a43f866a393cb0198f6d13188769e5a603eec18b17db2211dac4e582a7296c99"
+    },
+    "05-pavilhoes": {
+      "position": [
+        9,
+        8.799999999999997,
+        31
+      ],
+      "target": [
+        -9,
+        0.8,
+        12
+      ],
+      "fov": 38,
+      "tier": "HIGH",
+      "dpr": 1,
+      "viewportPx": [
+        1366,
+        768
+      ],
+      "sha256": "44ed36dc59a931a984ffca40772ddc8fc2a2e4808fbb8a33e2a9e7ae5161e056"
+    }
+  },
+  "candidate": {
+    "01-geral": {
+      "position": [
+        2,
+        123,
+        108
+      ],
+      "target": [
+        0,
+        0,
+        -13
+      ],
+      "fov": 38,
+      "tier": "HIGH",
+      "dpr": 1,
+      "viewportPx": [
+        1366,
+        768
+      ],
+      "sha256": "9e9bd4904936cb44d7dda3074dd79b46f975e9509ee3d2610e672c9036b8efd5"
+    },
+    "03-horizonte": {
+      "position": [
+        -48.99999999999999,
+        10.100000000000005,
+        -32.00000000000001
+      ],
+      "target": [
+        1,
+        1.4,
+        0
+      ],
+      "fov": 38,
+      "tier": "HIGH",
+      "dpr": 1,
+      "viewportPx": [
+        1366,
+        768
+      ],
+      "sha256": "f2e22b078693c0f70331356c1571aab86dc9590237911f054976eb72dbf6c389"
+    },
+    "05-pavilhoes": {
+      "position": [
+        9,
+        8.799999999999997,
+        31
+      ],
+      "target": [
+        -9,
+        0.8,
+        12
+      ],
+      "fov": 38,
+      "tier": "HIGH",
+      "dpr": 1,
+      "viewportPx": [
+        1366,
+        768
+      ],
+      "sha256": "d20a7b8e7f04cf7ada1f2ec625cea2ff7669644466118e256db6592aa64ed755"
+    }
+  },
+  "crops": [
+    [
+      "Pastagem externa",
+      "01-geral",
+      [
+        60,
+        121,
+        420,
+        242
+      ]
+    ],
+    [
+      "Horizonte",
+      "03-horizonte",
+      [
+        460,
+        218,
+        820,
+        339
+      ]
+    ],
+    [
+      "Copa em primeiro plano",
+      "03-horizonte",
+      [
+        233,
+        597,
+        593,
+        718
+      ]
+    ],
+    [
+      "Cobertura e fachada",
+      "05-pavilhoes",
+      [
+        151,
+        465,
+        511,
+        586
+      ]
+    ],
+    [
+      "Vias, lote e hachura",
+      "05-pavilhoes",
+      [
+        714,
+        400,
+        1074,
+        521
+      ]
+    ],
+    [
+      "Identificação e controles",
+      "01-geral",
+      [
+        984,
+        0,
+        1344,
+        78
+      ]
+    ]
+  ],
+  "baselineMetrics": {
+    "commercialInk": {
+      "blue": {
+        "pixels": 4218,
+        "maskSha256": "90dbaa299eccafd99f5d151a502758743caa0a1edcfe88bb617180710f3c7d67",
+        "medianRgb": [
+          56.0,
+          125.0,
+          208.0
+        ]
+      },
+      "gold": {
+        "pixels": 2057,
+        "maskSha256": "691f20d8d4973b6f9b16e0e49b62522032caa85493e7f5577cc49d5e2d7dabf2",
+        "medianRgb": [
+          229.0,
+          202.0,
+          57.0
+        ]
+      }
+    },
+    "pastureGreenP10": 135.0,
+    "pastureGreenP90": 161.0,
+    "pastureGreenSpread": 26.0,
+    "horizonRows": [
+      274,
+      280
+    ],
+    "skyRgb": [
+      181.9,
+      196.6,
+      197.0
+    ],
+    "landRgb": [
+      127.9,
+      148.2,
+      83.7
+    ],
+    "horizonMeanChannelJump": 71.8
+  },
+  "candidateMetrics": {
+    "commercialInk": {
+      "blue": {
+        "pixels": 4218,
+        "maskSha256": "90dbaa299eccafd99f5d151a502758743caa0a1edcfe88bb617180710f3c7d67",
+        "medianRgb": [
+          56.0,
+          125.0,
+          208.0
+        ]
+      },
+      "gold": {
+        "pixels": 2057,
+        "maskSha256": "691f20d8d4973b6f9b16e0e49b62522032caa85493e7f5577cc49d5e2d7dabf2",
+        "medianRgb": [
+          229.0,
+          202.0,
+          57.0
+        ]
+      }
+    },
+    "pastureGreenP10": 138.0,
+    "pastureGreenP90": 153.0,
+    "pastureGreenSpread": 15.0,
+    "horizonRows": [
+      274,
+      280
+    ],
+    "skyRgb": [
+      186.9,
+      201.0,
+      204.0
+    ],
+    "landRgb": [
+      185.0,
+      200.0,
+      205.0
+    ],
+    "horizonMeanChannelJump": 1.3
+  }
+}

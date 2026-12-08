@@ -1,0 +1,53 @@
+{
+  "base": "4b971b9a",
+  "runtime": "v24.22.3",
+  "surfaces": [
+    "paint",
+    "brick",
+    "zinc",
+    "siding"
+  ],
+  "equal": true,
+  "expected": [
+    "95ba64e5d1a7c5800ee7857ef559e7c3e4e10839f9f8486e48a779b8ae3d0733",
+    "7c69bd61cecf96b3cac52cb94f15f05bfc4b5a0eea4754bf8ca5fbd3dc7baa84",
+    "152f6d3884c774a91d71502b71bcc904fcff890278364d4d4c4ce6c55a43dd0f",
+    "513e147bdb5f0f4b47ffc815d30ae70e025b14ce7901c08111fb77b36c397362"
+  ],
+  "actual": [
+    "95ba64e5d1a7c5800ee7857ef559e7c3e4e10839f9f8486e48a779b8ae3d0733",
+    "7c69bd61cecf96b3cac52cb94f15f05bfc4b5a0eea4754bf8ca5fbd3dc7baa84",
+    "152f6d3884c774a91d71502b71bcc904fcff890278364d4d4c4ce6c55a43dd0f",
+    "513e147bdb5f0f4b47ffc815d30ae70e025b14ce7901c08111fb77b36c397362"
+  ],
+  "samples": [
+    [
+      13.71,
+      13.78,
+      15.93,
+      10.78,
+      10,
+      10.24,
+      9.73,
+      9.8,
+      10.37,
+      10.09,
+      10.49,
+      10.58
+    ],
+    [
+      5.39,
+      3.97,
+      3.95,
+      3.95,
+      3.85,
+      3.9,
+      4.06,
+      4.1,
+      3.89,
+      3.91,
+      3.91,
+      3.94
+    ]
+  ]
+}
