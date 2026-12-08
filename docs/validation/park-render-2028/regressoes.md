@@ -1,5 +1,19 @@
 # Regressões de abertura e continuidade
 
+## Resultado integral da candidata final
+
+Na revisão `33ec5375`, o Vitest executou **4.776 testes em 575 arquivos** com um worker no Mac M5. Foram 4.696 aprovações e 80 falhas em 46 arquivos. A execução durou 262 segundos e ocorreu depois da homologação gráfica, com a CPU reservada para a suíte. O caso que abre a Lista autorizada assim que o inventário está pronto, durante a preparação da cena, passou na execução integral. [Resultado da mesma ação no navegador](gestao/slow-import.json)
+
+A base `4b971b9a` também apresentou essas 80 falhas na reexecução dos arquivos identificados anteriormente. O Vitest coletou 47 arquivos nesse recorte, com 313 aprovações e 80 falhas em 393 testes. A comparação ordenou pares de **caminho relativo e nome completo** e conferiu também a quantidade de ocorrências de cada par. Os conjuntos de falhas coincidiram integralmente. A cobertura da base se limita aos arquivos reexecutados. [80 falhas comuns nas duas revisões, com seus identificadores](vitest-falhas-comuns.csv)
+
+O comando abaixo reproduz a execução completa da candidata.
+
+```sh
+npm test -- --maxWorkers=1 --reporter=json --outputFile=/tmp/vitest-final-serial.json
+```
+
+## Validações intermediárias por jornada
+
 Candidata `3a47ff87`, base `4b971b9a`. Execução local com Vitest, um worker, no Apple M5. As suítes usam fixtures, o estado da aplicação e renderers de teste. Os tempos de navegador e a inspeção das imagens são ensaios separados.
 
 | Jornada | Arquivos | Passaram / executados | O que foi exercitado |
