@@ -1,0 +1,503 @@
+{
+  "browser": "158.0.8127.108",
+  "method": "Isolated direct WebGL draws, short repeated arc, static daylight. R3F callbacks and compositor excluded.",
+  "pose": {
+    "target": [
+      -9,
+      0.8,
+      12
+    ],
+    "position": [
+      9,
+      8.8,
+      31
+    ]
+  },
+  "treeBatches": 16,
+  "hatchBuffers": 0,
+  "shadowLights": 1,
+  "gpuTimerAvailable": true,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+  "tier": "MEDIUM",
+  "appearance": "warm-natural",
+  "fixture": {
+    "entities": 1587,
+    "lots": 1471
+  },
+  "glResources": {
+    "textures": 115,
+    "geometries": 657,
+    "programs": 273,
+    "shadowMap": true
+  },
+  "dpr": 1,
+  "buffer": [
+    1366,
+    704
+  ],
+  "blocks": [
+    {
+      "block": 0,
+      "mode": "full",
+      "cpuMs": {
+        "n": 32,
+        "p50": 3.9,
+        "p95": 4.7,
+        "max": 5.1
+      },
+      "gpuMs": {
+        "n": 8,
+        "p50": 6.953,
+        "p95": 12.298,
+        "max": 12.298
+      },
+      "intervalMs": {
+        "n": 32,
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.7
+      },
+      "drawCalls": {
+        "n": 32,
+        "p50": 490,
+        "p95": 500,
+        "max": 500
+      },
+      "triangles": {
+        "n": 32,
+        "p50": 450669,
+        "p95": 468513,
+        "max": 468541
+      },
+      "disjoint": false
+    },
+    {
+      "block": 0,
+      "mode": "tree-batches-hidden",
+      "cpuMs": {
+        "n": 32,
+        "p50": 3.8,
+        "p95": 4.1,
+        "max": 4.1
+      },
+      "gpuMs": {
+        "n": 8,
+        "p50": 4.76,
+        "p95": 5.551,
+        "max": 5.551
+      },
+      "intervalMs": {
+        "n": 32,
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.7
+      },
+      "drawCalls": {
+        "n": 32,
+        "p50": 472,
+        "p95": 483,
+        "max": 483
+      },
+      "triangles": {
+        "n": 32,
+        "p50": 279983,
+        "p95": 290195,
+        "max": 290195
+      },
+      "disjoint": false
+    },
+    {
+      "block": 0,
+      "mode": "shadow-refresh",
+      "cpuMs": {
+        "n": 32,
+        "p50": 4.9,
+        "p95": 5.4,
+        "max": 5.5
+      },
+      "gpuMs": {
+        "n": 8,
+        "p50": 7.337,
+        "p95": 8.379,
+        "max": 8.379
+      },
+      "intervalMs": {
+        "n": 32,
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.8
+      },
+      "drawCalls": {
+        "n": 32,
+        "p50": 817,
+        "p95": 827,
+        "max": 827
+      },
+      "triangles": {
+        "n": 32,
+        "p50": 772929,
+        "p95": 790773,
+        "max": 790801
+      },
+      "disjoint": false
+    },
+    {
+      "block": 1,
+      "mode": "shadow-refresh",
+      "cpuMs": {
+        "n": 32,
+        "p50": 4.3,
+        "p95": 5.7,
+        "max": 5.8
+      },
+      "gpuMs": {
+        "n": 8,
+        "p50": 5.596,
+        "p95": 8.135,
+        "max": 8.135
+      },
+      "intervalMs": {
+        "n": 32,
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.8
+      },
+      "drawCalls": {
+        "n": 32,
+        "p50": 817,
+        "p95": 827,
+        "max": 827
+      },
+      "triangles": {
+        "n": 32,
+        "p50": 772929,
+        "p95": 790773,
+        "max": 790801
+      },
+      "disjoint": false
+    },
+    {
+      "block": 1,
+      "mode": "tree-batches-hidden",
+      "cpuMs": {
+        "n": 32,
+        "p50": 3.9,
+        "p95": 4.7,
+        "max": 5.1
+      },
+      "gpuMs": {
+        "n": 8,
+        "p50": 4.137,
+        "p95": 7.232,
+        "max": 7.232
+      },
+      "intervalMs": {
+        "n": 32,
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.8
+      },
+      "drawCalls": {
+        "n": 32,
+        "p50": 472,
+        "p95": 483,
+        "max": 483
+      },
+      "triangles": {
+        "n": 32,
+        "p50": 279983,
+        "p95": 290195,
+        "max": 290195
+      },
+      "disjoint": false
+    },
+    {
+      "block": 1,
+      "mode": "full",
+      "cpuMs": {
+        "n": 32,
+        "p50": 4,
+        "p95": 4.3,
+        "max": 4.3
+      },
+      "gpuMs": {
+        "n": 8,
+        "p50": 5.185,
+        "p95": 8.918,
+        "max": 8.918
+      },
+      "intervalMs": {
+        "n": 32,
+        "p50": 16.7,
+        "p95": 16.8,
+        "max": 16.8
+      },
+      "drawCalls": {
+        "n": 32,
+        "p50": 490,
+        "p95": 500,
+        "max": 500
+      },
+      "triangles": {
+        "n": 32,
+        "p50": 450669,
+        "p95": 468513,
+        "max": 468541
+      },
+      "disjoint": false
+    },
+    {
+      "block": 2,
+      "mode": "full",
+      "cpuMs": {
+        "n": 32,
+        "p50": 3.8,
+        "p95": 4.2,
+        "max": 4.5
+      },
+      "gpuMs": {
+        "n": 8,
+        "p50": 5.117,
+        "p95": 6.889,
+        "max": 6.889
+      },
+      "intervalMs": {
+        "n": 32,
+        "p50": 16.7,
+        "p95": 16.8,
+        "max": 16.8
+      },
+      "drawCalls": {
+        "n": 32,
+        "p50": 490,
+        "p95": 500,
+        "max": 500
+      },
+      "triangles": {
+        "n": 32,
+        "p50": 450669,
+        "p95": 468513,
+        "max": 468541
+      },
+      "disjoint": false
+    },
+    {
+      "block": 2,
+      "mode": "tree-batches-hidden",
+      "cpuMs": {
+        "n": 32,
+        "p50": 3.7,
+        "p95": 4,
+        "max": 4
+      },
+      "gpuMs": {
+        "n": 8,
+        "p50": 5.087,
+        "p95": 5.917,
+        "max": 5.917
+      },
+      "intervalMs": {
+        "n": 32,
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.8
+      },
+      "drawCalls": {
+        "n": 32,
+        "p50": 472,
+        "p95": 483,
+        "max": 483
+      },
+      "triangles": {
+        "n": 32,
+        "p50": 279983,
+        "p95": 290195,
+        "max": 290195
+      },
+      "disjoint": false
+    },
+    {
+      "block": 2,
+      "mode": "shadow-refresh",
+      "cpuMs": {
+        "n": 32,
+        "p50": 4.4,
+        "p95": 5.2,
+        "max": 5.8
+      },
+      "gpuMs": {
+        "n": 8,
+        "p50": 5.61,
+        "p95": 9.406,
+        "max": 9.406
+      },
+      "intervalMs": {
+        "n": 32,
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.7
+      },
+      "drawCalls": {
+        "n": 32,
+        "p50": 817,
+        "p95": 827,
+        "max": 827
+      },
+      "triangles": {
+        "n": 32,
+        "p50": 772929,
+        "p95": 790773,
+        "max": 790801
+      },
+      "disjoint": false
+    }
+  ],
+  "sampleOwners": [
+    {
+      "name": "crown",
+      "ancestry": [
+        "copas-arvores-comerciais",
+        "camada-arvores-comerciais",
+        "essential-vegetation"
+      ]
+    },
+    {
+      "name": "roof",
+      "ancestry": []
+    }
+  ],
+  "sectors": [
+    {
+      "id": "CALCADA-ARVOREDO",
+      "position": [
+        -21.050909090909094,
+        3.9,
+        16.90909094879518
+      ],
+      "target": [
+        -14.050909090909094,
+        0.3,
+        7.909090948795178
+      ],
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "calls": 443,
+      "triangles": 685731,
+      "tier": "MEDIUM",
+      "health": "ready"
+    },
+    {
+      "id": "A1",
+      "position": [
+        -50.16727272727273,
+        5.3,
+        15.221818218072293
+      ],
+      "target": [
+        -58.16727272727273,
+        0.3,
+        7.221818218072293
+      ],
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "calls": 428,
+      "triangles": 621588,
+      "tier": "MEDIUM",
+      "health": "ready"
+    },
+    {
+      "id": "RUA-LESTE-EXPORURAL",
+      "position": [
+        47.81454545454546,
+        5.3,
+        -19.887272887349397
+      ],
+      "target": [
+        56.81454545454546,
+        0.3,
+        -31.887272887349397
+      ],
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "calls": 391,
+      "triangles": 700206,
+      "tier": "MEDIUM",
+      "health": "ready"
+    },
+    {
+      "id": "Q-D-01",
+      "position": [
+        7.743636363636369,
+        6.3,
+        22.94545462048193
+      ],
+      "target": [
+        3.7436363636363694,
+        0.3,
+        14.945454620481929
+      ],
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "calls": 633,
+      "triangles": 860129,
+      "tier": "MEDIUM",
+      "health": "ready"
+    },
+    {
+      "id": "Q-O-01",
+      "position": [
+        -7.171948051948053,
+        6.3,
+        8.318181814759033
+      ],
+      "target": [
+        -13.171948051948053,
+        0.3,
+        -0.6818181852409673
+      ],
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "calls": 229,
+      "triangles": 377901,
+      "tier": "MEDIUM",
+      "health": "ready"
+    },
+    {
+      "id": "D1",
+      "position": [
+        15.800000000000004,
+        4.3,
+        7.327272728915663
+      ],
+      "target": [
+        10.800000000000004,
+        0.3,
+        0.3272727289156627
+      ],
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "calls": 347,
+      "triangles": 588331,
+      "tier": "MEDIUM",
+      "health": "ready"
+    }
+  ]
+}

@@ -12,6 +12,8 @@ import {
   buildCommercialSiteEnvironmentPlan,
   commercialSiteCellIntersectsHardMask,
   commercialSiteCellsForOwner,
+  commercialSitePolygonBounds,
+  commercialSitePolygonDistance,
   commercialSitePolygonInteriorsOverlap,
   selectCommercialSiteEnvironmentCells,
   type CommercialSiteEnvironmentPlan,
@@ -41,6 +43,25 @@ function expectCellsOutsideMasks(
 }
 
 describe('commercial site environment presentation layer', () => {
+  it('preserves the exact clearance at crossings, contained cells and the open side of a concave road', () => {
+    const polygon = [[0, 0], [4, 0], [4, 1], [1, 1], [1, 4], [0, 4], [0, 0]] as const;
+    const mask: CommercialSiteHardSurfaceMask = {
+      id: 'road', sourceIdentifier: 'road', role: 'OFFICIAL_ROAD',
+      clearance: .07, polygon, bounds: commercialSitePolygonBounds(polygon),
+    };
+    // A horizontal and a vertical strip also cover crossings where neither
+    // polygon's first vertex is inside the other.
+    for (const [width, depth] of [[.14, .14], [5, .125], [.125, 5]]) {
+      for (const x of [-1, -.07, .3, .93, 1, 1.0495, 1.07, 1.07001, 2, 3.99]) {
+        for (const z of [-.125, .1, 1, 1.0495, 1.07, 1.07001, 3.5]) {
+          const cell = [[x, z], [x + width, z], [x + width, z + depth], [x, z + depth]] as const;
+          const expected = commercialSitePolygonDistance(cell, polygon) <= mask.clearance + 1e-7;
+          expect(commercialSiteCellIntersectsHardMask(cell, mask)).toBe(expected);
+        }
+      }
+    }
+  });
+
   it('centralizes five conservative treatments without inventing an entity or a Casa da Fenasoja', () => {
     expect(COMMERCIAL_SITE_ENVIRONMENT_TREATMENTS).toHaveLength(5);
     expect(COMMERCIAL_SITE_ENVIRONMENT_TREATMENTS.map((treatment) => treatment.id)).toEqual([

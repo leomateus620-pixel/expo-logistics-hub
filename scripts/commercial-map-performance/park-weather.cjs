@@ -11,6 +11,9 @@ async function main() {
   fs.mkdirSync(output, { recursive: true });
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   const page = await browser.newPage({ viewport: { width: 1366, height: 768 }, deviceScaleFactor: 1 });
+  if (process.env.MAP_QA_LOCAL_SESSION === '1') {
+    await require('../internal-ground/fixture.cjs').installLoopbackSession(page.context(), origin);
+  }
   const report = { browser: browser.version(), views: {}, errors: [] };
   page.on('pageerror', e => report.errors.push(e.message));
   try {

@@ -259,17 +259,30 @@ export function buildExporuralLandscape(entities: readonly MapEntity[]) {
         ["SELLABLE_LOT", "ROAD", "PAVILION", "BUILDING", "RESTROOM"].includes(e.classification),
       ).map(e => [e.geometry.coordinates[0]] as polygonClipping.Polygon);
       const clipped = polygonClipping.difference([outline], ...exclusions);
-      const heightAt = (x: number, z: number) => {
+      const crestSegments = crest.slice(1).map((b, i) => {
+        const a = crest[i], dx = b[0] - a[0], dz = b[2] - a[2];
+        return { a, b, dx, dz, lengthSquared: dx * dx + dz * dz };
+      });
+      // Adjacent subdivision faces reuse the same point objects. Compute their
+      // support once while keeping the original nonindexed, flat-shaded triangles.
+      const heights = new WeakMap<THREE.Vector2, number>();
+      const heightAt = (p: THREE.Vector2) => {
+        const known = heights.get(p);
+        if (known !== undefined) return known;
         let best = Infinity, height = entity.geometry.elevation + TERRACE_TOE_Y + TERRACE_RISE;
-        for (let i = 1; i < crest.length; i++) {
-          const a = crest[i - 1], b = crest[i];
-          const dx = b[0] - a[0], dz = b[2] - a[2];
-          const t = THREE.MathUtils.clamp(((x - a[0]) * dx + (z - a[2]) * dz) / (dx * dx + dz * dz), 0, 1);
-          const distance = Math.hypot(x - a[0] - dx * t, z - a[2] - dz * t);
-          if (distance < best) { best = distance; height = THREE.MathUtils.lerp(a[1], b[1], t); }
+        for (const { a, b, dx, dz, lengthSquared } of crestSegments) {
+          const x = p.x - a[0], z = p.y - a[2];
+          const t = THREE.MathUtils.clamp((x * dx + z * dz) / lengthSquared, 0, 1);
+          const distanceSquared = (x - dx * t) ** 2 + (z - dz * t) ** 2;
+          if (distanceSquared < best) {
+            best = distanceSquared;
+            height = THREE.MathUtils.lerp(a[1], b[1], t);
+          }
         }
+        heights.set(p, height);
         return height;
       };
+      const terraceColor = new THREE.Color("#758556");
       const positions: number[] = [], colors: number[] = [];
       const emit = (a: THREE.Vector2, b: THREE.Vector2, c: THREE.Vector2, depth = 0) => {
         if (depth < 7 && Math.max(a.distanceTo(b), b.distanceTo(c), c.distanceTo(a)) > 0.5) {
@@ -279,9 +292,8 @@ export function buildExporuralLandscape(entities: readonly MapEntity[]) {
           return;
         }
         for (const p of [a, c, b]) {
-          positions.push(p.x, heightAt(p.x, p.y), p.y);
-          const color = new THREE.Color("#758556");
-          colors.push(color.r, color.g, color.b);
+          positions.push(p.x, heightAt(p), p.y);
+          colors.push(terraceColor.r, terraceColor.g, terraceColor.b);
         }
       };
       for (const polygon of clipped) {

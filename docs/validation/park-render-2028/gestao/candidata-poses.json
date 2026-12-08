@@ -1,0 +1,165 @@
+{
+  "revision": "7932a2c3",
+  "browser": "158.0.8127.108",
+  "source": "Build Vite de produção com diagnóstico. Rota /mapa-comercial com sessão, API e UUIDs sintéticos da série principal. Ficha e preço individual confirmados antes das poses.",
+  "fixtureSHA256": "555fdb874e0af1b336089d62b24ce5bdd82297de409a5acd3116f4fa1adde567",
+  "viewport": [
+    1366,
+    768
+  ],
+  "scene": {
+    "x": 0,
+    "y": 64,
+    "width": 1366,
+    "height": 704
+  },
+  "views": [
+    {
+      "name": "01-geral",
+      "position": [
+        2,
+        123,
+        108
+      ],
+      "target": [
+        0,
+        0,
+        -13
+      ],
+      "fov": 38,
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "health": {
+        "status": "ready",
+        "path": "post",
+        "presentedFrames": 558,
+        "contextLosses": 0,
+        "lastErrorCode": null
+      },
+      "tier": "HIGH",
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "renderer": {
+        "at": 12758.5,
+        "calls": 884,
+        "triangles": 799304,
+        "geometries": 633,
+        "textures": 141,
+        "programs": 286,
+        "dpr": 1,
+        "width": 1366,
+        "height": 704,
+        "heapBytes": 169941724,
+        "qualityTier": "HIGH",
+        "gpuVendor": "Google Inc. (Apple)",
+        "gpuRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      }
+    },
+    {
+      "name": "03-horizonte",
+      "position": [
+        -48.99999999999999,
+        10.100000000000005,
+        -32.00000000000001
+      ],
+      "target": [
+        1,
+        1.4,
+        0
+      ],
+      "fov": 38,
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "health": {
+        "status": "ready",
+        "path": "post",
+        "presentedFrames": 619,
+        "contextLosses": 0,
+        "lastErrorCode": null
+      },
+      "tier": "HIGH",
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "renderer": {
+        "at": 13507.5,
+        "calls": 719,
+        "triangles": 731193,
+        "geometries": 637,
+        "textures": 142,
+        "programs": 286,
+        "dpr": 1,
+        "width": 1366,
+        "height": 704,
+        "heapBytes": 181956986,
+        "qualityTier": "HIGH",
+        "gpuVendor": "Google Inc. (Apple)",
+        "gpuRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      }
+    },
+    {
+      "name": "05-pavilhoes",
+      "position": [
+        9,
+        8.799999999999997,
+        31
+      ],
+      "target": [
+        -9,
+        0.8,
+        12
+      ],
+      "fov": 38,
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "health": {
+        "status": "ready",
+        "path": "post",
+        "presentedFrames": 658,
+        "contextLosses": 0,
+        "lastErrorCode": null
+      },
+      "tier": "HIGH",
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "renderer": {
+        "at": 14250,
+        "calls": 536,
+        "triangles": 493892,
+        "geometries": 629,
+        "textures": 141,
+        "programs": 286,
+        "dpr": 1,
+        "width": 1366,
+        "height": 704,
+        "heapBytes": 169869203,
+        "qualityTier": "HIGH",
+        "gpuVendor": "Google Inc. (Apple)",
+        "gpuRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      }
+    }
+  ]
+}

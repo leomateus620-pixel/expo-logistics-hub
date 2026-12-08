@@ -1,0 +1,385 @@
+{
+  "revision": "8cbfefe1",
+  "environment": "Vite de produção com React DOM e reconciler de profiling. Ensaio local independente da série cronometrada, com atividade concorrente em QA.",
+  "timelineEventCount": 9647,
+  "commits": [
+    {
+      "type": "react-commit",
+      "at": 4534.099999997765,
+      "id": "CommercialMapScene",
+      "phase": "mount",
+      "actualDuration": 2385.9,
+      "baseDuration": 2354,
+      "startTime": 2145.6
+    },
+    {
+      "type": "react-commit",
+      "at": 4886.39999999851,
+      "id": "CommercialMapScene",
+      "phase": "nested-update",
+      "actualDuration": 9.3,
+      "baseDuration": 1279.4,
+      "startTime": 4876.5
+    },
+    {
+      "type": "react-commit",
+      "at": 4890.89999999851,
+      "id": "CommercialMapScene",
+      "phase": "nested-update",
+      "actualDuration": 0,
+      "baseDuration": 1279.4,
+      "startTime": 4890.2
+    },
+    {
+      "type": "react-commit",
+      "at": 4897.199999999255,
+      "id": "CommercialMapCanvas",
+      "phase": "update",
+      "actualDuration": 0.4,
+      "baseDuration": 6.8,
+      "startTime": 4894.3
+    },
+    {
+      "type": "react-commit",
+      "at": 4953.89999999851,
+      "id": "CommercialMapScene",
+      "phase": "update",
+      "actualDuration": 2.3,
+      "baseDuration": 1279.3,
+      "startTime": 4950.6
+    },
+    {
+      "type": "react-commit",
+      "at": 4963.300000000745,
+      "id": "CommercialMapCanvas",
+      "phase": "update",
+      "actualDuration": 0.3,
+      "baseDuration": 6.8,
+      "startTime": 4961.5
+    },
+    {
+      "type": "react-commit",
+      "at": 4972.199999999255,
+      "id": "CommercialMapCanvas",
+      "phase": "update",
+      "actualDuration": 0.3,
+      "baseDuration": 6.8,
+      "startTime": 4970.7
+    },
+    {
+      "type": "react-commit",
+      "at": 4974.300000000745,
+      "id": "CommercialMapScene",
+      "phase": "update",
+      "actualDuration": 0.7,
+      "baseDuration": 1279.2,
+      "startTime": 4973.4
+    },
+    {
+      "type": "react-commit",
+      "at": 5011.300000000745,
+      "id": "CommercialMapScene",
+      "phase": "update",
+      "actualDuration": 7.8,
+      "baseDuration": 1281.1,
+      "startTime": 5003.2
+    },
+    {
+      "type": "react-commit",
+      "at": 5067.699999999255,
+      "id": "CommercialMapScene",
+      "phase": "update",
+      "actualDuration": 47,
+      "baseDuration": 1328,
+      "startTime": 5020.2
+    },
+    {
+      "type": "react-commit",
+      "at": 5478.89999999851,
+      "id": "CommercialMapCanvas",
+      "phase": "update",
+      "actualDuration": 0.4,
+      "baseDuration": 6.9,
+      "startTime": 5476.9
+    },
+    {
+      "type": "react-commit",
+      "at": 5481.800000000745,
+      "id": "CommercialMapScene",
+      "phase": "update",
+      "actualDuration": 0.8,
+      "baseDuration": 1328.4,
+      "startTime": 5480.9
+    },
+    {
+      "type": "react-commit",
+      "at": 5483.199999999255,
+      "id": "CommercialMapScene",
+      "phase": "update",
+      "actualDuration": 0.5,
+      "baseDuration": 1328.6,
+      "startTime": 5482.7
+    },
+    {
+      "type": "react-commit",
+      "at": 6259,
+      "id": "CommercialMapCanvas",
+      "phase": "update",
+      "actualDuration": 0.4,
+      "baseDuration": 6.9,
+      "startTime": 6255.9
+    },
+    {
+      "type": "react-commit",
+      "at": 6679.699999999255,
+      "id": "CommercialMapScene",
+      "phase": "update",
+      "actualDuration": 0.5,
+      "baseDuration": 1328.6,
+      "startTime": 6679.1
+    },
+    {
+      "type": "react-commit",
+      "at": 6692.89999999851,
+      "id": "CommercialMapCanvas",
+      "phase": "update",
+      "actualDuration": 0.3,
+      "baseDuration": 6.8,
+      "startTime": 6690.9
+    },
+    {
+      "type": "react-commit",
+      "at": 6751.800000000745,
+      "id": "CommercialMapScene",
+      "phase": "update",
+      "actualDuration": 0.5,
+      "baseDuration": 1328.4,
+      "startTime": 6751.2
+    },
+    {
+      "type": "react-commit",
+      "at": 6920.800000000745,
+      "id": "CommercialMapCanvas",
+      "phase": "update",
+      "actualDuration": 0.5,
+      "baseDuration": 6.7,
+      "startTime": 6914.4
+    },
+    {
+      "type": "react-commit",
+      "at": 7071.599999997765,
+      "id": "CommercialMapScene",
+      "phase": "update",
+      "actualDuration": 14.9,
+      "baseDuration": 1284,
+      "startTime": 7056.3
+    },
+    {
+      "type": "react-commit",
+      "at": 7079.300000000745,
+      "id": "CommercialMapScene",
+      "phase": "nested-update",
+      "actualDuration": 0.5,
+      "baseDuration": 1284,
+      "startTime": 7078.1
+    },
+    {
+      "type": "react-commit",
+      "at": 7586.39999999851,
+      "id": "CommercialMapScene",
+      "phase": "update",
+      "actualDuration": 0.5,
+      "baseDuration": 1284.1,
+      "startTime": 7585.8
+    },
+    {
+      "type": "react-commit",
+      "at": 7678.5,
+      "id": "CommercialMapScene",
+      "phase": "update",
+      "actualDuration": 2.1,
+      "baseDuration": 1281.1,
+      "startTime": 7676
+    },
+    {
+      "type": "react-commit",
+      "at": 7808.800000000745,
+      "id": "CommercialMapCanvas",
+      "phase": "update",
+      "actualDuration": 0.5,
+      "baseDuration": 6.7,
+      "startTime": 7806.5
+    },
+    {
+      "type": "react-commit",
+      "at": 7847.300000000745,
+      "id": "CommercialMapScene",
+      "phase": "update",
+      "actualDuration": 6.7,
+      "baseDuration": 1272.9,
+      "startTime": 7840.3
+    },
+    {
+      "type": "react-commit",
+      "at": 7851.39999999851,
+      "id": "CommercialMapScene",
+      "phase": "nested-update",
+      "actualDuration": 0.7,
+      "baseDuration": 1272.6,
+      "startTime": 7849.9
+    },
+    {
+      "type": "react-commit",
+      "at": 7855.800000000745,
+      "id": "CommercialMapCanvas",
+      "phase": "update",
+      "actualDuration": 0.3,
+      "baseDuration": 6.6,
+      "startTime": 7853.4
+    },
+    {
+      "type": "react-commit",
+      "at": 7885.199999999255,
+      "id": "CommercialMapScene",
+      "phase": "update",
+      "actualDuration": 0.3,
+      "baseDuration": 1272.4,
+      "startTime": 7884.7
+    },
+    {
+      "type": "react-commit",
+      "at": 14310.699999999255,
+      "id": "CommercialMapCanvas",
+      "phase": "update",
+      "actualDuration": 0.4,
+      "baseDuration": 6.7,
+      "startTime": 14308.3
+    },
+    {
+      "type": "react-commit",
+      "at": 14320.099999997765,
+      "id": "CommercialMapScene",
+      "phase": "update",
+      "actualDuration": 5.5,
+      "baseDuration": 1272.4,
+      "startTime": 14314.3
+    },
+    {
+      "type": "react-commit",
+      "at": 23588,
+      "id": "CommercialMapScene",
+      "phase": "update",
+      "actualDuration": 1.8,
+      "baseDuration": 1273.8,
+      "startTime": 23586
+    },
+    {
+      "type": "react-commit",
+      "at": 23729.300000000745,
+      "id": "CommercialMapScene",
+      "phase": "update",
+      "actualDuration": 0.4,
+      "baseDuration": 1272.4,
+      "startTime": 23728.9
+    },
+    {
+      "type": "react-commit",
+      "at": 24292,
+      "id": "CommercialMapScene",
+      "phase": "update",
+      "actualDuration": 0.6,
+      "baseDuration": 1272.7,
+      "startTime": 24291.4
+    },
+    {
+      "type": "react-commit",
+      "at": 24578.39999999851,
+      "id": "CommercialMapScene",
+      "phase": "update",
+      "actualDuration": 1.9,
+      "baseDuration": 1273.3,
+      "startTime": 24576.3
+    },
+    {
+      "type": "react-commit",
+      "at": 24608.89999999851,
+      "id": "CommercialMapScene",
+      "phase": "update",
+      "actualDuration": 7.5,
+      "baseDuration": 1280.5,
+      "startTime": 24586
+    },
+    {
+      "type": "react-commit",
+      "at": 26343.39999999851,
+      "id": "CommercialMapScene",
+      "phase": "update",
+      "actualDuration": 1.3,
+      "baseDuration": 1280.4,
+      "startTime": 26341.8
+    },
+    {
+      "type": "react-commit",
+      "at": 26440.89999999851,
+      "id": "CommercialMapScene",
+      "phase": "update",
+      "actualDuration": 4.5,
+      "baseDuration": 1280.5,
+      "startTime": 26436.2
+    },
+    {
+      "type": "react-commit",
+      "at": 26688.199999999255,
+      "id": "CommercialMapScene",
+      "phase": "update",
+      "actualDuration": 3.7,
+      "baseDuration": 1283.5,
+      "startTime": 26684.4
+    },
+    {
+      "type": "react-commit",
+      "at": 28587.39999999851,
+      "id": "CommercialMapScene",
+      "phase": "update",
+      "actualDuration": 1.8,
+      "baseDuration": 1283.7,
+      "startTime": 28585.4
+    },
+    {
+      "type": "react-commit",
+      "at": 28637.5,
+      "id": "CommercialMapScene",
+      "phase": "update",
+      "actualDuration": 23.3,
+      "baseDuration": 1306.5,
+      "startTime": 28599.2
+    },
+    {
+      "type": "react-commit",
+      "at": 30524.599999997765,
+      "id": "CommercialMapScene",
+      "phase": "update",
+      "actualDuration": 0.5,
+      "baseDuration": 1306.8,
+      "startTime": 30524
+    },
+    {
+      "type": "react-commit",
+      "at": 31508.699999999255,
+      "id": "CommercialMapScene",
+      "phase": "update",
+      "actualDuration": 0.4,
+      "baseDuration": 1307.1,
+      "startTime": 31508.3
+    },
+    {
+      "type": "react-commit",
+      "at": 31760.5,
+      "id": "CommercialMapCanvas",
+      "phase": "update",
+      "actualDuration": 0.3,
+      "baseDuration": 6.6,
+      "startTime": 31758.2
+    }
+  ]
+}

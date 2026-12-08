@@ -135,12 +135,19 @@ export function buildPilotGroundAnchors(
     )) {
       const random = pilotRandom(pilotHash(tree.id));
       const radius = Math.min(0.42, tree.canopyRadius * 0.35);
+      const clearance = 0.07;
+      const extent = radius + clearance;
+      // All 75 samples belong to this one tree collar, including the blade footprint.
+      const nearbyMasks = masks.filter(mask =>
+        mask.bounds.minimumX - mask.clearance <= tree.position[0] + extent
+        && mask.bounds.maximumX + mask.clearance >= tree.position[0] - extent
+        && mask.bounds.minimumZ - mask.clearance <= tree.position[1] + extent
+        && mask.bounds.maximumZ + mask.clearance >= tree.position[1] - extent);
       for (let i = 0; i < 75; i++) {
         const a = random() * Math.PI * 2,
           r = Math.sqrt(random()) * radius;
         const x = tree.position[0] + Math.cos(a) * r,
           z = tree.position[1] + Math.sin(a) * r;
-        const clearance = 0.07;
         if (
           !pointInPolygon([x, z], polygon) ||
           polygon.some(
@@ -157,7 +164,7 @@ export function buildPilotGroundAnchors(
           [x - clearance, z + clearance],
         ] as const;
         if (
-          masks.some((mask) =>
+          nearbyMasks.some((mask) =>
             commercialSiteCellIntersectsHardMask(square, mask),
           )
         )
@@ -180,5 +187,7 @@ export function buildPilotGroundAnchors(
   );
   return anchors
     .filter((a) => activeAreas.has(a.area))
-    .sort((a, b) => pilotHash(`${a.x}:${a.z}`) - pilotHash(`${b.x}:${b.z}`));
+    .map(anchor => ({ anchor, order: pilotHash(`${anchor.x}:${anchor.z}`) }))
+    .sort((a, b) => a.order - b.order)
+    .map(({ anchor }) => anchor);
 }

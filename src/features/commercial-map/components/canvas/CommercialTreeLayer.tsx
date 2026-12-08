@@ -229,7 +229,7 @@ export function commercialTreePresentationProfile(
   } as const;
 }
 
-function createCrownGeometry(reducedGraphics: boolean, referenceQuadras = false) {
+export function createCrownGeometry(reducedGraphics: boolean, referenceQuadras = false) {
   const sourceGeometry = new THREE.IcosahedronGeometry(1, referenceQuadras ? 2 : reducedGraphics ? 0 : 1);
   // IcosahedronGeometry is non-indexed. Welding positions before recomputing
   // normals gives A/B smooth, coherent foliage instead of faceted dark solids.
@@ -334,16 +334,15 @@ function createIrregularContactPatchGeometry() {
   return geometry;
 }
 
-function createTreeMaterials(shadowTexture: THREE.Texture, referenceQuadras = false, reducedGraphics = false, leafAtlas: THREE.Texture | null = null) {
+export function createTreeMaterials(shadowTexture: THREE.Texture, referenceQuadras = false, reducedGraphics = false, leafAtlas: THREE.Texture | null = null) {
   const materials = {
     trunk: new THREE.MeshStandardMaterial({
       color: '#ffffff',
       roughness: 0.96,
       metalness: 0,
       // InstancedMesh instanceColor is independent of geometry vertex colors.
-      // A/B geometries have no color attribute, so enabling vertexColors would
-      // multiply every PBR albedo by the missing attribute's default black.
-      vertexColors: !referenceQuadras,
+      // Cylinders, crown lobes and contact patches carry no color attribute.
+      // Their authored per-instance palette supplies the complete albedo.
       transparent: true,
       emissive: '#261b13',
       emissiveIntensity: 0.08,
@@ -352,7 +351,6 @@ function createTreeMaterials(shadowTexture: THREE.Texture, referenceQuadras = fa
       color: '#ffffff',
       roughness: 0.94,
       metalness: 0,
-      vertexColors: !referenceQuadras,
       transparent: true,
       // A small green bounce keeps shaded crowns readable without flattening
       // the directional-light response or making the foliage self-lit.
@@ -363,7 +361,6 @@ function createTreeMaterials(shadowTexture: THREE.Texture, referenceQuadras = fa
       color: '#ffffff',
       roughness: 1,
       metalness: 0,
-      vertexColors: !referenceQuadras,
       transparent: true,
       opacity: CONTACT_PATCH_OPACITY,
       depthWrite: false,

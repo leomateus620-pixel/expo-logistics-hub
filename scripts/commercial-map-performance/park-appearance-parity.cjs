@@ -12,6 +12,9 @@ async function main() {
   fs.mkdirSync(output, { recursive: true });
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   const page = await browser.newPage({ viewport: { width: 1366, height: 768 }, deviceScaleFactor: 1 });
+  if (process.env.MAP_QA_LOCAL_SESSION === '1') {
+    await require('../internal-ground/fixture.cjs').installLoopbackSession(page.context(), origin);
+  }
   const report = { appearance, browser: browser.version(), views: [], errors: [] };
   page.on('pageerror', error => report.errors.push(error.message));
   try {
@@ -22,8 +25,11 @@ async function main() {
     await page.evaluate(() => {
       const qa = window.__benvenutoQa;
       qa.map.setState({ sunrisePhase: 'complete', sunriseStartedAt: null, nightModeActive: false, rainModeActive: false });
-      const control = qa.data.entities.find(e => e.publicIdentifier === 'Q-V-06');
-      window.dispatchEvent(new CustomEvent('commercial-map:qa-lot-status', { detail: { entityId: control.id, status: 'BLOCKED' } }));
+      const cases = [['Q-D-01', 'SOLD'], ['Q-D-02', 'SALE_OPEN'], ['Q-D-03', 'AVAILABLE'], ['Q-V-06', 'BLOCKED']];
+      for (const [identifier, status] of cases) {
+        const { id } = qa.data.entities.find(e => e.publicIdentifier === identifier);
+        window.dispatchEvent(new CustomEvent('commercial-map:qa-lot-status', { detail: { entityId: id, status } }));
+      }
     });
     const view = views.find(item => item.name === '05-pavilhoes');
     await pose(page, view);

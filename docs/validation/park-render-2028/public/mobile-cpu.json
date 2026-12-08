@@ -1,0 +1,570 @@
+{
+  "base": "4b971b9a",
+  "candidate": "7932a2c3",
+  "browser": "158.0.8127.108",
+  "gpu": [
+    "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+  ],
+  "environment": "Builds Vite de produção locais, RPCs anônimos com a mesma fixture de 264 espaços exteriores.",
+  "device": "Emulação móvel no Mac M5. A GPU continua sendo a GPU Metal do Mac.",
+  "cpuThrottle": 3,
+  "viewport": [
+    390,
+    844
+  ],
+  "dpr": 1,
+  "network": {
+    "downMbps": 8,
+    "upMbps": 2,
+    "latencyMs": 35
+  },
+  "appearance": "Natural quente, vista aérea inicial, perfil Automático",
+  "input": "CDP two-finger pinch and single tap on authorized polygon",
+  "cache": "Contexto novo a cada build e rodada. Primeira navegação fria, segunda navegação no mesmo contexto quente.",
+  "intervalMethod": "~1,1 s de rAF durante cada pinça. p95 agrupado calculado sobre os intervalos, sem estimar o tempo do painel físico.",
+  "runs": [
+    {
+      "pair": 1,
+      "revision": "base",
+      "cache": "cold",
+      "viewport": [
+        390,
+        844
+      ],
+      "canvas": [
+        390,
+        738
+      ],
+      "renderBuffer": [
+        390,
+        738
+      ],
+      "rendererDpr": 1,
+      "effectiveTier": "HIGH",
+      "interfaceMs": 987.9,
+      "routeReadyMs": 6358.6,
+      "navigationToFirstGestureMs": 6460.6,
+      "pinchStartToFrameMs": 46.0,
+      "firstMoveToFrameMs": 14.9,
+      "tapToCompleteSheetMs": 100.0,
+      "tapAttempts": 1,
+      "frameIntervals": 66,
+      "intervalP50Ms": 16.7,
+      "intervalP95Ms": 16.7,
+      "maxIntervalMs": 16.8,
+      "intervalsAbove50": 0,
+      "intervalsAbove100": 0,
+      "bootLongTasksOver50": 2,
+      "bootLongTasksOver100": 2
+    },
+    {
+      "pair": 1,
+      "revision": "base",
+      "cache": "warm",
+      "viewport": [
+        390,
+        844
+      ],
+      "canvas": [
+        390,
+        738
+      ],
+      "renderBuffer": [
+        390,
+        738
+      ],
+      "rendererDpr": 1,
+      "effectiveTier": "HIGH",
+      "interfaceMs": 126.3,
+      "routeReadyMs": 3939,
+      "navigationToFirstGestureMs": 4033.1,
+      "pinchStartToFrameMs": 49.0,
+      "firstMoveToFrameMs": 18.4,
+      "tapToCompleteSheetMs": 70.6,
+      "tapAttempts": 1,
+      "frameIntervals": 66,
+      "intervalP50Ms": 16.7,
+      "intervalP95Ms": 16.7,
+      "maxIntervalMs": 16.8,
+      "intervalsAbove50": 0,
+      "intervalsAbove100": 0,
+      "bootLongTasksOver50": 3,
+      "bootLongTasksOver100": 2
+    },
+    {
+      "pair": 1,
+      "revision": "candidate",
+      "cache": "cold",
+      "viewport": [
+        390,
+        844
+      ],
+      "canvas": [
+        390,
+        738
+      ],
+      "renderBuffer": [
+        390,
+        738
+      ],
+      "rendererDpr": 1,
+      "effectiveTier": "HIGH",
+      "interfaceMs": 970.2,
+      "routeReadyMs": 5238.9,
+      "navigationToFirstGestureMs": 5335.7,
+      "pinchStartToFrameMs": 48.6,
+      "firstMoveToFrameMs": 14.6,
+      "tapToCompleteSheetMs": 86.5,
+      "tapAttempts": 1,
+      "frameIntervals": 66,
+      "intervalP50Ms": 16.7,
+      "intervalP95Ms": 16.8,
+      "maxIntervalMs": 16.8,
+      "intervalsAbove50": 0,
+      "intervalsAbove100": 0,
+      "bootLongTasksOver50": 2,
+      "bootLongTasksOver100": 2
+    },
+    {
+      "pair": 1,
+      "revision": "candidate",
+      "cache": "warm",
+      "viewport": [
+        390,
+        844
+      ],
+      "canvas": [
+        390,
+        738
+      ],
+      "renderBuffer": [
+        390,
+        738
+      ],
+      "rendererDpr": 1,
+      "effectiveTier": "HIGH",
+      "interfaceMs": 123,
+      "routeReadyMs": 2962.3,
+      "navigationToFirstGestureMs": 3049.8,
+      "pinchStartToFrameMs": 50.1,
+      "firstMoveToFrameMs": 18.0,
+      "tapToCompleteSheetMs": 85.9,
+      "tapAttempts": 1,
+      "frameIntervals": 66,
+      "intervalP50Ms": 16.7,
+      "intervalP95Ms": 16.7,
+      "maxIntervalMs": 16.8,
+      "intervalsAbove50": 0,
+      "intervalsAbove100": 0,
+      "bootLongTasksOver50": 3,
+      "bootLongTasksOver100": 1
+    },
+    {
+      "pair": 2,
+      "revision": "candidate",
+      "cache": "cold",
+      "viewport": [
+        390,
+        844
+      ],
+      "canvas": [
+        390,
+        738
+      ],
+      "renderBuffer": [
+        390,
+        738
+      ],
+      "rendererDpr": 1,
+      "effectiveTier": "HIGH",
+      "interfaceMs": 910.3,
+      "routeReadyMs": 5198.7,
+      "navigationToFirstGestureMs": 5295.4,
+      "pinchStartToFrameMs": 49.8,
+      "firstMoveToFrameMs": 16.3,
+      "tapToCompleteSheetMs": 87.9,
+      "tapAttempts": 1,
+      "frameIntervals": 66,
+      "intervalP50Ms": 16.7,
+      "intervalP95Ms": 16.7,
+      "maxIntervalMs": 16.8,
+      "intervalsAbove50": 0,
+      "intervalsAbove100": 0,
+      "bootLongTasksOver50": 2,
+      "bootLongTasksOver100": 2
+    },
+    {
+      "pair": 2,
+      "revision": "candidate",
+      "cache": "warm",
+      "viewport": [
+        390,
+        844
+      ],
+      "canvas": [
+        390,
+        738
+      ],
+      "renderBuffer": [
+        390,
+        738
+      ],
+      "rendererDpr": 1,
+      "effectiveTier": "HIGH",
+      "interfaceMs": 122.2,
+      "routeReadyMs": 3013,
+      "navigationToFirstGestureMs": 3109.4,
+      "pinchStartToFrameMs": 59.7,
+      "firstMoveToFrameMs": 27.4,
+      "tapToCompleteSheetMs": 68.7,
+      "tapAttempts": 1,
+      "frameIntervals": 66,
+      "intervalP50Ms": 16.7,
+      "intervalP95Ms": 16.8,
+      "maxIntervalMs": 16.8,
+      "intervalsAbove50": 0,
+      "intervalsAbove100": 0,
+      "bootLongTasksOver50": 3,
+      "bootLongTasksOver100": 1
+    },
+    {
+      "pair": 2,
+      "revision": "base",
+      "cache": "cold",
+      "viewport": [
+        390,
+        844
+      ],
+      "canvas": [
+        390,
+        738
+      ],
+      "renderBuffer": [
+        390,
+        738
+      ],
+      "rendererDpr": 1,
+      "effectiveTier": "HIGH",
+      "interfaceMs": 933.9,
+      "routeReadyMs": 6306.6,
+      "navigationToFirstGestureMs": 6399.4,
+      "pinchStartToFrameMs": 49.5,
+      "firstMoveToFrameMs": 15.5,
+      "tapToCompleteSheetMs": 89.7,
+      "tapAttempts": 1,
+      "frameIntervals": 66,
+      "intervalP50Ms": 16.7,
+      "intervalP95Ms": 16.7,
+      "maxIntervalMs": 16.8,
+      "intervalsAbove50": 0,
+      "intervalsAbove100": 0,
+      "bootLongTasksOver50": 2,
+      "bootLongTasksOver100": 2
+    },
+    {
+      "pair": 2,
+      "revision": "base",
+      "cache": "warm",
+      "viewport": [
+        390,
+        844
+      ],
+      "canvas": [
+        390,
+        738
+      ],
+      "renderBuffer": [
+        390,
+        738
+      ],
+      "rendererDpr": 1,
+      "effectiveTier": "HIGH",
+      "interfaceMs": 128.3,
+      "routeReadyMs": 3936,
+      "navigationToFirstGestureMs": 4023.2,
+      "pinchStartToFrameMs": 50.2,
+      "firstMoveToFrameMs": 18.0,
+      "tapToCompleteSheetMs": 81.3,
+      "tapAttempts": 1,
+      "frameIntervals": 66,
+      "intervalP50Ms": 16.7,
+      "intervalP95Ms": 16.8,
+      "maxIntervalMs": 16.8,
+      "intervalsAbove50": 0,
+      "intervalsAbove100": 0,
+      "bootLongTasksOver50": 3,
+      "bootLongTasksOver100": 2
+    },
+    {
+      "pair": 3,
+      "revision": "base",
+      "cache": "cold",
+      "viewport": [
+        390,
+        844
+      ],
+      "canvas": [
+        390,
+        738
+      ],
+      "renderBuffer": [
+        390,
+        738
+      ],
+      "rendererDpr": 1,
+      "effectiveTier": "HIGH",
+      "interfaceMs": 936.3,
+      "routeReadyMs": 6310.5,
+      "navigationToFirstGestureMs": 6396.6,
+      "pinchStartToFrameMs": 48.4,
+      "firstMoveToFrameMs": 16.3,
+      "tapToCompleteSheetMs": 97.8,
+      "tapAttempts": 1,
+      "frameIntervals": 66,
+      "intervalP50Ms": 16.7,
+      "intervalP95Ms": 16.8,
+      "maxIntervalMs": 16.8,
+      "intervalsAbove50": 0,
+      "intervalsAbove100": 0,
+      "bootLongTasksOver50": 2,
+      "bootLongTasksOver100": 2
+    },
+    {
+      "pair": 3,
+      "revision": "base",
+      "cache": "warm",
+      "viewport": [
+        390,
+        844
+      ],
+      "canvas": [
+        390,
+        738
+      ],
+      "renderBuffer": [
+        390,
+        738
+      ],
+      "rendererDpr": 1,
+      "effectiveTier": "HIGH",
+      "interfaceMs": 118.7,
+      "routeReadyMs": 3928,
+      "navigationToFirstGestureMs": 4024.2,
+      "pinchStartToFrameMs": 58.7,
+      "firstMoveToFrameMs": 26.1,
+      "tapToCompleteSheetMs": 72.9,
+      "tapAttempts": 1,
+      "frameIntervals": 66,
+      "intervalP50Ms": 16.7,
+      "intervalP95Ms": 16.8,
+      "maxIntervalMs": 16.8,
+      "intervalsAbove50": 0,
+      "intervalsAbove100": 0,
+      "bootLongTasksOver50": 3,
+      "bootLongTasksOver100": 2
+    },
+    {
+      "pair": 3,
+      "revision": "candidate",
+      "cache": "cold",
+      "viewport": [
+        390,
+        844
+      ],
+      "canvas": [
+        390,
+        738
+      ],
+      "renderBuffer": [
+        390,
+        738
+      ],
+      "rendererDpr": 1,
+      "effectiveTier": "HIGH",
+      "interfaceMs": 934.1,
+      "routeReadyMs": 5231.9,
+      "navigationToFirstGestureMs": 5324.7,
+      "pinchStartToFrameMs": 46.7,
+      "firstMoveToFrameMs": 14.3,
+      "tapToCompleteSheetMs": 73.3,
+      "tapAttempts": 1,
+      "frameIntervals": 66,
+      "intervalP50Ms": 16.7,
+      "intervalP95Ms": 16.8,
+      "maxIntervalMs": 16.8,
+      "intervalsAbove50": 0,
+      "intervalsAbove100": 0,
+      "bootLongTasksOver50": 2,
+      "bootLongTasksOver100": 2
+    },
+    {
+      "pair": 3,
+      "revision": "candidate",
+      "cache": "warm",
+      "viewport": [
+        390,
+        844
+      ],
+      "canvas": [
+        390,
+        738
+      ],
+      "renderBuffer": [
+        390,
+        738
+      ],
+      "rendererDpr": 1,
+      "effectiveTier": "HIGH",
+      "interfaceMs": 163.7,
+      "routeReadyMs": 3013,
+      "navigationToFirstGestureMs": 3099.4,
+      "pinchStartToFrameMs": 49.1,
+      "firstMoveToFrameMs": 16.4,
+      "tapToCompleteSheetMs": 84.7,
+      "tapAttempts": 1,
+      "frameIntervals": 66,
+      "intervalP50Ms": 16.7,
+      "intervalP95Ms": 16.7,
+      "maxIntervalMs": 16.8,
+      "intervalsAbove50": 0,
+      "intervalsAbove100": 0,
+      "bootLongTasksOver50": 3,
+      "bootLongTasksOver100": 2
+    }
+  ],
+  "summary": {
+    "cold/base": {
+      "n": 3,
+      "rangeAndMedian": {
+        "routeReadyMs": [
+          6306.6,
+          6310.5,
+          6358.6
+        ],
+        "navigationToFirstGestureMs": [
+          6396.6,
+          6399.4,
+          6460.6
+        ],
+        "pinchStartToFrameMs": [
+          46.0,
+          48.4,
+          49.5
+        ],
+        "tapToCompleteSheetMs": [
+          89.7,
+          97.8,
+          100.0
+        ]
+      },
+      "frames": {
+        "n": 198,
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.8,
+        "over50": 0,
+        "over100": 0
+      }
+    },
+    "cold/candidate": {
+      "n": 3,
+      "rangeAndMedian": {
+        "routeReadyMs": [
+          5198.7,
+          5231.9,
+          5238.9
+        ],
+        "navigationToFirstGestureMs": [
+          5295.4,
+          5324.7,
+          5335.7
+        ],
+        "pinchStartToFrameMs": [
+          46.7,
+          48.6,
+          49.8
+        ],
+        "tapToCompleteSheetMs": [
+          73.3,
+          86.5,
+          87.9
+        ]
+      },
+      "frames": {
+        "n": 198,
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.8,
+        "over50": 0,
+        "over100": 0
+      }
+    },
+    "warm/base": {
+      "n": 3,
+      "rangeAndMedian": {
+        "routeReadyMs": [
+          3928,
+          3936,
+          3939
+        ],
+        "navigationToFirstGestureMs": [
+          4023.2,
+          4024.2,
+          4033.1
+        ],
+        "pinchStartToFrameMs": [
+          49.0,
+          50.2,
+          58.7
+        ],
+        "tapToCompleteSheetMs": [
+          70.6,
+          72.9,
+          81.3
+        ]
+      },
+      "frames": {
+        "n": 198,
+        "p50": 16.7,
+        "p95": 16.8,
+        "max": 16.8,
+        "over50": 0,
+        "over100": 0
+      }
+    },
+    "warm/candidate": {
+      "n": 3,
+      "rangeAndMedian": {
+        "routeReadyMs": [
+          2962.3,
+          3013,
+          3013
+        ],
+        "navigationToFirstGestureMs": [
+          3049.8,
+          3099.4,
+          3109.4
+        ],
+        "pinchStartToFrameMs": [
+          49.1,
+          50.1,
+          59.7
+        ],
+        "tapToCompleteSheetMs": [
+          68.7,
+          84.7,
+          85.9
+        ]
+      },
+      "frames": {
+        "n": 198,
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.8,
+        "over50": 0,
+        "over100": 0
+      }
+    }
+  },
+  "fixtureSHA256": "d7d61fab68a22622d2c907a8218b6cacd7768f5a59e64b8fc4aa4f4cb4ad3019"
+}

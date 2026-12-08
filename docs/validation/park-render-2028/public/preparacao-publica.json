@@ -1,0 +1,168 @@
+{
+  "environment": "Local production builds, anonymous RPC fixture; Chrome headless on Apple M5; 1366x768, DPR1; 8/2 Mbps and 35 ms",
+  "base": "4b971b9a",
+  "candidate": "8cbc9248",
+  "unit": "ms",
+  "rows": [
+    {
+      "round": 1,
+      "cache": "cold",
+      "build": "base",
+      "rendererReady": 3764,
+      "routeReady": 4141.4,
+      "readyGap": 377.4
+    },
+    {
+      "round": 1,
+      "cache": "warm",
+      "build": "base",
+      "rendererReady": 1741,
+      "routeReady": 2229.6,
+      "readyGap": 488.6
+    },
+    {
+      "round": 1,
+      "cache": "cold",
+      "build": "candidate",
+      "rendererReady": 3416,
+      "routeReady": 3590.9,
+      "readyGap": 174.9
+    },
+    {
+      "round": 1,
+      "cache": "warm",
+      "build": "candidate",
+      "rendererReady": 1494,
+      "routeReady": 1726.4,
+      "readyGap": 232.4
+    },
+    {
+      "round": 2,
+      "cache": "cold",
+      "build": "candidate",
+      "rendererReady": 3464,
+      "routeReady": 3630.1,
+      "readyGap": 166.1
+    },
+    {
+      "round": 2,
+      "cache": "warm",
+      "build": "candidate",
+      "rendererReady": 1494,
+      "routeReady": 1731.2,
+      "readyGap": 237.2
+    },
+    {
+      "round": 2,
+      "cache": "cold",
+      "build": "base",
+      "rendererReady": 3695,
+      "routeReady": 4118.9,
+      "readyGap": 423.9
+    },
+    {
+      "round": 2,
+      "cache": "warm",
+      "build": "base",
+      "rendererReady": 1709,
+      "routeReady": 1729.2,
+      "readyGap": 20.2
+    },
+    {
+      "round": 3,
+      "cache": "cold",
+      "build": "base",
+      "rendererReady": 3717,
+      "routeReady": 4154.2,
+      "readyGap": 437.2
+    },
+    {
+      "round": 3,
+      "cache": "warm",
+      "build": "base",
+      "rendererReady": 1761,
+      "routeReady": 2220.1,
+      "readyGap": 459.1
+    },
+    {
+      "round": 3,
+      "cache": "cold",
+      "build": "candidate",
+      "rendererReady": 3458,
+      "routeReady": 3629.4,
+      "readyGap": 171.4
+    },
+    {
+      "round": 3,
+      "cache": "warm",
+      "build": "candidate",
+      "rendererReady": 1493,
+      "routeReady": 1730.3,
+      "readyGap": 237.3
+    },
+    {
+      "round": 4,
+      "cache": "cold",
+      "build": "candidate",
+      "rendererReady": 3522,
+      "routeReady": 3703.5,
+      "readyGap": 181.5
+    },
+    {
+      "round": 4,
+      "cache": "warm",
+      "build": "candidate",
+      "rendererReady": 1508,
+      "routeReady": 1732.4,
+      "readyGap": 224.4
+    },
+    {
+      "round": 4,
+      "cache": "cold",
+      "build": "base",
+      "rendererReady": 3705,
+      "routeReady": 4135.3,
+      "readyGap": 430.3
+    },
+    {
+      "round": 4,
+      "cache": "warm",
+      "build": "base",
+      "rendererReady": 1710,
+      "routeReady": 1731.5,
+      "readyGap": 21.5
+    },
+    {
+      "round": 5,
+      "cache": "cold",
+      "build": "base",
+      "rendererReady": 3743,
+      "routeReady": 4185.5,
+      "readyGap": 442.5
+    },
+    {
+      "round": 5,
+      "cache": "warm",
+      "build": "base",
+      "rendererReady": 1759,
+      "routeReady": 2222.9,
+      "readyGap": 463.9
+    },
+    {
+      "round": 5,
+      "cache": "cold",
+      "build": "candidate",
+      "rendererReady": 3468,
+      "routeReady": 3618,
+      "readyGap": 150
+    },
+    {
+      "round": 5,
+      "cache": "warm",
+      "build": "candidate",
+      "rendererReady": 1508,
+      "routeReady": 1738.5,
+      "readyGap": 230.5
+    }
+  ]
+}

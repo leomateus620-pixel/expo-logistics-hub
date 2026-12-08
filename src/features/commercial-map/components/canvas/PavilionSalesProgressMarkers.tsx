@@ -175,6 +175,7 @@ function createResources(capacity: number) {
 
 export interface PavilionSalesProgressMarkersProps {
   anchors: readonly PavilionSalesProgressAnchor[];
+  visible: boolean;
   motionEnabled: boolean;
   reducedGraphics: boolean;
   limitedAnimation?: boolean;
@@ -182,7 +183,7 @@ export interface PavilionSalesProgressMarkersProps {
 }
 
 export const PavilionSalesProgressMarkers = memo(function PavilionSalesProgressMarkers({
-  anchors, motionEnabled, reducedGraphics, limitedAnimation = false, night,
+  anchors, visible, motionEnabled, reducedGraphics, limitedAnimation = false, night,
 }: PavilionSalesProgressMarkersProps) {
   const gl = useThree(state => state.gl);
   const size = useThree(state => state.size);
@@ -208,6 +209,7 @@ export const PavilionSalesProgressMarkers = memo(function PavilionSalesProgressM
     resources.faceMaterial.uniforms.atlas.value = atlas;
     resources.beamMaterial.uniforms.strength.value = reducedGraphics ? 0.46 : night ? 0.8 : 0.72;
     dirty.current = true;
+    if (!visible) diagnostics.visibleIds.length = 0;
     invalidate();
     const clock = playback.current;
     return () => {
@@ -215,7 +217,7 @@ export const PavilionSalesProgressMarkers = memo(function PavilionSalesProgressM
       clock.timer = 0;
       clock.running = false;
     };
-  }, [atlas, invalidate, limitedAnimation, motionEnabled, night, reducedGraphics, resources]);
+  }, [atlas, diagnostics, invalidate, limitedAnimation, motionEnabled, night, reducedGraphics, resources, visible]);
   useEffect(() => () => atlas.dispose(), [atlas]);
   useEffect(() => () => resources.dispose(), [resources]);
   useLayoutEffect(() => {
@@ -230,6 +232,9 @@ export const PavilionSalesProgressMarkers = memo(function PavilionSalesProgressM
   }, [invalidate, size.width, size.height]);
 
   useFrame(({ camera, frameloop }) => {
+    // Sunrise hides the roof markers. Keep their prepared programs for the
+    // first approach and skip projection and animation while the group is hidden.
+    if (!visible) return;
     camera.updateMatrixWorld();
     const clock = playback.current;
     const allowAnimation = motionEnabled && !reducedGraphics && !document.hidden && frameloop === 'demand'
@@ -336,7 +341,7 @@ export const PavilionSalesProgressMarkers = memo(function PavilionSalesProgressM
     clock.running = animateNext;
   });
 
-  return <group name="pavilion-sales-progress-markers" userData={diagnostics}>
+  return <group name="pavilion-sales-progress-markers" visible={visible} userData={diagnostics}>
     <primitive object={resources.body} />
     <primitive object={resources.face} />
     <primitive object={resources.beam} />

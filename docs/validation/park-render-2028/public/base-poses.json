@@ -1,0 +1,170 @@
+{
+  "revision": "4b971b9a",
+  "browser": "158.0.8127.108",
+  "environment": "local production build, synthetic anonymous RPC",
+  "views": [
+    {
+      "name": "01-geral",
+      "position": [
+        2,
+        123,
+        108
+      ],
+      "target": [
+        0,
+        0,
+        -13
+      ],
+      "fov": 38,
+      "quality": {
+        "initialTier": "HIGH",
+        "tier": "HIGH",
+        "sceneTier": "HIGH",
+        "effectTier": "HIGH",
+        "policy": {
+          "shadowMapSize": 2048,
+          "effectUpdateHz": 45,
+          "lodUpdateHz": 20,
+          "taskBudgetMs": 4
+        },
+        "dpr": 1,
+        "shadowResolution": 2048,
+        "lastFrameWindow": null,
+        "inventory": {
+          "entities": 377,
+          "presentedEntities": 377,
+          "lots": 264,
+          "commercialTrees": 274,
+          "presentedCommercialTrees": 274
+        },
+        "hardwareRestrictedActions": []
+      },
+      "health": {
+        "status": "ready",
+        "path": "direct",
+        "presentedFrames": 485,
+        "contextLosses": 0,
+        "lastErrorCode": null
+      },
+      "visiblePins": 5,
+      "calls": 850,
+      "triangles": 629543,
+      "textures": 112,
+      "geometries": 606,
+      "programs": 151
+    },
+    {
+      "name": "03-horizonte",
+      "position": [
+        -48.99999999999999,
+        10.100000000000005,
+        -32.00000000000001
+      ],
+      "target": [
+        1,
+        1.4,
+        0
+      ],
+      "fov": 38,
+      "quality": {
+        "initialTier": "HIGH",
+        "tier": "HIGH",
+        "sceneTier": "HIGH",
+        "effectTier": "HIGH",
+        "policy": {
+          "shadowMapSize": 2048,
+          "effectUpdateHz": 45,
+          "lodUpdateHz": 20,
+          "taskBudgetMs": 4
+        },
+        "dpr": 1,
+        "shadowResolution": 2048,
+        "lastFrameWindow": null,
+        "inventory": {
+          "entities": 377,
+          "presentedEntities": 377,
+          "lots": 264,
+          "commercialTrees": 274,
+          "presentedCommercialTrees": 274
+        },
+        "hardwareRestrictedActions": []
+      },
+      "health": {
+        "status": "ready",
+        "path": "direct",
+        "presentedFrames": 546,
+        "contextLosses": 0,
+        "lastErrorCode": null
+      },
+      "visiblePins": 0,
+      "calls": 690,
+      "triangles": 615380,
+      "textures": 113,
+      "geometries": 611,
+      "programs": 151
+    },
+    {
+      "name": "05-pavilhoes",
+      "position": [
+        9,
+        8.799999999999997,
+        31
+      ],
+      "target": [
+        -9,
+        0.8,
+        12
+      ],
+      "fov": 38,
+      "quality": {
+        "initialTier": "HIGH",
+        "tier": "HIGH",
+        "sceneTier": "HIGH",
+        "effectTier": "HIGH",
+        "policy": {
+          "shadowMapSize": 2048,
+          "effectUpdateHz": 45,
+          "lodUpdateHz": 20,
+          "taskBudgetMs": 4
+        },
+        "dpr": 1,
+        "shadowResolution": 2048,
+        "lastFrameWindow": null,
+        "inventory": {
+          "entities": 377,
+          "presentedEntities": 377,
+          "lots": 264,
+          "commercialTrees": 274,
+          "presentedCommercialTrees": 274
+        },
+        "hardwareRestrictedActions": []
+      },
+      "health": {
+        "status": "ready",
+        "path": "direct",
+        "presentedFrames": 546,
+        "contextLosses": 0,
+        "lastErrorCode": null
+      },
+      "visiblePins": 5,
+      "calls": 503,
+      "triangles": 377344,
+      "textures": 113,
+      "geometries": 599,
+      "programs": 151
+    }
+  ],
+  "returnPose": {
+    "position": [
+      9.968526179359865,
+      10.475004789208063,
+      31.646455401977164
+    ],
+    "target": [
+      -8.962346912054228,
+      0.7870548953557045,
+      11.697560681411105
+    ]
+  },
+  "detailInteriorReturnList": true
+}

@@ -5,7 +5,6 @@ import { captureCommercialMapStageRecorder, type CommercialMapStageRecorder } fr
 import { awaitCommercialMapRequest, boundedSignal, measureCommercialMapOperation, throwIfMapRequestAborted } from '../utils/commercialMapOperation';
 import { supabase } from '@/integrations/supabase/client';
 import { registerPrivateContractUpload } from './contractUpload';
-import { OFFICIAL_REFERENCE_DATA, OFFICIAL_REFERENCE_REVISION } from '../data/officialReference2026';
 import { reconcileExporuralReference } from '../data/reconcileExporuralReference';
 import type {
   CommercialLot,
@@ -668,6 +667,14 @@ async function fetchCommissionCommercialMap(
   };
 }
 
+// Building every reference pavilion cell is only necessary for an actual
+// reference fallback or an explicit administrative import.
+async function loadReferenceData(signal?: AbortSignal) {
+  const { OFFICIAL_REFERENCE_DATA } = await import('../data/officialReference2026');
+  throwIfMapRequestAborted(signal);
+  return OFFICIAL_REFERENCE_DATA;
+}
+
 export async function fetchCommercialMap(
   orgId: string,
   scope: CommercialMapQueryScope = { mode: 'full' },
@@ -697,7 +704,7 @@ export async function fetchCommercialMap(
         throw commissionMapError('MAP_SEGMENT_CONFIGURATION_UNAVAILABLE');
       }
       return {
-        ...OFFICIAL_REFERENCE_DATA,
+        ...await loadReferenceData(context.signal),
         sourceMessage: 'A infraestrutura cartográfica aguarda a aplicação da migration. A referência oficial 2026 permanece disponível em modo seguro de leitura.',
       };
     }
@@ -708,7 +715,7 @@ export async function fetchCommercialMap(
     if (scope.mode === 'commission') {
       throw commissionMapError('MAP_SEGMENT_CONFIGURATION_UNAVAILABLE');
     }
-    return OFFICIAL_REFERENCE_DATA;
+    return loadReferenceData(context.signal);
   }
   const project = mapProject(projectRow);
 
@@ -800,7 +807,7 @@ export async function fetchCommercialMap(
 
   if (isClearlyLegacy2024Seed(projectRow as ProjectRow, entityRows, (lotPresenceResult.data ?? []).length > 0)) {
     return {
-      ...OFFICIAL_REFERENCE_DATA,
+      ...await loadReferenceData(context.signal),
       sourceMessage: 'A base persistida ainda contém somente a referência oficial 2024 e não possui lotes comerciais. A referência 2026 está sendo exibida em modo seguro de leitura; a atualização persistida exige uma ação explícita de um administrador e nenhum dado foi alterado automaticamente.',
     };
   }
@@ -823,7 +830,7 @@ export async function fetchCommercialMap(
 }
 
 export async function bootstrapOfficialReference(orgId: string): Promise<string> {
-  const source = OFFICIAL_REFERENCE_DATA;
+  const { OFFICIAL_REFERENCE_DATA: source, OFFICIAL_REFERENCE_REVISION } = await import('../data/officialReference2026');
   const entityIdentifierById = new Map(source.entities.map((entity) => [entity.id, entity.publicIdentifier]));
   const { data, error } = await db.rpc('sync_commercial_map_reference_2026', {
     p_org_id: orgId,
@@ -905,7 +912,7 @@ export async function bootstrapOfficialReference(orgId: string): Promise<string>
 }
 
 export async function applyExporuralReference(orgId: string) {
-  const source = OFFICIAL_REFERENCE_DATA;
+  const { OFFICIAL_REFERENCE_DATA: source, OFFICIAL_REFERENCE_REVISION } = await import('../data/officialReference2026');
   const entities = source.entities.filter((entity) => entity.metadata.areaCode === 'EXPORURAL');
   const entityIdentifiers = new Set(entities.map((entity) => entity.publicIdentifier));
   const lots = source.lots.filter((lot) => entityIdentifiers.has(lot.publicIdentifier));

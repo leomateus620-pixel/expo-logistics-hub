@@ -10,6 +10,9 @@ async function launch(mobile = false) {
   const context = await browser.newContext(mobile
     ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }
     : { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  if (process.env.MAP_QA_LOCAL_SESSION === '1') {
+    await require('../internal-ground/fixture.cjs').installLoopbackSession(context, process.env.VISIT_BASE_URL || 'http://127.0.0.1:5183');
+  }
   const page = await context.newPage();
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   return { browser, page, errors };

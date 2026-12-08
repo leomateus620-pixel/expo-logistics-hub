@@ -1,0 +1,26 @@
+{
+  "entry": "http://mapafenasoja.com:56335/parque-completo",
+  "backend": "live anonymous publication RPCs",
+  "observedAt": "2026-12-08T00:56:07.386Z",
+  "rpc": {
+    "public_park_manifest": [
+      200
+    ],
+    "public_park_inventory": [
+      200
+    ],
+    "public_park_geometry": [
+      200
+    ],
+    "public_park_lot": [
+      200
+    ]
+  },
+  "errors": [],
+  "entryAsset": "/assets/index-DIopNlr7.js",
+  "exteriorDetail": true,
+  "reload": true,
+  "interiorDetail": true,
+  "back": true,
+  "exteriorListCount": 277
+}

@@ -237,6 +237,9 @@ describe('amanhecer premium compartilhado do Mapa Comercial', () => {
     const minimumFogClearance = desktopCameraBounds.maxDistance
       + boundingSphereRadius * COMMERCIAL_MAP_ENVIRONMENT_CONFIG.fog.mapClearanceRatio;
     expect(normal.fogNear).toBeGreaterThanOrEqual(minimumFogClearance);
+    expect(normal.naturalFogNear).toBeGreaterThanOrEqual(minimumFogClearance);
+    expect(normal.naturalFogFar).toBeGreaterThan(normal.naturalFogNear);
+    expect(normal.naturalFogFar).toBeLessThan(normal.fogFar);
     expect(normal.fogNear).toBeGreaterThan(desktopCameraBounds.maxDistance + boundingSphereRadius);
     expect(normal.outerGroundSize).toBeGreaterThanOrEqual(
       (desktopCameraBounds.maxDistance + boundingSphereRadius) * 12,

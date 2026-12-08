@@ -27,6 +27,20 @@ describe('Commercial Map real readiness loader', () => {
     await act(async () => markCommercialMapStage('commercial-map-ready'));
     expect(screen.queryByRole('progressbar')).toBeNull();
   });
+  it('opens the authorized list as soon as data is ready while the scene continues preparing', async () => {
+    const list = vi.fn();
+    render(<CommercialMapBootLoader onOpenList={list} />);
+    expect(screen.queryByRole('button', { name: 'Abrir lista' })).toBeNull();
+    await act(async () => {
+      markCommercialMapStage('essential-data:ok');
+      markCommercialMapStage('critical-scene:start');
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('Montando terreno, vias e lotes');
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir lista' }));
+    expect(list).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('button', { name: 'Tentar novamente' })).toBeNull();
+    expect(getCommercialMapBootSnapshot().commercialMapReady).toBe(false);
+  });
   it('pauses the stall clock in a hidden tab or inactive 3D workspace', async () => {
     vi.useFakeTimers();
     const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);

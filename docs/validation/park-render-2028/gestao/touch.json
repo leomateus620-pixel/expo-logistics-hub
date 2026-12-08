@@ -1,0 +1,271 @@
+{
+  "mode": "touch",
+  "origin": "http://127.0.0.1:4525",
+  "environment": "Rota local integrada com inventário e sessão sintéticos. Gestos móveis em emulação.",
+  "cases": [
+    {
+      "name": "area-util",
+      "ok": true,
+      "collapsed": {
+        "viewport": [
+          390,
+          844
+        ],
+        "canvas": {
+          "x": 0,
+          "y": 88,
+          "width": 390,
+          "height": 756
+        },
+        "dock": {
+          "x": 0,
+          "y": 790,
+          "width": 390,
+          "height": 54
+        },
+        "sceneOutsideDockPx2": 273780
+      },
+      "expanded": {
+        "viewport": [
+          390,
+          844
+        ],
+        "canvas": {
+          "x": 0,
+          "y": 88,
+          "width": 390,
+          "height": 756
+        },
+        "dock": {
+          "x": 0,
+          "y": 185.6875,
+          "width": 390,
+          "height": 658.3125
+        },
+        "sceneOutsideDockPx2": 38098
+      },
+      "elapsedMs": 1199
+    },
+    {
+      "name": "gesto-e-rotacao",
+      "ok": true,
+      "input": "CDP two real touch contacts",
+      "before": {
+        "camera": "8f441b7f-0bc3-4887-bda1-b4d0c469e4c2",
+        "scene": "7d813111-290c-4671-aa91-2e1d6de02ed1",
+        "geometry": [
+          "cf03ccbf-d9ba-49f3-b8fa-384cd1be1c43"
+        ],
+        "position": [
+          19.933933333619642,
+          400.1382210051536,
+          382.3696133113394
+        ],
+        "target": [
+          -2.2546344999999945,
+          0.744,
+          -0.3831818185993967
+        ],
+        "buffer": [
+          682,
+          1323
+        ],
+        "dpr": 1.75,
+        "profile": {
+          "logicalTier": "HIGH",
+          "sceneTier": "HIGH",
+          "effectTier": "HIGH",
+          "baseDpr": 1.75,
+          "effectiveDpr": 1.75,
+          "hardwareCeiling": "HIGH",
+          "reason": "viewport-sync"
+        },
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "health": {
+          "status": "ready",
+          "path": "direct",
+          "presentedFrames": 50,
+          "contextLosses": 0,
+          "lastErrorCode": null
+        },
+        "resources": {
+          "geometries": 612,
+          "textures": 111,
+          "programs": 152
+        },
+        "frame": 133
+      },
+      "after": {
+        "camera": "8f441b7f-0bc3-4887-bda1-b4d0c469e4c2",
+        "scene": "7d813111-290c-4671-aa91-2e1d6de02ed1",
+        "geometry": [
+          "cf03ccbf-d9ba-49f3-b8fa-384cd1be1c43"
+        ],
+        "position": [
+          7.688010364453987,
+          189.485090454999,
+          180.36354444815896
+        ],
+        "target": [
+          -2.254634499999984,
+          0.7440000000000282,
+          -0.38318181859943934
+        ],
+        "buffer": [
+          682,
+          1323
+        ],
+        "dpr": 1.75,
+        "profile": {
+          "logicalTier": "HIGH",
+          "sceneTier": "HIGH",
+          "effectTier": "HIGH",
+          "baseDpr": 1.75,
+          "effectiveDpr": 1.75,
+          "hardwareCeiling": "HIGH",
+          "reason": "viewport-sync"
+        },
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "health": {
+          "status": "ready",
+          "path": "direct",
+          "presentedFrames": 50,
+          "contextLosses": 0,
+          "lastErrorCode": null
+        },
+        "resources": {
+          "geometries": 612,
+          "textures": 111,
+          "programs": 152
+        },
+        "frame": 152
+      },
+      "rotated": {
+        "camera": "8f441b7f-0bc3-4887-bda1-b4d0c469e4c2",
+        "scene": "7d813111-290c-4671-aa91-2e1d6de02ed1",
+        "geometry": [
+          "cf03ccbf-d9ba-49f3-b8fa-384cd1be1c43"
+        ],
+        "position": [
+          8.138357309152932,
+          189.41802075187212,
+          180.40822860725643
+        ],
+        "target": [
+          -2.254634499999984,
+          0.7440000000000282,
+          -0.38318181859943934
+        ],
+        "buffer": [
+          1477,
+          575
+        ],
+        "dpr": 1.75,
+        "profile": {
+          "logicalTier": "HIGH",
+          "sceneTier": "HIGH",
+          "effectTier": "HIGH",
+          "baseDpr": 1.75,
+          "effectiveDpr": 1.75,
+          "hardwareCeiling": "HIGH",
+          "reason": "viewport-sync"
+        },
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "health": {
+          "status": "ready",
+          "path": "direct",
+          "presentedFrames": 98,
+          "contextLosses": 0,
+          "lastErrorCode": null
+        },
+        "resources": {
+          "geometries": 612,
+          "textures": 113,
+          "programs": 151
+        },
+        "frame": 172
+      },
+      "elapsedMs": 1580
+    },
+    {
+      "name": "atualizar-lote",
+      "ok": true,
+      "initial": "✓\nDisponível",
+      "initialPrice": "R$ 1.000,00",
+      "status": "Venda em aberto",
+      "neighbor": "Lote 02 · Quadra D · Indústria, Comércio e Serviços",
+      "cameraDelta": 0,
+      "additionalOpenSaleVertices": 36,
+      "retainedLotBatches": 1,
+      "sameSceneCamera": true,
+      "inventoryReads": 3,
+      "elapsedMs": 8292
+    },
+    {
+      "name": "pavilhao-B8-1",
+      "ok": true,
+      "entity": "Pavilhão 5: Floriculturas",
+      "module": "Módulo 11 do Pavilhão 5",
+      "interiorControlVisibleMs": 707,
+      "returnDelta": {
+        "position": 0,
+        "target": 0
+      },
+      "resourcesAfterReturn": {
+        "geometries": 632,
+        "textures": 140,
+        "programs": 294
+      },
+      "sameCamera": true,
+      "elapsedMs": 5125
+    }
+  ],
+  "errors": [],
+  "browser": "158.0.8127.108",
+  "initial": {
+    "camera": "8f441b7f-0bc3-4887-bda1-b4d0c469e4c2",
+    "scene": "7d813111-290c-4671-aa91-2e1d6de02ed1",
+    "geometry": [
+      "cf03ccbf-d9ba-49f3-b8fa-384cd1be1c43"
+    ],
+    "position": [
+      16.10251478557031,
+      331.1726871402659,
+      316.2776433574887
+    ],
+    "target": [
+      -2.2546344999999945,
+      0.744,
+      -0.3831818185993967
+    ],
+    "buffer": [
+      682,
+      1323
+    ],
+    "dpr": 1.75,
+    "profile": {
+      "logicalTier": "HIGH",
+      "sceneTier": "HIGH",
+      "effectTier": "HIGH",
+      "baseDpr": 1.75,
+      "effectiveDpr": 1.75,
+      "hardwareCeiling": "HIGH",
+      "reason": "viewport-sync"
+    },
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "health": {
+      "status": "ready",
+      "path": "direct",
+      "presentedFrames": 1,
+      "contextLosses": 0,
+      "lastErrorCode": null
+    },
+    "resources": {
+      "geometries": 611,
+      "textures": 109,
+      "programs": 127
+    },
+    "frame": 62
+  },
+  "mutations": 0
+}

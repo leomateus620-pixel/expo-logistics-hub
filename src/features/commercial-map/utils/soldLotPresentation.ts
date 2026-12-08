@@ -1,5 +1,5 @@
 import type { CommercialStatus, Coordinate, PolygonGeometry } from '../types';
-import { distanceToSegment, pointInPolygon } from './spatialSurface';
+import { SPATIAL_EPSILON } from './spatialSurface';
 import { STATUS_CONFIG } from '../constants';
 
 /** The persisted status is the only source of the sold presentation. */
@@ -34,14 +34,30 @@ export interface SoldLockPlacement {
 
 /** Signed clearance respects concavity, cadastral holes and building footprints. */
 export function lotPointClearance(point: Coordinate, rings: readonly Coordinate[][], obstacles: readonly Coordinate[][] = []) {
-  const inside = pointInPolygon(point, rings[0] ?? [])
-    && !rings.slice(1).some(ring => pointInPolygon(point, ring))
-    && !obstacles.some(ring => pointInPolygon(point, ring));
-  let distance = Infinity;
-  for (const ring of [...rings, ...obstacles]) {
-    for (let i = 0; i < ring.length; i++) distance = Math.min(distance, distanceToSegment(point, ring[i], ring[(i + 1) % ring.length]));
+  const [x, z] = point;
+  let inside = false;
+  let nearestSquared = Infinity;
+  // Accumulate winding and clearance in the same pass. A projected caption or
+  // subdivision cell needs just one square root, regardless of its edge count.
+  for (let r = 0; r < rings.length + obstacles.length; r++) {
+    const ring = r < rings.length ? rings[r] : obstacles[r - rings.length];
+    let crosses = false;
+    let ringSquared = Infinity;
+    for (let i = 0; i < ring.length; i++) {
+      const a = ring[i], b = ring[(i + 1) % ring.length];
+      const dx = b[0] - a[0], dz = b[1] - a[1];
+      const lengthSquared = dx * dx + dz * dz;
+      const t = lengthSquared <= Number.EPSILON ? 0
+        : Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / lengthSquared));
+      const ex = x - (a[0] + t * dx), ez = z - (a[1] + t * dz);
+      ringSquared = Math.min(ringSquared, ex * ex + ez * ez);
+      if ((a[1] > z) !== (b[1] > z) && x < dx * (z - a[1]) / dz + a[0]) crosses = !crosses;
+    }
+    const contains = crosses || ringSquared <= SPATIAL_EPSILON * SPATIAL_EPSILON;
+    inside = r === 0 && rings.length > 0 ? contains : inside && !contains;
+    nearestSquared = Math.min(nearestSquared, ringSquared);
   }
-  return (inside ? 1 : -1) * distance;
+  return (inside ? 1 : -1) * Math.sqrt(nearestSquared);
 }
 
 /** Best-first subdivision finds an interior point even when the centroid is outside.

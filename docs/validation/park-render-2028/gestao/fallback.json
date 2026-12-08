@@ -1,0 +1,37 @@
+{
+  "mode": "fallback",
+  "origin": "http://127.0.0.1:4525",
+  "environment": "Rota local integrada com inventário e sessão sintéticos. Gestos móveis em emulação.",
+  "cases": [
+    {
+      "name": "lista-sem-webgl",
+      "ok": true,
+      "detail": "Lote 01 · Quadra D · Indústria, Comércio e Serviços",
+      "webglCanvases": 0,
+      "elapsedMs": 2642
+    },
+    {
+      "name": "gestao-anonima",
+      "ok": true,
+      "redirect": "/login",
+      "inventoryRequests": 0,
+      "elapsedMs": 1522
+    },
+    {
+      "name": "inventario-503",
+      "ok": true,
+      "attempts": 2,
+      "elapsedMs": 6043
+    },
+    {
+      "name": "inventario-403",
+      "ok": true,
+      "attempts": 1,
+      "inventoryVisible": false,
+      "elapsedMs": 3757
+    }
+  ],
+  "errors": [],
+  "browser": "158.0.8127.108",
+  "mutations": 0
+}

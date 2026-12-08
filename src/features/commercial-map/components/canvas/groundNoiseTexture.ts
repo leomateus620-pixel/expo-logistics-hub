@@ -10,14 +10,12 @@ export function groundNoiseForMaterial(material: THREE.Material) {
   if (existing) return existing;
   if (!groundNoisePool) {
     const size = 256,
-      data = new Uint8Array(size * size * 4),
+      data = new Uint8Array(size * size),
       random = pilotRandom(77901);
-    for (let i = 0; i < data.length; i += 4) {
-      const value = Math.round(random() * 255);
-      data[i] = data[i + 1] = data[i + 2] = value;
-      data[i + 3] = 255;
+    for (let i = 0; i < data.length; i++) {
+      data[i] = Math.round(random() * 255);
     }
-    const texture = new THREE.DataTexture(data, size, size);
+    const texture = new THREE.DataTexture(data, size, size, THREE.RedFormat);
     texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
     texture.generateMipmaps = true;
     texture.minFilter = THREE.LinearMipmapLinearFilter;

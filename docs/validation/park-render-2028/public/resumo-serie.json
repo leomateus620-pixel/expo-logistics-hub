@@ -1,0 +1,492 @@
+{
+  "cold/base": {
+    "n": 10,
+    "interface": {
+      "median": 933.9,
+      "q1": 884.9,
+      "q3": 1069.3,
+      "p90": 1205.7,
+      "min": 828.1,
+      "max": 1485.4
+    },
+    "ready": {
+      "median": 4201.65,
+      "q1": 4165.7,
+      "q3": 4349.1,
+      "p90": 4469.4,
+      "min": 4118.4,
+      "max": 4757
+    },
+    "navigationToGesture": {
+      "median": 4280.25,
+      "q1": 4248.1,
+      "q3": 4432.4,
+      "p90": 4552.3,
+      "min": 4196,
+      "max": 4837.6
+    },
+    "gesture": {
+      "median": 27.8,
+      "q1": 27.0,
+      "q3": 28.7,
+      "p90": 28.8,
+      "min": 23.4,
+      "max": 29.0
+    },
+    "keyboardDetail": {
+      "median": 59.05,
+      "q1": 57.6,
+      "q3": 65.6,
+      "p90": 67.1,
+      "min": 54.7,
+      "max": 67.3
+    },
+    "readyTransferBytes": {
+      "median": 1777863.0,
+      "q1": 1777863,
+      "q3": 1777863,
+      "p90": 1777863,
+      "min": 1777863,
+      "max": 1777863
+    },
+    "frames": {
+      "n": 660,
+      "median": 16.7,
+      "p95": 16.7,
+      "max": 16.8,
+      "above50": 0,
+      "above100": 0
+    },
+    "bootTasksOver50": {
+      "median": 2.0,
+      "q1": 2,
+      "q3": 2,
+      "p90": 2,
+      "min": 1,
+      "max": 2
+    },
+    "bootTasksOver100": {
+      "median": 1.0,
+      "q1": 1,
+      "q3": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1
+    },
+    "tiers": {
+      "HIGH": 10
+    },
+    "rendererToRouteMs": 422.4,
+    "rpcMs": {
+      "manifest": {
+        "requestMs": 933.3,
+        "responseMs": 983.3,
+        "durationMs": 46.8,
+        "bytes": 167.0
+      },
+      "inventory": {
+        "requestMs": 985.1,
+        "responseMs": 1048.6,
+        "durationMs": 62.5,
+        "bytes": 5138.0
+      },
+      "geometry": {
+        "requestMs": 985.2,
+        "responseMs": 1096.4,
+        "durationMs": 110.3,
+        "bytes": 16350.0
+      },
+      "lot": {
+        "durationMs": 44.8,
+        "bytes": 375.0
+      }
+    },
+    "rendererMs": {
+      "sceneMs": 955.0,
+      "shaderDirectMs": 408.0,
+      "textureUploadMs": 124.5,
+      "firstDrawMs": 469.0,
+      "webglContextMs": 3.0,
+      "documentToInteractiveMs": 3806.5
+    },
+    "assetCounts": {
+      "b12": [
+        0
+      ],
+      "rasters": [
+        0
+      ],
+      "materials": [
+        3
+      ]
+    }
+  },
+  "cold/candidate": {
+    "n": 10,
+    "interface": {
+      "median": 917.1,
+      "q1": 883.4,
+      "q3": 963.2,
+      "p90": 1080.6,
+      "min": 819,
+      "max": 1282.5
+    },
+    "ready": {
+      "median": 3540.75,
+      "q1": 3484.4,
+      "q3": 3550.2,
+      "p90": 3682,
+      "min": 3446.3,
+      "max": 3924.5
+    },
+    "navigationToGesture": {
+      "median": 3622.2,
+      "q1": 3564.9,
+      "q3": 3647.7,
+      "p90": 3762.5,
+      "min": 3543.9,
+      "max": 4006.3
+    },
+    "gesture": {
+      "median": 27.95,
+      "q1": 25.8,
+      "q3": 30.1,
+      "p90": 31.3,
+      "min": 23.7,
+      "max": 38.3
+    },
+    "keyboardDetail": {
+      "median": 57.65,
+      "q1": 56.0,
+      "q3": 71.3,
+      "p90": 72.0,
+      "min": 55.3,
+      "max": 72.2
+    },
+    "readyTransferBytes": {
+      "median": 1583152.0,
+      "q1": 1583152,
+      "q3": 1583152,
+      "p90": 1583152,
+      "min": 1583152,
+      "max": 1583152
+    },
+    "frames": {
+      "n": 661,
+      "median": 16.7,
+      "p95": 16.8,
+      "max": 16.8,
+      "above50": 0,
+      "above100": 0
+    },
+    "bootTasksOver50": {
+      "median": 2.0,
+      "q1": 2,
+      "q3": 2,
+      "p90": 2,
+      "min": 2,
+      "max": 2
+    },
+    "bootTasksOver100": {
+      "median": 1.0,
+      "q1": 1,
+      "q3": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1
+    },
+    "tiers": {
+      "HIGH": 10
+    },
+    "rendererToRouteMs": 5.2,
+    "rpcMs": {
+      "manifest": {
+        "requestMs": 920.9,
+        "responseMs": 962.2,
+        "durationMs": 43.2,
+        "bytes": 167.0
+      },
+      "inventory": {
+        "requestMs": 964.1,
+        "responseMs": 1026.7,
+        "durationMs": 64.2,
+        "bytes": 5138.0
+      },
+      "geometry": {
+        "requestMs": 964.2,
+        "responseMs": 1071.7,
+        "durationMs": 110.5,
+        "bytes": 16350.0
+      },
+      "lot": {
+        "durationMs": 45.8,
+        "bytes": 375.0
+      }
+    },
+    "rendererMs": {
+      "sceneMs": 717.0,
+      "shaderDirectMs": 401.0,
+      "textureUploadMs": 123.5,
+      "firstDrawMs": 458.0,
+      "webglContextMs": 3.0,
+      "documentToInteractiveMs": 3535.5
+    },
+    "assetCounts": {
+      "b12": [
+        0
+      ],
+      "rasters": [
+        0
+      ],
+      "materials": [
+        0
+      ]
+    }
+  },
+  "warm/base": {
+    "n": 10,
+    "interface": {
+      "median": 76.85,
+      "q1": 74.5,
+      "q3": 80.3,
+      "p90": 81.8,
+      "min": 70.1,
+      "max": 82.3
+    },
+    "ready": {
+      "median": 2231.7,
+      "q1": 2229.3,
+      "q3": 2233.1,
+      "p90": 2235.1,
+      "min": 1716.7,
+      "max": 2236.9
+    },
+    "navigationToGesture": {
+      "median": 2295.45,
+      "q1": 2295.1,
+      "q3": 2295.9,
+      "p90": 2296.5,
+      "min": 1780.9,
+      "max": 2469.3
+    },
+    "gesture": {
+      "median": 32.1,
+      "q1": 32.0,
+      "q3": 32.4,
+      "p90": 32.7,
+      "min": 31.1,
+      "max": 48.7
+    },
+    "keyboardDetail": {
+      "median": 56.85,
+      "q1": 56.1,
+      "q3": 58.7,
+      "p90": 59.5,
+      "min": 53.5,
+      "max": 67.0
+    },
+    "readyTransferBytes": {
+      "median": 24195.0,
+      "q1": 24195,
+      "q3": 24195,
+      "p90": 24195,
+      "min": 24195,
+      "max": 24195
+    },
+    "frames": {
+      "n": 661,
+      "median": 16.7,
+      "p95": 16.8,
+      "max": 16.8,
+      "above50": 0,
+      "above100": 0
+    },
+    "bootTasksOver50": {
+      "median": 1.0,
+      "q1": 1,
+      "q3": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1
+    },
+    "bootTasksOver100": {
+      "median": 1.0,
+      "q1": 1,
+      "q3": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1
+    },
+    "tiers": {
+      "HIGH": 10
+    },
+    "rendererToRouteMs": 480.7,
+    "rpcMs": {
+      "manifest": {
+        "requestMs": 76.7,
+        "responseMs": 118.8,
+        "durationMs": 42.2,
+        "bytes": 167.0
+      },
+      "inventory": {
+        "requestMs": 154.2,
+        "responseMs": 204.3,
+        "durationMs": 51.3,
+        "bytes": 5138.0
+      },
+      "geometry": {
+        "requestMs": 154.3,
+        "responseMs": 222.4,
+        "durationMs": 68.5,
+        "bytes": 16350.0
+      },
+      "lot": {
+        "durationMs": 44.7,
+        "bytes": 375.0
+      }
+    },
+    "rendererMs": {
+      "sceneMs": 889.5,
+      "shaderDirectMs": 423.5,
+      "textureUploadMs": 116.0,
+      "firstDrawMs": 477.0,
+      "webglContextMs": 3.0,
+      "documentToInteractiveMs": 1743.0
+    },
+    "assetCounts": {
+      "b12": [
+        0
+      ],
+      "rasters": [
+        0
+      ],
+      "materials": [
+        0,
+        1,
+        3
+      ]
+    }
+  },
+  "warm/candidate": {
+    "n": 10,
+    "interface": {
+      "median": 77.85,
+      "q1": 77,
+      "q3": 80.1,
+      "p90": 80.5,
+      "min": 74,
+      "max": 83.6
+    },
+    "ready": {
+      "median": 1497.0,
+      "q1": 1496.7,
+      "q3": 1498.7,
+      "p90": 1512.5,
+      "min": 1481.2,
+      "max": 1583.4
+    },
+    "navigationToGesture": {
+      "median": 1562.6,
+      "q1": 1561.7,
+      "q3": 1563.7,
+      "p90": 1578.7,
+      "min": 1546.6,
+      "max": 1649.1
+    },
+    "gesture": {
+      "median": 32.15,
+      "q1": 31.4,
+      "q3": 32.4,
+      "p90": 32.5,
+      "min": 30.7,
+      "max": 33.0
+    },
+    "keyboardDetail": {
+      "median": 56.95,
+      "q1": 56.2,
+      "q3": 58.6,
+      "p90": 59.4,
+      "min": 55.5,
+      "max": 59.5
+    },
+    "readyTransferBytes": {
+      "median": 24194.0,
+      "q1": 24194,
+      "q3": 24194,
+      "p90": 24194,
+      "min": 24194,
+      "max": 24194
+    },
+    "frames": {
+      "n": 660,
+      "median": 16.7,
+      "p95": 16.8,
+      "max": 16.8,
+      "above50": 0,
+      "above100": 0
+    },
+    "bootTasksOver50": {
+      "median": 1.0,
+      "q1": 1,
+      "q3": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1
+    },
+    "bootTasksOver100": {
+      "median": 1.0,
+      "q1": 1,
+      "q3": 1,
+      "p90": 1,
+      "min": 1,
+      "max": 1
+    },
+    "tiers": {
+      "HIGH": 10
+    },
+    "rendererToRouteMs": 5.4,
+    "rpcMs": {
+      "manifest": {
+        "requestMs": 75.9,
+        "responseMs": 118.8,
+        "durationMs": 41.9,
+        "bytes": 167.0
+      },
+      "inventory": {
+        "requestMs": 152.7,
+        "responseMs": 202.3,
+        "durationMs": 49.8,
+        "bytes": 5138.0
+      },
+      "geometry": {
+        "requestMs": 152.8,
+        "responseMs": 220.4,
+        "durationMs": 67.7,
+        "bytes": 16350.0
+      },
+      "lot": {
+        "durationMs": 43.6,
+        "bytes": 375.0
+      }
+    },
+    "rendererMs": {
+      "sceneMs": 641.0,
+      "shaderDirectMs": 417.0,
+      "textureUploadMs": 122.0,
+      "firstDrawMs": 477.5,
+      "webglContextMs": 3.0,
+      "documentToInteractiveMs": 1492.0
+    },
+    "assetCounts": {
+      "b12": [
+        0
+      ],
+      "rasters": [
+        0
+      ],
+      "materials": [
+        0
+      ]
+    }
+  }
+}

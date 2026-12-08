@@ -1,0 +1,643 @@
+{
+  "appearance": "classic",
+  "browser": "158.0.8127.108",
+  "views": [
+    {
+      "name": "LOW",
+      "position": [
+        9,
+        8.8,
+        31
+      ],
+      "target": [
+        -9,
+        0.8,
+        12
+      ],
+      "quaternion": [
+        -0.13728190580109467,
+        0.366102763032091,
+        0.054703061590329616,
+        0.9187654871035004
+      ],
+      "fov": 38,
+      "viewport": [
+        1366,
+        768
+      ],
+      "dpr": 1,
+      "renderDpr": 1,
+      "buffer": [
+        1366,
+        768
+      ],
+      "quality": {
+        "initialTier": "MEDIUM",
+        "tier": "LOW",
+        "sceneTier": "LOW",
+        "effectTier": "LOW",
+        "policy": {
+          "shadowMapSize": 1024,
+          "effectUpdateHz": 20,
+          "lodUpdateHz": 10,
+          "taskBudgetMs": 2
+        },
+        "dpr": 1,
+        "shadowResolution": 1024,
+        "lastFrameWindow": null,
+        "inventory": {
+          "entities": 1587,
+          "presentedEntities": 385,
+          "lots": 1471,
+          "commercialTrees": 274,
+          "presentedCommercialTrees": 274
+        },
+        "hardwareRestrictedActions": []
+      },
+      "profile": "classic",
+      "mode": "3d",
+      "cameraPreset": "overview",
+      "selected": null,
+      "interior": null,
+      "layers": {
+        "reference:quadras": true,
+        "reference:commercial": true,
+        "reference:pavilions": true,
+        "reference:structures": true,
+        "reference:food": true,
+        "reference:restrooms": true,
+        "reference:safety": true,
+        "reference:gates": true,
+        "reference:parking": true,
+        "reference:circulation": true,
+        "reference:green": true,
+        "reference:exporural": true,
+        "reference:reference": true
+      },
+      "reference": false,
+      "labels": true,
+      "trees": true,
+      "sunrise": {
+        "phase": "complete",
+        "progress": 1,
+        "sequence": 1
+      },
+      "rain": 0,
+      "night": 0,
+      "hydrology": false,
+      "health": {
+        "status": "ready",
+        "path": "direct",
+        "presentedFrames": 480,
+        "contextLosses": 0,
+        "lastErrorCode": null
+      },
+      "frame": 585,
+      "budget": {
+        "calls": 496,
+        "triangles": 491339,
+        "textures": 117,
+        "geometries": 628,
+        "programs": 275
+      },
+      "bindings": {
+        "bound": [],
+        "samples": {
+          "CommercialMapOuterGroundMaterial": {
+            "material": "MeshStandardMaterial",
+            "warm": 0,
+            "ready": [
+              0,
+              0,
+              0
+            ],
+            "textures": []
+          },
+          "quadras-ab-ground:quadra-a": {
+            "material": "MeshStandardMaterial",
+            "warm": 0,
+            "ready": [
+              0,
+              0,
+              0
+            ],
+            "textures": []
+          },
+          "quadras-ab-ground:quadra-b": {
+            "material": "MeshStandardMaterial",
+            "warm": 0,
+            "ready": [
+              0,
+              0,
+              0
+            ],
+            "textures": []
+          }
+        }
+      },
+      "inspection": {
+        "phaseAndHatch": {
+          "BLOCKED/0": 166,
+          "SALE_OPEN/1": 1,
+          "SOLD/2": 1,
+          "AVAILABLE/0": 1
+        },
+        "roofTextures": [
+          "pavilion-2026-shared-zinc",
+          "pavilion-2026-shared-brick",
+          "pavilion-2026-shared-siding"
+        ],
+        "exposure": 0.93,
+        "post": {
+          "effectTier": "LOW",
+          "requestedPath": "direct",
+          "appliedPath": "direct",
+          "antialiasing": "MSAA",
+          "directBudgetAvailable": true,
+          "toneMapping": "ACES_FILMIC",
+          "bloomEnabled": false,
+          "sharpenStrength": 0,
+          "composerResident": true
+        }
+      }
+    },
+    {
+      "name": "MEDIUM",
+      "position": [
+        9,
+        8.8,
+        31
+      ],
+      "target": [
+        -9,
+        0.8,
+        12
+      ],
+      "quaternion": [
+        -0.13728190580109467,
+        0.366102763032091,
+        0.054703061590329616,
+        0.9187654871035004
+      ],
+      "fov": 38,
+      "viewport": [
+        1366,
+        768
+      ],
+      "dpr": 1,
+      "renderDpr": 1,
+      "buffer": [
+        1366,
+        768
+      ],
+      "quality": {
+        "initialTier": "MEDIUM",
+        "tier": "MEDIUM",
+        "sceneTier": "MEDIUM",
+        "effectTier": "MEDIUM",
+        "policy": {
+          "shadowMapSize": 1536,
+          "effectUpdateHz": 30,
+          "lodUpdateHz": 15,
+          "taskBudgetMs": 3
+        },
+        "dpr": 1,
+        "shadowResolution": 1024,
+        "lastFrameWindow": null,
+        "inventory": {
+          "entities": 1587,
+          "presentedEntities": 385,
+          "lots": 1471,
+          "commercialTrees": 274,
+          "presentedCommercialTrees": 274
+        },
+        "hardwareRestrictedActions": []
+      },
+      "profile": "classic",
+      "mode": "3d",
+      "cameraPreset": "overview",
+      "selected": null,
+      "interior": null,
+      "layers": {
+        "reference:quadras": true,
+        "reference:commercial": true,
+        "reference:pavilions": true,
+        "reference:structures": true,
+        "reference:food": true,
+        "reference:restrooms": true,
+        "reference:safety": true,
+        "reference:gates": true,
+        "reference:parking": true,
+        "reference:circulation": true,
+        "reference:green": true,
+        "reference:exporural": true,
+        "reference:reference": true
+      },
+      "reference": false,
+      "labels": true,
+      "trees": true,
+      "sunrise": {
+        "phase": "complete",
+        "progress": 1,
+        "sequence": 1
+      },
+      "rain": 0,
+      "night": 0,
+      "hydrology": false,
+      "health": {
+        "status": "ready",
+        "path": "direct",
+        "presentedFrames": 516,
+        "contextLosses": 0,
+        "lastErrorCode": null
+      },
+      "frame": 590,
+      "budget": {
+        "calls": 496,
+        "triangles": 491339,
+        "textures": 117,
+        "geometries": 632,
+        "programs": 275
+      },
+      "bindings": {
+        "bound": [],
+        "samples": {
+          "CommercialMapOuterGroundMaterial": {
+            "material": "MeshStandardMaterial",
+            "warm": 0,
+            "ready": [
+              0,
+              0,
+              0
+            ],
+            "textures": []
+          },
+          "quadras-ab-ground:quadra-a": {
+            "material": "MeshStandardMaterial",
+            "warm": 0,
+            "ready": [
+              0,
+              0,
+              0
+            ],
+            "textures": []
+          },
+          "quadras-ab-ground:quadra-b": {
+            "material": "MeshStandardMaterial",
+            "warm": 0,
+            "ready": [
+              0,
+              0,
+              0
+            ],
+            "textures": []
+          }
+        }
+      },
+      "inspection": {
+        "phaseAndHatch": {
+          "BLOCKED/0": 166,
+          "SALE_OPEN/1": 1,
+          "SOLD/2": 1,
+          "AVAILABLE/0": 1
+        },
+        "roofTextures": [
+          "pavilion-2026-shared-zinc",
+          "pavilion-2026-shared-brick",
+          "pavilion-2026-shared-siding"
+        ],
+        "exposure": 0.93,
+        "post": {
+          "effectTier": "MEDIUM",
+          "requestedPath": "direct",
+          "appliedPath": "direct",
+          "antialiasing": "MSAA",
+          "directBudgetAvailable": true,
+          "toneMapping": "ACES_FILMIC",
+          "bloomEnabled": false,
+          "sharpenStrength": 0,
+          "composerResident": true
+        }
+      }
+    },
+    {
+      "name": "HIGH",
+      "position": [
+        9,
+        8.8,
+        31
+      ],
+      "target": [
+        -9,
+        0.8,
+        12
+      ],
+      "quaternion": [
+        -0.13728190580109467,
+        0.366102763032091,
+        0.054703061590329616,
+        0.9187654871035004
+      ],
+      "fov": 38,
+      "viewport": [
+        1366,
+        768
+      ],
+      "dpr": 1,
+      "renderDpr": 1,
+      "buffer": [
+        1366,
+        768
+      ],
+      "quality": {
+        "initialTier": "MEDIUM",
+        "tier": "HIGH",
+        "sceneTier": "HIGH",
+        "effectTier": "HIGH",
+        "policy": {
+          "shadowMapSize": 2048,
+          "effectUpdateHz": 45,
+          "lodUpdateHz": 20,
+          "taskBudgetMs": 4
+        },
+        "dpr": 1,
+        "shadowResolution": 2048,
+        "lastFrameWindow": null,
+        "inventory": {
+          "entities": 1587,
+          "presentedEntities": 385,
+          "lots": 1471,
+          "commercialTrees": 274,
+          "presentedCommercialTrees": 274
+        },
+        "hardwareRestrictedActions": []
+      },
+      "profile": "classic",
+      "mode": "3d",
+      "cameraPreset": "overview",
+      "selected": null,
+      "interior": null,
+      "layers": {
+        "reference:quadras": true,
+        "reference:commercial": true,
+        "reference:pavilions": true,
+        "reference:structures": true,
+        "reference:food": true,
+        "reference:restrooms": true,
+        "reference:safety": true,
+        "reference:gates": true,
+        "reference:parking": true,
+        "reference:circulation": true,
+        "reference:green": true,
+        "reference:exporural": true,
+        "reference:reference": true
+      },
+      "reference": false,
+      "labels": true,
+      "trees": true,
+      "sunrise": {
+        "phase": "complete",
+        "progress": 1,
+        "sequence": 1
+      },
+      "rain": 0,
+      "night": 0,
+      "hydrology": false,
+      "health": {
+        "status": "ready",
+        "path": "post",
+        "presentedFrames": 525,
+        "contextLosses": 0,
+        "lastErrorCode": null
+      },
+      "frame": 690,
+      "budget": {
+        "calls": 515,
+        "triangles": 491358,
+        "textures": 144,
+        "geometries": 633,
+        "programs": 287
+      },
+      "bindings": {
+        "bound": [],
+        "samples": {
+          "CommercialMapOuterGroundMaterial": {
+            "material": "MeshStandardMaterial",
+            "warm": 0,
+            "ready": [
+              0,
+              0,
+              0
+            ],
+            "textures": []
+          },
+          "quadras-ab-ground:quadra-a": {
+            "material": "MeshStandardMaterial",
+            "warm": 0,
+            "ready": [
+              0,
+              0,
+              0
+            ],
+            "textures": []
+          },
+          "quadras-ab-ground:quadra-b": {
+            "material": "MeshStandardMaterial",
+            "warm": 0,
+            "ready": [
+              0,
+              0,
+              0
+            ],
+            "textures": []
+          }
+        }
+      },
+      "inspection": {
+        "phaseAndHatch": {
+          "BLOCKED/0": 166,
+          "SALE_OPEN/1": 1,
+          "SOLD/2": 1,
+          "AVAILABLE/0": 1
+        },
+        "roofTextures": [
+          "pavilion-2026-shared-zinc",
+          "pavilion-2026-shared-brick",
+          "pavilion-2026-shared-siding"
+        ],
+        "exposure": 0.93,
+        "post": {
+          "effectTier": "HIGH",
+          "requestedPath": "post",
+          "appliedPath": "post",
+          "antialiasing": "SMAA_ULTRA",
+          "directBudgetAvailable": true,
+          "toneMapping": "ACES_FILMIC",
+          "bloomEnabled": true,
+          "sharpenStrength": 0.16,
+          "composerResident": true
+        }
+      }
+    },
+    {
+      "name": "ULTRA",
+      "position": [
+        9,
+        8.8,
+        31
+      ],
+      "target": [
+        -9,
+        0.8,
+        12
+      ],
+      "quaternion": [
+        -0.13728190580109467,
+        0.366102763032091,
+        0.054703061590329616,
+        0.9187654871035004
+      ],
+      "fov": 38,
+      "viewport": [
+        1366,
+        768
+      ],
+      "dpr": 1,
+      "renderDpr": 1,
+      "buffer": [
+        1366,
+        768
+      ],
+      "quality": {
+        "initialTier": "MEDIUM",
+        "tier": "ULTRA",
+        "sceneTier": "ULTRA",
+        "effectTier": "ULTRA",
+        "policy": {
+          "shadowMapSize": 4096,
+          "effectUpdateHz": 60,
+          "lodUpdateHz": 30,
+          "taskBudgetMs": 5
+        },
+        "dpr": 1,
+        "shadowResolution": 2048,
+        "lastFrameWindow": null,
+        "inventory": {
+          "entities": 1587,
+          "presentedEntities": 385,
+          "lots": 1471,
+          "commercialTrees": 274,
+          "presentedCommercialTrees": 274
+        },
+        "hardwareRestrictedActions": []
+      },
+      "profile": "classic",
+      "mode": "3d",
+      "cameraPreset": "overview",
+      "selected": null,
+      "interior": null,
+      "layers": {
+        "reference:quadras": true,
+        "reference:commercial": true,
+        "reference:pavilions": true,
+        "reference:structures": true,
+        "reference:food": true,
+        "reference:restrooms": true,
+        "reference:safety": true,
+        "reference:gates": true,
+        "reference:parking": true,
+        "reference:circulation": true,
+        "reference:green": true,
+        "reference:exporural": true,
+        "reference:reference": true
+      },
+      "reference": false,
+      "labels": true,
+      "trees": true,
+      "sunrise": {
+        "phase": "complete",
+        "progress": 1,
+        "sequence": 1
+      },
+      "rain": 0,
+      "night": 0,
+      "hydrology": false,
+      "health": {
+        "status": "ready",
+        "path": "post",
+        "presentedFrames": 526,
+        "contextLosses": 0,
+        "lastErrorCode": null
+      },
+      "frame": 790,
+      "budget": {
+        "calls": 515,
+        "triangles": 491358,
+        "textures": 144,
+        "geometries": 633,
+        "programs": 287
+      },
+      "bindings": {
+        "bound": [],
+        "samples": {
+          "CommercialMapOuterGroundMaterial": {
+            "material": "MeshStandardMaterial",
+            "warm": 0,
+            "ready": [
+              0,
+              0,
+              0
+            ],
+            "textures": []
+          },
+          "quadras-ab-ground:quadra-a": {
+            "material": "MeshStandardMaterial",
+            "warm": 0,
+            "ready": [
+              0,
+              0,
+              0
+            ],
+            "textures": []
+          },
+          "quadras-ab-ground:quadra-b": {
+            "material": "MeshStandardMaterial",
+            "warm": 0,
+            "ready": [
+              0,
+              0,
+              0
+            ],
+            "textures": []
+          }
+        }
+      },
+      "inspection": {
+        "phaseAndHatch": {
+          "BLOCKED/0": 166,
+          "SALE_OPEN/1": 1,
+          "SOLD/2": 1,
+          "AVAILABLE/0": 1
+        },
+        "roofTextures": [
+          "pavilion-2026-shared-zinc",
+          "pavilion-2026-shared-brick",
+          "pavilion-2026-shared-siding"
+        ],
+        "exposure": 0.93,
+        "post": {
+          "effectTier": "ULTRA",
+          "requestedPath": "post",
+          "appliedPath": "post",
+          "antialiasing": "SMAA_ULTRA",
+          "directBudgetAvailable": true,
+          "toneMapping": "ACES_FILMIC",
+          "bloomEnabled": true,
+          "sharpenStrength": 0.16,
+          "composerResident": true
+        }
+      }
+    }
+  ],
+  "errors": []
+}

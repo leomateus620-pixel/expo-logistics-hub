@@ -4,7 +4,7 @@ const path = require('node:path');
 const { PerspectiveCamera, Vector3 } = require('three');
 const { launch, context, park, area } = require('./browser-common.cjs');
 const fixture = JSON.parse(fs.readFileSync(process.env.PARK_FIXTURE || '/tmp/park-fixture.json'));
-const out = 'docs/validation/public-park';
+const out = process.env.PARK_TEST_OUTPUT || 'docs/validation/public-park';
 const scopes = ['exporural', 'industria-comercio-servicos-externo', 'espaco-automovel'];
 const sectorNames = ['Exporural', 'Indústria, Comércio e Serviços — área externa', 'Espaço do Automóvel'];
 const pavilions = [1, 3, 5, 8, 12, 13, 14];
@@ -83,6 +83,9 @@ async function mapPick(page, scope, mobile) {
       continue;
     const canvas = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.tagName === 'CANVAS', xy);
     if (!canvas) continue;
+    await page.evaluate(() => {
+      document.addEventListener('pointerdown', () => { window.parkQA.pickStart = performance.now(); }, { once: true, capture: true });
+    });
     await clickXY(page, xy, mobile);
     try {
       await page.locator('.public-map-details').waitFor({ timeout: 550 });
@@ -94,7 +97,11 @@ async function mapPick(page, scope, mobile) {
       .at(-1);
     const id = request && JSON.parse(request.body)._lot;
     const picked = fixture.lots.find((l) => l.id === id);
-    if (picked?.scope === scope && picked.availability === 'AVAILABLE') return { picked, xy };
+    if (picked?.scope === scope && picked.availability === 'AVAILABLE') {
+      const pickToSheetMs = await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() =>
+        resolve(performance.now() - window.parkQA.pickStart))));
+      return { picked, xy, pickToSheetMs };
+    }
     await page.getByRole('button', { name: 'Fechar ficha do lote' }).click();
   }
   throw Error('Nenhum lote selecionado pelo canvas em ' + scope);
@@ -160,6 +167,32 @@ async function resources(page) {
       if (mobile) await p.getByRole('button', { name: 'Legenda' }).click();
       assert.equal(await p.locator('[data-park-entrance="pavilhao-7"]').count(), 0);
       assert(await p.evaluate(() => document.documentElement.scrollWidth === innerWidth));
+      if (!mobile) {
+        await p.evaluate(() => {
+          const canvas = window.qaRoot().gl.domElement;
+          const extension = canvas.getContext('webgl2').getExtension('WEBGL_lose_context');
+          if (!extension) throw Error('WEBGL_lose_context unavailable');
+          window.publicLoss = { recovered: false, canvas };
+          canvas.addEventListener('webglcontextrestored', () => { window.publicLoss.recovered = true; }, { once: true });
+          canvas.addEventListener('webglcontextlost', () => {
+            window.publicLoss.restore = () => extension.restoreContext();
+          }, { once: true });
+          extension.loseContext();
+        });
+        await p.waitForFunction(() => window.publicLoss.restore && document.querySelector('.park-scene')?.dataset.ready === 'false');
+        await p.evaluate(() => window.publicLoss.restore());
+        await ready(p);
+        report.contextRestoration = await p.evaluate(() => {
+          const canvas = window.qaRoot().gl.domElement;
+          return {
+            restored: window.publicLoss.recovered, sameCanvas: canvas === window.publicLoss.canvas,
+            health: JSON.parse(canvas.dataset.commercialMapRenderHealth),
+            ready: canvas.dataset.commercialMapReady === 'true',
+          };
+        });
+        assert(report.contextRestoration.restored && report.contextRestoration.sameCanvas && report.contextRestoration.ready);
+        assert.equal(report.contextRestoration.health.contextLosses, 1);
+      }
       const baseView = await pose(p),
         box = await p.locator('.park-scene canvas').boundingBox();
       for (const code of ['B12', 'C1']) {
@@ -174,7 +207,8 @@ async function resources(page) {
       for (const [i, slug] of scopes.entries()) {
         await nav(p, sectorNames[i]);
         await ready(p);
-        const { picked } = await mapPick(p, slug, mobile);
+        const { picked, pickToSheetMs } = await mapPick(p, slug, mobile);
+        (rec.pointerToSheetMs ??= {})[slug] = pickToSheetMs;
         rec.sectors.push(slug);
         if (i === 0) {
           await draw(p, 'ficha', mobile);
@@ -315,6 +349,14 @@ async function resources(page) {
     await race.locator('.public-map-list li button').first().waitFor();
     await race.getByRole('button', { name: 'Voltar ao parque' }).click();
     report.networkFallback = true;
+    await race.close();
+    const unpublished = await ctx.newPage();
+    await unpublished.addInitScript(() => { window.parkQA.withdrawn = 'all'; });
+    await unpublished.goto(park + '?area=pavilhao-13&vista=lista');
+    await unpublished.getByText('Publicação indisponível', { exact: true }).waitFor();
+    assert.equal(await unpublished.locator('.public-map-details, .public-map-list, .park-scene canvas').count(), 0);
+    assert(!(await calls(unpublished)).some(r => ['public_park_lot', 'public_park_geometry', 'public_park_inventory'].includes(r.name)));
+    report.unpublished = true;
     assert.deepEqual(report.events, []);
     save();
   } finally {

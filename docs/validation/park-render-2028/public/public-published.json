@@ -1,0 +1,64 @@
+{
+  "route": "https://mapafenasoja.com/parque-completo",
+  "entry": "published anonymous list",
+  "requests": [
+    {
+      "rpc": "public_park_manifest",
+      "status": 200
+    },
+    {
+      "rpc": "public_park_track",
+      "status": 204
+    },
+    {
+      "rpc": "public_park_inventory",
+      "status": 200
+    },
+    {
+      "rpc": "public_park_track",
+      "status": 204
+    },
+    {
+      "rpc": "public_park_track",
+      "status": 204
+    },
+    {
+      "rpc": "public_park_lot",
+      "status": 200
+    },
+    {
+      "rpc": "public_park_manifest",
+      "status": 200
+    },
+    {
+      "rpc": "public_park_track",
+      "status": 204
+    },
+    {
+      "rpc": "public_park_inventory",
+      "status": 200
+    },
+    {
+      "rpc": "public_park_track",
+      "status": 204
+    },
+    {
+      "rpc": "public_park_manifest",
+      "status": 200
+    },
+    {
+      "rpc": "public_park_track",
+      "status": 204
+    },
+    {
+      "rpc": "public_park_inventory",
+      "status": 200
+    }
+  ],
+  "observedDate": "2026-12-08T00:18:09.660Z",
+  "build": "/assets/index-D3QXaAcC.js",
+  "outsideCount": 277,
+  "firstDetail": true,
+  "pavilion13Count": 104,
+  "back": true
+}

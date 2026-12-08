@@ -2,6 +2,8 @@ import type { MapClassification } from '../../types';
 import { getPublicArea } from '../publicAreaRegistry';
 import type { PublicLot } from '../publicMapTypes';
 
+export const parkNumberOrder = new Intl.Collator('pt-BR', { numeric: true });
+
 export const sectorNames: Record<string, string> = {
   exporural: 'Exporural',
   'industria-comercio-servicos-externo': 'Indústria, Comércio e Serviços — área externa',

@@ -1,0 +1,69 @@
+{
+  "mode": "slow-import",
+  "origin": "http://127.0.0.1:4525",
+  "environment": "Rota local integrada com inventário e sessão sintéticos. Gestos móveis em emulação.",
+  "cases": [
+    {
+      "name": "lista-enquanto-renderer-pendente",
+      "ok": true,
+      "authorizedBeforeScene": true,
+      "heldModules": 1,
+      "row": "Q-D-01",
+      "detail": "Lote 01 · Quadra D · Indústria, Comércio e Serviços",
+      "health": {
+        "status": "ready",
+        "path": "direct",
+        "presentedFrames": 1,
+        "contextLosses": 0,
+        "lastErrorCode": null
+      },
+      "elapsedMs": 13184
+    },
+    {
+      "name": "area-util",
+      "ok": true,
+      "collapsed": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "canvas": {
+          "x": 0,
+          "y": 64,
+          "width": 1024,
+          "height": 704
+        },
+        "dock": {
+          "x": 12,
+          "y": 78,
+          "width": 44,
+          "height": 44
+        },
+        "sceneOutsideDockPx2": 718960
+      },
+      "expanded": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "canvas": {
+          "x": 274,
+          "y": 64,
+          "width": 750,
+          "height": 704
+        },
+        "dock": {
+          "x": 0,
+          "y": 64,
+          "width": 274,
+          "height": 704
+        },
+        "sceneOutsideDockPx2": 528000
+      },
+      "elapsedMs": 1961
+    }
+  ],
+  "errors": [],
+  "browser": "158.0.8127.108",
+  "mutations": 0
+}

@@ -1,0 +1,43 @@
+{
+  "base": {
+    "buffer": [
+      1366,
+      704
+    ],
+    "activeBuffers": 1,
+    "changedPixels": 6937,
+    "pixelMaskSha256": "fd84ebc6ff298d6003ee288814f0a95046e4ba75160d7de4a696bb6764a25eb4",
+    "modes": {
+      "full": {
+        "medianDrawCalls": 493,
+        "medianTriangles": 455527
+      },
+      "hatch-mask-cleared": {
+        "medianDrawCalls": 493,
+        "medianTriangles": 455527
+      }
+    }
+  },
+  "candidate": {
+    "buffer": [
+      1366,
+      704
+    ],
+    "activeBuffers": 1,
+    "changedPixels": 6937,
+    "pixelMaskSha256": "fd5913eee33a0c49b9652d16abdf97e9acb9d786b0a2aeb8bb3c0c10428c7b11",
+    "modes": {
+      "full": {
+        "medianDrawCalls": 493,
+        "medianTriangles": 455527
+      },
+      "hatch-mask-cleared": {
+        "medianDrawCalls": 493,
+        "medianTriangles": 455527
+      }
+    }
+  },
+  "maskIntersectionPixels": 6936,
+  "maskUnionPixels": 6938,
+  "maskXorPixels": 2
+}

@@ -1,0 +1,1302 @@
+{
+  "base": {
+    "browser": "158.0.8127.108",
+    "viewport": [
+      1366,
+      768
+    ],
+    "device": "Apple M5, Chrome headless, production with diagnostics, local synthetic fixtures",
+    "management": {
+      "initial": {
+        "viewport": [
+          1366,
+          768
+        ],
+        "canvas": {
+          "x": 0,
+          "y": 64,
+          "width": 1366,
+          "height": 704
+        },
+        "panels": [
+          {
+            "type": "commercial-map-dock  is-compact ",
+            "x": 12,
+            "y": 78,
+            "width": 44,
+            "height": 44
+          }
+        ],
+        "freePx2": 959728,
+        "visibleCanvas": {
+          "x": 0,
+          "y": 64,
+          "width": 1366,
+          "height": 704
+        }
+      },
+      "rows": [
+        {
+          "name": "01-geral",
+          "counts": {
+            "block": 16,
+            "road": 23
+          },
+          "contextual": [],
+          "lotPlateOverlaps": 0,
+          "css": [
+            1366,
+            704
+          ],
+          "actualTier": "HIGH",
+          "position": [
+            2,
+            123,
+            108
+          ]
+        },
+        {
+          "name": "03-horizonte",
+          "counts": {
+            "block": 15,
+            "road": 21
+          },
+          "contextual": [],
+          "lotPlateOverlaps": 0,
+          "css": [
+            1366,
+            704
+          ],
+          "actualTier": "HIGH",
+          "position": [
+            -48.99999999999999,
+            10.100000000000005,
+            -32.00000000000001
+          ]
+        },
+        {
+          "name": "05-pavilhoes",
+          "counts": {
+            "block": 10,
+            "road": 12
+          },
+          "contextual": [],
+          "lotPlateOverlaps": 0,
+          "css": [
+            1366,
+            704
+          ],
+          "actualTier": "HIGH",
+          "position": [
+            9,
+            8.799999999999997,
+            31
+          ]
+        }
+      ],
+      "motion": {
+        "radians": [
+          0,
+          0.02,
+          0.04,
+          0.06,
+          0.04,
+          0.02,
+          0
+        ],
+        "anchoredAtlas": true,
+        "originalPoseRestored": true,
+        "endpointDifferences": 0,
+        "frames": [
+          {
+            "counts": {
+              "block": 10,
+              "road": 12
+            },
+            "changedIds": 0,
+            "lotPlateOverlaps": 0
+          },
+          {
+            "counts": {
+              "block": 10,
+              "road": 12
+            },
+            "changedIds": 0,
+            "lotPlateOverlaps": 0
+          },
+          {
+            "counts": {
+              "block": 10,
+              "road": 12
+            },
+            "changedIds": 0,
+            "lotPlateOverlaps": 0
+          },
+          {
+            "counts": {
+              "block": 10,
+              "road": 12
+            },
+            "changedIds": 0,
+            "lotPlateOverlaps": 0
+          },
+          {
+            "counts": {
+              "block": 10,
+              "road": 12
+            },
+            "changedIds": 0,
+            "lotPlateOverlaps": 0
+          },
+          {
+            "counts": {
+              "block": 10,
+              "road": 12
+            },
+            "changedIds": 0,
+            "lotPlateOverlaps": 0
+          },
+          {
+            "counts": {
+              "block": 10,
+              "road": 12
+            },
+            "changedIds": 0,
+            "lotPlateOverlaps": 0
+          }
+        ],
+        "drag": {
+          "frames": 32,
+          "first": {
+            "block": 10,
+            "road": 12
+          },
+          "last": {
+            "block": 12,
+            "road": 12
+          },
+          "distanceMoved": 6.991343416058386,
+          "projectedCountRange": [
+            22,
+            24
+          ],
+          "anchoredAtlas": true,
+          "maxChangesInOneSample": 1,
+          "idsWithMultipleTransitions": 0,
+          "lotPlateOverlapMax": 0,
+          "samplesWithChangedIds": 2
+        }
+      },
+      "hover": {
+        "poi": "E-07",
+        "before": {
+          "counts": {
+            "block": 16,
+            "road": 23
+          },
+          "contextual": [],
+          "lotPlateOverlaps": 0,
+          "css": [
+            1366,
+            704
+          ],
+          "actualTier": "HIGH",
+          "position": [
+            5.124454406513445,
+            204.9359410803455,
+            -2.9890205271660437
+          ]
+        },
+        "after": {
+          "counts": {
+            "block": 16,
+            "road": 23
+          },
+          "contextual": [],
+          "lotPlateOverlaps": 0,
+          "css": [
+            1366,
+            704
+          ],
+          "actualTier": "HIGH",
+          "position": [
+            5.124453164825068,
+            204.93594108034583,
+            -2.9884555306220317
+          ]
+        },
+        "matched": false,
+        "observed": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "layouts": []
+    },
+    "public": {
+      "initial": {
+        "viewport": [
+          1366,
+          768
+        ],
+        "canvas": {
+          "x": 0,
+          "y": 73,
+          "width": 1366,
+          "height": 695
+        },
+        "panels": [
+          {
+            "type": "park-legend",
+            "x": 233.296875,
+            "y": 51,
+            "width": 820.609375,
+            "height": 15
+          }
+        ],
+        "freePx2": 949370,
+        "visibleCanvas": {
+          "x": 0,
+          "y": 73,
+          "width": 1366,
+          "height": 695
+        }
+      },
+      "rows": [
+        {
+          "name": "01-geral",
+          "counts": {
+            "road": 23,
+            "pavilion": 5
+          },
+          "contextual": [],
+          "lotPlateOverlaps": 0,
+          "css": [
+            1366,
+            695
+          ],
+          "actualTier": "HIGH",
+          "position": [
+            2,
+            123,
+            108
+          ]
+        },
+        {
+          "name": "03-horizonte",
+          "counts": {
+            "road": 22,
+            "lotNumber": 1,
+            "sector": 1
+          },
+          "contextual": [],
+          "lotPlateOverlaps": 0,
+          "css": [
+            1366,
+            695
+          ],
+          "actualTier": "HIGH",
+          "position": [
+            -48.99999999999999,
+            10.100000000000005,
+            -32.00000000000001
+          ]
+        },
+        {
+          "name": "05-pavilhoes",
+          "counts": {
+            "road": 8,
+            "lotNumber": 18,
+            "pavilion": 5,
+            "sector": 1
+          },
+          "contextual": [],
+          "lotPlateOverlaps": 0,
+          "css": [
+            1366,
+            695
+          ],
+          "actualTier": "HIGH",
+          "position": [
+            9,
+            8.799999999999997,
+            31
+          ]
+        }
+      ],
+      "motion": {
+        "radians": [
+          0,
+          0.02,
+          0.04,
+          0.06,
+          0.04,
+          0.02,
+          0
+        ],
+        "anchoredAtlas": true,
+        "originalPoseRestored": true,
+        "endpointDifferences": 1,
+        "frames": [
+          {
+            "counts": {
+              "road": 8,
+              "lotNumber": 18,
+              "pavilion": 5,
+              "sector": 1
+            },
+            "changedIds": 0,
+            "lotPlateOverlaps": 0
+          },
+          {
+            "counts": {
+              "road": 8,
+              "lotNumber": 18,
+              "pavilion": 5,
+              "sector": 1
+            },
+            "changedIds": 0,
+            "lotPlateOverlaps": 0
+          },
+          {
+            "counts": {
+              "road": 8,
+              "lotNumber": 19,
+              "pavilion": 6,
+              "sector": 1
+            },
+            "changedIds": 2,
+            "lotPlateOverlaps": 0
+          },
+          {
+            "counts": {
+              "road": 9,
+              "lotNumber": 19,
+              "pavilion": 6,
+              "sector": 1
+            },
+            "changedIds": 1,
+            "lotPlateOverlaps": 0
+          },
+          {
+            "counts": {
+              "road": 8,
+              "lotNumber": 19,
+              "pavilion": 6,
+              "sector": 1
+            },
+            "changedIds": 1,
+            "lotPlateOverlaps": 0
+          },
+          {
+            "counts": {
+              "road": 8,
+              "lotNumber": 19,
+              "pavilion": 5,
+              "sector": 1
+            },
+            "changedIds": 1,
+            "lotPlateOverlaps": 0
+          },
+          {
+            "counts": {
+              "road": 8,
+              "lotNumber": 19,
+              "pavilion": 5,
+              "sector": 1
+            },
+            "changedIds": 0,
+            "lotPlateOverlaps": 0
+          }
+        ],
+        "drag": {
+          "frames": 32,
+          "first": {
+            "road": 8,
+            "lotNumber": 19,
+            "pavilion": 5,
+            "sector": 1
+          },
+          "last": {
+            "road": 10,
+            "lotNumber": 20,
+            "pavilion": 5,
+            "sector": 1
+          },
+          "distanceMoved": 7.080223339158986,
+          "projectedCountRange": [
+            33,
+            36
+          ],
+          "anchoredAtlas": true,
+          "maxChangesInOneSample": 3,
+          "idsWithMultipleTransitions": 0,
+          "lotPlateOverlapMax": 0,
+          "samplesWithChangedIds": 5
+        }
+      },
+      "layouts": [
+        {
+          "plain": {
+            "viewport": [
+              1024,
+              768
+            ],
+            "canvas": {
+              "x": 0,
+              "y": 79,
+              "width": 1024,
+              "height": 689
+            },
+            "panels": [
+              {
+                "type": "park-legend",
+                "x": 14.84375,
+                "y": 57,
+                "width": 994.3125,
+                "height": 15
+              }
+            ],
+            "freePx2": 705536,
+            "visibleCanvas": {
+              "x": 0,
+              "y": 79,
+              "width": 1024,
+              "height": 689
+            }
+          },
+          "directory": {
+            "viewport": [
+              1024,
+              768
+            ],
+            "canvas": {
+              "x": 0,
+              "y": 185,
+              "width": 1024,
+              "height": 689
+            },
+            "panels": [
+              {
+                "type": "park-legend",
+                "x": 14.84375,
+                "y": 57,
+                "width": 994.3125,
+                "height": 15
+              },
+              {
+                "type": "park-back",
+                "x": 0,
+                "y": 79,
+                "width": 1024,
+                "height": 51
+              },
+              {
+                "type": "park-directory",
+                "x": 0,
+                "y": 130,
+                "width": 1024,
+                "height": 55
+              }
+            ],
+            "freePx2": 596992,
+            "visibleCanvas": {
+              "x": 0,
+              "y": 185,
+              "width": 1024,
+              "height": 583
+            }
+          }
+        },
+        {
+          "plain": {
+            "viewport": [
+              390,
+              844
+            ],
+            "canvas": {
+              "x": 0,
+              "y": 106,
+              "width": 390,
+              "height": 738
+            },
+            "panels": [],
+            "freePx2": 287820,
+            "visibleCanvas": {
+              "x": 0,
+              "y": 106,
+              "width": 390,
+              "height": 738
+            }
+          },
+          "directory": {
+            "viewport": [
+              390,
+              844
+            ],
+            "canvas": {
+              "x": 0,
+              "y": 206,
+              "width": 390,
+              "height": 738
+            },
+            "panels": [
+              {
+                "type": "park-back",
+                "x": 0,
+                "y": 106,
+                "width": 390,
+                "height": 45
+              },
+              {
+                "type": "park-directory",
+                "x": 0,
+                "y": 151,
+                "width": 390,
+                "height": 55
+              }
+            ],
+            "freePx2": 248820,
+            "visibleCanvas": {
+              "x": 0,
+              "y": 206,
+              "width": 390,
+              "height": 638
+            }
+          },
+          "legend": {
+            "viewport": [
+              390,
+              844
+            ],
+            "canvas": {
+              "x": 0,
+              "y": 106,
+              "width": 390,
+              "height": 738
+            },
+            "panels": [
+              {
+                "type": "park-legend",
+                "x": 143.25,
+                "y": 105,
+                "width": 238.75,
+                "height": 174
+              }
+            ],
+            "freePx2": 246516,
+            "visibleCanvas": {
+              "x": 0,
+              "y": 106,
+              "width": 390,
+              "height": 738
+            }
+          }
+        }
+      ]
+    },
+    "build": "4b971b9a"
+  },
+  "final": {
+    "browser": "158.0.8127.108",
+    "viewport": [
+      1366,
+      768
+    ],
+    "device": "Apple M5, Chrome headless, production with diagnostics, local synthetic fixtures",
+    "management": {
+      "initial": {
+        "viewport": [
+          1366,
+          768
+        ],
+        "canvas": {
+          "x": 0,
+          "y": 64,
+          "width": 1366,
+          "height": 704
+        },
+        "panels": [
+          {
+            "type": "commercial-map-dock  is-compact ",
+            "x": 12,
+            "y": 78,
+            "width": 44,
+            "height": 44
+          }
+        ],
+        "freePx2": 959728,
+        "visibleCanvas": {
+          "x": 0,
+          "y": 64,
+          "width": 1366,
+          "height": 704
+        }
+      },
+      "rows": [
+        {
+          "name": "01-geral",
+          "counts": {
+            "block": 16,
+            "road": 23
+          },
+          "contextual": [],
+          "lotPlateOverlaps": 0,
+          "css": [
+            1366,
+            704
+          ],
+          "actualTier": "HIGH",
+          "position": [
+            2,
+            123,
+            108
+          ]
+        },
+        {
+          "name": "03-horizonte",
+          "counts": {
+            "block": 15,
+            "road": 21
+          },
+          "contextual": [],
+          "lotPlateOverlaps": 0,
+          "css": [
+            1366,
+            704
+          ],
+          "actualTier": "HIGH",
+          "position": [
+            -48.99999999999999,
+            10.100000000000005,
+            -32.00000000000001
+          ]
+        },
+        {
+          "name": "05-pavilhoes",
+          "counts": {
+            "block": 10,
+            "road": 12
+          },
+          "contextual": [],
+          "lotPlateOverlaps": 0,
+          "css": [
+            1366,
+            704
+          ],
+          "actualTier": "HIGH",
+          "position": [
+            9,
+            8.799999999999997,
+            31
+          ]
+        }
+      ],
+      "motion": {
+        "radians": [
+          0,
+          0.02,
+          0.04,
+          0.06,
+          0.04,
+          0.02,
+          0
+        ],
+        "anchoredAtlas": true,
+        "originalPoseRestored": true,
+        "endpointDifferences": 0,
+        "frames": [
+          {
+            "counts": {
+              "block": 10,
+              "road": 12
+            },
+            "changedIds": 0,
+            "lotPlateOverlaps": 0
+          },
+          {
+            "counts": {
+              "block": 10,
+              "road": 12
+            },
+            "changedIds": 0,
+            "lotPlateOverlaps": 0
+          },
+          {
+            "counts": {
+              "block": 10,
+              "road": 12
+            },
+            "changedIds": 0,
+            "lotPlateOverlaps": 0
+          },
+          {
+            "counts": {
+              "block": 10,
+              "road": 12
+            },
+            "changedIds": 0,
+            "lotPlateOverlaps": 0
+          },
+          {
+            "counts": {
+              "block": 10,
+              "road": 12
+            },
+            "changedIds": 0,
+            "lotPlateOverlaps": 0
+          },
+          {
+            "counts": {
+              "block": 10,
+              "road": 12
+            },
+            "changedIds": 0,
+            "lotPlateOverlaps": 0
+          },
+          {
+            "counts": {
+              "block": 10,
+              "road": 12
+            },
+            "changedIds": 0,
+            "lotPlateOverlaps": 0
+          }
+        ],
+        "drag": {
+          "frames": 32,
+          "first": {
+            "block": 10,
+            "road": 12
+          },
+          "last": {
+            "block": 12,
+            "road": 12
+          },
+          "distanceMoved": 6.991343416058386,
+          "projectedCountRange": [
+            22,
+            24
+          ],
+          "anchoredAtlas": true,
+          "maxChangesInOneSample": 1,
+          "idsWithMultipleTransitions": 0,
+          "lotPlateOverlapMax": 0,
+          "samplesWithChangedIds": 2
+        }
+      },
+      "hover": {
+        "poi": "E-07",
+        "before": {
+          "counts": {
+            "block": 16,
+            "road": 23
+          },
+          "contextual": [],
+          "lotPlateOverlaps": 0,
+          "css": [
+            1366,
+            704
+          ],
+          "actualTier": "HIGH",
+          "position": [
+            5.124454406513445,
+            204.9359410803455,
+            -2.9890205271660437
+          ]
+        },
+        "after": {
+          "counts": {
+            "block": 16,
+            "road": 23
+          },
+          "contextual": [],
+          "lotPlateOverlaps": 0,
+          "css": [
+            1366,
+            704
+          ],
+          "actualTier": "HIGH",
+          "position": [
+            5.124453164825068,
+            204.93594108034583,
+            -2.9884555306220317
+          ]
+        },
+        "matched": false,
+        "observed": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "layouts": []
+    },
+    "public": {
+      "initial": {
+        "viewport": [
+          1366,
+          768
+        ],
+        "canvas": {
+          "x": 0,
+          "y": 73,
+          "width": 1366,
+          "height": 695
+        },
+        "panels": [
+          {
+            "type": "park-legend",
+            "x": 233.296875,
+            "y": 51,
+            "width": 820.609375,
+            "height": 15
+          }
+        ],
+        "freePx2": 949370,
+        "visibleCanvas": {
+          "x": 0,
+          "y": 73,
+          "width": 1366,
+          "height": 695
+        }
+      },
+      "rows": [
+        {
+          "name": "01-geral",
+          "counts": {
+            "road": 23,
+            "pavilion": 5
+          },
+          "contextual": [],
+          "lotPlateOverlaps": 0,
+          "css": [
+            1366,
+            695
+          ],
+          "actualTier": "HIGH",
+          "position": [
+            2,
+            123,
+            108
+          ]
+        },
+        {
+          "name": "03-horizonte",
+          "counts": {
+            "road": 22,
+            "lotNumber": 1,
+            "sector": 1
+          },
+          "contextual": [],
+          "lotPlateOverlaps": 0,
+          "css": [
+            1366,
+            695
+          ],
+          "actualTier": "HIGH",
+          "position": [
+            -48.99999999999999,
+            10.100000000000005,
+            -32.00000000000001
+          ]
+        },
+        {
+          "name": "05-pavilhoes",
+          "counts": {
+            "road": 8,
+            "lotNumber": 18,
+            "pavilion": 5,
+            "sector": 1
+          },
+          "contextual": [],
+          "lotPlateOverlaps": 0,
+          "css": [
+            1366,
+            695
+          ],
+          "actualTier": "HIGH",
+          "position": [
+            9,
+            8.799999999999997,
+            31
+          ]
+        }
+      ],
+      "motion": {
+        "radians": [
+          0,
+          0.02,
+          0.04,
+          0.06,
+          0.04,
+          0.02,
+          0
+        ],
+        "anchoredAtlas": true,
+        "originalPoseRestored": true,
+        "endpointDifferences": 1,
+        "frames": [
+          {
+            "counts": {
+              "road": 8,
+              "lotNumber": 18,
+              "pavilion": 5,
+              "sector": 1
+            },
+            "changedIds": 0,
+            "lotPlateOverlaps": 0
+          },
+          {
+            "counts": {
+              "road": 8,
+              "lotNumber": 18,
+              "pavilion": 5,
+              "sector": 1
+            },
+            "changedIds": 0,
+            "lotPlateOverlaps": 0
+          },
+          {
+            "counts": {
+              "road": 8,
+              "lotNumber": 19,
+              "pavilion": 6,
+              "sector": 1
+            },
+            "changedIds": 2,
+            "lotPlateOverlaps": 0
+          },
+          {
+            "counts": {
+              "road": 9,
+              "lotNumber": 19,
+              "pavilion": 6,
+              "sector": 1
+            },
+            "changedIds": 1,
+            "lotPlateOverlaps": 0
+          },
+          {
+            "counts": {
+              "road": 8,
+              "lotNumber": 19,
+              "pavilion": 6,
+              "sector": 1
+            },
+            "changedIds": 1,
+            "lotPlateOverlaps": 0
+          },
+          {
+            "counts": {
+              "road": 8,
+              "lotNumber": 19,
+              "pavilion": 5,
+              "sector": 1
+            },
+            "changedIds": 1,
+            "lotPlateOverlaps": 0
+          },
+          {
+            "counts": {
+              "road": 8,
+              "lotNumber": 19,
+              "pavilion": 5,
+              "sector": 1
+            },
+            "changedIds": 0,
+            "lotPlateOverlaps": 0
+          }
+        ],
+        "drag": {
+          "frames": 32,
+          "first": {
+            "road": 8,
+            "lotNumber": 19,
+            "pavilion": 5,
+            "sector": 1
+          },
+          "last": {
+            "road": 10,
+            "lotNumber": 20,
+            "pavilion": 5,
+            "sector": 1
+          },
+          "distanceMoved": 7.067250571058401,
+          "projectedCountRange": [
+            33,
+            36
+          ],
+          "anchoredAtlas": true,
+          "maxChangesInOneSample": 3,
+          "idsWithMultipleTransitions": 0,
+          "lotPlateOverlapMax": 0,
+          "samplesWithChangedIds": 5
+        }
+      },
+      "layouts": [
+        {
+          "plain": {
+            "viewport": [
+              1024,
+              768
+            ],
+            "canvas": {
+              "x": 0,
+              "y": 79,
+              "width": 1024,
+              "height": 689
+            },
+            "panels": [
+              {
+                "type": "park-legend",
+                "x": 14.84375,
+                "y": 57,
+                "width": 994.3125,
+                "height": 15
+              }
+            ],
+            "freePx2": 705536,
+            "visibleCanvas": {
+              "x": 0,
+              "y": 79,
+              "width": 1024,
+              "height": 689
+            }
+          },
+          "directory": {
+            "viewport": [
+              1024,
+              768
+            ],
+            "canvas": {
+              "x": 0,
+              "y": 185,
+              "width": 1024,
+              "height": 689
+            },
+            "panels": [
+              {
+                "type": "park-legend",
+                "x": 14.84375,
+                "y": 57,
+                "width": 994.3125,
+                "height": 15
+              },
+              {
+                "type": "park-back",
+                "x": 0,
+                "y": 79,
+                "width": 1024,
+                "height": 51
+              },
+              {
+                "type": "park-directory",
+                "x": 0,
+                "y": 130,
+                "width": 1024,
+                "height": 55
+              }
+            ],
+            "freePx2": 596992,
+            "visibleCanvas": {
+              "x": 0,
+              "y": 185,
+              "width": 1024,
+              "height": 583
+            }
+          }
+        },
+        {
+          "plain": {
+            "viewport": [
+              390,
+              844
+            ],
+            "canvas": {
+              "x": 0,
+              "y": 106,
+              "width": 390,
+              "height": 738
+            },
+            "panels": [],
+            "freePx2": 287820,
+            "visibleCanvas": {
+              "x": 0,
+              "y": 106,
+              "width": 390,
+              "height": 738
+            }
+          },
+          "directory": {
+            "viewport": [
+              390,
+              844
+            ],
+            "canvas": {
+              "x": 0,
+              "y": 206,
+              "width": 390,
+              "height": 738
+            },
+            "panels": [
+              {
+                "type": "park-back",
+                "x": 0,
+                "y": 106,
+                "width": 390,
+                "height": 45
+              },
+              {
+                "type": "park-directory",
+                "x": 0,
+                "y": 151,
+                "width": 390,
+                "height": 55
+              }
+            ],
+            "freePx2": 248820,
+            "visibleCanvas": {
+              "x": 0,
+              "y": 206,
+              "width": 390,
+              "height": 638
+            }
+          },
+          "legend": {
+            "viewport": [
+              390,
+              844
+            ],
+            "canvas": {
+              "x": 0,
+              "y": 106,
+              "width": 390,
+              "height": 738
+            },
+            "panels": [
+              {
+                "type": "park-legend",
+                "x": 143.25,
+                "y": 105,
+                "width": 238.75,
+                "height": 174
+              }
+            ],
+            "freePx2": 246516,
+            "visibleCanvas": {
+              "x": 0,
+              "y": 106,
+              "width": 390,
+              "height": 738
+            }
+          }
+        }
+      ]
+    },
+    "build": "7932a2c3",
+    "selecaoE07": {
+      "before": {
+        "position": [
+          5.124466168612954,
+          204.93594108034526,
+          -2.9999999999999996
+        ],
+        "target": [
+          0,
+          0,
+          -3
+        ],
+        "canvas": [
+          0,
+          64,
+          1366,
+          704
+        ],
+        "labels": []
+      },
+      "point": [
+        716.3427908237065,
+        415.7017558892847
+      ],
+      "hover": {
+        "position": [
+          5.124466168612954,
+          204.93594108034526,
+          -2.9999999999999996
+        ],
+        "target": [
+          0,
+          0,
+          -3
+        ],
+        "canvas": [
+          0,
+          64,
+          1366,
+          704
+        ],
+        "labels": [
+          {
+            "mode": "hover",
+            "text": "ESanitários — Cozinha da Soja"
+          }
+        ]
+      },
+      "click": {
+        "position": [
+          7.215166854381193,
+          113.43177511350679,
+          -6.493790321772343
+        ],
+        "target": [
+          0.014519202349498609,
+          0.2929868247215727,
+          -6.723874433465587
+        ],
+        "canvas": [
+          0,
+          64,
+          1366,
+          704
+        ],
+        "labels": [
+          {
+            "mode": "focus",
+            "text": "ESanitários — Cozinha da Soja"
+          }
+        ],
+        "card": "Sanitários — Cozinha da Soja"
+      },
+      "focus": {
+        "position": [
+          9.680163227905751,
+          5.553700729971608,
+          -10.612740459730592
+        ],
+        "target": [
+          0.03163652860059159,
+          0.6384000000000001,
+          -11.114089905462878
+        ],
+        "canvas": [
+          0,
+          64,
+          1366,
+          704
+        ],
+        "labels": [
+          {
+            "mode": "focus",
+            "text": "ESanitários — Cozinha da Soja"
+          }
+        ],
+        "card": "Sanitários — Cozinha da Soja"
+      },
+      "matched": true
+    }
+  }
+}

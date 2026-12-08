@@ -7,6 +7,8 @@ import {
   COMMERCIAL_TREE_FOLIAGE_PALETTES,
   COMMERCIAL_TREE_PRESENTATION_DRAW_CALLS,
   QUADRAS_AB_TREE_PRESENTATION_DRAW_CALLS,
+  createCrownGeometry,
+  createTreeMaterials,
   commercialTreePresentationProfile,
   commercialTreePresentationSeed,
   resolveCommercialTreeLodInstanceCounts,
@@ -209,10 +211,30 @@ describe('apresentação profissional e instanciada das árvores comerciais', ()
     expect(rendererSource.match(/lodScene=\{lodScene\}/g)).toHaveLength(3);
     expect(rendererSource).toContain('isInternalParkVegetationPoint(tree.position)');
     expect(rendererSource.match(/<CommercialTreeInstances\b/g)).toHaveLength(3);
-    expect(rendererSource).toContain('vertexColors: !referenceQuadras');
     expect(rendererSource).toContain('referenceQuadras ? mergeVertices(sourceGeometry, 1e-5) : sourceGeometry');
     expect(rendererSource).toContain('if (referenceQuadras) sourceGeometry.dispose()');
     expect(rendererSource).toContain('availableRadius / Math.max(transform.scaleX, transform.scaleZ)');
+  });
+
+  it('uses the instance palette on legacy crowns and trunks without a geometry color attribute', () => {
+    const shadow = new THREE.Texture();
+    const materials = createTreeMaterials(shadow);
+    const crown = createCrownGeometry(false);
+    const mesh = new THREE.InstancedMesh(crown, materials.crown, 1);
+    try {
+      const pigment = new THREE.Color('#58744c');
+      mesh.setColorAt(0, pigment);
+      const instance = new THREE.Color();
+      mesh.getColorAt(0, instance);
+      expect(instance.getHex()).toBe(pigment.getHex());
+      expect(mesh.geometry.hasAttribute('color')).toBe(false);
+      for (const material of [mesh.material, materials.trunk, materials.contactPatch]) {
+        expect(material.vertexColors).toBe(false);
+      }
+    } finally {
+      mesh.dispose(); crown.dispose(); shadow.dispose();
+      Object.values(materials).forEach(material => material.dispose());
+    }
   });
 
   it('faz contato e sombra irregulares sem comprometer lifecycle ou raycast', () => {

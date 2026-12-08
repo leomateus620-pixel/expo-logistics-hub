@@ -1,0 +1,147 @@
+{
+  "revision": "0aee0d7d",
+  "asset": "/assets/index-zJENJjiT.js",
+  "environment": "Build Vite de produção com diagnóstico ativado; Chrome desktop no Mac M5; sessão e inventário sintéticos, rota de QA.",
+  "route": "/__dev/commercial-map-rendering?persistedStage=1",
+  "viewport": [
+    1440,
+    900
+  ],
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+  "checks": {
+    "headquarters-focus": {
+      "path": "direct",
+      "status": "ready",
+      "presentedFrames": 1069,
+      "contextLosses": 0,
+      "lastErrorCode": null,
+      "drawCalls": 321,
+      "tier": "MEDIUM",
+      "dpr": 1,
+      "cameraMode": "first"
+    },
+    "explicit-interior": {
+      "path": "direct",
+      "status": "ready",
+      "presentedFrames": 1296,
+      "contextLosses": 0,
+      "lastErrorCode": null,
+      "drawCalls": 76,
+      "tier": "MEDIUM",
+      "dpr": 1,
+      "cameraMode": "first"
+    },
+    "interior-return": {
+      "path": "direct",
+      "status": "ready",
+      "presentedFrames": 1402,
+      "contextLosses": 0,
+      "lastErrorCode": null,
+      "drawCalls": 323,
+      "tier": "MEDIUM",
+      "dpr": 1,
+      "cameraMode": "first"
+    },
+    "night-transition": {
+      "path": "direct",
+      "status": "ready",
+      "presentedFrames": 1764,
+      "contextLosses": 0,
+      "lastErrorCode": null,
+      "drawCalls": 331,
+      "tier": "MEDIUM",
+      "dpr": 1,
+      "cameraMode": "first"
+    },
+    "night": {
+      "path": "direct",
+      "status": "ready",
+      "presentedFrames": 2370,
+      "contextLosses": 0,
+      "lastErrorCode": null,
+      "drawCalls": 326,
+      "tier": "MEDIUM",
+      "dpr": 1,
+      "cameraMode": "first"
+    },
+    "nightControlConfirmed": true,
+    "focus": {
+      "backgroundHasFocus": [
+        false,
+        false
+      ],
+      "driftMetres": 0.0,
+      "movementAfterResume": "idle"
+    },
+    "after": {
+      "path": "post",
+      "status": "ready",
+      "presentedFrames": 3087,
+      "contextLosses": 0,
+      "lastErrorCode": null,
+      "drawCalls": 900,
+      "tier": "HIGH",
+      "dpr": 1
+    }
+  },
+  "cameraCycles": [
+    {
+      "cycle": 1,
+      "camera": "third",
+      "movement": "walk",
+      "distanceMetres": 1.0641270412574562,
+      "during": {
+        "path": "direct",
+        "status": "ready",
+        "presentedFrames": 1089,
+        "contextLosses": 0,
+        "lastErrorCode": null,
+        "drawCalls": 841,
+        "tier": "MEDIUM",
+        "dpr": 1
+      },
+      "after": {
+        "path": "post",
+        "status": "ready",
+        "presentedFrames": 1253,
+        "contextLosses": 0,
+        "lastErrorCode": null,
+        "drawCalls": 900,
+        "tier": "HIGH",
+        "dpr": 1
+      },
+      "canvasCount": 1,
+      "rendererCreates": 1
+    },
+    {
+      "cycle": 2,
+      "camera": "first",
+      "movement": "walk",
+      "distanceMetres": 1.0639625746445092,
+      "during": {
+        "path": "direct",
+        "status": "ready",
+        "presentedFrames": 1615,
+        "contextLosses": 0,
+        "lastErrorCode": null,
+        "drawCalls": 818,
+        "tier": "MEDIUM",
+        "dpr": 1
+      },
+      "after": {
+        "path": "post",
+        "status": "ready",
+        "presentedFrames": 1777,
+        "contextLosses": 0,
+        "lastErrorCode": null,
+        "drawCalls": 900,
+        "tier": "HIGH",
+        "dpr": 1
+      },
+      "canvasCount": 1,
+      "rendererCreates": 1
+    }
+  ],
+  "errors": []
+}

@@ -11,6 +11,9 @@ const delay = Number(process.env.BOOT_FRAME_DELAY || 0);
     args: process.platform === 'win32' ? ['--use-angle=d3d11'] : [] });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+    if (process.env.MAP_QA_LOCAL_SESSION === '1') {
+      await require('../internal-ground/fixture.cjs').installLoopbackSession(page.context(), process.env.BOOT_BASE_URL || 'http://127.0.0.1:5184');
+    }
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     if (delay) await page.addInitScript(ms => {

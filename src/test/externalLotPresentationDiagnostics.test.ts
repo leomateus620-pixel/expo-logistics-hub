@@ -75,7 +75,7 @@ describe('opt-in external lot diagnosis', () => {
     window.history.replaceState(null, '', '/?externalLotPresentationQa=1');
     const { entity, lot } = rural('rendered');
     const scene = new THREE.Scene();
-    const makeBatch = (value: string) => {
+    const makeBatch = (value?: string) => {
       const geometry = new THREE.BufferGeometry();
       geometry.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 0, 1], 3));
       geometry.setAttribute('exporuralTurf', new THREE.Float32BufferAttribute([1, 1, 1], 1));
@@ -83,11 +83,12 @@ describe('opt-in external lot diagnosis', () => {
       const material = new THREE.MeshBasicMaterial();
       const mesh = new THREE.BatchedMesh(1, 3, 0, material);
       const id = mesh.addInstance(mesh.addGeometry(geometry));
-      mesh.setColorAt(id, new THREE.Color(value)); mesh.setMatrixAt(id, new THREE.Matrix4());
+      if (value) mesh.setColorAt(id, new THREE.Color(value));
+      mesh.setMatrixAt(id, new THREE.Matrix4());
       scene.add(mesh); geometry.dispose();
       return { mesh, id, material };
     };
-    const surface = makeBatch('#739455'), frame = makeBatch('#8fb7d8');
+    const surface = makeBatch(), frame = makeBatch('#8fb7d8');
     const cleanup = markExternalLotPresentationBatch(surface.mesh, new Map([[entity.id, surface.id]]));
     frame.mesh.name = 'external-lot-status-frames'; frame.mesh.userData.instanceIdsByEntityId = { [entity.id]: frame.id };
     const marker = new THREE.Object3D(); marker.name = 'sold-lot-confirmations'; marker.userData.lotIds = [entity.id]; scene.add(marker);
@@ -96,7 +97,7 @@ describe('opt-in external lot diagnosis', () => {
     expect(capture().renderedExternalLotIds).toEqual([lot.id]);
     expect(capture().renderedHatchLotIds).toEqual([lot.id]);
     expect(capture().externalCounts.renderedHatchesBySegmentStatus).toEqual({ exporural: { SOLD: 1 } });
-    expect(read()).toMatchObject({ surface: { color: '#739455', turf: 1, batchId: 0, externalLotStatus: 2, externalLotStatusStrength: 1 }, frame: { visible: true }, marker: { type: 'sold-lot-confirmations' } });
+    expect(read()).toMatchObject({ surface: { color: '#ffffff', turf: 1, batchId: 0, externalLotStatus: 2, externalLotStatusStrength: 1 }, frame: { visible: true }, marker: { type: 'sold-lot-confirmations' } });
     const status = surface.mesh.geometry.getAttribute('externalLotStatus');
     status.setXY(0, 1, .2);
     expect(read()).toMatchObject({ surface: { externalLotStatus: 1, externalLotStatusStrength: expect.closeTo(.2) } });

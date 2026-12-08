@@ -70,6 +70,17 @@ export function canonicalTerritorialRoadId(entity: MapEntity) {
   return ROAD_LABEL_OWNERS[identifier] ?? identifier;
 }
 
+function orientationAnchor(entity: MapEntity) {
+  const rings = entity.geometry.coordinates;
+  const point = entity.metadata.labelAnchor;
+  if (Array.isArray(point) && point.length === 2 && point.every(Number.isFinite)) {
+    const anchor: Coordinate = [point[0], point[1]];
+    const clearance = lotPointClearance(anchor, rings);
+    if (clearance > 0) return { point: anchor, clearance };
+  }
+  return safeLotAnchor(rings);
+}
+
 /** Pure cadastral preparation: no inferred segment, screen projection or per-frame union. */
 export function prepareTerritorialOrientation(entities: readonly MapEntity[], lots: readonly CommercialLot[],
   roadEntities: readonly MapEntity[] = entities): OrientationItem[] {
@@ -86,12 +97,9 @@ export function prepareTerritorialOrientation(entities: readonly MapEntity[], lo
     // Labels use only confirmed, unambiguous membership and cadastral quadras.
     if (!segment || !segment.membership.blockCodes.includes(code) || accepted.has(code)) continue;
     const rings = entity.geometry.coordinates;
-    const saved = entity.metadata.labelAnchor;
-    const preferred: Coordinate | null = Array.isArray(saved) && saved.length === 2 && saved.every(v => typeof v === 'number' && Number.isFinite(v))
-      ? [saved[0], saved[1]] : null;
-    const safe = safeLotAnchor(rings);
-    const anchor = preferred && lotPointClearance(preferred, rings) > 0 ? preferred : safe?.point;
-    if (!anchor) continue;
+    const placement = orientationAnchor(entity);
+    if (!placement) continue;
+    const { point: anchor, clearance } = placement;
     accepted.add(code);
     const blockLots = exporuralLots.filter(lot => lot.parentEntityId === entity.id
       || normalizeMapEntityMetadata(lot).block === code);
@@ -105,7 +113,7 @@ export function prepareTerritorialOrientation(entities: readonly MapEntity[], lo
       : undefined;
     items.push({ id: entity.id, name: `Quadra ${code}`, kind: 'block', segmentId: segment.id, anchor,
       elevation: entity.geometry.elevation + .08, edge: largestEdge(rings[0]), outline: rings,
-      clearance: lotPointClearance(anchor, rings), exteriorBlock });
+      clearance, exteriorBlock });
   }
   for (const segment of COMMERCIAL_MAP_SEGMENTS) {
     const members = items.filter(item => item.segmentId === segment.id);
@@ -129,15 +137,12 @@ export function prepareTerritorialOrientation(entities: readonly MapEntity[], lo
     const name = passage ? 'Passagem' : normalizeMapEntityMetadata(nameOwner).street?.trim();
     if (!name) continue;
     const rings = entity.geometry.coordinates;
-    const saved = entity.metadata.labelAnchor;
-    const preferred: Coordinate | null = Array.isArray(saved) && saved.length === 2 && saved.every(v => typeof v === 'number' && Number.isFinite(v))
-      ? [saved[0], saved[1]] : null;
-    const safe = safeLotAnchor(rings);
-    const anchor = preferred && lotPointClearance(preferred, rings) > 0 ? preferred : safe?.point;
-    if (!anchor) continue;
+    const placement = orientationAnchor(entity);
+    if (!placement) continue;
+    const { point: anchor, clearance } = placement;
     const roadItem: OrientationItem = { id: `road:${entity.id}`, name, kind: 'road', anchor, subdued: passage, canonicalRoadId,
       elevation: entity.geometry.elevation + .08, edge: largestEdge(rings[0]), outline: rings,
-      clearance: lotPointClearance(anchor, rings) };
+      clearance };
     const existingIndex = items.findIndex(item => item.kind === 'road' && item.canonicalRoadId === canonicalRoadId);
     const previousSource = chosenRoadSource.get(canonicalRoadId);
     const preferSource = previousSource && (entity.publicIdentifier === canonicalRoadId && previousSource.publicIdentifier !== canonicalRoadId
