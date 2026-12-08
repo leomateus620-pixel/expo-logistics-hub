@@ -29,11 +29,13 @@ Os valores abaixo são medianas. Entre colchetes está P25–P75 da série da Ge
 | Saída do carregador → fim do refinamento (s) | 9,75 [9,41–10,61] | 9,24 [8,52–9,72] |
 | p95 dos intervalos na órbita de 90 quadros (ms) | 16,8 [16,7–16,8] | 16,7 [16,7–16,8] |
 
-A montagem foi mais rápida em **9 dos 10 pares**, com diferença pareada mediana de 296 ms. O primeiro gesto da Gestão chegou antes em 7 pares. A diferença entre as medianas foi de apenas 75 ms. Os intervalos interquartis se sobrepõem e a candidata teve P75 maior nesse indicador. O maior valor observado caiu de 6,24 para 5,97 s. O alvo de 3–5 s foi atingido no público a frio e permaneceu acima da marca de 5 s na Gestão. A primeira interface da Gestão apareceu aproximadamente 99 ms mais tarde na mediana. O pedido do chunk principal do aplicativo começou 94 ms mais tarde. Cada revisão transferiu cerca de 191 kB gzip para esse chunk.
+A montagem foi mais rápida em **9 dos 10 pares**, com diferença pareada mediana de 296 ms. O primeiro gesto da Gestão chegou antes em 7 pares. A diferença entre as medianas foi de apenas 75 ms. Os intervalos interquartis se sobrepõem e a candidata teve P75 maior nesse indicador. O maior valor observado caiu de 6,24 para 5,97 s. Na janela desktop do M5, o público atingiu o alvo de 3–5 s a frio. A Gestão ficou acima da marca de 5 s. A primeira interface da Gestão apareceu aproximadamente 99 ms mais tarde na mediana. O pedido do chunk principal do aplicativo começou 94 ms mais tarde. Cada revisão transferiu cerca de 191 kB gzip para esse chunk.
 
 A recuperação automática de preparação ocorreu nas dez aberturas da base e em uma da candidata. A sonda isolada identificou e corrigiu o descarte dos três programas de indicadores no amanhecer. A ocorrência residual, que terminou com sucesso, manteve 125 programas. O primeiro intervalo de compilação da base pode terminar em cancelamento, razão pela qual ele não é comparável isoladamente à compilação bem-sucedida da candidata.
 
 Na série pública, o intervalo mediano entre a prontidão do renderer e a liberação dos controles caiu de 422 para 5 ms a frio e de 481 para 5 ms a quente. O primeiro arraste continuou em cerca de 28 ms a frio, e a seleção pública pelo teclado chegou à ficha em 59 ms na base e 58 ms na candidata. Os intervalos rAF, o timer da GPU e os eventos do Chrome medem partes diferentes da jornada. [Série pública, dispersão e condições](public/README.md) · [Série fria da Gestão e diferenças pareadas](gestao/serie-fria.json)
+
+No Parque Completo, a emulação de 390 × 844 com CPU limitada a 3× e GPU Metal do Mac registrou **6,40 → 5,32 s** até a primeira pinça respondida a frio e **4,02 → 3,10 s** a quente. A abertura fria ficou 0,32 s acima do alvo de 5 s. Em três pares por condição, as 12 seleções por toque abriram o lote esperado na primeira tentativa. O toque até a ficha mediu 98 → 87 ms a frio e 73 → 85 ms a quente, com sobreposição das faixas a quente. [Amostras da emulação móvel](public/mobile-cpu.json)
 
 A recarga da Gestão no mesmo navegador chegou ao gesto em **3,00 → 2,72 s**, com três pares e intervalos de 2,96–3,08 s na base e 2,71–2,74 s na candidata. No Portal, o par com preparo ocioso completo chegou ao gesto em 2,25 → 1,99 s após o clique. Com economia de dados e clique imediato, foram 6,10 → 5,99 s. O preparo transferiu 5,74 MB nas duas revisões até o clique, com zero canvas do mapa criado no Portal. [Tempos do Portal, recarga e retorno na mesma sessão](gestao/portal.md)
 
@@ -49,7 +51,7 @@ A recarga da Gestão no mesmo navegador chegou ao gesto em **3,00 → 2,72 s**, 
 | Vista oblíqua baixa | [Acessos e horizonte](gestao/03-horizonte.webp) | [Acessos e horizonte](public/03-horizonte.webp) |
 | Aproximação | [Pavilhões, vias e lotes](gestao/05-pavilhoes.webp) | [Pavilhões, vias e lotes](public/05-pavilhoes.webp) |
 
-[Gestão e público nas mesmas câmeras](paridade-rotas.webp) · [Seis setores na base e na candidata](setores.webp) · [Recortes da Gestão em resolução original](recortes-management.webp) · [Recortes do público em resolução original](recortes-public.webp)
+[Gestão e público nas mesmas câmeras](paridade-rotas.webp) · [Seis setores na base e na candidata](setores.webp) · [Recortes da Gestão em resolução original](recortes-management.webp) · [Recortes do público em resolução original](recortes-public.webp) · [Área útil, rótulos e seleção de sanitário](gestao/legibilidade.md)
 
 ## Orçamento, cobertura e reversão
 
