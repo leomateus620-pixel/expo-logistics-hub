@@ -229,7 +229,7 @@ export function commercialTreePresentationProfile(
   } as const;
 }
 
-function createCrownGeometry(reducedGraphics: boolean, referenceQuadras = false) {
+export function createCrownGeometry(reducedGraphics: boolean, referenceQuadras = false) {
   const sourceGeometry = new THREE.IcosahedronGeometry(1, referenceQuadras ? 2 : reducedGraphics ? 0 : 1);
   // IcosahedronGeometry is non-indexed. Welding positions before recomputing
   // normals gives A/B smooth, coherent foliage instead of faceted dark solids.
@@ -334,7 +334,7 @@ function createIrregularContactPatchGeometry() {
   return geometry;
 }
 
-function createTreeMaterials(shadowTexture: THREE.Texture, referenceQuadras = false, reducedGraphics = false, leafAtlas: THREE.Texture | null = null) {
+export function createTreeMaterials(shadowTexture: THREE.Texture, referenceQuadras = false, reducedGraphics = false, leafAtlas: THREE.Texture | null = null) {
   const materials = {
     trunk: new THREE.MeshStandardMaterial({
       color: '#ffffff',
