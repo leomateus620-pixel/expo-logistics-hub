@@ -30,3 +30,36 @@ O ruído determinístico de solo usa um canal de 8 bits. A amostragem, os 65.536
 As quatro texturas procedurais de pavilhões demoraram 10,43 ms na base e 3,95 ms na candidata em mediana, com 12 pares alternados no Node 24.22.3 no M5. A geração reutiliza a seção de cada fiada de tijolos e o perfil de cada nervura metálica. Os quatro hashes SHA-256 de texels coincidem. O ensaio sintético com buffers de pixels isola CPU e exclui os custos de Canvas 2D, transferência, GPU e apresentação. [Amostras e hashes](pavilion-materials-cpu.json)
 
 A calibração usa as referências arquitetônicas e os registros de material já incorporados, inclusive a escala de 10 cm das nervuras e de 1,60 m da grama de perto. [Referências arquitetônicas](../park-appearance/arquitetura-e-luz.md) [Preparação dos materiais](../park-appearance/materiais.md)
+
+## Isolamento gráfico
+
+O ensaio sintético usa a cena de diagnóstico, distinta das duas rotas de integração acima. No Chrome 158.0.8127.108, a GPU Apple M5 executou o mesmo arco de 0,18 rad, com sol fixo, tier MEDIUM, DPR 1 e buffer de 1366 × 704. A fixture contém 1.587 entidades e 1.471 lotes. O experimento chama o renderer diretamente, fora do compositor e dos callbacks do React Three Fiber. Cada condição teve três blocos em ordem invertida no bloco central. Cada bloco descarta quatro quadros e mede 32, com oito consultas de tempo da GPU válidas por bloco. A tabela traz a mediana das três medianas de bloco.
+
+| Condição no laboratório | Draws por quadro | Triângulos | CPU base → candidata (ms) | GPU base → candidata (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Cena integral, sombra estática | 490 | 450.669 | 3,4 → 3,9 | 7,04 → 5,19 |
+| 16 grupos de árvores ocultos | 472 | 279.983 | 3,4 → 3,8 | 6,17 → 4,76 |
+| Sombra recalculada em todo quadro | 817 | 772.929 | 4,4 → 4,4 | 6,86 → 5,61 |
+
+A renovação forçada da sombra acrescentou 327 draws em cada revisão. Os grupos de árvores representaram 170.686 triângulos no arco. O produto segue usando sombra estática nessa condição e exibe as árvores. Com a cena integral, o p95 dos intervalos entre callbacks foi 16,7 ms na base e 16,8 ms na candidata. O tempo de GPU oscilou entre blocos; as medições demonstram o orçamento nessa pose e não isolam o ganho de um material específico entre revisões. O acervo residente observado foi de 657 geometrias nas duas cenas, 117 → 115 texturas e 275 → 273 programas. O raio no pixel da copa identificou o mesh `copas-arvores-comerciais` em ambas. [Medição direta da base](subsystem-base.json) [Medição direta da candidata](subsystem-candidate.json)
+
+## Hachura isolada no buffer de estado
+
+A fixture inicial deixava as quadras bloqueadas. Em um segundo ensaio, o evento oficial de atualização de disponibilidade atribuiu Vendido e Disponível a dois dos quatro grupos intercalados de lotes externos. As demais parcelas mantiveram seu estado. Na mesma câmera, zerar a fase do atributo de status preservou as marcações de perímetro, os símbolos, a rua e os edifícios. O buffer de 1366 × 704 apresentou 6.937 pixels alterados nas duas revisões, com interseção de 6.936 pixels na comparação das máscaras. Em cada revisão o renderer contou os mesmos 493 draws e 455.527 triângulos com a fase ativa e zerada. As duas execuções suplementares coincidiram com testes funcionais na mesma GPU, por isso o resultado usa contagens e cobertura de pixels. [Contagem de pixels](hachura-pixels.json) [Ensaio da base](hatch-base.json) [Ensaio da candidata](hatch-candidate.json)
+
+![Aproximação de uma quadra com a hachura ligada e desligada via atributo na mesma malha.](hachura-isolada.webp)
+
+## Percurso por setor
+
+As seis vistas usam a distribuição de estados do segundo ensaio, os polígonos da fixture e deslocamentos fixos em unidades do mapa. O ensaio conferiu posição, alvo, DPR, tamanho do buffer, tier e saúde do renderer na base e na candidata antes da montagem da prancha.
+
+![Arvoredo, acesso A1, Exporural, quadras D e O e Alameda Gastronômica, na base e na candidata.](setores.webp)
+
+## Como reproduzir o isolamento
+
+Com o build Vite de produção de diagnóstico servido em loopback, substitua PORTA pela porta da revisão. Execute as duas revisões em sequência e compare o JSON e as imagens da subpasta de setores. A variável opcional `PLAYWRIGHT_MODULE` aponta para a instalação local de Playwright.
+
+```sh
+node scripts/commercial-map-performance/render-isolation.cjs PORTA /tmp/subsistemas.json
+HATCH_QA=1 node scripts/commercial-map-performance/render-isolation.cjs PORTA /tmp/hachuras.json
+```
