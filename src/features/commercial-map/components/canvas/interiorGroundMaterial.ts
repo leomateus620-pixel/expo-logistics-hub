@@ -202,9 +202,11 @@ export function applyInteriorGroundMaterial(material: THREE.MeshStandardMaterial
         // The 48 m density tile describes local growth. Let the broader meadow
         // set the aerial hue instead of painting every tuft yellow or dark green.
         float localDetail = 1. - smoothstep(.025, .30, interiorFootprint);
-        float fineGrowth = (sward - .5) * .27 + (tufts - .5) * .12;
-        float dryness = clamp(meadow + land.b * .32 + fineGrowth * localDetail, 0., 1.);
-        lawn *= mix(vec3(.81,.92,.79), vec3(1.28,1.11,.92), dryness);
+        // Sward is a 48 m field, large enough to resolve from above. Its own
+        // mip chain handles distant filtering; only the shorter tufts fade here.
+        float growth = (sward - .5) * .76 + (tufts - .5) * (.12 + .10 * localDetail);
+        float dryness = clamp(.15 + .70 * meadow + land.b * .32 + growth, 0., 1.);
+        lawn *= mix(vec3(.75,.88,.72), vec3(1.37,1.15,.94), dryness);
         lawn *= mix(vec3(1.), vec3(.82,1.06,.87), maintained);
         vec3 soil = floorColor * vec3(1.05,.86,.72);
         // The grove beside the entrance roundabout is a green park lawn even
@@ -213,7 +215,7 @@ export function applyInteriorGroundMaterial(material: THREE.MeshStandardMaterial
         float litter = smoothstep(.63,.93, land.r) * smoothstep(.49,.78, tufts) * .45;
         vec3 woodlandLawn = mix(shadeGrass, floorColor, litter);
         vec3 warmColor = mix(mix(lawn, soil, bare), woodlandLawn, cover);
-        warmColor *= 1. + fineGrowth * (.16 + .33 * localDetail);
+        warmColor *= 1. + growth * (.40 + .10 * localDetail);
         interiorBlade = dot(lawn, vec3(.22,.68,.10)) * .0025 * (1.-cover);
         diffuseColor.rgb = mix(diffuseColor.rgb, warmColor, interiorWeight);
         roughnessFactor = mix(roughnessFactor, .94 + cover * .045, interiorWeight);
