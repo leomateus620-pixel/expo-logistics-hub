@@ -50,6 +50,17 @@ async function capture(page) {
       }
       if (appearance) await context.addInitScript(value => localStorage.setItem('commercial-map:appearance', value), appearance);
       if (process.env.STARTUP_GL_PROBE === '1') await context.addInitScript(installCommercialMapGlProgramProbe);
+      if (observeGesture) await context.addInitScript(() => {
+        // The fixture's SPA return link drops benvenutoQa. Observe the current
+        // renderer across remounts without modifying the route or keeping it alive.
+        const scenes = [];
+        const observer = window.__THREE_DEVTOOLS__ ??= new EventTarget();
+        observer.addEventListener('observe', event => {
+          if (event.detail.isScene) scenes.push(new WeakRef(event.detail));
+        });
+        window.__startupSceneRoot = () => scenes.map(reference => reference.deref()?.__r3f?.root?.getState())
+          .find(root => root?.controls && root.gl.domElement.isConnected);
+      });
       await context.addInitScript(() => {
         window.__startupProbe = { contexts: 0, contextRequests: 0, longTasks: [] };
         const contexts = new WeakSet();
@@ -112,7 +123,8 @@ async function capture(page) {
       const box = await page.locator('canvas').first().boundingBox();
       await page.mouse.move(box.x + box.width * .45, box.y + box.height * .55);
       if (observeGesture) await page.evaluate(() => {
-        const state = window.__benvenutoQa.root.getState();
+        const state = window.__startupSceneRoot();
+        if (!state) throw Error('No mounted Three scene for the gesture probe');
         state.gl.domElement.addEventListener('pointerdown', () => {
           const started = performance.now(), origin = state.camera.position.clone();
           const frame = state.gl.info.render.frame;

@@ -1,0 +1,2086 @@
+{
+  "environment": "local integration, normal routes, synthetic authenticated session and persisted-shaped PostgREST fixture, production Vite with diagnostics, native Apple M5 headless Chrome",
+  "revisions": {
+    "base": "4b971b9a",
+    "final": "7932a2c3"
+  },
+  "fixtureSha256": "555fdb874e0af1b336089d62b24ce5bdd82297de409a5acd3116f4fa1adde567",
+  "summary": {
+    "immediate": {
+      "base": {
+        "n": 1,
+        "metricsMs": {
+          "entryToShell": {
+            "median": 6.3,
+            "min": 6.3,
+            "max": 6.3
+          },
+          "entryToFirstDraw": {
+            "median": 5991.9,
+            "min": 5991.9,
+            "max": 5991.9
+          },
+          "entryToClosed": {
+            "median": 6036.0,
+            "min": 6036.0,
+            "max": 6036.0
+          },
+          "entryToGesture": {
+            "median": 6104.2,
+            "min": 6104.2,
+            "max": 6104.2
+          },
+          "routeToGesture": {
+            "median": 6103.3,
+            "min": 6103.3,
+            "max": 6103.3
+          },
+          "documentToGesture": {
+            "median": 7474.1,
+            "min": 7474.1,
+            "max": 7474.1
+          },
+          "gestureToFeedback": {
+            "median": 35.4,
+            "min": 35.4,
+            "max": 35.4
+          },
+          "clickToSheet": {
+            "median": 146.3,
+            "min": 146.3,
+            "max": 146.3
+          },
+          "clickToPriceObserved": {
+            "median": 178.3,
+            "min": 178.3,
+            "max": 178.3
+          },
+          "entryToHydration": {
+            "median": 16826.5,
+            "min": 16826.5,
+            "max": 16826.5
+          },
+          "moduleMs": {
+            "median": 1287,
+            "min": 1287,
+            "max": 1287
+          },
+          "dataMs": {
+            "median": 1597,
+            "min": 1597,
+            "max": 1597
+          },
+          "routeDataWaitMs": {
+            "median": 1607,
+            "min": 1607,
+            "max": 1607
+          },
+          "webglContextMs": {
+            "median": 3,
+            "min": 3,
+            "max": 3
+          },
+          "sceneMs": {
+            "median": 1155,
+            "min": 1155,
+            "max": 1155
+          },
+          "shaderDirectMs": {
+            "median": 113,
+            "min": 113,
+            "max": 113
+          },
+          "textureUploadMs": {
+            "median": 127,
+            "min": 127,
+            "max": 127
+          },
+          "firstDrawMs": {
+            "median": 720,
+            "min": 720,
+            "max": 720
+          }
+        }
+      },
+      "final": {
+        "n": 1,
+        "metricsMs": {
+          "entryToShell": {
+            "median": 9.8,
+            "min": 9.8,
+            "max": 9.8
+          },
+          "entryToFirstDraw": {
+            "median": 5896.2,
+            "min": 5896.2,
+            "max": 5896.2
+          },
+          "entryToClosed": {
+            "median": 5931.6,
+            "min": 5931.6,
+            "max": 5931.6
+          },
+          "entryToGesture": {
+            "median": 5994.6,
+            "min": 5994.6,
+            "max": 5994.6
+          },
+          "routeToGesture": {
+            "median": 5993.0,
+            "min": 5993.0,
+            "max": 5993.0
+          },
+          "documentToGesture": {
+            "median": 7730.7,
+            "min": 7730.7,
+            "max": 7730.7
+          },
+          "gestureToFeedback": {
+            "median": 30.9,
+            "min": 30.9,
+            "max": 30.9
+          },
+          "clickToSheet": {
+            "median": 146.5,
+            "min": 146.5,
+            "max": 146.5
+          },
+          "clickToPriceObserved": {
+            "median": 196.5,
+            "min": 196.5,
+            "max": 196.5
+          },
+          "entryToHydration": {
+            "median": 16289.9,
+            "min": 16289.9,
+            "max": 16289.9
+          },
+          "moduleMs": {
+            "median": 3116,
+            "min": 3116,
+            "max": 3116
+          },
+          "dataMs": {
+            "median": 875,
+            "min": 875,
+            "max": 875
+          },
+          "routeDataWaitMs": {
+            "median": 884,
+            "min": 884,
+            "max": 884
+          },
+          "webglContextMs": {
+            "median": 3,
+            "min": 3,
+            "max": 3
+          },
+          "sceneMs": {
+            "median": 842,
+            "min": 842,
+            "max": 842
+          },
+          "shaderDirectMs": {
+            "median": 627,
+            "min": 627,
+            "max": 627
+          },
+          "textureUploadMs": {
+            "median": 147,
+            "min": 147,
+            "max": 147
+          },
+          "firstDrawMs": {
+            "median": 761,
+            "min": 761,
+            "max": 761
+          }
+        }
+      }
+    },
+    "prewarmed": {
+      "base": {
+        "n": 1,
+        "metricsMs": {
+          "entryToShell": {
+            "median": 6.1,
+            "min": 6.1,
+            "max": 6.1
+          },
+          "entryToFirstDraw": {
+            "median": 2150.6,
+            "min": 2150.6,
+            "max": 2150.6
+          },
+          "entryToClosed": {
+            "median": 2181.2,
+            "min": 2181.2,
+            "max": 2181.2
+          },
+          "entryToGesture": {
+            "median": 2249.3,
+            "min": 2249.3,
+            "max": 2249.3
+          },
+          "routeToGesture": {
+            "median": 2247.3,
+            "min": 2247.3,
+            "max": 2247.3
+          },
+          "documentToGesture": {
+            "median": 10475.7,
+            "min": 10475.7,
+            "max": 10475.7
+          },
+          "gestureToFeedback": {
+            "median": 34.3,
+            "min": 34.3,
+            "max": 34.3
+          },
+          "clickToSheet": {
+            "median": 128.3,
+            "min": 128.3,
+            "max": 128.3
+          },
+          "clickToPriceObserved": {
+            "median": 179.2,
+            "min": 179.2,
+            "max": 179.2
+          },
+          "entryToHydration": {
+            "median": 10839.6,
+            "min": 10839.6,
+            "max": 10839.6
+          },
+          "moduleMs": {
+            "median": 4,
+            "min": 4,
+            "max": 4
+          },
+          "routeDataWaitMs": {
+            "median": 3,
+            "min": 3,
+            "max": 3
+          },
+          "webglContextMs": {
+            "median": 15,
+            "min": 15,
+            "max": 15
+          },
+          "sceneMs": {
+            "median": 1127,
+            "min": 1127,
+            "max": 1127
+          },
+          "shaderDirectMs": {
+            "median": 259,
+            "min": 259,
+            "max": 259
+          },
+          "textureUploadMs": {
+            "median": 131,
+            "min": 131,
+            "max": 131
+          },
+          "firstDrawMs": {
+            "median": 741,
+            "min": 741,
+            "max": 741
+          }
+        }
+      },
+      "final": {
+        "n": 1,
+        "metricsMs": {
+          "entryToShell": {
+            "median": 3.6,
+            "min": 3.6,
+            "max": 3.6
+          },
+          "entryToFirstDraw": {
+            "median": 1890.5,
+            "min": 1890.5,
+            "max": 1890.5
+          },
+          "entryToClosed": {
+            "median": 1920.6,
+            "min": 1920.6,
+            "max": 1920.6
+          },
+          "entryToGesture": {
+            "median": 1993.3,
+            "min": 1993.3,
+            "max": 1993.3
+          },
+          "routeToGesture": {
+            "median": 1992.0,
+            "min": 1992.0,
+            "max": 1992.0
+          },
+          "documentToGesture": {
+            "median": 9379.4,
+            "min": 9379.4,
+            "max": 9379.4
+          },
+          "gestureToFeedback": {
+            "median": 39.6,
+            "min": 39.6,
+            "max": 39.6
+          },
+          "clickToSheet": {
+            "median": 143.1,
+            "min": 143.1,
+            "max": 143.1
+          },
+          "clickToPriceObserved": {
+            "median": 192.9,
+            "min": 192.9,
+            "max": 192.9
+          },
+          "entryToHydration": {
+            "median": 13194.7,
+            "min": 13194.7,
+            "max": 13194.7
+          },
+          "moduleMs": {
+            "median": 2,
+            "min": 2,
+            "max": 2
+          },
+          "routeDataWaitMs": {
+            "median": 3,
+            "min": 3,
+            "max": 3
+          },
+          "webglContextMs": {
+            "median": 16,
+            "min": 16,
+            "max": 16
+          },
+          "sceneMs": {
+            "median": 853,
+            "min": 853,
+            "max": 853
+          },
+          "shaderDirectMs": {
+            "median": 637,
+            "min": 637,
+            "max": 637
+          },
+          "textureUploadMs": {
+            "median": 143,
+            "min": 143,
+            "max": 143
+          },
+          "firstDrawMs": {
+            "median": 761,
+            "min": 761,
+            "max": 761
+          }
+        }
+      }
+    },
+    "reopen": {
+      "base": {
+        "n": 3,
+        "metricsMs": {
+          "entryToShell": {
+            "median": 202.5,
+            "min": 176.8,
+            "max": 215.1
+          },
+          "entryToFirstDraw": {
+            "median": 2890.7,
+            "min": 2870.9,
+            "max": 2965.2
+          },
+          "entryToClosed": {
+            "median": 2933.2,
+            "min": 2900.5,
+            "max": 2999.7
+          },
+          "entryToGesture": {
+            "median": 2997.5,
+            "min": 2963.7,
+            "max": 3078.6
+          },
+          "routeToGesture": {
+            "median": 2800.2,
+            "min": 2792.2,
+            "max": 2872.0
+          },
+          "documentToGesture": {
+            "median": 2997.5,
+            "min": 2963.7,
+            "max": 3078.6
+          },
+          "gestureToFeedback": {
+            "median": 30.8,
+            "min": 30.0,
+            "max": 30.8
+          },
+          "clickToSheet": {
+            "median": 130.0,
+            "min": 129.6,
+            "max": 145.2
+          },
+          "clickToPriceObserved": {
+            "median": 179.8,
+            "min": 179.5,
+            "max": 211.1
+          },
+          "entryToHydration": {
+            "median": 12689.8,
+            "min": 11492,
+            "max": 13209.3
+          },
+          "moduleMs": {
+            "median": 37,
+            "min": 34,
+            "max": 48
+          },
+          "dataMs": {
+            "median": 747,
+            "min": 736,
+            "max": 755
+          },
+          "routeDataWaitMs": {
+            "median": 753,
+            "min": 741,
+            "max": 759
+          },
+          "webglContextMs": {
+            "median": 3,
+            "min": 3,
+            "max": 3
+          },
+          "sceneMs": {
+            "median": 1056,
+            "min": 1055,
+            "max": 1060
+          },
+          "shaderDirectMs": {
+            "median": 244,
+            "min": 175,
+            "max": 246
+          },
+          "textureUploadMs": {
+            "median": 132,
+            "min": 126,
+            "max": 139
+          },
+          "firstDrawMs": {
+            "median": 609,
+            "min": 609,
+            "max": 636
+          }
+        }
+      },
+      "final": {
+        "n": 3,
+        "metricsMs": {
+          "entryToShell": {
+            "median": 204.3,
+            "min": 181.3,
+            "max": 209.8
+          },
+          "entryToFirstDraw": {
+            "median": 2619.7,
+            "min": 2618.1,
+            "max": 2636.7
+          },
+          "entryToClosed": {
+            "median": 2652.2,
+            "min": 2650.6,
+            "max": 2668.7
+          },
+          "entryToGesture": {
+            "median": 2715.5,
+            "min": 2713.9,
+            "max": 2735.1
+          },
+          "routeToGesture": {
+            "median": 2536.1,
+            "min": 2511.4,
+            "max": 2538.6
+          },
+          "documentToGesture": {
+            "median": 2715.5,
+            "min": 2713.9,
+            "max": 2735.1
+          },
+          "gestureToFeedback": {
+            "median": 30.3,
+            "min": 29.8,
+            "max": 34.2
+          },
+          "clickToSheet": {
+            "median": 129.1,
+            "min": 129.0,
+            "max": 129.3
+          },
+          "clickToPriceObserved": {
+            "median": 178.7,
+            "min": 178.3,
+            "max": 179.9
+          },
+          "entryToHydration": {
+            "median": 12692.5,
+            "min": 12359.6,
+            "max": 13076.6
+          },
+          "moduleMs": {
+            "median": 28,
+            "min": 26,
+            "max": 30
+          },
+          "dataMs": {
+            "median": 738,
+            "min": 731,
+            "max": 745
+          },
+          "routeDataWaitMs": {
+            "median": 741,
+            "min": 735,
+            "max": 750
+          },
+          "webglContextMs": {
+            "median": 3,
+            "min": 2,
+            "max": 3
+          },
+          "sceneMs": {
+            "median": 804,
+            "min": 764,
+            "max": 806
+          },
+          "shaderDirectMs": {
+            "median": 585,
+            "min": 580,
+            "max": 590
+          },
+          "textureUploadMs": {
+            "median": 142,
+            "min": 139,
+            "max": 146
+          },
+          "firstDrawMs": {
+            "median": 626,
+            "min": 624,
+            "max": 628
+          }
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "scenario": "immediate",
+      "pair": 1,
+      "revision": "base",
+      "tier": "HIGH",
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "viewport": [
+        1366,
+        768
+      ],
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "automaticRecovery": true,
+      "network": "8 Mb/s down, 2 Mb/s up, 35 ms (app and fixture API)",
+      "browser": "158.0.8127.108",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "health": "ready",
+      "metricsMs": {
+        "entryToShell": 6.3,
+        "entryToFirstDraw": 5991.9,
+        "entryToClosed": 6036.0,
+        "entryToGesture": 6104.2,
+        "routeToGesture": 6103.3,
+        "documentToGesture": 7474.1,
+        "gestureToFeedback": 35.4,
+        "clickToSheet": 146.3,
+        "clickToPriceObserved": 178.3,
+        "entryToHydration": 16826.5,
+        "moduleMs": 1287,
+        "dataMs": 1597,
+        "routeDataWaitMs": 1607,
+        "webglContextMs": 3,
+        "sceneMs": 1155,
+        "shaderDirectMs": 113,
+        "textureUploadMs": 127,
+        "firstDrawMs": 720
+      },
+      "resourcesToGesture": {
+        "static": {
+          "requests": 162,
+          "transferBytes": 4785017,
+          "encodedBodyBytes": 4999195,
+          "cachedRequests": 2
+        },
+        "api": {
+          "requests": 35,
+          "transferBytes": 428087,
+          "encodedBodyBytes": 417887,
+          "cachedRequests": 0
+        }
+      },
+      "admissionDocumentMs": [
+        {
+          "endpoint": "fenasoja_session_status",
+          "start": 1033.3,
+          "end": 1073.2
+        },
+        {
+          "endpoint": "user_roles",
+          "start": 1079.3,
+          "end": 1132
+        },
+        {
+          "endpoint": "org_members",
+          "start": 1079.7,
+          "end": 1133.2
+        },
+        {
+          "endpoint": "president_map_scopes",
+          "start": 1327.6,
+          "end": 1404.3
+        },
+        {
+          "endpoint": "president_map_scopes",
+          "start": 1405.1,
+          "end": 1450.8
+        },
+        {
+          "endpoint": "map_projects",
+          "start": 2667.3,
+          "end": 2714.3
+        },
+        {
+          "endpoint": "president_map_scopes",
+          "start": 2723.4,
+          "end": 2772.8
+        },
+        {
+          "endpoint": "commercial_map_revision",
+          "start": 2723.9,
+          "end": 2780.3
+        },
+        {
+          "endpoint": "commercial_map_revision",
+          "start": 4196.8,
+          "end": 4247.4
+        },
+        {
+          "endpoint": "commercial_map_revision",
+          "start": 4357.8,
+          "end": 4410.7
+        }
+      ],
+      "stagesDocumentMs": {
+        "module-requested": 1371,
+        "module-ready": 2657.3,
+        "route-mounted": 2718.8,
+        "renderer-module-ready": 5380.7,
+        "essential-data:start": 2660.9,
+        "essential-data:ok": 4257.8,
+        "critical-scene:start": 5401.9,
+        "critical-scene:end": 6671.9,
+        "compile-direct:start": 6673.1,
+        "compile-direct:end": 7172.4,
+        "webgl-context:start": 5387.6,
+        "webgl-context:end": 5390.8,
+        "texture-upload:start": 7186.1,
+        "texture-upload:end": 7313.4,
+        "first-draw": 7361.8,
+        "first-interactive": 7396.6,
+        "secondary-hydration-complete": 18196.4
+      },
+      "portal": {
+        "entryLinkVisibleMs": 1335,
+        "clickMs": 1369.9,
+        "linkVisibleToClickMs": 34.9,
+        "stagesDocumentMs": {},
+        "mapCanvases": 0,
+        "allCanvases": 0,
+        "resourcesBeforeClick": {
+          "static": {
+            "requests": 43,
+            "transferBytes": 552334,
+            "encodedBodyBytes": 539434,
+            "cachedRequests": 0
+          },
+          "api": {
+            "requests": 10,
+            "transferBytes": 3409,
+            "encodedBodyBytes": 409,
+            "cachedRequests": 0
+          }
+        },
+        "longTasksBeforeClick": []
+      }
+    },
+    {
+      "scenario": "immediate",
+      "pair": 1,
+      "revision": "final",
+      "tier": "HIGH",
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "viewport": [
+        1366,
+        768
+      ],
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "automaticRecovery": false,
+      "network": "8 Mb/s down, 2 Mb/s up, 35 ms (app and fixture API)",
+      "browser": "158.0.8127.108",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "health": "ready",
+      "metricsMs": {
+        "entryToShell": 9.8,
+        "entryToFirstDraw": 5896.2,
+        "entryToClosed": 5931.6,
+        "entryToGesture": 5994.6,
+        "routeToGesture": 5993.0,
+        "documentToGesture": 7730.7,
+        "gestureToFeedback": 30.9,
+        "clickToSheet": 146.5,
+        "clickToPriceObserved": 196.5,
+        "entryToHydration": 16289.9,
+        "moduleMs": 3116,
+        "dataMs": 875,
+        "routeDataWaitMs": 884,
+        "webglContextMs": 3,
+        "sceneMs": 842,
+        "shaderDirectMs": 627,
+        "textureUploadMs": 147,
+        "firstDrawMs": 761
+      },
+      "resourcesToGesture": {
+        "static": {
+          "requests": 163,
+          "transferBytes": 4783491,
+          "encodedBodyBytes": 4997369,
+          "cachedRequests": 2
+        },
+        "api": {
+          "requests": 35,
+          "transferBytes": 428409,
+          "encodedBodyBytes": 417909,
+          "cachedRequests": 0
+        }
+      },
+      "admissionDocumentMs": [
+        {
+          "endpoint": "fenasoja_session_status",
+          "start": 973.4,
+          "end": 1019.7
+        },
+        {
+          "endpoint": "user_roles",
+          "start": 1025.3,
+          "end": 1078.1
+        },
+        {
+          "endpoint": "org_members",
+          "start": 1025.7,
+          "end": 1079.3
+        },
+        {
+          "endpoint": "president_map_scopes",
+          "start": 1261.4,
+          "end": 1321
+        },
+        {
+          "endpoint": "president_map_scopes",
+          "start": 1776.7,
+          "end": 1824.9
+        },
+        {
+          "endpoint": "map_projects",
+          "start": 4862.7,
+          "end": 4904.2
+        },
+        {
+          "endpoint": "president_map_scopes",
+          "start": 4914.6,
+          "end": 4965.7
+        },
+        {
+          "endpoint": "commercial_map_revision",
+          "start": 4915,
+          "end": 4968.8
+        },
+        {
+          "endpoint": "commercial_map_revision",
+          "start": 5679.4,
+          "end": 5723.8
+        },
+        {
+          "endpoint": "commercial_map_revision",
+          "start": 5824.5,
+          "end": 5873.8
+        }
+      ],
+      "stagesDocumentMs": {
+        "module-requested": 1737.9,
+        "module-ready": 4853.7,
+        "route-mounted": 4910.6,
+        "renderer-module-ready": 5927.9,
+        "essential-data:start": 4857.5,
+        "essential-data:ok": 5732.8,
+        "critical-scene:start": 5945.9,
+        "critical-scene:end": 6788.2,
+        "compile-direct:start": 6790.4,
+        "compile-direct:end": 7417.5,
+        "webgl-context:start": 5933.5,
+        "webgl-context:end": 5936.3,
+        "texture-upload:start": 7431,
+        "texture-upload:end": 7578.3,
+        "first-draw": 7632.3,
+        "first-interactive": 7659.5,
+        "secondary-hydration-complete": 18026
+      },
+      "portal": {
+        "entryLinkVisibleMs": 1339.9,
+        "clickMs": 1736.1,
+        "linkVisibleToClickMs": 396.2,
+        "stagesDocumentMs": {},
+        "mapCanvases": 0,
+        "allCanvases": 0,
+        "resourcesBeforeClick": {
+          "static": {
+            "requests": 49,
+            "transferBytes": 654619,
+            "encodedBodyBytes": 639919,
+            "cachedRequests": 0
+          },
+          "api": {
+            "requests": 13,
+            "transferBytes": 4456,
+            "encodedBodyBytes": 556,
+            "cachedRequests": 0
+          }
+        },
+        "longTasksBeforeClick": []
+      }
+    },
+    {
+      "scenario": "prewarmed",
+      "pair": 1,
+      "revision": "base",
+      "tier": "HIGH",
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "viewport": [
+        1366,
+        768
+      ],
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "automaticRecovery": true,
+      "network": "8 Mb/s down, 2 Mb/s up, 35 ms (app and fixture API)",
+      "browser": "158.0.8127.108",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "health": "ready",
+      "metricsMs": {
+        "entryToShell": 6.1,
+        "entryToFirstDraw": 2150.6,
+        "entryToClosed": 2181.2,
+        "entryToGesture": 2249.3,
+        "routeToGesture": 2247.3,
+        "documentToGesture": 10475.7,
+        "gestureToFeedback": 34.3,
+        "clickToSheet": 128.3,
+        "clickToPriceObserved": 179.2,
+        "entryToHydration": 10839.6,
+        "moduleMs": 4,
+        "dataMs": null,
+        "routeDataWaitMs": 3,
+        "webglContextMs": 15,
+        "sceneMs": 1127,
+        "shaderDirectMs": 259,
+        "textureUploadMs": 131,
+        "firstDrawMs": 741
+      },
+      "resourcesToGesture": {
+        "static": {
+          "requests": 177,
+          "transferBytes": 5328849,
+          "encodedBodyBytes": 5783507,
+          "cachedRequests": 3
+        },
+        "api": {
+          "requests": 35,
+          "transferBytes": 428409,
+          "encodedBodyBytes": 417909,
+          "cachedRequests": 0
+        }
+      },
+      "admissionDocumentMs": [
+        {
+          "endpoint": "fenasoja_session_status",
+          "start": 1844.3,
+          "end": 1891.3
+        },
+        {
+          "endpoint": "user_roles",
+          "start": 1897.6,
+          "end": 1945.8
+        },
+        {
+          "endpoint": "org_members",
+          "start": 1898.3,
+          "end": 1947
+        },
+        {
+          "endpoint": "president_map_scopes",
+          "start": 2130.4,
+          "end": 2187.3
+        },
+        {
+          "endpoint": "map_projects",
+          "start": 6139,
+          "end": 6184.7
+        },
+        {
+          "endpoint": "commercial_map_revision",
+          "start": 6189.6,
+          "end": 6235.4
+        },
+        {
+          "endpoint": "commercial_map_revision",
+          "start": 7252.9,
+          "end": 7296.4
+        },
+        {
+          "endpoint": "president_map_scopes",
+          "start": 8270.7,
+          "end": 8317.7
+        },
+        {
+          "endpoint": "president_map_scopes",
+          "start": 8425.2,
+          "end": 8473.4
+        },
+        {
+          "endpoint": "commercial_map_revision",
+          "start": 9814.7,
+          "end": 9862.7
+        }
+      ],
+      "stagesDocumentMs": {
+        "module-requested": 8228.5,
+        "module-ready": 8232.4,
+        "route-mounted": 8389.8,
+        "renderer-module-ready": 8396.4,
+        "critical-scene:start": 8426.8,
+        "critical-scene:end": 9817.5,
+        "compile-direct:start": 9818.7,
+        "compile-direct:end": 10189.3,
+        "webgl-context:start": 8403.9,
+        "webgl-context:end": 8419.4,
+        "texture-upload:start": 10203.2,
+        "texture-upload:end": 10333.8,
+        "first-draw": 10377,
+        "first-interactive": 10398.4,
+        "secondary-hydration-complete": 19066
+      },
+      "portal": {
+        "entryLinkVisibleMs": 2354.1,
+        "clickMs": 8226.4,
+        "linkVisibleToClickMs": 5872.3,
+        "stagesDocumentMs": {
+          "start": 2217.8,
+          "modules:start": 2217.8,
+          "modules": 6135.3,
+          "data:start": 6137.8,
+          "data": 7299.9,
+          "cpu:start": 7318.1,
+          "cpu": 7850.3,
+          "assets:start": 7883.4,
+          "assets": 8174.1,
+          "complete": 8174.1
+        },
+        "mapCanvases": 0,
+        "allCanvases": 1,
+        "resourcesBeforeClick": {
+          "static": {
+            "requests": 169,
+            "transferBytes": 5311692,
+            "encodedBodyBytes": 5260992,
+            "cachedRequests": 0
+          },
+          "api": {
+            "requests": 29,
+            "transferBytes": 426444,
+            "encodedBodyBytes": 417744,
+            "cachedRequests": 0
+          }
+        },
+        "longTasksBeforeClick": [
+          [
+            7184.3,
+            62
+          ]
+        ]
+      }
+    },
+    {
+      "scenario": "prewarmed",
+      "pair": 1,
+      "revision": "final",
+      "tier": "HIGH",
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "viewport": [
+        1366,
+        768
+      ],
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "automaticRecovery": false,
+      "network": "8 Mb/s down, 2 Mb/s up, 35 ms (app and fixture API)",
+      "browser": "158.0.8127.108",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "health": "ready",
+      "metricsMs": {
+        "entryToShell": 3.6,
+        "entryToFirstDraw": 1890.5,
+        "entryToClosed": 1920.6,
+        "entryToGesture": 1993.3,
+        "routeToGesture": 1992.0,
+        "documentToGesture": 9379.4,
+        "gestureToFeedback": 39.6,
+        "clickToSheet": 143.1,
+        "clickToPriceObserved": 192.9,
+        "entryToHydration": 13194.7,
+        "moduleMs": 2,
+        "dataMs": null,
+        "routeDataWaitMs": 3,
+        "webglContextMs": 16,
+        "sceneMs": 853,
+        "shaderDirectMs": 637,
+        "textureUploadMs": 143,
+        "firstDrawMs": 761
+      },
+      "resourcesToGesture": {
+        "static": {
+          "requests": 178,
+          "transferBytes": 5327323,
+          "encodedBodyBytes": 5781681,
+          "cachedRequests": 3
+        },
+        "api": {
+          "requests": 34,
+          "transferBytes": 428087,
+          "encodedBodyBytes": 417887,
+          "cachedRequests": 0
+        }
+      },
+      "admissionDocumentMs": [
+        {
+          "endpoint": "fenasoja_session_status",
+          "start": 1070.8,
+          "end": 1111.1
+        },
+        {
+          "endpoint": "user_roles",
+          "start": 1117.9,
+          "end": 1163.9
+        },
+        {
+          "endpoint": "org_members",
+          "start": 1118.3,
+          "end": 1165.2
+        },
+        {
+          "endpoint": "president_map_scopes",
+          "start": 1351.2,
+          "end": 1405.2
+        },
+        {
+          "endpoint": "map_projects",
+          "start": 5349.4,
+          "end": 5393.5
+        },
+        {
+          "endpoint": "commercial_map_revision",
+          "start": 5398.1,
+          "end": 5446.2
+        },
+        {
+          "endpoint": "commercial_map_revision",
+          "start": 6432.4,
+          "end": 6473.9
+        },
+        {
+          "endpoint": "president_map_scopes",
+          "start": 7428.6,
+          "end": 7475.3
+        },
+        {
+          "endpoint": "commercial_map_revision",
+          "start": 7581.9,
+          "end": 7625.4
+        }
+      ],
+      "stagesDocumentMs": {
+        "module-requested": 7387.5,
+        "module-ready": 7389.7,
+        "route-mounted": 7545.4,
+        "renderer-module-ready": 7553.6,
+        "critical-scene:start": 7583.4,
+        "critical-scene:end": 8435.9,
+        "compile-direct:start": 8437.9,
+        "compile-direct:end": 9075.1,
+        "webgl-context:start": 7559.8,
+        "webgl-context:end": 7575.7,
+        "texture-upload:start": 9089,
+        "texture-upload:end": 9231.6,
+        "first-draw": 9276.6,
+        "first-interactive": 9297.9,
+        "secondary-hydration-complete": 20580.8
+      },
+      "portal": {
+        "entryLinkVisibleMs": 1352.3,
+        "clickMs": 7386.1,
+        "linkVisibleToClickMs": 6033.8,
+        "stagesDocumentMs": {
+          "start": 1433.2,
+          "modules:start": 1433.3,
+          "modules": 5342,
+          "data:start": 5347.9,
+          "data": 6477.4,
+          "cpu:start": 6499.2,
+          "cpu": 7016.5,
+          "assets:start": 7048,
+          "assets": 7334.9,
+          "complete": 7334.9
+        },
+        "mapCanvases": 0,
+        "allCanvases": 1,
+        "resourcesBeforeClick": {
+          "static": {
+            "requests": 170,
+            "transferBytes": 5310166,
+            "encodedBodyBytes": 5259166,
+            "cachedRequests": 0
+          },
+          "api": {
+            "requests": 29,
+            "transferBytes": 426444,
+            "encodedBodyBytes": 417744,
+            "cachedRequests": 0
+          }
+        },
+        "longTasksBeforeClick": [
+          [
+            5947.5,
+            147
+          ],
+          [
+            6364,
+            60
+          ],
+          [
+            7164,
+            94
+          ]
+        ]
+      }
+    },
+    {
+      "scenario": "reopen",
+      "pair": 1,
+      "revision": "base",
+      "tier": "HIGH",
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "viewport": [
+        1366,
+        768
+      ],
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "automaticRecovery": true,
+      "network": "8 Mb/s down, 2 Mb/s up, 35 ms (app and fixture API)",
+      "browser": "158.0.8127.108",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "health": "ready",
+      "metricsMs": {
+        "entryToShell": 215.1,
+        "entryToFirstDraw": 2965.2,
+        "entryToClosed": 2999.7,
+        "entryToGesture": 3078.6,
+        "routeToGesture": 2872.0,
+        "documentToGesture": 3078.6,
+        "gestureToFeedback": 30.0,
+        "clickToSheet": 145.2,
+        "clickToPriceObserved": 211.1,
+        "entryToHydration": 12689.8,
+        "moduleMs": 48,
+        "dataMs": 755,
+        "routeDataWaitMs": 759,
+        "webglContextMs": 3,
+        "sceneMs": 1056,
+        "shaderDirectMs": 175,
+        "textureUploadMs": 139,
+        "firstDrawMs": 636
+      },
+      "resourcesToGesture": {
+        "static": {
+          "requests": 140,
+          "transferBytes": 0,
+          "encodedBodyBytes": 2284794,
+          "cachedRequests": 140
+        },
+        "api": {
+          "requests": 32,
+          "transferBytes": 427438,
+          "encodedBodyBytes": 417838,
+          "cachedRequests": 0
+        }
+      },
+      "admissionDocumentMs": [
+        {
+          "endpoint": "fenasoja_session_status",
+          "start": 119.3,
+          "end": 164.4
+        },
+        {
+          "endpoint": "user_roles",
+          "start": 166.3,
+          "end": 203.5
+        },
+        {
+          "endpoint": "org_members",
+          "start": 166.6,
+          "end": 205.4
+        },
+        {
+          "endpoint": "president_map_scopes",
+          "start": 271.9,
+          "end": 317.5
+        },
+        {
+          "endpoint": "map_projects",
+          "start": 280.2,
+          "end": 359.7
+        },
+        {
+          "endpoint": "president_map_scopes",
+          "start": 364.7,
+          "end": 415.1
+        },
+        {
+          "endpoint": "commercial_map_revision",
+          "start": 420,
+          "end": 464.3
+        },
+        {
+          "endpoint": "commercial_map_revision",
+          "start": 958,
+          "end": 1007.5
+        },
+        {
+          "endpoint": "commercial_map_revision",
+          "start": 1109.8,
+          "end": 1150.4
+        }
+      ],
+      "stagesDocumentMs": {
+        "module-requested": 206.7,
+        "module-ready": 255.1,
+        "route-mounted": 361.8,
+        "renderer-module-ready": 1091.8,
+        "essential-data:start": 257.3,
+        "essential-data:ok": 1012.6,
+        "critical-scene:start": 1111,
+        "critical-scene:end": 2428.2,
+        "compile-direct:start": 2429.3,
+        "compile-direct:end": 2777.5,
+        "webgl-context:start": 1102.4,
+        "webgl-context:end": 1104.8,
+        "texture-upload:start": 2784.5,
+        "texture-upload:end": 2923.5,
+        "first-draw": 2965.2,
+        "first-interactive": 2990.5,
+        "secondary-hydration-complete": 12689.8
+      },
+      "beforeReload": {
+        "closed": 5490.7,
+        "hydrated": 13000.2,
+        "mapCanvases": 1,
+        "completedRequests": 183,
+        "transferBytes": 3496913
+      }
+    },
+    {
+      "scenario": "reopen",
+      "pair": 1,
+      "revision": "final",
+      "tier": "HIGH",
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "viewport": [
+        1366,
+        768
+      ],
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "automaticRecovery": false,
+      "network": "8 Mb/s down, 2 Mb/s up, 35 ms (app and fixture API)",
+      "browser": "158.0.8127.108",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "health": "ready",
+      "metricsMs": {
+        "entryToShell": 204.3,
+        "entryToFirstDraw": 2636.7,
+        "entryToClosed": 2668.7,
+        "entryToGesture": 2735.1,
+        "routeToGesture": 2536.1,
+        "documentToGesture": 2735.1,
+        "gestureToFeedback": 34.2,
+        "clickToSheet": 129.0,
+        "clickToPriceObserved": 178.7,
+        "entryToHydration": 12359.6,
+        "moduleMs": 26,
+        "dataMs": 738,
+        "routeDataWaitMs": 741,
+        "webglContextMs": 3,
+        "sceneMs": 806,
+        "shaderDirectMs": 580,
+        "textureUploadMs": 146,
+        "firstDrawMs": 628
+      },
+      "resourcesToGesture": {
+        "static": {
+          "requests": 141,
+          "transferBytes": 0,
+          "encodedBodyBytes": 2283101,
+          "cachedRequests": 141
+        },
+        "api": {
+          "requests": 32,
+          "transferBytes": 427438,
+          "encodedBodyBytes": 417838,
+          "cachedRequests": 0
+        }
+      },
+      "admissionDocumentMs": [
+        {
+          "endpoint": "fenasoja_session_status",
+          "start": 114.3,
+          "end": 154.3
+        },
+        {
+          "endpoint": "user_roles",
+          "start": 156.1,
+          "end": 196.1
+        },
+        {
+          "endpoint": "org_members",
+          "start": 156.4,
+          "end": 198
+        },
+        {
+          "endpoint": "president_map_scopes",
+          "start": 243.3,
+          "end": 289.2
+        },
+        {
+          "endpoint": "map_projects",
+          "start": 244.9,
+          "end": 325.4
+        },
+        {
+          "endpoint": "president_map_scopes",
+          "start": 330.4,
+          "end": 371.5
+        },
+        {
+          "endpoint": "commercial_map_revision",
+          "start": 383.3,
+          "end": 427.1
+        },
+        {
+          "endpoint": "commercial_map_revision",
+          "start": 915.1,
+          "end": 961.3
+        },
+        {
+          "endpoint": "commercial_map_revision",
+          "start": 1050,
+          "end": 1092
+        }
+      ],
+      "stagesDocumentMs": {
+        "module-requested": 199,
+        "module-ready": 225.1,
+        "route-mounted": 327.1,
+        "renderer-module-ready": 1034.4,
+        "essential-data:start": 227.3,
+        "essential-data:ok": 964.9,
+        "critical-scene:start": 1051.2,
+        "critical-scene:end": 1856.7,
+        "compile-direct:start": 1858.5,
+        "compile-direct:end": 2438.3,
+        "webgl-context:start": 1040.3,
+        "webgl-context:end": 1043.6,
+        "texture-upload:start": 2447.7,
+        "texture-upload:end": 2593.6,
+        "first-draw": 2636.7,
+        "first-interactive": 2659.8,
+        "secondary-hydration-complete": 12359.6
+      },
+      "beforeReload": {
+        "closed": 5439.1,
+        "hydrated": 13896.8,
+        "mapCanvases": 1,
+        "completedRequests": 184,
+        "transferBytes": 3495556
+      }
+    },
+    {
+      "scenario": "reopen",
+      "pair": 2,
+      "revision": "base",
+      "tier": "HIGH",
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "viewport": [
+        1366,
+        768
+      ],
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "automaticRecovery": true,
+      "network": "8 Mb/s down, 2 Mb/s up, 35 ms (app and fixture API)",
+      "browser": "158.0.8127.108",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "health": "ready",
+      "metricsMs": {
+        "entryToShell": 202.5,
+        "entryToFirstDraw": 2890.7,
+        "entryToClosed": 2933.2,
+        "entryToGesture": 2997.5,
+        "routeToGesture": 2800.2,
+        "documentToGesture": 2997.5,
+        "gestureToFeedback": 30.8,
+        "clickToSheet": 129.6,
+        "clickToPriceObserved": 179.5,
+        "entryToHydration": 13209.3,
+        "moduleMs": 34,
+        "dataMs": 736,
+        "routeDataWaitMs": 741,
+        "webglContextMs": 3,
+        "sceneMs": 1060,
+        "shaderDirectMs": 244,
+        "textureUploadMs": 132,
+        "firstDrawMs": 609
+      },
+      "resourcesToGesture": {
+        "static": {
+          "requests": 140,
+          "transferBytes": 0,
+          "encodedBodyBytes": 2284794,
+          "cachedRequests": 140
+        },
+        "api": {
+          "requests": 32,
+          "transferBytes": 427438,
+          "encodedBodyBytes": 417838,
+          "cachedRequests": 0
+        }
+      },
+      "admissionDocumentMs": [
+        {
+          "endpoint": "fenasoja_session_status",
+          "start": 112.8,
+          "end": 154
+        },
+        {
+          "endpoint": "user_roles",
+          "start": 155.7,
+          "end": 194.4
+        },
+        {
+          "endpoint": "org_members",
+          "start": 155.9,
+          "end": 196.2
+        },
+        {
+          "endpoint": "president_map_scopes",
+          "start": 249.2,
+          "end": 293.4
+        },
+        {
+          "endpoint": "map_projects",
+          "start": 250.6,
+          "end": 330.8
+        },
+        {
+          "endpoint": "president_map_scopes",
+          "start": 335.4,
+          "end": 377.3
+        },
+        {
+          "endpoint": "commercial_map_revision",
+          "start": 389.7,
+          "end": 431.5
+        },
+        {
+          "endpoint": "commercial_map_revision",
+          "start": 922.1,
+          "end": 964
+        },
+        {
+          "endpoint": "commercial_map_revision",
+          "start": 1067,
+          "end": 1106.3
+        }
+      ],
+      "stagesDocumentMs": {
+        "module-requested": 197.3,
+        "module-ready": 231.4,
+        "route-mounted": 333,
+        "renderer-module-ready": 1051,
+        "essential-data:start": 233.5,
+        "essential-data:ok": 969.4,
+        "critical-scene:start": 1067.9,
+        "critical-scene:end": 2382.4,
+        "compile-direct:start": 2383.4,
+        "compile-direct:end": 2702.9,
+        "webgl-context:start": 1056.6,
+        "webgl-context:end": 1059.7,
+        "texture-upload:start": 2711.3,
+        "texture-upload:end": 2843.2,
+        "first-draw": 2890.7,
+        "first-interactive": 2926.3,
+        "secondary-hydration-complete": 13209.3
+      },
+      "beforeReload": {
+        "closed": 5450.5,
+        "hydrated": 13292.9,
+        "mapCanvases": 1,
+        "completedRequests": 183,
+        "transferBytes": 3496913
+      }
+    },
+    {
+      "scenario": "reopen",
+      "pair": 2,
+      "revision": "final",
+      "tier": "HIGH",
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "viewport": [
+        1366,
+        768
+      ],
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "automaticRecovery": false,
+      "network": "8 Mb/s down, 2 Mb/s up, 35 ms (app and fixture API)",
+      "browser": "158.0.8127.108",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "health": "ready",
+      "metricsMs": {
+        "entryToShell": 181.3,
+        "entryToFirstDraw": 2618.1,
+        "entryToClosed": 2650.6,
+        "entryToGesture": 2713.9,
+        "routeToGesture": 2538.6,
+        "documentToGesture": 2713.9,
+        "gestureToFeedback": 30.3,
+        "clickToSheet": 129.3,
+        "clickToPriceObserved": 179.9,
+        "entryToHydration": 12692.5,
+        "moduleMs": 30,
+        "dataMs": 731,
+        "routeDataWaitMs": 735,
+        "webglContextMs": 2,
+        "sceneMs": 804,
+        "shaderDirectMs": 590,
+        "textureUploadMs": 139,
+        "firstDrawMs": 626
+      },
+      "resourcesToGesture": {
+        "static": {
+          "requests": 141,
+          "transferBytes": 0,
+          "encodedBodyBytes": 2283101,
+          "cachedRequests": 141
+        },
+        "api": {
+          "requests": 32,
+          "transferBytes": 427438,
+          "encodedBodyBytes": 417838,
+          "cachedRequests": 0
+        }
+      },
+      "admissionDocumentMs": [
+        {
+          "endpoint": "fenasoja_session_status",
+          "start": 83.7,
+          "end": 130.4
+        },
+        {
+          "endpoint": "user_roles",
+          "start": 132.3,
+          "end": 172.4
+        },
+        {
+          "endpoint": "org_members",
+          "start": 132.5,
+          "end": 174.1
+        },
+        {
+          "endpoint": "president_map_scopes",
+          "start": 222,
+          "end": 266.8
+        },
+        {
+          "endpoint": "map_projects",
+          "start": 223.2,
+          "end": 303.1
+        },
+        {
+          "endpoint": "president_map_scopes",
+          "start": 306.1,
+          "end": 354
+        },
+        {
+          "endpoint": "commercial_map_revision",
+          "start": 360.3,
+          "end": 406.4
+        },
+        {
+          "endpoint": "commercial_map_revision",
+          "start": 891.7,
+          "end": 934.5
+        },
+        {
+          "endpoint": "commercial_map_revision",
+          "start": 1027.2,
+          "end": 1071
+        }
+      ],
+      "stagesDocumentMs": {
+        "module-requested": 175.3,
+        "module-ready": 205.1,
+        "route-mounted": 303.3,
+        "renderer-module-ready": 1013.6,
+        "essential-data:start": 207.2,
+        "essential-data:ok": 938.4,
+        "critical-scene:start": 1028.3,
+        "critical-scene:end": 1832.6,
+        "compile-direct:start": 1834.5,
+        "compile-direct:end": 2424.9,
+        "webgl-context:start": 1019.2,
+        "webgl-context:end": 1021.6,
+        "texture-upload:start": 2437.8,
+        "texture-upload:end": 2576.7,
+        "first-draw": 2618.1,
+        "first-interactive": 2643.3,
+        "secondary-hydration-complete": 12692.5
+      },
+      "beforeReload": {
+        "closed": 5224.8,
+        "hydrated": 13299.4,
+        "mapCanvases": 1,
+        "completedRequests": 184,
+        "transferBytes": 3495556
+      }
+    },
+    {
+      "scenario": "reopen",
+      "pair": 3,
+      "revision": "base",
+      "tier": "HIGH",
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "viewport": [
+        1366,
+        768
+      ],
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "automaticRecovery": true,
+      "network": "8 Mb/s down, 2 Mb/s up, 35 ms (app and fixture API)",
+      "browser": "158.0.8127.108",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "health": "ready",
+      "metricsMs": {
+        "entryToShell": 176.8,
+        "entryToFirstDraw": 2870.9,
+        "entryToClosed": 2900.5,
+        "entryToGesture": 2963.7,
+        "routeToGesture": 2792.2,
+        "documentToGesture": 2963.7,
+        "gestureToFeedback": 30.8,
+        "clickToSheet": 130.0,
+        "clickToPriceObserved": 179.8,
+        "entryToHydration": 11492,
+        "moduleMs": 37,
+        "dataMs": 747,
+        "routeDataWaitMs": 753,
+        "webglContextMs": 3,
+        "sceneMs": 1055,
+        "shaderDirectMs": 246,
+        "textureUploadMs": 126,
+        "firstDrawMs": 609
+      },
+      "resourcesToGesture": {
+        "static": {
+          "requests": 140,
+          "transferBytes": 0,
+          "encodedBodyBytes": 2284794,
+          "cachedRequests": 140
+        },
+        "api": {
+          "requests": 32,
+          "transferBytes": 427438,
+          "encodedBodyBytes": 417838,
+          "cachedRequests": 0
+        }
+      },
+      "admissionDocumentMs": [
+        {
+          "endpoint": "fenasoja_session_status",
+          "start": 84.8,
+          "end": 126.4
+        },
+        {
+          "endpoint": "user_roles",
+          "start": 128.2,
+          "end": 168.7
+        },
+        {
+          "endpoint": "org_members",
+          "start": 128.5,
+          "end": 170.4
+        },
+        {
+          "endpoint": "president_map_scopes",
+          "start": 225.4,
+          "end": 269.2
+        },
+        {
+          "endpoint": "map_projects",
+          "start": 227,
+          "end": 312.7
+        },
+        {
+          "endpoint": "president_map_scopes",
+          "start": 316.8,
+          "end": 360.6
+        },
+        {
+          "endpoint": "commercial_map_revision",
+          "start": 371.8,
+          "end": 417.4
+        },
+        {
+          "endpoint": "commercial_map_revision",
+          "start": 905.4,
+          "end": 951.7
+        },
+        {
+          "endpoint": "commercial_map_revision",
+          "start": 1052.4,
+          "end": 1092.5
+        }
+      ],
+      "stagesDocumentMs": {
+        "module-requested": 171.5,
+        "module-ready": 208.3,
+        "route-mounted": 314.4,
+        "renderer-module-ready": 1039.4,
+        "essential-data:start": 210.3,
+        "essential-data:ok": 957.4,
+        "critical-scene:start": 1052.8,
+        "critical-scene:end": 2365.8,
+        "compile-direct:start": 2366.9,
+        "compile-direct:end": 2690.9,
+        "webgl-context:start": 1044.9,
+        "webgl-context:end": 1047.4,
+        "texture-upload:start": 2699.8,
+        "texture-upload:end": 2826.1,
+        "first-draw": 2870.9,
+        "first-interactive": 2892.2,
+        "secondary-hydration-complete": 11492
+      },
+      "beforeReload": {
+        "closed": 5489.6,
+        "hydrated": 14715.8,
+        "mapCanvases": 1,
+        "completedRequests": 183,
+        "transferBytes": 3496913
+      }
+    },
+    {
+      "scenario": "reopen",
+      "pair": 3,
+      "revision": "final",
+      "tier": "HIGH",
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ],
+      "viewport": [
+        1366,
+        768
+      ],
+      "inventory": {
+        "entities": 1578,
+        "presentedEntities": 376,
+        "lots": 1466,
+        "commercialTrees": 274,
+        "presentedCommercialTrees": 274
+      },
+      "automaticRecovery": false,
+      "network": "8 Mb/s down, 2 Mb/s up, 35 ms (app and fixture API)",
+      "browser": "158.0.8127.108",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "health": "ready",
+      "metricsMs": {
+        "entryToShell": 209.8,
+        "entryToFirstDraw": 2619.7,
+        "entryToClosed": 2652.2,
+        "entryToGesture": 2715.5,
+        "routeToGesture": 2511.4,
+        "documentToGesture": 2715.5,
+        "gestureToFeedback": 29.8,
+        "clickToSheet": 129.1,
+        "clickToPriceObserved": 178.3,
+        "entryToHydration": 13076.6,
+        "moduleMs": 28,
+        "dataMs": 745,
+        "routeDataWaitMs": 750,
+        "webglContextMs": 3,
+        "sceneMs": 764,
+        "shaderDirectMs": 585,
+        "textureUploadMs": 142,
+        "firstDrawMs": 624
+      },
+      "resourcesToGesture": {
+        "static": {
+          "requests": 141,
+          "transferBytes": 0,
+          "encodedBodyBytes": 2283101,
+          "cachedRequests": 141
+        },
+        "api": {
+          "requests": 32,
+          "transferBytes": 427438,
+          "encodedBodyBytes": 417838,
+          "cachedRequests": 0
+        }
+      },
+      "admissionDocumentMs": [
+        {
+          "endpoint": "fenasoja_session_status",
+          "start": 110.2,
+          "end": 157.9
+        },
+        {
+          "endpoint": "user_roles",
+          "start": 160.3,
+          "end": 201.5
+        },
+        {
+          "endpoint": "org_members",
+          "start": 160.6,
+          "end": 202.9
+        },
+        {
+          "endpoint": "president_map_scopes",
+          "start": 249.6,
+          "end": 297.2
+        },
+        {
+          "endpoint": "map_projects",
+          "start": 252.9,
+          "end": 336.4
+        },
+        {
+          "endpoint": "president_map_scopes",
+          "start": 340.4,
+          "end": 384.3
+        },
+        {
+          "endpoint": "commercial_map_revision",
+          "start": 393.4,
+          "end": 439.8
+        },
+        {
+          "endpoint": "commercial_map_revision",
+          "start": 926,
+          "end": 973.8
+        },
+        {
+          "endpoint": "commercial_map_revision",
+          "start": 1075.8,
+          "end": 1120.7
+        }
+      ],
+      "stagesDocumentMs": {
+        "module-requested": 204.2,
+        "module-ready": 232.4,
+        "route-mounted": 338,
+        "renderer-module-ready": 1062.2,
+        "essential-data:start": 234.6,
+        "essential-data:ok": 979.5,
+        "critical-scene:start": 1076.3,
+        "critical-scene:end": 1840,
+        "compile-direct:start": 1841.9,
+        "compile-direct:end": 2426.4,
+        "webgl-context:start": 1067.9,
+        "webgl-context:end": 1070.6,
+        "texture-upload:start": 2435.7,
+        "texture-upload:end": 2578,
+        "first-draw": 2619.7,
+        "first-interactive": 2644.1,
+        "secondary-hydration-complete": 13076.6
+      },
+      "beforeReload": {
+        "closed": 5261.6,
+        "hydrated": 13219.7,
+        "mapCanvases": 1,
+        "completedRequests": 184,
+        "transferBytes": 3495556
+      }
+    }
+  ],
+  "syntheticSpaReopen": {
+    "method": "separate /__dev fixture, ordinary SPA unmount and remount of the renderer, local session, unthrottled loopback, one per revision",
+    "base": {
+      "beforeClickCanvases": 0,
+      "identity": {
+        "canvasMounts": 2,
+        "rendererCreates": 2,
+        "activeCanvases": 1
+      },
+      "viewport": [
+        1440,
+        900
+      ],
+      "dpr": 1,
+      "buffer": [
+        1440,
+        772
+      ],
+      "tier": "HIGH",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "contextLosses": 0,
+      "clickToInteractive": 1912.2,
+      "clickToGesture": 2016.8,
+      "gestureToFeedback": 31.9,
+      "cameraChanged": true,
+      "clickToFullyHydratedObserved": 10367.5
+    },
+    "final": {
+      "beforeClickCanvases": 0,
+      "identity": {
+        "canvasMounts": 2,
+        "rendererCreates": 2,
+        "activeCanvases": 1
+      },
+      "viewport": [
+        1440,
+        900
+      ],
+      "dpr": 1,
+      "buffer": [
+        1440,
+        772
+      ],
+      "tier": "HIGH",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "contextLosses": 0,
+      "clickToInteractive": 1537.7,
+      "clickToGesture": 1632.8,
+      "gestureToFeedback": 30.6,
+      "cameraChanged": true,
+      "clickToFullyHydratedObserved": 9950.6
+    }
+  }
+}
