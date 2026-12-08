@@ -483,10 +483,8 @@ export function resolveCommercialMapEnvironmentLayout(
   const safeMaximumDistance = Number.isFinite(safeCameraMaxDistance)
     ? Math.max(1, safeCameraMaxDistance)
     : diagonal;
-  const fogNear = Math.max(
-    diagonal * fogNearRatio,
-    safeMaximumDistance + boundingSphereRadius * fog.mapClearanceRatio,
-  );
+  const mapClearDistance = safeMaximumDistance + boundingSphereRadius * fog.mapClearanceRatio;
+  const fogNear = Math.max(diagonal * fogNearRatio, mapClearDistance);
 
   return {
     outerGroundSize: Math.max(
@@ -503,6 +501,11 @@ export function resolveCommercialMapEnvironmentLayout(
     ),
     fogNear,
     fogFar: fogNear + diagonal * fogDepthRatio,
+    // At the grazing angle the hard far clip can cross the pasture before the
+    // classic fog reaches the sky color. Keep the complete cadastral sphere
+    // clear and finish the natural aerial perspective inside that clip.
+    naturalFogNear: mapClearDistance,
+    naturalFogFar: mapClearDistance + diagonal * 2.25,
     sunDistance: Math.max(
       COMMERCIAL_MAP_ENVIRONMENT_CONFIG.solar.minimumDistance,
       diagonal * COMMERCIAL_MAP_ENVIRONMENT_CONFIG.solar.distanceRatio,

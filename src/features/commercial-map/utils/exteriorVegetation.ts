@@ -6,14 +6,19 @@ export function createExteriorTree(species: number, detail: boolean | "far") {
   const detailed = detail === true;
   const far = detail === "far";
   const pieces: THREE.BufferGeometry[] = [];
-  const add = (g: THREE.BufferGeometry, hex: string) => {
+  const add = (g: THREE.BufferGeometry, hex: string, foliage = false) => {
     const flat = g.index ? g.toNonIndexed() : g;
     if (flat !== g) g.dispose();
     flat.deleteAttribute("uv");
     const colors: number[] = [],
       color = new THREE.Color(hex);
-    for (let i = 0; i < flat.getAttribute("position").count; i++)
-      colors.push(color.r, color.g, color.b);
+    const positions = flat.getAttribute("position");
+    for (let i = 0; i < positions.count; i++) {
+      // Outer leaves receive more skylight. Bake this low-frequency pigment
+      // change into the existing colors so the three LODs agree on crown depth.
+      const top = foliage ? THREE.MathUtils.smoothstep(positions.getY(i), .40, .98) : 0;
+      colors.push(color.r * (1 + top * .37), color.g * (1 + top * .24), color.b * (1 + top * .08));
+    }
     flat.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
     pieces.push(flat);
   };
@@ -35,7 +40,7 @@ export function createExteriorTree(species: number, detail: boolean | "far") {
       p.setXYZ(i, x * 0.87 * lobe, 0.69 + y * 0.3, z * 0.83 * lobe);
     }
     crown.computeVertexNormals();
-    add(crown, ["#58744c", "#617b50", "#506d49"][species]);
+    add(crown, ["#58744c", "#617b50", "#506d49"][species], true);
   }
   const count = detailed ? 5 : 0;
   for (let i = 0; i < count; i++) {
@@ -52,7 +57,7 @@ export function createExteriorTree(species: number, detail: boolean | "far") {
     );
     crown.rotateY(angle);
     crown.translate(x, y, z);
-    add(crown, ["#58744c", "#617b50", "#506d49"][i % 3]);
+    add(crown, ["#58744c", "#617b50", "#506d49"][i % 3], true);
     if (detailed && i > 0) {
       const a = new THREE.Vector3(0, 0.34, 0),
         b = new THREE.Vector3(x, y - 0.06, z);

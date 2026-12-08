@@ -1517,6 +1517,8 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
     invalidate,
     layout.fogFar,
     layout.fogNear,
+    layout.naturalFogNear,
+    layout.naturalFogFar,
     mode,
     nightMode,
     rainModeActive,
@@ -1710,7 +1712,8 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
       // beyond the park without obscuring lots at the maximum zoom distance.
       fog.near = layout.fogNear * (1 - rainBlend * .1);
       fog.far = layout.fogFar * (1 - rainBlend * .22);
-      fog.far -= (fog.far - fog.near) * warm * .22;
+      fog.near = THREE.MathUtils.lerp(fog.near, layout.naturalFogNear, warm);
+      fog.far = THREE.MathUtils.lerp(fog.far, layout.naturalFogFar, warm);
       scene.environmentIntensity = THREE.MathUtils.lerp(
         frame.environmentIntensity,
         night.environmentIntensity,

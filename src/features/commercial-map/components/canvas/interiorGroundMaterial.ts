@@ -173,8 +173,10 @@ export function applyInteriorGroundMaterial(material: THREE.MeshStandardMaterial
         // Unequal correlation lengths break up the regional pasture softly.
         // Its mapped road verges and field transitions share the dry channel.
         vec2 pasture = vec2(dot(interiorP, vec2(.93,.37)), dot(interiorP, vec2(-.37,.93)));
-        float meadow = interiorRandom(pasture * vec2(.084,.17));
-        float tufts = interiorRandom(interiorP * .63);
+        // Broad moisture follows the pasture. Rotate the finer growth variation
+        // away from the cadastral axes and let the existing mip chain filter it.
+        float meadow = interiorRandom(pasture * vec2(.055,.105));
+        float tufts = interiorRandom(pasture.yx * vec2(.51,-.63));
         vec2 coverUv = interiorP / 128. + .5;
         vec3 land = vec3(0.);
         float maintained = ${scope === 'internal-base' ? '0.' : '1.'};
@@ -193,19 +195,17 @@ export function applyInteriorGroundMaterial(material: THREE.MeshStandardMaterial
         float sward = tufts;
         if (parkGroundMapsReady.x > .5) {
           lawn = texture2D(interiorAlbedo, tileUv).rgb;
-          vec2 aerialUv = pasture / 7.2 + .22 * vec2(meadow, tufts);
+          vec2 aerialUv = pasture / 7.2 + .16 * vec2(meadow, tufts);
           sward = texture2D(interiorAlbedo, aerialUv).a;
         }
         if (cover + bare > .001 && parkGroundMapsReady.y > .5) floorColor = texture2D(interiorNormal, tileUv).rgb;
-        // Preserve the satellite-mapped bare clearing and dry edge of A/B.
-        // Around canopy masses the same leaf texture blends into worn grass.
-        // Larger wet/dry patches stay visible above the park. Local changes
-        // in blade density break their edges at pedestrian distance.
-        float dryGrass = smoothstep(.29,.71, .43 * meadow + .40 * sward + .17 * tufts + land.b * .34);
-        lawn *= mix(vec3(.62,.81,.59), vec3(1.59,1.22,.89), dryGrass);
-        // Inside registered lawn polygons the grass is maintained and denser.
-        // Field, track, parking gravel and commercial ink have separate owners.
-        lawn *= mix(vec3(1.), vec3(.79,1.07,.84) * (.96 + .08 * tufts), maintained);
+        // The 48 m density tile describes local growth. Let the broader meadow
+        // set the aerial hue instead of painting every tuft yellow or dark green.
+        float localDetail = 1. - smoothstep(.025, .30, interiorFootprint);
+        float fineGrowth = (sward - .5) * .27 + (tufts - .5) * .12;
+        float dryness = clamp(meadow + land.b * .32 + fineGrowth * localDetail, 0., 1.);
+        lawn *= mix(vec3(.81,.92,.79), vec3(1.28,1.11,.92), dryness);
+        lawn *= mix(vec3(1.), vec3(.82,1.06,.87), maintained);
         vec3 soil = floorColor * vec3(1.05,.86,.72);
         // The grove beside the entrance roundabout is a green park lawn even
         // under its crowns. Leaf litter is local to the densest canopy gaps.
@@ -213,7 +213,7 @@ export function applyInteriorGroundMaterial(material: THREE.MeshStandardMaterial
         float litter = smoothstep(.63,.93, land.r) * smoothstep(.49,.78, tufts) * .45;
         vec3 woodlandLawn = mix(shadeGrass, floorColor, litter);
         vec3 warmColor = mix(mix(lawn, soil, bare), woodlandLawn, cover);
-        warmColor *= .84 + .20 * sward + .14 * tufts;
+        warmColor *= 1. + fineGrowth * (.16 + .33 * localDetail);
         interiorBlade = dot(lawn, vec3(.22,.68,.10)) * .0025 * (1.-cover);
         diffuseColor.rgb = mix(diffuseColor.rgb, warmColor, interiorWeight);
         roughnessFactor = mix(roughnessFactor, .94 + cover * .045, interiorWeight);
@@ -257,7 +257,7 @@ export function applyInteriorGroundMaterial(material: THREE.MeshStandardMaterial
         normal=normalize(mix(priorNormal,normal,interiorWeight));
       }`);
   };
-  material.customProgramCacheKey = () => `${upstreamKey}:park-interior-quadras-ab-v3:${scope}`;
+  material.customProgramCacheKey = () => `${upstreamKey}:park-interior-quadras-ab-v4:${scope}`;
   (material.onBeforeCompile as GroundHook)[HOOK_MARKER] = true;
   installed.add(material);
   material.needsUpdate = true;

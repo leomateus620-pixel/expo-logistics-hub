@@ -73,9 +73,13 @@ export const PhotoReferencedPavilion = memo(function PhotoReferencedPavilion({ l
   useEffect(() => {
     if (!warm || cutaway) return;
     const { roof, wall } = materials;
-    const original = { map: roof.map, roughness: roof.roughness, metalness: roof.metalness, wallRoughness: wall.roughness };
-    roof.roughness = 0.57;
-    roof.metalness = 0.25;
+    const original = { map: roof.map, roughness: roof.roughness, metalness: roof.metalness,
+      bumpScale: roof.bumpScale, wallRoughness: wall.roughness };
+    // The 10 cm ribs already have a mipmapped height texture. Give their relief
+    // a grazing highlight and keep the weathered sheet diffuse at park scale.
+    roof.bumpScale = .0026;
+    roof.roughness = .64;
+    roof.metalness = .20;
     wall.roughness = 0.94;
     if (metal && original.map) {
       roof.map = metal;
@@ -85,6 +89,7 @@ export const PhotoReferencedPavilion = memo(function PhotoReferencedPavilion({ l
     return () => {
       roof.roughness = original.roughness;
       roof.metalness = original.metalness;
+      roof.bumpScale = original.bumpScale;
       wall.roughness = original.wallRoughness;
       if (metal && roof.map === metal) {
         roof.map = original.map;

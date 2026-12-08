@@ -26,21 +26,35 @@ export function createPavilionArchitectureTexture(surface: Surface): THREE.Canva
   const context = canvas.getContext('2d');
   if (!context) return null;
   const pixels = context.createImageData(size, size);
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    const i = (y * size + x) * 4;
-    let shade = 242 + (noise(x, y) - 0.5) * 9;
-    if (surface === 'brick') {
-      // Running bond; approximately 22 × 6.5 cm, with a small mortar joint.
-      const row = Math.floor(y / (size / 60));
-      const column = (x + (row % 2) * size / 36) % (size / 18);
-      const mortar = y % (size / 60) < 0.8 || column < 0.8;
-      shade = mortar ? 174 : 225 + noise(Math.floor(column), row) * 20;
-    } else if (surface === 'zinc') {
-      shade = 231 + Math.sin(x * Math.PI * 2 / (size / 40)) * 13 + (noise(x, y) - 0.5) * 5;
-    } else if (surface === 'siding') {
-      shade = y % (size / 28) < 1.5 ? 175 : 241 + (noise(x, y) - 0.5) * 5;
+  // Every brick in a course reuses the same cross-section. Cache those
+  // authored shades once per course, and the zinc ridge once per column.
+  const brickWidth = size / 18;
+  const brickHeight = size / 60;
+  const brickShades = new Uint8ClampedArray(Math.ceil(brickWidth));
+  const ribs = surface === 'zinc' ? Float64Array.from({ length: size },
+    (_, x) => 231 + Math.sin(x * Math.PI * 2 / (size / 40)) * 13) : null;
+  let previousCourse = -1;
+  for (let y = 0; y < size; y++) {
+    const course = Math.floor(y / brickHeight);
+    if (surface === 'brick' && course !== previousCourse) {
+      for (let i = 0; i < brickShades.length; i++) brickShades[i] = 225 + noise(i, course) * 20;
+      previousCourse = course;
     }
-    pixels.data[i] = shade; pixels.data[i + 1] = shade; pixels.data[i + 2] = shade; pixels.data[i + 3] = 255;
+    for (let x = 0; x < size; x++) {
+      let shade: number;
+      if (surface === 'brick') {
+        const column = (x + (course % 2) * size / 36) % brickWidth;
+        shade = y % brickHeight < .8 || column < .8 ? 174 : brickShades[Math.floor(column)];
+      } else if (ribs) {
+        shade = ribs[x] + (noise(x, y) - .5) * 5;
+      } else if (surface === 'siding') {
+        shade = y % (size / 28) < 1.5 ? 175 : 241 + (noise(x, y) - .5) * 5;
+      } else {
+        shade = 242 + (noise(x, y) - .5) * 9;
+      }
+      const i = (y * size + x) * 4;
+      pixels.data[i] = shade; pixels.data[i + 1] = shade; pixels.data[i + 2] = shade; pixels.data[i + 3] = 255;
+    }
   }
   context.putImageData(pixels, 0, 0);
   const texture = new THREE.CanvasTexture(canvas);

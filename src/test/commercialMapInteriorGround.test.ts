@@ -43,7 +43,11 @@ describe('canonical interior ground ownership and resources', () => {
     const texture = x.uniforms.interiorAlbedo.value as THREE.DataTexture;
     const disposed = vi.fn();texture.addEventListener('dispose',disposed);
     expect(texture).toBe(y.uniforms.interiorAlbedo.value);
-    expect(x.uniforms.interiorNoise.value).toBe(y.uniforms.interiorNoise.value);
+    const noise = x.uniforms.interiorNoise.value as THREE.DataTexture;
+    expect(noise).toBe(y.uniforms.interiorNoise.value);
+    expect(noise.format).toBe(THREE.RedFormat);
+    expect(noise.image.data).toHaveLength(256 * 256);
+    expect(noise.generateMipmaps).toBe(true);
     expect(texture.image.width).toBe(512);expect(texture.image.height).toBe(256);
     expect(texture.colorSpace).toBe(THREE.SRGBColorSpace);
     expect((x.uniforms.interiorNormal.value as THREE.Texture).colorSpace).toBe(THREE.NoColorSpace);
