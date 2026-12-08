@@ -1,0 +1,672 @@
+{
+  "base": "1cb5a318",
+  "baselineBuild": "7932a2c3",
+  "candidate": "0614139b",
+  "environment": "Local Vite production builds with diagnostics, synthetic sessions and read-only RPC fixtures. Apple M5 Metal.",
+  "viewport": [
+    1366,
+    768
+  ],
+  "preset": "Natural quente / HIGH",
+  "fixturesSHA256": {
+    "management": "555fdb874e0af1b336089d62b24ce5bdd82297de409a5acd3116f4fa1adde567",
+    "public": "d7d61fab68a22622d2c907a8218b6cacd7768f5a59e64b8fc4aa4f4cb4ad3019"
+  },
+  "routes": {
+    "management": {
+      "browser": "158.0.8127.108",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "poses": [
+        {
+          "name": "parque",
+          "eye": [
+            2,
+            123,
+            108
+          ],
+          "target": [
+            0,
+            0,
+            -13
+          ],
+          "fov": 38,
+          "canvas": [
+            0,
+            64,
+            1366,
+            704
+          ],
+          "inventory": "09be23c8997c112bdfca2ab892bb611213eafc6c0375ca6696676d81d9b89874",
+          "dpr": 1,
+          "baseline": {
+            "calls": 884,
+            "triangles": 799304,
+            "textures": 140,
+            "programs": 286
+          },
+          "candidate": {
+            "calls": 884,
+            "triangles": 797024,
+            "textures": 140,
+            "programs": 284
+          }
+        },
+        {
+          "name": "horizonte",
+          "eye": [
+            -48.99999999999999,
+            10.100000000000005,
+            -32.00000000000001
+          ],
+          "target": [
+            1,
+            1.4,
+            0
+          ],
+          "fov": 38,
+          "canvas": [
+            0,
+            64,
+            1366,
+            704
+          ],
+          "inventory": "09be23c8997c112bdfca2ab892bb611213eafc6c0375ca6696676d81d9b89874",
+          "dpr": 1,
+          "baseline": {
+            "calls": 719,
+            "triangles": 731097,
+            "textures": 141,
+            "programs": 286
+          },
+          "candidate": {
+            "calls": 719,
+            "triangles": 728817,
+            "textures": 141,
+            "programs": 284
+          }
+        },
+        {
+          "name": "exporural",
+          "eye": [
+            19,
+            5.8999999999999995,
+            -42
+          ],
+          "target": [
+            8.7,
+            2.35,
+            -30.8
+          ],
+          "fov": 38,
+          "canvas": [
+            0,
+            64,
+            1366,
+            704
+          ],
+          "inventory": "09be23c8997c112bdfca2ab892bb611213eafc6c0375ca6696676d81d9b89874",
+          "dpr": 1,
+          "baseline": {
+            "calls": 666,
+            "triangles": 563944,
+            "textures": 140,
+            "programs": 286
+          },
+          "candidate": {
+            "calls": 666,
+            "triangles": 563216,
+            "textures": 140,
+            "programs": 284
+          }
+        },
+        {
+          "name": "borda-oeste",
+          "eye": [
+            -68.2,
+            6.399999999999999,
+            -28
+          ],
+          "target": [
+            -57,
+            2.35,
+            -21.8
+          ],
+          "fov": 38,
+          "canvas": [
+            0,
+            64,
+            1366,
+            704
+          ],
+          "inventory": "09be23c8997c112bdfca2ab892bb611213eafc6c0375ca6696676d81d9b89874",
+          "dpr": 1,
+          "baseline": {
+            "calls": 837,
+            "triangles": 753080,
+            "textures": 140,
+            "programs": 286
+          },
+          "candidate": {
+            "calls": 837,
+            "triangles": 750800,
+            "textures": 140,
+            "programs": 284
+          }
+        },
+        {
+          "name": "borda-leste",
+          "eye": [
+            72.6,
+            5.150000000000001,
+            -36.8
+          ],
+          "target": [
+            62.7,
+            2.2,
+            -35.2
+          ],
+          "fov": 38,
+          "canvas": [
+            0,
+            64,
+            1366,
+            704
+          ],
+          "inventory": "09be23c8997c112bdfca2ab892bb611213eafc6c0375ca6696676d81d9b89874",
+          "dpr": 1,
+          "baseline": {
+            "calls": 799,
+            "triangles": 786002,
+            "textures": 140,
+            "programs": 286
+          },
+          "candidate": {
+            "calls": 799,
+            "triangles": 783722,
+            "textures": 140,
+            "programs": 284
+          }
+        }
+      ],
+      "sameWorldCrownCentres": {
+        "perimeter": 26,
+        "rear": 97
+      },
+      "qualityCycle": [
+        {
+          "tier": "LOW",
+          "dpr": 1,
+          "canopyLobes": 182,
+          "rearCrowns": 97,
+          "atlasShared": true,
+          "canopyCastsShadow": true,
+          "health": "ready"
+        },
+        {
+          "tier": "MEDIUM",
+          "dpr": 1,
+          "canopyLobes": 182,
+          "rearCrowns": 97,
+          "atlasShared": true,
+          "canopyCastsShadow": true,
+          "health": "ready"
+        },
+        {
+          "tier": "HIGH",
+          "dpr": 1,
+          "canopyLobes": 182,
+          "rearCrowns": 97,
+          "atlasShared": true,
+          "canopyCastsShadow": true,
+          "health": "ready"
+        },
+        {
+          "tier": "ULTRA",
+          "dpr": 1,
+          "canopyLobes": 182,
+          "rearCrowns": 97,
+          "atlasShared": true,
+          "canopyCastsShadow": true,
+          "health": "ready"
+        },
+        {
+          "tier": "HIGH",
+          "dpr": 1,
+          "canopyLobes": 182,
+          "rearCrowns": 97,
+          "atlasShared": true,
+          "canopyCastsShadow": true,
+          "health": "ready"
+        }
+      ],
+      "orbit": {
+        "exporural": {
+          "base": {
+            "samples": 216,
+            "medianMs": 16.7,
+            "p95Ms": 16.8,
+            "maximumMs": 16.8,
+            "over50ms": 0
+          },
+          "candidate": {
+            "samples": 216,
+            "medianMs": 16.7,
+            "p95Ms": 16.8,
+            "maximumMs": 16.8,
+            "over50ms": 0
+          }
+        },
+        "borda-leste": {
+          "base": {
+            "samples": 216,
+            "medianMs": 16.7,
+            "p95Ms": 16.7,
+            "maximumMs": 16.8,
+            "over50ms": 0
+          },
+          "candidate": {
+            "samples": 216,
+            "medianMs": 16.7,
+            "p95Ms": 16.8,
+            "maximumMs": 16.8,
+            "over50ms": 0
+          }
+        }
+      },
+      "vegetationToggle": {
+        "bothHidden": true,
+        "bothShown": true,
+        "sameAtlas": true
+      },
+      "night": "ready",
+      "classic": {
+        "exporural": "ready",
+        "borda-leste": "ready"
+      }
+    },
+    "public": {
+      "browser": "158.0.8127.108",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "poses": [
+        {
+          "name": "parque",
+          "eye": [
+            2,
+            123,
+            108
+          ],
+          "target": [
+            0,
+            0,
+            -13
+          ],
+          "fov": 38,
+          "canvas": [
+            0,
+            73,
+            1366,
+            695
+          ],
+          "inventory": "943704e4eb836db4d247ee496740808e85fe5dadf1fa7e3fc027a0d37043fcb2",
+          "dpr": 1,
+          "baseline": {
+            "calls": 850,
+            "triangles": 629519,
+            "textures": 112,
+            "programs": 150
+          },
+          "candidate": {
+            "calls": 850,
+            "triangles": 627239,
+            "textures": 112,
+            "programs": 149
+          }
+        },
+        {
+          "name": "horizonte",
+          "eye": [
+            -48.99999999999999,
+            10.100000000000005,
+            -32.00000000000001
+          ],
+          "target": [
+            1,
+            1.4,
+            0
+          ],
+          "fov": 38,
+          "canvas": [
+            0,
+            73,
+            1366,
+            695
+          ],
+          "inventory": "943704e4eb836db4d247ee496740808e85fe5dadf1fa7e3fc027a0d37043fcb2",
+          "dpr": 1,
+          "baseline": {
+            "calls": 690,
+            "triangles": 615356,
+            "textures": 113,
+            "programs": 150
+          },
+          "candidate": {
+            "calls": 690,
+            "triangles": 613100,
+            "textures": 113,
+            "programs": 149
+          }
+        },
+        {
+          "name": "exporural",
+          "eye": [
+            19,
+            5.8999999999999995,
+            -42
+          ],
+          "target": [
+            8.7,
+            2.35,
+            -30.8
+          ],
+          "fov": 38,
+          "canvas": [
+            0,
+            73,
+            1366,
+            695
+          ],
+          "inventory": "943704e4eb836db4d247ee496740808e85fe5dadf1fa7e3fc027a0d37043fcb2",
+          "dpr": 1,
+          "baseline": {
+            "calls": 636,
+            "triangles": 476598,
+            "textures": 112,
+            "programs": 150
+          },
+          "candidate": {
+            "calls": 636,
+            "triangles": 475870,
+            "textures": 112,
+            "programs": 149
+          }
+        },
+        {
+          "name": "borda-oeste",
+          "eye": [
+            -68.2,
+            6.399999999999999,
+            -28
+          ],
+          "target": [
+            -57,
+            2.35,
+            -21.8
+          ],
+          "fov": 38,
+          "canvas": [
+            0,
+            73,
+            1366,
+            695
+          ],
+          "inventory": "943704e4eb836db4d247ee496740808e85fe5dadf1fa7e3fc027a0d37043fcb2",
+          "dpr": 1,
+          "baseline": {
+            "calls": 802,
+            "triangles": 637244,
+            "textures": 112,
+            "programs": 150
+          },
+          "candidate": {
+            "calls": 802,
+            "triangles": 634964,
+            "textures": 112,
+            "programs": 149
+          }
+        },
+        {
+          "name": "borda-leste",
+          "eye": [
+            72.6,
+            5.150000000000001,
+            -36.8
+          ],
+          "target": [
+            62.7,
+            2.2,
+            -35.2
+          ],
+          "fov": 38,
+          "canvas": [
+            0,
+            73,
+            1366,
+            695
+          ],
+          "inventory": "943704e4eb836db4d247ee496740808e85fe5dadf1fa7e3fc027a0d37043fcb2",
+          "dpr": 1,
+          "baseline": {
+            "calls": 767,
+            "triangles": 619283,
+            "textures": 112,
+            "programs": 150
+          },
+          "candidate": {
+            "calls": 767,
+            "triangles": 617003,
+            "textures": 112,
+            "programs": 149
+          }
+        }
+      ],
+      "sameWorldCrownCentres": {
+        "perimeter": 26,
+        "rear": 97
+      },
+      "qualityCycle": [
+        {
+          "tier": "LOW",
+          "dpr": 1,
+          "canopyLobes": 182,
+          "rearCrowns": 97,
+          "atlasShared": true,
+          "canopyCastsShadow": true,
+          "health": "ready"
+        },
+        {
+          "tier": "MEDIUM",
+          "dpr": 1,
+          "canopyLobes": 182,
+          "rearCrowns": 97,
+          "atlasShared": true,
+          "canopyCastsShadow": true,
+          "health": "ready"
+        },
+        {
+          "tier": "HIGH",
+          "dpr": 1,
+          "canopyLobes": 182,
+          "rearCrowns": 97,
+          "atlasShared": true,
+          "canopyCastsShadow": true,
+          "health": "ready"
+        },
+        {
+          "tier": "ULTRA",
+          "dpr": 1,
+          "canopyLobes": 182,
+          "rearCrowns": 97,
+          "atlasShared": true,
+          "canopyCastsShadow": true,
+          "health": "ready"
+        },
+        {
+          "tier": "HIGH",
+          "dpr": 1,
+          "canopyLobes": 182,
+          "rearCrowns": 97,
+          "atlasShared": true,
+          "canopyCastsShadow": true,
+          "health": "ready"
+        }
+      ],
+      "orbit": {
+        "exporural": {
+          "base": {
+            "samples": 216,
+            "medianMs": 16.7,
+            "p95Ms": 16.8,
+            "maximumMs": 33.3,
+            "over50ms": 0
+          },
+          "candidate": {
+            "samples": 216,
+            "medianMs": 16.7,
+            "p95Ms": 16.8,
+            "maximumMs": 16.8,
+            "over50ms": 0
+          }
+        },
+        "borda-leste": {
+          "base": {
+            "samples": 216,
+            "medianMs": 16.7,
+            "p95Ms": 16.8,
+            "maximumMs": 16.8,
+            "over50ms": 0
+          },
+          "candidate": {
+            "samples": 216,
+            "medianMs": 16.7,
+            "p95Ms": 16.8,
+            "maximumMs": 16.8,
+            "over50ms": 0
+          }
+        }
+      }
+    }
+  },
+  "tests": {
+    "base": {
+      "passed": 4,
+      "files": 1,
+      "failures": [
+        "rear-road rendered vegetation clearance clears only the official poles still crossed by the corrected roads without changing records or links"
+      ]
+    },
+    "candidate": {
+      "passed": 74,
+      "files": 10,
+      "failures": [
+        "rear-road rendered vegetation clearance clears only the official poles still crossed by the corrected roads without changing records or links"
+      ]
+    }
+  },
+  "firstUse": {
+    "conditions": {
+      "downMbps": 8,
+      "upMbps": 2,
+      "latencyMs": 35
+    },
+    "management": [
+      {
+        "build": "base",
+        "round": 1,
+        "gestureFrameMs": 5155.3,
+        "pointerToFrameMs": 30.9,
+        "clickToDetailMs": 130.1,
+        "clickToPriceMs": 179.7
+      },
+      {
+        "build": "base",
+        "round": 2,
+        "gestureFrameMs": 5125.2,
+        "pointerToFrameMs": 31.1,
+        "clickToDetailMs": 129.5,
+        "clickToPriceMs": 195.8
+      },
+      {
+        "build": "candidate",
+        "round": 1,
+        "gestureFrameMs": 5147.4,
+        "pointerToFrameMs": 31.2,
+        "clickToDetailMs": 129.4,
+        "clickToPriceMs": 195.5
+      },
+      {
+        "build": "candidate",
+        "round": 2,
+        "gestureFrameMs": 5147.5,
+        "pointerToFrameMs": 31.5,
+        "clickToDetailMs": 130.0,
+        "clickToPriceMs": 196.0
+      }
+    ],
+    "public": [
+      {
+        "build": "base",
+        "round": 1,
+        "cache": "cold",
+        "gestureFrameMs": 3599,
+        "pointerToFrameMs": 27.9,
+        "keyToDetailMs": 61.4
+      },
+      {
+        "build": "base",
+        "round": 1,
+        "cache": "warm",
+        "gestureFrameMs": 1579,
+        "pointerToFrameMs": 32.1,
+        "keyToDetailMs": 57.2
+      },
+      {
+        "build": "candidate",
+        "round": 1,
+        "cache": "cold",
+        "gestureFrameMs": 3486.2,
+        "pointerToFrameMs": 28.1,
+        "keyToDetailMs": 67.3
+      },
+      {
+        "build": "candidate",
+        "round": 1,
+        "cache": "warm",
+        "gestureFrameMs": 1561.7,
+        "pointerToFrameMs": 32.2,
+        "keyToDetailMs": 56.8
+      },
+      {
+        "build": "candidate",
+        "round": 2,
+        "cache": "cold",
+        "gestureFrameMs": 3550.1,
+        "pointerToFrameMs": 26.2,
+        "keyToDetailMs": 59.6
+      },
+      {
+        "build": "candidate",
+        "round": 2,
+        "cache": "warm",
+        "gestureFrameMs": 1545.6,
+        "pointerToFrameMs": 32.2,
+        "keyToDetailMs": 56.8
+      },
+      {
+        "build": "base",
+        "round": 2,
+        "cache": "cold",
+        "gestureFrameMs": 3510.9,
+        "pointerToFrameMs": 38.7,
+        "keyToDetailMs": 55.7
+      },
+      {
+        "build": "base",
+        "round": 2,
+        "cache": "warm",
+        "gestureFrameMs": 1546,
+        "pointerToFrameMs": 33.2,
+        "keyToDetailMs": 60.2
+      }
+    ]
+  }
+}
