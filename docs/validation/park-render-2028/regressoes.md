@@ -38,3 +38,9 @@ npm test -- --maxWorkers=1 \
   commercialMapVegetationPilot.test commercialMapQuadrasABLactalis.test \
   commercialMapExporuralLandscape.test exporural2028Revision.test
 ```
+
+### Suíte Vitest completa e comparação das falhas
+
+A suíte completa na candidata `6fa4ac99` executou 4.772 testes em 574 arquivos. Passaram 4.692 testes e falharam 80. Os 46 arquivos que continham falhas foram reexecutados em `4b971b9a`, na mesma máquina e com as mesmas dependências. Na base esse recorte executou 393 testes, com 313 aprovações e 80 falhas. O conjunto de pares **caminho relativo do arquivo e nome completo do teste** foi idêntico nas duas revisões. A execução integral precede o ajuste final de cor das instâncias. O recorte de 46 arquivos define a cobertura da reexecução na base.
+
+Para repetir, execute `npm test -- --reporter=json --outputFile=/tmp/fenasoja-tests.json` na candidata. No checkout da base, passe ao mesmo comando os caminhos de `testResults` com algum `assertionResults[].status === "failed"`. Compare esses caminhos relativos e `fullName` das asserções com falha.
