@@ -2,6 +2,9 @@
 const assert = require('node:assert/strict'),
   fs = require('node:fs');
 const { launch, context, area } = require('./browser-common.cjs');
+const out = process.env.PARK_TEST_OUTPUT || 'docs/validation/public-park';
+fs.mkdirSync(out, { recursive: true });
+const reportPath = require('node:path').join(out, 'dedicated-parity.json');
 const scopes = [
   'exporural',
   'industria-comercio-servicos-externo',
@@ -40,8 +43,8 @@ async function snapshot(browser, port, slug) {
     rows = [];
   try {
     for (const scope of scopes) {
-      const before = await snapshot(browser, 56331, scope),
-        after = await snapshot(browser, 56330, scope);
+      const before = await snapshot(browser, Number(process.env.PARK_BASE_PORT || 56331), scope),
+        after = await snapshot(browser, Number(process.env.PARK_CANDIDATE_PORT || 56330), scope);
       assert.deepEqual(after.camera, before.camera);
       assert.equal(after.list, before.list);
       assert.equal(after.detail, before.detail);
@@ -74,7 +77,7 @@ async function snapshot(browser, port, slug) {
         [before.screenshot.toString('base64'), after.screenshot.toString('base64')],
       );
       rows.push({ scope, cameraEqual: true, listEqual: true, detailEqual: true, ...pixel });
-      fs.writeFileSync('docs/validation/public-park/dedicated-parity.json', JSON.stringify(rows, null, 2) + '\n');
+      fs.writeFileSync(reportPath, JSON.stringify(rows, null, 2) + '\n');
       console.log(rows.at(-1));
       assert(
         pixel.meanMaxChannelDifference < 1.5 && pixel.pixelsAbove8Pct < 3,

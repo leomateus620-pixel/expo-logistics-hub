@@ -1,0 +1,108 @@
+// Measurements are independent of image/video capture. The RPC fixture server is loopback only.
+async function configure(page, ctx) {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.addInitScript(() => {
+    localStorage.setItem('commercial-map:appearance', 'warm-natural');
+    performance.setResourceTimingBufferSize(2000);
+    const tasks = (window.publicLongTasks = []);
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) tasks.push([e.startTime, e.duration]);
+    }).observe({ entryTypes: ['longtask'] });
+    const marks = (window.publicMilestones = {});
+    new MutationObserver(() => {
+      if (!marks.interface && document.querySelector('.park-header')) marks.interface = performance.now();
+      if (!marks.ready && document.querySelector('.park-scene[data-ready=true] canvas')) {
+        marks.ready = performance.now();
+        const resource = performance.getEntriesByType('resource');
+        marks.readyBytes =
+          performance.getEntriesByType('navigation')[0].transferSize +
+          resource.reduce((sum, r) => sum + r.transferSize, 0);
+      }
+    }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-ready'] });
+  });
+  const cdp = await ctx.newCDPSession(page);
+  await cdp.send('Network.enable');
+  await cdp.send('Network.emulateNetworkConditions', {
+    offline: false,
+    latency: 35,
+    downloadThroughput: 1e6,
+    uploadThroughput: 250000,
+  });
+}
+
+async function measureEntry(page, url) {
+  const ready = () => page.locator('.park-scene[data-ready=true] canvas').waitFor({ timeout: 90000 });
+  await page.goto(url, { waitUntil: 'commit' });
+  await ready();
+  const box = await page.locator('.park-scene canvas').boundingBox();
+  const point = { x: box.x + box.width * 0.6, y: box.y + box.height * 0.62 };
+  await page.mouse.move(point.x, point.y);
+  await page.evaluate(() => {
+    const state = window.qaRoot();
+    const original = state.camera.quaternion.clone();
+    document.addEventListener(
+      'pointerdown',
+      () => {
+        window.publicMilestones.firstPointer = performance.now();
+        function sample() {
+          if (!original.equals(state.camera.quaternion)) {
+            requestAnimationFrame(() => {
+              window.publicMilestones.gestureFrame = performance.now();
+            });
+          } else requestAnimationFrame(sample);
+        }
+        requestAnimationFrame(sample);
+      },
+      { once: true, capture: true },
+    );
+  });
+  await page.evaluate(() => {
+    const intervals = (window.gestureIntervals = []),
+      deadline = performance.now() + 1100;
+    function next(prev) {
+      requestAnimationFrame((t) => {
+        if (prev) intervals.push(t - prev);
+        if (t < deadline) next(t);
+      });
+    }
+    next(0);
+  });
+  await page.mouse.down();
+  for (let i = 1; i <= 16; i++) {
+    await page.mouse.move(point.x + 3 * i, point.y + i / 2);
+    await page.waitForTimeout(18);
+  }
+  await page.mouse.up();
+  await page.waitForFunction(() => !!window.publicMilestones.gestureFrame);
+  await page.waitForTimeout(750);
+  const entry = await page.evaluate(() => ({
+    milestones: window.publicMilestones,
+    rpc: performance
+      .getEntriesByType('resource')
+      .filter((r) => r.name.includes('/__fixture/public_park_'))
+      .map((r) => ({
+        name: r.name.split('/').pop(),
+        startMs: r.startTime,
+        endMs: r.responseEnd,
+        encodedBytes: r.encodedBodySize,
+      })),
+    summary: window.__commercialMapPerformance?.summary,
+    phases: window.__commercialMapPerformance?.events
+      ?.filter((e) => /critical-scene|shader|frame-presented|interactive-ready|hydration:complete/.test(e.name))
+      .map(({ name, at, duration }) => ({ name, at, duration })),
+    gestureIntervals: window.gestureIntervals,
+    resourceBytesAfterGesture: performance.getEntriesByType('resource').reduce((sum, r) => sum + r.transferSize, 0),
+    longTasks: window.publicLongTasks,
+    tier: JSON.parse(window.qaRoot().gl.domElement.dataset.commercialMapExecution).tier,
+    viewport: [innerWidth, innerHeight],
+    scene: [window.qaRoot().size.width, window.qaRoot().size.height],
+    gpu: (() => {
+      const c = window.qaRoot().gl.getContext();
+      const e = c.getExtension('WEBGL_debug_renderer_info');
+      return e && c.getParameter(e.UNMASKED_RENDERER_WEBGL);
+    })(),
+  }));
+  return entry;
+}
+
+module.exports = { configure, measureEntry };

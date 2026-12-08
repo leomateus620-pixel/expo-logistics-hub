@@ -1,6 +1,7 @@
 // Revisit the same native floor plan to distinguish repeated context retention
 // from the one-time cost of importing each published room.
 const fs = require('node:fs');
+const path = require('node:path');
 const assert = require('node:assert/strict');
 const { launch, context, park } = require('./browser-common.cjs');
 (async () => {
@@ -30,7 +31,9 @@ const { launch, context, park } = require('./browser-common.cjs');
       await ready();
       await measure();
     }
-    fs.writeFileSync('docs/validation/public-park/memoria.json', JSON.stringify(rows, null, 2) + '\n');
+    const out = process.env.PARK_TEST_OUTPUT || 'docs/validation/public-park';
+    fs.mkdirSync(out, { recursive: true });
+    fs.writeFileSync(path.join(out, 'memoria.json'), JSON.stringify(rows, null, 2) + '\n');
     // Allow variation in font textures and DOM pointers after the first revisit.
     assert.ok(rows.at(-1).nodes < rows[2].nodes + 40);
     assert.ok(rows.at(-1).backingStorageSize < rows[2].backingStorageSize + 5 * 1024 * 1024);
