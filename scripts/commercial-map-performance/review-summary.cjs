@@ -59,5 +59,15 @@ for (const build of ['base','final']) {
       min: round(Math.min(...vals)), max: round(Math.max(...vals)) }];
   })) };
 }
+const paired = {};
+for (const key of ['scene', 'fromDataToFirstScene', 'firstGestureVisible', 'gesture', 'clickToSheet', 'afterReadyToHydrated']) {
+  const deltas = results.filter(row => row.run.endsWith('-base')).map(base => {
+    const candidate = results.find(row => row.run === base.run.replace(/-base$/, '-final'));
+    if (!candidate) throw Error('Missing paired candidate for ' + base.run);
+    return candidate.metrics[key] - base.metrics[key];
+  });
+  paired[key] = { candidateFaster: deltas.filter(value => value < 0).length, n: deltas.length,
+    medianDifferenceMs: round(median(deltas)), p25: round(percentile(deltas, .25)), p75: round(percentile(deltas, .75)) };
+}
 fs.writeFileSync(output, JSON.stringify({ fixtureSHA256: createHash('sha256').update(fs.readFileSync(inventory)).digest('hex'),
-  revisions: { base: '4b971b9a', final: process.env.REVIEW_REVISION }, comparisons, runs: results }, null, 2) + '\n');
+  revisions: { base: '4b971b9a', final: process.env.REVIEW_REVISION }, comparisons, paired, runs: results }, null, 2) + '\n');
