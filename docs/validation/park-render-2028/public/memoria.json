@@ -1,0 +1,38 @@
+[
+  {
+    "usedSize": 45255724,
+    "backingStorageSize": 24277142,
+    "nodes": 466,
+    "jsEventListeners": 256
+  },
+  {
+    "usedSize": 49893772,
+    "backingStorageSize": 24287302,
+    "nodes": 545,
+    "jsEventListeners": 266
+  },
+  {
+    "usedSize": 53384472,
+    "backingStorageSize": 38718065,
+    "nodes": 549,
+    "jsEventListeners": 269
+  },
+  {
+    "usedSize": 54446376,
+    "backingStorageSize": 38718065,
+    "nodes": 549,
+    "jsEventListeners": 269
+  },
+  {
+    "usedSize": 56497288,
+    "backingStorageSize": 38718037,
+    "nodes": 549,
+    "jsEventListeners": 269
+  },
+  {
+    "usedSize": 57336468,
+    "backingStorageSize": 38718037,
+    "nodes": 549,
+    "jsEventListeners": 269
+  }
+]

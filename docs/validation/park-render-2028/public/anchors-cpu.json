@@ -1,0 +1,126 @@
+{
+  "environment": "Node CPU only, official synthetic geometry",
+  "runtime": "v24.22.3",
+  "rows": [
+    {
+      "round": 1,
+      "version": "candidate",
+      "labels": 44,
+      "ms": 8.742750000000001
+    },
+    {
+      "round": 1,
+      "version": "base",
+      "labels": 44,
+      "ms": 15.62104100000002
+    },
+    {
+      "round": 2,
+      "version": "base",
+      "labels": 44,
+      "ms": 13.644458000000014
+    },
+    {
+      "round": 2,
+      "version": "candidate",
+      "labels": 44,
+      "ms": 7.378208999999998
+    },
+    {
+      "round": 3,
+      "version": "candidate",
+      "labels": 44,
+      "ms": 7.177082999999982
+    },
+    {
+      "round": 3,
+      "version": "base",
+      "labels": 44,
+      "ms": 15.767416999999995
+    },
+    {
+      "round": 4,
+      "version": "base",
+      "labels": 44,
+      "ms": 14.223500000000001
+    },
+    {
+      "round": 4,
+      "version": "candidate",
+      "labels": 44,
+      "ms": 7.5488750000000095
+    },
+    {
+      "round": 5,
+      "version": "candidate",
+      "labels": 44,
+      "ms": 6.785541999999992
+    },
+    {
+      "round": 5,
+      "version": "base",
+      "labels": 44,
+      "ms": 13.858833000000004
+    },
+    {
+      "round": 6,
+      "version": "base",
+      "labels": 44,
+      "ms": 14.394125000000031
+    },
+    {
+      "round": 6,
+      "version": "candidate",
+      "labels": 44,
+      "ms": 7.746457999999961
+    },
+    {
+      "round": 7,
+      "version": "candidate",
+      "labels": 44,
+      "ms": 7.862250000000017
+    },
+    {
+      "round": 7,
+      "version": "base",
+      "labels": 44,
+      "ms": 12.296625000000006
+    },
+    {
+      "round": 8,
+      "version": "base",
+      "labels": 44,
+      "ms": 14.508167000000014
+    },
+    {
+      "round": 8,
+      "version": "candidate",
+      "labels": 44,
+      "ms": 8.61845900000003
+    },
+    {
+      "round": 9,
+      "version": "candidate",
+      "labels": 44,
+      "ms": 6.239125000000001
+    },
+    {
+      "round": 9,
+      "version": "base",
+      "labels": 44,
+      "ms": 13.798999999999978
+    },
+    {
+      "round": 10,
+      "version": "base",
+      "labels": 44,
+      "ms": 13.300666999999976
+    },
+    {
+      "round": 10,
+      "version": "candidate",
+      "labels": 44,
+      "ms": 6.282542000000035
+    }
+  ]
+}

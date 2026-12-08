@@ -1,0 +1,153 @@
+{
+  "profiles": {
+    "desktop": {
+      "pavilions": [
+        1,
+        3,
+        5,
+        8,
+        12,
+        13,
+        14
+      ],
+      "sectors": [
+        "exporural",
+        "industria-comercio-servicos-externo",
+        "espaco-automovel"
+      ],
+      "cycles": [
+        {
+          "canvases": 1,
+          "geometries": 484,
+          "textures": 97,
+          "programs": 118,
+          "heap": 51892228,
+          "backingStorage": 24293006
+        },
+        {
+          "canvases": 1,
+          "geometries": 484,
+          "textures": 97,
+          "programs": 118,
+          "heap": 53215652,
+          "backingStorage": 28825093
+        },
+        {
+          "canvases": 1,
+          "geometries": 484,
+          "textures": 97,
+          "programs": 118,
+          "heap": 54294660,
+          "backingStorage": 28831580
+        },
+        {
+          "canvases": 1,
+          "geometries": 484,
+          "textures": 97,
+          "programs": 118,
+          "heap": 56270200,
+          "backingStorage": 28838123
+        },
+        {
+          "canvases": 1,
+          "geometries": 484,
+          "textures": 97,
+          "programs": 118,
+          "heap": 56852668,
+          "backingStorage": 28846024
+        },
+        {
+          "canvases": 1,
+          "geometries": 484,
+          "textures": 97,
+          "programs": 118,
+          "heap": 57694252,
+          "backingStorage": 28850506
+        }
+      ],
+      "initialPlans": [],
+      "pointerToSheetMs": {
+        "exporural": 37.600000001490116,
+        "industria-comercio-servicos-externo": 46.30000000074506,
+        "espaco-automovel": 36
+      }
+    },
+    "celular": {
+      "pavilions": [
+        1,
+        3,
+        5,
+        8,
+        12,
+        13,
+        14
+      ],
+      "sectors": [
+        "exporural",
+        "industria-comercio-servicos-externo",
+        "espaco-automovel"
+      ],
+      "cycles": [
+        {
+          "canvases": 1,
+          "geometries": 479,
+          "textures": 97,
+          "programs": 118,
+          "heap": 50799892,
+          "backingStorage": 24292957
+        },
+        {
+          "canvases": 1,
+          "geometries": 479,
+          "textures": 97,
+          "programs": 118,
+          "heap": 53143780,
+          "backingStorage": 28825158
+        },
+        {
+          "canvases": 1,
+          "geometries": 479,
+          "textures": 97,
+          "programs": 122,
+          "heap": 55542004,
+          "backingStorage": 38733317
+        },
+        {
+          "canvases": 1,
+          "geometries": 479,
+          "textures": 97,
+          "programs": 118,
+          "heap": 55953036,
+          "backingStorage": 38739787
+        },
+        {
+          "canvases": 1,
+          "geometries": 479,
+          "textures": 97,
+          "programs": 122,
+          "heap": 58240736,
+          "backingStorage": 38747716
+        },
+        {
+          "canvases": 1,
+          "geometries": 479,
+          "textures": 98,
+          "programs": 127,
+          "heap": 59174408,
+          "backingStorage": 38752284
+        }
+      ],
+      "initialPlans": [],
+      "pointerToSheetMs": {
+        "exporural": 65.89999999850988,
+        "industria-comercio-servicos-externo": 49.5,
+        "espaco-automovel": 36.80000000074506
+      }
+    }
+  },
+  "events": [],
+  "dedicatedCessionColors": true,
+  "noWebGL": true,
+  "race": true,
+  "networkFallback": true
+}

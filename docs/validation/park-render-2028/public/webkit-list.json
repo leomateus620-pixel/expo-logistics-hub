@@ -1,0 +1,32 @@
+{
+  "engine": "Playwright WebKit 26.5",
+  "device": "mobile emulation on Apple M5",
+  "entry": "local production candidate, synthetic anonymous RPC, list only",
+  "poses": [
+    {
+      "width": 390,
+      "height": 844,
+      "content": 390,
+      "canvases": 0,
+      "close": {
+        "x": 321,
+        "y": 355.03125,
+        "width": 44,
+        "height": 44
+      }
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "content": 844,
+      "canvases": 0,
+      "close": {
+        "x": 769,
+        "y": 120,
+        "width": 44,
+        "height": 44
+      }
+    }
+  ],
+  "closed": true
+}

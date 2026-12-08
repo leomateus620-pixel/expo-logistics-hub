@@ -1,0 +1,9 @@
+{
+  "environment": "local fixture",
+  "url": "?area=pavilhao-13&vista=lista",
+  "unavailable": true,
+  "protectedContent": 0,
+  "requests": [
+    "public_park_manifest"
+  ]
+}

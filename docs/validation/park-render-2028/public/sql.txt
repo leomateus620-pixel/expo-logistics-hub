@@ -1,0 +1,3 @@
+Public inventory, detail, scope revision, expiration and legacy compatibility passed in isolated PostgreSQL (PGlite).
+Park SQL contracts passed with anonymous scopes, Second Stage only, safe buyer marks, opaque references, revision and QR lifecycle.
+Eight separate PostgreSQL sessions returned the same issuance; the old QR stayed expired.
