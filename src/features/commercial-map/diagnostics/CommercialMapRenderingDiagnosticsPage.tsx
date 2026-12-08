@@ -202,7 +202,7 @@ export default function CommercialMapRenderingDiagnosticsPage() {
     if (!new URLSearchParams(window.location.search).has('soldLocksQa')) return;
     const update = (event: Event) => {
       const { status, entityId } = (event as CustomEvent<{ status: CommercialStatus; entityId?: string }>).detail;
-      if (!['AVAILABLE', 'SOLD', 'RESERVED', 'BLOCKED'].includes(status)) return;
+      if (!['AVAILABLE', 'SALE_OPEN', 'SOLD', 'CEDED', 'RESERVED', 'BLOCKED'].includes(status)) return;
       queryClient.setQueryData<CommercialMapData>(DIAGNOSTICS_DATA_QUERY_KEY, previous => previous && ({
         ...previous, lots: previous.lots.map(lot => !entityId || lot.entityId === entityId ? { ...lot, status } : lot),
       }));
