@@ -1,6 +1,6 @@
 // Measurements are independent of image/video capture. The RPC fixture server is loopback only.
-async function configure(page, ctx) {
-  await page.setViewportSize({ width: 1366, height: 768 });
+async function configure(page, ctx, mobileCpu = false) {
+  await page.setViewportSize(mobileCpu ? { width: 390, height: 844 } : { width: 1366, height: 768 });
   await page.addInitScript(() => {
     localStorage.setItem('commercial-map:appearance', 'warm-natural');
     performance.setResourceTimingBufferSize(2000);
@@ -22,6 +22,7 @@ async function configure(page, ctx) {
     }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-ready'] });
   });
   const cdp = await ctx.newCDPSession(page);
+  if (mobileCpu) await cdp.send('Emulation.setCPUThrottlingRate', { rate: 3 });
   await cdp.send('Network.enable');
   await cdp.send('Network.emulateNetworkConditions', {
     offline: false,
@@ -29,9 +30,10 @@ async function configure(page, ctx) {
     downloadThroughput: 1e6,
     uploadThroughput: 250000,
   });
+  return cdp;
 }
 
-async function measureEntry(page, url) {
+async function measureEntry(page, url, mobileCdp) {
   await page.goto(url, { waitUntil: 'commit' });
   // A locator visibility wait backs off up to hundreds of milliseconds. Sample
   // readiness each animation frame so input follows the actual unlock.
@@ -40,9 +42,18 @@ async function measureEntry(page, url) {
     timeout: 90000,
   });
   const box = await page.locator('.park-scene canvas').boundingBox();
-  const point = { x: box.x + box.width * 0.6, y: box.y + box.height * 0.62 };
-  await page.mouse.move(point.x, point.y);
-  await page.evaluate(() => {
+  const point = mobileCdp
+    ? await page.evaluate((box) => {
+      const canvas = document.querySelector('.park-scene canvas');
+      for (const [x, y] of [[0.6, 0.62], [0.5, 0.7], [0.55, 0.45], [0.45, 0.6]]) {
+        const center = { x: box.x + box.width * x, y: box.y + box.height * y };
+        if ([-36, 36].every(dx => document.elementFromPoint(center.x + dx, center.y) === canvas)) return center;
+      }
+      throw Error('No unobscured canvas area for the two-finger gesture');
+    }, box)
+    : { x: box.x + box.width * 0.6, y: box.y + box.height * 0.62 };
+  if (!mobileCdp) await page.mouse.move(point.x, point.y);
+  await page.evaluate((touch) => {
     const state = window.qaRoot();
     document.addEventListener(
       'pointerdown',
@@ -53,8 +64,12 @@ async function measureEntry(page, url) {
           () => {
             window.publicMilestones.firstMove = performance.now();
             const original = state.camera.quaternion.clone();
+            const radius = state.camera.position.distanceTo(state.controls.target);
             function sample() {
-              if (!original.equals(state.camera.quaternion)) {
+              const changed = touch
+                ? Math.abs(state.camera.position.distanceTo(state.controls.target) - radius) > 0.001
+                : !original.equals(state.camera.quaternion);
+              if (changed) {
                 requestAnimationFrame(() => {
                   window.publicMilestones.gestureFrame = performance.now();
                 });
@@ -67,7 +82,7 @@ async function measureEntry(page, url) {
       },
       { once: true, capture: true },
     );
-  });
+  }, Boolean(mobileCdp));
   await page.evaluate(() => {
     const intervals = (window.gestureIntervals = []),
       deadline = performance.now() + 1100;
@@ -79,13 +94,17 @@ async function measureEntry(page, url) {
     }
     next(0);
   });
-  await page.mouse.down();
-  for (let i = 1; i <= 16; i++) {
-    await page.mouse.move(point.x + 3 * i, point.y + i / 2);
-    await page.waitForTimeout(18);
+  if (mobileCdp) {
+    await require('./review-touch.cjs').pinch(page, mobileCdp, point);
+  } else {
+    await page.mouse.down();
+    for (let i = 1; i <= 16; i++) {
+      await page.mouse.move(point.x + 3 * i, point.y + i / 2);
+      await page.waitForTimeout(18);
+    }
+    await page.mouse.up();
   }
-  await page.mouse.up();
-  await page.waitForFunction(() => !!window.publicMilestones.gestureFrame);
+  await page.waitForFunction(() => !!window.publicMilestones.gestureFrame, null, { timeout: 10000 });
   await page.waitForTimeout(750);
   const entry = await page.evaluate(() => ({
     milestones: window.publicMilestones,
@@ -129,6 +148,8 @@ async function measureEntry(page, url) {
     tier: JSON.parse(window.qaRoot().gl.domElement.dataset.commercialMapExecution).tier,
     viewport: [innerWidth, innerHeight],
     scene: [window.qaRoot().size.width, window.qaRoot().size.height],
+    rendererDpr: window.qaRoot().gl.getPixelRatio(),
+    renderBuffer: [window.qaRoot().gl.domElement.width, window.qaRoot().gl.domElement.height],
     gpu: (() => {
       const c = window.qaRoot().gl.getContext();
       const e = c.getExtension('WEBGL_debug_renderer_info');

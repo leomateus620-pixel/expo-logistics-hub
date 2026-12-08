@@ -71,6 +71,23 @@ As séries amostram callbacks do navegador. Capturas, gravação, diagnóstico d
 
 Na candidata fria, o manifesto levou 43,2 ms. O inventário e a geometria começaram em 964,1 e 964,2 ms após a navegação, terminaram em 1026,7 e 1071,7 ms e pesaram 5138 e 16350 bytes compactados. A consulta exclusiva da ficha levou 45,8 ms. Nenhuma abertura ou primeira rotação transferiu os rasters oficiais ou conteúdo no diretório B12.
 
+## Toque e CPU limitada
+
+A série móvel alternou três pares com 390 × 844 pixels CSS, DPR 1, CPU Chromium limitada a 3× e a mesma rede de 8/2 Mb/s com 35 ms. O Chrome usou a GPU Metal do Mac M5. O CDP enviou uma pinça de dois contatos ao canvas na primeira liberação dos controles. A medição exigiu alteração na distância da câmera ao alvo e aguardou mais um rAF. Para a ficha, um toque sobre um polígono autorizado precisou resolver o UUID projetado pela fixture e apresentar o detalhe completo. As entradas frias e quentes foram medidas separadamente.
+
+| Métrica | Fria · base | Fria · candidata | Quente · base | Quente · candidata |
+| --- | ---: | ---: | ---: | ---: |
+| Navegação até a resposta à primeira pinça (ms) | 6399,4 | 5324,7 | 4024,2 | 3099,4 |
+| Início da pinça até o quadro com zoom alterado (ms) | 48,4 | 48,6 | 50,2 | 50,1 |
+| Toque até a ficha preenchida (ms) | 97,8 | 86,5 | 72,9 | 84,7 |
+| p95 dos intervalos rAF no gesto (ms) | 16,7 | 16,7 | 16,8 | 16,7 |
+
+A pinça respondeu 1,07 s antes a frio e 0,92 s antes a quente. A candidata atingiu 5,32 s a frio, 0,32 s acima do limite superior do alvo de projeto. Nas doze navegações, o primeiro toque de seleção resolveu o UUID esperado, o orçamento permaneceu HIGH, o buffer mediu 390 × 738 e o DPR efetivo foi 1. Na ficha quente, a mediana subiu de 72,9 para 84,7 ms e os intervalos observados se sobrepõem (70,6–81,3 e 68,7–85,9 ms).
+
+Os tempos de ação são medianas de três sessões por condição. O p95 utiliza todos os intervalos de quadro observados durante as três pinças. Os valores individuais e o intervalo mínimo–máximo estão no relatório. Os ensaios físicos de iPhone e Android continuam em aberto. [Série móvel com CPU 3×](mobile-cpu.json)
+
+Para repetir, use `PARK_MOBILE_CPU=1 PARK_FIXTURE=/tmp/park-fixture.json node scripts/public-park/review-series.cjs PORTA_BASE PORTA_CANDIDATA /tmp/mobile.json 3`.
+
 ## Diagnóstico de CPU isolado
 
 A preparação dos 44 rótulos territoriais percorre contornos para posicionar nomes de ruas e quadras. A base testava pertinência e distância separadamente e calculava uma raiz por aresta. A candidata acumula a distância ao quadrado e a paridade de cruzamentos na mesma passagem e aplica a raiz ao mínimo. Uma âncora oficial válida também dispensa a busca de um ponto alternativo por subdivisão. Dez execuções alternadas em Node 24.22.3 deram medianas de **14,04 ms na base e 7,46 ms na candidata**. O ensaio conferiu o mesmo identificador, ponto e folga em todos os rótulos, com tolerância de 10⁻⁸. A comparação de limite, furos, obstáculos e orientações do contorno fica em `soldLotPresentation.test.ts`. [Amostras](anchors-cpu.json)

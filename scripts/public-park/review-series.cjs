@@ -7,10 +7,14 @@ const [before, after, output, runs = '10', first = '1'] = process.argv.slice(2);
 if (![before, after, runs, first].every((n) => /^\d+$/.test(n)) || !output || Number(runs) === 0 || Number(first) === 0)
   throw Error('Expected baseline port, candidate port, JSON output and optional rounds');
 async function main() {
+  const mobileCpu = process.env.PARK_MOBILE_CPU === '1';
+  const fixture = mobileCpu ? JSON.parse(fs.readFileSync(process.env.PARK_FIXTURE || '/tmp/park-fixture.json')) : null;
   const browser = await launch();
   const data = {
     environment: 'local production build, anonymous RPC fixture',
-    viewport: [1366, 768],
+    viewport: mobileCpu ? [390, 844] : [1366, 768],
+    cpuThrottle: mobileCpu ? 3 : 1,
+    input: mobileCpu ? 'CDP two-finger pinch and single tap on authorized polygon' : 'mouse drag and Enter',
     dpr: 1,
     network: { downMbps: 8, upMbps: 2, latencyMs: 35 },
     browser: browser.version(),
@@ -23,39 +27,43 @@ async function main() {
         ['candidate', after],
       ];
       for (const [build, port] of round % 2 ? pair : pair.reverse()) {
-        const ctx = await context(browser);
+        const ctx = await context(browser, mobileCpu);
         try {
           const page = await ctx.newPage();
-          await configure(page, ctx);
+          const cdp = await configure(page, ctx, mobileCpu);
           const errors = [];
           page.on('pageerror', (e) => errors.push(e.name));
           for (const cache of ['cold', 'warm']) {
-            const row = await measureEntry(page, 'http://mapafenasoja.com:' + port + '/parque-completo');
-            await page.locator('.park-scene').focus();
-            await page.evaluate(() => {
-              document.addEventListener(
-                'keydown',
-                (e) => {
-                  if (e.key === 'Enter') window.publicMilestones.detailEnter = performance.now();
-                },
-                { once: true, capture: true },
-              );
-              const obs = new MutationObserver(() => {
-                if (document.querySelector('.public-map-details')) {
-                  requestAnimationFrame(() => {
-                    window.publicMilestones.detailFrame = performance.now();
-                    obs.disconnect();
-                  });
-                }
+            const row = await measureEntry(page, 'http://mapafenasoja.com:' + port + '/parque-completo', mobileCpu ? cdp : undefined);
+            if (mobileCpu) {
+              row.touchPick = await require('./review-touch.cjs').tapAuthorizedLot(page, fixture, null, true);
+            } else {
+              await page.locator('.park-scene').focus();
+              await page.evaluate(() => {
+                document.addEventListener(
+                  'keydown',
+                  (e) => {
+                    if (e.key === 'Enter') window.publicMilestones.detailEnter = performance.now();
+                  },
+                  { once: true, capture: true },
+                );
+                const obs = new MutationObserver(() => {
+                  if (document.querySelector('.public-map-details')) {
+                    requestAnimationFrame(() => {
+                      window.publicMilestones.detailFrame = performance.now();
+                      obs.disconnect();
+                    });
+                  }
+                });
+                obs.observe(document.body, { childList: true, subtree: true });
               });
-              obs.observe(document.body, { childList: true, subtree: true });
-            });
-            await page.keyboard.press('Enter');
-            await page.waitForFunction(() => !!window.publicMilestones.detailFrame);
+              await page.keyboard.press('Enter');
+              await page.waitForFunction(() => !!window.publicMilestones.detailFrame);
+            }
             Object.assign(row.milestones, await page.evaluate(() => window.publicMilestones));
             row.detailRpc = await page.evaluate(() => {
               const request = performance.getEntriesByType('resource')
-                .find(resource => resource.name.endsWith('/__fixture/public_park_lot'));
+                .filter(resource => resource.name.endsWith('/__fixture/public_park_lot')).at(-1);
               return request && { startMs: request.startTime, endMs: request.responseEnd, encodedBytes: request.encodedBodySize };
             });
             assert(row.detailRpc, 'First authorized selection must fetch its separate detail');
