@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const { chromium, webkit } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const { install } = require('../internal-ground/fixture.cjs');
 const [port, source, output, mode = 'desktop'] = process.argv.slice(2);
-if (!/^\d+$/.test(port) || !output || !['desktop', 'touch', 'webkit', 'fallback'].includes(mode)) throw Error(
+if (!/^\d+$/.test(port) || !output || !['desktop', 'touch', 'webkit', 'fallback', 'slow-import'].includes(mode)) throw Error(
   'Expected loopback port, fixture, output and mode');
 const origin = 'http://127.0.0.1:' + port;
 const tables = JSON.parse(fs.readFileSync(source));
@@ -28,7 +28,7 @@ async function main() {
   });
   report.browser = browser.version();
   const context = await browser.newContext({
-    viewport: touch ? { width: 390, height: 844 } : { width: 1366, height: 768 },
+    viewport: touch ? { width: 390, height: 844 } : { width: mode === 'slow-import' ? 1024 : 1366, height: 768 },
     isMobile: touch,
     hasTouch: touch,
     deviceScaleFactor: touch ? 2 : 1,
@@ -209,8 +209,69 @@ async function main() {
     await click(options.filter({ hasText: matching }).first());
     await page.locator('.commercial-map-details-panel:visible').waitFor();
   };
+  const measureDock = async () => {
+      const toggle = page.locator('[data-commercial-map-dock-toggle]:visible').first();
+      const capture = () => page.evaluate(() => {
+        const box = node => {
+          const r = node.getBoundingClientRect();
+          return { x: r.x, y: r.y, width: r.width, height: r.height };
+        };
+        const canvas = box(window.reviewPark().gl.domElement), dock = box(document.querySelector('.commercial-map-dock'));
+        const overlap = Math.max(0, Math.min(canvas.x + canvas.width, dock.x + dock.width) - Math.max(canvas.x, dock.x))
+          * Math.max(0, Math.min(canvas.y + canvas.height, dock.y + dock.height) - Math.max(canvas.y, dock.y));
+        return { viewport: [innerWidth, innerHeight], canvas, dock, sceneOutsideDockPx2: Math.round(canvas.width * canvas.height - overlap) };
+      });
+      const original = await toggle.getAttribute('aria-expanded') === 'true';
+      if (original) { await click(toggle); await page.waitForTimeout(350); }
+      const collapsed = await capture();
+      await click(toggle);
+      await page.waitForTimeout(350);
+      const expanded = await capture();
+      if (!original) {
+        const collapse = page.getByRole('button', { name: 'Recolher painel do mapa', exact: true });
+        await click(await collapse.count() ? collapse.first() : toggle);
+        await page.waitForTimeout(350);
+      }
+      return { collapsed, expanded };
+    };
+  let resumeRenderer;
+  let heldModules = 0;
+  if (mode === 'slow-import') {
+    const permit = new Promise(resolve => { resumeRenderer = resolve; });
+    await page.route('**/assets/CommercialMapCanvas-*.js', async route => {
+      heldModules++;
+      await permit;
+      await route.continue().catch(() => {});
+    });
+  }
   try {
     await page.goto(origin + '/mapa-comercial', { waitUntil: 'domcontentloaded' });
+    if (mode === 'slow-import') {
+      await action('lista-enquanto-renderer-pendente', async () => {
+        const openList = page.getByRole('button', { name: 'Abrir lista' });
+        await openList.waitFor({ timeout: 45000 });
+        assert.ok(fixture.mocked.some(call => call.path.endsWith('/commercial_lots')));
+        assert.equal(await page.locator('canvas[data-commercial-map-ready=true]').count(), 0);
+        await openList.click();
+        const list = page.locator('.commercial-map-list-view');
+        await list.getByRole('textbox', { name: 'Buscar entidades do parque' }).fill('Q-D-01');
+        const row = list.locator('tbody tr').filter({ hasText: 'Q-D-01' }).first();
+        await row.waitFor();
+        assert.ok(heldModules > 0, 'Canvas import must still be pending while inspecting inventory');
+        const rowText = await row.innerText();
+        await row.getByRole('button', { name: 'Ver no mapa' }).click();
+        resumeRenderer();
+        await page.waitForFunction(() => document.querySelector('canvas[data-commercial-map-ready=true]')
+          && !document.querySelector('[data-map-boot]'), null, { timeout: 90000 });
+        const detail = await page.locator('.commercial-map-details-panel h2').first().innerText();
+        assert.match(detail, /Lote 0?1.*Quadra D/i);
+        return { authorizedBeforeScene: true, heldModules, row: rowText.includes('Q-D-01') ? 'Q-D-01' : null,
+          detail, health: (await state()).health };
+      });
+      await finish();
+      await action('area-util', measureDock);
+      return;
+    }
     if (mode === 'fallback') {
       await action('lista-sem-webgl', async () => {
         await page.getByText('Modo 2D acessível ativado').waitFor({ timeout: 45000 });
@@ -316,31 +377,7 @@ async function main() {
         return { submitted: warmed, retired: [], visibility: [false, true], retainedAfterSunrise: after.materials.length };
       });
     }
-    await action('area-util', async () => {
-      const toggle = page.locator('[data-commercial-map-dock-toggle]:visible').first();
-      const capture = () => page.evaluate(() => {
-        const box = node => {
-          const r = node.getBoundingClientRect();
-          return { x: r.x, y: r.y, width: r.width, height: r.height };
-        };
-        const canvas = box(window.reviewPark().gl.domElement), dock = box(document.querySelector('.commercial-map-dock'));
-        const overlap = Math.max(0, Math.min(canvas.x + canvas.width, dock.x + dock.width) - Math.max(canvas.x, dock.x))
-          * Math.max(0, Math.min(canvas.y + canvas.height, dock.y + dock.height) - Math.max(canvas.y, dock.y));
-        return { viewport: [innerWidth, innerHeight], canvas, dock, sceneOutsideDockPx2: Math.round(canvas.width * canvas.height - overlap) };
-      });
-      const original = await toggle.getAttribute('aria-expanded') === 'true';
-      if (original) { await click(toggle); await page.waitForTimeout(350); }
-      const collapsed = await capture();
-      await click(toggle);
-      await page.waitForTimeout(350);
-      const expanded = await capture();
-      if (!original) {
-        const collapse = page.getByRole('button', { name: 'Recolher painel do mapa', exact: true });
-        await click(await collapse.count() ? collapse.first() : toggle);
-        await page.waitForTimeout(350);
-      }
-      return { collapsed, expanded };
-    });
+    await action('area-util', measureDock);
     if (touch) {
       await action('gesto-e-rotacao', async () => {
         const canvas = page.locator('.commercial-map-canvas canvas'),
@@ -571,6 +608,7 @@ async function main() {
       };
     });
   } finally {
+    resumeRenderer?.();
     report.mutations = fixture.mutations.length;
     save();
     await browser.close();

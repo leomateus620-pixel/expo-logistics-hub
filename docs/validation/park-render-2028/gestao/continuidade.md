@@ -17,12 +17,27 @@ Em Chrome 158 no Mac com Apple M5, passaram os 16 casos desktop. Em três casos 
 | Amanhecer | Os três materiais foram submetidos uma vez no primeiro conjunto observado, permaneceram vivos durante a ocultação e reapareceram com os mesmos identificadores. Zero programas aposentados na sonda. |
 | Atualização de disponibilidade | A ficha de Q-D-01 mostrou R$ 1.000,00. Depois da alteração no servidor de fixture, a verificação de revisão provocou nova leitura das três páginas de lotes. A ficha passou a Venda em aberto e o atributo de 36 vértices mudou para a hachura de venda aberta. A geometria, a cena, a câmera e a pose conservaram identidade. O próximo resultado abriu Q-D-02. |
 | Busca, seleção de módulo e retorno | Foram 11 ciclos em oito pavilhões. P7 (57 módulos), P12 (257) e P13 (104) foram visitados duas vezes. Após abrir e fechar a ficha pelo Canvas, o controle de voltar permaneceu disponível dentro do pavilhão. Ao sair, a distância entre poses externas foi zero tanto para a posição quanto para o alvo nos 11 ciclos. [Vídeo do módulo 34 no Pavilhão 13](pavilhao-13.webm) |
-| Perda de contexto | O navegador disparou `webglcontextlost` e `webglcontextrestored`; a cena voltou a apresentar quadros com saúde `ready`, uma perda registrada, sem erro e com a mesma cena. |
+| Perda de contexto | O navegador disparou `webglcontextlost` e `webglcontextrestored`. A cena voltou a apresentar quadros com saúde `ready`, uma perda registrada, sem erro e com a mesma cena. |
 | Entrada anônima e falhas de leitura | A entrada anônima redirecionou a `/login` sem consulta de inventário. Uma resposta 503 recuperou na segunda leitura. Uma 403 fez uma leitura e manteve o inventário oculto. WebGL indisponível ofereceu Lista e ficha de Q-D-01 com zero Canvas WebGL. |
 
-No desktop de 1366 × 768, o Canvas mediu 1366 × 704 com a lateral recolhida. O botão ocupou 44 × 44 pixels CSS. Restaram 959.728 px² de cena fora do painel. Com o painel aberto, a lateral mediu 274 × 704 e o Canvas, 1092 × 704, com 768.768 px² disponíveis. A medição desconta somente a interseção do painel lateral e do Canvas.
+Em uma sessão separada, o navegador reteve o módulo do Canvas. Com a leitura autorizada concluída, o carregador ofereceu **Abrir lista**. A Lista exibiu Q-D-01 antes de o renderer terminar a importação. A ação **Ver no mapa** e a liberação do módulo levaram à ficha do mesmo lote e a um quadro apresentado com saúde `ready`. [Módulo atrasado e desktop de 1024 px](slow-import.json)
+
+Nos dois navegadores móveis emulados, a rotação para 844 × 390 preservou a cena. O Chromium recebeu dois contatos via CDP e a pinça aproximou a câmera em torno do mesmo alvo. O WebKit recebeu um toque por Playwright. Ambos abriram a ficha, atualizaram o estado através do inventário e concluíram a entrada no pavilhão, seleção de módulo e retorno. São quatro casos por navegador, executados no Mac M5. A pinça no WebKit e os gestos em aparelho físico ficam sem cobertura. [Chromium 158](touch.json) · [WebKit 26.5](webkit.json)
+
+| Viewport em pixels CSS | Canvas com painel recolhido | Área de cena livre, recolhido | Painel aberto | Área de cena livre, aberto |
+| --- | --- | ---: | --- | ---: |
+| 1366 × 768, Chromium | 1366 × 704 | 959.728 px² | 274 × 704, ao lado | 768.768 px² |
+| 1024 × 768, Chromium | 1024 × 704 | 718.960 px² | 274 × 704, ao lado | 528.000 px² |
+| 390 × 844, Chromium emulado | 390 × 756 | 273.780 px² | 390 × 658,31, sobre a cena | 38.098 px² |
+| 390 × 844, WebKit emulado | 390 × 755,98 | 273.774 px² | 390 × 658,31, sobre a cena | 38.092 px² |
+
+As áreas descontam a interseção do painel com o Canvas. O controle recolhido ocupa 44 × 44 px no desktop. O painel inferior recolhido ocupa 54 px de altura nos dois navegadores móveis. Abrir o painel no desktop estreito deixa 750 px de largura para o mapa. No celular, restam cerca de 98 px verticais de cena acima do painel aberto.
+
+O JSON registra as contagens de texturas, geometrias e programas após cada retorno. A sonda de compilação conserva referências ao primeiro conjunto de materiais durante a sessão para verificar seus donos. As contagens indicam recursos registrados no renderer. A medição de heap e coleta de lixo exige uma sessão dedicada.
 
 Na base `4b971b9a`, o primeiro voo externo do P13 já havia terminado 677 ms antes da entrada. Na saída, o quadro externo voltou ao mesmo tamanho. Uma notificação do painel iniciou `panel-layout` durante o voo `interior-return`, antes dos 529 ms previstos para concluir. A posição final ficou a 1,554 unidade de mundo da inicial e o alvo a 0,309. A correção `fb53d26e` atualiza a projeção da lente durante a volta e deixa o controlador concluir o percurso até a pose guardada. [Diagnóstico de câmera e shaders](diagnostico.json)
+
+O par 03 da série fria definitiva também registrou uma recuperação automática. O primeiro conjunto tinha 755 materiais e 125 programas. A nova coleta, cerca de 1 ms após detectar a aposentadoria, teve 756 materiais e 125 programas e chegou à prontidão. A série principal coleta contagens agregadas e a sonda de propriedade roda em sessão separada. O material responsável nesse evento residual permanece sem identificação.
 
 ## Reprodução
 
@@ -34,6 +49,7 @@ MAP_REVIEW_PROGRAMS=1 MAP_REVIEW_VIDEO=1 node scripts/commercial-map-performance
 node scripts/commercial-map-performance/management-continuity.cjs 4525 /tmp/park-inventory.json /tmp/park-functional touch
 node scripts/commercial-map-performance/management-continuity.cjs 4525 /tmp/park-inventory.json /tmp/park-functional webkit
 node scripts/commercial-map-performance/management-continuity.cjs 4525 /tmp/park-inventory.json /tmp/park-functional fallback
+node scripts/commercial-map-performance/management-continuity.cjs 4525 /tmp/park-inventory.json /tmp/park-functional slow-import
 npm test -- pavilionSalesProgressLifecycle.test pavilionSalesProgress.test
 ```
 
