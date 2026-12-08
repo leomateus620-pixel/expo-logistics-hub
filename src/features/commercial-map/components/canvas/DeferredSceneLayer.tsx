@@ -62,13 +62,22 @@ export function CommercialMapInteractiveBoot() {
   const controls = useThree((state) => state.controls);
   const timing = useRef({ last: 0, responsive: 0, ready: false, baseline: null as number | null, reportedAt: 0 });
   useEffect(() => {
-    const canvas = gl.domElement;
+    if (!hydrologyEnabled) return;
     let mounted = true;
     let releaseHydrologyOwner: (() => void) | undefined;
-    if (hydrologyEnabled) void import('../../utils/hydrologyPreparationResource').then(module => {
-      if (mounted) releaseHydrologyOwner = module.retainHydrologyPreparationOwner(canvas);
+    void import('../../utils/hydrologyPreparationResource').then(module => {
+      if (mounted) releaseHydrologyOwner = module.retainHydrologyPreparationOwner(gl.domElement);
     }).catch(() => { /* The optional network can retry when it is opened. */ });
+    return () => {
+      mounted = false;
+      releaseHydrologyOwner?.();
+    };
+  }, [gl, hydrologyEnabled]);
+  useEffect(() => {
+    const canvas = gl.domElement;
+    let responseMeasured = false;
     const reset = () => {
+      responseMeasured = false;
       timing.current = { last: 0, responsive: 0, ready: false, baseline: null, reportedAt: 0 };
       canvas.dataset.commercialMapReady = 'false';
       canvas.dataset.commercialMapInteractive = 'false';
@@ -77,7 +86,6 @@ export function CommercialMapInteractiveBoot() {
     };
     canvas.addEventListener('webglcontextlost', reset);
     canvas.addEventListener(COMMERCIAL_MAP_PREPARING_EVENT, reset);
-    let responseMeasured = false;
     const onInput = () => {
       lastInteraction.set(canvas, performance.now());
       if (!timing.current.ready || responseMeasured) return;
@@ -100,10 +108,8 @@ export function CommercialMapInteractiveBoot() {
       queues.get(canvas)?.dispose();
       queues.delete(canvas);
       lastInteraction.delete(canvas);
-      mounted = false;
-      releaseHydrologyOwner?.();
     };
-  }, [gl, hydrologyEnabled, invalidate]);
+  }, [gl, invalidate]);
   useFrame(() => {
     const frame = timing.current;
     if (frame.ready) return;

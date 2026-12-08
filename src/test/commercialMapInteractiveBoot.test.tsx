@@ -1,6 +1,7 @@
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CommercialMapInteractiveBoot } from '@/features/commercial-map/components/canvas/DeferredSceneLayer';
+import { DEFAULT_MAP_PREFERENCES, MapPreferencesContext } from '@/features/commercial-map/preferences/mapPreferences';
+import { CommercialMapInteractiveBoot, scheduleCommercialMapSceneTask } from '@/features/commercial-map/components/canvas/DeferredSceneLayer';
 import { beginCommercialMapBoot, getCommercialMapBootSnapshot, resetCommercialMapReady } from '@/features/commercial-map/utils/performanceDiagnostics';
 import { COMMERCIAL_MAP_PREPARING_EVENT, publishCommercialMapRenderHealth, type CommercialMapRenderHealth } from '@/features/commercial-map/utils/renderingHealth';
 
@@ -85,6 +86,32 @@ describe('commercial map actual presentation barrier', () => {
     expect(getCommercialMapBootSnapshot().commercialMapReady).toBe(false);
     prepare(); draws += 3; frame(16, { status: 'degraded', path: 'direct', lastErrorCode: 'post-shader-failed' });
     expect(getCommercialMapBootSnapshot().commercialMapReady).toBe(true);
+  });
+  it('keeps already queued work and admits new layers after the hydrology preference changes', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const boot = (enabled: boolean) => (
+        <MapPreferencesContext.Provider value={{ ...DEFAULT_MAP_PREFERENCES, hydrology_enabled: enabled }}>
+          <CommercialMapInteractiveBoot />
+        </MapPreferencesContext.Provider>
+      );
+      const view = render(boot(true));
+      prepare();
+      draws = 3;
+      frame(1000);
+      const order: string[] = [];
+      const schedule = (id: string, priority: number) => scheduleCommercialMapSceneTask(runtime.gl.domElement, {
+        id, priority, run: done => { order.push(id); done(); },
+      });
+      schedule('interior', 10);
+      view.rerender(boot(false));
+      schedule('post', 20);
+      await act(() => vi.advanceTimersByTimeAsync(300));
+      expect(order).toEqual(['interior', 'post']);
+      expect(runtime.gl.domElement.dataset.commercialMapHydration).toBe('complete');
+    } finally {
+      vi.useRealTimers();
+    }
   });
   it('requires another presentation after context loss even after the map was open', () => {
     render(<CommercialMapInteractiveBoot />); prepare();
