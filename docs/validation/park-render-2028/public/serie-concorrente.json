@@ -1,0 +1,78 @@
+{
+  "condition": "Série piloto interrompida por concorrência externa de GPU identificada por árvore de processos; sem descarte individual por duração.",
+  "rows": [
+    {
+      "round": 1,
+      "build": "base",
+      "cache": "cold",
+      "readyMs": 6315.5,
+      "gestureMs": 46.3
+    },
+    {
+      "round": 1,
+      "build": "base",
+      "cache": "warm",
+      "readyMs": 4344.4,
+      "gestureMs": 31.4
+    },
+    {
+      "round": 1,
+      "build": "candidate",
+      "cache": "cold",
+      "readyMs": 5569.7,
+      "gestureMs": 58.9
+    },
+    {
+      "round": 1,
+      "build": "candidate",
+      "cache": "warm",
+      "readyMs": 3343.1,
+      "gestureMs": 32.1
+    },
+    {
+      "round": 2,
+      "build": "candidate",
+      "cache": "cold",
+      "readyMs": 4045.3,
+      "gestureMs": 29.3
+    },
+    {
+      "round": 2,
+      "build": "candidate",
+      "cache": "warm",
+      "readyMs": 2297.6,
+      "gestureMs": 30.0
+    },
+    {
+      "round": 2,
+      "build": "base",
+      "cache": "cold",
+      "readyMs": 4680.3,
+      "gestureMs": 50.3
+    },
+    {
+      "round": 2,
+      "build": "base",
+      "cache": "warm",
+      "readyMs": 2731.8,
+      "gestureMs": 33.5
+    },
+    {
+      "round": 3,
+      "build": "base",
+      "cache": "cold",
+      "readyMs": 5142.7,
+      "gestureMs": 37.6
+    }
+  ],
+  "restartCheck": [
+    {
+      "round": 1,
+      "build": "base",
+      "cache": "cold",
+      "readyMs": 5999.6,
+      "gestureMs": 128.6
+    }
+  ],
+  "rawFile": "amostras-concorrentes.json.gz"
+}

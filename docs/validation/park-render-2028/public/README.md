@@ -15,6 +15,14 @@ As capturas comparam a base `4b971b9a` com a candidata `7932a2c3`. Cada imagem p
 
 Nas três poses, a comparação automática conferiu posição, alvo, FOV, DPR e perfil efetivo iguais nas duas revisões. Na candidata, posição, alvo e zoom da vista exterior estabilizada também coincidiram antes da entrada pelo diretório e depois da saída do Pavilhão 13. [Metadados da base](base-poses.json) · [Metadados da candidata](candidate-poses.json)
 
+As três vistas foram amostradas depois da montagem das camadas. O renderer manteve a contagem de chamadas, texturas e geometrias e reteve um programa a menos na candidata. As contagens de triângulos refletem o frame daquela pose.
+
+| Vista | Draw calls (base e candidata) | Triângulos base → candidata | Texturas / geometrias (ambas) | Programas base → candidata |
+| --- | ---: | ---: | ---: | ---: |
+| Aérea | 850 | 629.543 → 629.471 | 112 / 606 | 151 → 150 |
+| Horizonte | 690 | 615.380 → 615.356 | 113 / 611 | 151 → 150 |
+| Pavilhões | 503 | 377.344 → 377.344 | 113 / 599 | 151 → 150 |
+
 O vídeo acompanha a abertura de uma ficha pelo teclado, o acesso pelo diretório ao Pavilhão 13, a consulta de um módulo e o retorno ao parque. A gravação foi feita separadamente da série cronometrada. [Percurso público](percurso-publico.webm)
 
 ## Cobertura funcional
@@ -35,6 +43,32 @@ As contagens do ensaio correspondem ao fixture e ao horário da leitura do ambie
 ## Prontidão pública
 
 Na primeira candidata, o canvas confirmava controles e quadros preparados dentro da mesma tentativa. A página pública só verificava essa transição no evento periódico de saúde ou em uma consulta de 500 ms. Em cinco aberturas frias, a diferença entre a marca interativa do renderer e a liberação da rota variou de 150 a 182 ms. Nas cinco quentes, variou de 224 a 237 ms. A revisão `03ef9da1` passou a avisar a página no próprio quadro que satisfaz os critérios. O evento vem do canvas que pertence àquela página. A página relê a saúde do canvas e a prontidão da tentativa atual. Os testes cobrem a consulta de fallback, eventuais sinais de outro canvas, perda do contexto e restauração. [Intervalos observados](preparacao-publica.json)
+
+## Abertura e primeiro gesto
+
+A série principal alternou dez pares de builds Vite entre a base `4b971b9a` e a candidata `7932a2c3`. Cada par abriu um contexto novo e repetiu a navegação no mesmo contexto para aquecer o cache. O Chrome 158 headless usou Metal na GPU Apple M5, sem limitação de CPU. As condições foram 1.366 × 768, DPR 1, modo Automático, orçamento efetivo HIGH, Natural quente, pose aérea inicial e rede CDP de 8/2 Mb/s com 35 ms. O ensaio exerceu a entrada anônima real, com as respostas das quatro consultas públicas servidas pelo fixture de loopback. O navegador fez uma rotação com o mouse assim que a rota liberou os controles. A medição do gesto aguarda a alteração da orientação da câmera e mais um rAF. A ficha foi aberta com Enter e aguardou conteúdo autorizado e rAF.
+
+| Mediana por navegação | Fria · base | Fria · candidata | Quente · base | Quente · candidata |
+| --- | ---: | ---: | ---: | ---: |
+| Cabeçalho da interface (ms) | 933,9 | 917,1 | 76,8 | 77,8 |
+| Liberação da rota (ms) | 4201,6 | 3540,8 | 2231,7 | 1497,0 |
+| Navegação até o primeiro gesto respondido (ms) | 4280,2 | 3622,2 | 2295,4 | 1562,6 |
+| Primeiro gesto até o quadro observado (ms) | 27,8 | 27,9 | 32,1 | 32,1 |
+| Enter até a ficha preenchida (ms) | 59,0 | 57,6 | 56,9 | 57,0 |
+| IQR da liberação (ms) | 4165,7–4349,1 | 3484,4–3550,2 | 2229,3–2233,1 | 1496,7–1498,7 |
+| p90 da liberação (ms, 10 execuções) | 4469,4 | 3682,0 | 2235,1 | 1512,5 |
+| Transferência até a liberação (kB decimais) | 1777,9 | 1583,2 | 24,2 | 24,2 |
+| p95 entre rAF no percurso (ms) | 16,7 | 16,8 | 16,8 | 16,8 |
+| Pausas > 50 / > 100 ms no percurso (total) | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| Comando interativo do renderer até liberação da rota (ms) | 422,4 | 5,2 | 480,7 | 5,4 |
+
+A cena essencial caiu de 955 para 717 ms na abertura fria (−24,9%). Entre a navegação inicial e a resposta ao primeiro gesto, a economia mediana foi de 658 ms a frio e 733 ms a quente. O primeiro arrasto conservou a mediana de 28 ms a frio e 32 ms a quente.
+
+Uma primeira coleta foi interrompida quando outra automação gráfica usava o Mac. As observações desse ensaio foram preservadas. A comparação principal começou novamente com dez pares predefinidos depois de essa automação encerrar. A amostragem de processos, durante as navegações principais, detectou uma sessão headless externa em uma de 41 leituras. Todas as 40 navegações entraram no resultado. [Ensaios concorrentes](serie-concorrente.json) · [Dados brutos desses ensaios](amostras-concorrentes.json.gz)
+
+As séries amostram callbacks do navegador. Capturas, gravação, diagnóstico de GPU e revalidações comerciais foram executados separadamente. A cauda de inicialização usa p90 com dez amostras, enquanto o p95 dos intervalos agrupa os frames das dez rotações de cada condição. [Série completa](serie.json) · [Dispersão, contadores e estágios](resumo-serie.json)
+
+Na candidata fria, o manifesto levou 43,2 ms. O inventário e a geometria começaram em 964,1 e 964,2 ms após a navegação, terminaram em 1026,7 e 1071,7 ms e pesaram 5138 e 16350 bytes compactados. A consulta exclusiva da ficha levou 45,8 ms. Nenhuma abertura ou primeira rotação transferiu os rasters oficiais ou conteúdo no diretório B12.
 
 ## Diagnóstico de CPU isolado
 
