@@ -125,6 +125,48 @@ describe('commercial overview progress animation', () => {
     expect(frames.size).toBe(0);
   });
 
+  it('switches the same track between prices and space counts without changing the monetary base', () => {
+    const inventory = {
+      ...aggregate(5_540, 780, 10_000), commercialLots: 1_494, knownValueLots: 1_494,
+      soldLots: 960, saleOpenLots: 104,
+    };
+    render(<CommercialSalesProgress aggregate={inventory} />);
+    settle();
+    expect(tip()).toBeCloseTo(63.2);
+
+    const toggle = screen.getByRole('button', { name: 'Ver por quantidade de espaços' });
+    act(() => toggle.focus());
+    fireEvent.click(toggle);
+    const spaces = screen.getByRole('region', { name: 'Progresso das vendas por espaços' });
+    expect(toggle).toHaveFocus();
+    expect(within(spaces).getByText('71,2%')).toBeInTheDocument();
+    expect(within(spaces).getByText('960 · 64,3%')).toBeInTheDocument();
+    expect(within(spaces).getByText('104 · 7,0%')).toBeInTheDocument();
+    expect(within(spaces).getByText('1.494 espaços')).toBeInTheDocument();
+    expect(spaces).not.toHaveTextContent(/R\$/);
+    expect(course()).not.toHaveAttribute('data-commercial-map-full-motion');
+    settle();
+    expect(tip()).toBeCloseTo(1064 / 1494 * 100);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ver por valor comercial' }));
+    settle();
+    expect(tip()).toBeCloseTo(63.2);
+    expect(course()).toHaveAttribute('data-commercial-map-full-motion');
+    expect(screen.getByRole('region', { name: 'Progresso das vendas por valor comercial' })).toHaveTextContent('Total comercial');
+  });
+
+  it('shows the spaces view without a price base and jumps to the result under reduced motion', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    const inventory = { ...aggregate(0, 0, 0), soldLots: 2, saleOpenLots: 0 };
+    render(<CommercialSalesProgress aggregate={inventory} />);
+    expect(tip()).toBe(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Ver por quantidade de espaços' }));
+    expect(frames.size).toBe(0);
+    expect(tip()).toBeCloseTo(2 / 3 * 100);
+    expect(screen.getByRole('region', { name: 'Progresso das vendas por espaços' })).toHaveTextContent('66,7%');
+    vi.unstubAllGlobals();
+  });
+
   it('keeps the run motion exception local and lets the user pause it without touching the data', () => {
     render(<CommercialSalesProgress aggregate={aggregate(300, 600, 10_000)} />);
     settle();
@@ -226,6 +268,26 @@ describe('overview structure', () => {
     expect(screen.getByText('Fenasoja')).toHaveClass('commercial-dashboard-overview-header__brand-name');
     expect(screen.getByText('2028')).toHaveClass('commercial-dashboard-overview-header__brand-edition');
     expect(document.querySelectorAll('[data-commercial-map-full-motion]')).toHaveLength(1);
+    expect(database.from).not.toHaveBeenCalled();
+  });
+
+  it('renders five illustrated area cards below the spaces track while keeping Sojinha on the bar', () => {
+    render(<CommercialDashboard data={OFFICIAL_REFERENCE_DATA} dataUpdatedAt={1000} isFetching={false}
+      onClose={vi.fn()} onViewLot={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Ver por quantidade de espaços' }));
+    const areas = screen.getByRole('list', { name: 'Vendas por área e pavilhões' });
+    const names = ['Exporural', 'Indústria, Comércio e Serviços', 'Pavilhões', 'Gastronomia', 'Espaço do Automóvel'];
+    const entries = within(areas).getAllByRole('listitem');
+    expect(entries).toHaveLength(names.length);
+    expect(course()).not.toContainElement(areas);
+    expect(course().querySelector('.commercial-dashboard-overview-sojinha')).toBeInTheDocument();
+    entries.forEach((entry, index) => {
+      expect(entry).toHaveTextContent(names[index]);
+      expect(entry.querySelector('img')).toHaveAttribute('alt', '');
+    });
+    const view = screen.getByRole('region', { name: 'Progresso das vendas por espaços' });
+    fireEvent.click(within(view).getByRole('button', { name: 'Pausar corrida do Sojinha' }));
+    expect(course()).toHaveAttribute('data-paused', 'true');
     expect(database.from).not.toHaveBeenCalled();
   });
 

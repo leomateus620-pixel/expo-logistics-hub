@@ -1,7 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MutableRefObject } from 'react';
+import { DollarSign, LayoutGrid } from 'lucide-react';
 import type { DashboardAggregate } from './commercialDashboardTypes';
 import { commercialSalesProgress } from './commercialSalesProgressMetrics';
-import { formatDashboardCurrency, formatDashboardPercentage } from './commercialDashboardFormatters';
+import { buildDashboardCommercialProgress, formatDashboardCommercialProgress } from './commercialDashboardProgress';
+import { CommercialSpaceProgressAreas, type SpaceProgressScopes } from './CommercialSpaceProgressAreas';
+import { formatDashboardCurrency, formatDashboardInteger, formatDashboardPercentage } from './commercialDashboardFormatters';
 import { OverviewInfo } from './CommercialDashboardOverviewInfo';
 import { LegendConfirmedKey, LegendOpenKey, PauseGlyph, PlayGlyph } from './CommercialDashboardOverviewIcons';
 
@@ -24,7 +27,13 @@ function paintFill(course: HTMLElement, fill: SalesProgressFill) {
  * point when the real percentages change. Frames write CSS variables on the
  * course element only; rerenders with the same data never restart the motion.
  */
-function useSalesProgressFill(target: SalesProgressFill, available: boolean, memory?: MutableRefObject<SalesProgressFill | null>) {
+function useSalesProgressFill(
+  target: SalesProgressFill,
+  available: boolean,
+  spaces: boolean,
+  paused: boolean,
+  memory?: MutableRefObject<SalesProgressFill | null>,
+) {
   const courseRef = useRef<HTMLDivElement>(null);
   const shown = useRef<SalesProgressFill>(memory?.current ?? { confirmed: 0, open: 0 });
   const { confirmed, open } = target;
@@ -43,7 +52,8 @@ function useSalesProgressFill(target: SalesProgressFill, available: boolean, mem
     };
     const goal = available ? { confirmed, open } : { confirmed: 0, open: 0 };
     const from = shown.current;
-    if (!available || typeof window.requestAnimationFrame !== 'function'
+    const prefersStill = spaces && (paused || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+    if (!available || prefersStill || typeof window.requestAnimationFrame !== 'function'
       || (from.confirmed === goal.confirmed && from.open === goal.open)) {
       record(goal);
       course.dataset.phase = 'settled';
@@ -67,7 +77,7 @@ function useSalesProgressFill(target: SalesProgressFill, available: boolean, mem
     };
     frame = window.requestAnimationFrame(step);
     return () => window.cancelAnimationFrame(frame);
-  }, [available, confirmed, open, memory]);
+  }, [available, confirmed, open, memory, spaces, paused]);
 
   return courseRef;
 }
@@ -118,49 +128,80 @@ function RunningSojinha() {
   </svg>;
 }
 
-export function CommercialSalesProgress({ aggregate, fillMemory }: {
+export function CommercialSalesProgress({ aggregate, fillMemory, spaceScopes }: {
   aggregate: DashboardAggregate;
-  /** Lets the Dashboard keep the visual fill while switching to Vendas and back. */
+  /** Lets the Dashboard keep the financial fill while switching to Vendas and back. */
   fillMemory?: MutableRefObject<SalesProgressFill | null>;
+  spaceScopes?: SpaceProgressScopes;
 }) {
-  const progress = commercialSalesProgress(aggregate);
+  const [spaces, setSpaces] = useState(false);
   const [paused, setPaused] = useState(false);
-  const courseRef = useSalesProgressFill({ confirmed: progress.confirmed, open: progress.open }, progress.available, fillMemory);
-  const format = (value: number) => formatDashboardPercentage(value);
+  const financial = commercialSalesProgress(aggregate);
+  const quantity = buildDashboardCommercialProgress({
+    total: aggregate.commercialLots,
+    sold: aggregate.soldLots,
+    saleOpen: aggregate.saleOpenLots,
+  });
+  const progress = spaces ? {
+    confirmed: quantity.soldWidth,
+    open: quantity.saleOpenWidth,
+    combined: quantity.percentage ?? 0,
+    available: quantity.percentage !== null,
+  } : financial;
+  const courseRef = useSalesProgressFill(progress, progress.available, spaces, spaces && paused, spaces ? undefined : fillMemory);
+  const format = spaces ? formatDashboardCommercialProgress : formatDashboardPercentage;
   const style = {
     '--sales-confirmed': `${progress.confirmed}%`,
     '--sales-open': `${progress.open}%`,
     '--sales-position': `${progress.combined}%`,
   } as CSSProperties;
-  const basisLabel = progress.partial ? 'Subtotal conhecido' : 'Total comercial';
 
-  return <section className="commercial-dashboard-overview-progress" aria-label="Progresso das vendas por valor comercial"
-    style={style} data-available={progress.available ? 'true' : 'false'}>
+  const saleLabel = spaces ? 'Vendidos' : 'Confirmadas';
+  const basisLabel = spaces ? 'Base comercial' : financial.partial ? 'Subtotal conhecido' : 'Total comercial';
+  const basis = spaces ? `${formatDashboardInteger(aggregate.commercialLots)} espaços` : formatDashboardCurrency(aggregate.totalKnownValue);
+  const noBasis = spaces ? 'Sem espaços comercializáveis' : 'Sem total comercial conhecido';
+  const confirmed = progress.available ? format(progress.confirmed) : '—';
+  const open = progress.available ? format(progress.open) : '—';
+  const total = progress.available ? format(progress.combined) : '—';
+  const modeLabel = spaces ? 'Ver por valor comercial' : 'Ver por quantidade de espaços';
+
+  return <section className="commercial-dashboard-overview-progress"
+    aria-label={spaces ? 'Progresso das vendas por espaços' : 'Progresso das vendas por valor comercial'}
+    style={style} data-available={progress.available ? 'true' : 'false'} data-metric={spaces ? 'spaces' : 'value'}>
     <div className="commercial-dashboard-overview-progress__head">
       <div className="commercial-dashboard-overview-progress__titles">
         <span className="commercial-dashboard-overview-progress__eyebrow">Evolução comercial</span>
         <div className="commercial-dashboard-overview-progress__title-row">
-          <h2>Vendas sobre o valor comercial</h2>
+          <h2>{spaces ? 'Vendas por espaço comercial' : 'Vendas sobre o valor comercial'}</h2>
           <OverviewInfo label="Informações sobre a evolução comercial" title="Evolução comercial" align="start"
-            lead="Valor confirmado e valor em andamento divididos pela mesma base comercial conhecida, calculados em centavos."
+            lead={spaces
+              ? 'Espaços vendidos e com venda em andamento divididos pela quantidade de espaços comercializáveis.'
+              : 'Valor confirmado e valor em andamento divididos pela mesma base comercial conhecida, calculados em centavos.'}
             facts={[
-              ['Confirmadas', progress.available ? `${formatDashboardCurrency(aggregate.soldValue)} · ${format(progress.confirmed)}` : '—'],
-              ['Em andamento', progress.available ? `${formatDashboardCurrency(aggregate.saleOpenValue)} · ${format(progress.open)}` : '—'],
-              [basisLabel, progress.available ? formatDashboardCurrency(aggregate.totalKnownValue) : 'Sem total comercial conhecido'],
+              [saleLabel, progress.available ? `${spaces ? formatDashboardInteger(aggregate.soldLots) : formatDashboardCurrency(aggregate.soldValue)} · ${confirmed}` : '—'],
+              ['Em andamento', progress.available ? `${spaces ? formatDashboardInteger(aggregate.saleOpenLots) : formatDashboardCurrency(aggregate.saleOpenValue)} · ${open}` : '—'],
+              [basisLabel, progress.available ? basis : noBasis],
             ]}
-            note="Valores de vendas não representam receita recebida." />
+            note={spaces
+              ? 'Os recortes usam suas próprias bases comerciais. Espaços cedidos e indisponíveis ficam fora do cálculo.'
+              : 'Valores de vendas não representam receita recebida.'} />
         </div>
       </div>
       <div className="commercial-dashboard-overview-progress__head-end">
+        <button type="button" className="commercial-dashboard-overview-progress__metric"
+          aria-label={modeLabel} title={modeLabel} onClick={() => setSpaces((value) => !value)}>
+          {spaces ? <DollarSign aria-hidden="true" strokeWidth={2.5} /> : <LayoutGrid aria-hidden="true" fill="currentColor" strokeWidth={1.25} />}
+        </button>
         {progress.available && <button type="button" className="commercial-dashboard-overview-progress__motion"
-          aria-label="Pausar corrida do Sojinha" aria-pressed={paused} onClick={() => setPaused((value) => !value)}>
+          aria-label="Pausar corrida do Sojinha"
+          aria-pressed={paused} onClick={() => setPaused((value) => !value)}>
           {paused ? <PlayGlyph /> : <PauseGlyph />}
         </button>}
-        <strong className="commercial-dashboard-overview-progress__total">{progress.available ? format(progress.combined) : '—'}</strong>
+        <strong className="commercial-dashboard-overview-progress__total" aria-live="polite">{total}</strong>
       </div>
     </div>
     <div className="commercial-dashboard-overview-progress__course" ref={courseRef}
-      data-commercial-map-full-motion data-paused={paused ? 'true' : 'false'}>
+      data-commercial-map-full-motion={spaces ? undefined : true} data-paused={paused}>
       {progress.available && <div className="commercial-dashboard-overview-progress__runner" aria-hidden="true"><RunningSojinha /></div>}
       <div className="commercial-dashboard-overview-progress__track" aria-hidden="true">
         <div className="commercial-dashboard-overview-progress__fill">
@@ -171,15 +212,14 @@ export function CommercialSalesProgress({ aggregate, fillMemory }: {
     </div>
     <div className="commercial-dashboard-overview-progress__footer">
       <ul className="commercial-dashboard-overview-progress__legend">
-        <li><LegendConfirmedKey />Confirmadas <b>{progress.available ? format(progress.confirmed) : '—'}</b></li>
-        <li><LegendOpenKey />Em andamento <b>{progress.available ? format(progress.open) : '—'}</b></li>
+        <li><LegendConfirmedKey />{saleLabel} <b>{spaces && progress.available ? `${formatDashboardInteger(aggregate.soldLots)} · ${confirmed}` : confirmed}</b></li>
+        <li><LegendOpenKey />Em andamento <b>{spaces && progress.available ? `${formatDashboardInteger(aggregate.saleOpenLots)} · ${open}` : open}</b></li>
       </ul>
       <p className="commercial-dashboard-overview-progress__reference">
-        {progress.available ? <>
-          <span className="commercial-dashboard-overview-progress__reference-label">{basisLabel}</span>
-          <span className="commercial-dashboard-overview-progress__reference-value">{formatDashboardCurrency(aggregate.totalKnownValue)}</span>
-        </> : <span className="commercial-dashboard-overview-progress__reference-label">Sem total comercial conhecido</span>}
+        <span className="commercial-dashboard-overview-progress__reference-label">{progress.available ? basisLabel : noBasis}</span>
+        {progress.available && <span className="commercial-dashboard-overview-progress__reference-value">{basis}</span>}
       </p>
     </div>
+    {spaces && spaceScopes && <CommercialSpaceProgressAreas scopes={spaceScopes} />}
   </section>;
 }

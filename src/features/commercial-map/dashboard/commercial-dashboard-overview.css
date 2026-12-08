@@ -709,6 +709,117 @@
   white-space: nowrap;
 }
 
+/* ── Evolution metric switch and spaces view ────────────────────────────── */
+.commercial-dashboard-overview-progress__titles { min-width: 0; }
+.commercial-dashboard-overview .commercial-dashboard-overview-progress__metric {
+  display: inline-grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #285440;
+  border-radius: 8px;
+  background: #31684e;
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.commercial-dashboard-overview .commercial-dashboard-overview-progress__metric:hover {
+  background: #254f3c;
+}
+.commercial-dashboard-overview .commercial-dashboard-overview-progress__metric:focus-visible {
+  outline: 2px solid var(--overview-blue-600);
+  outline-offset: 3px;
+}
+.commercial-dashboard-overview-progress__metric svg { width: 16px; height: 16px; }
+.commercial-dashboard-overview-progress[data-metric="spaces"] {
+  border-color: var(--overview-sage-200);
+  background: linear-gradient(160deg, #fcfdfb 10%, #f0f6ee 100%);
+}
+.commercial-dashboard-overview-progress[data-metric="spaces"] .commercial-dashboard-overview-progress__metric {
+  border-color: var(--overview-blue-950);
+  background: var(--overview-blue-800);
+}
+.commercial-dashboard-overview-progress[data-metric="spaces"] .commercial-dashboard-overview-progress__metric:hover {
+  background: var(--overview-blue-950);
+}
+.commercial-dashboard-overview-progress__areas {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--overview-sage-200);
+  list-style: none;
+}
+.commercial-dashboard-overview-progress__area {
+  --overview-area-tone: #e9f1e1;
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 68px minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  column-gap: 9px;
+  align-items: center;
+  padding: 8px;
+  border: 1px solid var(--overview-line);
+  border-radius: 9px;
+  background: linear-gradient(120deg, var(--overview-area-tone), #fcfdfb 70%);
+}
+.commercial-dashboard-overview-progress__area[data-area="industry"] { --overview-area-tone: #e6eff5; }
+.commercial-dashboard-overview-progress__area[data-area="pavilions"] { --overview-area-tone: #e8eeeb; }
+.commercial-dashboard-overview-progress__area[data-area="gastronomy"] { --overview-area-tone: #f6eedb; }
+.commercial-dashboard-overview-progress__area[data-area="automotive"] { --overview-area-tone: #faece6; }
+.commercial-dashboard-overview-progress__area img {
+  display: block;
+  grid-row: 1 / -1;
+  width: 68px;
+  height: 48px;
+  object-fit: contain;
+}
+.commercial-dashboard-overview-progress__area-name {
+  align-self: end;
+  color: var(--overview-ink-soft);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.commercial-dashboard-overview-progress__area-value {
+  align-self: start;
+  margin-top: 2px;
+  color: var(--overview-sage-950);
+  font-family: var(--overview-font-data);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  line-height: 1.3;
+}
+@media (max-width: 950px) {
+  .commercial-dashboard-overview-progress__area {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 48px 1fr auto;
+    justify-items: center;
+    gap: 4px;
+    text-align: center;
+  }
+  .commercial-dashboard-overview-progress__area img {
+    grid-row: auto;
+    width: min(100%, 68px);
+  }
+}
+@media (max-width: 590px) {
+  .commercial-dashboard-overview-progress__head { align-items: center; }
+  .commercial-dashboard-overview-progress__head-end { gap: 7px; }
+  .commercial-dashboard-overview-progress__areas { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .commercial-dashboard-overview-progress__area { grid-column: span 2; padding: 7px 5px; }
+  .commercial-dashboard-overview-progress__area:nth-last-child(-n + 2) { grid-column: span 3; }
+  .commercial-dashboard-overview-progress__area-name { font-size: 11px; }
+}
+@media (max-width: 350px) {
+  .commercial-dashboard-overview-progress__head-end { gap: 5px; }
+  .commercial-dashboard-overview-progress__area-name { font-size: 10px; }
+}
+
 /* ── Sojinha, right-facing run cycle ────────────────────────────────────────
    The course carries data-commercial-map-full-motion, so this local loop keeps
    running under prefers-reduced-motion; the pause control is the opt-out. */
