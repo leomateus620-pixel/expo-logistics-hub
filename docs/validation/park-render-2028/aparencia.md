@@ -1,6 +1,6 @@
 # Aparência do parque
 
-Comparação local entre a base `4b971b9a` e o renderer com as alterações até `81f5c072`. A Gestão usa sua rota com sessão sintética e o Parque Completo abre o link público em contexto anônimo. As duas rotas recebem respostas locais controladas de inventário. As três poses de controle usam dia, Natural quente, Chrome no Mac M5 e 1366 × 768 pixels CSS. Os recortes conservam um pixel de origem para cada pixel da imagem. As coordenadas, o perfil efetivo, o DPR e os hashes dos JPEGs estão nos manifestos.
+As três escalas das duas rotas comparam a base `4b971b9a` com a revisão de produto `7932a2c3`. A Gestão usa o mesmo inventário de UUIDs, preços e revisão da série fria. O relatório de cada execução confirma a consulta de preço antes das capturas. A Gestão usa sua rota com sessão sintética e o Parque Completo abre o link público em contexto anônimo. As duas rotas recebem respostas locais controladas de inventário. As três poses de controle usam dia, Natural quente, Chrome no Mac M5 e 1366 × 768 pixels CSS. Os recortes conservam um pixel de origem para cada pixel da imagem. As coordenadas, o perfil efetivo, o DPR e os hashes dos JPEGs estão nos manifestos.
 
 ## Gestão
 

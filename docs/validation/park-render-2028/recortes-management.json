@@ -19,7 +19,7 @@
         1366,
         768
       ],
-      "sha256": "0504e85011085b1234268851c7ced3b2bf5e8677136f5ef40bbc849eba81b8df"
+      "sha256": "a3d29e031a0ee7b826bb71a3517a0eff9e4e88a9c35643a7833c234d5e645446"
     },
     "03-horizonte": {
       "position": [
@@ -39,7 +39,7 @@
         1366,
         768
       ],
-      "sha256": "a43f866a393cb0198f6d13188769e5a603eec18b17db2211dac4e582a7296c99"
+      "sha256": "641db0d6b3763d46a6185224f7d9a93189f01898bc3a8e178247b9499ef6fc5b"
     },
     "05-pavilhoes": {
       "position": [
@@ -59,7 +59,7 @@
         1366,
         768
       ],
-      "sha256": "44ed36dc59a931a984ffca40772ddc8fc2a2e4808fbb8a33e2a9e7ae5161e056"
+      "sha256": "66db4ccc1acf045e1749b883ee1fb3a1b6ccf6e8f2b3af6a8febca38bece3253"
     }
   },
   "candidate": {
@@ -81,7 +81,7 @@
         1366,
         768
       ],
-      "sha256": "9e9bd4904936cb44d7dda3074dd79b46f975e9509ee3d2610e672c9036b8efd5"
+      "sha256": "24285910a6e8ab20d96079ce6cf64745c0ce0c430c2ac58d72b2496028df5ae4"
     },
     "03-horizonte": {
       "position": [
@@ -101,7 +101,7 @@
         1366,
         768
       ],
-      "sha256": "f2e22b078693c0f70331356c1571aab86dc9590237911f054976eb72dbf6c389"
+      "sha256": "bbffcc0cbdbbe433eaedc30eb1dd3b5f6a66a4cdc6cd52acd8745090231ce7a0"
     },
     "05-pavilhoes": {
       "position": [
@@ -121,7 +121,7 @@
         1366,
         768
       ],
-      "sha256": "d20a7b8e7f04cf7ada1f2ec625cea2ff7669644466118e256db6592aa64ed755"
+      "sha256": "df6e1a3557ec64d8296244def77c5173250e43db3913e7b7c4d09a45aade2d83"
     }
   },
   "crops": [

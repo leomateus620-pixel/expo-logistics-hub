@@ -41,6 +41,14 @@ REVIEW_REVISION=$(git rev-parse --short HEAD) node scripts/commercial-map-perfor
 
 Rode o laço em um shell POSIX. Cada execução cria um navegador e um contexto novos. `MAP_REVIEW_REOPEN=1` acrescenta uma carga completa e mede o reload no mesmo contexto. `MAP_REVIEW_CAPTURE=1` grava as poses. `MAP_REVIEW_VIDEO=1` grava o percurso. Mantenha essas três opções desligadas na série fria. O teste projeta o centro cadastral de Q-D-01 na câmera depois do gesto. Ele espera o título resolvido e os valores da ficha. A amostra de órbita contém 90 intervalos de quadros submetidos. A contagem de chamadas do renderer usa o instante amostrado.
 
+Para reproduzir a galeria nas três escalas, use o mesmo JSON com os UUIDs e as duas portas anteriores. As capturas rodam em sessões separadas da série de tempo. O utilitário de recortes valida as poses, o DPR, o tier e a resolução antes de comparar os pixels.
+
+```sh
+MAP_REVIEW_CAPTURE=1 node scripts/commercial-map-performance/management-review.cjs 4517 /tmp/park-review/inventory.json /tmp/park-review/photos-base
+MAP_REVIEW_CAPTURE=1 node scripts/commercial-map-performance/management-review.cjs 4520 /tmp/park-review/inventory.json /tmp/park-review/photos-final
+python3 scripts/commercial-map-performance/appearance-crops.py management /tmp/park-review/photos-base /tmp/park-review/photos-final /tmp/park-review/crops
+```
+
 Para examinar os commits React e o agendamento da thread principal, faça um build adicional com o React de profiling, em uma porta própria. O coletor remove argumentos dos eventos do trace e grava somente nomes, tempos e identificadores de processo/thread. Abra o JSON descompactado no painel Performance do Chrome. Os tempos desse ensaio devem ser interpretados separadamente dos da série principal.
 
 ```sh
