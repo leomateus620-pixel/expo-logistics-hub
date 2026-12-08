@@ -1,0 +1,113 @@
+{
+  "baseline": "4b971b9a",
+  "runtime": "v24.22.3",
+  "method": "CPU sintética, mesma fixture de referência, processo Node, ordem alternada",
+  "fixture": {
+    "trees": 275,
+    "anchors": 14338,
+    "meshHash": "ecbfcaa99742080354d84777f4b82995ba8e567af317a0a31b3912460ce29660",
+    "anchorsHash": "b2a028127125a3361d39b4f34349ea1ef414426d684a0c7e4eefa744c89bd411"
+  },
+  "rounds": [
+    {
+      "base": {
+        "anchorsMs": 1006.98,
+        "landscapeMs": 80.11
+      },
+      "candidate": {
+        "anchorsMs": 55.02,
+        "landscapeMs": 24.51
+      }
+    },
+    {
+      "candidate": {
+        "anchorsMs": 50.43,
+        "landscapeMs": 22.14
+      },
+      "base": {
+        "anchorsMs": 1948.51,
+        "landscapeMs": 371.16
+      }
+    },
+    {
+      "base": {
+        "anchorsMs": 2291.36,
+        "landscapeMs": 77.99
+      },
+      "candidate": {
+        "anchorsMs": 44.58,
+        "landscapeMs": 19.71
+      }
+    },
+    {
+      "candidate": {
+        "anchorsMs": 53.38,
+        "landscapeMs": 14.84
+      },
+      "base": {
+        "anchorsMs": 882.73,
+        "landscapeMs": 65.13
+      }
+    },
+    {
+      "base": {
+        "anchorsMs": 905.64,
+        "landscapeMs": 68.57
+      },
+      "candidate": {
+        "anchorsMs": 32.25,
+        "landscapeMs": 13.1
+      }
+    },
+    {
+      "candidate": {
+        "anchorsMs": 32.73,
+        "landscapeMs": 11.86
+      },
+      "base": {
+        "anchorsMs": 846.92,
+        "landscapeMs": 68.42
+      }
+    },
+    {
+      "base": {
+        "anchorsMs": 959.29,
+        "landscapeMs": 85.67
+      },
+      "candidate": {
+        "anchorsMs": 35.71,
+        "landscapeMs": 19.06
+      }
+    },
+    {
+      "candidate": {
+        "anchorsMs": 35.89,
+        "landscapeMs": 12.83
+      },
+      "base": {
+        "anchorsMs": 897.75,
+        "landscapeMs": 60.7
+      }
+    },
+    {
+      "base": {
+        "anchorsMs": 825.95,
+        "landscapeMs": 63.27
+      },
+      "candidate": {
+        "anchorsMs": 32.62,
+        "landscapeMs": 11
+      }
+    },
+    {
+      "candidate": {
+        "anchorsMs": 34.73,
+        "landscapeMs": 12.64
+      },
+      "base": {
+        "anchorsMs": 817.19,
+        "landscapeMs": 60.09
+      }
+    }
+  ]
+}
