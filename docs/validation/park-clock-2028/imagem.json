@@ -1,0 +1,464 @@
+{
+  "region": {
+    "left": 0,
+    "top": 144,
+    "width": 1366,
+    "height": 578
+  },
+  "roof": {
+    "left": 0,
+    "top": 440,
+    "width": 1366,
+    "height": 282
+  },
+  "roofPixels": [
+    {
+      "appearance": "warm-natural",
+      "comparedTo": "base",
+      "identicalPercent": 100,
+      "above3Percent": 0,
+      "mae": 0,
+      "max": 0
+    },
+    {
+      "appearance": "warm-natural",
+      "comparedTo": "return",
+      "identicalPercent": 99.98494,
+      "above3Percent": 0.00078,
+      "mae": 0.0001,
+      "max": 4
+    },
+    {
+      "appearance": "classic",
+      "comparedTo": "base",
+      "identicalPercent": 100,
+      "above3Percent": 0,
+      "mae": 0,
+      "max": 0
+    },
+    {
+      "appearance": "classic",
+      "comparedTo": "return",
+      "identicalPercent": 99.98754,
+      "above3Percent": 0,
+      "mae": 0.00008,
+      "max": 3
+    }
+  ],
+  "cameras": {
+    "geral": {
+      "position": [
+        2,
+        123,
+        108
+      ],
+      "target": [
+        0,
+        0,
+        -13
+      ],
+      "fov": 38,
+      "zoom": 1,
+      "exposure": 0.93,
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ]
+    },
+    "brasilia": {
+      "position": [
+        13.450000000000001,
+        4.7,
+        25.7
+      ],
+      "target": [
+        2.4,
+        0.75,
+        19.8
+      ],
+      "fov": 38,
+      "zoom": 1,
+      "exposure": 0.93,
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ]
+    },
+    "fachada": {
+      "position": [
+        8.512316157902845,
+        0.6328237037680846,
+        16.04168659341558
+      ],
+      "target": [
+        4.9,
+        0.72,
+        18.48
+      ],
+      "fov": 38,
+      "zoom": 1,
+      "exposure": 0.93,
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ]
+    },
+    "rural": {
+      "position": [
+        19,
+        5.8999999999999995,
+        -42
+      ],
+      "target": [
+        8.7,
+        2.35,
+        -30.8
+      ],
+      "fov": 38,
+      "zoom": 1,
+      "exposure": 0.93,
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ]
+    },
+    "nascente": {
+      "position": [
+        -22.121535222500597,
+        5.027007602243327,
+        -14.904990322092788
+      ],
+      "target": [
+        -9.4,
+        5.35,
+        -24.85
+      ],
+      "fov": 38,
+      "zoom": 1,
+      "exposure": 0.93,
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ]
+    },
+    "poente": {
+      "position": [
+        19.042280169690713,
+        5.8290198420472255,
+        -42.03305235487727
+      ],
+      "target": [
+        6.4,
+        6.15,
+        -32.15
+      ],
+      "fov": 38,
+      "zoom": 1,
+      "exposure": 0.93,
+      "dpr": 1,
+      "buffer": [
+        1366,
+        704
+      ]
+    }
+  },
+  "sun": [
+    {
+      "name": "brasilia-day",
+      "sun": [
+        0,
+        0.4067366430758002,
+        -0.913545457642601
+      ],
+      "solar": 2.2632,
+      "night": 0,
+      "key": "ffe6be",
+      "lamps": false,
+      "density": 0
+    },
+    {
+      "name": "brasilia-dawn",
+      "sun": [
+        0.7748154406969796,
+        0.18223552549214744,
+        -0.605352167012018
+      ],
+      "solar": 3.35,
+      "night": 0,
+      "key": "ffbf69",
+      "lamps": false,
+      "density": 1
+    },
+    {
+      "name": "brasilia-return",
+      "sun": [
+        0,
+        0.4067366430758002,
+        -0.913545457642601
+      ],
+      "solar": 2.2632,
+      "night": 0,
+      "key": "ffe6be",
+      "lamps": false,
+      "density": 0
+    },
+    {
+      "name": "brasilia-dusk",
+      "sun": [
+        -0.7812692123706884,
+        0.13052619222005157,
+        0.6103944060574429
+      ],
+      "solar": 2.68,
+      "night": 0,
+      "key": "ff9657",
+      "lamps": false,
+      "density": 1
+    },
+    {
+      "name": "brasilia-night",
+      "sun": [
+        -0.7812692123706884,
+        0.13052619222005157,
+        0.6103944060574429
+      ],
+      "solar": 0,
+      "night": 1,
+      "key": "ffd7a0",
+      "lamps": true,
+      "density": 1
+    }
+  ],
+  "maxDirectionDelta": 1.594436429147036e-16,
+  "pixels": [
+    {
+      "appearance": "warm-natural",
+      "frame": "geral-day",
+      "identicalPercent": 99.89032,
+      "above3Percent": 0.00177,
+      "mae": 0.00101,
+      "max": 110
+    },
+    {
+      "appearance": "warm-natural",
+      "frame": "brasilia-day",
+      "identicalPercent": 99.74694,
+      "above3Percent": 0.00697,
+      "mae": 0.002,
+      "max": 56
+    },
+    {
+      "appearance": "warm-natural",
+      "frame": "fachada-day",
+      "identicalPercent": 99.36749,
+      "above3Percent": 0.20657,
+      "mae": 0.0291,
+      "max": 169
+    },
+    {
+      "appearance": "warm-natural",
+      "frame": "rural-day",
+      "identicalPercent": 99.81078,
+      "above3Percent": 0.02812,
+      "mae": 0.00425,
+      "max": 165
+    },
+    {
+      "appearance": "warm-natural",
+      "frame": "nascente-day",
+      "identicalPercent": 99.89361,
+      "above3Percent": 0,
+      "mae": 0.00093,
+      "max": 2
+    },
+    {
+      "appearance": "warm-natural",
+      "frame": "poente-day",
+      "identicalPercent": 99.81432,
+      "above3Percent": 0.03293,
+      "mae": 0.00532,
+      "max": 175
+    },
+    {
+      "appearance": "warm-natural",
+      "frame": "geral-night",
+      "identicalPercent": 95.7059,
+      "above3Percent": 0.22836,
+      "mae": 0.08035,
+      "max": 255
+    },
+    {
+      "appearance": "warm-natural",
+      "frame": "brasilia-night",
+      "identicalPercent": 92.98041,
+      "above3Percent": 1.95872,
+      "mae": 1.07768,
+      "max": 255
+    },
+    {
+      "appearance": "warm-natural",
+      "frame": "fachada-night",
+      "identicalPercent": 99.13849,
+      "above3Percent": 0.7251,
+      "mae": 0.41202,
+      "max": 225
+    },
+    {
+      "appearance": "warm-natural",
+      "frame": "rural-night",
+      "identicalPercent": 97.69488,
+      "above3Percent": 0.61073,
+      "mae": 0.15136,
+      "max": 254
+    },
+    {
+      "appearance": "warm-natural",
+      "frame": "nascente-night",
+      "identicalPercent": 100,
+      "above3Percent": 0,
+      "mae": 0,
+      "max": 0
+    },
+    {
+      "appearance": "warm-natural",
+      "frame": "poente-night",
+      "identicalPercent": 98.4785,
+      "above3Percent": 0.29118,
+      "mae": 0.1076,
+      "max": 255
+    },
+    {
+      "appearance": "warm-natural",
+      "frame": "geral-return",
+      "identicalPercent": 99.99164,
+      "above3Percent": 0.00342,
+      "mae": 0.00054,
+      "max": 108
+    },
+    {
+      "appearance": "warm-natural",
+      "frame": "brasilia-return",
+      "identicalPercent": 97.69552,
+      "above3Percent": 1.91895,
+      "mae": 1.03331,
+      "max": 227
+    },
+    {
+      "appearance": "classic",
+      "frame": "geral-day",
+      "identicalPercent": 99.89488,
+      "above3Percent": 0.00291,
+      "mae": 0.00119,
+      "max": 96
+    },
+    {
+      "appearance": "classic",
+      "frame": "brasilia-day",
+      "identicalPercent": 98.64986,
+      "above3Percent": 0.47394,
+      "mae": 0.07177,
+      "max": 141
+    },
+    {
+      "appearance": "classic",
+      "frame": "fachada-day",
+      "identicalPercent": 99.30682,
+      "above3Percent": 0.25268,
+      "mae": 0.046,
+      "max": 170
+    },
+    {
+      "appearance": "classic",
+      "frame": "rural-day",
+      "identicalPercent": 99.81888,
+      "above3Percent": 0.02495,
+      "mae": 0.00436,
+      "max": 165
+    },
+    {
+      "appearance": "classic",
+      "frame": "nascente-day",
+      "identicalPercent": 99.89348,
+      "above3Percent": 0,
+      "mae": 0.00112,
+      "max": 2
+    },
+    {
+      "appearance": "classic",
+      "frame": "poente-day",
+      "identicalPercent": 99.81749,
+      "above3Percent": 0.02824,
+      "mae": 0.00433,
+      "max": 161
+    },
+    {
+      "appearance": "classic",
+      "frame": "geral-night",
+      "identicalPercent": 95.07414,
+      "above3Percent": 0.24736,
+      "mae": 0.0822,
+      "max": 255
+    },
+    {
+      "appearance": "classic",
+      "frame": "brasilia-night",
+      "identicalPercent": 92.19515,
+      "above3Percent": 1.8698,
+      "mae": 0.98774,
+      "max": 228
+    },
+    {
+      "appearance": "classic",
+      "frame": "fachada-night",
+      "identicalPercent": 99.18612,
+      "above3Percent": 0.71205,
+      "mae": 0.39417,
+      "max": 225
+    },
+    {
+      "appearance": "classic",
+      "frame": "rural-night",
+      "identicalPercent": 98.23811,
+      "above3Percent": 0.51726,
+      "mae": 0.16165,
+      "max": 254
+    },
+    {
+      "appearance": "classic",
+      "frame": "nascente-night",
+      "identicalPercent": 100,
+      "above3Percent": 0,
+      "mae": 0,
+      "max": 0
+    },
+    {
+      "appearance": "classic",
+      "frame": "poente-night",
+      "identicalPercent": 97.10936,
+      "above3Percent": 0.29333,
+      "mae": 0.1054,
+      "max": 255
+    },
+    {
+      "appearance": "classic",
+      "frame": "geral-return",
+      "identicalPercent": 99.99303,
+      "above3Percent": 0.00291,
+      "mae": 0.0005,
+      "max": 88
+    },
+    {
+      "appearance": "classic",
+      "frame": "brasilia-return",
+      "identicalPercent": 97.93603,
+      "above3Percent": 1.5766,
+      "mae": 0.79392,
+      "max": 253
+    }
+  ]
+}

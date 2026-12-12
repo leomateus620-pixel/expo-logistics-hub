@@ -1,0 +1,1495 @@
+{
+  "fluidity": {
+    "navigation": [
+      {
+        "pair": 1,
+        "build": "base",
+        "ms": 4833.5,
+        "response": 28.8,
+        "sheet": 129.9,
+        "matrixDelta": 4.03909,
+        "programs": 275,
+        "p95": 16.8,
+        "draws": 552,
+        "pausesOver50": 0,
+        "transfer": 2509961
+      },
+      {
+        "pair": 1,
+        "build": "candidate",
+        "ms": 4804.3,
+        "response": 28.9,
+        "sheet": 130.5,
+        "matrixDelta": 4.04056,
+        "programs": 275,
+        "p95": 16.7,
+        "draws": 552,
+        "pausesOver50": 0,
+        "transfer": 2514923
+      },
+      {
+        "pair": 2,
+        "build": "base",
+        "ms": 4803.9,
+        "response": 28.4,
+        "sheet": 129.9,
+        "matrixDelta": 4.03594,
+        "programs": 275,
+        "p95": 16.7,
+        "draws": 552,
+        "pausesOver50": 0,
+        "transfer": 2509961
+      },
+      {
+        "pair": 2,
+        "build": "candidate",
+        "ms": 4852.2,
+        "response": 28.7,
+        "sheet": 130.8,
+        "matrixDelta": 4.03662,
+        "programs": 275,
+        "p95": 16.755,
+        "draws": 552,
+        "pausesOver50": 0,
+        "transfer": 2514923
+      },
+      {
+        "pair": 3,
+        "build": "base",
+        "ms": 4742.2,
+        "response": 34.1,
+        "sheet": 146.1,
+        "matrixDelta": 2.0806,
+        "programs": 275,
+        "p95": 16.755,
+        "draws": 552,
+        "pausesOver50": 0,
+        "transfer": 2509961
+      },
+      {
+        "pair": 3,
+        "build": "candidate",
+        "ms": 4804.4,
+        "response": 30.3,
+        "sheet": 129,
+        "matrixDelta": 4.04032,
+        "programs": 275,
+        "p95": 16.8,
+        "draws": 552,
+        "pausesOver50": 0,
+        "transfer": 2514923
+      },
+      {
+        "pair": 4,
+        "build": "base",
+        "ms": 4840.7,
+        "response": 31.9,
+        "sheet": 130.3,
+        "matrixDelta": 2.08002,
+        "programs": 275,
+        "p95": 16.8,
+        "draws": 552,
+        "pausesOver50": 0,
+        "transfer": 2509961
+      },
+      {
+        "pair": 4,
+        "build": "candidate",
+        "ms": 4858,
+        "response": 33.6,
+        "sheet": 128.3,
+        "matrixDelta": 2.07843,
+        "programs": 275,
+        "p95": 16.8,
+        "draws": 552,
+        "pausesOver50": 0,
+        "transfer": 2514923
+      },
+      {
+        "pair": 5,
+        "build": "base",
+        "ms": 4872.2,
+        "response": 23.8,
+        "sheet": 144.2,
+        "matrixDelta": 1.4894,
+        "programs": 275,
+        "p95": 16.755,
+        "draws": 552,
+        "pausesOver50": 0,
+        "transfer": 2509961
+      },
+      {
+        "pair": 5,
+        "build": "candidate",
+        "ms": 5005.4,
+        "response": 30,
+        "sheet": 131.1,
+        "matrixDelta": 4.0377,
+        "programs": 275,
+        "p95": 16.755,
+        "draws": 552,
+        "pausesOver50": 0,
+        "transfer": 2514923
+      }
+    ],
+    "cycles": {
+      "base": {
+        "browser": "158.0.8127.108",
+        "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "buffer": [
+          1366,
+          704
+        ],
+        "dpr": 1,
+        "path": "direct",
+        "exposure": 0.93,
+        "shadow": 1024,
+        "contextsIncludingProbe": 2,
+        "mapCanvases": 1,
+        "programs": 276,
+        "textures": 115,
+        "calls": 496,
+        "changes": [
+          {
+            "light": "night",
+            "elapsedMs": 2995.5,
+            "firstMs": 30.6,
+            "newPrograms": 1,
+            "stable": true,
+            "programs": 277,
+            "textures": 115,
+            "draws": {
+              "n": 180,
+              "p25": 496,
+              "median": 506,
+              "p75": 506,
+              "p90": 506,
+              "p95": 506
+            },
+            "intervalMs": {
+              "n": 179,
+              "p25": 16.6,
+              "median": 16.7,
+              "p75": 16.7,
+              "p90": 16.7,
+              "p95": 16.7
+            },
+            "afterSettlingMs": [
+              16.7,
+              16.7,
+              16.6,
+              16.7,
+              16.6,
+              16.7,
+              16.6,
+              16.7,
+              16.7
+            ],
+            "pausesOver50": 0
+          },
+          {
+            "light": "day",
+            "elapsedMs": 2264.8,
+            "firstMs": 14.9,
+            "newPrograms": 0,
+            "stable": true,
+            "programs": 277,
+            "textures": 115,
+            "draws": {
+              "n": 136,
+              "p25": 506,
+              "median": 506,
+              "p75": 506,
+              "p90": 506,
+              "p95": 506
+            },
+            "intervalMs": {
+              "n": 135,
+              "p25": 16.6,
+              "median": 16.7,
+              "p75": 16.7,
+              "p90": 16.7,
+              "p95": 16.7
+            },
+            "afterSettlingMs": [],
+            "pausesOver50": 0
+          }
+        ]
+      },
+      "candidate": {
+        "browser": "158.0.8127.108",
+        "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "buffer": [
+          1366,
+          704
+        ],
+        "dpr": 1,
+        "path": "direct",
+        "exposure": 0.93,
+        "shadow": 1024,
+        "contextsIncludingProbe": 2,
+        "mapCanvases": 1,
+        "programs": 276,
+        "textures": 115,
+        "calls": 496,
+        "changes": [
+          {
+            "light": "dawn",
+            "elapsedMs": 727.9,
+            "firstMs": 30.6,
+            "newPrograms": 0,
+            "stable": true,
+            "programs": 276,
+            "textures": 116,
+            "draws": {
+              "n": 44,
+              "p25": 837,
+              "median": 837,
+              "p75": 837,
+              "p90": 837,
+              "p95": 837
+            },
+            "intervalMs": {
+              "n": 43,
+              "p25": 16.6,
+              "median": 16.7,
+              "p75": 16.7,
+              "p90": 16.7,
+              "p95": 16.79
+            },
+            "afterSettlingMs": [],
+            "pausesOver50": 0
+          },
+          {
+            "light": "day",
+            "elapsedMs": 680.5,
+            "firstMs": 47.5,
+            "newPrograms": 0,
+            "stable": true,
+            "programs": 276,
+            "textures": 116,
+            "draws": {
+              "n": 39,
+              "p25": 837,
+              "median": 837,
+              "p75": 837,
+              "p90": 837,
+              "p95": 837
+            },
+            "intervalMs": {
+              "n": 38,
+              "p25": 16.6,
+              "median": 16.7,
+              "p75": 16.7,
+              "p90": 16.7,
+              "p95": 16.7
+            },
+            "afterSettlingMs": [
+              50.1
+            ],
+            "pausesOver50": 0
+          },
+          {
+            "light": "dusk",
+            "elapsedMs": 679.4,
+            "firstMs": 44.4,
+            "newPrograms": 0,
+            "stable": true,
+            "programs": 276,
+            "textures": 116,
+            "draws": {
+              "n": 39,
+              "p25": 837,
+              "median": 837,
+              "p75": 837,
+              "p90": 837,
+              "p95": 837
+            },
+            "intervalMs": {
+              "n": 38,
+              "p25": 16.6,
+              "median": 16.7,
+              "p75": 16.7,
+              "p90": 16.7,
+              "p95": 16.8
+            },
+            "afterSettlingMs": [],
+            "pausesOver50": 0
+          },
+          {
+            "light": "night",
+            "elapsedMs": 650.7,
+            "firstMs": 31.8,
+            "newPrograms": 0,
+            "stable": true,
+            "programs": 276,
+            "textures": 116,
+            "draws": {
+              "n": 38,
+              "p25": 506,
+              "median": 506,
+              "p75": 506,
+              "p90": 506,
+              "p95": 506
+            },
+            "intervalMs": {
+              "n": 37,
+              "p25": 16.6,
+              "median": 16.7,
+              "p75": 16.7,
+              "p90": 16.74,
+              "p95": 16.8
+            },
+            "afterSettlingMs": [
+              16.7,
+              16.7,
+              16.6,
+              16.7,
+              16.7
+            ],
+            "pausesOver50": 0
+          },
+          {
+            "light": "dawn",
+            "elapsedMs": 513.2,
+            "firstMs": 45.6,
+            "newPrograms": 0,
+            "stable": true,
+            "programs": 276,
+            "textures": 116,
+            "draws": {
+              "n": 29,
+              "p25": 506,
+              "median": 506,
+              "p75": 506,
+              "p90": 506,
+              "p95": 506
+            },
+            "intervalMs": {
+              "n": 28,
+              "p25": 16.6,
+              "median": 16.7,
+              "p75": 16.7,
+              "p90": 16.73,
+              "p95": 16.8
+            },
+            "afterSettlingMs": [],
+            "pausesOver50": 0
+          },
+          {
+            "light": "day",
+            "elapsedMs": 679.6,
+            "firstMs": 46.4,
+            "newPrograms": 0,
+            "stable": true,
+            "programs": 276,
+            "textures": 116,
+            "draws": {
+              "n": 39,
+              "p25": 837,
+              "median": 837,
+              "p75": 837,
+              "p90": 837,
+              "p95": 837
+            },
+            "intervalMs": {
+              "n": 38,
+              "p25": 16.6,
+              "median": 16.7,
+              "p75": 16.7,
+              "p90": 16.7,
+              "p95": 16.715
+            },
+            "afterSettlingMs": [],
+            "pausesOver50": 0
+          },
+          {
+            "light": "dusk",
+            "elapsedMs": 680.5,
+            "firstMs": 48.3,
+            "newPrograms": 0,
+            "stable": true,
+            "programs": 276,
+            "textures": 116,
+            "draws": {
+              "n": 39,
+              "p25": 837,
+              "median": 837,
+              "p75": 837,
+              "p90": 837,
+              "p95": 837
+            },
+            "intervalMs": {
+              "n": 38,
+              "p25": 16.6,
+              "median": 16.7,
+              "p75": 16.7,
+              "p90": 16.7,
+              "p95": 16.8
+            },
+            "afterSettlingMs": [],
+            "pausesOver50": 0
+          },
+          {
+            "light": "night",
+            "elapsedMs": 679,
+            "firstMs": 44.8,
+            "newPrograms": 0,
+            "stable": true,
+            "programs": 276,
+            "textures": 116,
+            "draws": {
+              "n": 39,
+              "p25": 506,
+              "median": 506,
+              "p75": 506,
+              "p90": 506,
+              "p95": 506
+            },
+            "intervalMs": {
+              "n": 38,
+              "p25": 16.6,
+              "median": 16.7,
+              "p75": 16.7,
+              "p90": 16.7,
+              "p95": 16.7
+            },
+            "afterSettlingMs": [
+              16.6,
+              16.7,
+              16.7,
+              16.7
+            ],
+            "pausesOver50": 0
+          }
+        ]
+      }
+    },
+    "parked": [
+      {
+        "target": "opening",
+        "view": "brasilia",
+        "markers": 5,
+        "ms": 1255,
+        "sceneFrames": 0,
+        "passes": 0
+      },
+      {
+        "target": "opening",
+        "view": "nascente",
+        "markers": 0,
+        "ms": 1253,
+        "sceneFrames": 0,
+        "passes": 0
+      },
+      {
+        "target": "dawn",
+        "view": "brasilia",
+        "markers": 5,
+        "ms": 1254,
+        "sceneFrames": 1,
+        "passes": 1
+      },
+      {
+        "target": "dawn",
+        "view": "nascente",
+        "markers": 0,
+        "ms": 1255,
+        "sceneFrames": 1,
+        "passes": 1
+      },
+      {
+        "target": "day",
+        "view": "brasilia",
+        "markers": 5,
+        "ms": 1255,
+        "sceneFrames": 0,
+        "passes": 0
+      },
+      {
+        "target": "day",
+        "view": "nascente",
+        "markers": 0,
+        "ms": 1256,
+        "sceneFrames": 0,
+        "passes": 0
+      },
+      {
+        "target": "dusk",
+        "view": "brasilia",
+        "markers": 5,
+        "ms": 1253,
+        "sceneFrames": 1,
+        "passes": 1
+      },
+      {
+        "target": "dusk",
+        "view": "nascente",
+        "markers": 0,
+        "ms": 1256,
+        "sceneFrames": 1,
+        "passes": 1
+      },
+      {
+        "target": "night",
+        "view": "brasilia",
+        "markers": 5,
+        "ms": 1253,
+        "sceneFrames": 0,
+        "passes": 0
+      },
+      {
+        "target": "night",
+        "view": "nascente",
+        "markers": 0,
+        "ms": 1256,
+        "sceneFrames": 0,
+        "passes": 0
+      }
+    ],
+    "summary": {
+      "ms": {
+        "base": {
+          "n": 5,
+          "p25": 4803.9,
+          "median": 4833.5,
+          "p75": 4840.7,
+          "p90": 4859.6,
+          "p95": 4865.9
+        },
+        "candidate": {
+          "n": 5,
+          "p25": 4804.4,
+          "median": 4852.2,
+          "p75": 4858,
+          "p90": 4946.44,
+          "p95": 4975.92
+        },
+        "pairedDelta": {
+          "n": 5,
+          "p25": 17.3,
+          "median": 48.3,
+          "p75": 62.2,
+          "p90": 104.8,
+          "p95": 119
+        }
+      },
+      "response": {
+        "base": {
+          "n": 5,
+          "p25": 28.4,
+          "median": 28.8,
+          "p75": 31.9,
+          "p90": 33.22,
+          "p95": 33.66
+        },
+        "candidate": {
+          "n": 5,
+          "p25": 28.9,
+          "median": 30,
+          "p75": 30.3,
+          "p90": 32.28,
+          "p95": 32.94
+        },
+        "pairedDelta": {
+          "n": 5,
+          "p25": 0.1,
+          "median": 0.3,
+          "p75": 1.7,
+          "p90": 4.4,
+          "p95": 5.3
+        }
+      },
+      "sheet": {
+        "base": {
+          "n": 5,
+          "p25": 129.9,
+          "median": 130.3,
+          "p75": 144.2,
+          "p90": 145.34,
+          "p95": 145.72
+        },
+        "candidate": {
+          "n": 5,
+          "p25": 129,
+          "median": 130.5,
+          "p75": 130.8,
+          "p90": 130.98,
+          "p95": 131.04
+        },
+        "pairedDelta": {
+          "n": 5,
+          "p25": -13.1,
+          "median": -2,
+          "p75": 0.6,
+          "p90": 0.78,
+          "p95": 0.84
+        }
+      },
+      "p95": {
+        "base": {
+          "n": 5,
+          "p25": 16.755,
+          "median": 16.755,
+          "p75": 16.8,
+          "p90": 16.8,
+          "p95": 16.8
+        },
+        "candidate": {
+          "n": 5,
+          "p25": 16.755,
+          "median": 16.755,
+          "p75": 16.8,
+          "p90": 16.8,
+          "p95": 16.8
+        },
+        "pairedDelta": {
+          "n": 5,
+          "p25": 0,
+          "median": 0,
+          "p75": 0.045,
+          "p90": 0.051,
+          "p95": 0.053
+        }
+      },
+      "draws": {
+        "base": {
+          "n": 5,
+          "p25": 552,
+          "median": 552,
+          "p75": 552,
+          "p90": 552,
+          "p95": 552
+        },
+        "candidate": {
+          "n": 5,
+          "p25": 552,
+          "median": 552,
+          "p75": 552,
+          "p90": 552,
+          "p95": 552
+        },
+        "pairedDelta": {
+          "n": 5,
+          "p25": 0,
+          "median": 0,
+          "p75": 0,
+          "p90": 0,
+          "p95": 0
+        }
+      },
+      "programs": {
+        "base": {
+          "n": 5,
+          "p25": 275,
+          "median": 275,
+          "p75": 275,
+          "p90": 275,
+          "p95": 275
+        },
+        "candidate": {
+          "n": 5,
+          "p25": 275,
+          "median": 275,
+          "p75": 275,
+          "p90": 275,
+          "p95": 275
+        },
+        "pairedDelta": {
+          "n": 5,
+          "p25": 0,
+          "median": 0,
+          "p75": 0,
+          "p90": 0,
+          "p95": 0
+        }
+      },
+      "transfer": {
+        "base": {
+          "n": 5,
+          "p25": 2509961,
+          "median": 2509961,
+          "p75": 2509961,
+          "p90": 2509961,
+          "p95": 2509961
+        },
+        "candidate": {
+          "n": 5,
+          "p25": 2514923,
+          "median": 2514923,
+          "p75": 2514923,
+          "p90": 2514923,
+          "p95": 2514923
+        },
+        "pairedDelta": {
+          "n": 5,
+          "p25": 4962,
+          "median": 4962,
+          "p75": 4962,
+          "p90": 4962,
+          "p95": 4962
+        }
+      }
+    }
+  },
+  "detail": {
+    "navigation": [
+      {
+        "pair": 1,
+        "build": "base",
+        "ms": 4803.3,
+        "response": 38.3,
+        "sheet": 129.5,
+        "matrixDelta": 2.0697,
+        "programs": 284,
+        "p95": 16.7,
+        "draws": 571,
+        "pausesOver50": 0,
+        "transfer": 2509955
+      },
+      {
+        "pair": 1,
+        "build": "candidate",
+        "ms": 4820.1,
+        "response": 29.9,
+        "sheet": 130.7,
+        "matrixDelta": 4.04132,
+        "programs": 284,
+        "p95": 16.7,
+        "draws": 571,
+        "pausesOver50": 0,
+        "transfer": 2514915
+      },
+      {
+        "pair": 2,
+        "build": "base",
+        "ms": 4814.6,
+        "response": 28.1,
+        "sheet": 129.7,
+        "matrixDelta": 4.04298,
+        "programs": 284,
+        "p95": 16.7,
+        "draws": 571,
+        "pausesOver50": 0,
+        "transfer": 2509955
+      },
+      {
+        "pair": 2,
+        "build": "candidate",
+        "ms": 4868.2,
+        "response": 29,
+        "sheet": 128.9,
+        "matrixDelta": 4.04021,
+        "programs": 284,
+        "p95": 16.7,
+        "draws": 571,
+        "pausesOver50": 0,
+        "transfer": 2514917
+      },
+      {
+        "pair": 3,
+        "build": "base",
+        "ms": 5246.3,
+        "response": 41.2,
+        "sheet": 130.7,
+        "matrixDelta": 2.08075,
+        "programs": 284,
+        "p95": 16.8,
+        "draws": 571,
+        "pausesOver50": 0,
+        "transfer": 2509955
+      },
+      {
+        "pair": 3,
+        "build": "candidate",
+        "ms": 4808.5,
+        "response": 33.4,
+        "sheet": 148.4,
+        "matrixDelta": 2.0771,
+        "programs": 284,
+        "p95": 16.8,
+        "draws": 571,
+        "pausesOver50": 0,
+        "transfer": 2514917
+      },
+      {
+        "pair": 4,
+        "build": "base",
+        "ms": 4956.6,
+        "response": 27.9,
+        "sheet": 129.7,
+        "matrixDelta": 2.06823,
+        "programs": 284,
+        "p95": 16.755,
+        "draws": 571,
+        "pausesOver50": 0,
+        "transfer": 2509955
+      },
+      {
+        "pair": 4,
+        "build": "candidate",
+        "ms": 4854.4,
+        "response": 31.9,
+        "sheet": 128.1,
+        "matrixDelta": 2.05606,
+        "programs": 284,
+        "p95": 16.7,
+        "draws": 571,
+        "pausesOver50": 0,
+        "transfer": 2514917
+      },
+      {
+        "pair": 5,
+        "build": "base",
+        "ms": 4838,
+        "response": 30.9,
+        "sheet": 130.6,
+        "matrixDelta": 2.08065,
+        "programs": 284,
+        "p95": 16.8,
+        "draws": 571,
+        "pausesOver50": 0,
+        "transfer": 2509955
+      },
+      {
+        "pair": 5,
+        "build": "candidate",
+        "ms": 4849.2,
+        "response": 27.1,
+        "sheet": 146.9,
+        "matrixDelta": 4.04086,
+        "programs": 284,
+        "p95": 16.7,
+        "draws": 571,
+        "pausesOver50": 0,
+        "transfer": 2514917
+      }
+    ],
+    "cycles": {
+      "base": {
+        "browser": "158.0.8127.108",
+        "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "buffer": [
+          1366,
+          704
+        ],
+        "dpr": 1,
+        "path": "post",
+        "exposure": 0.93,
+        "shadow": 2048,
+        "contextsIncludingProbe": 2,
+        "mapCanvases": 1,
+        "programs": 285,
+        "textures": 142,
+        "calls": 515,
+        "changes": [
+          {
+            "light": "night",
+            "elapsedMs": 2995.5,
+            "firstMs": 32.6,
+            "newPrograms": 0,
+            "stable": true,
+            "programs": 285,
+            "textures": 142,
+            "draws": {
+              "n": 180,
+              "p25": 515,
+              "median": 525,
+              "p75": 525,
+              "p90": 525,
+              "p95": 525
+            },
+            "intervalMs": {
+              "n": 179,
+              "p25": 16.6,
+              "median": 16.7,
+              "p75": 16.7,
+              "p90": 16.7,
+              "p95": 16.7
+            },
+            "afterSettlingMs": [
+              16.6,
+              16.6,
+              16.7,
+              16.7,
+              16.7,
+              16.6,
+              16.7,
+              16.6,
+              16.8
+            ],
+            "pausesOver50": 0
+          },
+          {
+            "light": "day",
+            "elapsedMs": 2264.6,
+            "firstMs": 15,
+            "newPrograms": 0,
+            "stable": true,
+            "programs": 285,
+            "textures": 142,
+            "draws": {
+              "n": 136,
+              "p25": 525,
+              "median": 525,
+              "p75": 525,
+              "p90": 525,
+              "p95": 525
+            },
+            "intervalMs": {
+              "n": 135,
+              "p25": 16.6,
+              "median": 16.7,
+              "p75": 16.7,
+              "p90": 16.7,
+              "p95": 16.73
+            },
+            "afterSettlingMs": [
+              33.4,
+              50,
+              50
+            ],
+            "pausesOver50": 0
+          }
+        ]
+      },
+      "candidate": {
+        "browser": "158.0.8127.108",
+        "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "buffer": [
+          1366,
+          704
+        ],
+        "dpr": 1,
+        "path": "post",
+        "exposure": 0.93,
+        "shadow": 2048,
+        "contextsIncludingProbe": 2,
+        "mapCanvases": 1,
+        "programs": 285,
+        "textures": 142,
+        "calls": 515,
+        "changes": [
+          {
+            "light": "dawn",
+            "elapsedMs": 729.7,
+            "firstMs": 33.2,
+            "newPrograms": 0,
+            "stable": true,
+            "programs": 285,
+            "textures": 143,
+            "draws": {
+              "n": 44,
+              "p25": 859,
+              "median": 859,
+              "p75": 859,
+              "p90": 859,
+              "p95": 859
+            },
+            "intervalMs": {
+              "n": 43,
+              "p25": 16.6,
+              "median": 16.7,
+              "p75": 16.7,
+              "p90": 16.7,
+              "p95": 16.7
+            },
+            "afterSettlingMs": [
+              66.7,
+              50
+            ],
+            "pausesOver50": 0
+          },
+          {
+            "light": "day",
+            "elapsedMs": 691,
+            "firstMs": 41.7,
+            "newPrograms": 0,
+            "stable": true,
+            "programs": 285,
+            "textures": 143,
+            "draws": {
+              "n": 40,
+              "p25": 859,
+              "median": 859,
+              "p75": 859,
+              "p90": 859,
+              "p95": 859
+            },
+            "intervalMs": {
+              "n": 39,
+              "p25": 16.6,
+              "median": 16.7,
+              "p75": 16.7,
+              "p90": 16.7,
+              "p95": 16.7
+            },
+            "afterSettlingMs": [
+              16.7,
+              50,
+              50
+            ],
+            "pausesOver50": 0
+          },
+          {
+            "light": "dusk",
+            "elapsedMs": 681.4,
+            "firstMs": 48.3,
+            "newPrograms": 0,
+            "stable": true,
+            "programs": 285,
+            "textures": 143,
+            "draws": {
+              "n": 39,
+              "p25": 859,
+              "median": 859,
+              "p75": 859,
+              "p90": 859,
+              "p95": 859
+            },
+            "intervalMs": {
+              "n": 38,
+              "p25": 16.6,
+              "median": 16.7,
+              "p75": 16.7,
+              "p90": 16.7,
+              "p95": 16.715
+            },
+            "afterSettlingMs": [
+              16.7,
+              50.1,
+              49.9
+            ],
+            "pausesOver50": 0
+          },
+          {
+            "light": "night",
+            "elapsedMs": 682.5,
+            "firstMs": 50.1,
+            "newPrograms": 0,
+            "stable": true,
+            "programs": 285,
+            "textures": 143,
+            "draws": {
+              "n": 39,
+              "p25": 525,
+              "median": 525,
+              "p75": 525,
+              "p90": 525,
+              "p95": 525
+            },
+            "intervalMs": {
+              "n": 38,
+              "p25": 16.6,
+              "median": 16.7,
+              "p75": 16.7,
+              "p90": 16.7,
+              "p95": 16.715
+            },
+            "afterSettlingMs": [
+              16.6,
+              16.7,
+              16.7,
+              16.7,
+              50
+            ],
+            "pausesOver50": 0
+          },
+          {
+            "light": "dawn",
+            "elapsedMs": 514.2,
+            "firstMs": 47.6,
+            "newPrograms": 0,
+            "stable": true,
+            "programs": 285,
+            "textures": 143,
+            "draws": {
+              "n": 29,
+              "p25": 525,
+              "median": 525,
+              "p75": 525,
+              "p90": 525,
+              "p95": 525
+            },
+            "intervalMs": {
+              "n": 28,
+              "p25": 16.6,
+              "median": 16.7,
+              "p75": 16.7,
+              "p90": 16.7,
+              "p95": 16.765
+            },
+            "afterSettlingMs": [
+              33.3,
+              50.1,
+              50
+            ],
+            "pausesOver50": 0
+          },
+          {
+            "light": "day",
+            "elapsedMs": 682.1,
+            "firstMs": 49,
+            "newPrograms": 0,
+            "stable": true,
+            "programs": 285,
+            "textures": 143,
+            "draws": {
+              "n": 39,
+              "p25": 859,
+              "median": 859,
+              "p75": 859,
+              "p90": 859,
+              "p95": 859
+            },
+            "intervalMs": {
+              "n": 38,
+              "p25": 16.6,
+              "median": 16.7,
+              "p75": 16.7,
+              "p90": 16.7,
+              "p95": 16.715
+            },
+            "afterSettlingMs": [
+              16.6,
+              50,
+              50.1
+            ],
+            "pausesOver50": 0
+          },
+          {
+            "light": "dusk",
+            "elapsedMs": 690.9,
+            "firstMs": 42.2,
+            "newPrograms": 0,
+            "stable": true,
+            "programs": 285,
+            "textures": 143,
+            "draws": {
+              "n": 40,
+              "p25": 859,
+              "median": 859,
+              "p75": 859,
+              "p90": 859,
+              "p95": 859
+            },
+            "intervalMs": {
+              "n": 39,
+              "p25": 16.6,
+              "median": 16.7,
+              "p75": 16.7,
+              "p90": 16.7,
+              "p95": 16.7
+            },
+            "afterSettlingMs": [
+              16.7,
+              50,
+              50
+            ],
+            "pausesOver50": 0
+          },
+          {
+            "light": "night",
+            "elapsedMs": 691.2,
+            "firstMs": 40.9,
+            "newPrograms": 0,
+            "stable": true,
+            "programs": 285,
+            "textures": 143,
+            "draws": {
+              "n": 40,
+              "p25": 525,
+              "median": 525,
+              "p75": 525,
+              "p90": 525,
+              "p95": 525
+            },
+            "intervalMs": {
+              "n": 39,
+              "p25": 16.6,
+              "median": 16.7,
+              "p75": 16.7,
+              "p90": 16.7,
+              "p95": 16.71
+            },
+            "afterSettlingMs": [
+              16.7,
+              16.6,
+              16.7,
+              16.6,
+              33.4,
+              50
+            ],
+            "pausesOver50": 0
+          }
+        ]
+      }
+    },
+    "parked": [
+      {
+        "target": "opening",
+        "view": "brasilia",
+        "markers": 5,
+        "ms": 1253,
+        "sceneFrames": 25,
+        "passes": 500
+      },
+      {
+        "target": "opening",
+        "view": "nascente",
+        "markers": 0,
+        "ms": 1256,
+        "sceneFrames": 0,
+        "passes": 0
+      },
+      {
+        "target": "dawn",
+        "view": "brasilia",
+        "markers": 5,
+        "ms": 1255,
+        "sceneFrames": 27,
+        "passes": 540
+      },
+      {
+        "target": "dawn",
+        "view": "nascente",
+        "markers": 0,
+        "ms": 1256,
+        "sceneFrames": 1,
+        "passes": 20
+      },
+      {
+        "target": "day",
+        "view": "brasilia",
+        "markers": 5,
+        "ms": 1254,
+        "sceneFrames": 25,
+        "passes": 500
+      },
+      {
+        "target": "day",
+        "view": "nascente",
+        "markers": 0,
+        "ms": 1255,
+        "sceneFrames": 0,
+        "passes": 0
+      },
+      {
+        "target": "dusk",
+        "view": "brasilia",
+        "markers": 5,
+        "ms": 1258,
+        "sceneFrames": 27,
+        "passes": 540
+      },
+      {
+        "target": "dusk",
+        "view": "nascente",
+        "markers": 0,
+        "ms": 1254,
+        "sceneFrames": 1,
+        "passes": 20
+      },
+      {
+        "target": "night",
+        "view": "brasilia",
+        "markers": 5,
+        "ms": 1255,
+        "sceneFrames": 26,
+        "passes": 520
+      },
+      {
+        "target": "night",
+        "view": "nascente",
+        "markers": 0,
+        "ms": 1255,
+        "sceneFrames": 0,
+        "passes": 0
+      }
+    ],
+    "summary": {
+      "ms": {
+        "base": {
+          "n": 5,
+          "p25": 4814.6,
+          "median": 4838,
+          "p75": 4956.6,
+          "p90": 5130.42,
+          "p95": 5188.36
+        },
+        "candidate": {
+          "n": 5,
+          "p25": 4820.1,
+          "median": 4849.2,
+          "p75": 4854.4,
+          "p90": 4862.68,
+          "p95": 4865.44
+        },
+        "pairedDelta": {
+          "n": 5,
+          "p25": -102.2,
+          "median": 11.2,
+          "p75": 16.8,
+          "p90": 38.88,
+          "p95": 46.24
+        }
+      },
+      "response": {
+        "base": {
+          "n": 5,
+          "p25": 28.1,
+          "median": 30.9,
+          "p75": 38.3,
+          "p90": 40.04,
+          "p95": 40.62
+        },
+        "candidate": {
+          "n": 5,
+          "p25": 29,
+          "median": 29.9,
+          "p75": 31.9,
+          "p90": 32.8,
+          "p95": 33.1
+        },
+        "pairedDelta": {
+          "n": 5,
+          "p25": -7.8,
+          "median": -3.8,
+          "p75": 0.9,
+          "p90": 2.76,
+          "p95": 3.38
+        }
+      },
+      "sheet": {
+        "base": {
+          "n": 5,
+          "p25": 129.7,
+          "median": 129.7,
+          "p75": 130.6,
+          "p90": 130.66,
+          "p95": 130.68
+        },
+        "candidate": {
+          "n": 5,
+          "p25": 128.9,
+          "median": 130.7,
+          "p75": 146.9,
+          "p90": 147.8,
+          "p95": 148.1
+        },
+        "pairedDelta": {
+          "n": 5,
+          "p25": -0.8,
+          "median": 1.2,
+          "p75": 16.3,
+          "p90": 17.14,
+          "p95": 17.42
+        }
+      },
+      "p95": {
+        "base": {
+          "n": 5,
+          "p25": 16.7,
+          "median": 16.755,
+          "p75": 16.8,
+          "p90": 16.8,
+          "p95": 16.8
+        },
+        "candidate": {
+          "n": 5,
+          "p25": 16.7,
+          "median": 16.7,
+          "p75": 16.7,
+          "p90": 16.76,
+          "p95": 16.78
+        },
+        "pairedDelta": {
+          "n": 5,
+          "p25": -0.055,
+          "median": 0,
+          "p75": 0,
+          "p90": 0,
+          "p95": 0
+        }
+      },
+      "draws": {
+        "base": {
+          "n": 5,
+          "p25": 571,
+          "median": 571,
+          "p75": 571,
+          "p90": 571,
+          "p95": 571
+        },
+        "candidate": {
+          "n": 5,
+          "p25": 571,
+          "median": 571,
+          "p75": 571,
+          "p90": 571,
+          "p95": 571
+        },
+        "pairedDelta": {
+          "n": 5,
+          "p25": 0,
+          "median": 0,
+          "p75": 0,
+          "p90": 0,
+          "p95": 0
+        }
+      },
+      "programs": {
+        "base": {
+          "n": 5,
+          "p25": 284,
+          "median": 284,
+          "p75": 284,
+          "p90": 284,
+          "p95": 284
+        },
+        "candidate": {
+          "n": 5,
+          "p25": 284,
+          "median": 284,
+          "p75": 284,
+          "p90": 284,
+          "p95": 284
+        },
+        "pairedDelta": {
+          "n": 5,
+          "p25": 0,
+          "median": 0,
+          "p75": 0,
+          "p90": 0,
+          "p95": 0
+        }
+      },
+      "transfer": {
+        "base": {
+          "n": 5,
+          "p25": 2509955,
+          "median": 2509955,
+          "p75": 2509955,
+          "p90": 2509955,
+          "p95": 2509955
+        },
+        "candidate": {
+          "n": 5,
+          "p25": 2514917,
+          "median": 2514917,
+          "p75": 2514917,
+          "p90": 2514917,
+          "p95": 2514917
+        },
+        "pairedDelta": {
+          "n": 5,
+          "p25": 4962,
+          "median": 4962,
+          "p75": 4962,
+          "p90": 4962,
+          "p95": 4962
+        }
+      }
+    }
+  }
+}
