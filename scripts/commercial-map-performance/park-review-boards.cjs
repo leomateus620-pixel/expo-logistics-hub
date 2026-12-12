@@ -238,6 +238,47 @@ async function main() {
     380,
   );
   await bench();
+  if (process.env.PARK_CONTROLS === '1') {
+    await grid(
+      'toque',
+      'Consulta por toque',
+      ['Palco Semear', 'Emater / Ascar', 'Parque de Diversões', 'Parque Completo'],
+      [
+        [
+          'Identidade, ficha e projeção pública em cenários locais distintos   /   390 × 844',
+          'cessions/mapa-r72-celular.jpg',
+          'cessions/emater-celular.jpg',
+          'points-final/parque-ficha-celular.jpg',
+          'functional/celular-parque.jpg',
+        ],
+      ],
+      390,
+      844,
+    );
+    await grid(
+      'clima',
+      'Iluminação e camadas',
+      ['A', 'B'],
+      [
+        ['Amanhecer e dia', 'weather/amanhecer.jpg', 'weather/dia.jpg'],
+        ['Chuva e hidrologia', 'weather/chuva.jpg', 'weather/hidrologia.jpg'],
+        ['Árvore Lunar e vegetação oculta', 'weather/arvore-lunar.jpg', 'weather/arvores-ocultas.jpg'],
+        [
+          'Parque de Diversões e Palco Semear à noite',
+          ...(await Promise.all(
+            ['points-final/parque-noturno-reduzido-desktop.jpg', 'cessions/palco-noturno-desktop.jpg'].map((file) =>
+              sharp(qa + '/' + file)
+                .resize(720, 405, { fit: 'contain', background: paper })
+                .png()
+                .toBuffer(),
+            ),
+          )),
+        ],
+      ],
+      720,
+      405,
+    );
+  }
 }
 main().catch((e) => {
   console.error(e);

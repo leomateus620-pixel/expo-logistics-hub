@@ -22,7 +22,14 @@ function extract(route, pair, build, cache, a) {
   const pointer = t.pointer ?? t.firstPointer;
   const frames = mg ? a.orbit.intervalsMs : a.gestureIntervals;
   const event = (name) => a.boot?.events.find((e) => e.name === name);
-  const shader = event('program-introspection')?.detail;
+  const beforeGesture = (name) => a.boot?.events.filter((e) => e.name === name && e.at <= t.gestureFrame);
+  const attempts = beforeGesture('program-introspection');
+  const shader = attempts?.at(-1)?.detail;
+  if (mg) {
+    assert.deepEqual(a.errors, []);
+    assert.equal(shader.outcome, 'complete');
+  }
+  const sumWork = (events) => events?.reduce((sum, e) => sum + e.duration, 0);
   const upload = event('texture-upload:end')?.detail;
   const paving = event('appearance:asphalt:ready');
   const tasks = mg ? a.boot.longTasks.map((x) => [x.at, x.duration]) : a.longTasks;
@@ -46,6 +53,8 @@ function extract(route, pair, build, cache, a) {
     refinement: complete - t.gestureFrame,
     sheet: mg ? t.sheetFrame - t.click : t.detailFrame - t.detailEnter,
     bytes,
+    afterGestureBytes: mg ? undefined : a.resourceBytesAfterGesture,
+    scriptBytes: mg ? undefined : a.throughGestureAssets.scripts.transferBytes,
     task: Math.max(0, ...tasks.filter(([at]) => at <= t.gestureFrame).map(([, ms]) => ms)),
     module: perf.rendererModuleMs,
     data: perf.dataMs,
@@ -53,8 +62,12 @@ function extract(route, pair, build, cache, a) {
     mount: perf.sceneMs,
     textureCpu: perf.proceduralTextureCpuMs,
     shader: perf.shaderDirectMs,
-    linkSubmission: event('program-submission')?.duration,
-    introspection: shader?.duration,
+    programAttempts: attempts?.length,
+    recoveries: beforeGesture('essential-scene:automatic-recovery')?.length,
+    linkSubmission: sumWork(beforeGesture('program-submission')),
+    introspection: sumWork(attempts),
+    batches: shader?.batches,
+    uploadSlices: upload?.slices,
     firstPrograms: shader?.programCount,
     upload: perf.textureUploadMs,
     uploadCpu: upload?.submittedMs,
@@ -100,7 +113,7 @@ const lines = [
   '',
   'O primeiro gesto exige variação da matriz, controles e quadro novo com a cena liberada. A confirmação da ficha usa o quadro seguinte ao DOM. O fim visual usa a marca de hidratação secundária, que mede a conclusão da fila e não garante a residência de todo ativo opcional. A órbita da Gestão mede 90 intervalos do renderer. No público a janela de gesto mede callbacks de animação. Nenhuma série é um cronômetro de GPU ou de varredura da tela.',
   '',
-  'Os bytes são transferSize local concluído até o gesto na Gestão, sem o documento, e até a liberação pública na outra rota. A maior tarefa começa até o gesto. Preparo e envio são intervalos de parede. A submissão mede o tempo síncrono no cliente. Contadores finais são a amostra do renderer ao concluir o refinamento e podem variar com o último quadro. Memória JS em MiB.',
+  'Os bytes são transferSize local concluído até o gesto na Gestão, sem o documento, e até a liberação no Parque Completo, incluindo o HTML nessa rota. A coleta pública adicional ocorre após o arraste e mais 750 ms e exclui o HTML. A maior tarefa começa até o gesto. A duração de preparo direto é a primeira marca da aplicação. Submissão e introspecção somam as tentativas anteriores ao gesto, inclusive se houver recuperação. Preparo e envio são intervalos de parede. A submissão mede o tempo síncrono no cliente. Contadores finais são a amostra do renderer ao concluir o refinamento e podem variar com o último quadro. Memória JS em MiB.',
   '',
 ];
 for (const [route, title] of [
@@ -162,6 +175,8 @@ for (const [route, title] of [
     lines.push('', '| Custos e contadores | Base | Candidata |', '|---|---:|---:|');
     for (const [k, label] of Object.entries({
       bytes: 'Bytes críticos',
+      afterGestureBytes: 'Bytes na coleta após o gesto',
+      scriptBytes: 'JS transferido nessa coleta',
       task: 'Maior tarefa',
       module: 'Módulo do renderer',
       data: 'Dados',
@@ -172,6 +187,9 @@ for (const [route, title] of [
       linkSubmission: 'Submissão de programas',
       introspection: 'Introspecção síncrona',
       firstPrograms: 'Programas iniciais',
+      recoveries: 'Recuperações de programa, soma',
+      batches: 'Lotes de introspecção',
+      uploadSlices: 'Lotes de envio',
       upload: 'Etapa de envio',
       uploadCpu: 'Submissão das texturas',
       uploads: 'Texturas enviadas',
@@ -190,7 +208,9 @@ for (const [route, title] of [
     })) {
       const [a, b] = values(k);
       const cost = (v) =>
-        v.every(Number.isFinite) ? fmt(k.startsWith('above') ? v.reduce((s, x) => s + x) : med(v), 2) : '—';
+        v.every(Number.isFinite)
+          ? fmt(k.startsWith('above') || k === 'recoveries' ? v.reduce((s, x) => s + x) : med(v), 2)
+          : '—';
       if (a.some(Number.isFinite) || b.some(Number.isFinite))
         lines.push('| ' + [label, cost(a), cost(b)].join(' | ') + ' |');
     }

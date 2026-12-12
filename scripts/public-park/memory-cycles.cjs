@@ -4,6 +4,31 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const { launch, context, park } = require('./browser-common.cjs');
+// Diagnostics only. Reduce the V8 snapshot in memory so that no page
+// strings, account data or reachable objects are written to the report.
+async function heapByType(cdp) {
+  const parts = [];
+  const addChunk = ({ chunk }) => parts.push(chunk);
+  cdp.on('HeapProfiler.addHeapSnapshotChunk', addChunk);
+  try {
+    await cdp.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false });
+  } finally {
+    cdp.off('HeapProfiler.addHeapSnapshotChunk', addChunk);
+  }
+  const { snapshot, nodes } = JSON.parse(parts.join(''));
+  const { node_fields: fields, node_types: types } = snapshot.meta;
+  const size = fields.indexOf('self_size'), type = fields.indexOf('type');
+  assert(size >= 0 && type >= 0);
+  const totals = {};
+  for (let i = 0; i < nodes.length; i += fields.length) {
+    const kind = types[type][nodes[i + type]];
+    const total = (totals[kind] ??= { count: 0, bytes: 0 });
+    total.count++;
+    total.bytes += nodes[i + size];
+  }
+  return totals;
+}
+
 (async () => {
   const browser = await launch();
   try {
@@ -49,6 +74,9 @@ const { launch, context, park } = require('./browser-common.cjs');
       });
       assert.equal(resources.canvases, 1);
       assert.equal(resources.losses, 0);
+      if (process.env.PARK_MEMORY_TYPES === '1' && [2, 5, count].includes(rows.length)) {
+        resources.v8 = await heapByType(cdp);
+      }
       rows.push({ usedSize, backingStorageSize, nodes, jsEventListeners, ...resources, ...times });
       fs.writeFileSync(path.join(out, 'memoria.json'), JSON.stringify(rows, null, 2) + '\n');
     }

@@ -126,8 +126,11 @@ try {
       else await page.mouse.click(point.x, point.y);
       const panel = page.locator('.commercial-map-details-panel');
       await panel.locator('.cession-lot-facts').getByText(/Emater Ascar/i).first().waitFor();
-      await panel.getByText('Valor original de tabela', { exact:true }).waitFor();
+      await panel.getByText('Valor original de tabela', { exact: true }).waitFor();
       assert.equal(await page.evaluate(() => window.gastronomyQa.map.getState().selectedEntityId), lot.entity_id);
+      await panel.evaluate((el) =>
+        Promise.allSettled(el.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished)),
+      );
       await photo(mobile ? 'emater-celular' : 'emater-desktop');
       await panel.getByRole('button', { name: 'Fechar painel' }).click();
     } else if (!mobile) {
