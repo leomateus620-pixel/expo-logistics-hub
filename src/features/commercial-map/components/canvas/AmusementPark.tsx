@@ -43,6 +43,7 @@ const KAMIKAZE_APEX_RADIANS = 2.48;
 interface AmusementParkProps {
   bounds: StrategicLandmarkBounds;
   parkActive: boolean;
+  lightsOn: boolean;
   reducedGraphics: boolean;
 }
 
@@ -295,7 +296,7 @@ function ParkFence({
   );
 }
 
-function FerrisWheel({ parkActive, reducedGraphics }: { parkActive: boolean; reducedGraphics: boolean }) {
+function FerrisWheel({ parkActive, lightsOn, reducedGraphics }: Omit<AmusementParkProps, 'bounds'>) {
   const gl = useThree((state) => state.gl);
   const wheel = useRef<THREE.Group>(null);
   const cabins = useRef<Array<THREE.Group | null>>([]);
@@ -352,8 +353,8 @@ function FerrisWheel({ parkActive, reducedGraphics }: { parkActive: boolean; red
         </mesh>
         {/* The LED ring lives inside the rotating group, so at night the lit
             rim visibly spins with the wheel instead of hanging as an overlay. */}
-        <LedString positions={ringLeds.even} color="#ff315f" parkActive={parkActive} />
-        <LedString positions={ringLeds.odd} color="#42d9ff" parkActive={parkActive} />
+        <LedString positions={ringLeds.even} color="#ff315f" parkActive={lightsOn} />
+        <LedString positions={ringLeds.odd} color="#42d9ff" parkActive={lightsOn} />
         {Array.from({ length: cabinCount }, (_, index) => {
           const angle = (index / cabinCount) * Math.PI * 2;
           return (
@@ -443,7 +444,7 @@ function KamikazeArm({
  * timeline — created only while the park is active — drives the signature
  * rise-pause-descend loop past vertical, exactly like the real machine.
  */
-function Kamikaze({ parkActive }: { parkActive: boolean }) {
+function Kamikaze({ parkActive, lightsOn }: Pick<AmusementParkProps, 'parkActive' | 'lightsOn'>) {
   const armA = useRef<THREE.Group>(null);
   const armB = useRef<THREE.Group>(null);
   const invalidate = useThree((state) => state.invalidate);
@@ -505,20 +506,20 @@ function Kamikaze({ parkActive }: { parkActive: boolean }) {
         <cylinderGeometry args={[0.08, 0.08, 0.72, 10]} />
         <meshStandardMaterial color="#2c3237" metalness={0.5} roughness={0.35} />
       </mesh>
-      <LedString positions={towerLeds} color="#ff315f" parkActive={parkActive} />
+      <LedString positions={towerLeds} color="#ff315f" parkActive={lightsOn} />
       <KamikazeArm
         armRef={armA}
         restRadians={KAMIKAZE_REST_RADIANS}
         zOffset={0.2}
         mirrored={false}
-        parkActive={parkActive}
+        parkActive={lightsOn}
       />
       <KamikazeArm
         armRef={armB}
         restRadians={-KAMIKAZE_REST_RADIANS}
         zOffset={-0.2}
         mirrored
-        parkActive={parkActive}
+        parkActive={lightsOn}
       />
     </group>
   );
@@ -540,7 +541,7 @@ function ParkedBumperCars({ carCount }: { carCount: number }) {
   );
 }
 
-function BumperCars({ parkActive, reducedGraphics }: { parkActive: boolean; reducedGraphics: boolean }) {
+function BumperCars({ parkActive, lightsOn, reducedGraphics }: Omit<AmusementParkProps, 'bounds'>) {
   const carCount = reducedGraphics ? 4 : 7;
   // The Rapier world (and its WASM payload) boots lazily on the first
   // activation and stays mounted afterwards; until then the pad shows cheap
@@ -582,7 +583,7 @@ function BumperCars({ parkActive, reducedGraphics }: { parkActive: boolean; redu
       <mesh receiveShadow>
         <boxGeometry args={[2.55, 0.12, 1.7]} />
         <meshStandardMaterial
-          color={parkActive ? '#242936' : '#72776f'}
+          color={lightsOn ? '#242936' : '#72776f'}
           roughness={0.58}
           metalness={0.32}
         />
@@ -591,13 +592,13 @@ function BumperCars({ parkActive, reducedGraphics }: { parkActive: boolean; redu
       {[-0.86, 0.86].map((z) => (
         <mesh key={`wall-z-${z}`} position={[0, 0.2, z]} raycast={NO_RAYCAST}>
           <boxGeometry args={[2.56, 0.16, 0.1]} />
-          <ParkMaterial color="#c8574e" activeColor="#8a3b38" parkActive={parkActive} roughness={0.5} />
+          <ParkMaterial color="#c8574e" activeColor="#8a3b38" parkActive={lightsOn} roughness={0.5} />
         </mesh>
       ))}
       {[-1.29, 1.29].map((x) => (
         <mesh key={`wall-x-${x}`} position={[x, 0.2, 0]} raycast={NO_RAYCAST}>
           <boxGeometry args={[0.1, 0.16, 1.82]} />
-          <ParkMaterial color="#c8574e" activeColor="#8a3b38" parkActive={parkActive} roughness={0.5} />
+          <ParkMaterial color="#c8574e" activeColor="#8a3b38" parkActive={lightsOn} roughness={0.5} />
         </mesh>
       ))}
       {[-1, 1].flatMap((sideX) => [-1, 1].map((sideZ) => (
@@ -613,9 +614,9 @@ function BumperCars({ parkActive, reducedGraphics }: { parkActive: boolean; redu
       )))}
       <mesh position={[0, 0.95, 0]} castShadow raycast={NO_RAYCAST}>
         <boxGeometry args={[2.82, 0.07, 1.96]} />
-        <ParkMaterial color="#26669f" activeColor="#1c3a63" parkActive={parkActive} roughness={0.55} />
+        <ParkMaterial color="#26669f" activeColor="#1c3a63" parkActive={lightsOn} roughness={0.55} />
       </mesh>
-      <LedString positions={canopyLeds} color="#ffd784" parkActive={parkActive} peak={5.5} />
+      <LedString positions={canopyLeds} color="#ffd784" parkActive={lightsOn} peak={5.5} />
       {physicsBooted ? (
         <BumperPhysicsBoundary fallback={<ParkedBumperCars carCount={carCount} />}>
           <Suspense fallback={<ParkedBumperCars carCount={carCount} />}>
@@ -648,7 +649,6 @@ function EntranceGate({ parkActive, depth }: { parkActive: boolean; depth: numbe
           color="#d9444d"
           emissive={parkActive ? '#b81739' : '#000000'}
           emissiveIntensity={parkActive ? 4.5 : 0}
-          toneMapped={!parkActive}
           roughness={0.42}
         />
       </mesh>
@@ -657,7 +657,8 @@ function EntranceGate({ parkActive, depth }: { parkActive: boolean; depth: numbe
   );
 }
 
-export function AmusementPark({ bounds, parkActive, reducedGraphics }: AmusementParkProps) {
+// Night lights the fixtures. Only a local visit animates rides or boots physics.
+export function AmusementPark({ bounds, parkActive, lightsOn, reducedGraphics }: AmusementParkProps) {
   const scale = Math.min(bounds.width / PARK_MODULE_WIDTH, bounds.depth / PARK_MODULE_DEPTH);
   const terrainWidth = bounds.width / scale;
   const terrainDepth = bounds.depth / scale;
@@ -667,14 +668,14 @@ export function AmusementPark({ bounds, parkActive, reducedGraphics }: Amusement
       <ParkTerrain
         width={terrainWidth}
         depth={terrainDepth}
-        parkActive={parkActive}
+        parkActive={lightsOn}
         reducedGraphics={reducedGraphics}
       />
       <ParkFence width={terrainWidth} depth={terrainDepth} reducedGraphics={reducedGraphics} />
-      <FerrisWheel parkActive={parkActive} reducedGraphics={reducedGraphics} />
-      <Kamikaze parkActive={parkActive} />
-      <BumperCars parkActive={parkActive} reducedGraphics={reducedGraphics} />
-      <EntranceGate parkActive={parkActive} depth={terrainDepth} />
+      <FerrisWheel parkActive={parkActive} lightsOn={lightsOn} reducedGraphics={reducedGraphics} />
+      <Kamikaze parkActive={parkActive} lightsOn={lightsOn} />
+      <BumperCars parkActive={parkActive} lightsOn={lightsOn} reducedGraphics={reducedGraphics} />
+      <EntranceGate parkActive={lightsOn} depth={terrainDepth} />
     </group>
   );
 }

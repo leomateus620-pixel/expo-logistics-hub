@@ -50,7 +50,7 @@ describe('Modo Noturno global do Mapa Comercial', () => {
     expect(useCommercialMapStore.getState().nightModeActive).toBe(false);
   });
 
-  it('sai da noite ao reproduzir o amanhecer e ao trocar de escopo', () => {
+  it('sai da noite no replay explícito e conserva a escolha na troca de escopo', () => {
     useCommercialMapStore.getState().setNightModeActive(true);
     useCommercialMapStore.getState().requestSunrise();
     expect(useCommercialMapStore.getState()).toMatchObject({
@@ -60,7 +60,7 @@ describe('Modo Noturno global do Mapa Comercial', () => {
 
     useCommercialMapStore.getState().setNightModeActive(true);
     useCommercialMapStore.getState().activateScope('outro-escopo', null);
-    expect(useCommercialMapStore.getState().nightModeActive).toBe(false);
+    expect(useCommercialMapStore.getState()).toMatchObject({ nightModeActive: true, lightStep: 'night' });
   });
 
   it('deriva as luminárias dos 408 postes oficiais: duas por poste e três nas junções', () => {
@@ -164,7 +164,8 @@ describe('Modo Noturno global do Mapa Comercial', () => {
     expect(canvas).toContain('<NightLightingLayer');
     expect(canvas).toContain('polesVisible={electricalNetworkVisible}');
     // Sales mode suspends the attraction, while the standard mode still follows selection and night.
-    expect(landmarks).toContain('parkActive={!suspended && (selected || nightModeActive)}');
+    expect(landmarks).toContain('parkActive={!suspended && selected}');
+    expect(landmarks).toContain('lightsOn={!suspended && (selected || nightModeActive)}');
     expect(landmarks).toContain('suspended={suspendParkExperience}');
   });
 
@@ -224,27 +225,18 @@ describe('Modo Noturno global do Mapa Comercial', () => {
     expect(headquartersReceiverFixtures(fixtures, headquartersNightReceiver([]))).toHaveLength(0);
   });
 
-  it('expõe o ícone de lua junto aos modos no desktop e no celular', () => {
-    const topBar = read('src/features/commercial-map/components/controls/CommercialMapTopBar.tsx');
-    const toolbar = read('src/features/commercial-map/components/controls/MapToolbar.tsx');
-    const topBarStyles = read(
-      'src/features/commercial-map/components/controls/commercial-map-topbar.css',
-    );
-    const styles = read('src/features/commercial-map/commercial-map.css');
-
-    expect(topBar).toContain('FenasojaMoonIcon,');
-    expect(topBar).toContain("'night-mode',");
-    expect(topBar).toContain("nightModeActive ? 'Sair do Modo Noturno' : 'Ativar Modo Noturno'");
-    expect(topBar).toContain('{ active: nightModeActive, night: true }');
-    expect(topBar.indexOf("'sunrise',")).toBeLessThan(topBar.indexOf("'night-mode',"));
-    expect(topBarStyles).toContain('.commercial-map-control-rail__scroll > button:is(.is-open, .is-active, [data-state="open"])');
-    expect(topBarStyles).toContain('.commercial-map-glass[data-glass-theme="night"]');
-
-    expect(toolbar).toContain('commercial-map-night-toggle');
-    expect(toolbar).toContain('aria-pressed={nightModeActive}');
-    expect(toolbar.indexOf('commercial-map-toolbar-mobile')).toBeLessThan(
-      toolbar.lastIndexOf('commercial-map-night-toggle'),
-    );
-    expect(styles).toContain('.commercial-map-night-toggle.is-active');
+  it('usa só o relógio nas barras e a mesma preferência no HUD de visita', () => {
+    for (const name of ['CommercialMapTopBar', 'MapToolbar']) {
+      const bar = read(`src/features/commercial-map/components/controls/${name}.tsx`);
+      expect(bar).toContain('<MapLightClock');
+      expect(bar).not.toContain('toggleNightMode');
+      expect(bar).not.toContain('requestSunrise');
+    }
+    const hud = read('src/features/commercial-map/visit/VisitHUD.tsx');
+    expect(hud).toContain('night_enabled');
+    expect(hud).toContain('toggleNightMode');
+    const styles = read('src/features/commercial-map/components/controls/commercial-map-topbar.css');
+    expect(styles).toContain('.commercial-map-control-rail__scroll > button:is(.is-open, .is-active, [data-state="open"])');
+    expect(styles).toContain('.commercial-map-glass[data-glass-theme="night"]');
   });
 });

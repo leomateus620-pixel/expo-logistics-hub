@@ -1,3 +1,4 @@
+import { MapLightClock } from './MapLightClock';
 import { useMapFeatures } from '../../preferences/mapPreferences';
 import {
   Box,
@@ -5,7 +6,6 @@ import {
   Maximize2,
   ScanSearch,
   Signpost,
-  Sunrise,
   Tractor,
   Trees,
 } from 'lucide-react';
@@ -22,7 +22,6 @@ import {
   FenasojaFoldedMapIcon,
   FenasojaHydrologyIcon,
   FenasojaLayeredViewIcon,
-  FenasojaMoonIcon,
   FenasojaRainIcon,
 } from './FenasojaMapIcons';
 import './commercial-map-topbar.css';
@@ -43,6 +42,7 @@ interface CommercialMapTopBarProps {
   permissions: MapPermissions;
   hasSelection: boolean;
   isCommissionScope: boolean;
+  parkOwnsLight?: boolean;
   soyHarvestAvailable?: boolean;
 }
 
@@ -52,6 +52,7 @@ export function CommercialMapTopBar({
   permissions,
   hasSelection,
   isCommissionScope,
+  parkOwnsLight = false,
   soyHarvestAvailable = false,
 }: CommercialMapTopBarProps) {
   const layersOpen = useCommercialMapStore((state) => state.activePanel === 'layers' || state.activePanel === 'details-layers');
@@ -64,10 +65,7 @@ export function CommercialMapTopBar({
   const hydrologicalModeActive = useCommercialMapStore((state) => state.hydrologicalModeActive);
   const extras = useMapFeatures();
   const toggleHydrologicalMode = useCommercialMapStore((state) => state.toggleHydrologicalMode);
-  const sunrisePhase = useCommercialMapStore((state) => state.sunrisePhase);
-  const requestSunrise = useCommercialMapStore((state) => state.requestSunrise);
   const nightModeActive = useCommercialMapStore((state) => state.nightModeActive);
-  const toggleNightMode = useCommercialMapStore((state) => state.toggleNightMode);
   const rainModeActive = useCommercialMapStore((state) => state.rainModeActive);
   const toggleRainMode = useCommercialMapStore((state) => state.toggleRainMode);
   const technicalValidationVisible = useCommercialMapStore((state) => state.technicalValidationVisible);
@@ -85,13 +83,13 @@ export function CommercialMapTopBar({
     Icon: ControlIcon,
     label: string,
     onClick: () => void,
-    options: { active?: boolean; disabled?: boolean; hydrological?: boolean; night?: boolean; rain?: boolean } = {},
+    options: { active?: boolean; disabled?: boolean; hydrological?: boolean; rain?: boolean } = {},
   ) => (
     <Tooltip key={key}>
       <TooltipTrigger asChild>
         <button
           type="button"
-          className={`commercial-map-topbar__trigger ${options.active ? 'is-open' : ''} ${options.hydrological ? 'is-hydrological' : ''} ${options.night ? 'is-night' : ''} ${options.rain ? 'is-rain' : ''}`}
+          className={`commercial-map-topbar__trigger ${options.active ? 'is-open' : ''} ${options.hydrological ? 'is-hydrological' : ''} ${options.rain ? 'is-rain' : ''}`}
           onClick={onClick}
           disabled={options.disabled}
           aria-label={label}
@@ -133,25 +131,7 @@ export function CommercialMapTopBar({
         { active: hydrologicalModeActive, hydrological: true },
       )}
 
-      {renderAction(
-        'sunrise',
-        Sunrise,
-        sunrisePhase === 'running'
-          ? 'Reiniciar Amanhecer'
-          : sunrisePhase === 'complete'
-            ? 'Rever Amanhecer'
-            : 'Amanhecer',
-        requestSunrise,
-        { active: sunrisePhase === 'running' },
-      )}
-
-      {extras.night_enabled && renderAction(
-        'night-mode',
-        FenasojaMoonIcon,
-        nightModeActive ? 'Sair do Modo Noturno' : 'Ativar Modo Noturno',
-        toggleNightMode,
-        { active: nightModeActive, night: true },
-      )}
+      <MapLightClock parkOwnsLight={parkOwnsLight} />
 
       {extras.rain_enabled && renderAction(
         'rain-mode',

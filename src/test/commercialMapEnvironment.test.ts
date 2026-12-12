@@ -311,7 +311,7 @@ describe('amanhecer premium compartilhado do Mapa Comercial', () => {
     expect(environment).toContain('light.castShadow = true');
     expect(environment).toContain('webglcontextlost');
     expect(environment).toContain('webglcontextrestored');
-    expect(environment).not.toContain('prefers-reduced-motion');
+    expect(environment).toContain('motion.reduced ? nightTarget');
   });
 
   it('mantém shaders, recursos e pós-processamento persistentes no Canvas compartilhado', () => {
@@ -342,7 +342,7 @@ describe('amanhecer premium compartilhado do Mapa Comercial', () => {
     expect(environment).toContain('float cloudBand = smoothstep');
     expect(environment).toContain('float cloudDensity = smoothstep');
     expect(environment).toContain('composedSky = mix(composedSky, cloudColor, cloudDensity)');
-    expect(environment).toContain("'commercial-map-camera-safe-sunrise-sky-v8-directional'");
+    expect(environment).toContain("'commercial-map-camera-safe-sunrise-sky-v9-clock'");
     expect(environment).not.toContain('commercial-map-camera-safe-sunrise-sky-${mode}');
     // The night is a uniform blend inside the same program, never a second sky.
     expect(environment).toContain('material.uniforms.nightBlend = { value: 0 }');
@@ -370,7 +370,7 @@ describe('amanhecer premium compartilhado do Mapa Comercial', () => {
     expect(environment).toContain('scene.environment = previousEnvironment');
     expect(environment).toContain('gl.shadowMap.needsUpdate = true');
     // Demand frames follow sunrise and both independently interpolated environment blends.
-    expect(environment).toContain('if ((isRunning && !hasSunrisePlaybackFinished(playback.current) && !nightMode) || !nightSettled || !rainSettled)');
+    expect(environment).toContain('(!nightMode && lightBlendPending(blend)) || !nightSettled || !rainSettled)');
     expect(environment).toContain('requestCommercialMapAnimationFrame(gl, invalidate, COMMERCIAL_MAP_ANIMATION.environment)');
     expect(environment).not.toContain('requestAnimationFrame');
     expect(environment).not.toContain('setInterval(');
@@ -411,7 +411,7 @@ describe('amanhecer premium compartilhado do Mapa Comercial', () => {
       'sunrise.apparentDiscDiameterDegrees / 2',
     );
     expect(environment).toContain(
-      '(material.uniforms.sunPosition.value as THREE.Vector3).set(...frame.direction)',
+      '(material.uniforms.sunPosition.value as THREE.Vector3).copy(direction)',
     );
     expect(environment).toContain(
       'sun.position.copy(sceneAnchor).addScaledVector(direction, celestialDistance)',
@@ -443,8 +443,10 @@ describe('amanhecer premium compartilhado do Mapa Comercial', () => {
     expect(environment).toContain('cameraPosition: camera.matrixWorld.elements');
     expect(environment).toContain('enabled={active}');
     expect(environmentData).not.toContain('cameraNavigating');
+    expect(environment).toContain('useNightMotion(nightMode)');
     expect(authoredSunriseSources).not.toContain('prefers-reduced-motion');
-    expect(authoredSunriseSources).not.toContain('matchMedia(');
+    expect(environmentData).not.toContain('matchMedia');
+    expect(store).not.toContain('matchMedia');
     expect(authoredSunriseSources).not.toContain('reducedMotion');
   });
 

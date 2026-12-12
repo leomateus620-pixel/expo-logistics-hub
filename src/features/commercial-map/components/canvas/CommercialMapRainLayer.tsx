@@ -1,3 +1,4 @@
+import { useNightMotion } from './useNightMotion';
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { COMMERCIAL_MAP_ANIMATION, requestCommercialMapAnimationFrame } from '../../utils/frameActivity';
@@ -118,6 +119,8 @@ export function CommercialMapRainLayer({entities, qualityTier, active=true}: {
   const invalidate=useThree((s)=>s.invalidate);
   const rain=useMemo(()=>commercialRainRuntime(scene),[scene]);
   const hydrology=useCommercialMapStore((s)=>s.hydrologicalModeActive);
+  const night=useCommercialMapStore((s)=>s.nightModeActive);
+  const motion=useNightMotion(night);
   const group=useRef<THREE.Group>(null);
   const registry=useMemo(()=>new RainWetSurfaceRegistry(),[]);
   const tier=resolveRainQuality(qualityTier,gl.capabilities.maxTextureSize,(navigator as Navigator & {deviceMemory?:number}).deviceMemory);
@@ -211,8 +214,8 @@ export function CommercialMapRainLayer({entities, qualityTier, active=true}: {
     // on the global pole network. Rain must follow the actual network controls.
     const lampsPresent=lighting.treesVisible&&!lighting.hydrologicalModeActive;
     const lampTarget=lighting.nightModeActive&&lampsPresent?1:0;
-    const lampGain=THREE.MathUtils.damp(resources.uniforms.uLampGain.value,lampTarget,
-      !lampsPresent?10:lampTarget?1.9:3.4,Math.min(delta,.05));
+    const lampGain=motion.reduced?lampTarget:THREE.MathUtils.damp(resources.uniforms.uLampGain.value,lampTarget,
+      !lampsPresent?10:lampTarget?1.9:3.4,motion.delta(delta));
     resources.uniforms.uLampGain.value=Math.abs(lampGain-lampTarget)<.002?lampTarget:lampGain;
     group.current.visible=active && wet>0;
     resources.uniforms.uTime.value+=Math.min(delta,.05);

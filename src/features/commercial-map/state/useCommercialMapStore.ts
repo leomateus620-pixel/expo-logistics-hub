@@ -1,3 +1,4 @@
+import { lightSelection, nextLight, type LightStep } from './lightClock';
 import type { InteriorViewAction, InteriorViewCommand } from '../hooks/useInteriorCameraRequest';
 import { create } from 'zustand';
 import { persistParkPreference, readParkPreferences, type ParkAppearance, type ParkQualityPreference } from './parkAppearance';
@@ -137,6 +138,8 @@ interface CommercialMapState {
    */
   salesPresentationActive: boolean;
   cameraNavigating: boolean;
+  lightStep: LightStep;
+  advanceLight: (nightEnabled: boolean) => void;
   sunrisePhase: 'idle' | 'running' | 'complete';
   sunriseSequence: number;
   sunriseStartedAt: number | null;
@@ -271,11 +274,9 @@ export const useCommercialMapStore = create<CommercialMapState>((set, get) => ({
   reducedGraphics: initialPreferences.qualityPreference === 'fluidity',
   salesPresentationActive: false,
   cameraNavigating: false,
-  sunrisePhase: 'idle',
+  ...lightSelection('opening'),
   sunriseSequence: 0,
-  sunriseStartedAt: null,
   arenaShowSequence: 0,
-  nightModeActive: false,
   rainModeActive: false,
   lunarLaunchPhase: 'idle',
   lunarLaunchSequence: 0,
@@ -327,9 +328,8 @@ export const useCommercialMapStore = create<CommercialMapState>((set, get) => ({
       selectedHydrologicalElementId: null,
       technicalValidationVisible: false,
       cameraNavigating: false,
-      sunrisePhase: 'idle',
+      sunrisePhase: 'complete',
       sunriseStartedAt: null,
-      nightModeActive: false,
       rainModeActive: false,
       lunarLaunchPhase: 'idle',
       lunarLaunchStartedAt: null,
@@ -665,9 +665,15 @@ export const useCommercialMapStore = create<CommercialMapState>((set, get) => ({
   setReducedGraphics: (reduced) => get().setQualityPreference(reduced ? 'fluidity' : 'auto'),
   setSalesPresentationActive: (salesPresentationActive) => set({ salesPresentationActive }),
   setCameraNavigating: (cameraNavigating) => set({ cameraNavigating }),
-  // The sunrise is the natural way out of the night: replaying it always
-  // restores daylight instead of animating a sun nobody can see.
+  advanceLight: (nightEnabled) => set((state) => {
+    if (state.interiorEntityId || state.hydrologicalModeActive || state.lunarLaunchPhase !== 'idle' || state.lunarLaunchReturning
+      || isChristmasCameraOwned() || isSoyHarvestCameraOwned()) return state;
+    return lightSelection(nextLight(state.lightStep, nightEnabled));
+  }),
+  // Explicit legacy playback for the diagnostics page only. A clock selection
+  // ends it atomically, so a late completion can never advance the clock.
   requestSunrise: () => set((state) => isChristmasCameraOwned() ? state : ({
+    lightStep: 'opening',
     sunrisePhase: 'running',
     sunriseSequence: state.sunriseSequence + 1,
     sunriseStartedAt: monotonicNow(),
@@ -687,7 +693,7 @@ export const useCommercialMapStore = create<CommercialMapState>((set, get) => ({
     arenaShowSequence: state.arenaShowSequence + 1,
   })),
   setNightModeActive: (nightModeActive) => set((state) => (
-    state.nightModeActive === nightModeActive || isChristmasCameraOwned() ? state : { nightModeActive }
+    state.nightModeActive === nightModeActive || isChristmasCameraOwned() ? state : lightSelection(nightModeActive ? 'night' : 'opening')
   )),
   toggleNightMode: () => get().setNightModeActive(!get().nightModeActive),
   setRainModeActive: (rainModeActive) => set((state) => (

@@ -540,3 +540,50 @@ export function commercialMapEnvironmentBudget(
     shadowMapSize: quality.shadowMapSize,
   } as const;
 }
+
+/** Art direction in the park's local frame, clockwise from -Z towards +X.
+ * These are not astronomical bearings. The two grazing keys face opposite
+ * roof slopes at B6. Hex values enter Three as sRGB and blend in linear light.
+ */
+export interface ParkTwilight {
+  azimuth: number;
+  elevation: number;
+  sun: string;
+  sunlight: number;
+  ambient: string;
+  ambientIntensity: number;
+  skyFill: string;
+  groundFill: string;
+  hemisphereIntensity: number;
+  environmentIntensity: number;
+  fog: string;
+  zenith: string;
+  upper: string;
+  horizon: string;
+  horizonCool: string;
+  cloudShade: string;
+  cloudEdge: string;
+  cloudOpacity: number;
+  core: string;
+  corona: string;
+  discScale: number;
+}
+
+export const PARK_TWILIGHT = {
+  dawn: {
+    azimuth: 52, elevation: 10.5,
+    sun: '#ffbf69', sunlight: 3.35, ambient: '#c3d9ff', ambientIntensity: .32,
+    skyFill: '#a6c6fa', groundFill: '#797967', hemisphereIntensity: 1.1, environmentIntensity: .4,
+    fog: '#a6bdc9', zenith: '#155482', upper: '#78afc8', horizon: '#ffd27d', horizonCool: '#b7cfe0',
+    cloudShade: '#59768e', cloudEdge: '#ffdb8c', cloudOpacity: .88,
+    core: '#fff4c8', corona: '#ffb237', discScale: .91,
+  },
+  dusk: {
+    azimuth: -128, elevation: 7.5,
+    sun: '#ff9657', sunlight: 2.68, ambient: '#b1c6ed', ambientIntensity: .28,
+    skyFill: '#92acda', groundFill: '#76655c', hemisphereIntensity: .98, environmentIntensity: .29,
+    fog: '#938d98', zenith: '#223b66', upper: '#607ea6', horizon: '#d97a42', horizonCool: '#9f96a4',
+    cloudShade: '#6a6b7e', cloudEdge: '#ffaf67', cloudOpacity: .78,
+    core: '#ffd3a1', corona: '#ff702a', discScale: 1.04,
+  },
+} as const satisfies Record<'dawn' | 'dusk', ParkTwilight>;

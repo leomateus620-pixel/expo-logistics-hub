@@ -1,3 +1,4 @@
+import { useMapFeatures } from '../preferences/mapPreferences';
 import { HeadquartersFilm } from '../components/HeadquartersFilm';
 import { memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type PointerEvent, type ReactNode } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CarFront, DoorOpen, Footprints, Moon, RotateCcw, RotateCw, Sun, X } from 'lucide-react';
@@ -189,6 +190,7 @@ export function VisitHUD({ headquartersInterior = false }: { headquartersInterio
   const exitVehicle = useVisitStore(state => state.exitVehicle);
   const cancelHelicopter = useVisitStore(state => state.cancelHelicopter);
   const night = useCommercialMapStore(state => state.nightModeActive);
+  const { night_enabled: nightEnabled } = useMapFeatures();
   const toggleNight = useCommercialMapStore(state => state.toggleNightMode);
   const [displayedPOI, setDisplayedPOI] = useState<VisitPOI | null>(null);
   useEffect(() => {
@@ -217,7 +219,7 @@ export function VisitHUD({ headquartersInterior = false }: { headquartersInterio
         <button type="button" aria-pressed={cameraMode === 'first'} onClick={() => setCameraMode('first')}>1ª pessoa</button>
         <button type="button" aria-pressed={cameraMode === 'third'} onClick={() => setCameraMode('third')}>3ª pessoa</button>
       </div>}
-      {!interior && <button className="visit-hud__icon" type="button" onClick={toggleNight}
+      {!interior && nightEnabled && <button className="visit-hud__icon" type="button" onClick={toggleNight}
         aria-label={night ? 'Ativar dia na visita' : 'Ativar noite na visita'}>{night ? <Sun /> : <Moon />}</button>}
       {!interior && (cartDriving || mobilityPhase === 'helicopter-grounded') && <button type="button" className="visit-hud__vehicle-action" onClick={exitVehicle}>Sair do {cartDriving ? 'carrinho' : 'helicóptero'}</button>}
       {!interior && mobilityPhase === 'helicopter-landed' && canBoardHelicopter && <button type="button" className="visit-hud__vehicle-action" onClick={enterHelicopter}>Entrar no helicóptero</button>}

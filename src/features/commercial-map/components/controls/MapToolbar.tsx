@@ -1,3 +1,4 @@
+import { MapLightClock } from './MapLightClock';
 import { useMapFeatures } from '../../preferences/mapPreferences';
 import {
   Box,
@@ -12,7 +13,6 @@ import {
   Search,
   ScanSearch,
   SquareStack,
-  Sunrise,
   Trees,
   Warehouse,
   X,
@@ -40,7 +40,6 @@ import {
   FenasojaFoldedMapIcon,
   FenasojaHydrologyIcon,
   FenasojaLayeredViewIcon,
-  FenasojaMoonIcon,
   FenasojaRainIcon,
 } from './FenasojaMapIcons';
 
@@ -64,6 +63,7 @@ export function MapToolbar({
   areaScope,
   isCommissionScope = false,
   showDesktopControls = false,
+  parkOwnsLight = false,
   soyHarvestAvailable = false,
 }: {
   permissions: MapPermissions;
@@ -72,6 +72,7 @@ export function MapToolbar({
   isCommissionScope?: boolean;
   /** Desktop search and camera rail now live in the left dock. */
   showDesktopControls?: boolean;
+  parkOwnsLight?: boolean;
   soyHarvestAvailable?: boolean;
 }) {
   const [isCompactSearchOpen, setIsCompactSearchOpen] = useState(false);
@@ -92,26 +93,17 @@ export function MapToolbar({
   const hydrologicalModeActive = useCommercialMapStore((state) => state.hydrologicalModeActive);
   const extras = useMapFeatures();
   const toggleHydrologicalMode = useCommercialMapStore((state) => state.toggleHydrologicalMode);
-  const sunrisePhase = useCommercialMapStore((state) => state.sunrisePhase);
-  const requestSunrise = useCommercialMapStore((state) => state.requestSunrise);
   const nightModeActive = useCommercialMapStore((state) => state.nightModeActive);
-  const toggleNightMode = useCommercialMapStore((state) => state.toggleNightMode);
   const rainModeActive = useCommercialMapStore((state) => state.rainModeActive);
   const toggleRainMode = useCommercialMapStore((state) => state.toggleRainMode);
   const technicalValidationVisible = useCommercialMapStore((state) => state.technicalValidationVisible);
   const setTechnicalValidationVisible = useCommercialMapStore((state) => state.setTechnicalValidationVisible);
   const canUseTechnicalValidation = canUseTechnicalValidationOverlay(areaScope, permissions);
-  const nightControlLabel = nightModeActive ? 'Sair do Modo Noturno' : 'Ativar Modo Noturno';
   const presets: CameraPreset[] = areaScope === 'exporural'
     ? ['exporural', 'top', 'isometric', 'quadra-r', 'quadra-s', 'semear']
     : ['overview', 'top', 'isometric'];
   const mobileResetPreset: CameraPreset = areaScope === 'exporural' ? 'exporural' : 'overview';
   const mobileSecondaryPresets = presets.filter((preset) => preset !== mobileResetPreset);
-  const sunriseControlLabel = sunrisePhase === 'running'
-    ? 'Reiniciar Amanhecer'
-    : sunrisePhase === 'complete'
-      ? 'Rever Amanhecer'
-      : 'Amanhecer';
 
   useEffect(() => {
     if (!isCompactSearchOpen) return undefined;
@@ -201,34 +193,7 @@ export function MapToolbar({
             {hydrologicalModeActive ? 'Sair da Rede Hidrológica' : 'Visualizar Rede Hidrológica'}
           </TooltipContent>
         </Tooltip>}
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <button
-              type="button"
-              className={sunrisePhase === 'running' ? 'is-active' : ''}
-              onClick={requestSunrise}
-              aria-label={sunriseControlLabel}
-              aria-pressed={sunrisePhase === 'running'}
-            >
-              <Sunrise className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </TooltipTrigger>
-          <TooltipContent>Amanhecer</TooltipContent>
-        </Tooltip>
-        {extras.night_enabled && <Tooltip>
-          <TooltipTrigger asChild>
-            <button
-              type="button"
-              className={`commercial-map-night-toggle ${nightModeActive ? 'is-active' : ''}`}
-              onClick={toggleNightMode}
-              aria-label={nightControlLabel}
-              aria-pressed={nightModeActive}
-            >
-              <FenasojaMoonIcon className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </TooltipTrigger>
-          <TooltipContent>{nightModeActive ? 'Sair do Modo Noturno' : 'Modo Noturno'}</TooltipContent>
-        </Tooltip>}
+        <MapLightClock parkOwnsLight={parkOwnsLight} />
         <Tooltip>
           <TooltipTrigger asChild>
             <button type="button" className={layersOpen ? 'is-active' : ''} onClick={() => setActivePanel(layersOpen ? null : 'layers')} aria-label="Camadas do mapa">
@@ -317,16 +282,7 @@ export function MapToolbar({
         >
           <FenasojaHydrologyIcon aria-hidden="true" />
         </button>}
-        {extras.night_enabled && <button
-          type="button"
-          className={`commercial-map-night-toggle ${nightModeActive ? 'is-active' : ''}`}
-          onClick={toggleNightMode}
-          aria-label={nightControlLabel}
-          aria-pressed={nightModeActive}
-          data-commercial-map-control="night-mode"
-        >
-          <FenasojaMoonIcon aria-hidden="true" />
-        </button>}
+        <MapLightClock compact parkOwnsLight={parkOwnsLight} />
         {extras.rain_enabled && <button
           type="button"
           className={rainModeActive ? 'is-active' : ''}
@@ -391,10 +347,6 @@ export function MapToolbar({
               );
             })}
             <DropdownMenuSeparator />
-            <DropdownMenuItem data-active={sunrisePhase === 'running'} data-commercial-map-control="sunrise" onSelect={requestSunrise}>
-              <Sunrise aria-hidden="true" />
-              <span>{sunriseControlLabel}</span>
-            </DropdownMenuItem>
             <DropdownMenuItem
               className="commercial-map-toolbar-menu-focus-selection"
               disabled={!hasSelection}

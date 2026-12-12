@@ -11,7 +11,7 @@ export type VisitMobilityPhase = 'walk' | 'cart-entering' | 'cart-driving' | 'ca
   | 'helicopter-requested' | 'helicopter-arriving' | 'helicopter-landed'
   | 'helicopter-entering' | 'helicopter-flying' | 'helicopter-landing' | 'helicopter-grounded' | 'helicopter-exiting';
 type MapState = ReturnType<typeof useCommercialMapStore.getState>;
-type ReturnContext = Pick<MapState, 'workspaceMode' | 'activePanel' | 'selectedEntityId' | 'selectedModuleId' | 'hoveredEntityId' | 'hydrologicalModeActive' | 'parkingInspectionOpen' | 'salesPresentationActive' | 'interiorEntityId' | 'interiorReturnView' | 'interiorReturnContext' | 'interiorViewCommand' | 'treesVisible' | 'nightModeActive' | 'rainModeActive'>;
+type ReturnContext = Pick<MapState, 'workspaceMode' | 'activePanel' | 'selectedEntityId' | 'selectedModuleId' | 'hoveredEntityId' | 'hydrologicalModeActive' | 'parkingInspectionOpen' | 'salesPresentationActive' | 'interiorEntityId' | 'interiorReturnView' | 'interiorReturnContext' | 'interiorViewCommand' | 'treesVisible' | 'rainModeActive'>;
 let returnContext: ReturnContext | null = null;
 
 interface VisitState {
@@ -66,7 +66,7 @@ export const useVisitStore = create<VisitState>((set, get) => ({
       parkingInspectionOpen: m.parkingInspectionOpen, salesPresentationActive: m.salesPresentationActive,
       interiorEntityId: m.interiorEntityId, interiorReturnView: m.interiorReturnView,
       interiorReturnContext: m.interiorReturnContext, interiorViewCommand: m.interiorViewCommand,
-      treesVisible: m.treesVisible, nightModeActive: m.nightModeActive, rainModeActive: m.rainModeActive,
+      treesVisible: m.treesVisible, rainModeActive: m.rainModeActive,
     };
     set({ enabled: true, phase: 'loading', mobilityMode: 'walk', mobilityPhase: 'walk', vehicleNotice: null, canBoardHelicopter: false, activePOI: null, activeInterior: null,
       requestedEntityId: options?.entityId ?? null, error: null, session: get().session + 1, requestedAtMs: performance.now() });
