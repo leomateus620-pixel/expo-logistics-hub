@@ -13,6 +13,10 @@ const capture = process.env.MAP_REVIEW_CAPTURE === '1';
 const slowNetwork = process.env.MAP_REVIEW_NETWORK === '8mbps';
 const warm = process.env.MAP_REVIEW_REOPEN === '1';
 const portal = process.env.MAP_REVIEW_PORTAL;
+const paired = process.env.MAP_REVIEW_PAIR === '1';
+if (paired && (portal || warm || capture || process.env.MAP_REVIEW_PROFILE || process.env.MAP_REVIEW_VIDEO)) {
+  throw Error('Use paired timings separately from other scenarios and captures');
+}
 if (portal && !['immediate', 'prewarmed'].includes(portal)) throw Error('Unexpected Portal scenario');
 
 async function run() {
@@ -27,6 +31,7 @@ async function run() {
     inspector.addEventListener('observe', e => { if (e.detail.isScene) scenes.push(new WeakRef(e.detail)); });
     window.reviewRoot = () => scenes.map(item => item.deref()?.__r3f?.root?.getState()).find(s => s?.controls && s.gl.domElement.isConnected);
     window.reviewTimes = {};
+    performance.setResourceTimingBufferSize(2000);
     const observer = new MutationObserver(() => {
       const times = window.reviewTimes;
       if (!times.shell && document.querySelector('.commercial-map-shell, [data-map-boot]')) times.shell = performance.now();
@@ -62,12 +67,13 @@ async function run() {
       // request headers and screenshots, from the shareable trace.
       for (const { name, cat, ts, dur, ph, pid, tid } of value) {
         if (name.startsWith('commercial-map:') || ['RunTask','ParseHTML','EvaluateScript','Layout','Paint',
-          'DrawFrame','Commit','RasterTask','FunctionCall','V8.CompileCode','UpdateLayoutTree','GPUTask'].includes(name)) {
+          'DrawFrame','Commit','SubmitCompositorFrame','Display::DrawAndSwap','Display::FrameDisplayed',
+          'FramePresented','SwapBuffers','PipelineReporter','RasterTask','FunctionCall','V8.CompileCode','UpdateLayoutTree','GPUTask'].includes(name)) {
           traceEvents.push({ name, cat, ts, dur, ph, pid, tid });
         }
       }
     });
-    await cdp.send('Tracing.start', { categories: 'devtools.timeline,blink.user_timing,toplevel,cc,gpu', transferMode: 'ReportEvents' });
+    await cdp.send('Tracing.start', { categories: 'devtools.timeline,disabled-by-default-devtools.timeline.frame,blink.user_timing,toplevel,cc,gpu,viz,benchmark', transferMode: 'ReportEvents' });
   }
   const ready = () => page.waitForFunction(() => window.reviewRoot() && window.reviewTimes.loaderClosed);
   const canvas = page.locator('.commercial-map-canvas canvas');
@@ -115,17 +121,48 @@ async function run() {
       }));
       await page.reload({ waitUntil: 'commit' }); await ready();
     }
+    await measure();
+    if (paired) {
+      fs.writeFileSync(path.join(output, 'cold.json'), JSON.stringify(report));
+      report.reopen = true;
+      await page.reload({ waitUntil: 'commit' });
+      await ready();
+      await measure();
+    }
+  } catch (error) {
+    report.failure = error.message;
+    report.screenText = (await page.locator('body').innerText()).slice(0, 1200);
+    throw error;
+  } finally {
+    report.fixtureRequests = [...new Set(fixture.mocked.map(r => r.path.split('/').pop()))];
+    report.rejected = fixture.mutations;
+    fs.writeFileSync(path.join(output, 'result.json'), JSON.stringify(report, null, 2));
+    await browser.close();
+    fixture.close();
+  }
+
+  async function measure() {
+    if (trace) await page.evaluate(() => { window.reviewTrace = true; });
     const box = await canvas.boundingBox();
     report.scene = box;
     const x = box.x + box.width * .8, y = box.y + box.height * .6;
     await page.mouse.move(x, y);
     await page.evaluate(() => {
-      const root = window.reviewRoot(), prev = root.camera.quaternion.clone(), frame = root.gl.info.render.frame;
+      const root = window.reviewRoot(), prev = root.camera.matrixWorld.clone(), frame = root.gl.info.render.frame;
       root.gl.domElement.addEventListener('pointerdown', () => {
         window.reviewTimes.pointer = performance.now();
+        if (window.reviewTrace) performance.mark('commercial-map:review-pointer');
         function sample() {
-          if (root.gl.info.render.frame > frame && !root.camera.quaternion.equals(prev)) {
-            requestAnimationFrame(() => { window.reviewTimes.gestureFrame = performance.now(); });
+          if (root.gl.info.render.frame > frame && !root.camera.matrixWorld.equals(prev)) {
+            if (window.reviewTrace) performance.mark('commercial-map:review-matrix-drawn');
+            requestAnimationFrame(() => {
+              if (window.reviewTrace) performance.mark('commercial-map:review-response');
+              const d = root.gl.domElement.dataset;
+              window.reviewTimes.gestureFrame = performance.now();
+              window.reviewTimes.matrixDelta = Math.max(...prev.elements.map((x, i) => Math.abs(x - root.camera.matrixWorld.elements[i])));
+              window.reviewTimes.valid = d.commercialMapEssentialReady === 'true' && root.controls.enabled &&
+                root.gl.info.render.calls > 0 && JSON.parse(d.commercialMapRenderHealth).status === 'ready';
+            });
           } else requestAnimationFrame(sample);
         }
         requestAnimationFrame(sample);
@@ -176,6 +213,8 @@ async function run() {
       boot: window.__commercialMapPerformance,
       resources: performance.getEntriesByType('resource').filter(r => new URL(r.name).hostname === '127.0.0.1')
         .map(r => [new URL(r.name).pathname, r.startTime, r.responseEnd, r.encodedBodySize, r.transferSize]) })));
+    assert.equal(report.times.valid, true);
+    assert(report.times.matrixDelta > 0);
     // Fixed 90-presented-frame orbit from the same pose; sample only frame changes.
     report.orbit = await page.evaluate(async () => {
       const s = window.reviewRoot(), { gl, camera, controls } = s;
@@ -217,16 +256,6 @@ async function run() {
     }
     if (process.env.MAP_REVIEW_VIDEO === '1') await page.screencast.stop();
     assert.deepEqual(report.errors, []);
-  } catch (error) {
-    report.failure = error.message;
-    report.screenText = (await page.locator('body').innerText()).slice(0, 1200);
-    throw error;
-  } finally {
-    report.fixtureRequests = [...new Set(fixture.mocked.map(r => r.path.split('/').pop()))];
-    report.rejected = fixture.mutations;
-    fs.writeFileSync(path.join(output, 'result.json'), JSON.stringify(report, null, 2));
-    await browser.close();
-    fixture.close();
   }
 }
 run().catch(err => { console.error(err); process.exitCode = 1; });

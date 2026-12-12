@@ -147,7 +147,8 @@ describe('grain, roughness e contato dos materiais do parque', () => {
     expect(canvas).toContain("applyParkSurfaceDetail(openGroundMaterialRef.current, 'volume', openGroundReducedGraphics)");
     expect(roads).toContain("bindParkSurfaceMaterial('asphalt', reducedGraphics)");
     expect(roads).toContain("bindParkSurfaceMaterial('concrete', reducedGraphics)");
-    expect(trees).toContain("applyParkSurfaceDetail(materials.trunk, 'volume', reducedGraphics)");
+    expect(trees).toContain("if (!internalPark && !leafAtlas) applyParkSurfaceDetail(trunk, 'volume', reducedGraphics)");
+    expect(trees).toMatch(/internalPark \|\| leafAtlas\s+\? createPilotBarkMaterial\(\)/);
     expect(landmarks).toContain("applyParkSurfaceDetail(result.wall, 'volume', reducedGraphics)");
     expect(canvas).not.toContain('helipad');
   });

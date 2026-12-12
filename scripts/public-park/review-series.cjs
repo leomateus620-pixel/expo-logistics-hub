@@ -68,6 +68,21 @@ async function main() {
             });
             assert(row.detailRpc, 'First authorized selection must fetch its separate detail');
 
+            assert.equal(row.milestones.valid, true);
+            assert(row.milestones.matrixDelta > 0);
+            if (process.env.PARK_REVIEW_COMPLETE === '1') {
+              await page.waitForFunction(() => window.qaRoot()?.gl.domElement.dataset.commercialMapHydration === 'complete',
+                null, { timeout: 90000 });
+              row.complete = await page.evaluate(() => {
+                const { gl } = window.qaRoot();
+                return {
+                  at: performance.getEntriesByName('commercial-map:secondary-hydration-complete').at(-1)?.startTime,
+                  programs: gl.info.programs.length, ...gl.info.memory, ...gl.info.render,
+                  lost: gl.getContext().isContextLost(),
+                };
+              });
+              assert(row.complete.at > 0 && !row.complete.lost);
+            }
             assert.deepEqual(errors, []);
             data.rows.push({ round, build, cache, ...row });
             fs.writeFileSync(output, JSON.stringify(data, null, 2) + '\n');

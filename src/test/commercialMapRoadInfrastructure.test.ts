@@ -246,6 +246,17 @@ describe('infraestrutura viária do Mapa Comercial', () => {
       expect(detailed.asphalt).not.toBeNull();
       expect(detailed.pedestrian).not.toBeNull();
       expect(detailed.intersections).not.toBeNull();
+      const pos = detailed.intersections!.getAttribute('position');
+      const uv = detailed.intersections!.getAttribute('uv');
+      for (let i = 0; i < pos.count; i++) {
+        expect(uv.getX(i)).toBeCloseTo(pos.getX(i), 6);
+        expect(uv.getY(i)).toBeCloseTo(-pos.getZ(i), 6);
+      }
+      // FrontSide geometry must face the same way as the authored normal.
+      for (let i = 0; i < pos.count; i += 4) {
+        const dx = pos.getX(i + 1) - pos.getX(i), dz = pos.getZ(i + 1) - pos.getZ(i);
+        expect(dz * (pos.getX(i + 2) - pos.getX(i)) - dx * (pos.getZ(i + 2) - pos.getZ(i))).toBeGreaterThan(0);
+      }
       expect(detailed.gutters).not.toBeNull();
       expect(detailed.curbs).not.toBeNull();
       expect(detailed.diagnostics).toMatchObject({

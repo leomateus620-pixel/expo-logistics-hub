@@ -192,6 +192,8 @@ async function captureSectors(page) {
 }
 
 async function main() {
+  const tier = process.env.PARK_ISOLATION_TIER || 'MEDIUM';
+  if (!['LOW','MEDIUM','HIGH','ULTRA'].includes(tier)) throw Error('Unknown quality tier');
   const origin = 'http://127.0.0.1:' + port;
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   try {
@@ -199,7 +201,7 @@ async function main() {
     page.on('pageerror', error => console.error(error.message));
     await installLoopbackSession(page.context(), origin);
     await page.addInitScript(() => localStorage.setItem('commercial-map:appearance', 'warm-natural'));
-    await page.goto(origin + '/__dev/commercial-map-rendering?exporural2028=1&persistedStage=1&externalLotPresentationQa=1&externalLotsQa=1&soldLocksQa=1&benvenutoQa=1&qualityQa=MEDIUM');
+    await page.goto(origin + '/__dev/commercial-map-rendering?exporural2028=1&persistedStage=1&externalLotPresentationQa=1&externalLotsQa=1&soldLocksQa=1&benvenutoQa=1&qualityQa=' + tier);
     await page.waitForFunction(() => window.__benvenutoQa && document.querySelector('canvas')?.dataset.commercialMapHydration === 'complete', null, { timeout: 120000 }).catch(async error => {
       const state = await page.evaluate(() => {
         const canvas = document.querySelector('canvas');
@@ -209,13 +211,13 @@ async function main() {
       throw Error('Fixture readiness: '+JSON.stringify(state), { cause: error });
     });
     await page.addStyleTag({ content: '.commercial-map-rendering-diagnostics__toolbar,.commercial-map-rendering-diagnostics__stress,.commercial-map-rendering-diagnostics__metrics,.commercial-map-district-qa{display:none!important}.commercial-map-rendering-diagnostics__viewport{position:fixed!important;inset:64px 0 0!important;width:100vw!important;height:calc(100vh - 64px)!important}' });
-    await page.evaluate(() => {
+    await page.evaluate(tier => {
       const q = window.__benvenutoQa, root = q.root.getState();
-      root.gl.domElement.dispatchEvent(new CustomEvent('commercial-map-quality-test', { detail: { tier: 'MEDIUM' } }));
+      root.gl.domElement.dispatchEvent(new CustomEvent('commercial-map-quality-test', { detail: { tier } }));
       q.map.setState({ sunrisePhase: 'complete', sunriseStartedAt: null, nightModeActive: false, rainModeActive: false });
       root.controls.target.set(-9, .8, 12); root.camera.position.set(9, 8.8, 31); root.controls.update(); root.invalidate();
-    });
-    await page.waitForFunction(() => JSON.parse(document.querySelector('canvas').dataset.commercialMapExecution).tier === 'MEDIUM', null, { timeout: 15000 });
+    }, tier);
+    await page.waitForFunction(tier => JSON.parse(document.querySelector('canvas').dataset.commercialMapExecution).tier === tier, tier, { timeout: 15000 });
     await page.waitForTimeout(900);
     const hatchOnly = process.env.HATCH_QA === '1';
     if (hatchOnly) {
@@ -248,7 +250,7 @@ async function main() {
     }
     const report = { browser: browser.version(), ...result };
     fs.writeFileSync(output, JSON.stringify(report, null, 2));
-    report.sectors = await captureSectors(page);
+    if (process.env.PARK_SKIP_SECTORS !== '1') report.sectors = await captureSectors(page);
     fs.writeFileSync(output, JSON.stringify(report, null, 2) + '\n');
   } finally { await browser.close(); }
 }
