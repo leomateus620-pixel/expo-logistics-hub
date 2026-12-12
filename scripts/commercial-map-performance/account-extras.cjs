@@ -98,8 +98,9 @@ async function run(profile, mask, round) {
       const d = window.__commercialMapRuntimeDiagnostics;
       const canvas = document.querySelector('.commercial-map-canvas canvas');
       const quality = JSON.parse(canvas.dataset.commercialMapQuality);
-      return { controls: ['rain-mode','night-mode','hydrological-network'].map(id =>
-        Number(Boolean(document.querySelector('[data-commercial-map-control="' + id + '"]')))).join(''),
+      return { controls: ['[data-commercial-map-control="rain-mode"]',
+        '[data-commercial-map-control="light-clock"][data-night-enabled="true"]',
+        '[data-commercial-map-control="hydrological-network"]'].map(selector => Number(Boolean(document.querySelector(selector)))).join(''),
         dpr: quality.effectiveDpr, tier: quality.sceneTier, gpu: d.capture()?.gpuRenderer,
         rendererCreates: d.rendererCreates, losses: d.contextLost, browser: navigator.userAgent };
     });
