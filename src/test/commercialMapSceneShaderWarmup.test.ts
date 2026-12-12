@@ -398,3 +398,49 @@ describe('non-rendering commercial scene preparation', () => {
     material.dispose();
   });
 });
+
+describe('browser task admission during WebGL preparation', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('yields after two linked programs and rejects a retired task before querying another program', async () => {
+    const jobs: Array<() => void> = [];
+    vi.stubGlobal('scheduler', {
+      postTask: (task: () => void) => new Promise<void>(resolve => jobs.push(() => { task(); resolve(); })),
+    });
+    const source = new AbortController();
+    const programs = Array.from({ length: 5 }, () => ({ isReady: () => true, getUniforms: vi.fn() }));
+    const material = new THREE.MeshBasicMaterial();
+    const gl = { compile: () => new Set([material]), properties: { get: () => ({
+      programs: new Map(programs.map((program, index) => [index, program])),
+    }) } } as unknown as THREE.WebGLRenderer;
+    const pending = compileCommercialMapPrograms(gl, new THREE.Group(), new THREE.Camera(), new THREE.Scene(), source.signal);
+    expect(jobs).toHaveLength(1);
+    expect(programs[1].getUniforms).toHaveBeenCalledOnce();
+    expect(programs[2].getUniforms).not.toHaveBeenCalled();
+    source.abort();
+    jobs[0]();
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+    expect(programs[2].getUniforms).not.toHaveBeenCalled();
+    expect(isCommercialMapProgramPreparationActive(gl)).toBe(false);
+    material.dispose();
+  });
+
+  it('submits critical uploads in bounded browser tasks, preserving texture identity and order', async () => {
+    const postTask = vi.fn((task: () => void) => Promise.resolve().then(task));
+    vi.stubGlobal('scheduler', { postTask });
+    const textures = Array.from({ length: 25 }, () => {
+      const t = new THREE.DataTexture(new Uint8Array(4), 1, 1);
+      t.needsUpdate = true;
+      return t;
+    });
+    const initTexture = vi.fn();
+    const material = new THREE.ShaderMaterial({ uniforms: { maps: { value: textures } } });
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(), material);
+    await prepareCommercialMapTextures({ initTexture } as unknown as THREE.WebGLRenderer, [mesh]);
+    expect(postTask.mock.calls.length).toBeGreaterThanOrEqual(3);
+    expect(initTexture.mock.calls.map(([t]) => t)).toEqual(textures);
+    textures.forEach(t => t.dispose());
+    mesh.geometry.dispose();
+    material.dispose();
+  });
+});

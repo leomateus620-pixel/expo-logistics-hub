@@ -358,7 +358,7 @@ export function createTreeMaterials(
     leafAtlas?: THREE.Texture | null;
   } = {},
 ) {
-  const trunk = internalPark
+  const trunk = internalPark || leafAtlas
     ? createPilotBarkMaterial()
     : new THREE.MeshStandardMaterial({
       color: '#ffffff',
@@ -370,7 +370,7 @@ export function createTreeMaterials(
     });
   // These instanced trunks already get their complete pigment from instanceColor.
   trunk.vertexColors = false;
-  if (!internalPark) applyParkSurfaceDetail(trunk, 'volume', reducedGraphics);
+  if (!internalPark && !leafAtlas) applyParkSurfaceDetail(trunk, 'volume', reducedGraphics);
   return {
     trunk,
     crown: leafAtlas ? createInternalFoliageMaterial(leafAtlas) : new THREE.MeshStandardMaterial({
@@ -389,6 +389,7 @@ export function createTreeMaterials(
       metalness: 0,
       transparent: true,
       opacity: CONTACT_PATCH_OPACITY,
+      map: leafAtlas ? shadowTexture : null,
       depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -0.7,
@@ -706,6 +707,7 @@ function CommercialTreeInstances({
       transform.updateMatrix();
       trunkMesh.setMatrixAt(treeIndex, transform.matrix);
       trunkColor.set(forecourt?.barkColor ?? trunkPalette[tree.visualVariant % trunkPalette.length]);
+      if (leafAtlas) trunkColor.multiplyScalar(.9 + .2 * profile.seed);
       trunkMesh.setColorAt(treeIndex, trunkColor);
 
       for (let branchIndex = 0; branchIndex < COMMERCIAL_TREE_BRANCHES; branchIndex += 1) {
@@ -764,6 +766,7 @@ function CommercialTreeInstances({
           (lobeNoise(profile.seed * 997 + 5, lobeIndex * 2.79) - 0.5) * 0.045,
           (lobeNoise(profile.seed * 997 + 7, lobeIndex * 3.17) - 0.5) * 0.055,
         );
+        if (leafAtlas && lobeIndex === 0) crownColor.multiplyScalar(.88);
         crownMesh.setColorAt(instanceIndex, crownColor);
       }
 
@@ -826,6 +829,7 @@ function CommercialTreeInstances({
     foliagePalettes,
     gl,
     invalidate,
+    leafAtlas,
     lobeCount,
     lodPlan,
     referenceQuadras,
@@ -917,7 +921,7 @@ function CommercialTreeInstances({
     materials.shadow.opacity = SHADOW_OPACITY * progress;
     // The warm ground already contains registered litter and exposed soil.
     // Keep only a small trunk contact and let the actual sun cast the canopy.
-    materials.contactPatch.opacity = (warm ? .095 : CONTACT_PATCH_OPACITY) * progress;
+    materials.contactPatch.opacity = (leafAtlas ? .48 : warm ? .095 : CONTACT_PATCH_OPACITY) * progress;
     if (settled) {
       group.visible = visible;
       if (transitionPending.current && lodCountsSettled) {

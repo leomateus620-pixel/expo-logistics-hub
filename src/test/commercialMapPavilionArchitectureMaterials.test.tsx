@@ -3,7 +3,7 @@ import { useLayoutEffect } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import { PAVILION_ARCHITECTURE_PALETTES, resolvePavilionArchitecturePalette } from '@/features/commercial-map/data/pavilionArchitecturePalettes';
-import { applyPavilionMaterialPresentation, installPavilionMetricUV, usePavilionArchitectureMaterials } from '@/features/commercial-map/components/canvas/pavilions/PavilionArchitectureMaterials';
+import { applyPavilionMaterialPresentation, installPavilionMetricUV, retainPavilionFinish, usePavilionArchitectureMaterials } from '@/features/commercial-map/components/canvas/pavilions/PavilionArchitectureMaterials';
 import type { CommercialPavilionMaterials } from '@/features/commercial-map/components/canvas/CommercialPavilion';
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
@@ -52,6 +52,11 @@ describe('photographed pavilion materials', () => {
       return null;
     }
     const viewA = render(<Owner id="B3" base={first} />);
+    const glassShader = { ...THREE.ShaderLib.standard, uniforms: {} };
+    first.glass.onBeforeCompile(glassShader as THREE.WebGLProgramParametersWithUniforms, {} as THREE.WebGLRenderer);
+    expect(glassShader.vertexShader).toContain('vPaneDistance = vec4(0.0)');
+    expect(glassShader.fragmentShader).toContain('if (vPaneDistance.z > 0.0)');
+    expect(glassShader.fragmentShader).not.toContain('#ifdef USE_INSTANCING');
     const tile = first.roof.map!;
     tile.addEventListener('dispose', disposeMap);
     const brickDispose = vi.spyOn(firstBrick!, 'dispose');
@@ -82,4 +87,40 @@ describe('photographed pavilion materials', () => {
     }
     expect(upstream).toHaveBeenCalledTimes(3); material.dispose();
   });
+});
+
+it('keeps the surviving finish when two shells release the same material out of order', () => {
+  const roof = new THREE.MeshStandardMaterial({ roughness: .83 });
+  const zinc = new THREE.Texture(), detail = new THREE.Texture();
+  const releaseShell = retainPavilionFinish(roof, { map: zinc, bumpMap: zinc });
+  const releaseFirst = retainPavilionFinish(roof, { map: detail, tileMetres: 1.6, roughness: .51 });
+  const releaseSecond = retainPavilionFinish(roof, { roughness: .55 });
+  releaseFirst();
+  expect(roof.map).toBe(zinc);
+  expect(roof.roughness).toBe(.55);
+  releaseShell();
+  expect(roof.bumpMap).toBeNull();
+  expect(roof.map).toBeNull();
+  releaseSecond();
+  expect(roof.roughness).toBe(.83);
+  roof.dispose(); zinc.dispose(); detail.dispose();
+});
+
+it('filters the transverse 10 cm relief on both gable axes using the r170 shader', () => {
+  const keys = new Set<string>();
+  for (const acrossX of [true, false]) {
+    const roof = new THREE.MeshStandardMaterial();
+    installPavilionMetricUV(roof, true, acrossX);
+    const shader = { ...THREE.ShaderLib.standard, uniforms: {} };
+    roof.onBeforeCompile(shader as THREE.WebGLProgramParametersWithUniforms, {} as THREE.WebGLRenderer);
+    expect(shader.vertexShader).toContain(acrossX ? 'pavilionPosition.xz' : 'pavilionPosition.zx');
+    for (const name of ['vBumpMapUv', 'vNormalMapUv', 'vRoughnessMapUv']) {
+      expect(shader.vertexShader).toContain(name + ' = pavilionUv;');
+    }
+    expect(shader.fragmentShader).toContain('fwidth(sheet)');
+    expect(shader.fragmentShader).toContain('mix(sheetNormal, normal, ribs)');
+    keys.add(roof.customProgramCacheKey());
+    roof.dispose();
+  }
+  expect(keys.size).toBe(2);
 });

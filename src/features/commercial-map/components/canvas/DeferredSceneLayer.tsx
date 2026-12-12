@@ -18,7 +18,7 @@ function requestHydrationSlot(callback: () => void) {
     if ('requestIdleCallback' in window) {
       idle = window.requestIdleCallback(callback, { timeout: 600 });
     } else callback();
-  }, 80);
+  }, 32);
   return () => {
     window.clearTimeout(timer);
     if (idle) window.cancelIdleCallback(idle);

@@ -15,6 +15,7 @@ import {
   type OpenGroundTextureBundle,
 } from './openGroundTextures';
 import { bindParkSurfaceMaterial } from './parkSurfaceMaterial';
+import { useWarmParkTexture } from './warmParkTextures';
 import { useParkAppearance } from '../../state/parkAppearance';
 import type { UbiretamaRoadPresentation } from '../../utils/ubiretamaRoadPresentation';
 
@@ -78,6 +79,7 @@ const RoadLayerNetwork = memo(function RoadLayerNetwork({
 }: RoadLayerNetworkProps) {
   const { invalidate } = useThree();
   const warm = useParkAppearance() === 'warm-natural';
+  const aggregate = useWarmParkTexture('asphalt', warm && Boolean(surfaceTextures?.asphalt));
   const asphaltColor = warm ? NATURAL_ROAD_SURFACES.asphalt : ROAD_MATERIAL_COLORS.asphalt;
   const asphaltRoughness = warm ? NATURAL_ROAD_SURFACES.asphaltRoughness : ROAD_SURFACE_PROFILE.asphaltRoughness;
   const network = useMemo(
@@ -133,7 +135,7 @@ const RoadLayerNetwork = memo(function RoadLayerNetwork({
         <mesh geometry={network.asphalt} receiveShadow raycast={NO_RAYCAST}>
           <meshStandardMaterial
             color={asphaltColor}
-            map={surfaceTextures?.asphalt?.map}
+            map={aggregate ?? surfaceTextures?.asphalt?.map}
             normalMap={surfaceTextures?.asphalt?.normalMap}
             normalScale={surfaceTextures?.asphalt ? ASPHALT_NORMAL_SCALE : undefined}
             roughnessMap={surfaceTextures?.asphalt?.roughnessMap}
@@ -151,7 +153,7 @@ const RoadLayerNetwork = memo(function RoadLayerNetwork({
         <mesh geometry={network.intersections} receiveShadow raycast={NO_RAYCAST}>
           <meshStandardMaterial
             color={asphaltColor}
-            map={surfaceTextures?.asphalt?.map}
+            map={aggregate ?? surfaceTextures?.asphalt?.map}
             normalMap={surfaceTextures?.asphalt?.normalMap}
             normalScale={surfaceTextures?.asphalt ? ASPHALT_NORMAL_SCALE : undefined}
             roughnessMap={surfaceTextures?.asphalt?.roughnessMap}
@@ -233,7 +235,7 @@ const RoadLayerNetwork = memo(function RoadLayerNetwork({
           <mesh geometry={selectedGeometry} receiveShadow raycast={NO_RAYCAST} renderOrder={5}>
             <meshStandardMaterial
               color={ROAD_MATERIAL_COLORS.selected}
-              map={surfaceTextures?.asphalt?.map}
+              map={aggregate ?? surfaceTextures?.asphalt?.map}
               normalMap={surfaceTextures?.asphalt?.normalMap}
               normalScale={surfaceTextures?.asphalt ? ASPHALT_NORMAL_SCALE : undefined}
               roughnessMap={surfaceTextures?.asphalt?.roughnessMap}

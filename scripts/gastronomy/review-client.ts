@@ -1,10 +1,13 @@
+import octoberLots from '@/features/commercial-map/data/exporural2028October/lots.json';
 import { OFFICIAL_REFERENCE_DATA } from '@/features/commercial-map/data/officialReference2026';
 
 const project = '0538d132-34dd-4347-a33c-526edac7339c';
 const org = '00000000-0000-4000-a000-000000000001';
 const restricted = new URLSearchParams(location.search).get('perfil') === 'sem-contratos';
 const user = { id: `00000000-0000-4000-a000-00000000001${restricted ? '4' : '0'}`, email: 'qa@fenasoja.invalid' };
-const session = { user, access_token: 'gastronomy-qa' };
+// Browser coordination in AuthProvider needs a session identifier even for
+// this local-only mock. The test server still chooses the role independently.
+const session = { user, access_token: ['fixture', btoa(JSON.stringify({ session_id: 'review-' + user.id })), 'local'].join('.') };
 const ok = (data: unknown) => ({ data, error: null });
 const reference = OFFICIAL_REFERENCE_DATA;
 const officialById = new Map(reference.entities.map((entity) => [entity.id, entity]));
@@ -68,8 +71,19 @@ async function tableRows(table: string): Promise<Record<string, any>[]> {
     return [...structures, ...snapshot.entities.filter((row: any) => cessionIds.has(row.id) && !officialCodes.has(row.public_identifier)).map((row: any) => ({ ...row, layer_id: referenceLayerIds.get(row.layer_key) })), ...foodPoints
       .map((row: any) => ({ ...row, layer_id: byId.get(row.parent_entity_id)?.layer_id }))];
   }
+  // The disposable DB contains the 2028 cessions but only a subset of the
+  // surrounding lots. Project the same October revision on the remaining
+  // reference polygons. In particular, the 2026 R59 overlaps the new R72.
+  const surroundingLots = snapshot.cessions?.length
+    ? new Map(octoberLots.filter(lot => lot.kind === 'lot').map(lot => [lot.code, lot.geometry]))
+    : null;
+  const reviewGeometry = (entity: typeof reference.entities[number]) => {
+    const id = toEntityId(entity.id);
+    if (cessionIds.has(id) && currentGeometryById.has(id)) return currentGeometryById.get(id).geometry;
+    return surroundingLots?.get(entity.publicIdentifier) ?? entity.geometry;
+  };
   if (table === 'map_entity_geometries') return [...reference.entities.map((entity) => ({
-    id: entity.geometry.id ?? entity.id, project_id: project, entity_id: toEntityId(entity.id), geometry: currentGeometryById.get(toEntityId(entity.id)) && cessionIds.has(toEntityId(entity.id)) ? currentGeometryById.get(toEntityId(entity.id)).geometry : entity.geometry,
+    id: entity.geometry.id ?? entity.id, project_id: project, entity_id: toEntityId(entity.id), geometry: reviewGeometry(entity),
     elevation: entity.geometry.elevation, extrusion_height: entity.geometry.extrusionHeight, rotation: entity.geometry.rotation,
     version: 1, is_current: true, calibration_version: entity.geometry.calibrationVersion,
   })), ...snapshot.entities.filter((row: any) => cessionIds.has(row.id) && !officialCodes.has(row.public_identifier)).map((row: any) => currentGeometryById.get(row.id)), ...persistedAnchors.map((row: any) => currentGeometryById.get(row.id))];
@@ -123,7 +137,9 @@ function query(table: string) {
   return builder;
 }
 function rpc(name: string, args: unknown) {
-  const request = (signal?: AbortSignal) => fetch('/__gastronomy/rpc', {
+  const request = (signal?: AbortSignal) => name === 'fenasoja_session_status'
+    ? Promise.resolve(ok({ remaining_ms: 3_600_000 }))
+    : fetch('/__gastronomy/rpc', {
     method: 'POST', headers: { ...qaIdentity, 'content-type': 'application/json' }, body: JSON.stringify({ name, args }), signal,
   }).then((response) => response.json());
   return { abortSignal: request, then: (resolve: any, reject: any) => request().then(resolve, reject) };
@@ -158,3 +174,7 @@ export const supabase = {
   functions: { invoke: async () => ok({}) },
   storage: { from: storage },
 };
+
+// saleLogo imports both clients. Public previews in this local review fixture
+// never use its synthetic seller session, private storage or management RPCs.
+export const publicSupabase = { functions: { invoke: async () => ok({ logos: {} }) } };

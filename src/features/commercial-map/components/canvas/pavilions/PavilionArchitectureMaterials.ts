@@ -5,7 +5,7 @@ import type { CommercialPavilionMaterials } from '../CommercialPavilion';
 
 const BACKGROUND = new THREE.Color('#dfe8de');
 export const PAVILION_SURFACE_TILE_SIZE = 0.6; // 4 metres in the map's 0.15 unit/m scale.
-export const PAVILION_SURFACE_PROGRAM_KEY = 'pavilion-architecture-local-uv-r170-v2';
+export const PAVILION_SURFACE_PROGRAM_KEY = 'pavilion-architecture-local-uv-r170-v3';
 type Surface = 'paint' | 'brick' | 'zinc' | 'siding';
 type Textures = Record<Surface, THREE.CanvasTexture | null>;
 let sharedTextures: Textures | null = null;
@@ -83,7 +83,7 @@ export function releasePavilionArchitectureTextures() {
 }
 
 /** Instanced boxes use facade-local metric UVs: small and large bays share one brick scale. */
-export function installPavilionMetricUV(material: THREE.MeshStandardMaterial, roof = false) {
+export function installPavilionMetricUV(material: THREE.MeshStandardMaterial, roof = false, acrossX = false) {
   if (material.userData.pavilionMetricUV) return;
   material.userData.pavilionMetricUV = true;
   const colorTileScale = new THREE.Uniform(1);
@@ -104,7 +104,7 @@ export function installPavilionMetricUV(material: THREE.MeshStandardMaterial, ro
       #endif
       vec3 pavilionAxis = abs(pavilionNormal);
       vec2 pavilionUv = pavilionAxis.y > max(pavilionAxis.x, pavilionAxis.z)
-        ? pavilionPosition.${roof ? 'zx' : 'xz'} : (pavilionAxis.x > pavilionAxis.z ? pavilionPosition.zy : pavilionPosition.xy);
+        ? pavilionPosition.${roof && !acrossX ? 'zx' : 'xz'} : (pavilionAxis.x > pavilionAxis.z ? pavilionPosition.zy : pavilionPosition.xy);
       pavilionUv /= ${PAVILION_SURFACE_TILE_SIZE.toFixed(3)};
       #ifdef USE_MAP
         vMapUv = pavilionUv * pavilionColorTileScale;
@@ -112,16 +112,104 @@ export function installPavilionMetricUV(material: THREE.MeshStandardMaterial, ro
       #ifdef USE_BUMPMAP
         vBumpMapUv = pavilionUv;
       #endif
+      #ifdef USE_NORMALMAP
+        vNormalMapUv = pavilionUv;
+      #endif
+      #ifdef USE_ROUGHNESSMAP
+        vRoughnessMapUv = pavilionUv;
+      #endif
     `);
+    if (roof) {
+      // The relief always spans four metres, even after the optional colour
+      // texture arrives. Suppress frequencies smaller than two screen pixels.
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+          #ifdef USE_BUMPMAP
+            float sheet = vBumpMapUv.x * 4.0;
+            float footprint = max(fwidth(sheet), 0.00001);
+            float panel = fract(sin(floor(sheet) * 42.31 + 1.7) * 318.37) - 0.5;
+            float lap = 1.0 - smoothstep(0.0, 0.012 + footprint, min(fract(sheet), 1.0 - fract(sheet)));
+            float panelWeight = 1.0 - smoothstep(0.10, 0.45, footprint);
+            float ribs = 1.0 - smoothstep(0.022, 0.052, footprint);
+            roughnessFactor = clamp(roughnessFactor + panel * 0.13 * panelWeight, 0.32, 1.0);
+            diffuseColor.rgb *= 1.0 + (panel * 0.085 - lap * 0.16) * panelWeight;
+          #endif`)
+        .replace('#include <normal_fragment_maps>', `
+          vec3 sheetNormal = normal;
+          #include <normal_fragment_maps>
+          #ifdef USE_BUMPMAP
+            normal = normalize(mix(sheetNormal, normal, ribs));
+          #endif`);
+    }
   };
-  material.customProgramCacheKey = () => `${upstreamKey}|${PAVILION_SURFACE_PROGRAM_KEY}|${roof ? 'roof' : 'facade'}`;
+  material.customProgramCacheKey = () => `${upstreamKey}|${PAVILION_SURFACE_PROGRAM_KEY}|${roof ? acrossX ? 'roof-x' : 'roof' : 'facade'}`;
   material.needsUpdate = true;
+}
+
+/** Recessed glass uses the same filtered environment as the roof. The reveal
+ * occludes indirect light only, so removing the shell or the sun leaves no
+ * baked shadow. All panes use the unit boxes from ArchitectureInstances. */
+function installRecessedGlass(glass: THREE.MeshStandardMaterial) {
+  if (glass.userData.pavilionReveal) return;
+  glass.userData.pavilionReveal = true;
+  const upstream = glass.onBeforeCompile;
+  const key = glass.customProgramCacheKey();
+  glass.onBeforeCompile = function(shader, renderer) {
+    upstream.call(this, shader, renderer);
+    shader.vertexShader = 'varying vec4 vPaneDistance;\n' + shader.vertexShader.replace('#include <uv_vertex>', `
+      #include <uv_vertex>
+      vPaneDistance = vec4(0.0);
+      #ifdef USE_INSTANCING
+        float width = abs(normal.x) > .5 ? length(instanceMatrix[2].xyz) : length(instanceMatrix[0].xyz);
+        vPaneDistance = vec4(uv, vec2(width, length(instanceMatrix[1].xyz)));
+      #endif`);
+    shader.fragmentShader = 'varying vec4 vPaneDistance;\n' + shader.fragmentShader.replace('#include <aomap_fragment>', `
+      #include <aomap_fragment>
+      // In r170 only the vertex stage receives USE_INSTANCING. A zero
+      // width leaves ordinary (non-instanced) glass untouched.
+      if (vPaneDistance.z > 0.0) {
+        vec2 edge = (.5 - abs(vPaneDistance.xy - .5)) * vPaneDistance.zw;
+        float shade = smoothstep(.0, .03, min(edge.x, edge.y));
+        reflectedLight.indirectDiffuse *= mix(.52, .90, shade);
+        reflectedLight.indirectSpecular *= mix(.84, 1.65, shade);
+      }`);
+  };
+  glass.customProgramCacheKey = () => key + '|pavilion-glass-reveal-r170-v2';
+  glass.needsUpdate = true;
 }
 
 /** The prepared cover sheet and the original 4 m bump tile share a ridge axis. */
 export function setPavilionColorTileWidth(material: THREE.Material, metres: number) {
   const scale = colorTileScales.get(material);
   if (scale) scale.value = PAVILION_SURFACE_TILE_SIZE / (metres * 0.15);
+}
+
+type Finish = Pick<THREE.MeshStandardMaterial, 'map' | 'bumpMap' | 'bumpScale' | 'roughness' | 'metalness'>;
+type Layer = Partial<Finish> & { tileMetres?: number };
+const finishes = new WeakMap<THREE.MeshStandardMaterial, { base: Finish; layers: Set<Layer> }>();
+
+/** A shell and its detail pass can unmount in either order. Rebuild from the
+ * original owner instead of restoring a snapshot from a retired consumer. */
+export function retainPavilionFinish(material: THREE.MeshStandardMaterial, layer: Layer) {
+  const { map, bumpMap, bumpScale, roughness, metalness } = material;
+  const entry = finishes.get(material) ?? { base: { map, bumpMap, bumpScale, roughness, metalness }, layers: new Set<Layer>() };
+  finishes.set(material, entry);
+  const apply = () => {
+    const finish: Layer = { ...entry.base };
+    for (const active of entry.layers) Object.assign(finish, active);
+    const { tileMetres = 4, ...values } = finish;
+    const recompile = Boolean(material.map) !== Boolean(values.map) || Boolean(material.bumpMap) !== Boolean(values.bumpMap);
+    Object.assign(material, values);
+    setPavilionColorTileWidth(material, tileMetres);
+    if (recompile) material.needsUpdate = true;
+  };
+  entry.layers.add(layer);
+  apply();
+  return () => {
+    if (!entry.layers.delete(layer)) return;
+    apply();
+    if (!entry.layers.size) finishes.delete(material);
+  };
 }
 
 /** Commercial state lives on the existing outline/emissive; it does not recolour brick or graphite. */
@@ -153,26 +241,22 @@ export function usePavilionArchitectureMaterials<T extends CommercialPavilionMat
 
   useLayoutEffect(() => {
     if (!extras) return;
+    installRecessedGlass(fallback.glass);
     const textures = acquirePavilionArchitectureTextures();
     const targets: [THREE.MeshStandardMaterial, THREE.CanvasTexture | null, boolean][] = [
       [fallback.wall, textures.paint, false], [fallback.roof, textures.zinc, true],
       [fallback.dark, textures.zinc, false], [fallback.platform, textures.paint, false],
       [extras.brick, textures.brick, true], [extras.cladding, id === 'B4' ? textures.siding : textures.zinc, true],
     ];
-    const previous = targets.map(([item]) => ({ item, map: item.map, bumpMap: item.bumpMap, bumpScale: item.bumpScale }));
-    targets.forEach(([item, texture, colour]) => {
-      if (colour) item.map = texture;
-      item.bumpMap = texture;
-      item.bumpScale = item === extras.brick ? 0.0012 : 0.0007;
-      // P5's gable runs across Z. Its roof ribs need X for the transverse
-      // texture coordinate. The other roofs use Z, and the facades stay vertical.
-      installPavilionMetricUV(item, item === fallback.roof && id !== 'B8');
-      item.needsUpdate = true;
+    const releases = targets.map(([item, texture, colour]) => {
+      // P5's gable runs across Z. Other roofs use Z for the transverse axis.
+      installPavilionMetricUV(item, item === fallback.roof, item === fallback.roof && id === 'B8');
+      return retainPavilionFinish(item, {
+        ...(colour ? { map: texture } : {}), bumpMap: texture, bumpScale: item === extras.brick ? .0012 : .0007,
+      });
     });
     return () => {
-      previous.forEach(({ item, map, bumpMap, bumpScale }) => {
-        item.map = map; item.bumpMap = bumpMap; item.bumpScale = bumpScale; item.needsUpdate = true;
-      });
+      releases.forEach(release => release());
       releasePavilionArchitectureTextures();
     };
   }, [extras, fallback, id]);

@@ -63,15 +63,19 @@ async function measureEntry(page, url, mobileCdp) {
           'pointermove',
           () => {
             window.publicMilestones.firstMove = performance.now();
-            const original = state.camera.quaternion.clone();
+            const original = state.camera.matrixWorld.clone(), frame = state.gl.info.render.frame;
             const radius = state.camera.position.distanceTo(state.controls.target);
             function sample() {
               const changed = touch
                 ? Math.abs(state.camera.position.distanceTo(state.controls.target) - radius) > 0.001
-                : !original.equals(state.camera.quaternion);
-              if (changed) {
+                : !original.equals(state.camera.matrixWorld);
+              if (changed && state.gl.info.render.frame > frame) {
                 requestAnimationFrame(() => {
                   window.publicMilestones.gestureFrame = performance.now();
+                  window.publicMilestones.matrixDelta = Math.max(...original.elements.map((x, i) => Math.abs(x - state.camera.matrixWorld.elements[i])));
+                  const d = state.gl.domElement.dataset;
+                  window.publicMilestones.valid = d.commercialMapEssentialReady === 'true' && state.controls.enabled &&
+                    state.gl.info.render.calls > 0 && JSON.parse(d.commercialMapRenderHealth).status === 'ready';
                 });
               } else requestAnimationFrame(sample);
             }

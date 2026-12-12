@@ -92,7 +92,9 @@ async function assertPanel(page, spec, unit) {
   const button = sheet.locator(`[aria-controls="food-point-${unit.id}"]`);
   assert.equal(await button.getAttribute('aria-expanded'), 'true', spec.code);
   const text = await button.innerText();
-  assert.ok(text.includes(spec.name) && text.includes(spec.price), text);
+  const included = unit.commercial_package_principal_lot_id && spec.place === 'parque';
+  const expected = included ? 'Incluído na locação do Parque Stallonne' : spec.price;
+  assert.ok(text.includes(spec.name) && text.includes(expected), text);
   assert.ok((await sheet.locator(`[id="food-point-${unit.id}"]`).innerText()).includes(spec.code));
   assert.equal(await page.evaluate(() => window.gastronomyQa.map.getState().selectedEntityId), unit.entity_id);
   if (spec.place === 'arvoredo') assert.equal(await sheet.locator('.gastronomy-panel__point-button').count(), 1);
@@ -489,7 +491,7 @@ try {
       await page.waitForTimeout(280);
       assert.ok((await pose(page)).every((value, i) => Math.abs(value - openPose[i]) < 0.03), spec.code);
       if (spec.place === 'parque') assert.equal(await wheel(page), parked, spec.code);
-      console.log(`${touch ? 'Toque' : 'Clique'} ${spec.code} abre ${unit.id} · R$ ${spec.price}`);
+      console.log(`${touch ? 'Toque' : 'Clique'} ${spec.code} abre ${unit.id}`);
     }
 
     await view(page, parkView, [0, 21, 0.7]);
@@ -545,6 +547,11 @@ try {
     await assertPanel(page, sites[1], snack);
     await capture(page, 'parque-noturno-reduzido-' + (touch ? 'celular' : 'desktop'));
     await closePanel(page);
+    if (process.argv.includes('--map-only')) {
+      assert.deepEqual(errors, []);
+      await page.close();
+      continue;
+    }
 
     if (!touch) {
       await page.getByRole('button', { name: 'Dashboard Comercial', exact: true }).click();

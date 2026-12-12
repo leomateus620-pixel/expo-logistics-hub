@@ -1,0 +1,4770 @@
+{
+  "portal": [
+    {
+      "build": "Base",
+      "stage": "immediate",
+      "events": [],
+      "longTasks": [],
+      "tier": "HIGH",
+      "visible": 1849.2999999998137,
+      "clicked": 1924.3999999999069,
+      "preBytes": 659078,
+      "postBytes": 4553152,
+      "gesture": 6098.0,
+      "complete": 16176.700000000186
+    },
+    {
+      "build": "Candidata",
+      "stage": "immediate",
+      "events": [],
+      "longTasks": [],
+      "tier": "HIGH",
+      "visible": 1337.8999999994412,
+      "clicked": 1593,
+      "preBytes": 659102,
+      "postBytes": 4554847,
+      "gesture": 5568.5,
+      "complete": 13527.200000000186
+    },
+    {
+      "build": "Base",
+      "stage": "prewarmed",
+      "events": [
+        {
+          "name": "portal-prewarm:start",
+          "at": 1385.8999999999069
+        },
+        {
+          "name": "portal-prewarm:modules:start",
+          "at": 1386
+        },
+        {
+          "name": "portal-prewarm:modules",
+          "at": 5331.700000000186
+        },
+        {
+          "name": "portal-prewarm:data:start",
+          "at": 5351.300000000279
+        },
+        {
+          "name": "portal-prewarm:data",
+          "at": 6471.800000000279
+        },
+        {
+          "name": "portal-prewarm:cpu:start",
+          "at": 6501.200000000186
+        },
+        {
+          "name": "portal-prewarm:cpu",
+          "at": 7012.100000000093
+        },
+        {
+          "name": "portal-prewarm:assets:start",
+          "at": 7034.800000000279
+        },
+        {
+          "name": "portal-prewarm:assets",
+          "at": 7322
+        },
+        {
+          "name": "portal-prewarm:complete",
+          "at": 7322
+        }
+      ],
+      "longTasks": [
+        [
+          6339.399999999907,
+          67
+        ]
+      ],
+      "tier": "HIGH",
+      "visible": 1344.3000000002794,
+      "clicked": 7375.700000000186,
+      "preBytes": 5736940,
+      "postBytes": 18800,
+      "gesture": 1929.6000000000931,
+      "complete": 12291.600000000093
+    },
+    {
+      "build": "Candidata",
+      "stage": "prewarmed",
+      "events": [
+        {
+          "name": "portal-prewarm:start",
+          "at": 1616.1000000005588
+        },
+        {
+          "name": "portal-prewarm:modules:start",
+          "at": 1616.1000000005588
+        },
+        {
+          "name": "portal-prewarm:modules",
+          "at": 5573.700000000186
+        },
+        {
+          "name": "portal-prewarm:data:start",
+          "at": 5576.800000000745
+        },
+        {
+          "name": "portal-prewarm:data",
+          "at": 6705.800000000745
+        },
+        {
+          "name": "portal-prewarm:cpu:start",
+          "at": 6732.600000000559
+        },
+        {
+          "name": "portal-prewarm:cpu",
+          "at": 7248.700000000186
+        },
+        {
+          "name": "portal-prewarm:assets:start",
+          "at": 7266
+        },
+        {
+          "name": "portal-prewarm:assets",
+          "at": 7548.700000000186
+        },
+        {
+          "name": "portal-prewarm:complete",
+          "at": 7548.700000000186
+        }
+      ],
+      "longTasks": [
+        [
+          6598.600000000559,
+          55
+        ]
+      ],
+      "tier": "HIGH",
+      "visible": 1840.2000000001863,
+      "clicked": 7593.5,
+      "preBytes": 5738659,
+      "postBytes": 19122,
+      "gesture": 1409.7000000001863,
+      "complete": 11271.800000000745
+    }
+  ],
+  "touch": [
+    {
+      "build": "base",
+      "cache": "cold",
+      "tier": "HIGH",
+      "renderBuffer": [
+        390,
+        738
+      ],
+      "milestones": {
+        "interface": 926.2000000001863,
+        "ready": 5150.200000000186,
+        "readyBytes": 1583470,
+        "firstPointer": 5196.100000000559,
+        "firstMove": 5227.299999999814,
+        "gestureFrame": 5260.9000000003725,
+        "matrixDelta": 12.688369154140446,
+        "valid": true,
+        "detailTouch": 6570.5,
+        "detailFrame": 6645.100000000559
+      },
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+    },
+    {
+      "build": "base",
+      "cache": "warm",
+      "tier": "HIGH",
+      "renderBuffer": [
+        390,
+        738
+      ],
+      "milestones": {
+        "interface": 121,
+        "ready": 2962.7000000001863,
+        "readyBytes": 24197,
+        "firstPointer": 3000.5,
+        "firstMove": 3033,
+        "gestureFrame": 3066.0999999996275,
+        "matrixDelta": 12.688369154140446,
+        "valid": true,
+        "detailTouch": 4375.5,
+        "detailFrame": 4448
+      },
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+    },
+    {
+      "build": "candidate",
+      "cache": "cold",
+      "tier": "HIGH",
+      "renderBuffer": [
+        390,
+        738
+      ],
+      "milestones": {
+        "interface": 1067.3999999994412,
+        "ready": 4982.0999999996275,
+        "readyBytes": 1340159,
+        "firstPointer": 5033.0999999996275,
+        "firstMove": 5067.799999999814,
+        "gestureFrame": 5092.700000000186,
+        "matrixDelta": 12.688369154140446,
+        "valid": true,
+        "detailTouch": 6707.899999999441,
+        "detailFrame": 6793.399999999441
+      },
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+    },
+    {
+      "build": "candidate",
+      "cache": "warm",
+      "tier": "HIGH",
+      "renderBuffer": [
+        390,
+        738
+      ],
+      "milestones": {
+        "interface": 122.8999999994412,
+        "ready": 2680.7999999998137,
+        "readyBytes": 24194,
+        "firstPointer": 2717,
+        "firstMove": 2749,
+        "gestureFrame": 2782.199999999255,
+        "matrixDelta": 12.688369154140446,
+        "valid": true,
+        "detailTouch": 4090.899999999441,
+        "detailFrame": 4161.5999999996275
+      },
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+    }
+  ],
+  "isolation": [
+    {
+      "build": "Base",
+      "tier": "LOW",
+      "buffer": [
+        1366,
+        704
+      ],
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "dpr": 1,
+      "blocks": [
+        {
+          "block": 0,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4,
+            "p95": 4.9,
+            "max": 5.2
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 5.787,
+            "p95": 10.915,
+            "max": 10.915
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 0,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.8,
+            "p95": 4.7,
+            "max": 4.9
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.067,
+            "p95": 5.387,
+            "max": 5.387
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 0,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.6,
+            "p95": 5.1,
+            "max": 5.2
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 5.596,
+            "p95": 7.904,
+            "max": 7.904
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 813,
+            "p95": 823,
+            "max": 823
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 763049,
+            "p95": 780893,
+            "max": 780921
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.7,
+            "p95": 5.3,
+            "max": 5.4
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 3.994,
+            "p95": 8.456,
+            "max": 8.456
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.7
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 813,
+            "p95": 823,
+            "max": 823
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 763049,
+            "p95": 780893,
+            "max": 780921
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.7,
+            "p95": 5,
+            "max": 5.2
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.142,
+            "p95": 6.932,
+            "max": 6.932
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.9,
+            "p95": 4.8,
+            "max": 5.1
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 5.031,
+            "p95": 7.079,
+            "max": 7.079
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.8,
+            "p95": 4.4,
+            "max": 4.5
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 5.01,
+            "p95": 7.159,
+            "max": 7.159
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.6,
+            "p95": 4.5,
+            "max": 5.4
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.087,
+            "p95": 6.921,
+            "max": 6.921
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.7,
+            "p95": 5.1,
+            "max": 5.1
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.437,
+            "p95": 8.98,
+            "max": 8.98
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 813,
+            "p95": 823,
+            "max": 823
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 763049,
+            "p95": 780893,
+            "max": 780921
+          },
+          "disjoint": false
+        }
+      ],
+      "gpuTimerAvailable": true,
+      "treeBatches": 16,
+      "shadowLights": 1
+    },
+    {
+      "build": "Candidata",
+      "tier": "LOW",
+      "buffer": [
+        1366,
+        704
+      ],
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "dpr": 1,
+      "blocks": [
+        {
+          "block": 0,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.6,
+            "p95": 4.7,
+            "max": 4.9
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.726,
+            "p95": 8.135,
+            "max": 8.135
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 0,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.2,
+            "p95": 4.6,
+            "max": 4.7
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.15,
+            "p95": 7.479,
+            "max": 7.479
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 0,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.4,
+            "p95": 4.8,
+            "max": 5
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 5.994,
+            "p95": 11.311,
+            "max": 11.311
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 813,
+            "p95": 823,
+            "max": 823
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 763049,
+            "p95": 780893,
+            "max": 780921
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.3,
+            "p95": 5.1,
+            "max": 5.6
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.384,
+            "p95": 9.07,
+            "max": 9.07
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 813,
+            "p95": 823,
+            "max": 823
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 763049,
+            "p95": 780893,
+            "max": 780921
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.5,
+            "p95": 4.3,
+            "max": 4.5
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.295,
+            "p95": 7.612,
+            "max": 7.612
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.5,
+            "p95": 4.7,
+            "max": 5
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 5.103,
+            "p95": 7.623,
+            "max": 7.623
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.6,
+            "p95": 4.9,
+            "max": 5.3
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.231,
+            "p95": 7.161,
+            "max": 7.161
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.5,
+            "p95": 4.5,
+            "max": 5
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.185,
+            "p95": 7.347,
+            "max": 7.347
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.7
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.4,
+            "p95": 4.8,
+            "max": 5.1
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 6.067,
+            "p95": 10.278,
+            "max": 10.278
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 813,
+            "p95": 823,
+            "max": 823
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 763049,
+            "p95": 780893,
+            "max": 780921
+          },
+          "disjoint": false
+        }
+      ],
+      "gpuTimerAvailable": true,
+      "treeBatches": 16,
+      "shadowLights": 1
+    },
+    {
+      "build": "Base",
+      "tier": "MEDIUM",
+      "buffer": [
+        1366,
+        704
+      ],
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "dpr": 1,
+      "blocks": [
+        {
+          "block": 0,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4,
+            "p95": 5.1,
+            "max": 5.4
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 5.447,
+            "p95": 7.488,
+            "max": 7.488
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 0,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.6,
+            "p95": 4.3,
+            "max": 5
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.661,
+            "p95": 8.902,
+            "max": 8.902
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.7
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 0,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 5,
+            "p95": 5.4,
+            "max": 5.4
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 13.598,
+            "p95": 14.346,
+            "max": 14.346
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.7
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 817,
+            "p95": 827,
+            "max": 827
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 769921,
+            "p95": 787765,
+            "max": 787793
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.8,
+            "p95": 5.1,
+            "max": 5.4
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 10.26,
+            "p95": 10.351,
+            "max": 10.351
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 817,
+            "p95": 827,
+            "max": 827
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 769921,
+            "p95": 787765,
+            "max": 787793
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.8,
+            "p95": 4.9,
+            "max": 5
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.893,
+            "p95": 8.86,
+            "max": 8.86
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.3,
+            "p95": 5.2,
+            "max": 5.3
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 6.454,
+            "p95": 9.005,
+            "max": 9.005
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.7
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.9,
+            "p95": 5,
+            "max": 5.2
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 9.03,
+            "p95": 13.488,
+            "max": 13.488
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.7
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.7,
+            "p95": 5.3,
+            "max": 5.3
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.698,
+            "p95": 12.182,
+            "max": 12.182
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.8,
+            "p95": 5.1,
+            "max": 5.1
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 13.198,
+            "p95": 14.502,
+            "max": 14.502
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 817,
+            "p95": 827,
+            "max": 827
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 769921,
+            "p95": 787765,
+            "max": 787793
+          },
+          "disjoint": false
+        }
+      ],
+      "gpuTimerAvailable": true,
+      "treeBatches": 16,
+      "shadowLights": 1
+    },
+    {
+      "build": "Candidata",
+      "tier": "MEDIUM",
+      "buffer": [
+        1366,
+        704
+      ],
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "dpr": 1,
+      "blocks": [
+        {
+          "block": 0,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.9,
+            "p95": 5.2,
+            "max": 5.5
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 6.451,
+            "p95": 9.354,
+            "max": 9.354
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 0,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.4,
+            "p95": 4.9,
+            "max": 5
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 5.272,
+            "p95": 7.614,
+            "max": 7.614
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 0,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.5,
+            "p95": 4.8,
+            "max": 4.8
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 7.418,
+            "p95": 11.559,
+            "max": 11.559
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 817,
+            "p95": 827,
+            "max": 827
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 769921,
+            "p95": 787765,
+            "max": 787793
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.6,
+            "p95": 5,
+            "max": 5.3
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 8.41,
+            "p95": 13.003,
+            "max": 13.003
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 817,
+            "p95": 827,
+            "max": 827
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 769921,
+            "p95": 787765,
+            "max": 787793
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.6,
+            "p95": 5.3,
+            "max": 5.3
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 7.823,
+            "p95": 11.215,
+            "max": 11.215
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.7,
+            "p95": 5.1,
+            "max": 5.2
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 5.186,
+            "p95": 8.858,
+            "max": 8.858
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.6,
+            "p95": 5.3,
+            "max": 5.3
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 7.763,
+            "p95": 13.702,
+            "max": 13.702
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.8,
+            "p95": 5,
+            "max": 5.1
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 5.285,
+            "p95": 7.603,
+            "max": 7.603
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.5,
+            "p95": 4.9,
+            "max": 5
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 6.569,
+            "p95": 11.789,
+            "max": 11.789
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.7
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 817,
+            "p95": 827,
+            "max": 827
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 769921,
+            "p95": 787765,
+            "max": 787793
+          },
+          "disjoint": false
+        }
+      ],
+      "gpuTimerAvailable": true,
+      "treeBatches": 16,
+      "shadowLights": 1
+    },
+    {
+      "build": "Base",
+      "tier": "HIGH",
+      "buffer": [
+        1366,
+        704
+      ],
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "dpr": 1,
+      "blocks": [
+        {
+          "block": 0,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.5,
+            "p95": 4.7,
+            "max": 4.8
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.225,
+            "p95": 5.569,
+            "max": 5.569
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 0,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.3,
+            "p95": 4.5,
+            "max": 4.8
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.049,
+            "p95": 6.778,
+            "max": 6.778
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 0,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.8,
+            "p95": 5.2,
+            "max": 5.2
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 9.221,
+            "p95": 11.21,
+            "max": 11.21
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 820,
+            "p95": 830,
+            "max": 830
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 874161,
+            "p95": 892005,
+            "max": 892033
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.7,
+            "p95": 5,
+            "max": 5.1
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 9.38,
+            "p95": 11.029,
+            "max": 11.029
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 820,
+            "p95": 830,
+            "max": 830
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 874161,
+            "p95": 892005,
+            "max": 892033
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.7,
+            "p95": 4.6,
+            "max": 4.6
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.247,
+            "p95": 6.532,
+            "max": 6.532
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.7,
+            "p95": 4.5,
+            "max": 4.5
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 5.103,
+            "p95": 7.593,
+            "max": 7.593
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.5,
+            "p95": 4.9,
+            "max": 5.4
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 5.297,
+            "p95": 6.992,
+            "max": 6.992
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.7,
+            "p95": 4.1,
+            "max": 4.5
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.115,
+            "p95": 6.853,
+            "max": 6.853
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.6,
+            "p95": 5,
+            "max": 5.4
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 9.025,
+            "p95": 11.067,
+            "max": 11.067
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.7
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 820,
+            "p95": 830,
+            "max": 830
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 874161,
+            "p95": 892005,
+            "max": 892033
+          },
+          "disjoint": false
+        }
+      ],
+      "gpuTimerAvailable": true,
+      "treeBatches": 16,
+      "shadowLights": 1
+    },
+    {
+      "build": "Candidata",
+      "tier": "HIGH",
+      "buffer": [
+        1366,
+        704
+      ],
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "dpr": 1,
+      "blocks": [
+        {
+          "block": 0,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.6,
+            "p95": 4.6,
+            "max": 4.7
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 5.556,
+            "p95": 11.264,
+            "max": 11.264
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 0,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.8,
+            "p95": 5,
+            "max": 5.1
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.112,
+            "p95": 7.408,
+            "max": 7.408
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 0,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.9,
+            "p95": 5.2,
+            "max": 5.2
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 13.415,
+            "p95": 14.272,
+            "max": 14.272
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 820,
+            "p95": 830,
+            "max": 830
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 874161,
+            "p95": 892005,
+            "max": 892033
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.6,
+            "p95": 5,
+            "max": 5.2
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 9.96,
+            "p95": 10.267,
+            "max": 10.267
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 820,
+            "p95": 830,
+            "max": 830
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 874161,
+            "p95": 892005,
+            "max": 892033
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.7,
+            "p95": 4.7,
+            "max": 4.7
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.451,
+            "p95": 8.869,
+            "max": 8.869
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.7,
+            "p95": 5.1,
+            "max": 5.6
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 5.542,
+            "p95": 8.265,
+            "max": 8.265
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.9,
+            "p95": 4.9,
+            "max": 5
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 5.592,
+            "p95": 8.231,
+            "max": 8.231
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.9,
+            "p95": 5.1,
+            "max": 5.3
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.42,
+            "p95": 7.245,
+            "max": 7.245
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.6,
+            "p95": 5,
+            "max": 5.1
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 7.224,
+            "p95": 13.948,
+            "max": 13.948
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 820,
+            "p95": 830,
+            "max": 830
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 874161,
+            "p95": 892005,
+            "max": 892033
+          },
+          "disjoint": false
+        }
+      ],
+      "gpuTimerAvailable": true,
+      "treeBatches": 16,
+      "shadowLights": 1
+    },
+    {
+      "build": "Base",
+      "tier": "ULTRA",
+      "buffer": [
+        1366,
+        704
+      ],
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "dpr": 1,
+      "blocks": [
+        {
+          "block": 0,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.6,
+            "p95": 4.3,
+            "max": 4.8
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.166,
+            "p95": 5.139,
+            "max": 5.139
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 0,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.6,
+            "p95": 4.6,
+            "max": 4.8
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.092,
+            "p95": 5.476,
+            "max": 5.476
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 0,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.6,
+            "p95": 5.1,
+            "max": 5.1
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 11.058,
+            "p95": 12.703,
+            "max": 12.703
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 820,
+            "p95": 830,
+            "max": 830
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 874161,
+            "p95": 892005,
+            "max": 892033
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.5,
+            "p95": 5.2,
+            "max": 5.2
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 11.143,
+            "p95": 12.169,
+            "max": 12.169
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 820,
+            "p95": 830,
+            "max": 830
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 874161,
+            "p95": 892005,
+            "max": 892033
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.5,
+            "p95": 4.3,
+            "max": 4.5
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.993,
+            "p95": 8.212,
+            "max": 8.212
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.6,
+            "p95": 4.4,
+            "max": 4.8
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 5.234,
+            "p95": 7.702,
+            "max": 7.702
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.8,
+            "p95": 4.6,
+            "max": 4.6
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 5.481,
+            "p95": 8.111,
+            "max": 8.111
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.7,
+            "p95": 4.3,
+            "max": 4.5
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.114,
+            "p95": 7.562,
+            "max": 7.562
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.5,
+            "p95": 4.9,
+            "max": 5.2
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 5.987,
+            "p95": 12.304,
+            "max": 12.304
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.6,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 820,
+            "p95": 830,
+            "max": 830
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 874161,
+            "p95": 892005,
+            "max": 892033
+          },
+          "disjoint": false
+        }
+      ],
+      "gpuTimerAvailable": true,
+      "treeBatches": 16,
+      "shadowLights": 1
+    },
+    {
+      "build": "Candidata",
+      "tier": "ULTRA",
+      "buffer": [
+        1366,
+        704
+      ],
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "dpr": 1,
+      "blocks": [
+        {
+          "block": 0,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.1,
+            "p95": 4.8,
+            "max": 5.6
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.735,
+            "p95": 5.338,
+            "max": 5.338
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 0,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.8,
+            "p95": 4.2,
+            "max": 4.3
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.311,
+            "p95": 7.342,
+            "max": 7.342
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 0,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.4,
+            "p95": 5.6,
+            "max": 5.7
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 7.838,
+            "p95": 11.903,
+            "max": 11.903
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 820,
+            "p95": 830,
+            "max": 830
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 874161,
+            "p95": 892005,
+            "max": 892033
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.4,
+            "p95": 5.2,
+            "max": 5.6
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 12.5,
+            "p95": 13.096,
+            "max": 13.096
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 820,
+            "p95": 830,
+            "max": 830
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 874161,
+            "p95": 892005,
+            "max": 892033
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.8,
+            "p95": 4.3,
+            "max": 4.3
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 5.502,
+            "p95": 6.689,
+            "max": 6.689
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.7
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.1,
+            "p95": 4.9,
+            "max": 5.3
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 5.602,
+            "p95": 8.374,
+            "max": 8.374
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.9,
+            "p95": 4.5,
+            "max": 4.6
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 5.694,
+            "p95": 7.928,
+            "max": 7.928
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.9,
+            "p95": 4.7,
+            "max": 4.8
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.13,
+            "p95": 5.64,
+            "max": 5.64
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 5,
+            "p95": 5.5,
+            "max": 5.5
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 10.795,
+            "p95": 10.847,
+            "max": 10.847
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 820,
+            "p95": 830,
+            "max": 830
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 874161,
+            "p95": 892005,
+            "max": 892033
+          },
+          "disjoint": false
+        }
+      ],
+      "gpuTimerAvailable": true,
+      "treeBatches": 16,
+      "shadowLights": 1
+    }
+  ],
+  "public": [
+    {
+      "build": "base",
+      "round": 1,
+      "manifest": [
+        931.2000000001863,
+        977.4000000003725
+      ],
+      "inventory": [
+        978.8000000007451,
+        1052.4000000003725
+      ],
+      "geometry": [
+        979,
+        1092.6000000005588
+      ],
+      "end": 2948.300000000745,
+      "detail": 47.0
+    },
+    {
+      "build": "base",
+      "round": 2,
+      "manifest": [
+        825.7999999998137,
+        866.4000000003725
+      ],
+      "inventory": [
+        868.0999999996275,
+        936.9000000003725
+      ],
+      "geometry": [
+        868.2000000001863,
+        978.7999999998137
+      ],
+      "end": 2817.7999999998137,
+      "detail": 48.0
+    },
+    {
+      "build": "base",
+      "round": 3,
+      "manifest": [
+        966.7999999998137,
+        1010.2999999998137
+      ],
+      "inventory": [
+        1011.9000000003725,
+        1074.4000000003725
+      ],
+      "geometry": [
+        1012.1000000005588,
+        1121.2999999998137
+      ],
+      "end": 2957.5,
+      "detail": 45.40000000037253
+    },
+    {
+      "build": "base",
+      "round": 4,
+      "manifest": [
+        998.3999999994412,
+        1046.2999999998137
+      ],
+      "inventory": [
+        1048.0999999996275,
+        1106.5
+      ],
+      "geometry": [
+        1048.2999999998137,
+        1161.8999999994412
+      ],
+      "end": 2976.5,
+      "detail": 45.299999999813735
+    },
+    {
+      "build": "base",
+      "round": 5,
+      "manifest": [
+        1450.699999999255,
+        1497.8999999994412
+      ],
+      "inventory": [
+        1499.5,
+        1562.0999999996275
+      ],
+      "geometry": [
+        1499.5999999996275,
+        1613.2999999998137
+      ],
+      "end": 3425.0999999996275,
+      "detail": 44.10000000055879
+    },
+    {
+      "build": "base",
+      "round": 6,
+      "manifest": [
+        1095.2999999998137,
+        1136.2000000001863
+      ],
+      "inventory": [
+        1137.9000000003725,
+        1203.6000000005588
+      ],
+      "geometry": [
+        1138,
+        1247.2999999998137
+      ],
+      "end": 3085.2000000001863,
+      "detail": 45.10000000055879
+    },
+    {
+      "build": "base",
+      "round": 7,
+      "manifest": [
+        968.7999999998137,
+        1010.2000000001863
+      ],
+      "inventory": [
+        1011.7999999998137,
+        1076
+      ],
+      "geometry": [
+        1012,
+        1122.7999999998137
+      ],
+      "end": 2954.7999999998137,
+      "detail": 47.200000000186265
+    },
+    {
+      "build": "base",
+      "round": 8,
+      "manifest": [
+        917.7999999998137,
+        960.9000000003725
+      ],
+      "inventory": [
+        962.5999999996275,
+        1022.4000000003725
+      ],
+      "geometry": [
+        962.7999999998137,
+        1071.9000000003725
+      ],
+      "end": 2900.0999999996275,
+      "detail": 43.0
+    },
+    {
+      "build": "base",
+      "round": 9,
+      "manifest": [
+        911.4000000003725,
+        955.7999999998137
+      ],
+      "inventory": [
+        957.5,
+        1020
+      ],
+      "geometry": [
+        957.7000000001863,
+        1068.4000000003725
+      ],
+      "end": 2905.7000000001863,
+      "detail": 43.80000000074506
+    },
+    {
+      "build": "base",
+      "round": 10,
+      "manifest": [
+        957.1000000005588,
+        998.3000000007451
+      ],
+      "inventory": [
+        999.9000000003725,
+        1070.300000000745
+      ],
+      "geometry": [
+        1000.1000000005588,
+        1112.2000000001863
+      ],
+      "end": 2945.600000000559,
+      "detail": 46.90000000037253
+    },
+    {
+      "build": "candidate",
+      "round": 1,
+      "manifest": [
+        949.2999999998137,
+        993.1000000005588
+      ],
+      "inventory": [
+        995,
+        1058.2000000001863
+      ],
+      "geometry": [
+        995.1000000005588,
+        1109.7999999998137
+      ],
+      "end": 2937.600000000559,
+      "detail": 46.39999999944121
+    },
+    {
+      "build": "candidate",
+      "round": 2,
+      "manifest": [
+        967.6000000005588,
+        1010.6000000005588
+      ],
+      "inventory": [
+        1012.3000000007451,
+        1076.6000000005588
+      ],
+      "geometry": [
+        1012.5,
+        1119.4000000003725
+      ],
+      "end": 2958.300000000745,
+      "detail": 46.5
+    },
+    {
+      "build": "candidate",
+      "round": 3,
+      "manifest": [
+        964.2000000001863,
+        1002.9000000003725
+      ],
+      "inventory": [
+        1004.7000000001863,
+        1073
+      ],
+      "geometry": [
+        1004.9000000003725,
+        1116.800000000745
+      ],
+      "end": 2967.600000000559,
+      "detail": 44.39999999944121
+    },
+    {
+      "build": "candidate",
+      "round": 4,
+      "manifest": [
+        909.9000000003725,
+        952.1000000005588
+      ],
+      "inventory": [
+        953.7999999998137,
+        1024.1000000005588
+      ],
+      "geometry": [
+        954,
+        1069
+      ],
+      "end": 2896.100000000559,
+      "detail": 44.90000000037253
+    },
+    {
+      "build": "candidate",
+      "round": 5,
+      "manifest": [
+        995.4000000003725,
+        1039.7000000001863
+      ],
+      "inventory": [
+        1041.4000000003725,
+        1105.5
+      ],
+      "geometry": [
+        1041.5,
+        1153.7000000001863
+      ],
+      "end": 2998.2000000001863,
+      "detail": 46.700000000186265
+    },
+    {
+      "build": "candidate",
+      "round": 6,
+      "manifest": [
+        905.5,
+        949.1000000005588
+      ],
+      "inventory": [
+        950.7000000001863,
+        1011.9000000003725
+      ],
+      "geometry": [
+        950.9000000003725,
+        1059.7000000001863
+      ],
+      "end": 2897.100000000559,
+      "detail": 45.0
+    },
+    {
+      "build": "candidate",
+      "round": 7,
+      "manifest": [
+        939,
+        980.4000000003725
+      ],
+      "inventory": [
+        982.0999999996275,
+        1046.4000000003725
+      ],
+      "geometry": [
+        982.2999999998137,
+        1093
+      ],
+      "end": 2928.5999999996275,
+      "detail": 44.5
+    },
+    {
+      "build": "candidate",
+      "round": 8,
+      "manifest": [
+        926,
+        974
+      ],
+      "inventory": [
+        975.5,
+        1038.7000000001863
+      ],
+      "geometry": [
+        975.7000000001863,
+        1085.300000000745
+      ],
+      "end": 2895.600000000559,
+      "detail": 46.5
+    },
+    {
+      "build": "candidate",
+      "round": 9,
+      "manifest": [
+        897.2000000001863,
+        938.2999999998137
+      ],
+      "inventory": [
+        940,
+        1004.4000000003725
+      ],
+      "geometry": [
+        940.2000000001863,
+        1050.9000000003725
+      ],
+      "end": 2879.2999999998137,
+      "detail": 43.799999999813735
+    },
+    {
+      "build": "candidate",
+      "round": 10,
+      "manifest": [
+        1951.5,
+        1992.2000000001863
+      ],
+      "inventory": [
+        1993.7999999998137,
+        2055.0999999996275
+      ],
+      "geometry": [
+        1994,
+        2103.0999999996275
+      ],
+      "end": 3935,
+      "detail": 45.799999999813735
+    }
+  ],
+  "recheck": [
+    {
+      "build": "Base",
+      "tier": "HIGH",
+      "buffer": [
+        1366,
+        704
+      ],
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "dpr": 1,
+      "blocks": [
+        {
+          "block": 0,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.6,
+            "p95": 4.8,
+            "max": 4.9
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 5.088,
+            "p95": 8.299,
+            "max": 8.299
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.7
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 0,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.6,
+            "p95": 4.5,
+            "max": 4.6
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.12,
+            "p95": 6.126,
+            "max": 6.126
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 0,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.4,
+            "p95": 5.1,
+            "max": 5.7
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.776,
+            "p95": 13.778,
+            "max": 13.778
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 820,
+            "p95": 830,
+            "max": 830
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 874161,
+            "p95": 892005,
+            "max": 892033
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.4,
+            "p95": 4.9,
+            "max": 5.1
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 6.807,
+            "p95": 14.095,
+            "max": 14.095
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 820,
+            "p95": 830,
+            "max": 830
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 874161,
+            "p95": 892005,
+            "max": 892033
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.5,
+            "p95": 4.1,
+            "max": 4.4
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.268,
+            "p95": 6.402,
+            "max": 6.402
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.7,
+            "p95": 4.7,
+            "max": 4.7
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 5.517,
+            "p95": 8.589,
+            "max": 8.589
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.3,
+            "p95": 4.9,
+            "max": 5
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 6.038,
+            "p95": 10.101,
+            "max": 10.101
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.2,
+            "p95": 4.4,
+            "max": 4.4
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.306,
+            "p95": 6.4,
+            "max": 6.4
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.7
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.6,
+            "p95": 5,
+            "max": 5.1
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 6.561,
+            "p95": 14.076,
+            "max": 14.076
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 820,
+            "p95": 830,
+            "max": 830
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 874161,
+            "p95": 892005,
+            "max": 892033
+          },
+          "disjoint": false
+        }
+      ],
+      "gpuTimerAvailable": true,
+      "treeBatches": 16,
+      "shadowLights": 1
+    },
+    {
+      "build": "Candidata",
+      "tier": "HIGH",
+      "buffer": [
+        1366,
+        704
+      ],
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "dpr": 1,
+      "blocks": [
+        {
+          "block": 0,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4,
+            "p95": 4.4,
+            "max": 4.5
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 5.058,
+            "p95": 5.455,
+            "max": 5.455
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 0,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.3,
+            "p95": 4.5,
+            "max": 4.5
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.001,
+            "p95": 7.67,
+            "max": 7.67
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.7
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 0,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.8,
+            "p95": 5.3,
+            "max": 5.7
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 9.68,
+            "p95": 13.513,
+            "max": 13.513
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.7
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 820,
+            "p95": 830,
+            "max": 830
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 874161,
+            "p95": 892005,
+            "max": 892033
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.4,
+            "p95": 4.9,
+            "max": 4.9
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 5.151,
+            "p95": 9.95,
+            "max": 9.95
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 820,
+            "p95": 830,
+            "max": 830
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 874161,
+            "p95": 892005,
+            "max": 892033
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.8,
+            "p95": 4.7,
+            "max": 4.8
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.447,
+            "p95": 5.994,
+            "max": 5.994
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.7,
+            "p95": 4.1,
+            "max": 4.4
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 5.517,
+            "p95": 9.47,
+            "max": 9.47
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.6,
+            "p95": 4.4,
+            "max": 4.6
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 5.771,
+            "p95": 8.319,
+            "max": 8.319
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.6,
+            "p95": 5,
+            "max": 5.5
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.226,
+            "p95": 7.368,
+            "max": 7.368
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.7,
+            "p95": 5.2,
+            "max": 5.4
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 13.436,
+            "p95": 13.748,
+            "max": 13.748
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 820,
+            "p95": 830,
+            "max": 830
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 874161,
+            "p95": 892005,
+            "max": 892033
+          },
+          "disjoint": false
+        }
+      ],
+      "gpuTimerAvailable": true,
+      "treeBatches": 16,
+      "shadowLights": 1
+    },
+    {
+      "build": "Base",
+      "tier": "ULTRA",
+      "buffer": [
+        1366,
+        704
+      ],
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "dpr": 1,
+      "blocks": [
+        {
+          "block": 0,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.7,
+            "p95": 4.9,
+            "max": 5
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 5.374,
+            "p95": 9.009,
+            "max": 9.009
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.7
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 0,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4,
+            "p95": 4.9,
+            "max": 5.2
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.198,
+            "p95": 7.433,
+            "max": 7.433
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.7
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 0,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 5.1,
+            "p95": 5.6,
+            "max": 5.7
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 12.526,
+            "p95": 13.844,
+            "max": 13.844
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 820,
+            "p95": 830,
+            "max": 830
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 874161,
+            "p95": 892005,
+            "max": 892033
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 5.1,
+            "p95": 5.5,
+            "max": 5.7
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 13.386,
+            "p95": 13.861,
+            "max": 13.861
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 820,
+            "p95": 830,
+            "max": 830
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 874161,
+            "p95": 892005,
+            "max": 892033
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.9,
+            "p95": 4.9,
+            "max": 5.1
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.344,
+            "p95": 7.704,
+            "max": 7.704
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.1,
+            "p95": 5.2,
+            "max": 5.7
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 6.648,
+            "p95": 9.876,
+            "max": 9.876
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.8,
+            "p95": 5,
+            "max": 5
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 5.32,
+            "p95": 8.266,
+            "max": 8.266
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.1,
+            "p95": 5.1,
+            "max": 5.1
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.093,
+            "p95": 6.078,
+            "max": 6.078
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 5.1,
+            "p95": 5.4,
+            "max": 5.6
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 11.264,
+            "p95": 15.36,
+            "max": 15.36
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 820,
+            "p95": 830,
+            "max": 830
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 874161,
+            "p95": 892005,
+            "max": 892033
+          },
+          "disjoint": false
+        }
+      ],
+      "gpuTimerAvailable": true,
+      "treeBatches": 16,
+      "shadowLights": 1
+    },
+    {
+      "build": "Candidata",
+      "tier": "ULTRA",
+      "buffer": [
+        1366,
+        704
+      ],
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "dpr": 1,
+      "blocks": [
+        {
+          "block": 0,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.6,
+            "p95": 4.7,
+            "max": 4.8
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.423,
+            "p95": 7.853,
+            "max": 7.853
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 0,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.6,
+            "p95": 5.1,
+            "max": 5.2
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 6.322,
+            "p95": 9.107,
+            "max": 9.107
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 0,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.5,
+            "p95": 4.9,
+            "max": 4.9
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 6.813,
+            "p95": 11.005,
+            "max": 11.005
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 820,
+            "p95": 830,
+            "max": 830
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 874161,
+            "p95": 892005,
+            "max": 892033
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.5,
+            "p95": 5,
+            "max": 5
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.925,
+            "p95": 12.091,
+            "max": 12.091
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 820,
+            "p95": 830,
+            "max": 830
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 874161,
+            "p95": 892005,
+            "max": 892033
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4,
+            "p95": 4.9,
+            "max": 5
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 4.586,
+            "p95": 7.549,
+            "max": 7.549
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.6,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 1,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.4,
+            "p95": 4.8,
+            "max": 4.9
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 5.667,
+            "p95": 11.292,
+            "max": 11.292
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "full",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.5,
+            "p95": 5.1,
+            "max": 5.2
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 6.543,
+            "p95": 8.899,
+            "max": 8.899
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.7,
+            "max": 16.7
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 490,
+            "p95": 500,
+            "max": 500
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 449941,
+            "p95": 467785,
+            "max": 467813
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "tree-batches-hidden",
+          "cpuMs": {
+            "n": 32,
+            "p50": 3.9,
+            "p95": 4.7,
+            "max": 4.8
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 6.339,
+            "p95": 11.975,
+            "max": 11.975
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 472,
+            "p95": 483,
+            "max": 483
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 279983,
+            "p95": 290195,
+            "max": 290195
+          },
+          "disjoint": false
+        },
+        {
+          "block": 2,
+          "mode": "shadow-refresh",
+          "cpuMs": {
+            "n": 32,
+            "p50": 4.5,
+            "p95": 4.8,
+            "max": 4.9
+          },
+          "gpuMs": {
+            "n": 8,
+            "p50": 5.003,
+            "p95": 9.361,
+            "max": 9.361
+          },
+          "intervalMs": {
+            "n": 32,
+            "p50": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "drawCalls": {
+            "n": 32,
+            "p50": 820,
+            "p95": 830,
+            "max": 830
+          },
+          "triangles": {
+            "n": 32,
+            "p50": 874161,
+            "p95": 892005,
+            "max": 892033
+          },
+          "disjoint": false
+        }
+      ],
+      "gpuTimerAvailable": true,
+      "treeBatches": 16,
+      "shadowLights": 1
+    }
+  ],
+  "v8Cycles": {
+    "2": {
+      "usedSize": 58681112,
+      "backingStorageSize": 38892825,
+      "nodes": 605,
+      "jsEventListeners": 289,
+      "geometries": 603,
+      "textures": 113,
+      "programs": 150,
+      "buffers": 2659,
+      "canvases": 1,
+      "losses": 0,
+      "v8": {
+        "synthetic": {
+          "count": 32,
+          "bytes": 0
+        },
+        "native": {
+          "count": 85308,
+          "bytes": 48973557
+        },
+        "string": {
+          "count": 432098,
+          "bytes": 3706496
+        },
+        "object shape": {
+          "count": 34222,
+          "bytes": 1764888
+        },
+        "code": {
+          "count": 191251,
+          "bytes": 21075116
+        },
+        "array": {
+          "count": 165225,
+          "bytes": 11834020
+        },
+        "number": {
+          "count": 375507,
+          "bytes": 4022340
+        },
+        "symbol": {
+          "count": 90,
+          "bytes": 576
+        },
+        "object": {
+          "count": 466392,
+          "bytes": 12280908
+        },
+        "closure": {
+          "count": 31191,
+          "bytes": 910936
+        },
+        "concatenated string": {
+          "count": 9291,
+          "bytes": 185820
+        },
+        "sliced string": {
+          "count": 345,
+          "bytes": 6900
+        },
+        "regexp": {
+          "count": 36,
+          "bytes": 864
+        }
+      },
+      "enterMs": 858.1999999992549,
+      "returnMs": 1085.7999999998137
+    },
+    "5": {
+      "usedSize": 60516444,
+      "backingStorageSize": 38892825,
+      "nodes": 605,
+      "jsEventListeners": 289,
+      "geometries": 603,
+      "textures": 113,
+      "programs": 150,
+      "buffers": 2659,
+      "canvases": 1,
+      "losses": 0,
+      "v8": {
+        "synthetic": {
+          "count": 32,
+          "bytes": 0
+        },
+        "native": {
+          "count": 87437,
+          "bytes": 49178541
+        },
+        "string": {
+          "count": 431078,
+          "bytes": 3704248
+        },
+        "object shape": {
+          "count": 35961,
+          "bytes": 1844216
+        },
+        "code": {
+          "count": 208139,
+          "bytes": 24395652
+        },
+        "array": {
+          "count": 166666,
+          "bytes": 10037724
+        },
+        "number": {
+          "count": 374737,
+          "bytes": 4008744
+        },
+        "symbol": {
+          "count": 90,
+          "bytes": 576
+        },
+        "object": {
+          "count": 469703,
+          "bytes": 12353556
+        },
+        "closure": {
+          "count": 31191,
+          "bytes": 910936
+        },
+        "concatenated string": {
+          "count": 9961,
+          "bytes": 199220
+        },
+        "sliced string": {
+          "count": 387,
+          "bytes": 7740
+        },
+        "regexp": {
+          "count": 36,
+          "bytes": 864
+        }
+      },
+      "enterMs": 867.5,
+      "returnMs": 1461.2000000001863
+    },
+    "10": {
+      "usedSize": 62420232,
+      "backingStorageSize": 38893031,
+      "nodes": 605,
+      "jsEventListeners": 289,
+      "geometries": 603,
+      "textures": 113,
+      "programs": 150,
+      "buffers": 2659,
+      "canvases": 1,
+      "losses": 0,
+      "v8": {
+        "synthetic": {
+          "count": 32,
+          "bytes": 0
+        },
+        "native": {
+          "count": 89389,
+          "bytes": 49380947
+        },
+        "string": {
+          "count": 431509,
+          "bytes": 3711168
+        },
+        "object shape": {
+          "count": 36193,
+          "bytes": 1854260
+        },
+        "code": {
+          "count": 212379,
+          "bytes": 26161180
+        },
+        "array": {
+          "count": 166841,
+          "bytes": 10045456
+        },
+        "number": {
+          "count": 374958,
+          "bytes": 4009428
+        },
+        "symbol": {
+          "count": 90,
+          "bytes": 576
+        },
+        "object": {
+          "count": 470599,
+          "bytes": 12372264
+        },
+        "closure": {
+          "count": 31193,
+          "bytes": 910992
+        },
+        "concatenated string": {
+          "count": 9337,
+          "bytes": 186740
+        },
+        "sliced string": {
+          "count": 457,
+          "bytes": 9140
+        },
+        "regexp": {
+          "count": 36,
+          "bytes": 864
+        }
+      },
+      "enterMs": 870.2000000001863,
+      "returnMs": 1138
+    }
+  }
+}

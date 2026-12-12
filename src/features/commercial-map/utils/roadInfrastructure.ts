@@ -402,12 +402,14 @@ function addFace(
   target: MutableGeometry,
   corners: Array<[number, number, number]>,
   normal: [number, number, number],
+  territorialUv = false,
 ) {
   const offset = target.positions.length / 3;
   corners.forEach(([x, y, z], index) => {
     target.positions.push(x, y, z);
     target.normals.push(...normal);
-    target.uvs.push(index === 0 || index === 3 ? 0 : 1, index < 2 ? 0 : 1);
+    if (territorialUv) target.uvs.push(x, -z); // Match the top of ExtrudeGeometry after rotation.
+    else target.uvs.push(index === 0 || index === 3 ? 0 : 1, index < 2 ? 0 : 1);
   });
   target.indices.push(offset, offset + 1, offset + 2, offset, offset + 2, offset + 3);
 }
@@ -478,8 +480,8 @@ function createIntersectionGeometry(connections: RoadConnection[], entities: Map
     ) + ROAD_INFRASTRUCTURE.intersectionLift;
     const { minX, maxX, minZ, maxZ } = connection.bounds;
     addFace(target, [
-      [minX, y, minZ], [maxX, y, minZ], [maxX, y, maxZ], [minX, y, maxZ],
-    ], [0, 1, 0]);
+      [minX, y, minZ], [minX, y, maxZ], [maxX, y, maxZ], [maxX, y, minZ],
+    ], [0, 1, 0], true);
   });
   return geometryFromMutable(target);
 }

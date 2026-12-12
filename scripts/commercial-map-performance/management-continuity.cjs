@@ -354,6 +354,42 @@ async function main() {
       return;
     }
     report.initial = await state();
+    if (process.env.MAP_REVIEW_TOUR === '1') {
+      // This track exercises only product interactions. No pose setter or QA camera limits.
+      await page.screencast.start({ path: path.join(output, 'consulta.webm'), size: { width: 960, height: 540 } });
+      await action('percurso', async () => {
+        const visits = [];
+        for (const [code, text, dx, dy, wheel] of [
+          ['RUA-BRASILIA', /Brasília/i, 65, -55, -320],
+          ['B6', /Pavilhão 3\b/i, -95, -110, -500],
+          ['CALCADA-ARVOREDO', /Arvoredo/i, 120, -90, -350],
+          ['RUA-LESTE-EXPORURAL', /Exporural/i, 185, -75, -270],
+          ['D1', /Gastron/i, -65, -60, -150],
+          ['Q-D-01', /Lote 0?1|Q-D-01/i, 0, 0, 0],
+        ]) {
+          await finish();
+          await search(code, text);
+          await settleCamera();
+          const title = await page.locator('.commercial-map-details-panel:visible h2').first().innerText();
+          if (dx) {
+            await finish();
+            await page.mouse.move(694, 450);
+            await page.mouse.wheel(0, wheel);
+            await page.waitForTimeout(350);
+            const before = await state();
+            await page.mouse.down();
+            await page.mouse.move(694 + dx, 450 + dy, { steps: 36 });
+            await page.mouse.up();
+            await settleCamera();
+            assert.notDeepEqual((await state()).position, before.position);
+          }
+          const { position, target } = await state();
+          visits.push({ code, title, position, target });
+        }
+        return { visits };
+      });
+      await page.screencast.stop();
+    }
     if (process.env.MAP_REVIEW_PROGRAMS === '1') {
       report.retired = await page.evaluate(() => window.reviewRetired());
       await action('programas-dos-emblemas', async () => {
@@ -548,6 +584,7 @@ async function main() {
         const module = await close.locator('xpath=ancestor::*[@aria-label][1]').getAttribute('aria-label');
         await click(close);
         assert.ok(await page.locator('[data-map-interior-back]:visible').count());
+        const exitAt = await page.evaluate(() => performance.now());
         await click(page.locator('[data-map-interior-back]:visible').first());
         await page.waitForFunction(() => {
           const { camera, controls } = window.reviewPark();
@@ -570,6 +607,7 @@ async function main() {
           entity: entity.name,
           module,
           interiorControlVisibleMs: Math.round(interiorAt - start),
+          returnMs: Math.round(await page.evaluate(() => performance.now()) - exitAt),
           returnDelta,
           resourcesAfterReturn: after.resources,
           sameCamera: true

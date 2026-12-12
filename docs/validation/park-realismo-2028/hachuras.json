@@ -1,0 +1,358 @@
+{
+  "width": 1366,
+  "height": 704,
+  "stats": [
+    {
+      "threshold": 0,
+      "base": 6937,
+      "candidate": 6929,
+      "intersection": 6917,
+      "union": 6949,
+      "iou": 0.9953950208663117,
+      "deltaP50": 0,
+      "deltaP95": 1,
+      "deltaMax": 29,
+      "missing": [
+        {
+          "x": 711,
+          "y": 227,
+          "base": false
+        },
+        {
+          "x": 1086,
+          "y": 327,
+          "base": true
+        },
+        {
+          "x": 1315,
+          "y": 362,
+          "base": false
+        },
+        {
+          "x": 604,
+          "y": 364,
+          "base": true
+        },
+        {
+          "x": 604,
+          "y": 365,
+          "base": false
+        },
+        {
+          "x": 1365,
+          "y": 365,
+          "base": false
+        },
+        {
+          "x": 1359,
+          "y": 372,
+          "base": false
+        },
+        {
+          "x": 989,
+          "y": 374,
+          "base": false
+        },
+        {
+          "x": 588,
+          "y": 375,
+          "base": true
+        },
+        {
+          "x": 589,
+          "y": 375,
+          "base": true
+        },
+        {
+          "x": 584,
+          "y": 379,
+          "base": true
+        },
+        {
+          "x": 885,
+          "y": 388,
+          "base": false
+        },
+        {
+          "x": 1293,
+          "y": 388,
+          "base": true
+        },
+        {
+          "x": 515,
+          "y": 392,
+          "base": true
+        },
+        {
+          "x": 868,
+          "y": 392,
+          "base": true
+        },
+        {
+          "x": 877,
+          "y": 392,
+          "base": false
+        },
+        {
+          "x": 888,
+          "y": 392,
+          "base": true
+        },
+        {
+          "x": 891,
+          "y": 392,
+          "base": true
+        },
+        {
+          "x": 950,
+          "y": 392,
+          "base": false
+        },
+        {
+          "x": 880,
+          "y": 393,
+          "base": false
+        },
+        {
+          "x": 891,
+          "y": 393,
+          "base": true
+        },
+        {
+          "x": 860,
+          "y": 394,
+          "base": true
+        },
+        {
+          "x": 869,
+          "y": 397,
+          "base": false
+        },
+        {
+          "x": 886,
+          "y": 397,
+          "base": true
+        },
+        {
+          "x": 1282,
+          "y": 397,
+          "base": true
+        },
+        {
+          "x": 1284,
+          "y": 397,
+          "base": true
+        },
+        {
+          "x": 873,
+          "y": 398,
+          "base": false
+        },
+        {
+          "x": 886,
+          "y": 398,
+          "base": true
+        },
+        {
+          "x": 886,
+          "y": 401,
+          "base": true
+        },
+        {
+          "x": 1335,
+          "y": 408,
+          "base": true
+        },
+        {
+          "x": 1290,
+          "y": 425,
+          "base": true
+        },
+        {
+          "x": 1240,
+          "y": 426,
+          "base": true
+        }
+      ]
+    },
+    {
+      "threshold": 3,
+      "base": 6098,
+      "candidate": 6098,
+      "intersection": 6089,
+      "union": 6107,
+      "iou": 0.9970525626330441,
+      "deltaP50": 0,
+      "deltaP95": 1,
+      "deltaMax": 29,
+      "missing": [
+        {
+          "x": 626,
+          "y": 191,
+          "base": false
+        },
+        {
+          "x": 626,
+          "y": 192,
+          "base": true
+        },
+        {
+          "x": 711,
+          "y": 227,
+          "base": false
+        },
+        {
+          "x": 825,
+          "y": 246,
+          "base": true
+        },
+        {
+          "x": 1095,
+          "y": 323,
+          "base": true
+        },
+        {
+          "x": 743,
+          "y": 328,
+          "base": false
+        },
+        {
+          "x": 744,
+          "y": 328,
+          "base": false
+        },
+        {
+          "x": 756,
+          "y": 331,
+          "base": true
+        },
+        {
+          "x": 1363,
+          "y": 334,
+          "base": true
+        },
+        {
+          "x": 653,
+          "y": 358,
+          "base": true
+        },
+        {
+          "x": 1315,
+          "y": 362,
+          "base": false
+        },
+        {
+          "x": 994,
+          "y": 363,
+          "base": true
+        },
+        {
+          "x": 653,
+          "y": 366,
+          "base": true
+        },
+        {
+          "x": 657,
+          "y": 366,
+          "base": false
+        },
+        {
+          "x": 940,
+          "y": 368,
+          "base": false
+        },
+        {
+          "x": 1364,
+          "y": 369,
+          "base": true
+        },
+        {
+          "x": 606,
+          "y": 374,
+          "base": false
+        },
+        {
+          "x": 1356,
+          "y": 380,
+          "base": false
+        }
+      ]
+    },
+    {
+      "threshold": 8,
+      "base": 5685,
+      "candidate": 5684,
+      "intersection": 5682,
+      "union": 5687,
+      "iou": 0.9991208018287322,
+      "deltaP50": 0,
+      "deltaP95": 1,
+      "deltaMax": 29,
+      "missing": [
+        {
+          "x": 711,
+          "y": 227,
+          "base": false
+        },
+        {
+          "x": 810,
+          "y": 322,
+          "base": true
+        },
+        {
+          "x": 1004,
+          "y": 339,
+          "base": true
+        },
+        {
+          "x": 695,
+          "y": 347,
+          "base": false
+        },
+        {
+          "x": 1191,
+          "y": 554,
+          "base": true
+        }
+      ]
+    },
+    {
+      "threshold": 12,
+      "base": 5432,
+      "candidate": 5433,
+      "intersection": 5430,
+      "union": 5435,
+      "iou": 0.9990800367985281,
+      "deltaP50": 0,
+      "deltaP95": 1,
+      "deltaMax": 6,
+      "missing": [
+        {
+          "x": 711,
+          "y": 227,
+          "base": false
+        },
+        {
+          "x": 1356,
+          "y": 331,
+          "base": true
+        },
+        {
+          "x": 745,
+          "y": 334,
+          "base": true
+        },
+        {
+          "x": 749,
+          "y": 334,
+          "base": false
+        },
+        {
+          "x": 1215,
+          "y": 443,
+          "base": false
+        }
+      ]
+    }
+  ]
+}
