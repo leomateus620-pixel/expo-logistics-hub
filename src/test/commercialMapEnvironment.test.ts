@@ -342,7 +342,7 @@ describe('amanhecer premium compartilhado do Mapa Comercial', () => {
     expect(environment).toContain('float cloudBand = smoothstep');
     expect(environment).toContain('float cloudDensity = smoothstep');
     expect(environment).toContain('composedSky = mix(composedSky, cloudColor, cloudDensity)');
-    expect(environment).toContain("'commercial-map-camera-safe-sunrise-sky-v9-clock'");
+    expect(environment).toContain("'commercial-map-camera-safe-sunrise-sky-v10-clouds'");
     expect(environment).not.toContain('commercial-map-camera-safe-sunrise-sky-${mode}');
     // The night is a uniform blend inside the same program, never a second sky.
     expect(environment).toContain('material.uniforms.nightBlend = { value: 0 }');
