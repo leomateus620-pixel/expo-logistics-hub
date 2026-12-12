@@ -4,6 +4,17 @@ import { resolveCommercialMapExecutionPolicy } from './executionPolicy';
 import type { CommercialMapQualityTier } from './viewport';
 import { useCommercialMapStore } from '../state/useCommercialMapStore';
 
+// A zero-delay nested timer is clamped after a few turns. Queue a real
+// browser task between small batches instead. Input and rendering can still
+// preempt each continuation. Unsupported engines retain the original timers.
+interface TaskScheduler {
+  postTask(callback: () => void, options: { signal?: AbortSignal; priority: 'user-visible' }): Promise<void>;
+}
+
+function preparationScheduler(): TaskScheduler | undefined {
+  return (globalThis as typeof globalThis & { scheduler?: TaskScheduler }).scheduler;
+}
+
 const pending = new WeakMap<THREE.WebGLRenderer, object>();
 const programPreparations = new WeakMap<THREE.WebGLRenderer, number>();
 interface PreparedProgram {
@@ -78,7 +89,7 @@ export async function prepareCommercialMapTextures(renderer: THREE.WebGLRenderer
   for (const texture of textures) {
     if (!sliceCount || sliceCount >= 12 || performance.now() - sliceStart >= sliceBudget) {
       if (sliceCount) submittedMs += performance.now() - sliceStart;
-      await nextPreparationSlot(signal);
+      await nextPreparationSlot(signal, true);
       sliceStart = performance.now();
       sliceCount = 0;
       slices++;
@@ -305,7 +316,12 @@ function prepareCompiledPrograms(
       if (!programs.size) finish();
       // Yield after each small initialization batch. Poll unfinished links less
       // often; no timer or listener survives cancellation/settlement.
-      else timer = setTimeout(check, batchPrograms ? 0 : 10);
+      else {
+        const scheduler = preparationScheduler();
+        if (batchPrograms && scheduler?.postTask) {
+          void scheduler.postTask(check, { signal, priority: 'user-visible' }).catch(finish);
+        } else timer = setTimeout(check, batchPrograms ? 0 : 10);
+      }
     };
     signal?.addEventListener('abort', abort, { once: true });
     check();
@@ -326,7 +342,7 @@ export async function prepareCommercialMapCriticalPost(
   markCommercialMapStage('critical-post:end');
 }
 
-function nextPreparationSlot(signal?: AbortSignal) {
+function nextPreparationSlot(signal?: AbortSignal, critical = false) {
   return new Promise<void>((resolve, reject) => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let idle: number | undefined;
@@ -338,14 +354,22 @@ function nextPreparationSlot(signal?: AbortSignal) {
     };
     const attempt = () => {
       if (signal?.aborted) { abort(); return; }
-      if (typeof document !== 'undefined' && (document.hidden || useCommercialMapStore.getState().cameraNavigating)) {
+      // Initial framing sets cameraNavigating while the draw gate is still
+      // closed. Only deferred work competes with an interactive camera.
+      if (typeof document !== 'undefined' && (document.hidden || (!critical && useCommercialMapStore.getState().cameraNavigating))) {
         timer = setTimeout(attempt, 120); return;
       }
       signal?.removeEventListener('abort', abort);
       resolve();
     };
     signal?.addEventListener('abort', abort, { once: true });
-    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+    const scheduler = preparationScheduler();
+    if (critical && scheduler?.postTask) {
+      void scheduler.postTask(attempt, { signal, priority: 'user-visible' }).catch(error => {
+        signal?.removeEventListener('abort', abort);
+        reject(error);
+      });
+    } else if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
       idle = window.requestIdleCallback(attempt, { timeout: 500 });
     } else timer = setTimeout(attempt, 16);
   });
