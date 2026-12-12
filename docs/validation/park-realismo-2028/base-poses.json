@@ -1,0 +1,700 @@
+[
+  {
+    "name": "brasilia",
+    "position": [
+      13.450000000000001,
+      4.7,
+      25.7
+    ],
+    "target": [
+      2.4,
+      0.75,
+      19.8
+    ],
+    "fov": 38,
+    "zoom": 1,
+    "buffer": [
+      1366,
+      704
+    ],
+    "dpr": 1,
+    "tier": "HIGH",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "parallel": true,
+    "programs": 285,
+    "geometries": 630,
+    "textures": 141,
+    "frame": 6564,
+    "calls": 515,
+    "triangles": 549783,
+    "points": 0,
+    "lines": 9233,
+    "owners": [
+      {
+        "x": 530,
+        "y": 469,
+        "ancestry": [
+          "architecture-2026:B6"
+        ],
+        "material": "",
+        "type": "MeshStandardMaterial",
+        "texture": "park-natural-metal",
+        "color": "969e9c",
+        "mesh": "Mesh",
+        "repeat": [
+          1,
+          1
+        ],
+        "normal": [
+          1,
+          1
+        ],
+        "point": [
+          4.0253287350788804,
+          1.024945520692646,
+          22.44839688920061
+        ]
+      },
+      {
+        "x": 425,
+        "y": 410,
+        "ancestry": [
+          "architecture-2026:B5"
+        ],
+        "material": "",
+        "type": "MeshStandardMaterial",
+        "texture": "park-natural-metal",
+        "color": "a3aaa8",
+        "mesh": "Mesh",
+        "repeat": [
+          1,
+          1
+        ],
+        "normal": [
+          1,
+          1
+        ],
+        "point": [
+          1.519034993982688,
+          1.0385796021227267,
+          22.878906022945994
+        ]
+      },
+      {
+        "x": 801,
+        "y": 350,
+        "ancestry": [],
+        "material": "",
+        "type": "MeshStandardMaterial",
+        "color": "ffffff",
+        "mesh": "Mesh",
+        "normal": [
+          1,
+          1
+        ],
+        "point": [
+          -1.9142198752242763,
+          0.12999999523162842,
+          14.996125156230041
+        ]
+      }
+    ]
+  },
+  {
+    "name": "fachada",
+    "position": [
+      6.650000000000001,
+      0.2699999999999998,
+      16.55
+    ],
+    "target": [
+      3.5,
+      0.3,
+      18.4
+    ],
+    "fov": 38,
+    "zoom": 1,
+    "buffer": [
+      1366,
+      704
+    ],
+    "dpr": 1,
+    "tier": "HIGH",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "parallel": true,
+    "programs": 285,
+    "geometries": 662,
+    "textures": 141,
+    "frame": 7104,
+    "calls": 266,
+    "triangles": 406440,
+    "points": 0,
+    "lines": 9125,
+    "owners": [
+      {
+        "x": 680,
+        "y": 400,
+        "ancestry": [
+          "architecture-2026:B6"
+        ],
+        "material": "",
+        "type": "MeshStandardMaterial",
+        "color": "696c6b",
+        "mesh": "Mesh",
+        "normal": [
+          1,
+          1
+        ],
+        "point": [
+          4.530206404152246,
+          0.3287735031116914,
+          17.803340405623665
+        ]
+      },
+      {
+        "x": 713,
+        "y": 655,
+        "ancestry": [],
+        "material": "",
+        "type": "MeshStandardMaterial",
+        "texture": "",
+        "color": "616669",
+        "mesh": "Mesh",
+        "repeat": [
+          0.2777777777777778,
+          0.2777777777777778
+        ],
+        "normal": [
+          0.32,
+          0.32
+        ],
+        "point": [
+          5.722804702844333,
+          0.03200000151991844,
+          17.058635096783867
+        ]
+      }
+    ]
+  },
+  {
+    "name": "argentina",
+    "position": [
+      13.4,
+      0.2600000000000004,
+      17.13
+    ],
+    "target": [
+      7,
+      0.26,
+      17.25
+    ],
+    "fov": 38,
+    "zoom": 1,
+    "buffer": [
+      1366,
+      704
+    ],
+    "dpr": 1,
+    "tier": "HIGH",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "parallel": true,
+    "programs": 285,
+    "geometries": 674,
+    "textures": 143,
+    "frame": 7704,
+    "calls": 501,
+    "triangles": 585244,
+    "points": 0,
+    "lines": 9193,
+    "owners": []
+  },
+  {
+    "name": "arvoredo",
+    "position": [
+      -14.12,
+      0.34999999999999987,
+      13.099999999999998
+    ],
+    "target": [
+      -14,
+      0.36,
+      5.2
+    ],
+    "fov": 38,
+    "zoom": 1,
+    "buffer": [
+      1366,
+      704
+    ],
+    "dpr": 1,
+    "tier": "HIGH",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "parallel": true,
+    "programs": 288,
+    "geometries": 692,
+    "textures": 145,
+    "frame": 8044,
+    "calls": 355,
+    "triangles": 451135,
+    "points": 0,
+    "lines": 9199,
+    "owners": []
+  },
+  {
+    "name": "rural",
+    "position": [
+      19,
+      5.8999999999999995,
+      -42
+    ],
+    "target": [
+      8.7,
+      2.35,
+      -30.8
+    ],
+    "fov": 38,
+    "zoom": 1,
+    "buffer": [
+      1366,
+      704
+    ],
+    "dpr": 1,
+    "tier": "HIGH",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "parallel": true,
+    "programs": 287,
+    "geometries": 691,
+    "textures": 141,
+    "frame": 8384,
+    "calls": 666,
+    "triangles": 557572,
+    "points": 0,
+    "lines": 9303,
+    "owners": []
+  },
+  {
+    "name": "cruzamento",
+    "position": [
+      15.4,
+      3.1,
+      19.13
+    ],
+    "target": [
+      13.4,
+      0,
+      16.85
+    ],
+    "fov": 38,
+    "zoom": 1,
+    "buffer": [
+      1366,
+      704
+    ],
+    "dpr": 1,
+    "tier": "HIGH",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "parallel": true,
+    "programs": 301,
+    "geometries": 734,
+    "textures": 202,
+    "frame": 8524,
+    "calls": 255,
+    "triangles": 898673,
+    "points": 0,
+    "lines": 9152,
+    "owners": [
+      {
+        "x": 600,
+        "y": 420,
+        "ancestry": [
+          "pilot-canopies-0",
+          "vegetation-pilot-trees-0",
+          "vegetation-pilot-trees",
+          "essential-vegetation"
+        ],
+        "material": "pilot-leaf-core",
+        "type": "MeshStandardMaterial",
+        "texture": "pilot-sixteen-leaf-twig-atlas",
+        "color": "ffffff",
+        "mesh": "Mesh",
+        "repeat": [
+          1,
+          1
+        ],
+        "normal": [
+          1,
+          1
+        ],
+        "point": [
+          14.878835386290206,
+          2.3813441433917077,
+          18.65918545937536
+        ]
+      },
+      {
+        "x": 742,
+        "y": 444,
+        "ancestry": [
+          "pilot-canopies-0",
+          "vegetation-pilot-trees-0",
+          "vegetation-pilot-trees",
+          "essential-vegetation"
+        ],
+        "material": "pilot-leaf-core",
+        "type": "MeshStandardMaterial",
+        "texture": "pilot-sixteen-leaf-twig-atlas",
+        "color": "ffffff",
+        "mesh": "Mesh",
+        "repeat": [
+          1,
+          1
+        ],
+        "normal": [
+          1,
+          1
+        ],
+        "point": [
+          15.163616385023364,
+          2.671473749472419,
+          18.809423427248674
+        ]
+      },
+      {
+        "x": 718,
+        "y": 590,
+        "ancestry": [
+          "pilot-canopies-0",
+          "vegetation-pilot-trees-0",
+          "vegetation-pilot-trees",
+          "essential-vegetation"
+        ],
+        "material": "pilot-leaf-core",
+        "type": "MeshStandardMaterial",
+        "texture": "pilot-sixteen-leaf-twig-atlas",
+        "color": "ffffff",
+        "mesh": "Mesh",
+        "repeat": [
+          1,
+          1
+        ],
+        "normal": [
+          1,
+          1
+        ],
+        "point": [
+          15.214803332854782,
+          2.665243508860943,
+          18.891805654875384
+        ]
+      },
+      {
+        "x": 656,
+        "y": 551,
+        "ancestry": [
+          "pilot-canopies-0",
+          "vegetation-pilot-trees-0",
+          "vegetation-pilot-trees",
+          "essential-vegetation"
+        ],
+        "material": "pilot-leaf-core",
+        "type": "MeshStandardMaterial",
+        "texture": "pilot-sixteen-leaf-twig-atlas",
+        "color": "ffffff",
+        "mesh": "Mesh",
+        "repeat": [
+          1,
+          1
+        ],
+        "normal": [
+          1,
+          1
+        ],
+        "point": [
+          15.144624382701307,
+          2.607779335896837,
+          18.863296139370178
+        ]
+      }
+    ]
+  },
+  {
+    "name": "torre",
+    "position": [
+      -48.99999999999999,
+      10.100000000000005,
+      -32.00000000000001
+    ],
+    "target": [
+      1,
+      1.4,
+      0
+    ],
+    "fov": 38,
+    "zoom": 1,
+    "buffer": [
+      1366,
+      704
+    ],
+    "dpr": 1,
+    "tier": "HIGH",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "parallel": true,
+    "programs": 301,
+    "geometries": 744,
+    "textures": 203,
+    "frame": 9424,
+    "calls": 719,
+    "triangles": 728913,
+    "points": 0,
+    "lines": 9374,
+    "owners": [
+      {
+        "x": 300,
+        "y": 680,
+        "ancestry": [
+          "copas-arvores-comerciais",
+          "camada-arvores-comerciais",
+          "essential-vegetation"
+        ],
+        "material": "internal-small-leaf-diffuse",
+        "type": "MeshLambertMaterial",
+        "texture": "internal-irregular-small-leaf-spray",
+        "color": "ffffff",
+        "mesh": "Mesh",
+        "repeat": [
+          1,
+          1
+        ],
+        "normal": [
+          1,
+          1
+        ],
+        "point": [
+          -32.1972454716497,
+          3.3955020442821984,
+          -28.692103962761344
+        ]
+      },
+      {
+        "x": 454,
+        "y": 160,
+        "ancestry": [
+          "CommercialMapPhysicalSunriseSky"
+        ],
+        "material": "SkyShader",
+        "type": "ShaderMaterial",
+        "mesh": "Mesh",
+        "point": [
+          24997.7453655,
+          2624.0566604767805,
+          9233.085811535228
+        ]
+      },
+      {
+        "x": 754,
+        "y": 593,
+        "ancestry": [],
+        "material": "",
+        "type": "MeshStandardMaterial",
+        "color": "bbb9b1",
+        "mesh": "Mesh",
+        "normal": [
+          1,
+          1
+        ],
+        "point": [
+          -27.236704868540322,
+          1.2147777917389948,
+          -15.755272760978135
+        ]
+      },
+      {
+        "x": 76,
+        "y": 439,
+        "ancestry": [],
+        "material": "",
+        "type": "MeshStandardMaterial",
+        "color": "ffffff",
+        "mesh": "Mesh",
+        "normal": [
+          1,
+          1
+        ],
+        "point": [
+          19.58746929906571,
+          0.12999999523162842,
+          -30.123471525240667
+        ]
+      }
+    ]
+  },
+  {
+    "name": "telha",
+    "position": [
+      9,
+      8.799999999999997,
+      31
+    ],
+    "target": [
+      -9,
+      0.8,
+      12
+    ],
+    "fov": 38,
+    "zoom": 1,
+    "buffer": [
+      1366,
+      704
+    ],
+    "dpr": 1,
+    "tier": "HIGH",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "parallel": true,
+    "programs": 301,
+    "geometries": 735,
+    "textures": 202,
+    "frame": 9804,
+    "calls": 536,
+    "triangles": 493164,
+    "points": 0,
+    "lines": 9287,
+    "owners": [
+      {
+        "x": 238,
+        "y": 572,
+        "ancestry": [
+          "architecture-2026:B3"
+        ],
+        "material": "",
+        "type": "MeshStandardMaterial",
+        "texture": "pavilion-2026-shared-brick",
+        "color": "a9604c",
+        "mesh": "Mesh",
+        "repeat": [
+          1,
+          1
+        ],
+        "normal": [
+          1,
+          1
+        ],
+        "point": [
+          -8.78812549080215,
+          0.5334844417499899,
+          24.1625456042717
+        ]
+      },
+      {
+        "x": 110,
+        "y": 468,
+        "ancestry": [],
+        "material": "",
+        "type": "MeshStandardMaterial",
+        "color": "b5b5ae",
+        "mesh": "Mesh",
+        "normal": [
+          1,
+          1
+        ],
+        "point": [
+          -16.300057308943757,
+          0.6186625719849408,
+          23.85035492158166
+        ]
+      },
+      {
+        "x": 1040,
+        "y": 496,
+        "ancestry": [],
+        "material": "",
+        "type": "MeshStandardMaterial",
+        "color": "ffffff",
+        "mesh": "Mesh",
+        "normal": [
+          1,
+          1
+        ],
+        "point": [
+          -0.1731051453854846,
+          0.12999999523162842,
+          9.32660566534857
+        ]
+      },
+      {
+        "x": 544,
+        "y": 321,
+        "ancestry": [
+          "copas-arvores-comerciais",
+          "camada-arvores-comerciais",
+          "essential-vegetation"
+        ],
+        "material": "internal-small-leaf-diffuse",
+        "type": "MeshLambertMaterial",
+        "texture": "internal-irregular-small-leaf-spray",
+        "color": "ffffff",
+        "mesh": "Mesh",
+        "repeat": [
+          1,
+          1
+        ],
+        "normal": [
+          1,
+          1
+        ],
+        "point": [
+          -10.828733816216051,
+          3.5954549116943064,
+          15.127407543096574
+        ]
+      },
+      {
+        "x": 111,
+        "y": 92,
+        "ancestry": [
+          "CommercialMapPhysicalSunriseSky"
+        ],
+        "material": "SkyShader",
+        "type": "ShaderMaterial",
+        "mesh": "Mesh",
+        "point": [
+          -25002.2546345,
+          247.93456517013257,
+          -8324.130639761579
+        ]
+      },
+      {
+        "x": 634,
+        "y": 558,
+        "ancestry": [
+          "architecture-2026:B4"
+        ],
+        "material": "",
+        "type": "MeshStandardMaterial",
+        "texture": "park-natural-metal",
+        "color": "a9aeab",
+        "mesh": "Mesh",
+        "repeat": [
+          1,
+          1
+        ],
+        "normal": [
+          1,
+          1
+        ],
+        "point": [
+          -3.1673089277419786,
+          1.016176788143142,
+          19.432719512592477
+        ]
+      }
+    ]
+  }
+]

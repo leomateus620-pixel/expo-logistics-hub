@@ -1,0 +1,3305 @@
+{
+  "base": {
+    "management": [
+      {
+        "name": "pavilhao-B5-2",
+        "ok": true,
+        "module": "Módulo 34 do Pavilhão 13",
+        "interiorControlVisibleMs": 290,
+        "returnMs": 634,
+        "returnDelta": {
+          "position": 0,
+          "target": 0
+        },
+        "resourcesAfterReturn": {
+          "geometries": 638,
+          "textures": 109,
+          "programs": 215
+        },
+        "sameCamera": true
+      }
+    ],
+    "tour": [
+      {
+        "code": "RUA-BRASILIA",
+        "title": "Rua Brasília",
+        "position": [
+          -11.9087,
+          23.3093,
+          69.429
+        ],
+        "target": [
+          24.2492,
+          0.14,
+          7.2001
+        ]
+      },
+      {
+        "code": "B6",
+        "title": "Pavilhão 3 — Indústria e Comércio",
+        "position": [
+          -10.326,
+          1.5938,
+          16.1242
+        ],
+        "target": [
+          2.7351,
+          0.735,
+          21.6921
+        ]
+      },
+      {
+        "code": "CALCADA-ARVOREDO",
+        "title": "Calçada do Arvoredo",
+        "position": [
+          -17.4082,
+          1.5007,
+          -11.5483
+        ],
+        "target": [
+          -15.4051,
+          0.14,
+          10.8567
+        ]
+      },
+      {
+        "code": "RUA-LESTE-EXPORURAL",
+        "title": "Rua Leste da Exporural",
+        "position": [
+          76.0712,
+          1.5007,
+          -31.6212
+        ],
+        "target": [
+          53.5769,
+          0.14,
+          -31.6879
+        ]
+      },
+      {
+        "code": "D1",
+        "title": "Alameda Gastronômica",
+        "position": [
+          30.1694,
+          1.7834,
+          -11.8332
+        ],
+        "target": [
+          11.2777,
+          0.5132,
+          -2.6622
+        ]
+      },
+      {
+        "code": "Q-D-01",
+        "title": "Lote 01 · Quadra D · Indústria, Comércio e Serviços",
+        "position": [
+          15.6472,
+          7.2914,
+          6.7746
+        ],
+        "target": [
+          2.8038,
+          0.14,
+          13.0095
+        ]
+      }
+    ],
+    "early": {
+      "blocked": true,
+      "hit": "DIV",
+      "pose": [
+        0.9994,
+        0.0,
+        -0.034,
+        0,
+        -0.0246,
+        0.6911,
+        -0.7224,
+        0,
+        0.0235,
+        0.7228,
+        0.6907,
+        0,
+        3.3112,
+        113.0522,
+        107.8503,
+        1
+      ],
+      "events": [
+        {
+          "canvas": false,
+          "blocked": true
+        }
+      ],
+      "changed": true
+    },
+    "public": {
+      "entryPose": {
+        "position": [
+          35.0965,
+          53.9322,
+          48.4184
+        ],
+        "target": [
+          -7.9855,
+          0.4512,
+          3.8509
+        ],
+        "zoom": 1
+      },
+      "returnPose": {
+        "position": [
+          35.0965,
+          53.9322,
+          48.4184
+        ],
+        "target": [
+          -7.9855,
+          0.4512,
+          3.8509
+        ],
+        "zoom": 1
+      },
+      "detailInteriorReturnList": true
+    },
+    "overdraw": {
+      "width": 1366,
+      "height": 704,
+      "covered": 188744,
+      "multiple": 166348,
+      "fragments": 1181714,
+      "maximum": 68,
+      "meshes": 8
+    },
+    "memory": [
+      {
+        "usedSize": 49575568,
+        "backingStorageSize": 38877151,
+        "nodes": 470,
+        "jsEventListeners": 277,
+        "geometries": 605,
+        "textures": 112,
+        "programs": 149,
+        "buffers": 2657,
+        "canvases": 1,
+        "losses": 0
+      },
+      {
+        "usedSize": 56005552,
+        "backingStorageSize": 38887597,
+        "nodes": 603,
+        "jsEventListeners": 289,
+        "geometries": 604,
+        "textures": 112,
+        "programs": 150,
+        "buffers": 2659,
+        "canvases": 1,
+        "losses": 0,
+        "enterMs": 1639.3,
+        "returnMs": 2539.2
+      },
+      {
+        "usedSize": 58811320,
+        "backingStorageSize": 38887597,
+        "nodes": 603,
+        "jsEventListeners": 289,
+        "geometries": 604,
+        "textures": 112,
+        "programs": 150,
+        "buffers": 2659,
+        "canvases": 1,
+        "losses": 0,
+        "enterMs": 1056,
+        "returnMs": 2936.3
+      },
+      {
+        "usedSize": 61008656,
+        "backingStorageSize": 38887597,
+        "nodes": 602,
+        "jsEventListeners": 289,
+        "geometries": 604,
+        "textures": 112,
+        "programs": 150,
+        "buffers": 2659,
+        "canvases": 1,
+        "losses": 0,
+        "enterMs": 964.6,
+        "returnMs": 2782.8
+      },
+      {
+        "usedSize": 61121868,
+        "backingStorageSize": 38887625,
+        "nodes": 603,
+        "jsEventListeners": 289,
+        "geometries": 604,
+        "textures": 112,
+        "programs": 150,
+        "buffers": 2659,
+        "canvases": 1,
+        "losses": 0,
+        "enterMs": 1052.8,
+        "returnMs": 2886.9
+      },
+      {
+        "usedSize": 60737556,
+        "backingStorageSize": 38887597,
+        "nodes": 603,
+        "jsEventListeners": 289,
+        "geometries": 604,
+        "textures": 112,
+        "programs": 150,
+        "buffers": 2659,
+        "canvases": 1,
+        "losses": 0,
+        "enterMs": 1444.5,
+        "returnMs": 2818.9
+      },
+      {
+        "usedSize": 61055996,
+        "backingStorageSize": 38888465,
+        "nodes": 602,
+        "jsEventListeners": 289,
+        "geometries": 604,
+        "textures": 112,
+        "programs": 150,
+        "buffers": 2659,
+        "canvases": 1,
+        "losses": 0,
+        "enterMs": 909.1,
+        "returnMs": 2553.1
+      },
+      {
+        "usedSize": 61331376,
+        "backingStorageSize": 38888437,
+        "nodes": 602,
+        "jsEventListeners": 289,
+        "geometries": 604,
+        "textures": 112,
+        "programs": 150,
+        "buffers": 2659,
+        "canvases": 1,
+        "losses": 0,
+        "enterMs": 900.9,
+        "returnMs": 2604.3
+      },
+      {
+        "usedSize": 61751324,
+        "backingStorageSize": 38888465,
+        "nodes": 603,
+        "jsEventListeners": 289,
+        "geometries": 604,
+        "textures": 112,
+        "programs": 150,
+        "buffers": 2659,
+        "canvases": 1,
+        "losses": 0,
+        "enterMs": 1126,
+        "returnMs": 2937.8
+      },
+      {
+        "usedSize": 61951856,
+        "backingStorageSize": 38888437,
+        "nodes": 603,
+        "jsEventListeners": 289,
+        "geometries": 604,
+        "textures": 112,
+        "programs": 150,
+        "buffers": 2659,
+        "canvases": 1,
+        "losses": 0,
+        "enterMs": 1449.8,
+        "returnMs": 2999.9
+      },
+      {
+        "usedSize": 62081152,
+        "backingStorageSize": 38888437,
+        "nodes": 602,
+        "jsEventListeners": 289,
+        "geometries": 604,
+        "textures": 112,
+        "programs": 150,
+        "buffers": 2659,
+        "canvases": 1,
+        "losses": 0,
+        "enterMs": 946.4,
+        "returnMs": 2613.7
+      }
+    ],
+    "labPoses": [
+      {
+        "name": "geral",
+        "position": [
+          2,
+          123,
+          108
+        ],
+        "target": [
+          0,
+          0,
+          -13
+        ],
+        "fov": 38,
+        "zoom": 1,
+        "buffer": [
+          1366,
+          704
+        ],
+        "dpr": 1,
+        "tier": "HIGH",
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "parallel": true,
+        "programs": 284,
+        "geometries": 622,
+        "textures": 140,
+        "calls": 884,
+        "triangles": 797024
+      },
+      {
+        "name": "brasilia",
+        "position": [
+          13.45,
+          4.7,
+          25.7
+        ],
+        "target": [
+          2.4,
+          0.75,
+          19.8
+        ],
+        "fov": 38,
+        "zoom": 1,
+        "buffer": [
+          1366,
+          704
+        ],
+        "dpr": 1,
+        "tier": "HIGH",
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "parallel": true,
+        "programs": 285,
+        "geometries": 630,
+        "textures": 141,
+        "calls": 515,
+        "triangles": 549783
+      },
+      {
+        "name": "fachada",
+        "position": [
+          6.65,
+          0.27,
+          16.55
+        ],
+        "target": [
+          3.5,
+          0.3,
+          18.4
+        ],
+        "fov": 38,
+        "zoom": 1,
+        "buffer": [
+          1366,
+          704
+        ],
+        "dpr": 1,
+        "tier": "HIGH",
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "parallel": true,
+        "programs": 285,
+        "geometries": 662,
+        "textures": 141,
+        "calls": 266,
+        "triangles": 406440
+      },
+      {
+        "name": "argentina",
+        "position": [
+          13.4,
+          0.26,
+          17.13
+        ],
+        "target": [
+          7,
+          0.26,
+          17.25
+        ],
+        "fov": 38,
+        "zoom": 1,
+        "buffer": [
+          1366,
+          704
+        ],
+        "dpr": 1,
+        "tier": "HIGH",
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "parallel": true,
+        "programs": 285,
+        "geometries": 674,
+        "textures": 143,
+        "calls": 501,
+        "triangles": 585244
+      },
+      {
+        "name": "arvoredo",
+        "position": [
+          -14.12,
+          0.35,
+          13.1
+        ],
+        "target": [
+          -14,
+          0.36,
+          5.2
+        ],
+        "fov": 38,
+        "zoom": 1,
+        "buffer": [
+          1366,
+          704
+        ],
+        "dpr": 1,
+        "tier": "HIGH",
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "parallel": true,
+        "programs": 288,
+        "geometries": 692,
+        "textures": 145,
+        "calls": 355,
+        "triangles": 451135
+      },
+      {
+        "name": "rural",
+        "position": [
+          19,
+          5.9,
+          -42
+        ],
+        "target": [
+          8.7,
+          2.35,
+          -30.8
+        ],
+        "fov": 38,
+        "zoom": 1,
+        "buffer": [
+          1366,
+          704
+        ],
+        "dpr": 1,
+        "tier": "HIGH",
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "parallel": true,
+        "programs": 287,
+        "geometries": 691,
+        "textures": 141,
+        "calls": 666,
+        "triangles": 557572
+      },
+      {
+        "name": "cruzamento",
+        "position": [
+          13.5,
+          2.5,
+          19.13
+        ],
+        "target": [
+          13.4,
+          0,
+          16.85
+        ],
+        "fov": 38,
+        "zoom": 1,
+        "buffer": [
+          1366,
+          704
+        ],
+        "dpr": 1,
+        "tier": "HIGH",
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "parallel": true,
+        "programs": 301,
+        "geometries": 735,
+        "textures": 202,
+        "calls": 251,
+        "triangles": 941258
+      },
+      {
+        "name": "torre",
+        "position": [
+          -49.0,
+          10.1,
+          -32.0
+        ],
+        "target": [
+          1,
+          1.4,
+          0
+        ],
+        "fov": 38,
+        "zoom": 1,
+        "buffer": [
+          1366,
+          704
+        ],
+        "dpr": 1,
+        "tier": "HIGH",
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "parallel": true,
+        "programs": 301,
+        "geometries": 744,
+        "textures": 203,
+        "calls": 719,
+        "triangles": 728913
+      },
+      {
+        "name": "telha",
+        "position": [
+          9,
+          8.8,
+          31
+        ],
+        "target": [
+          -9,
+          0.8,
+          12
+        ],
+        "fov": 38,
+        "zoom": 1,
+        "buffer": [
+          1366,
+          704
+        ],
+        "dpr": 1,
+        "tier": "HIGH",
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "parallel": true,
+        "programs": 301,
+        "geometries": 735,
+        "textures": 202,
+        "calls": 536,
+        "triangles": 493164
+      }
+    ],
+    "sectors": [
+      {
+        "position": [
+          -21.0509,
+          3.9,
+          16.9091
+        ],
+        "target": [
+          -14.0509,
+          0.3,
+          7.9091
+        ],
+        "dpr": 1,
+        "buffer": [
+          1366,
+          704
+        ],
+        "calls": 446,
+        "triangles": 688237,
+        "tier": "MEDIUM",
+        "health": "ready"
+      },
+      {
+        "position": [
+          -50.1673,
+          5.3,
+          15.2218
+        ],
+        "target": [
+          -58.1673,
+          0.3,
+          7.2218
+        ],
+        "dpr": 1,
+        "buffer": [
+          1366,
+          704
+        ],
+        "calls": 430,
+        "triangles": 623474,
+        "tier": "MEDIUM",
+        "health": "ready"
+      },
+      {
+        "position": [
+          47.8145,
+          5.3,
+          -19.8873
+        ],
+        "target": [
+          56.8145,
+          0.3,
+          -31.8873
+        ],
+        "dpr": 1,
+        "buffer": [
+          1366,
+          704
+        ],
+        "calls": 393,
+        "triangles": 701228,
+        "tier": "MEDIUM",
+        "health": "ready"
+      },
+      {
+        "position": [
+          7.7436,
+          6.3,
+          22.9455
+        ],
+        "target": [
+          3.7436,
+          0.3,
+          14.9455
+        ],
+        "dpr": 1,
+        "buffer": [
+          1366,
+          704
+        ],
+        "calls": 287,
+        "triangles": 463379,
+        "tier": "MEDIUM",
+        "health": "ready"
+      },
+      {
+        "position": [
+          -7.1719,
+          6.3,
+          8.3182
+        ],
+        "target": [
+          -13.1719,
+          0.3,
+          -0.6818
+        ],
+        "dpr": 1,
+        "buffer": [
+          1366,
+          704
+        ],
+        "calls": 232,
+        "triangles": 381887,
+        "tier": "MEDIUM",
+        "health": "ready"
+      },
+      {
+        "position": [
+          15.8,
+          4.3,
+          7.3273
+        ],
+        "target": [
+          10.8,
+          0.3,
+          0.3273
+        ],
+        "dpr": 1,
+        "buffer": [
+          1366,
+          704
+        ],
+        "calls": 350,
+        "triangles": 592277,
+        "tier": "MEDIUM",
+        "health": "ready"
+      }
+    ],
+    "pixels": [
+      {
+        "name": "brasilia",
+        "owners": [
+          {
+            "x": 530,
+            "y": 469,
+            "ancestry": [
+              "architecture-2026:B6"
+            ],
+            "material": "",
+            "type": "MeshStandardMaterial",
+            "texture": "park-natural-metal",
+            "color": "969e9c",
+            "mesh": "Mesh",
+            "repeat": [
+              1,
+              1
+            ],
+            "normal": [
+              1,
+              1
+            ],
+            "point": [
+              4.0253,
+              1.0249,
+              22.4484
+            ]
+          },
+          {
+            "x": 425,
+            "y": 410,
+            "ancestry": [
+              "architecture-2026:B5"
+            ],
+            "material": "",
+            "type": "MeshStandardMaterial",
+            "texture": "park-natural-metal",
+            "color": "a3aaa8",
+            "mesh": "Mesh",
+            "repeat": [
+              1,
+              1
+            ],
+            "normal": [
+              1,
+              1
+            ],
+            "point": [
+              1.519,
+              1.0386,
+              22.8789
+            ]
+          },
+          {
+            "x": 801,
+            "y": 350,
+            "ancestry": [],
+            "material": "",
+            "type": "MeshStandardMaterial",
+            "color": "ffffff",
+            "mesh": "Mesh",
+            "normal": [
+              1,
+              1
+            ],
+            "point": [
+              -1.9142,
+              0.13,
+              14.9961
+            ]
+          }
+        ]
+      },
+      {
+        "name": "fachada",
+        "owners": [
+          {
+            "x": 680,
+            "y": 400,
+            "ancestry": [
+              "architecture-2026:B6"
+            ],
+            "material": "",
+            "type": "MeshStandardMaterial",
+            "color": "696c6b",
+            "mesh": "Mesh",
+            "normal": [
+              1,
+              1
+            ],
+            "point": [
+              4.5302,
+              0.3288,
+              17.8033
+            ]
+          },
+          {
+            "x": 713,
+            "y": 655,
+            "ancestry": [],
+            "material": "",
+            "type": "MeshStandardMaterial",
+            "texture": "",
+            "color": "616669",
+            "mesh": "Mesh",
+            "repeat": [
+              0.2778,
+              0.2778
+            ],
+            "normal": [
+              0.32,
+              0.32
+            ],
+            "point": [
+              5.7228,
+              0.032,
+              17.0586
+            ]
+          }
+        ]
+      },
+      {
+        "name": "cruzamento",
+        "owners": [
+          {
+            "x": 600,
+            "y": 420,
+            "ancestry": [],
+            "material": "",
+            "type": "MeshStandardMaterial",
+            "texture": "",
+            "color": "616669",
+            "mesh": "Mesh",
+            "repeat": [
+              0.2778,
+              0.2778
+            ],
+            "normal": [
+              0.32,
+              0.32
+            ],
+            "point": [
+              13.132,
+              0.032,
+              16.9087
+            ]
+          },
+          {
+            "x": 742,
+            "y": 444,
+            "ancestry": [],
+            "material": "",
+            "type": "MeshStandardMaterial",
+            "texture": "",
+            "color": "616669",
+            "mesh": "Mesh",
+            "repeat": [
+              0.2778,
+              0.2778
+            ],
+            "normal": [
+              0.32,
+              0.32
+            ],
+            "point": [
+              13.5946,
+              0.032,
+              16.9917
+            ]
+          },
+          {
+            "x": 718,
+            "y": 590,
+            "ancestry": [],
+            "material": "",
+            "type": "MeshStandardMaterial",
+            "texture": "",
+            "color": "616669",
+            "mesh": "Mesh",
+            "repeat": [
+              0.2778,
+              0.2778
+            ],
+            "normal": [
+              0.32,
+              0.32
+            ],
+            "point": [
+              13.5294,
+              0.032,
+              17.5408
+            ]
+          },
+          {
+            "x": 656,
+            "y": 551,
+            "ancestry": [],
+            "material": "",
+            "type": "MeshStandardMaterial",
+            "texture": "",
+            "color": "616669",
+            "mesh": "Mesh",
+            "repeat": [
+              0.2778,
+              0.2778
+            ],
+            "normal": [
+              0.32,
+              0.32
+            ],
+            "point": [
+              13.346,
+              0.032,
+              17.4154
+            ]
+          }
+        ]
+      },
+      {
+        "name": "torre",
+        "owners": [
+          {
+            "x": 300,
+            "y": 680,
+            "ancestry": [
+              "copas-arvores-comerciais",
+              "camada-arvores-comerciais",
+              "essential-vegetation"
+            ],
+            "material": "internal-small-leaf-diffuse",
+            "type": "MeshLambertMaterial",
+            "texture": "internal-irregular-small-leaf-spray",
+            "color": "ffffff",
+            "mesh": "Mesh",
+            "repeat": [
+              1,
+              1
+            ],
+            "normal": [
+              1,
+              1
+            ],
+            "point": [
+              -32.1972,
+              3.3955,
+              -28.6921
+            ]
+          },
+          {
+            "x": 454,
+            "y": 160,
+            "ancestry": [
+              "CommercialMapPhysicalSunriseSky"
+            ],
+            "material": "SkyShader",
+            "type": "ShaderMaterial",
+            "mesh": "Mesh",
+            "point": [
+              24997.7454,
+              2624.0567,
+              9233.0858
+            ]
+          },
+          {
+            "x": 754,
+            "y": 593,
+            "ancestry": [],
+            "material": "",
+            "type": "MeshStandardMaterial",
+            "color": "bbb9b1",
+            "mesh": "Mesh",
+            "normal": [
+              1,
+              1
+            ],
+            "point": [
+              -27.2367,
+              1.2148,
+              -15.7553
+            ]
+          },
+          {
+            "x": 76,
+            "y": 439,
+            "ancestry": [],
+            "material": "",
+            "type": "MeshStandardMaterial",
+            "color": "ffffff",
+            "mesh": "Mesh",
+            "normal": [
+              1,
+              1
+            ],
+            "point": [
+              19.5875,
+              0.13,
+              -30.1235
+            ]
+          }
+        ]
+      },
+      {
+        "name": "telha",
+        "owners": [
+          {
+            "x": 238,
+            "y": 572,
+            "ancestry": [
+              "architecture-2026:B3"
+            ],
+            "material": "",
+            "type": "MeshStandardMaterial",
+            "texture": "pavilion-2026-shared-brick",
+            "color": "a9604c",
+            "mesh": "Mesh",
+            "repeat": [
+              1,
+              1
+            ],
+            "normal": [
+              1,
+              1
+            ],
+            "point": [
+              -8.7881,
+              0.5335,
+              24.1625
+            ]
+          },
+          {
+            "x": 110,
+            "y": 468,
+            "ancestry": [],
+            "material": "",
+            "type": "MeshStandardMaterial",
+            "color": "b5b5ae",
+            "mesh": "Mesh",
+            "normal": [
+              1,
+              1
+            ],
+            "point": [
+              -16.3001,
+              0.6187,
+              23.8504
+            ]
+          },
+          {
+            "x": 1040,
+            "y": 496,
+            "ancestry": [],
+            "material": "",
+            "type": "MeshStandardMaterial",
+            "color": "ffffff",
+            "mesh": "Mesh",
+            "normal": [
+              1,
+              1
+            ],
+            "point": [
+              -0.1731,
+              0.13,
+              9.3266
+            ]
+          },
+          {
+            "x": 544,
+            "y": 321,
+            "ancestry": [
+              "copas-arvores-comerciais",
+              "camada-arvores-comerciais",
+              "essential-vegetation"
+            ],
+            "material": "internal-small-leaf-diffuse",
+            "type": "MeshLambertMaterial",
+            "texture": "internal-irregular-small-leaf-spray",
+            "color": "ffffff",
+            "mesh": "Mesh",
+            "repeat": [
+              1,
+              1
+            ],
+            "normal": [
+              1,
+              1
+            ],
+            "point": [
+              -10.8287,
+              3.5955,
+              15.1274
+            ]
+          },
+          {
+            "x": 111,
+            "y": 92,
+            "ancestry": [
+              "CommercialMapPhysicalSunriseSky"
+            ],
+            "material": "SkyShader",
+            "type": "ShaderMaterial",
+            "mesh": "Mesh",
+            "point": [
+              -25002.2546,
+              247.9346,
+              -8324.1306
+            ]
+          },
+          {
+            "x": 634,
+            "y": 558,
+            "ancestry": [
+              "architecture-2026:B4"
+            ],
+            "material": "",
+            "type": "MeshStandardMaterial",
+            "texture": "park-natural-metal",
+            "color": "a9aeab",
+            "mesh": "Mesh",
+            "repeat": [
+              1,
+              1
+            ],
+            "normal": [
+              1,
+              1
+            ],
+            "point": [
+              -3.1673,
+              1.0162,
+              19.4327
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "candidate": {
+    "management": [
+      {
+        "name": "area-util",
+        "ok": true
+      },
+      {
+        "name": "atualizar-lote",
+        "ok": true,
+        "initial": "✓\nDisponível",
+        "status": "Venda em aberto",
+        "cameraDelta": 0,
+        "additionalOpenSaleVertices": 36,
+        "sameSceneCamera": true
+      },
+      {
+        "name": "segmento",
+        "ok": true
+      },
+      {
+        "name": "pavilhao-B10-1",
+        "ok": true,
+        "module": "Módulo 22 do Pavilhão 7",
+        "interiorControlVisibleMs": 388,
+        "returnMs": 679,
+        "returnDelta": {
+          "position": 0,
+          "target": 0
+        },
+        "resourcesAfterReturn": {
+          "geometries": 659,
+          "textures": 112,
+          "programs": 262
+        },
+        "sameCamera": true
+      },
+      {
+        "name": "pavilhao-B5-2",
+        "ok": true,
+        "module": "Módulo 34 do Pavilhão 13",
+        "interiorControlVisibleMs": 185,
+        "returnMs": 787,
+        "returnDelta": {
+          "position": 0,
+          "target": 0
+        },
+        "resourcesAfterReturn": {
+          "geometries": 660,
+          "textures": 111,
+          "programs": 292
+        },
+        "sameCamera": true
+      },
+      {
+        "name": "pavilhao-B3-3",
+        "ok": true,
+        "module": "Módulo 145 do Pavilhão 12",
+        "interiorControlVisibleMs": 254,
+        "returnMs": 698,
+        "returnDelta": {
+          "position": 0,
+          "target": 0
+        },
+        "resourcesAfterReturn": {
+          "geometries": 660,
+          "textures": 144,
+          "programs": 320
+        },
+        "sameCamera": true
+      },
+      {
+        "name": "pavilhao-B10-4",
+        "ok": true,
+        "module": "Módulo 22 do Pavilhão 7",
+        "interiorControlVisibleMs": 132,
+        "returnMs": 651,
+        "returnDelta": {
+          "position": 0,
+          "target": 0
+        },
+        "resourcesAfterReturn": {
+          "geometries": 660,
+          "textures": 146,
+          "programs": 341
+        },
+        "sameCamera": true
+      },
+      {
+        "name": "pavilhao-B3-5",
+        "ok": true,
+        "module": "Módulo 145 do Pavilhão 12",
+        "interiorControlVisibleMs": 162,
+        "returnMs": 670,
+        "returnDelta": {
+          "position": 0,
+          "target": 0
+        },
+        "resourcesAfterReturn": {
+          "geometries": 661,
+          "textures": 145,
+          "programs": 339
+        },
+        "sameCamera": true
+      },
+      {
+        "name": "pavilhao-B5-6",
+        "ok": true,
+        "module": "Módulo 34 do Pavilhão 13",
+        "interiorControlVisibleMs": 41,
+        "returnMs": 636,
+        "returnDelta": {
+          "position": 0,
+          "target": 0
+        },
+        "resourcesAfterReturn": {
+          "geometries": 664,
+          "textures": 145,
+          "programs": 339
+        },
+        "sameCamera": true
+      },
+      {
+        "name": "pavilhao-B8-7",
+        "ok": true,
+        "module": "Módulo 25 do Pavilhão 5",
+        "interiorControlVisibleMs": 143,
+        "returnMs": 635,
+        "returnDelta": {
+          "position": 0,
+          "target": 0
+        },
+        "resourcesAfterReturn": {
+          "geometries": 664,
+          "textures": 144,
+          "programs": 342
+        },
+        "sameCamera": true
+      },
+      {
+        "name": "pavilhao-B1-8",
+        "ok": true,
+        "module": "Módulo 125 do Pavilhão 1",
+        "interiorControlVisibleMs": 106,
+        "returnMs": 651,
+        "returnDelta": {
+          "position": 0,
+          "target": 0
+        },
+        "resourcesAfterReturn": {
+          "geometries": 670,
+          "textures": 147,
+          "programs": 342
+        },
+        "sameCamera": true
+      },
+      {
+        "name": "pavilhao-B2-9",
+        "ok": true,
+        "module": "Módulo 108 do Pavilhão 14",
+        "interiorControlVisibleMs": 178,
+        "returnMs": 671,
+        "returnDelta": {
+          "position": 0,
+          "target": 0
+        },
+        "resourcesAfterReturn": {
+          "geometries": 666,
+          "textures": 146,
+          "programs": 340
+        },
+        "sameCamera": true
+      },
+      {
+        "name": "pavilhao-B4-10",
+        "ok": true,
+        "module": "Módulo 85 do Pavilhão 8",
+        "interiorControlVisibleMs": 200,
+        "returnMs": 649,
+        "returnDelta": {
+          "position": 0,
+          "target": 0
+        },
+        "resourcesAfterReturn": {
+          "geometries": 670,
+          "textures": 146,
+          "programs": 340
+        },
+        "sameCamera": true
+      },
+      {
+        "name": "pavilhao-B6-11",
+        "ok": true,
+        "module": "Módulo 90 do Pavilhão 3",
+        "interiorControlVisibleMs": 206,
+        "returnMs": 669,
+        "returnDelta": {
+          "position": 0,
+          "target": 0
+        },
+        "resourcesAfterReturn": {
+          "geometries": 674,
+          "textures": 148,
+          "programs": 346
+        },
+        "sameCamera": true
+      },
+      {
+        "name": "perda-de-contexto",
+        "ok": true
+      }
+    ],
+    "tour": [
+      {
+        "code": "RUA-BRASILIA",
+        "title": "Rua Brasília",
+        "position": [
+          -11.9087,
+          23.3093,
+          69.429
+        ],
+        "target": [
+          24.2492,
+          0.14,
+          7.2001
+        ]
+      },
+      {
+        "code": "B6",
+        "title": "Pavilhão 3 — Indústria e Comércio",
+        "position": [
+          -10.326,
+          1.5938,
+          16.1242
+        ],
+        "target": [
+          2.7351,
+          0.735,
+          21.6921
+        ]
+      },
+      {
+        "code": "CALCADA-ARVOREDO",
+        "title": "Calçada do Arvoredo",
+        "position": [
+          -17.4082,
+          1.5007,
+          -11.5483
+        ],
+        "target": [
+          -15.4051,
+          0.14,
+          10.8567
+        ]
+      },
+      {
+        "code": "RUA-LESTE-EXPORURAL",
+        "title": "Rua Leste da Exporural",
+        "position": [
+          76.0712,
+          1.5007,
+          -31.6212
+        ],
+        "target": [
+          53.5769,
+          0.14,
+          -31.6879
+        ]
+      },
+      {
+        "code": "D1",
+        "title": "Alameda Gastronômica",
+        "position": [
+          30.1694,
+          1.7834,
+          -11.8332
+        ],
+        "target": [
+          11.2777,
+          0.5132,
+          -2.6622
+        ]
+      },
+      {
+        "code": "Q-D-01",
+        "title": "Lote 01 · Quadra D · Indústria, Comércio e Serviços",
+        "position": [
+          15.6472,
+          7.2914,
+          6.7746
+        ],
+        "target": [
+          2.8038,
+          0.14,
+          13.0095
+        ]
+      }
+    ],
+    "early": {
+      "blocked": true,
+      "hit": "DIV",
+      "pose": [
+        0.9992,
+        0.0,
+        -0.0391,
+        0,
+        -0.0282,
+        0.6914,
+        -0.722,
+        0,
+        0.027,
+        0.7225,
+        0.6908,
+        0,
+        3.4181,
+        112.3926,
+        107.0893,
+        1
+      ],
+      "events": [
+        {
+          "canvas": false,
+          "blocked": true
+        }
+      ],
+      "changed": true
+    },
+    "public": {
+      "entryPose": {
+        "position": [
+          35.0965,
+          53.9322,
+          48.4184
+        ],
+        "target": [
+          -7.9855,
+          0.4512,
+          3.8509
+        ],
+        "zoom": 1
+      },
+      "returnPose": {
+        "position": [
+          35.0965,
+          53.9322,
+          48.4184
+        ],
+        "target": [
+          -7.9855,
+          0.4512,
+          3.8509
+        ],
+        "zoom": 1
+      },
+      "detailInteriorReturnList": true,
+      "revision": {
+        "canvasRetained": true,
+        "numberGeometryRetained": true,
+        "geometryRequestsUnchanged": true
+      }
+    },
+    "overdraw": {
+      "width": 1366,
+      "height": 704,
+      "covered": 181052,
+      "multiple": 151874,
+      "fragments": 917570,
+      "maximum": 54,
+      "meshes": 8
+    },
+    "memory": [
+      {
+        "usedSize": 49087216,
+        "backingStorageSize": 38881679,
+        "nodes": 471,
+        "jsEventListeners": 277,
+        "geometries": 605,
+        "textures": 113,
+        "programs": 149,
+        "buffers": 2657,
+        "canvases": 1,
+        "losses": 0
+      },
+      {
+        "usedSize": 55964516,
+        "backingStorageSize": 38893031,
+        "nodes": 605,
+        "jsEventListeners": 289,
+        "geometries": 604,
+        "textures": 113,
+        "programs": 150,
+        "buffers": 2662,
+        "canvases": 1,
+        "losses": 0,
+        "enterMs": 1095.5,
+        "returnMs": 1625.3
+      },
+      {
+        "usedSize": 58718012,
+        "backingStorageSize": 38893031,
+        "nodes": 605,
+        "jsEventListeners": 289,
+        "geometries": 604,
+        "textures": 113,
+        "programs": 150,
+        "buffers": 2662,
+        "canvases": 1,
+        "losses": 0,
+        "enterMs": 868.4,
+        "returnMs": 1269.2
+      },
+      {
+        "usedSize": 60945860,
+        "backingStorageSize": 38893031,
+        "nodes": 605,
+        "jsEventListeners": 289,
+        "geometries": 604,
+        "textures": 113,
+        "programs": 150,
+        "buffers": 2662,
+        "canvases": 1,
+        "losses": 0,
+        "enterMs": 916.9,
+        "returnMs": 1287.1
+      },
+      {
+        "usedSize": 60073636,
+        "backingStorageSize": 38893031,
+        "nodes": 605,
+        "jsEventListeners": 289,
+        "geometries": 604,
+        "textures": 113,
+        "programs": 150,
+        "buffers": 2662,
+        "canvases": 1,
+        "losses": 0,
+        "enterMs": 865,
+        "returnMs": 1205.8
+      },
+      {
+        "usedSize": 60709760,
+        "backingStorageSize": 38893068,
+        "nodes": 605,
+        "jsEventListeners": 289,
+        "geometries": 604,
+        "textures": 113,
+        "programs": 150,
+        "buffers": 2662,
+        "canvases": 1,
+        "losses": 0,
+        "enterMs": 895.3,
+        "returnMs": 1971.4
+      },
+      {
+        "usedSize": 60838688,
+        "backingStorageSize": 38893068,
+        "nodes": 605,
+        "jsEventListeners": 289,
+        "geometries": 604,
+        "textures": 113,
+        "programs": 150,
+        "buffers": 2662,
+        "canvases": 1,
+        "losses": 0,
+        "enterMs": 840.8,
+        "returnMs": 1492.9
+      },
+      {
+        "usedSize": 61373364,
+        "backingStorageSize": 38893068,
+        "nodes": 605,
+        "jsEventListeners": 289,
+        "geometries": 604,
+        "textures": 113,
+        "programs": 150,
+        "buffers": 2662,
+        "canvases": 1,
+        "losses": 0,
+        "enterMs": 850.6,
+        "returnMs": 1320.3
+      },
+      {
+        "usedSize": 61585456,
+        "backingStorageSize": 38893068,
+        "nodes": 605,
+        "jsEventListeners": 289,
+        "geometries": 604,
+        "textures": 113,
+        "programs": 150,
+        "buffers": 2662,
+        "canvases": 1,
+        "losses": 0,
+        "enterMs": 866,
+        "returnMs": 1308.1
+      },
+      {
+        "usedSize": 61980992,
+        "backingStorageSize": 38893068,
+        "nodes": 605,
+        "jsEventListeners": 289,
+        "geometries": 604,
+        "textures": 113,
+        "programs": 150,
+        "buffers": 2662,
+        "canvases": 1,
+        "losses": 0,
+        "enterMs": 861.6,
+        "returnMs": 1353.6
+      },
+      {
+        "usedSize": 62259692,
+        "backingStorageSize": 38893068,
+        "nodes": 605,
+        "jsEventListeners": 289,
+        "geometries": 604,
+        "textures": 113,
+        "programs": 150,
+        "buffers": 2662,
+        "canvases": 1,
+        "losses": 0,
+        "enterMs": 906.1,
+        "returnMs": 1544
+      }
+    ],
+    "labPoses": [
+      {
+        "name": "geral",
+        "position": [
+          2,
+          123,
+          108
+        ],
+        "target": [
+          0,
+          0,
+          -13
+        ],
+        "fov": 38,
+        "zoom": 1,
+        "buffer": [
+          1366,
+          704
+        ],
+        "dpr": 1,
+        "tier": "HIGH",
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "parallel": true,
+        "programs": 284,
+        "geometries": 622,
+        "textures": 141,
+        "calls": 884,
+        "triangles": 797024
+      },
+      {
+        "name": "brasilia",
+        "position": [
+          13.45,
+          4.7,
+          25.7
+        ],
+        "target": [
+          2.4,
+          0.75,
+          19.8
+        ],
+        "fov": 38,
+        "zoom": 1,
+        "buffer": [
+          1366,
+          704
+        ],
+        "dpr": 1,
+        "tier": "HIGH",
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "parallel": true,
+        "programs": 285,
+        "geometries": 630,
+        "textures": 142,
+        "calls": 515,
+        "triangles": 549783
+      },
+      {
+        "name": "fachada",
+        "position": [
+          6.65,
+          0.27,
+          16.55
+        ],
+        "target": [
+          3.5,
+          0.3,
+          18.4
+        ],
+        "fov": 38,
+        "zoom": 1,
+        "buffer": [
+          1366,
+          704
+        ],
+        "dpr": 1,
+        "tier": "HIGH",
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "parallel": true,
+        "programs": 285,
+        "geometries": 662,
+        "textures": 142,
+        "calls": 266,
+        "triangles": 406440
+      },
+      {
+        "name": "argentina",
+        "position": [
+          13.4,
+          0.26,
+          17.13
+        ],
+        "target": [
+          7,
+          0.26,
+          17.25
+        ],
+        "fov": 38,
+        "zoom": 1,
+        "buffer": [
+          1366,
+          704
+        ],
+        "dpr": 1,
+        "tier": "HIGH",
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "parallel": true,
+        "programs": 285,
+        "geometries": 674,
+        "textures": 144,
+        "calls": 501,
+        "triangles": 585244
+      },
+      {
+        "name": "arvoredo",
+        "position": [
+          -14.12,
+          0.35,
+          13.1
+        ],
+        "target": [
+          -14,
+          0.36,
+          5.2
+        ],
+        "fov": 38,
+        "zoom": 1,
+        "buffer": [
+          1366,
+          704
+        ],
+        "dpr": 1,
+        "tier": "HIGH",
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "parallel": true,
+        "programs": 288,
+        "geometries": 692,
+        "textures": 146,
+        "calls": 355,
+        "triangles": 451135
+      },
+      {
+        "name": "rural",
+        "position": [
+          19,
+          5.9,
+          -42
+        ],
+        "target": [
+          8.7,
+          2.35,
+          -30.8
+        ],
+        "fov": 38,
+        "zoom": 1,
+        "buffer": [
+          1366,
+          704
+        ],
+        "dpr": 1,
+        "tier": "HIGH",
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "parallel": true,
+        "programs": 287,
+        "geometries": 691,
+        "textures": 142,
+        "calls": 666,
+        "triangles": 557572
+      },
+      {
+        "name": "cruzamento",
+        "position": [
+          13.5,
+          2.5,
+          19.13
+        ],
+        "target": [
+          13.4,
+          0,
+          16.85
+        ],
+        "fov": 38,
+        "zoom": 1,
+        "buffer": [
+          1366,
+          704
+        ],
+        "dpr": 1,
+        "tier": "HIGH",
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "parallel": true,
+        "programs": 301,
+        "geometries": 735,
+        "textures": 203,
+        "calls": 251,
+        "triangles": 941258
+      },
+      {
+        "name": "torre",
+        "position": [
+          -49.0,
+          10.1,
+          -32.0
+        ],
+        "target": [
+          1,
+          1.4,
+          0
+        ],
+        "fov": 38,
+        "zoom": 1,
+        "buffer": [
+          1366,
+          704
+        ],
+        "dpr": 1,
+        "tier": "HIGH",
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "parallel": true,
+        "programs": 301,
+        "geometries": 744,
+        "textures": 204,
+        "calls": 719,
+        "triangles": 728913
+      },
+      {
+        "name": "telha",
+        "position": [
+          9,
+          8.8,
+          31
+        ],
+        "target": [
+          -9,
+          0.8,
+          12
+        ],
+        "fov": 38,
+        "zoom": 1,
+        "buffer": [
+          1366,
+          704
+        ],
+        "dpr": 1,
+        "tier": "HIGH",
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "parallel": true,
+        "programs": 301,
+        "geometries": 735,
+        "textures": 203,
+        "calls": 536,
+        "triangles": 493164
+      }
+    ],
+    "sectors": [
+      {
+        "position": [
+          -21.0509,
+          3.9,
+          16.9091
+        ],
+        "target": [
+          -14.0509,
+          0.3,
+          7.9091
+        ],
+        "dpr": 1,
+        "buffer": [
+          1366,
+          704
+        ],
+        "calls": 446,
+        "triangles": 688237,
+        "tier": "MEDIUM",
+        "health": "ready"
+      },
+      {
+        "position": [
+          -50.1673,
+          5.3,
+          15.2218
+        ],
+        "target": [
+          -58.1673,
+          0.3,
+          7.2218
+        ],
+        "dpr": 1,
+        "buffer": [
+          1366,
+          704
+        ],
+        "calls": 430,
+        "triangles": 624162,
+        "tier": "MEDIUM",
+        "health": "ready"
+      },
+      {
+        "position": [
+          47.8145,
+          5.3,
+          -19.8873
+        ],
+        "target": [
+          56.8145,
+          0.3,
+          -31.8873
+        ],
+        "dpr": 1,
+        "buffer": [
+          1366,
+          704
+        ],
+        "calls": 393,
+        "triangles": 701228,
+        "tier": "MEDIUM",
+        "health": "ready"
+      },
+      {
+        "position": [
+          7.7436,
+          6.3,
+          22.9455
+        ],
+        "target": [
+          3.7436,
+          0.3,
+          14.9455
+        ],
+        "dpr": 1,
+        "buffer": [
+          1366,
+          704
+        ],
+        "calls": 636,
+        "triangles": 861851,
+        "tier": "MEDIUM",
+        "health": "ready"
+      },
+      {
+        "position": [
+          -7.1719,
+          6.3,
+          8.3182
+        ],
+        "target": [
+          -13.1719,
+          0.3,
+          -0.6818
+        ],
+        "dpr": 1,
+        "buffer": [
+          1366,
+          704
+        ],
+        "calls": 232,
+        "triangles": 381887,
+        "tier": "MEDIUM",
+        "health": "ready"
+      },
+      {
+        "position": [
+          15.8,
+          4.3,
+          7.3273
+        ],
+        "target": [
+          10.8,
+          0.3,
+          0.3273
+        ],
+        "dpr": 1,
+        "buffer": [
+          1366,
+          704
+        ],
+        "calls": 350,
+        "triangles": 592277,
+        "tier": "MEDIUM",
+        "health": "ready"
+      }
+    ],
+    "pixels": [
+      {
+        "name": "brasilia",
+        "owners": [
+          {
+            "x": 530,
+            "y": 469,
+            "ancestry": [
+              "architecture-2026:B6"
+            ],
+            "material": "",
+            "type": "MeshStandardMaterial",
+            "texture": "park-natural-metal",
+            "color": "969e9c",
+            "mesh": "Mesh",
+            "repeat": [
+              1,
+              1
+            ],
+            "normal": [
+              1,
+              1
+            ],
+            "point": [
+              4.0253,
+              1.0249,
+              22.4484
+            ]
+          },
+          {
+            "x": 425,
+            "y": 410,
+            "ancestry": [
+              "architecture-2026:B5"
+            ],
+            "material": "",
+            "type": "MeshStandardMaterial",
+            "texture": "park-natural-metal",
+            "color": "a3aaa8",
+            "mesh": "Mesh",
+            "repeat": [
+              1,
+              1
+            ],
+            "normal": [
+              1,
+              1
+            ],
+            "point": [
+              1.519,
+              1.0386,
+              22.8789
+            ]
+          },
+          {
+            "x": 801,
+            "y": 350,
+            "ancestry": [],
+            "material": "",
+            "type": "MeshStandardMaterial",
+            "color": "ffffff",
+            "mesh": "Mesh",
+            "normal": [
+              1,
+              1
+            ],
+            "point": [
+              -1.9142,
+              0.13,
+              14.9961
+            ]
+          }
+        ]
+      },
+      {
+        "name": "fachada",
+        "owners": [
+          {
+            "x": 680,
+            "y": 400,
+            "ancestry": [
+              "architecture-2026:B6"
+            ],
+            "material": "",
+            "type": "MeshStandardMaterial",
+            "color": "696c6b",
+            "mesh": "Mesh",
+            "normal": [
+              1,
+              1
+            ],
+            "point": [
+              4.5302,
+              0.3288,
+              17.8033
+            ]
+          },
+          {
+            "x": 713,
+            "y": 655,
+            "ancestry": [],
+            "material": "",
+            "type": "MeshStandardMaterial",
+            "texture": "park-natural-asphalt",
+            "color": "616669",
+            "mesh": "Mesh",
+            "repeat": [
+              4.1667,
+              4.1667
+            ],
+            "normal": [
+              0.32,
+              0.32
+            ],
+            "point": [
+              5.7228,
+              0.032,
+              17.0586
+            ]
+          }
+        ]
+      },
+      {
+        "name": "cruzamento",
+        "owners": [
+          {
+            "x": 600,
+            "y": 420,
+            "ancestry": [],
+            "material": "",
+            "type": "MeshStandardMaterial",
+            "texture": "park-natural-asphalt",
+            "color": "616669",
+            "mesh": "Mesh",
+            "repeat": [
+              4.1667,
+              4.1667
+            ],
+            "normal": [
+              0.32,
+              0.32
+            ],
+            "point": [
+              13.132,
+              0.032,
+              16.9087
+            ]
+          },
+          {
+            "x": 742,
+            "y": 444,
+            "ancestry": [],
+            "material": "",
+            "type": "MeshStandardMaterial",
+            "texture": "park-natural-asphalt",
+            "color": "616669",
+            "mesh": "Mesh",
+            "repeat": [
+              4.1667,
+              4.1667
+            ],
+            "normal": [
+              0.32,
+              0.32
+            ],
+            "point": [
+              13.5945,
+              0.0345,
+              16.9939
+            ]
+          },
+          {
+            "x": 718,
+            "y": 590,
+            "ancestry": [],
+            "material": "",
+            "type": "MeshStandardMaterial",
+            "texture": "park-natural-asphalt",
+            "color": "616669",
+            "mesh": "Mesh",
+            "repeat": [
+              4.1667,
+              4.1667
+            ],
+            "normal": [
+              0.32,
+              0.32
+            ],
+            "point": [
+              13.5294,
+              0.0345,
+              17.5424
+            ]
+          },
+          {
+            "x": 656,
+            "y": 551,
+            "ancestry": [],
+            "material": "",
+            "type": "MeshStandardMaterial",
+            "texture": "park-natural-asphalt",
+            "color": "616669",
+            "mesh": "Mesh",
+            "repeat": [
+              4.1667,
+              4.1667
+            ],
+            "normal": [
+              0.32,
+              0.32
+            ],
+            "point": [
+              13.3461,
+              0.0345,
+              17.4171
+            ]
+          }
+        ]
+      },
+      {
+        "name": "torre",
+        "owners": [
+          {
+            "x": 300,
+            "y": 680,
+            "ancestry": [
+              "copas-arvores-comerciais",
+              "camada-arvores-comerciais",
+              "essential-vegetation"
+            ],
+            "material": "internal-small-leaf-diffuse",
+            "type": "MeshLambertMaterial",
+            "texture": "internal-irregular-small-leaf-spray",
+            "color": "ffffff",
+            "mesh": "Mesh",
+            "repeat": [
+              1,
+              1
+            ],
+            "normal": [
+              1,
+              1
+            ],
+            "point": [
+              -32.1972,
+              3.3955,
+              -28.6921
+            ]
+          },
+          {
+            "x": 454,
+            "y": 160,
+            "ancestry": [
+              "CommercialMapPhysicalSunriseSky"
+            ],
+            "material": "SkyShader",
+            "type": "ShaderMaterial",
+            "mesh": "Mesh",
+            "point": [
+              24997.7454,
+              2624.0567,
+              9233.0858
+            ]
+          },
+          {
+            "x": 754,
+            "y": 593,
+            "ancestry": [],
+            "material": "",
+            "type": "MeshStandardMaterial",
+            "color": "bbb9b1",
+            "mesh": "Mesh",
+            "normal": [
+              1,
+              1
+            ],
+            "point": [
+              -27.2367,
+              1.2148,
+              -15.7553
+            ]
+          },
+          {
+            "x": 76,
+            "y": 439,
+            "ancestry": [],
+            "material": "",
+            "type": "MeshStandardMaterial",
+            "color": "ffffff",
+            "mesh": "Mesh",
+            "normal": [
+              1,
+              1
+            ],
+            "point": [
+              19.5875,
+              0.13,
+              -30.1235
+            ]
+          }
+        ]
+      },
+      {
+        "name": "telha",
+        "owners": [
+          {
+            "x": 238,
+            "y": 572,
+            "ancestry": [
+              "architecture-2026:B3"
+            ],
+            "material": "",
+            "type": "MeshStandardMaterial",
+            "texture": "pavilion-2026-shared-brick",
+            "color": "a9604c",
+            "mesh": "Mesh",
+            "repeat": [
+              1,
+              1
+            ],
+            "normal": [
+              1,
+              1
+            ],
+            "point": [
+              -8.7881,
+              0.5335,
+              24.1625
+            ]
+          },
+          {
+            "x": 110,
+            "y": 468,
+            "ancestry": [],
+            "material": "",
+            "type": "MeshStandardMaterial",
+            "color": "b5b5ae",
+            "mesh": "Mesh",
+            "normal": [
+              1,
+              1
+            ],
+            "point": [
+              -16.3001,
+              0.6187,
+              23.8504
+            ]
+          },
+          {
+            "x": 1040,
+            "y": 496,
+            "ancestry": [],
+            "material": "",
+            "type": "MeshStandardMaterial",
+            "color": "ffffff",
+            "mesh": "Mesh",
+            "normal": [
+              1,
+              1
+            ],
+            "point": [
+              -0.1731,
+              0.13,
+              9.3266
+            ]
+          },
+          {
+            "x": 544,
+            "y": 321,
+            "ancestry": [
+              "copas-arvores-comerciais",
+              "camada-arvores-comerciais",
+              "essential-vegetation"
+            ],
+            "material": "internal-small-leaf-diffuse",
+            "type": "MeshLambertMaterial",
+            "texture": "internal-irregular-small-leaf-spray",
+            "color": "ffffff",
+            "mesh": "Mesh",
+            "repeat": [
+              1,
+              1
+            ],
+            "normal": [
+              1,
+              1
+            ],
+            "point": [
+              -10.8287,
+              3.5955,
+              15.1274
+            ]
+          },
+          {
+            "x": 111,
+            "y": 92,
+            "ancestry": [
+              "CommercialMapPhysicalSunriseSky"
+            ],
+            "material": "SkyShader",
+            "type": "ShaderMaterial",
+            "mesh": "Mesh",
+            "point": [
+              -25002.2546,
+              247.9346,
+              -8324.1306
+            ]
+          },
+          {
+            "x": 634,
+            "y": 558,
+            "ancestry": [
+              "architecture-2026:B4"
+            ],
+            "material": "",
+            "type": "MeshStandardMaterial",
+            "texture": "park-natural-metal",
+            "color": "a9aeab",
+            "mesh": "Mesh",
+            "repeat": [
+              1,
+              1
+            ],
+            "normal": [
+              1,
+              1
+            ],
+            "point": [
+              -3.1673,
+              1.0162,
+              19.4327
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "traceMs": {
+    "commercial-map:review-pointer": [
+      0.0
+    ],
+    "DrawFrame": [
+      1.115,
+      18.758
+    ],
+    "Display::DrawAndSwap": [
+      1.149,
+      18.785
+    ],
+    "Display::FrameDisplayed": [
+      1.624,
+      19.254
+    ],
+    "commercial-map:review-matrix-drawn": [
+      7.91
+    ],
+    "commercial-map:review-response": [
+      26.336
+    ]
+  },
+  "touch": [
+    {
+      "name": "area-util",
+      "ok": true
+    },
+    {
+      "name": "gesto-e-rotacao",
+      "ok": true
+    },
+    {
+      "name": "atualizar-lote",
+      "ok": true
+    },
+    {
+      "name": "pavilhao-B8-1",
+      "ok": true
+    }
+  ],
+  "slow-import": [
+    {
+      "name": "lista-enquanto-renderer-pendente",
+      "ok": true
+    },
+    {
+      "name": "area-util",
+      "ok": true
+    }
+  ],
+  "fallback": [
+    {
+      "name": "lista-sem-webgl",
+      "ok": true
+    },
+    {
+      "name": "gestao-anonima",
+      "ok": true
+    },
+    {
+      "name": "inventario-503",
+      "ok": true
+    },
+    {
+      "name": "inventario-403",
+      "ok": true
+    }
+  ],
+  "publicSmoke": {
+    "contextRestoration": {
+      "restored": true,
+      "sameCanvas": true,
+      "health": {
+        "status": "ready",
+        "path": "direct",
+        "presentedFrames": 81,
+        "contextLosses": 1,
+        "lastErrorCode": null
+      },
+      "ready": true
+    },
+    "dedicatedCessionColors": true,
+    "noWebGL": true,
+    "race": true,
+    "networkFallback": true,
+    "unpublished": true,
+    "pick": {
+      "desktop": {
+        "exporural": 58.6,
+        "industria-comercio-servicos-externo": 43.5,
+        "espaco-automovel": 55
+      },
+      "celular": {
+        "exporural": 82.1,
+        "industria-comercio-servicos-externo": 46.3,
+        "espaco-automovel": 62.3
+      }
+    }
+  },
+  "webkit": {
+    "engine": "26.5",
+    "environment": "Playwright WebKit mobile emulation on Mac M5; local production, synthetic anonymous RPC",
+    "errors": [],
+    "views": [
+      {
+        "viewport": [
+          390,
+          844
+        ],
+        "contentWidth": 390,
+        "canvas": [
+          390,
+          737.9844
+        ],
+        "dpr": 1,
+        "health": {
+          "status": "ready",
+          "path": "direct",
+          "presentedFrames": 6,
+          "contextLosses": 0,
+          "lastErrorCode": null
+        }
+      },
+      {
+        "viewport": [
+          844,
+          390
+        ],
+        "contentWidth": 844,
+        "canvas": [
+          844,
+          311
+        ],
+        "dpr": 1,
+        "health": {
+          "status": "ready",
+          "path": "direct",
+          "presentedFrames": 6,
+          "contextLosses": 0,
+          "lastErrorCode": null
+        }
+      }
+    ],
+    "exteriorTap": true,
+    "interiorTap": true,
+    "back": true
+  },
+  "weather": {
+    "browser": "158.0.8127.108",
+    "views": {
+      "memorial-antes": {
+        "position": [
+          -29.4382,
+          1.5,
+          11.5327
+        ],
+        "target": [
+          -26.1382,
+          0,
+          7.8327
+        ],
+        "trees": true,
+        "treeGroups": 2,
+        "power": true,
+        "lunar": true,
+        "apollo": true,
+        "marker": {
+          "color": "f3f1e9",
+          "uniformColor": "f3f1e9",
+          "map": "",
+          "width": 512,
+          "height": 1024,
+          "textureUploaded": true,
+          "probe": [
+            215,
+            217,
+            212,
+            255
+          ],
+          "receivesShadows": false
+        },
+        "treeCasterBatches": 5,
+        "hydrology": false,
+        "profile": "warm-natural",
+        "phase": "complete",
+        "sequence": 1,
+        "startedAt": null,
+        "progress": 1,
+        "rain": 0,
+        "night": 0,
+        "sun": 2.2632,
+        "sunColor": "ffe6be",
+        "positionSun": [
+          -3.09,
+          84.9953,
+          -191.2857
+        ],
+        "fog": "adc7ce",
+        "health": {
+          "status": "ready",
+          "path": "direct",
+          "presentedFrames": 663,
+          "contextLosses": 0,
+          "lastErrorCode": null
+        }
+      },
+      "dia": {
+        "position": [
+          9,
+          8.8,
+          31
+        ],
+        "target": [
+          -9,
+          0.8,
+          12
+        ],
+        "trees": true,
+        "treeGroups": 2,
+        "power": true,
+        "lunar": true,
+        "apollo": true,
+        "marker": {
+          "color": "f3f1e9",
+          "uniformColor": "f3f1e9",
+          "map": "",
+          "width": 512,
+          "height": 1024,
+          "textureUploaded": true,
+          "probe": [
+            215,
+            217,
+            212,
+            255
+          ],
+          "receivesShadows": false
+        },
+        "treeCasterBatches": 5,
+        "hydrology": false,
+        "profile": "warm-natural",
+        "phase": "complete",
+        "sequence": 1,
+        "startedAt": null,
+        "progress": 1,
+        "rain": 0,
+        "night": 0,
+        "sun": 2.2632,
+        "sunColor": "ffe6be",
+        "positionSun": [
+          -3.09,
+          84.9953,
+          -191.2857
+        ],
+        "fog": "adc7ce",
+        "health": {
+          "status": "ready",
+          "path": "direct",
+          "presentedFrames": 663,
+          "contextLosses": 0,
+          "lastErrorCode": null
+        }
+      },
+      "chuva": {
+        "position": [
+          9,
+          8.8,
+          31
+        ],
+        "target": [
+          -9,
+          0.8,
+          12
+        ],
+        "trees": true,
+        "treeGroups": 2,
+        "power": true,
+        "lunar": true,
+        "apollo": true,
+        "marker": {
+          "color": "e1dfd8",
+          "uniformColor": "e1dfd8",
+          "map": "",
+          "width": 512,
+          "height": 1024,
+          "textureUploaded": true,
+          "probe": [
+            215,
+            217,
+            212,
+            255
+          ],
+          "receivesShadows": false
+        },
+        "treeCasterBatches": 5,
+        "hydrology": false,
+        "profile": "warm-natural",
+        "phase": "complete",
+        "sequence": 1,
+        "startedAt": null,
+        "progress": 1,
+        "rain": 1,
+        "night": 0,
+        "sun": 0.738,
+        "sunColor": "ffd7a0",
+        "positionSun": [
+          -3.09,
+          84.9953,
+          -191.2857
+        ],
+        "fog": "96adb7",
+        "health": {
+          "status": "ready",
+          "path": "direct",
+          "presentedFrames": 763,
+          "contextLosses": 0,
+          "lastErrorCode": null
+        }
+      },
+      "arvore-lunar": {
+        "position": [
+          -29.4382,
+          1.5,
+          11.5327
+        ],
+        "target": [
+          -26.1382,
+          0,
+          7.8327
+        ],
+        "trees": true,
+        "treeGroups": 2,
+        "power": true,
+        "lunar": true,
+        "apollo": true,
+        "marker": {
+          "color": "f3f1e9",
+          "uniformColor": "f3f1e9",
+          "map": "",
+          "width": 512,
+          "height": 1024,
+          "textureUploaded": true,
+          "probe": [
+            215,
+            217,
+            212,
+            255
+          ],
+          "receivesShadows": false
+        },
+        "treeCasterBatches": 5,
+        "hydrology": false,
+        "profile": "warm-natural",
+        "phase": "complete",
+        "sequence": 1,
+        "startedAt": null,
+        "progress": 1,
+        "rain": 0,
+        "night": 0,
+        "sun": 2.2632,
+        "sunColor": "ffe6be",
+        "positionSun": [
+          -3.09,
+          84.9953,
+          -191.2857
+        ],
+        "fog": "adc7ce",
+        "health": {
+          "status": "ready",
+          "path": "direct",
+          "presentedFrames": 884,
+          "contextLosses": 0,
+          "lastErrorCode": null
+        }
+      },
+      "arvores-ocultas": {
+        "position": [
+          -29.4382,
+          1.5,
+          11.5327
+        ],
+        "target": [
+          -26.1382,
+          0,
+          7.8327
+        ],
+        "trees": false,
+        "treeGroups": 0,
+        "power": false,
+        "lunar": false,
+        "apollo": true,
+        "marker": {
+          "color": "f3f1e9",
+          "uniformColor": "f3f1e9",
+          "map": "",
+          "width": 512,
+          "height": 1024,
+          "textureUploaded": true,
+          "probe": [
+            215,
+            217,
+            212,
+            255
+          ],
+          "receivesShadows": false
+        },
+        "treeCasterBatches": 0,
+        "hydrology": false,
+        "profile": "warm-natural",
+        "phase": "complete",
+        "sequence": 1,
+        "startedAt": null,
+        "progress": 1,
+        "rain": 0,
+        "night": 0,
+        "sun": 2.2632,
+        "sunColor": "ffe6be",
+        "positionSun": [
+          -3.09,
+          84.9953,
+          -191.2857
+        ],
+        "fog": "adc7ce",
+        "health": {
+          "status": "ready",
+          "path": "direct",
+          "presentedFrames": 1127,
+          "contextLosses": 0,
+          "lastErrorCode": null
+        }
+      },
+      "hidrologia": {
+        "position": [
+          9,
+          8.8,
+          31
+        ],
+        "target": [
+          -9,
+          0.8,
+          12
+        ],
+        "trees": true,
+        "treeGroups": 0,
+        "power": false,
+        "lunar": true,
+        "apollo": true,
+        "marker": {
+          "color": "eaede4",
+          "uniformColor": "eaede4",
+          "map": "",
+          "width": 512,
+          "height": 1024,
+          "textureUploaded": true,
+          "probe": [
+            215,
+            217,
+            212,
+            255
+          ],
+          "receivesShadows": false
+        },
+        "treeCasterBatches": 0,
+        "hydrology": true,
+        "profile": "warm-natural",
+        "phase": "complete",
+        "sequence": 1,
+        "startedAt": null,
+        "progress": 1,
+        "rain": 0,
+        "night": 0,
+        "sun": 2.08,
+        "sunColor": "ffd7a0",
+        "positionSun": [
+          -3.09,
+          84.9953,
+          -191.2857
+        ],
+        "fog": "b2d1d6",
+        "health": {
+          "status": "ready",
+          "path": "direct",
+          "presentedFrames": 1218,
+          "contextLosses": 0,
+          "lastErrorCode": null
+        }
+      },
+      "amanhecer": {
+        "position": [
+          -49,
+          10.1,
+          -32
+        ],
+        "target": [
+          1,
+          1.4,
+          0
+        ],
+        "trees": true,
+        "treeGroups": 2,
+        "power": true,
+        "lunar": true,
+        "apollo": true,
+        "marker": {
+          "color": "f3f1e9",
+          "uniformColor": "f3f1e9",
+          "map": "",
+          "width": 512,
+          "height": 1024,
+          "textureUploaded": true,
+          "probe": [
+            215,
+            217,
+            212,
+            255
+          ],
+          "receivesShadows": false
+        },
+        "treeCasterBatches": 5,
+        "hydrology": false,
+        "profile": "warm-natural",
+        "phase": "running",
+        "sequence": 2,
+        "startedAt": 38730.4,
+        "progress": 0.0705,
+        "rain": 0,
+        "night": 0,
+        "sun": 0.0589,
+        "sunColor": "ffd8a2",
+        "positionSun": [
+          -3.09,
+          4.1347,
+          -209.3112
+        ],
+        "fog": "bbccd1",
+        "health": {
+          "status": "ready",
+          "path": "direct",
+          "presentedFrames": 1357,
+          "contextLosses": 0,
+          "lastErrorCode": null
+        }
+      }
+    },
+    "errors": [],
+    "revision": "07a7a6c4e53352d8ecafe9b19d625b260c7c96d3",
+    "secondRainCycle": {
+      "wet": {
+        "color": "e1dfd8",
+        "uniformColor": "e1dfd8",
+        "map": "",
+        "width": 512,
+        "height": 1024,
+        "textureUploaded": true,
+        "probe": [
+          215,
+          217,
+          212,
+          255
+        ],
+        "receivesShadows": false
+      },
+      "dry": {
+        "color": "f3f1e9",
+        "uniformColor": "f3f1e9",
+        "map": "",
+        "width": 512,
+        "height": 1024,
+        "textureUploaded": true,
+        "probe": [
+          215,
+          217,
+          212,
+          255
+        ],
+        "receivesShadows": false
+      }
+    },
+    "classicDuringSunrise": {
+      "position": [
+        -49,
+        10.1,
+        -32
+      ],
+      "target": [
+        1,
+        1.4,
+        0
+      ],
+      "trees": true,
+      "treeGroups": 2,
+      "power": true,
+      "lunar": true,
+      "apollo": true,
+      "marker": {
+        "color": "f3f1e9",
+        "uniformColor": "f3f1e9",
+        "map": "",
+        "width": 512,
+        "height": 1024,
+        "textureUploaded": true,
+        "probe": [
+          215,
+          217,
+          212,
+          255
+        ],
+        "receivesShadows": false
+      },
+      "treeCasterBatches": 5,
+      "hydrology": false,
+      "profile": "classic",
+      "phase": "running",
+      "sequence": 2,
+      "startedAt": 38730.4,
+      "progress": 0.0824,
+      "rain": 0,
+      "night": 0,
+      "sun": 0.0847,
+      "sunColor": "ffd7a0",
+      "positionSun": [
+        -3.09,
+        5.2058,
+        -209.2872
+      ],
+      "fog": "bcccd1",
+      "health": {
+        "status": "ready",
+        "path": "direct",
+        "presentedFrames": 1357,
+        "contextLosses": 0,
+        "lastErrorCode": null
+      }
+    },
+    "afterAppearanceSwitch": {
+      "position": [
+        -49,
+        10.1,
+        -32
+      ],
+      "target": [
+        1,
+        1.4,
+        0
+      ],
+      "trees": true,
+      "treeGroups": 2,
+      "power": true,
+      "lunar": true,
+      "apollo": true,
+      "marker": {
+        "color": "f3f1e9",
+        "uniformColor": "f3f1e9",
+        "map": "",
+        "width": 512,
+        "height": 1024,
+        "textureUploaded": true,
+        "probe": [
+          215,
+          217,
+          212,
+          255
+        ],
+        "receivesShadows": false
+      },
+      "treeCasterBatches": 5,
+      "hydrology": false,
+      "profile": "warm-natural",
+      "phase": "running",
+      "sequence": 2,
+      "startedAt": 38730.4,
+      "progress": 0.0848,
+      "rain": 0,
+      "night": 0,
+      "sun": 0.0895,
+      "sunColor": "ffd8a3",
+      "positionSun": [
+        -3.09,
+        5.4185,
+        -209.2818
+      ],
+      "fog": "bbccd1",
+      "health": {
+        "status": "ready",
+        "path": "direct",
+        "presentedFrames": 1357,
+        "contextLosses": 0,
+        "lastErrorCode": null
+      }
+    }
+  },
+  "metalFallback": {
+    "early": null,
+    "errors": [
+      "Failed to load resource: net::ERR_FAILED",
+      "Failed to load resource: net::ERR_FAILED",
+      "Failed to load resource: net::ERR_FAILED",
+      "Failed to load resource: net::ERR_FAILED"
+    ],
+    "health": {
+      "status": "ready",
+      "path": "post",
+      "presentedFrames": 1289,
+      "contextLosses": 0,
+      "lastErrorCode": null
+    }
+  },
+  "firstThirdPerson": {
+    "first": {
+      "active": true,
+      "sampledFrames": 288,
+      "totalSampledFrames": 288
+    },
+    "third": {
+      "active": true,
+      "sampledFrames": 1277,
+      "totalSampledFrames": 1277
+    }
+  },
+  "food": [
+    {
+      "input": "Clique",
+      "code": "GAST-J-01"
+    },
+    {
+      "input": "Clique",
+      "code": "GAST-J-02"
+    },
+    {
+      "input": "Clique",
+      "code": "GAST-J-03"
+    },
+    {
+      "input": "Clique",
+      "code": "GAST-B1-01"
+    },
+    {
+      "input": "Clique",
+      "code": "GAST-B3-01"
+    },
+    {
+      "input": "Clique",
+      "code": "GAST-D1-03"
+    },
+    {
+      "input": "Clique",
+      "code": "GAST-ARVOREDO-02"
+    },
+    {
+      "input": "Clique",
+      "code": "GAST-D5-01"
+    },
+    {
+      "input": "Toque",
+      "code": "GAST-J-01"
+    },
+    {
+      "input": "Toque",
+      "code": "GAST-J-02"
+    },
+    {
+      "input": "Toque",
+      "code": "GAST-J-03"
+    },
+    {
+      "input": "Toque",
+      "code": "GAST-B1-01"
+    },
+    {
+      "input": "Toque",
+      "code": "GAST-B3-01"
+    },
+    {
+      "input": "Toque",
+      "code": "GAST-D1-03"
+    },
+    {
+      "input": "Toque",
+      "code": "GAST-ARVOREDO-02"
+    },
+    {
+      "input": "Toque",
+      "code": "GAST-D5-01"
+    }
+  ],
+  "cessions": [
+    "Consultando Q-R-69",
+    "Consultando Q-R-70",
+    "Consultando Q-R-71",
+    "Consultando Q-R-72",
+    "Desktop 4 ícones, identidade, retorno da câmera e recarga conferidos.",
+    "Consultando Q-R-69",
+    "Consultando Q-R-70",
+    "Consultando Q-R-71",
+    "Consultando Q-R-72",
+    "Celular 4 ícones, identidade, retorno da câmera e recarga conferidos."
+  ]
+}
