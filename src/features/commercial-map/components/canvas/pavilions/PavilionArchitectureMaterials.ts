@@ -158,21 +158,23 @@ function installRecessedGlass(glass: THREE.MeshStandardMaterial) {
     upstream.call(this, shader, renderer);
     shader.vertexShader = 'varying vec4 vPaneDistance;\n' + shader.vertexShader.replace('#include <uv_vertex>', `
       #include <uv_vertex>
-      vPaneDistance = vec4(1.0);
+      vPaneDistance = vec4(0.0);
       #ifdef USE_INSTANCING
         float width = abs(normal.x) > .5 ? length(instanceMatrix[2].xyz) : length(instanceMatrix[0].xyz);
         vPaneDistance = vec4(uv, vec2(width, length(instanceMatrix[1].xyz)));
       #endif`);
     shader.fragmentShader = 'varying vec4 vPaneDistance;\n' + shader.fragmentShader.replace('#include <aomap_fragment>', `
       #include <aomap_fragment>
-      #ifdef USE_INSTANCING
+      // In r170 only the vertex stage receives USE_INSTANCING. A zero
+      // width leaves ordinary (non-instanced) glass untouched.
+      if (vPaneDistance.z > 0.0) {
         vec2 edge = (.5 - abs(vPaneDistance.xy - .5)) * vPaneDistance.zw;
         float shade = smoothstep(.0, .03, min(edge.x, edge.y));
         reflectedLight.indirectDiffuse *= mix(.52, .90, shade);
         reflectedLight.indirectSpecular *= mix(.84, 1.65, shade);
-      #endif`);
+      }`);
   };
-  glass.customProgramCacheKey = () => key + '|pavilion-glass-reveal-r170-v1';
+  glass.customProgramCacheKey = () => key + '|pavilion-glass-reveal-r170-v2';
   glass.needsUpdate = true;
 }
 
