@@ -25,6 +25,7 @@ import {
 } from 'postprocessing';
 import * as THREE from 'three';
 import { COMMERCIAL_MAP_GROUND_ELEVATION } from '../../constants';
+import { groundNoiseForMaterial } from './groundNoiseTexture';
 import { useWarmParkTexture } from './warmParkTextures';
 import { setParkGroundAppearance } from './parkGroundAppearance';
 import { applyInteriorGroundMaterial } from './interiorGroundMaterial';
@@ -105,7 +106,7 @@ const CLASSIC_DAYLIGHT = {
 const NATURAL_DAYLIGHT = {
   sun: new THREE.Color('#ffe6be'),
   horizon: new THREE.Color('#adc7ce'),
-  upper: new THREE.Color('#80afc9'),
+  upper: new THREE.Color('#4d97ce'),
   skyFill: new THREE.Color('#cbdde8'),
   groundFill: new THREE.Color('#788169'),
 };
@@ -161,7 +162,8 @@ function createReflectionTexture(
   context.fillRect(0, 0, canvas.width, canvas.height);
 
   const longitude = Math.atan2(sunDirection.z, sunDirection.x);
-  const sunX = ((longitude / (Math.PI * 2)) + 1) % 1 * canvas.width;
+  // Follow equirectUv() in r170, including the half-turn offset.
+  const sunX = (longitude / (Math.PI * 2) + 0.5) * canvas.width;
   const sunY = canvas.height * (0.5 - Math.asin(sunDirection.y) / Math.PI);
   const sunRadius = canvas.width * 0.085;
   const sunGlow = context.createRadialGradient(sunX, sunY, 0, sunX, sunY, sunRadius);
@@ -216,6 +218,7 @@ function createSky(
   material.uniforms.finalSunriseUpper = { value: new THREE.Color(sunrise.colors.finalUpper) };
   material.uniforms.finalSunriseHorizon = { value: new THREE.Color(sunrise.colors.finalHorizon) };
   material.uniforms.finalSunriseHorizonCool = { value: new THREE.Color(sunrise.colors.finalHorizonCool) };
+  material.uniforms.cloudNoise = { value: groundNoiseForMaterial(material) };
   material.uniforms.authoredCloudCool = { value: new THREE.Color(palette.cloud) };
   material.uniforms.authoredCloudShade = { value: new THREE.Color(palette.cloudShade) };
   material.uniforms.authoredCloudWarm = { value: new THREE.Color(sunrise.colors.warmCloud) };
@@ -244,6 +247,7 @@ function createSky(
       uniform vec3 finalSunriseUpper;
       uniform vec3 finalSunriseHorizon;
       uniform vec3 finalSunriseHorizonCool;
+      uniform sampler2D cloudNoise;
       uniform vec3 authoredCloudCool;
       uniform vec3 authoredCloudShade;
       uniform vec3 authoredCloudWarm;
@@ -304,26 +308,27 @@ function createSky(
       vec3 authoredSky = mix(preGradient, finalGradient, sunriseProgress);
       vec3 balancedPhysicalSky = retColor
         / (vec3(1.0) + max(retColor, vec3(0.0)) * 0.48);
-      vec3 composedSky = mix(balancedPhysicalSky, authoredSky, 0.92);
-      float cloudBand = smoothstep(0.018, 0.055, altitude)
-        * (1.0 - smoothstep(0.22, 0.39, altitude));
-      float cloudAzimuth = atan(direction.z, direction.x);
-      float cloudStreakA = sin(cloudAzimuth * 7.0 + altitude * 31.0);
-      float cloudStreakB = sin(cloudAzimuth * 13.0 - altitude * 47.0 + 1.7);
-      float cloudStreakC = sin(cloudAzimuth * 3.0 + altitude * 19.0 - 0.8);
-      float cloudField = cloudStreakA * 0.46 + cloudStreakB * 0.34 + cloudStreakC * 0.2;
-      float cloudDensity = smoothstep(0.28, 0.72, cloudField)
-        * cloudBand
-        * authoredCloudOpacity;
-      vec2 horizonDirection = normalize(direction.xz + vec2(0.0001));
+      // Preserve the fog seam and the authored colours at dawn. The projected
+      // cloud plane is continuous across the azimuth seam and at the zenith.
+      float skyRelief = smoothstep(0.006, 0.19, altitude) * sunriseProgress;
+      vec3 composedSky = mix(balancedPhysicalSky, authoredSky, 0.92 - 0.26 * skyRelief);
+      // The low camera sees mostly the first ten degrees above the horizon.
+      // Increase blue separation there, without tinting the fog or the terrain.
+      composedSky = mix(composedSky, finalSunriseUpper, 0.68 * skyRelief * (1.0 - smoothstep(0.22, 0.54, altitude)));
+      float cloudBand = smoothstep(0.012, 0.097, altitude);
+      vec2 cloudUv = direction.xz / (max(0.0, altitude) + 0.18) * 0.012;
       vec2 solarDirection = normalize(vSunDirection.xz + vec2(0.0001));
-      float solarAlignment = pow(max(dot(horizonDirection, solarDirection), 0.0), 5.0);
-      vec3 cloudColor = mix(authoredCloudShade, authoredCloudCool, 0.68 + altitude * 0.55);
-      cloudColor = mix(
-        cloudColor,
-        authoredCloudWarm,
-        sunriseProgress * solarAlignment * 0.72
-      );
+      float body = texture2D(cloudNoise, cloudUv).r;
+      float fringe = texture2D(cloudNoise, cloudUv * 3.7 + 0.24).r;
+      float wisps = texture2D(cloudNoise, cloudUv * 12.3).r;
+      float cloudField = body * 0.62 + fringe * 0.26 + wisps * 0.12;
+      float cloudDensity = smoothstep(0.57, 0.75, cloudField)
+        * cloudBand * min(0.94, authoredCloudOpacity * (1.3 + sunriseProgress * 1.4));
+      float sunward = texture2D(cloudNoise, cloudUv + solarDirection * 0.0009).r;
+      float rim = clamp(0.38 + 2.15 * (body - sunward) + 0.27 * fringe, 0.0, 1.0);
+      float solarAlignment = pow(max(dot(direction, vSunDirection), 0.0), 5.0);
+      vec3 cloudColor = mix(authoredCloudShade * 0.74, authoredCloudCool * 1.45, rim);
+      cloudColor = mix(cloudColor, authoredCloudWarm, (1.0 - sunriseProgress) * solarAlignment * 0.72);
       composedSky = mix(composedSky, cloudColor, cloudDensity);
       vec3 lowerHorizon = mix(
         authoredGroundFar,
@@ -347,8 +352,7 @@ function createSky(
       }
       // Cloud coverage and horizon haze are part of the existing sky program.
       // Fixed world-space cloud coordinates keep weather stable during orbit.
-      float rainCloud = sin(cloudAzimuth * 5.0 + altitude * 16.0) * .12
-        + sin(cloudAzimuth * 11.0 - altitude * 23.0) * .055;
+      float rainCloud = (cloudField - 0.5) * .38;
       vec3 rainSky = mix(vec3(.42,.49,.54), vec3(.20,.27,.33), smoothstep(0.0,.8,skyHeight));
       rainSky += rainCloud * smoothstep(-.05,.2,altitude);
       rainSky = mix(rainSky, vec3(.035,.050,.074) + rainCloud * .08, nightBlend);
@@ -358,7 +362,7 @@ function createSky(
       gl_FragColor = vec4(max(composedSky + dither / 720.0, vec3(0.0)), 1.0);`,
     );
   // Mode changes uniforms only; both palettes intentionally share one program.
-  material.customProgramCacheKey = () => 'commercial-map-camera-safe-sunrise-sky-v7-weather';
+  material.customProgramCacheKey = () => 'commercial-map-camera-safe-sunrise-sky-v8-directional';
   material.needsUpdate = true;
   return sky;
 }

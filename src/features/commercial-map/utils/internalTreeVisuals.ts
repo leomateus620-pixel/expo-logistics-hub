@@ -64,6 +64,19 @@ export function createInternalFoliageMaterial(atlas: THREE.Texture, vertexColors
     depthWrite: true,
   });
   material.forceSinglePass = true;
+  // r170 supplies both vectors in view space. Scale transmission by the
+  // existing directional light, including its fade through rain and night.
+  material.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>', `
+      #include <lights_fragment_end>
+      #if NUM_DIR_LIGHTS > 0
+        float alignment = max(0.0, dot(normalize(vViewPosition), -directionalLights[0].direction));
+        float transmission = alignment * alignment * alignment;
+        reflectedLight.indirectDiffuse += diffuseColor.rgb * directionalLights[0].color
+          * transmission * 0.095;
+      #endif`);
+  };
+  material.customProgramCacheKey = () => 'park-leaf-lambert-r170-transmission-v1';
   return material;
 }
 
@@ -156,10 +169,16 @@ export function createInternalLeafLobe(sprayCount = 40, sprayScale = 1) {
     const length = (.56 + random() * .2) * sprayScale, width = length * (.8 + random() * .22);
     const mirror = random() > .5;
     for (const [u,v] of [[0,0],[1,0],[0,1],[1,0],[1,1],[0,1]]) {
-      const vertex = center.clone().addScaledVector(right, (u-.5)*width).addScaledVector(up, (v-.5)*length);
+      // The outer 6% contains no leaf at mip 0. Trim geometry and UVs
+      // together so the projected leaves and their spacing stay unchanged.
+      const du = (u - .5) * .88, dv = (v - .5) * .88;
+      const vertex = center.clone().addScaledVector(right, du * width).addScaledVector(up, dv * length);
       p.push(vertex.x, vertex.y, vertex.z);
-      const shadingNormal = center.clone().setY(center.y * .45 + .55).normalize();
-      n.push(shadingNormal.x, shadingNormal.y, shadingNormal.z); uv.push(mirror ? 1-u : u,v);
+      // A curved spray, with diffuse sky fill on its lower rim.
+      const shadingNormal = vertex.clone().lerp(center, .35).multiplyScalar(.85);
+      shadingNormal.y = shadingNormal.y * .72 + .46;
+      shadingNormal.normalize();
+      n.push(shadingNormal.x, shadingNormal.y, shadingNormal.z); uv.push(.5 + (mirror ? -du : du), .5 + dv);
     }
   }
   const geometry = new THREE.BufferGeometry();

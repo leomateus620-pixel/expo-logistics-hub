@@ -5,7 +5,7 @@ import * as THREE from 'three';
  * stable while the generated GLSL remains identical: profiles differ only by
  * uniforms so every park surface shares one compiled program.
  */
-export const PARK_SURFACE_PROGRAM_CACHE_KEY = 'commercial-map-park-surface-r170-v1-grain-contact';
+export const PARK_SURFACE_PROGRAM_CACHE_KEY = 'commercial-map-park-surface-r170-v2-resolved-asphalt';
 
 export type ParkSurfaceKind = 'asphalt' | 'concrete' | 'lot' | 'roof' | 'metal' | 'volume';
 
@@ -63,9 +63,9 @@ export const PARK_SURFACE_PROFILES: Readonly<Record<ParkSurfaceKind, Readonly<Re
     asphalt: Object.freeze({
       ...PARK_SURFACE_DEFAULTS,
       grainFrequency: 22,
-      grainStrength: 0.18,
-      roughnessVariation: 0.09,
-      normalStrength: 0.38,
+      grainStrength: 0.13,
+      roughnessVariation: 0.07,
+      normalStrength: 0.28,
     }),
     concrete: Object.freeze({
       ...PARK_SURFACE_DEFAULTS,
@@ -300,6 +300,8 @@ metalnessFactor = clamp(
 );`;
 
 const FRAGMENT_NORMAL = `#include <normal_fragment_maps>
+// Don't apply a second, camera-space perturbation over a tangent normal map.
+#ifndef USE_NORMALMAP
 if (uParkNormalStrength > 0.0 && parkSurfaceDetailFade > 0.0) {
   float parkSurfaceNx = parkSurfaceNoise(parkSurfaceCoord + vec2(0.17, 0.0));
   float parkSurfaceNz = parkSurfaceNoise(parkSurfaceCoord + vec2(0.0, 0.17));
@@ -310,6 +312,7 @@ if (uParkNormalStrength > 0.0 && parkSurfaceDetailFade > 0.0) {
   );
   normal = normalize(normal + parkSurfaceGrit * uParkNormalStrength * parkSurfaceDetailFade);
 }
+#endif
 `;
 
 const FRAGMENT_CONTACT = `vec3 totalDiffuse = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;

@@ -8,6 +8,7 @@ const paths = {
   grass: '/maps/materials/warm-grass-v2.webp',
   woodland: '/maps/materials/warm-woodland-v1.webp',
   metal: '/maps/materials/warm-metal-v1.webp',
+  asphalt: '/maps/materials/park-asphalt-v1.webp',
   interiorFloor: '/maps/materials/warm-interior-floor-v1.webp',
   cover: '/maps/materials/woodland-cover-v2.png',
 } as const;
@@ -65,6 +66,9 @@ function subscribe(gl: THREE.WebGLRenderer, kind: Kind, changed: (t: THREE.Textu
           texture.name = 'park-natural-' + kind;
           texture.colorSpace = kind === 'cover' ? THREE.NoColorSpace : THREE.SRGBColorSpace;
           texture.wrapS = texture.wrapT = kind === 'cover' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
+          // Only the albedo uses the 1.60 m scan. The macro normal and
+          // roughness retain their own matrix, as do the rear road ribbons.
+          if (kind === 'asphalt') texture.repeat.setScalar(1 / (1.6 * 0.15));
           texture.minFilter = THREE.LinearMipmapLinearFilter;
           texture.anisotropy = Math.min(4, gl.capabilities.getMaxAnisotropy());
           const started = performance.now();
