@@ -1,12 +1,17 @@
 import assert from 'node:assert/strict';
 import { mkdir, readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH || 'playwright');
 const inventory = JSON.parse(await readFile(new URL('./inventory-2028.json', import.meta.url), 'utf8'));
 const submitInFixture = process.argv.includes('--register-in-disposable-db');
+const mapOnly = process.argv.includes('--map-only');
 const stage = inventory.filter((lot) => lot.block === 'R');
-const output = new URL('../../docs/validation/cessions-2028/', import.meta.url);
+const output = process.env.CESSION_QA_OUTPUT
+  ? pathToFileURL(resolve(process.env.CESSION_QA_OUTPUT) + '/')
+  : new URL('../../docs/validation/cessions-2028/', import.meta.url);
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({
   channel: 'chrome',
@@ -26,7 +31,7 @@ try {
     const ready = () =>
       page.waitForFunction(
         () =>
-          window.gastronomyQa?.scene()?.scene.getObjectByName('cession-structure-markers') &&
+          window.gastronomyQa?.scene()?.scene.getObjectByName('cession-fenasoja') &&
           !document.querySelector('.commercial-map-boot'),
         null,
         { timeout: 90000 },
@@ -60,38 +65,37 @@ try {
     }
     const photo = async (name) =>
       page.screenshot({ path: new URL(name + '.jpg', output).pathname, quality: 86 });
-    async function markerPoint(lot) {
+    async function markerPoint(lot, markerName = 'cession-fenasoja') {
       return await page
         .waitForFunction(
-          (id) => {
-            const root = window.gastronomyQa.scene(),
-              group = root.scene.getObjectByName('cession-structure-markers');
-            const i = group.userData.visibleIds.indexOf(id);
-            if (i < 0) return false;
-            const face = group.getObjectByName('gastronomy-emblem-face'),
-              matrix = face.matrix.clone();
-            face.getMatrixAt(i, matrix);
-            const pos = root.camera.position.clone().setFromMatrixPosition(matrix);
-            face.localToWorld(pos);
-            pos.project(root.camera);
+          ([id, markerName]) => {
+            const root = window.gastronomyQa.scene();
+            if (!root?.controls) return false;
+            const sprite = root.scene.getObjectsByProperty('name', markerName)
+              .find(o => o.userData.entityId === id);
+            if (!sprite?.visible) return false;
+            const pos = sprite.getWorldPosition(root.camera.position.clone()).project(root.camera);
             const rect = root.gl.domElement.getBoundingClientRect(),
               x = rect.left + ((pos.x + 1) * rect.width) / 2,
               y = rect.top + ((1 - pos.y) * rect.height) / 2;
             return document.elementFromPoint(x, y) === root.gl.domElement && { x, y };
           },
-          lot.entity_id,
+          [lot.entity_id, markerName],
           { timeout: 12000 },
         )
         .then((h) => h.jsonValue());
     }
+    await page.waitForFunction(() => window.gastronomyQa.scene()?.gl.domElement.dataset.commercialMapReady === 'true');
     await frame(stage);
     for (const lot of stage) {
+      console.log('Consultando', lot.code);
       const point = await markerPoint(lot);
       const before = await pose();
       if (mobile) await page.touchscreen.tap(point.x, point.y);
       else await page.mouse.click(point.x, point.y);
       const sheet = page.locator('.commercial-map-details-panel');
-      await sheet.getByText('Espaço Palco Semear', { exact: true }).first().waitFor({ timeout: 8000 });
+      await sheet.locator('.cession-lot-facts').waitFor({ timeout: 8000 });
+      assert.match(await sheet.locator('.cession-lot-facts').innerText(), /Fenasoja · Espaço Palco Semear/);
       assert.ok((await sheet.innerText()).includes(lot.code));
       assert.equal(
         await page.evaluate(() => window.gastronomyQa.map.getState().selectedEntityId),
@@ -99,7 +103,7 @@ try {
       );
       if (lot.code === 'Q-R-72') {
         await page.waitForTimeout(850);
-        const badge = sheet.getByText('Espaço cedido', { exact: false }).first();
+        const badge = sheet.locator('.commercial-map-status-pill').filter({ hasText: 'Uso Fenasoja' });
         assert.ok((await sheet.innerText()).includes('471,00'));
         await badge.waitFor();
         await photo(mobile ? 'mapa-r72-celular' : 'mapa-r72-desktop');
@@ -114,7 +118,19 @@ try {
     await frame(stage, true);
     await page.waitForTimeout(1500);
     await photo(mobile ? 'palco-noturno-celular' : 'palco-noturno-desktop');
-    if (!mobile) {
+    if (mapOnly) {
+      const lot = inventory.find(item => item.code === 'Q-S-25');
+      await frame([lot]);
+      const point = await markerPoint(lot, 'cession-prohibition');
+      if (mobile) await page.touchscreen.tap(point.x, point.y);
+      else await page.mouse.click(point.x, point.y);
+      const panel = page.locator('.commercial-map-details-panel');
+      await panel.locator('.cession-lot-facts').getByText(/Emater Ascar/i).first().waitFor();
+      await panel.getByText('Valor original de tabela', { exact:true }).waitFor();
+      assert.equal(await page.evaluate(() => window.gastronomyQa.map.getState().selectedEntityId), lot.entity_id);
+      await photo(mobile ? 'emater-celular' : 'emater-desktop');
+      await panel.getByRole('button', { name: 'Fechar painel' }).click();
+    } else if (!mobile) {
       await page.getByRole('button', { name: 'Vendas', exact: true }).click();
       await frame(stage);
       const first = await markerPoint(stage[0]);
@@ -123,7 +139,7 @@ try {
       await cart.getByText('0 espaços selecionados').waitFor();
       await page
         .locator('.commercial-map-details-panel')
-        .getByText('Espaço Palco Semear', { exact: true })
+        .getByText('Fenasoja · Espaço Palco Semear', { exact: true })
         .first()
         .waitFor();
       await page.getByRole('button', { name: 'Fechar painel', exact: true }).click();
@@ -189,8 +205,7 @@ try {
     assert.equal(
       await page.evaluate(
         () =>
-          window.gastronomyQa.scene().scene.getObjectByName('cession-structure-markers').userData.anchors
-            .length,
+          window.gastronomyQa.scene().scene.getObjectsByProperty('name', 'cession-fenasoja').length,
       ),
       4,
     );
