@@ -228,12 +228,19 @@ async function run() {
         (name) => {
           const u = park().scene.getObjectByName('CommercialMapPhysicalSunriseSky').material.uniforms;
           const target = name === 'dawn' || name === 'dusk';
-          return (
+          const settled =
             u.nightBlend.value === Number(name === 'night') &&
             (name === 'night' ||
               ((u.twilight?.value.x ?? 0) === Number(target) &&
-                (!target || u.twilight.value.y === Number(name === 'dusk'))))
-          );
+                (!target || u.twilight.value.y === Number(name === 'dusk'))));
+          // A post pass may keep running for the sales badges after the
+          // lighting settles. Retain that tail separately from the transition.
+          const probe = window.probe;
+          if (settled && probe && !probe.done) {
+            probe.elapsed = performance.now() - probe.start;
+            probe.samples = probe.frames.length;
+          }
+          return settled;
         },
         light,
         { timeout: 12000 },
@@ -286,20 +293,50 @@ async function run() {
       assert.notDeepEqual(starting, await page.evaluate(() => sample().position));
     } else if (mode === 'idle') {
       report.parked = [];
-      await pose('brasilia');
+      // Count actual park scene submissions. The compositor renders other
+      // scenes as well, so gl.info.render.frame alone overcounts in Detalhe.
+      await page.evaluate(() => {
+        const scene = park().scene,
+          previous = scene.onBeforeRender;
+        window.submissions = 0;
+        scene.onBeforeRender = function (...args) {
+          window.submissions++;
+          return previous.apply(this, args);
+        };
+      });
       for (const target of ['opening', 'dawn', 'day', 'dusk', 'night']) {
         if (target !== 'opening') {
           await choose(target);
           await settle(target);
         }
         await page.mouse.move(3, 3);
-        await page.waitForTimeout(1100);
-        const read = () => page.evaluate(() => [performance.now(), park().gl.info.render.frame]);
-        const [start, frame] = await read();
-        await page.waitForTimeout(1250);
-        const [end, last] = await read();
-        report.parked.push({ target, ms: Math.round(end - start), renders: last - frame });
-        await shot(target);
+        for (const view of ['brasilia', 'nascente']) {
+          await pose(view);
+          await page.waitForTimeout(750);
+          const read = () =>
+            page.evaluate(() => {
+              const { gl, scene } = park();
+              const badges = scene.getObjectByName('pavilion-sales-progress-markers');
+              return [
+                performance.now(),
+                gl.info.render.frame,
+                window.submissions,
+                badges?.userData.visibleIds.length ?? 0,
+              ];
+            });
+          const [start, frame, count, markers] = await read();
+          await page.waitForTimeout(1250);
+          const [end, last, total] = await read();
+          report.parked.push({
+            target,
+            view,
+            markers,
+            ms: Math.round(end - start),
+            sceneFrames: total - count,
+            passes: last - frame,
+          });
+          await shot(view + '-' + target);
+        }
       }
     } else if (cost) {
       await pose('brasilia');
@@ -379,11 +416,12 @@ async function run() {
           return {
             stable: window.stable(),
             programs: window.extra(),
-            elapsed: performance.now() - p.start - 150,
+            elapsed: p.elapsed,
             links: window.links - p.links,
             first: p.first,
-            frames: p.frames,
-            intervals: p.intervals,
+            frames: p.frames.slice(0, p.samples),
+            intervals: p.intervals.slice(0, Math.max(0, p.samples - 1)),
+            tail: p.intervals.slice(Math.max(0, p.samples - 1)),
           };
         });
         if (!base) {
@@ -392,17 +430,7 @@ async function run() {
         }
         await shot(target);
         report.frames.at(-1).change = change;
-        if (report.frames.length <= 5) {
-          await page.waitForTimeout(420);
-          const parked = await page.evaluate(
-            () => JSON.parse(park().gl.domElement.dataset.commercialMapRenderHealth).presentedFrames,
-          );
-          await page.waitForTimeout(500);
-          change.idle =
-            (await page.evaluate(
-              () => JSON.parse(park().gl.domElement.dataset.commercialMapRenderHealth).presentedFrames,
-            )) - parked;
-        }
+        if (report.frames.length <= 5) await page.waitForTimeout(920);
         write();
       }
     } else if (mode === 'journey') {

@@ -155,6 +155,7 @@ function timing() {
             textures: f.textures,
             draws: summary(c.frames),
             intervalMs: summary(c.intervals),
+            afterSettlingMs: c.tail.map((x) => round(x)),
             pausesOver50: c.intervals.filter((x) => x > 50).length,
           };
         }),
