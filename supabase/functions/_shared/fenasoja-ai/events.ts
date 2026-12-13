@@ -146,10 +146,24 @@ function snapshot(w: Wizard): Draft {
     warnings: [],
   };
 }
+const publicPrompts = new Set([
+  'Certo. Que título tu quer dar pra reunião?',
+  'É de manhã, de tarde ou de noite?',
+  'A que horas começa? Preciso de um horário futuro.',
+  'Onde vai ser a reunião?',
+  'Até que horas? O fim precisa ser depois do início, no mesmo dia.',
+  'Qual dessas unidades tu quer vincular?',
+  'Em qual agenda de origem tu quer criar?',
+  'Confere essa grafia pra mim?',
+  'Encontrei mais de uma opção. Qual delas é?',
+  'Não consegui confirmar a comissão. Qual é o nome dela?',
+]);
 function ask(w: Wizard, question: string, field?: Wizard['wait'], options: string[] = []): Result {
   if (field) w.wait = field;
   return answer('event', question, {
     status: 'clarify',
+    // Only fixed questions, without values supplied by a person, may use remote speech.
+    external: publicPrompts.has(question),
     source,
     state: { wizard: w, unit: w.origin, place: w.place },
     card: { type: 'draft', draft: snapshot(w), choices: options },
@@ -191,6 +205,27 @@ export function closeName(a: string, b: string) {
     }),
   );
 }
+async function eligiblePeople(rt: Runtime, w: Wizard) {
+  return z
+    .array(official)
+    .parse(await rt.auth.rpc('fenasoja_ai_people', { _org: rt.org, _origin: w.origin ?? null }));
+}
+function optionLabel(rt: Runtime, person: z.infer<typeof official>) {
+  const u = rt.scope!.units.find((x) => person.units.includes(x.id));
+  return (person.name + (u ? ' · ' + u.name : '')).slice(0, 215);
+}
+// A choice or a resolved name may disappear before the next utterance, even when the
+// current user's own grants are unchanged. Never replay an ineligible directory entry.
+async function validPeople(rt: Runtime, w: Wizard) {
+  const picked = w.pick?.key === 'people' ? w.pick.options : [];
+  const resolved = w.people.filter((person) => person.id);
+  if (!picked.length && !resolved.length) return true;
+  const directory = await eligiblePeople(rt, w);
+  return (
+    resolved.every((person) => directory.some((p) => p.id === person.id && p.name === person.name)) &&
+    picked.every((person) => directory.some((p) => p.id === person.id && optionLabel(rt, p) === person.label))
+  );
+}
 async function identify(rt: Runtime, w: Wizard) {
   const scope = rt.scope!;
   for (const [i, requested] of w.units.entries()) {
@@ -229,9 +264,7 @@ async function identify(rt: Runtime, w: Wizard) {
   }
   w.units = w.units.filter((p, i, l) => l.findIndex((x) => x.id === p.id) === i);
   if (!w.people.length) return;
-  const directory = z
-    .array(official)
-    .parse(await rt.auth.rpc('fenasoja_ai_people', { _org: rt.org, _origin: w.origin ?? null }));
+  const directory = await eligiblePeople(rt, w);
   const members = resolveOfficialMembers(directory);
   const selectedUsers = new Set<string>();
   for (const [i, requested] of w.people.entries()) {
@@ -256,10 +289,7 @@ async function identify(rt: Runtime, w: Wizard) {
         options.length === 1 ? 'Confere essa grafia pra mim?' : 'Encontrei mais de uma opção. Qual delas é?',
         'people',
         i,
-        options.map((p) => {
-          const u = scope.units.find((x) => p.units.includes(x.id));
-          return { id: p.id, name: p.name, label: (p.name + (u ? ' · ' + u.name : '')).slice(0, 215) };
-        }),
+        options.map((p) => ({ id: p.id, name: p.name, label: optionLabel(rt, p) })),
       );
     }
     const p = exact[0];
@@ -273,11 +303,15 @@ async function identify(rt: Runtime, w: Wizard) {
 function summary(w: Wizard) {
   const d = w.review!.draft;
   const who = d.people.length
-    ? ' ' + join(d.people) + (d.people.length === 1 ? ' fica responsável.' : ' ficam responsáveis.')
+    ? ' ' +
+      join(d.people) +
+      (d.people.length === 1 ? ' fica responsável.' : ' ficam responsáveis. A primeira pessoa é a principal.')
     : '';
   const units = d.units.length ? ' Vínculo com ' + join(d.units) + '.' : '';
   const effects = d.warnings.length ? ' ' + d.warnings.join(' ') : '';
-  const sends = d.people.length || d.units.length ? ' Sem aviso geral à comissão.' : '';
+  const sends =
+    (d.people.length ? ' Os responsáveis podem receber avisos.' : '') +
+    (d.units.length ? ' Aparece nas agendas vinculadas, sem aviso geral à comissão.' : '');
   const bridge =
     locationCodeForText(w.place) === 'centro_eventos_fenasoja'
       ? ' Vai para aprovação do Restaurante, sem reserva garantida.'
@@ -353,7 +387,12 @@ async function prepare(rt: Runtime, w: Wizard): Promise<Result> {
       commission_slug: rt.scope!.units.find((x) => x.id === u.id)!.slug,
       relation_role: i ? 'participante' : 'principal',
     })),
-    responsibles: w.people.map((p, i) => ({ person_id: p.id, name: p.name, is_primary: i === 0 })),
+    responsibles: w.people.map((p, i) => ({
+      person_id: p.id,
+      name: p.name,
+      is_primary: i === 0,
+      ...(i ? { role: 'Corresponsável' } : {}),
+    })),
   };
   const proposal = await eventRequest(rt, id, w.revision, 'prepare', payload);
   if (proposal.state !== 'review') return expired();
@@ -417,6 +456,7 @@ export async function eventTurn(rt: Runtime): Promise<Result> {
     }
     if (!canCreate(rt)) return denied(rt);
     if (!rt.previous.state.wizard && (c.kind === 'edit' || c.kind === 'choose')) return expired();
+    if (c.kind === 'check' && !(await validPeople(rt, w))) return expired();
     if (c.kind === 'check' && !rev)
       return answer('event', 'Rascunho ativo.', { source, state: rt.previous.state });
     if (rev && (c.kind === 'check' || c.kind === 'refresh' || confirms(s))) {
@@ -470,8 +510,14 @@ export async function eventTurn(rt: Runtime): Promise<Result> {
   } catch (e) {
     if (!(e instanceof Failure) || e.reason !== 'invalid') throw e;
     delete w.review;
-    if (e.rule === 'AI_PERSON')
+    if (e.rule === 'AI_PERSON') {
+      if (rev) await cancelOpen(rt);
+      const eligible = await eligiblePeople(rt, w);
+      w.people = w.people.filter((person) =>
+        eligible.some((p) => p.id === person.id && p.name === person.name),
+      );
       return ask(w, 'Um responsável não está mais elegível. Quem fica responsável?', 'people');
+    }
     if (e.rule === 'AI_UNIT')
       return ask(w, 'Preciso conferir de novo a comissão. Qual é a unidade?', 'units');
     if (e.rule === 'AI_INTERVAL')

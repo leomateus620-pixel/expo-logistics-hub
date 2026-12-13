@@ -91,7 +91,7 @@ export type WindowQuery = {
   from: string;
   until: string;
   period: 'day' | 'morning' | 'afternoon';
-  filter: 'mine' | 'created' | 'added' | 'responsible';
+  filter: 'mine' | 'created' | 'added' | 'responsible' | 'invited';
   next?: boolean;
   who?: boolean;
   referencePlace?: string;

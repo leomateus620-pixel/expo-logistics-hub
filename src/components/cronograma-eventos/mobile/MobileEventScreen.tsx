@@ -118,8 +118,8 @@ export function MobileEventScreen({
   }, [canManage, eventIdentity, open, startInEdit]);
 
   const progress = useMemo(() => (event ? getSubeventProgress(event) : null), [event]);
-  const { responsible: eventResponsible, guests: eventGuests } = useMemo(
-    () => (event ? splitEventResponsibles(event) : { responsible: null, guests: [] }),
+  const { responsibles: eventResponsibles, guests: eventGuests } = useMemo(
+    () => (event ? splitEventResponsibles(event) : { responsibles: [], guests: [] }),
     [event],
   );
   const overlayHistory = useMobileOverlayHistory({
@@ -381,8 +381,8 @@ export function MobileEventScreen({
                 <MobileInfo icon={MapPin} label="Local" value={event.location || 'Local a definir'} />
                 <MobileInfo
                   icon={UserRound}
-                  label="Responsável"
-                  value={eventResponsible?.label ?? event.owner ?? 'Responsável a definir'}
+                  label={eventResponsibles.length > 1 ? 'Responsáveis' : 'Responsável'}
+                  value={eventResponsibles.map((person) => person.label).join(' · ') || event.owner || 'Responsável a definir'}
                 />
                 {eventGuests.length > 0 && (
                   <MobileInfo

@@ -157,6 +157,7 @@ export function createHandler(services: Services) {
         if (!services.flags.voice) throw new Failure('unavailable');
         if (command.kind === 'listen') {
           if (!services.transcription) throw new Failure('unavailable');
+          if (input.context) await validateView(runtime, services.modules);
           if (!(await meter('voice'))) throw new Failure('quota');
           const token = await services.transcription.listen(signal);
           await stillValid(runtime);
@@ -189,7 +190,7 @@ export function createHandler(services: Services) {
       if (!(await audit(result.domain, result.status, result.resource))) throw new Failure('quota');
       const { state } = result;
       const checksum =
-        (state?.view && state.view.kind !== 'help' && !state.choices) || state?.wizard?.review
+        (state?.view && state.view.kind !== 'help') || state?.wizard?.review
           ? await resultDigest(result)
           : undefined;
       const context =

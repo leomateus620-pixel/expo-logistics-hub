@@ -34,7 +34,7 @@ try {
     ],
     responsibles: [
       { person_id: id(301), name: 'Fabiano Soltes', is_primary: true },
-      { person_id: id(302), name: 'Jason Drey', is_primary: false },
+      { person_id: id(302), name: 'Jason Drey', is_primary: false, role: 'Corresponsável' },
     ],
   });
   const event = (p, mode, user = actor, sid = id(900)) =>
@@ -46,13 +46,14 @@ try {
           .result,
       sid,
     );
-  const agenda = (user, organization = org) =>
+  const agenda = (user, organization = org, filter = 'mine') =>
     who(
       db,
       user,
       async (tx) =>
-        (await tx`select public.fenasoja_ai_agenda(${organization},${date},${date}::date+1,'mine') result`)[0]
-          .result,
+        (
+          await tx`select public.fenasoja_ai_agenda(${organization},${date},${date}::date+1,${filter}) result`
+        )[0].result,
     );
   const p = payload();
   assert.equal((await event(p, 'prepare')).state, 'review');
@@ -73,6 +74,30 @@ try {
   assert.equal((await db`select * from cronograma_evento_responsaveis`).length, 2);
   assert.equal((await db`select * from cronograma_evento_comissoes`).length, 1);
   assert.equal((await db`select * from cronograma_evento_logs`).length, 1);
+  await db`insert into user_capabilities values (${org},${id(3)},'cronograma_eventos_access'),(${org},${id(3)},'cronograma_scoped_access')`;
+  assert.equal((await agenda(id(2), org, 'responsible')).total, 1);
+  assert.equal((await agenda(id(3), org, 'responsible')).total, 1);
+  assert.equal((await agenda(id(3), org, 'invited')).total, 0);
+  assert.deepEqual((await agenda(id(3), org)).rows[0].people, ['Fabiano Soltes', 'Jason Drey']);
+  assert.equal((await agenda(id(3), org, 'created')).total, 0);
+  assert.equal((await agenda(actor, org, 'created')).total, 1);
+  assert.equal((await agenda(actor, org, 'responsible')).total, 0);
+  // A non-primary link without the explicit co-responsible role remains an invitation.
+  await db`update cronograma_evento_responsaveis set role=null where event_id=${a.id} and not is_primary`;
+  assert.equal((await agenda(id(3), org, 'invited')).total, 1);
+  assert.equal((await agenda(id(3), org, 'responsible')).total, 0);
+  assert.deepEqual((await agenda(id(3), org)).rows[0].people, ['Fabiano Soltes']);
+  const malformed = payload();
+  malformed.responsibles[1].user_id = id(7);
+  await assert.rejects(event(malformed, 'prepare'), /AI_FIELDS/);
+  const dayChange = payload();
+  await event(dayChange, 'prepare');
+  await db`update fenasoja_ai_private.proposals set created_at=created_at-interval '1 day' where request_id=${dayChange.request_id}`;
+  assert.equal((await event(dayChange, 'confirm')).state, 'changed');
+  const expiring = payload();
+  await event(expiring, 'prepare');
+  await db`update fenasoja_ai_private.proposals set created_at=created_at-interval '6 minutes',expires_at=clock_timestamp()-interval '1 minute' where request_id=${expiring.request_id}`;
+  assert.equal((await event(expiring, 'confirm')).state, 'expired');
   const cancel = payload();
   assert.equal((await event(cancel, 'prepare')).conflict, true);
   await event(cancel, 'cancel');
@@ -91,8 +116,12 @@ try {
     ],
   };
   await assert.rejects(agenda(id(8)), /AI_DENIED/);
+  const conflict = payload();
+  await event(conflict, 'prepare');
   assert.equal((await event(unit, 'prepare', id(8))).state, 'review');
   assert.equal((await event(unit, 'confirm', id(8))).state, 'created');
+  assert.equal((await event(conflict, 'confirm')).state, 'changed');
+  assert.equal((await event(conflict, 'confirm')).state, 'expired');
   const restaurant = {
     ...payload(),
     location: 'CENTRO DE EVENTOS FENASOJA',

@@ -112,19 +112,21 @@ DECLARE u uuid:=auth.uid(); result jsonb;
 BEGIN
  IF NOT coalesce((public.fenasoja_ai_scope(_org)->>'agenda')::boolean,false)
  THEN RAISE EXCEPTION 'AI_DENIED' USING ERRCODE='42501'; END IF;
- IF _filter NOT IN ('mine','responsible','created','added') OR _period NOT IN ('day','afternoon','morning')
+ IF _filter NOT IN ('mine','responsible','created','added','invited') OR _period NOT IN ('day','afternoon','morning')
     OR _from IS NULL OR _until IS NULL OR _until<=_from OR _until-_from>1096
  THEN RAISE EXCEPTION 'AI_RANGE' USING ERRCODE='22023'; END IF;
  WITH mine AS MATERIALIZED (
-   SELECT r.event_id, r.created_at, NULL::text AS sub_title FROM public.cronograma_evento_responsaveis r
+   SELECT r.event_id, r.created_at, NULL::text AS sub_title,
+     (coalesce(r.is_primary,false) OR r.role IS NOT DISTINCT FROM 'Corresponsável') AS responsible FROM public.cronograma_evento_responsaveis r
      WHERE r.org_id=_org AND r.org_member_user_id=u AND r.responsible_type='member'
    UNION ALL
-   SELECT s.parent_event_id,r.created_at,s.title FROM public.cronograma_subevento_responsaveis r
+   SELECT s.parent_event_id,r.created_at,s.title,
+     (coalesce(r.is_primary,false) OR r.role IS NOT DISTINCT FROM 'Corresponsável') FROM public.cronograma_subevento_responsaveis r
      JOIN public.cronograma_subeventos s ON s.id=r.subevent_id AND s.org_id=r.org_id
      WHERE r.org_id=_org AND r.org_member_user_id=u AND r.responsible_type='member'
        AND s.status NOT IN ('cancelado','cancelled')
  ), linked AS MATERIALIZED (
-    SELECT event_id,min(created_at) first_link,
+    SELECT event_id,bool_or(responsible) responsible,bool_or(NOT responsible) invited,
       bool_or(created_at>=(_from::timestamp AT TIME ZONE 'America/Sao_Paulo')
          AND created_at<(_until::timestamp AT TIME ZONE 'America/Sao_Paulo')) recent,
       array_agg(DISTINCT sub_title) FILTER (WHERE sub_title IS NOT NULL) sub_titles
@@ -138,7 +140,7 @@ BEGIN
         THEN interval '1 day' ELSE interval '0' END end_at
    FROM public.cronograma_eventos e LEFT JOIN linked m ON m.event_id=e.id
    WHERE e.org_id=_org AND (_event IS NULL OR e.id=_event)
-     AND CASE _filter WHEN 'responsible' THEN m.event_id IS NOT NULL
+     AND CASE _filter WHEN 'responsible' THEN m.responsible WHEN 'invited' THEN m.invited
          WHEN 'created' THEN e.created_by_user_id=u
          WHEN 'added' THEN m.recent OR (e.created_by_user_id=u AND
            e.created_at>=(_from::timestamp AT TIME ZONE 'America/Sao_Paulo')
@@ -158,7 +160,8 @@ BEGIN
     'timeLabel',left(p.event_time,60),'place',left(p.location,150),
     'status',p.status,'description',left(p.description,360),'subevents',coalesce(p.sub_titles[1:6],'{}'),
     'people',coalesce((SELECT jsonb_agg(left(r.name_snapshot,120) ORDER BY r.is_primary DESC,r.id)
-     FROM public.cronograma_evento_responsaveis r WHERE r.event_id=p.id AND r.org_id=_org),'[]')
+     FROM public.cronograma_evento_responsaveis r WHERE r.event_id=p.id AND r.org_id=_org
+       AND (r.is_primary OR r.role='Corresponsável')),'[]')
  ) ORDER BY p.start_at NULLS LAST,p.id),'[]')) INTO result FROM page p;
  RETURN result;
 END $$;
@@ -243,6 +246,10 @@ BEGIN
  PERFORM agenda_private.require_event_writer(payload);
  PERFORM agenda_private.validate_event_selection(payload);
  FOR item IN SELECT value FROM jsonb_array_elements(payload->'responsibles') LOOP
+    IF jsonb_typeof(item) IS DISTINCT FROM 'object' OR item - ARRAY['person_id','name','is_primary','role'] <> '{}'::jsonb
+       OR item->'is_primary' IS DISTINCT FROM to_jsonb(item = payload->'responsibles'->0)
+       OR item->>'role' IS DISTINCT FROM (CASE WHEN item <> payload->'responsibles'->0 THEN 'Corresponsável' END)
+    THEN RAISE EXCEPTION 'AI_FIELDS' USING ERRCODE='22023'; END IF;
     IF NOT EXISTS(SELECT FROM public.commission_people cp
        JOIN public.commission_responsibles r ON r.org_id=cp.org_id AND r.person_id=cp.id AND r.active
        JOIN public.commissions c ON c.id=r.commission_id AND c.org_id=cp.org_id AND c.is_active
@@ -251,6 +258,10 @@ BEGIN
     THEN RAISE EXCEPTION 'AI_PERSON' USING ERRCODE='22023'; END IF;
  END LOOP;
  FOR item IN SELECT value FROM jsonb_array_elements(payload->'commissions') LOOP
+   IF jsonb_typeof(item) IS DISTINCT FROM 'object'
+      OR item - ARRAY['commission_id','commission_name','commission_slug','relation_role'] <> '{}'::jsonb
+      OR item->>'relation_role' IS DISTINCT FROM (CASE WHEN item=payload->'commissions'->0 THEN 'principal' ELSE 'participante' END)
+   THEN RAISE EXCEPTION 'AI_FIELDS' USING ERRCODE='22023'; END IF;
    IF NOT EXISTS(SELECT FROM public.commissions c WHERE c.id=(item->>'commission_id')::uuid
       AND c.org_id=_org AND c.is_active AND c.nome=item->>'commission_name' AND c.slug=item->>'commission_slug')
    THEN RAISE EXCEPTION 'AI_UNIT' USING ERRCODE='22023'; END IF;
@@ -297,7 +308,9 @@ BEGIN
     OR NOT EXISTS (SELECT FROM public.cronograma_eventos e WHERE e.id=eid AND e.org_id=_org
        AND e.source_key=payload->>'source_key' AND e.created_by_user_id=u AND e.lock_version=v)
     OR (SELECT count(*) FROM public.cronograma_evento_responsaveis r WHERE r.event_id=eid AND r.org_id=_org
-        AND r.person_id IN (SELECT (v1->>'person_id')::uuid FROM jsonb_array_elements(payload->'responsibles') v1))
+        AND EXISTS(SELECT FROM jsonb_array_elements(payload->'responsibles') v1
+          WHERE r.person_id=(v1->>'person_id')::uuid AND r.role IS NOT DISTINCT FROM v1->>'role'
+            AND r.is_primary=(v1->>'is_primary')::boolean))
        <>jsonb_array_length(payload->'responsibles')
     OR (SELECT count(*) FROM public.cronograma_evento_comissoes l WHERE l.event_id=eid AND l.org_id=_org
         AND l.commission_id IN (SELECT (v2->>'commission_id')::uuid FROM jsonb_array_elements(payload->'commissions') v2))
@@ -411,7 +424,7 @@ BEGIN
     'timeLabel',left(p.event_time,60),'place',left(p.location,150),'status',p.status,
     'description',left(p.description,360),'subevents','[]'::jsonb,
     'people',coalesce((SELECT jsonb_agg(left(x->>'name',120)) FROM jsonb_array_elements(p.people) x
-                       WHERE x->>'name' IS NOT NULL),'[]')
+                       WHERE x->>'name' IS NOT NULL AND (x->>'is_primary'='true' OR x->>'role'='Corresponsável')),'[]')
  ) ORDER BY p.start_date,p.start_time,p.id),'[]')) INTO result FROM page p;
  RETURN result;
 END $$;

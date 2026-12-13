@@ -429,7 +429,7 @@ function TimelineEventRow({
   onOpen: (event: CronogramaEvent) => void;
 }) {
   const progress = getSubeventProgress(event);
-  const { responsible, guests } = splitEventResponsibles(event);
+  const { responsibles, guests } = splitEventResponsibles(event);
   const date = event.date!;
   const isToday = date === todayKey;
   const completionPending = Boolean(harvestJob);
@@ -493,7 +493,7 @@ function TimelineEventRow({
         </span>
         <EventPeopleAvatars
           people={[
-            ...(responsible ? [{ key: responsible.key, label: responsible.label, isPrimary: true }] : []),
+            ...responsibles.map(({ key, label, isPrimary }) => ({ key, label, isPrimary })),
             ...guests.map((guest) => ({ key: guest.key, label: guest.label })),
           ]}
           className="mt-1.5"
@@ -503,7 +503,7 @@ function TimelineEventRow({
           {event.commission && <span className="inline-flex items-center gap-1"><Layers3 className="h-3 w-3" />{event.commission}</span>}
           <CronogramaEventMeta
             layout="inline"
-            owner={responsible?.label ?? event.owner}
+            owner={responsibles.map((person) => person.label).join(' · ') || event.owner}
             guests={guests}
             location={event.location}
           />

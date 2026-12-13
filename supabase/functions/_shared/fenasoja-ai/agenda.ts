@@ -64,25 +64,15 @@ export function agendaQuery(rt: Runtime, raw: string, follow = false, open = fal
         ? 7
         : 1,
   );
-  if (/\b(convidad[oa]|convites?)\b/.test(s)) {
-    if (!rt.scope?.agenda) return denied(rt);
-    return answer(
-      'agenda',
-      'A Agenda não identifica todos os convites com um vínculo pessoal. Quer abrir a Agenda?',
-      {
-        status: 'unavailable',
-        actions: ['open', 'today'],
-        state: { view: { kind: 'agenda', query: { from, until, period: 'day', filter: 'mine' } } },
-      },
-    );
-  }
   const filter = /entrou|nov[oa]s? na|adicionad|cadastrad/.test(s)
     ? 'added'
     : /eu criei|criad[oa]s? por mim/.test(s)
       ? 'created'
       : /sou responsavel|fiquei responsavel|minha responsabilidade/.test(s)
         ? 'responsible'
-        : (prior?.filter ?? 'mine');
+        : /\b(convidad[oa]s?|convites?)\b/.test(s)
+          ? 'invited'
+          : (prior?.filter ?? 'mine');
   const q: WindowQuery = {
     from,
     until,
@@ -173,7 +163,9 @@ export async function readAgenda(rt: Runtime, q: WindowQuery, open = false, even
           ? 'Criei'
           : q.filter === 'responsible'
             ? 'Sob minha responsabilidade'
-            : 'Minha agenda')) +
+            : q.filter === 'invited'
+              ? 'Meus convites'
+              : 'Minha agenda')) +
     ' · ' +
     (q.next ? 'Próximos' : q.until === add(q.from, 7) ? 'Sete dias' : date) +
     (q.period === 'morning' ? ' de manhã' : q.period === 'afternoon' ? ' à tarde' : '');
@@ -207,7 +199,7 @@ export async function readAgenda(rt: Runtime, q: WindowQuery, open = false, even
         : q.filter === 'added'
           ? 'Não encontrei cadastros ou vínculos novos no período.'
           : 'Não encontrei compromisso teu nesse período.',
-      { source, state, status: 'empty', actions, card },
+      { source, state, status: 'empty', actions, card, external: !u },
     );
   }
   let text = '';
@@ -252,9 +244,11 @@ export async function readAgenda(rt: Runtime, q: WindowQuery, open = false, even
         ? 'Tu criou'
         : q.filter === 'responsible'
           ? 'Tu é responsável por'
-          : u
-            ? prefix + 'tem'
-            : 'Tu tem';
+          : q.filter === 'invited'
+            ? 'Tu recebeu convite para'
+            : u
+              ? prefix + 'tem'
+              : 'Tu tem';
     const where = next?.place
       ? ', ' + (next.place === q.referencePlace ? 'também ' : '') + atPlace(next.place)
       : '';

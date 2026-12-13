@@ -14,7 +14,7 @@ ALTER TABLE public.commission_responsibles ADD COLUMN org_id uuid, ADD COLUMN pe
 CREATE TABLE public.commission_people(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), org_id uuid, display_name text, user_id uuid);
 ALTER TABLE public.cronograma_evento_responsaveis ADD COLUMN person_id uuid, ADD COLUMN updated_at timestamptz DEFAULT now();
 CREATE TABLE public.cronograma_subevento_responsaveis(subevent_id uuid,org_id uuid,org_member_user_id uuid,
- responsible_type text,created_at timestamptz DEFAULT now());
+ responsible_type text,role text,is_primary boolean DEFAULT false,created_at timestamptz DEFAULT now());
 ALTER TABLE public.org_members ADD COLUMN commission_id uuid, ADD COLUMN is_core_team boolean DEFAULT false;
 DROP POLICY qa_source_visibility ON public.cronograma_eventos;
 DROP POLICY qa_commission_link_write ON public.cronograma_evento_comissoes;

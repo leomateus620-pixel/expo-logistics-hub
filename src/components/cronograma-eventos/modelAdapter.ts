@@ -135,6 +135,7 @@ function getVisualCategory(event: SourceCronogramaEvent): CronogramaCategory {
 function fallbackSummary(event: SourceCronogramaEvent): string {
   if (event.description) return event.description;
   if (event.sourceNote) return event.sourceNote;
+  if (!event.isOfficialSeed) return '';
   return `${event.category} conforme planilha oficial ${event.sourceYear}.`;
 }
 
