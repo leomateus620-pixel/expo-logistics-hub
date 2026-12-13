@@ -1,0 +1,91 @@
+# Fenasoja AI · transcrição das demonstrações
+
+Ensaios locais da interface e do serviço HTTP com PostgreSQL descartável. Dados e vozes sintéticos. As legendas acompanham os áudios PT-BR de Kokoro, com as vozes pf_dora e pm_alex. A captura e a decisão de turno usam o cliente real. As mensagens de reconhecimento parcial e final são simuladas. A conta do serviço profissional não foi usada nestes vídeos.
+
+## Agenda por voz
+
+**00:02 · Fenasoja AI**  
+Opa, Leonardo! Tudo bem por aí? Eu sou a Fenasoja AI, tua assistente virtual. Quer dar uma olhada na tua agenda ou abrir algum menu?
+
+**00:12 · Leonardo**  
+O que eu tenho hoje?
+
+**00:14 · Fenasoja AI**  
+Tu tem dois compromissos hoje. O próximo é às três da tarde, na Casa Fenasoja.
+
+**00:20 · Leonardo**  
+E amanhã?
+
+**00:22 · Fenasoja AI**  
+Amanhã tem uma reunião às sete da noite, também na Casa Fenasoja.
+
+**00:26 · Leonardo**  
+Então marca uma amanhã, das três às quatro da tarde, ali mesmo, com o Fabiano Soltes e o Jason Drey como responsáveis. Vincula a Comissão Central.
+
+**00:36 · Fenasoja AI**  
+Certo. Que título tu quer dar pra reunião?
+
+**00:39 · Leonardo**  
+Alinhamento de infraestrutura. Ah, começa às três e meia.
+
+**00:43 · Fenasoja AI**  
+Mantém o fim às quatro ou quer uma hora inteira?
+
+**00:46 · Leonardo**  
+Até quatro e meia.
+
+**00:48 · Fenasoja AI**  
+Ficou Alinhamento de infraestrutura, segunda-feira, 14 de dezembro de 2026, das três e meia às quatro e meia da tarde, na Casa Fenasoja. Fabiano fica como responsável principal, junto com Jason. Os responsáveis podem receber avisos. Vai pra agenda da Comissão Central, sem aviso geral. Posso criar?
+
+**01:07 · Leonardo**  
+Pode criar.
+
+**01:08 · Fenasoja AI**  
+Prontinho, Leonardo! A reunião ficou na tua agenda. Quer abrir o evento?
+
+**01:13 · Leonardo**  
+Abre o evento.
+
+O evento salvo é aberto na Agenda com as duas pessoas e a comissão.
+
+## Três perfis comerciais
+
+### Visão interna
+
+**00:00 · Visão interna**  
+Quanto já vendemos?
+
+**00:02 · Fenasoja AI**  
+Na visão interna do Mapa Comercial, 4 de 15 espaços estão vendidos. Isso dá vinte e seis vírgula sete por cento.
+
+### Presidência da Expo Rural
+
+**00:15 · Presidência da Expo Rural**  
+Quanto já vendemos?
+
+**00:17 · Fenasoja AI**  
+Na visão da presidência de Expo Rural, 4 de 10 espaços estão vendidos. Isso dá quarenta por cento.
+
+### Voluntária
+
+**00:26 · Voluntária**  
+Quanto já vendemos?
+
+**00:28 · Fenasoja AI**  
+Esse menu é restrito pro teu perfil. Quer ver o que tu tem na agenda?
+
+## Celular emulado
+
+**00:00 · Leonardo**  
+O que eu tenho hoje?
+
+**00:02 · Fenasoja AI**  
+Tu tem dois compromissos hoje. O próximo é às três da tarde, na Casa Fenasoja.
+
+**00:10 · Leonardo**  
+E amanhã?
+
+**00:11 · Fenasoja AI**  
+Amanhã tem uma reunião às sete da noite, também na Casa Fenasoja.
+
+A linha do tempo passa de hoje para amanhã no mesmo painel em modo escuro.
