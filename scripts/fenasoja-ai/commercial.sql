@@ -25,4 +25,3 @@ CREATE POLICY map_view ON public.commercial_lots FOR SELECT TO authenticated USI
 ALTER TABLE public.lot_sale_orders ENABLE ROW LEVEL SECURITY;
 CREATE POLICY order_view ON public.lot_sale_orders FOR SELECT TO authenticated USING (
  project_id IN(SELECT id FROM public.map_projects WHERE public.map_has_explicit_capability(org_id,'map.manage_sales')));
-
