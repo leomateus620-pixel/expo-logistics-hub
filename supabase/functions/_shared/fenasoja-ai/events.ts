@@ -304,18 +304,23 @@ function summary(w: Wizard) {
   const d = w.review!.draft;
   const firstNames = d.people.map((name) => firstName(name) || name);
   const distinct = new Set(firstNames).size === d.people.length;
-  const who = d.people.length
-    ? ' ' +
-      join(distinct ? firstNames : d.people) +
-      (d.people.length === 1
-        ? ' fica responsável.'
-        : ' ficam responsáveis, com a primeira pessoa como principal.')
+  const names = distinct ? firstNames : d.people;
+  const who =
+    names.length === 0
+      ? ''
+      : names.length === 1
+        ? ' ' + names[0] + ' fica responsável.'
+        : ' ' + names[0] + ' fica como responsável principal, junto com ' + join(names.slice(1)) + '.';
+  const units = d.units.length
+    ? ' Vai pra agenda ' +
+      (d.units.length === 1 && /^comissão /i.test(d.units[0]) ? 'da ' : 'de ') +
+      join(d.units) +
+      ', sem aviso geral.'
     : '';
-  const units = d.units.length ? ' Vínculo com ' + join(d.units) + '.' : '';
   const effects = d.warnings.length ? ' ' + d.warnings.join(' ') : '';
-  const sends =
-    (d.people.length ? ' Os responsáveis podem receber avisos.' : '') +
-    (d.units.length ? ' Aparece nas agendas vinculadas, sem aviso geral à comissão.' : '');
+  const sends = names.length
+    ? ' ' + (names.length > 1 ? 'Os responsáveis podem' : 'A pessoa responsável pode') + ' receber avisos.'
+    : '';
   const bridge =
     locationCodeForText(w.place) === 'centro_eventos_fenasoja'
       ? ' Vai para aprovação do Restaurante, sem reserva garantida.'
@@ -333,8 +338,8 @@ function summary(w: Wizard) {
     atPlace(d.place!) +
     '.' +
     who +
-    units +
     sends +
+    units +
     effects +
     bridge +
     ' Posso criar?';

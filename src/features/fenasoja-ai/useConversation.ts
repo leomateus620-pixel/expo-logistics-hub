@@ -356,6 +356,10 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
       answer?.localReading &&
       /^(?:sim|pode ler|leia|le os valores|lê os valores|sim,? pode ler)[!.]?$/i.test(text)
     ) {
+      if (!clean) {
+        voice.setNotice('Para ouvir dados privados, diz “pode ler” depois que eu terminar.');
+        return;
+      }
       void go.current({ command: { kind: 'action', action: 'private' }, ask: text, read: true });
       return;
     }

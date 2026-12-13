@@ -42,10 +42,12 @@ function help(rt: Runtime, topic: 'help' | 'news' | 'link' | 'hello' = 'help'): 
   ];
   const text =
     topic === 'news'
-      ? 'Não encontrei um boletim publicado para o teu perfil com o período do último acesso. Posso mostrar os menus disponíveis.'
+      ? 'Ainda não tenho acesso a um boletim de novidades do sistema. Posso mostrar os menus disponíveis.'
       : topic === 'link' || !rt.scope
         ? 'Seleciona uma organização ativa no Portal. Se ela não aparecer, pede à administração para conferir teu vínculo. Posso contar a história da Fenasoja.'
-        : 'Posso consultar tua agenda, abrir um menu autorizado ou contar a história da Fenasoja.' +
+        : (rt.scope.agenda
+            ? 'Posso consultar tua agenda, abrir um menu autorizado ou contar a história da Fenasoja.'
+            : 'Posso mostrar os menus liberados ou contar a história da Fenasoja.') +
           (canCreate(rt) ? ' Também posso preparar uma reunião.' : '');
   return answer('help', text, {
     status: topic === 'news' ? 'unavailable' : 'answered',
@@ -124,7 +126,7 @@ export async function route(rt: Runtime, modules: Modules): Promise<Result> {
   if (c.kind === 'hello') {
     const result = help(rt, 'hello');
     if (rt.scope) {
-      const text = greeting(rt.scope.name, !!c.regional, !!c.returning, rt.now);
+      const text = greeting(rt.scope.name, !!c.regional, !!c.returning, rt.now, rt.scope.agenda);
       return { ...result, text, spokenText: text, external: true };
     }
     return result;

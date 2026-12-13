@@ -76,6 +76,17 @@ export function useVoice(params: Params) {
     [releaseMic, releaseOutput],
   );
   useLayoutEffect(() => () => pause(), [pause]);
+  // Keep the activation gesture during a turn. A closed session needs no running audio graph.
+  useEffect(() => {
+    if (capture !== 'off' || playback === 'preparing' || playback === 'speaking') return;
+    const timer = setTimeout(() => {
+      const player = audio.current;
+      if (input.current || output.current || !player || player.state === 'closed') return;
+      audio.current = undefined;
+      void player.close().catch(() => {});
+    }, 12000);
+    return () => clearTimeout(timer);
+  }, [capture, playback]);
   useEffect(
     () =>
       onMeetingRequested(() => {
@@ -149,7 +160,10 @@ export function useVoice(params: Params) {
         if (item.context && (refresh || privateReading || (!item.ticket && item.card)))
           await api.check(item.context, signal);
         if (signal.aborted || document.hidden || latest.current.current()?.turnId !== item.turnId) return;
-        await speakAnswer(api, item, privateReading, options.speed, levels, player, signal, () => {
+        // A replay can outlive the 45s synthesis ticket. After reauthorization use only a local voice.
+        const replay =
+          refresh && Date.now() - Date.parse(item.asOf) > 40000 ? { ...item, ticket: undefined } : item;
+        await speakAnswer(api, replay, privateReading, options.speed, levels, player, signal, () => {
           if (signal.aborted) return;
           spoken.current = { text: target, end: Infinity };
           input.current?.playback(true);

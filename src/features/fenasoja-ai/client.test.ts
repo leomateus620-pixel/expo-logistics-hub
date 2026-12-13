@@ -76,6 +76,9 @@ describe('Fenasoja AI • sessão e destinos', () => {
     expect(firstName('ÂNGELA DA SILVA')).toEqual('Ângela');
     expect(firstName('Ana-Lúcia')).toEqual('Ana-Lúcia');
     expect(firstName('admin')).toEqual('');
+    expect(firstName('Administrador')).toEqual('');
+    expect(firstName('Operadora Comercial')).toEqual('');
+    expect(greeting('Marina', false, false, new Date(), false)).not.toContain('agenda');
     expect(firstName('fulano@example.com')).toEqual('');
     expect(greeting(null, false, false, new Date())).toMatch(/^Opa, tudo bem\?/);
   });

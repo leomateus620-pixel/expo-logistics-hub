@@ -180,7 +180,9 @@ export function firstName(name: string | null) {
   if (
     !name ||
     !/^(\p{L}[\p{L}'’-]+)(?: +[\p{L}'’-]+)*$/u.test(name.trim()) ||
-    /^(admin|usuário|teste|login|sistema|fenasoja|user|gestor|voluntário)\b/i.test(name.trim())
+    /^(admin|administrador[ae]?|usu[aá]ri[oa]|teste|login|sistema|fenasoja|user|gestor[a]?|volunt[aá]ri[oa]|operador[a]?|presidente|suporte|comiss[aã]o|equipe|conta|coordena[cç][aã]o|financeiro|funcion[aá]ri[oa]|secretaria|n[oã]o informado)\b/i.test(
+      name.trim(),
+    )
   )
     return '';
   const first = name.trim().split(' ')[0];
@@ -189,7 +191,13 @@ export function firstName(name: string | null) {
     : first[0].toLocaleUpperCase('pt-BR') +
         (first === first.toUpperCase() ? first.slice(1).toLocaleLowerCase('pt-BR') : first.slice(1));
 }
-export function greeting(name: string | null, regional: boolean, returning: boolean, now: Date) {
+export function greeting(
+  name: string | null,
+  regional: boolean,
+  returning: boolean,
+  now: Date,
+  agenda = true,
+) {
   const person = firstName(name);
   const who = person ? ', ' + person : '';
   if (!person) return 'Opa, tudo bem? Eu sou a Fenasoja AI, tua assistente virtual. Por onde a gente começa?';
@@ -199,17 +207,22 @@ export function greeting(name: string | null, regional: boolean, returning: bool
       who +
       '! Já saiu o mate por aí? Eu sou a Fenasoja AI, tua assistente virtual. Como posso ajudar?'
     );
+  const invitation = agenda
+    ? 'ver tua agenda ou abrir algum menu?'
+    : 'abrir um menu ou conhecer a história da feira?';
   const h = +civil(now).time.slice(0, 2);
   if (returning)
     return (
       (h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') +
       who +
-      '! Como é que tá por aí? Quer ver tua agenda ou abrir algum menu?'
+      '! Como é que tá por aí? Quer ' +
+      invitation
     );
   return (
     'Opa' +
     who +
-    '! Tudo bem por aí? Eu sou a Fenasoja AI, tua assistente virtual. Quer dar uma olhada na tua agenda ou abrir algum menu?'
+    '! Tudo bem por aí? Eu sou a Fenasoja AI, tua assistente virtual. Quer ' +
+    (agenda ? 'dar uma olhada na tua agenda ou abrir algum menu?' : invitation)
   );
 }
 const wordNumbers: Record<string, number> = {
