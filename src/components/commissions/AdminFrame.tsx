@@ -1,3 +1,4 @@
+import { WorkersLauncherSlot } from '@/components/WorkersLauncherSlot';
 import { ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { LogOut, ShieldCheck } from 'lucide-react';
@@ -57,6 +58,7 @@ export default function AdminFrame({ title, description, children }: AdminFrameP
                 {item.label}
               </NavLink>
             ))}
+            <WorkersLauncherSlot />
             <button
               type="button"
               onClick={signOut}

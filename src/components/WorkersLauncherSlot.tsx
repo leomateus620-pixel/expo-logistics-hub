@@ -1,9 +1,19 @@
-import { useCallback } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { registerWorkersLauncherSlot, type WorkersLauncherSurface } from './workersLauncherPlacement';
 import './workers-launcher.css';
 
-/** Placement only: eligibility, unlock and the chat remain in one global launcher. */
-export function WorkersLauncherSlot({ surface }: { surface: WorkersLauncherSurface }) {
-  const ref = useCallback((node: HTMLSpanElement | null) => registerWorkersLauncherSlot(surface, node), [surface]);
-  return <span ref={ref} className={`workers-launcher-slot workers-launcher-slot--${surface}`} data-workers-launcher-slot={surface} />;
+/** Placement only. Authorization and the dialog stay in WorkersLauncher. */
+export function WorkersLauncherSlot({ surface = 'module' }: { surface?: WorkersLauncherSurface }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    if (ref.current) return registerWorkersLauncherSlot(surface, ref.current);
+  }, [surface]);
+
+  return (
+    <span
+      ref={ref}
+      className={`workers-launcher-slot workers-launcher-slot--${surface}`}
+      data-workers-launcher-slot={surface}
+    />
+  );
 }

@@ -1,3 +1,4 @@
+import { WorkersLauncherSlot } from '@/components/WorkersLauncherSlot';
 import { Link, useLocation } from 'react-router-dom';
 import { AlertTriangle, ArrowRight, ClipboardList, FileText, Layers3, ShieldCheck, Workflow } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -66,15 +67,16 @@ export default function CommissionDashboardPlaceholder({ module }: CommissionDas
               )}
             </div>
 
-            <div className="mt-5 flex items-center gap-4">
+            <header className="mt-5 flex items-center gap-2 sm:gap-4">
               <div className={cn('flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-border bg-secondary text-primary', module.visual.iconBackground)}>
                 <ModuleIcon className="h-6 w-6" aria-hidden="true" />
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">Comissão</p>
-                <h1 className="truncate text-3xl font-black tracking-tight text-foreground">{module.name}</h1>
+                <h1 className="break-words text-xl font-black tracking-tight text-foreground sm:text-3xl">{module.name}</h1>
               </div>
-            </div>
+              <WorkersLauncherSlot />
+            </header>
             <p className="mt-4 max-w-3xl text-sm leading-6 text-muted-foreground">{module.description}</p>
           </div>
 

@@ -410,6 +410,7 @@
     flex-direction: column;
     gap: 16px;
   }
+  .vt-header:has(> .workers-launcher-slot:not(:empty)) { flex-direction: row; }
   .vt-header h2 {
     font-size: 24px;
   }

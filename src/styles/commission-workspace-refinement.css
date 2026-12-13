@@ -230,6 +230,13 @@
     backdrop-filter: none;
     box-shadow: none;
   }
+  /* Light, standalone menus lack the full-bleed title band behind the menu button. */
+  .commission-layout--workspace:has(.cw-mobile-menu):not(:has(.cw-header)) > .commission-workspace-main { padding-top: 64px; }
+  .commission-layout--workspace:not(:has(.cw-header)) button.cw-mobile-menu {
+    color: oklch(var(--foreground));
+    background: oklch(var(--card));
+    border-color: oklch(var(--border));
+  }
   .cw-mobile-menu svg { width: 20px; height: 20px; }
   .cw-mobile-menu:focus-visible { outline: 2px solid oklch(var(--focus-ring)); outline-offset: 2px; }
   .unit-workspace .cw-header { margin-inline: -12px; border-radius: 0; border-inline: 0; padding: 14px 16px 12px; }

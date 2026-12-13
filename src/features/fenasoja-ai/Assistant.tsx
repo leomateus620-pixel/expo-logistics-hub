@@ -442,7 +442,6 @@ export default function Assistant(props: AssistantProps) {
       data-phase={c.phase}
       data-short={small || undefined}
       data-wide={wide || c.mode === 'edit' || undefined}
-      data-neighbor={c.screen.other || undefined}
       data-meeting={c.meeting || undefined}
       data-map={c.screen.map || undefined}
     >

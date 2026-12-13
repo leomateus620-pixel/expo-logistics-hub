@@ -1,3 +1,4 @@
+import { WorkersLauncherSlot } from '@/components/WorkersLauncherSlot';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -146,6 +147,7 @@ export function PresidentView({ scope, orgId, userId, surface, inventory, update
     <header className="president-top"><Link to="/portal" aria-label="Voltar ao portal"><ArrowLeft /></Link>
       <div className="president-brand"><img src={fenasojaSymbol} alt="" />FENASOJA <b>2028</b></div>
       <span className="president-updated"><Clock3 /> Atualizado às {new Date(updatedAt).toLocaleTimeString('pt-BR')}</span>
+      <WorkersLauncherSlot surface="dashboard" />
       {onClose ? <button className="president-switch" onClick={onClose}><MapPinned />Voltar ao mapa</button> : <Link className="president-switch" to={{ pathname: presidentPath(scope.slug, dashboard ? 'consulta' : 'dashboard'), search: location.search }}>
         {dashboard ? <MapPinned /> : <ChartNoAxesColumnIncreasing />}{dashboard ? 'Mapa' : 'Dashboard'}</Link>}
     </header>

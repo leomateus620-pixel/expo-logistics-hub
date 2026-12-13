@@ -1,3 +1,4 @@
+import { WorkersLauncherSlot } from "@/components/WorkersLauncherSlot";
 import type { ReactNode } from "react";
 import { ReceiptText, TrendingUp } from "lucide-react";
 import "@/styles/financial-section-header.css";
@@ -29,6 +30,7 @@ export function FinancialSectionHeader({
             FENASOJA <strong>2028</strong>
           </span>
         </div>
+        <WorkersLauncherSlot />
       </div>
       {tools && <div className="f28-section-header__tools">{tools}</div>}
       <div className="f28-section-header__context">{context}</div>
