@@ -7,6 +7,7 @@ import {
   choices,
   denied,
   expired,
+  Failure,
   findUnit,
   matchUnits,
   type Result,
@@ -15,6 +16,8 @@ import {
   type WindowQuery,
 } from './domain.ts';
 import { add, fold, resolveDay, atHour as dayPart } from './language.ts';
+
+import { projectWeek, weekStart, weekLabel, weekday } from './week.ts';
 
 export const timeline = z.object({
   total: z.number().int().nonnegative(),
@@ -48,8 +51,9 @@ export function agendaQuery(rt: Runtime, raw: string, follow = false, open = fal
   const date = resolveDay(s, rt.today);
   if (date === '')
     return answer('agenda', 'Qual a data do compromisso? Essa data não é válida.', { status: 'clarify' });
-  const from = date ?? rt.today;
-  const next = /\b(proxim[ao]|seguinte)\b/.test(s) && !date;
+  const week = !date && !/fim de semana/.test(s) ? weekStart(s, rt.today) : undefined;
+  const from = date ?? week ?? rt.today;
+  const next = /\b(proxim[ao]|seguinte)\b/.test(s) && !date && !s.includes('semana');
   const until = add(
     from,
     next
@@ -102,6 +106,12 @@ export function agendaQuery(rt: Runtime, raw: string, follow = false, open = fal
       return chooseAgenda(mine, q, 'Posso conferir a agenda de uma unidade. Qual delas?');
     q.unitId = mine[0].id;
   }
+  if (week) {
+    const personal = /\b(minha|meu|meus|minhas|tenho|terei|pra mim|para mim|eu|comigo)\b/.test(s);
+    const general =
+      /\b(eventos|agenda (?:da )?fenasoja|programacao)\b/.test(s) || prior?.weekly === 'visible';
+    q.weekly = general && !personal && !q.unitId && !q.who && q.filter === 'mine' ? 'visible' : 'personal';
+  }
   return q;
 }
 function chooseAgenda(units: Unit[], q: WindowQuery, title = 'De qual comissão tu quer ver a agenda?') {
@@ -114,6 +124,12 @@ function chooseAgenda(units: Unit[], q: WindowQuery, title = 'De qual comissão 
 export async function getAgenda(rt: Runtime, q: WindowQuery) {
   const u = rt.scope?.units.find((x) => x.id === q.unitId);
   if (!rt.org || !rt.scope || (q.unitId ? !u || !accessible(rt.scope, u) : !rt.scope.agenda)) return null;
+  if (q.weekly === 'visible') {
+    if (!rt.scope.agenda || q.unitId || q.until !== add(q.from, 7) || q.filter !== 'mine') return null;
+    if (!rt.auth.visibleWeek) throw new Failure('unavailable');
+    const week = projectWeek(await rt.auth.visibleWeek(rt.org, q.from, q.until), q);
+    return { u: undefined, ...week };
+  }
   const args = { _org: rt.org, _from: q.from, _until: q.until, _period: q.period, _event: q.event ?? null };
   const data = timeline.parse(
     u
@@ -149,8 +165,10 @@ export async function readAgenda(rt: Runtime, q: WindowQuery, open = false, even
     'open',
   ];
   const date = when(q.from, rt.today);
+  const week = q.weekly ? weekLabel(q.from, q.until, rt.today) : undefined;
   const title =
     (u?.name ??
+      (q.weekly === 'visible' ? 'Agenda Fenasoja' : undefined) ??
       (q.filter === 'added'
         ? 'Novos vínculos'
         : q.filter === 'created'
@@ -161,7 +179,7 @@ export async function readAgenda(rt: Runtime, q: WindowQuery, open = false, even
               ? 'Meus convites'
               : 'Minha agenda')) +
     ' · ' +
-    (q.next ? 'Próximos' : q.until === add(q.from, 7) ? 'Sete dias' : date) +
+    (week ?? (q.next ? 'Próximos' : q.until === add(q.from, 7) ? 'Sete dias' : date)) +
     (q.period === 'morning' ? ' de manhã' : q.period === 'afternoon' ? ' à tarde' : '');
   const focus = chosen ? rows.find((e) => e.id === chosen) : (next ?? rows[0]);
   const state = {
@@ -176,8 +194,47 @@ export async function readAgenda(rt: Runtime, q: WindowQuery, open = false, even
     events,
     total: q.next ? events.length : total,
     next: next?.id ?? null,
+    ...(week ? { weekStart: q.from } : {}),
   };
   const prefix = u ? 'Na agenda de ' + u.name + ', ' : '';
+  if (week && q.filter === 'mine' && !q.who) {
+    const origin = u
+      ? 'na agenda de ' + u.name
+      : q.weekly === 'visible'
+        ? 'na Agenda Fenasoja'
+        : 'na tua agenda';
+    const amount = total === 1 ? 'um evento' : total === 2 ? 'dois eventos' : total + ' eventos';
+    const period = q.period === 'morning' ? ' de manhã' : q.period === 'afternoon' ? ' à tarde' : '';
+    let text =
+      'De ' +
+      week +
+      ', ' +
+      (total ? 'encontrei ' + amount : 'não encontrei eventos') +
+      period +
+      ' ' +
+      origin +
+      '.';
+    if (next?.date) {
+      const label = total === 1 ? 'É' : q.from > rt.today ? 'O primeiro é' : 'O próximo é';
+      const day = weekday(next.date);
+      text +=
+        ' ' +
+        label +
+        (/^(domingo|sábado)$/.test(day) ? ' no ' : ' na ') +
+        day +
+        (next.start ? ', ' + dayPart(next.start) : ', sem horário definido') +
+        '.';
+    }
+    if (total > rows.length) text += ' Mostro os ' + rows.length + ' primeiros no cartão.';
+    return answer('agenda', text, {
+      source,
+      state,
+      actions,
+      card,
+      resource: chosen,
+      status: total ? 'answered' : 'empty',
+    });
+  }
   if (!events.length) {
     if (total > rows.length)
       return answer('agenda', 'A lista ficou incompleta. Quer abrir a Agenda?', {
@@ -204,7 +261,7 @@ export async function readAgenda(rt: Runtime, q: WindowQuery, open = false, even
       total +
       (total === 1 ? ' cadastro ou vínculo novo' : ' cadastros ou vínculos novos') +
       ' ' +
-      date +
+      (week ? 'de ' + week : date) +
       '. As datas no cartão são as dos compromissos.';
   } else if (q.who && focus) {
     if (events.length > 1 && !chosen)
@@ -231,7 +288,7 @@ export async function readAgenda(rt: Runtime, q: WindowQuery, open = false, even
       (next.place ? ', ' + atPlace(next.place) : '') +
       '.';
   } else {
-    const label = q.until === add(q.from, 7) ? 'nesses sete dias' : date;
+    const label = week ? 'de ' + week : q.until === add(q.from, 7) ? 'nesses sete dias' : date;
     const number = total === 1 ? 'um' : total === 2 ? 'dois' : String(total);
     const who =
       q.filter === 'created'

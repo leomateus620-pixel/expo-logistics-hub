@@ -23,6 +23,15 @@ async function ask(
 }
 try {
   const hello = await ask({ kind: 'hello' });
+  const weekText = 'Quais são os eventos na próxima semana?';
+  const week = await ask(weekText, hello.context);
+  assert.ok(week.card?.type === 'agenda' && week.card.weekStart);
+  assert.equal(new Date(week.card.weekStart + 'T12:00Z').getUTCDay(), 1);
+  assert.equal(week.ticket, undefined);
+  assert.equal((await send({ kind: 'check' }, week.context)).status, 204);
+  assert.equal((await send({ kind: 'check' }, week.context, 2, other)).status, 409);
+  const weekAgain = await ask('E na semana que vem?', week.context);
+  assert.deepEqual(weekAgain.card, week.card);
   const today = await ask('O que eu tenho hoje?', hello.context);
   const tomorrow = await ask('E amanhã?', today.context);
   const draft = await ask(

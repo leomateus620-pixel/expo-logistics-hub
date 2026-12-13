@@ -70,6 +70,8 @@ export interface Session {
   actor: string;
   sessionId: string;
   rpc: (name: Rpc, args: Parameters) => Promise<unknown>;
+  // Narrow read under the same user JWT as the module. No relation or column comes from the caller.
+  visibleWeek?: (org: string, from: string, until: string) => Promise<unknown>;
 }
 export class Failure extends Error {
   constructor(
@@ -88,6 +90,7 @@ export type WindowQuery = {
   next?: boolean;
   who?: boolean;
   referencePlace?: string;
+  weekly?: 'visible' | 'personal';
   unitId?: string;
   event?: string;
 };
@@ -100,6 +103,8 @@ export type Commercial = {
     | 'orders'
     | 'lot'
     | 'available'
+    | 'availableCount'
+    | 'soldList'
     | 'map'
     | 'price'
     | 'ambiguous'

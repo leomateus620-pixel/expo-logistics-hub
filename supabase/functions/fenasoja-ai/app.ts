@@ -5,10 +5,10 @@ import { authenticate } from './session.ts';
 
 const value = (key: string) => Deno.env.get(key)?.trim() ?? '';
 const gatewayKey = value('LOVABLE_API_KEY');
-const direct = value('FENASOJA_AI_SPEECH_PROVIDER') === 'direct';
+const direct = (value('FENASOJA_AI_SPEECH_PROVIDER') || 'direct') === 'direct';
 const apiKey = value('ELEVENLABS_API_KEY');
 const voiceId = value('FENASOJA_AI_VOICE_ID') || 'IWjNPa0ORoXjItd6yur0'; // Beatriz, PT-BR, Infinity
-const voice = apiKey && (direct || gatewayKey) ? eleven({ apiKey, gatewayKey, voiceId, direct }) : undefined;
+const voice = apiKey && direct ? eleven({ apiKey, voiceId }) : undefined;
 
 export const handler = createHandler({
   authenticate,

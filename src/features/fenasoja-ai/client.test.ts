@@ -206,6 +206,32 @@ describe('Fenasoja AI • contrato e autorização', () => {
       responseSchema.safeParse({ ...response, status: 'denied', localReading: 'recusado' }).success,
     ).toBe(false);
   });
+  it('exige listas completas, sem valores privados, iguais à soma dos grupos', () => {
+    const group = { label: 'Quadra R', count: 2, names: ['Lote 72', 'Lote 73'] };
+    const inventory = {
+      type: 'inventory',
+      title: 'Expo Rural',
+      status: 'SOLD',
+      total: 2,
+      food: 0,
+      modules: 0,
+      commercial: 10,
+      groups: [group],
+    };
+    const valid = (card: unknown) => responseSchema.safeParse({ ...response, card }).success;
+    expect(valid(inventory)).toBe(true);
+    for (const patch of [
+      { status: 'AVAILABLE' },
+      { commercial: 1 },
+      { food: 3 },
+      { food: 2, modules: 1 },
+      { total: 1 },
+      { groups: [{ ...group, names: ['Lote 72'] }] },
+      { groups: [{ ...group, price: 30 }] },
+      { groups: [group, group], total: 4 },
+    ])
+      expect(valid({ ...inventory, ...patch })).toBe(false);
+  });
   it('permite metragens decimais, exige contagem inteira e fração válida', () => {
     const progress = {
       type: 'progress',

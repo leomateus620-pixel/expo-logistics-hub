@@ -13,6 +13,13 @@ Com uma conta de teste vinculada, pergunte “O que eu tenho hoje?” e “E ama
 
 “Quanto já vendemos?” consulta a visão interna, a presidência concedida ou recebe recusa. A resposta indica seu recorte. Uma venda não representa entrada de caixa. O cartão de valores é discreto e o usuário pode pedir leitura no dispositivo. A autorização é verificada novamente.
 
+### Semana e inventário comercial
+
+- “Quais são os eventos na próxima semana?” abre a semana de segunda a domingo no fuso operacional. A consulta exige acesso à Agenda Fenasoja e usa o JWT do usuário, a organização e a política de leitura de cada evento. “Meus eventos” mantém a projeção pessoal. Um pedido para uma unidade usa o vínculo com ela.
+- A semana considera eventos que atravessam dias, com fim exclusivo. Não conta cancelados e adiados. A projeção geral verifica a contagem completa e omite descrições, participantes e dados de contato. A linha do tempo avisa se mostrar apenas os primeiros 64 resultados. Acima de 500 candidatos, a consulta fica indisponível para evitar uma contagem parcial.
+- “Quais os lotes que estão comercializados?” lista apenas os vendidos por localização. O filtro por número e setor atua na lista autorizada da resposta, sem incluir compradores ou preços. “Quantos lotes estão disponíveis?” conta a situação disponível e separa lotes, módulos e alimentação. O percentual usa o mesmo denominador comercial da Dashboard.
+- A autorização para esses dois cartões vem dos indicadores internos ou da presidência do segmento. As ações do cartão voltam ao servidor e exigem o escopo atual. A consulta simples de espaço continua separada.
+
 ## Fronteiras
 
 | Componente | Responsabilidade |
@@ -41,7 +48,7 @@ Para conter falhas, desligue primeiro a ferramenta específica. A [reversão de 
 
 ## Provedores e privacidade
 
-A Edge usa as chaves publicáveis do projeto e uma chave de contexto com pelo menos 24 caracteres. Prefira um segredo aleatório dedicado de 32 bytes. Quando ausente, a função usa `LOVABLE_API_KEY` com derivação própria para o contexto. A rotação invalida fichas e cartões ativos. O adaptador padrão espera `ELEVENLABS_API_KEY` da conexão privada e `LOVABLE_API_KEY` no servidor. O modo `direct` exige chave direta no cofre. Nunca use prefixo `VITE_` nesses segredos.
+A Edge usa as chaves publicáveis do projeto e uma chave de contexto com pelo menos 24 caracteres. Prefira um segredo aleatório dedicado de 32 bytes. Quando ausente, a função usa `LOVABLE_API_KEY` com derivação própria para o contexto. A rotação invalida fichas e cartões ativos. A [conexão ElevenLabs do Lovable](https://docs.lovable.dev/integrations/eleven-labs) armazena `ELEVENLABS_API_KEY` no projeto. Use `FENASOJA_AI_SPEECH_PROVIDER=direct`. A Edge envia a chave exclusivamente a `api.elevenlabs.io`. Uma configuração de transporte desconhecida desabilita essa integração. Nunca use prefixo `VITE_` nesses segredos.
 
 - Scribe v2 Realtime recebe PCM mono 16 kHz após consentimento e termos públicos da feira. Uma fala do próprio usuário pode conter dados pessoais. O diretório institucional não integra o vocabulário enviado. A chave permanente fica no servidor. O navegador recebe um token de uso único e encerra o fluxo antes de 180 segundos ou após 45 segundos de inatividade.
 - Eleven Flash v2.5 recebe apenas frases liberadas, incluindo a saudação com primeiro nome e a história publicada. A voz de referência é Beatriz, Warm and Natural, em português brasileiro. A fala usa áudio PCM 24 kHz em fluxo, sem URL persistente. Respostas operacionais e a leitura de valores ficam na voz pt-BR local do dispositivo. Onde não há uma voz local, a legenda e os cartões continuam disponíveis.

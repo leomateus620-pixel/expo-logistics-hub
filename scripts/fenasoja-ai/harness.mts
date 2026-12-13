@@ -23,6 +23,20 @@ export async function setup(modules: Modules, withEvents = true) {
     const session = (number: number, sid = 900): Session => ({
       actor: id(number),
       sessionId: id(sid),
+      async visibleWeek(org, from, until) {
+        calls.push('visibleWeek');
+        const results = await who(
+          db,
+          id(number),
+          (
+            tx,
+          ) => tx`select id,title,status,location,start_date::text,end_date::text,start_time::text,end_time::text,event_time
+        from public.cronograma_eventos where org_id=${org} and has_exact_date and start_date<${until}::date
+        and (start_date>=${add(from, -1)}::date or end_date>=${from}::date) order by start_date,start_time nulls first,id`,
+          id(sid),
+        );
+        return { count: results.length, rows: results };
+      },
       async rpc(name, args) {
         calls.push(name);
         if (![name, ...Object.keys(args)].every((key) => /^[a-z_0-9]+$/i.test(key)))

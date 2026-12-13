@@ -111,3 +111,15 @@ export async function seedModules(db) {
   await db`insert into guests_safe values(${id(1402)},${org},2028,now()+interval '2 hours')`;
   await db`insert into qa_gastro values(${org},${id(13)},${project})`;
 }
+
+// More than the 65 results in a map lookup. Use only in the disposable QA database.
+export async function seedInventoryVolume(db) {
+  await db`with entities as (
+    insert into map_entities(id,project_id,segment_id,public_identifier,classification,name,parent_entity_id)
+    select gen_random_uuid(),${project},${id(502)},'EXTRA-'||n,'INTERNAL_STAND','Módulo '||n,${id(591)}
+    from generate_series(100,179) n returning id,public_identifier,name
+  ) insert into commercial_lots(id,project_id,entity_id,public_identifier,lot_number,display_name,
+      status,official_area_sqm,commercial_unit,cession_original_pricing)
+    select gen_random_uuid(),${project},id,public_identifier,split_part(public_identifier,'-',2),name,
+       'SOLD',100,'SQUARE_METER','{}' from entities`;
+}

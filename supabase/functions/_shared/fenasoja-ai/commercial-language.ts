@@ -46,7 +46,7 @@ export function commercialQuery(rt: Runtime, raw: string, open: boolean): Commer
   const byArea = /\bpor area\b|\bem m(?:2|²)|metros quadrados/.test(s);
   const follow = old && (/^(e |mas |agora |por |em |qual (?:a|o) |mostra )/.test(s) || byArea || pointer);
   if (
-    !/\b(?:lotes?|quadra|pavilhao|modulo|estande|stand|vend[ai]|vendas|vendemos|vendid[oa]s?|vendeu|comercial|mapa|dashboard|precos?|metragem|disponiveis|disponivel|espacos?|ponto sanduiche|p\d{1,2})\b/.test(
+    !/\b(?:lotes?|quadra|pavilhao|modulos?|estandes?|stands?|vend[ai]|vendas|vendemos|vendid[oa]s?|comercializad[oa]s?|vendeu|comercial|mapa|dashboard|precos?|metragem|disponiveis|disponivel|espacos?|ponto sanduiche|p\d{1,2})\b/.test(
       s,
     ) &&
     !direct &&
@@ -74,7 +74,16 @@ export function commercialQuery(rt: Runtime, raw: string, open: boolean): Commer
     /\b(precos?|valor(?:es)?|reais|financeiro|dinheiro|monetari[oa]s?|faturamento|receita|arrecadado|soma|somar|some|monetario)\b|r\$/.test(
       s,
     );
-  const available = /\b(disponiveis|livres|disponivel|livre)\b/.test(s);
+  const available = /\b(disponiveis|livres|disponivel|livre|a venda|pra vender|para vender)\b/.test(s);
+  const countAvailable =
+    available && /\b(quantos|quantas|quanto|quantidade|total|numero de|restam|sobraram|saldo)\b/.test(s);
+  const soldList =
+    /\b(comercializad[oa]s|vendid[oa]s|vendemos)\b/.test(s) &&
+    /\b(quais|que (?:lotes|modulos|espacos)|lista|listar|liste|mostra|mostrar|mostre|relacao|identifica|numeros dos)\b/.test(
+      s,
+    ) &&
+    !/\b(percentual|porcentagem|quantos|quantas|pedidos|vendas|area)\b/.test(s);
+
   q.segment = direct ?? (!hall && !block && follow ? old?.segment : undefined);
   q.hall = hall ?? (!direct && !block && follow ? old?.hall : undefined);
   q.block = block ?? (!direct && !hall && follow ? old?.block : undefined);
@@ -93,7 +102,9 @@ export function commercialQuery(rt: Runtime, raw: string, open: boolean): Commer
   ) {
     q.metric = 'orders';
     q.day = resolveDay(s, rt.today) ?? rt.today;
-  } else if (available && !bulk && !prices) {
+  } else if (countAvailable && !prices && !byArea) q.metric = 'availableCount';
+  else if (soldList && !prices && !byArea) q.metric = 'soldList';
+  else if (available && !bulk && !prices) {
     q.metric = 'available';
     q.number = number;
   } else if (
@@ -120,7 +131,7 @@ export function commercialQuery(rt: Runtime, raw: string, open: boolean): Commer
     !/quantidade|quantos|quantas|percentual|por cento|porcentagem/.test(s) &&
     follow &&
     old &&
-    ['count', 'area', 'confirmed', 'potential', 'overview'].includes(old.metric)
+    ['count', 'area', 'confirmed', 'potential', 'overview', 'availableCount', 'soldList'].includes(old.metric)
   )
     q.metric = old.metric;
   return q;

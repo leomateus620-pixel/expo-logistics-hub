@@ -84,10 +84,13 @@ Em sessão separada, rode o servidor de teste com `node --import tsx scripts/fen
 ```sh
 node scripts/fenasoja-ai/browser-test.cjs chrome 1380 870 light
 node scripts/fenasoja-ai/browser-test.cjs webkit 320 625 dark loss
+node scripts/fenasoja-ai/week-inventory.cjs
 node scripts/fenasoja-ai/session-browser.cjs
 node scripts/fenasoja-ai/voice-browser.cjs
 node scripts/fenasoja-ai/measure-turn.cjs 5
 ```
+
+O roteiro `week-inventory.cjs` percorre as três perguntas na mesma sessão e confere a lista com teclado, troca de cartões, dimensões e totais no Chromium e no WebKit. Para testar o filtro com 84 vendidos, inicie o servidor de teste e o roteiro com `AI_QA_VOLUME=1` em ambos os processos. A consulta completa usa o conjunto comercial inteiro. O teste verifica inclusive o último módulo da lista e a exclusão dos registros de outro setor para uma presidência.
 
 O comparativo `measure-browser.cjs 10` usa dois builds `perf-true` e `perf-false` em `AI_QA_RESULTS`, com as flags respectivas, URL Supabase no próprio servidor de loopback e chave de teste sem validade externa. O driver intercepta as chamadas. Para voz offline, use um ambiente Python 3.12 com kokoro-onnx 0.6.1, piper-tts 1.9.1, faster-whisper 1.2.1, CTranslate2 4.9.3, NumPy 2.5.5 e SoundFile 0.14.0. Pesos e binários ficam fora do produto.
 

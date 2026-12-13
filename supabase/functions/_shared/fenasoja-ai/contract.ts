@@ -14,6 +14,8 @@ export const actions = z.enum([
   'new',
   'open',
   'area',
+  'availableCount',
+  'soldList',
   'count',
   'confirmed',
   'potential',
@@ -122,6 +124,7 @@ const cards = z.discriminatedUnion('type', [
       events: z.array(eventSchema).max(64),
       total: total.int(),
       next: uuid.nullable(),
+      weekStart: z.string().date().optional(),
     })
     .strict(),
   z.object({ type: z.literal('draft'), draft, choices: z.array(label).max(64) }).strict(),
@@ -132,6 +135,24 @@ const cards = z.discriminatedUnion('type', [
       version: total.int().positive(),
       draft,
       forwarded: z.boolean(),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal('inventory'),
+      title: label,
+      status: z.enum(['SOLD', 'AVAILABLE']),
+      total: total.int(),
+      commercial: total.int().positive(),
+      food: total.int(),
+      modules: total.int(),
+      groups: z
+        .array(
+          z
+            .object({ label, count: total.int().positive(), names: z.array(label).max(5000).optional() })
+            .strict(),
+        )
+        .max(512),
     })
     .strict(),
   z
@@ -243,6 +264,18 @@ export const responseSchema = z
   .superRefine((r, c) => {
     const bad = (message: string) => c.addIssue({ code: z.ZodIssueCode.custom, message });
     const card = r.card;
+    if (card?.type === 'inventory') {
+      if (
+        card.total > card.commercial ||
+        card.food + card.modules > card.total ||
+        card.groups.reduce((a, g) => a + g.count, 0) !== card.total ||
+        new Set(card.groups.map((g) => g.label)).size !== card.groups.length ||
+        card.groups.some((g) =>
+          card.status === 'SOLD' ? g.names?.length !== g.count : g.names !== undefined,
+        )
+      )
+        bad('Inventário inconsistente');
+    }
     if (card?.type === 'progress') {
       if (card.numerator > card.denominator) bad('Fração inválida');
       if (

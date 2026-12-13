@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import react from '@vitejs/plugin-react-swc';
 import { setup, bearer } from './harness.mts';
 import { id, org, other, who } from './seed.mjs';
-import { seedModules } from './module-seed.mjs';
+import { seedModules, seedInventoryVolume } from './module-seed.mjs';
 import { registry } from '../../supabase/functions/_shared/fenasoja-ai/registry.ts';
 import { createHandler } from '../../supabase/functions/_shared/fenasoja-ai/handler.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -38,6 +38,7 @@ const local = (elapsed: { db: number; tool: number }) =>
     },
   });
 await seedModules(db);
+if (process.env.AI_QA_VOLUME === '1') await seedInventoryVolume(db);
 const encode = (data: unknown) => Buffer.from(JSON.stringify(data)).toString('base64url');
 const sessions = new Map<string, { actor: number; sid: number; user: Record<string, unknown> }>();
 function session(actor: number, sid: number) {
