@@ -2,13 +2,8 @@ import { setup } from './harness.mts';
 import { id, org, other } from './seed.mjs';
 import assert from 'node:assert/strict';
 import { responseSchema, type Command } from '../../supabase/functions/_shared/fenasoja-ai/contract.ts';
-const qa = await setup({
-  match: async () => undefined,
-  read: async () => {
-    throw Error('unexpected');
-  },
-  menu: async () => [],
-});
+import { registry } from '../../supabase/functions/_shared/fenasoja-ai/registry.ts';
+const qa = await setup(registry);
 const { db, send } = qa;
 const say = (text: string): Command => ({ kind: 'say', via: 'voice', text });
 async function ask(

@@ -98,8 +98,26 @@ try {
     location: 'CENTRO DE EVENTOS FENASOJA',
     location_code: 'centro_eventos_fenasoja',
   };
+  const venue = (user) =>
+    who(
+      db,
+      user,
+      async (tx) =>
+        (
+          await tx.unsafe(
+            "select public.fenasoja_ai_venue($1,'restaurante',$2,'15:30','16:30','availability') result",
+            [org, date],
+          )
+        )[0].result,
+    );
+  await assert.rejects(venue(actor), /AI_DENIED/);
+  assert.equal((await venue(id(3))).intervals[0].free, true);
   await event(restaurant, 'prepare');
   assert.equal((await event(restaurant, 'confirm')).forwarded, true);
+  const occupied = await venue(id(3));
+  assert.ok(!JSON.stringify(occupied).includes('Alinhamento'));
+  assert.equal(occupied.intervals[0].free, true);
+  assert.equal(occupied.intervals[0].pending, true);
   assert.equal((await db`select * from venue_events where approval_status='pendente'`).length, 1);
   const revoked = payload();
   await event(revoked, 'prepare');

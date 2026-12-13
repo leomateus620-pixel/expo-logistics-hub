@@ -150,7 +150,11 @@ const cards = z.discriminatedUnion('type', [
       title: label,
       from: time,
       to: time,
-      intervals: z.array(z.object({ from: time, to: time, free: z.boolean() }).strict()).max(100),
+      intervals: z
+        .array(
+          z.object({ from: time, to: time, free: z.boolean(), pending: z.boolean().optional() }).strict(),
+        )
+        .max(100),
     })
     .strict(),
   z

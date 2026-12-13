@@ -28,13 +28,24 @@ CREATE FUNCTION public.map_has_explicit_capability(_org_id uuid,_capability text
  EXISTS(SELECT FROM public.user_capabilities WHERE org_id=_org_id AND user_id=auth.uid() AND capability=_capability) $$;
 CREATE FUNCTION public.can_view_commercial_map(_org_id uuid) RETURNS boolean LANGUAGE sql STABLE AS $$
  SELECT public.map_has_explicit_capability(_org_id,'map.view') $$;
-CREATE TABLE public.qa_president(user_id uuid,org_id uuid,scopes jsonb);
-CREATE FUNCTION public.president_map_scopes(p_org_id uuid) RETURNS jsonb LANGUAGE sql STABLE AS $$
- SELECT coalesce((SELECT scopes FROM public.qa_president WHERE user_id=auth.uid() AND org_id=p_org_id),'[]') $$;
 GRANT SELECT ON public.commission_people,public.cronograma_subevento_responsaveis,public.cronograma_location_watchers,
- public.financial_access_roster,public.qa_president TO authenticated;
+ public.financial_access_roster TO authenticated;
 CREATE POLICY cronograma_evento_logs_select ON public.cronograma_evento_logs FOR SELECT TO authenticated USING(false);
 ALTER TABLE public.commission_people ADD COLUMN avatar_path text, ADD COLUMN legacy_photo text;
 CREATE TABLE IF NOT EXISTS public.cronograma_evento_anexos(id uuid,event_id uuid);
 CREATE TABLE IF NOT EXISTS public.cronograma_unidade_anexos(id uuid,commission_id uuid);
 GRANT SELECT ON public.cronograma_evento_anexos, public.cronograma_unidade_anexos TO authenticated;
+CREATE TABLE public.qa_gastro(org_id uuid,user_id uuid,project_id uuid);
+GRANT SELECT ON public.qa_gastro TO authenticated;
+CREATE FUNCTION public.gastro_context(p_org uuid) RETURNS jsonb LANGUAGE sql STABLE AS $$
+ SELECT to_jsonb(g) FROM public.qa_gastro g WHERE g.user_id=auth.uid() AND g.org_id=p_org $$;
+CREATE TABLE public.map_segments(id uuid PRIMARY KEY,project_id uuid,slug text,required_capability text,is_active boolean DEFAULT true);
+GRANT SELECT ON public.map_projects,public.map_segments TO authenticated;
+CREATE FUNCTION public.map_can_access_segment(_segment_id uuid) RETURNS boolean LANGUAGE sql STABLE AS $$
+ SELECT EXISTS(SELECT FROM public.map_segments s JOIN public.map_projects p ON p.id=s.project_id
+  WHERE s.id=_segment_id AND s.is_active AND public.is_org_member(auth.uid(),p.org_id) AND
+   public.map_has_explicit_capability(p.org_id,s.required_capability)) $$;
+CREATE FUNCTION public.map_accessible_segment_ids() RETURNS SETOF uuid LANGUAGE sql STABLE AS $$
+ SELECT id FROM public.map_segments WHERE public.map_can_access_segment(id) $$;
+ALTER TABLE public.map_projects ENABLE ROW LEVEL SECURITY;
+CREATE POLICY map_scope ON public.map_projects FOR SELECT TO authenticated USING(org_id IN(SELECT org_id FROM public.org_members WHERE user_id=(SELECT auth.uid()) AND is_active));

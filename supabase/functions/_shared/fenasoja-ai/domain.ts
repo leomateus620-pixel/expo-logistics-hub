@@ -21,8 +21,11 @@ export const scopeSchema = z
     write: z.boolean(),
     map: z.boolean(),
     analytics: z.boolean(),
+    segments: z.array(z.string()),
+    project: z.string().uuid().nullable(),
     sales: z.boolean(),
     finance: z.boolean(),
+    gastro: z.boolean(),
     venue: z.boolean(),
     president: z.array(z.object({ project_id: uuid, commission_id: uuid, slug: z.string() })),
     units: z.array(unit),
@@ -106,6 +109,8 @@ export type Commercial = {
     | 'available'
     | 'map'
     | 'price'
+    | 'ambiguous'
+    | 'installments'
     | 'overview';
   segment?: string;
   hall?: number;
@@ -115,6 +120,8 @@ export type Commercial = {
   lot?: string;
   day?: string;
   president?: boolean;
+  second?: boolean;
+  dashboard?: boolean;
 };
 export type Venue = {
   space?: 'arena' | 'restaurante';
@@ -262,6 +269,7 @@ export function references(s: string, u: Unit) {
 }
 export function accessible(scope: Scope, u: Unit) {
   const entry = findUnit(u.slug);
+  if (entry?.slug === 'gastronomia') return !!scope?.gastro;
   return (
     !!scope &&
     !!entry &&

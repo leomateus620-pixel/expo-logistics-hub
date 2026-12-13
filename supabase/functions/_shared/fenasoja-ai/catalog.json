@@ -705,5 +705,39 @@
       "capability": "espaco_automovel_access",
       "segment": "espaco-automovel"
     }
+  ],
+  "pavilions": [
+    {
+      "identifier": "B1",
+      "number": 1
+    },
+    {
+      "identifier": "B2",
+      "number": 14
+    },
+    {
+      "identifier": "B3",
+      "number": 12
+    },
+    {
+      "identifier": "B4",
+      "number": 8
+    },
+    {
+      "identifier": "B5",
+      "number": 13
+    },
+    {
+      "identifier": "B6",
+      "number": 3
+    },
+    {
+      "identifier": "B8",
+      "number": 5
+    },
+    {
+      "identifier": "B10",
+      "number": 7
+    }
   ]
 }

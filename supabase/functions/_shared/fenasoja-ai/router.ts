@@ -82,7 +82,10 @@ function income(rt: Runtime): Result {
         label: 'Vendas confirmadas',
         view: { kind: 'commercial', query: { metric: 'orders', day: rt.today } },
       },
-      { label: 'Parcelas baixadas', view: { kind: 'finance', what: 'installments', day: rt.today } },
+      {
+        label: 'Parcelas baixadas',
+        view: { kind: 'commercial', query: { metric: 'installments', day: rt.today } },
+      },
     );
   if (rt.scope?.finance)
     options.push({ label: 'Entradas de caixa', view: { kind: 'finance', what: 'cash', day: rt.today } });

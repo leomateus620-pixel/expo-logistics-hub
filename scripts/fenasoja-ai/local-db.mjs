@@ -33,9 +33,13 @@ export async function startDb() {
       if (!(await base`select 1 from pg_roles where rolname=${role}`).length)
         await base.unsafe('CREATE ROLE ' + role + ' NOLOGIN');
     }
-    function installedFunction(prefix, name, end) {
+    function installedFunction(prefix, name, end = '$$;') {
       const src = migration(prefix);
-      const start = src.indexOf('CREATE OR REPLACE FUNCTION public.' + name + '(');
+      const signature = 'FUNCTION ' + (name.includes('.') ? name : 'public.' + name) + '(';
+      const start = Math.max(
+        src.indexOf('CREATE OR REPLACE ' + signature),
+        src.indexOf('CREATE ' + signature),
+      );
       const stop = src.indexOf(end, start);
       if (start < 0 || stop < 0) throw Error(name);
       return src.slice(start, stop + end.length);
@@ -66,6 +70,7 @@ export async function startDb() {
           .replace(/^CREATE ROLE .*$/gm, ''),
       ],
       ['Ponte', migration('20261006120000')],
+      ['Esquema comercial', readSql('scripts/commercial-analytics/schema-fixture.sql')],
       ['Suporte local', readSql('scripts/fenasoja-ai/fixture.sql')],
       ['Institucional', migration('20261117120000')],
       ['Operador', migration('20261117124500')],
@@ -73,6 +78,41 @@ export async function startDb() {
       ['Indicadores', installedFunction('20260911132853', 'cronograma_unit_metrics', '$$;')],
       ['Base institucional', publicHistory],
       ['Publicação', migration('20261017080000')],
+      ['Suporte comercial', readSql('scripts/fenasoja-ai/commercial.sql')],
+      [
+        'Projeção de assinaturas',
+        migration('20261021223000')
+          .replace(
+            /^[\s\S]*?CREATE TABLE public.commercial_signature_completions/,
+            'CREATE TABLE public.commercial_signature_completions',
+          )
+          .split('CREATE OR REPLACE FUNCTION public.confirm_sale_order_items')[0],
+      ],
+      [
+        'Parcelas atuais',
+        migration('20261202220000')
+          .split('CREATE OR REPLACE FUNCTION public._financial_scenario_commercial')[0]
+          .slice(
+            migration('20261202220000').indexOf(
+              'CREATE OR REPLACE FUNCTION public._commercial_sales_projection',
+            ),
+          ),
+      ],
+      ['Presidência', migration('20261204050000').split('DO $seed$')[0]],
+      ['Recortes', migration('20261204051500')],
+      ['Inventário', migration('20261204053000')],
+      ['Suporte às unidades', readSql('scripts/fenasoja-ai/specialties.sql')],
+      ['Permissões financeiras', installedFunction('20261021205900', 'financial_can')],
+      ['Restrição financeira', installedFunction('20261006200356', 'financial_require')],
+      ['Edição financeira', installedFunction('20261006200356', 'financial_edition_summary')],
+      ...['operational_capabilities', 'scope_enabled', 'capabilities'].map((name) => [
+        name,
+        installedFunction('20261112120500', 'soja_store_private.' + name),
+      ]),
+      ['Loja', installedFunction('20261112120000', 'soja_store_private.require_capability')],
+      ['Loja', installedFunction('20261112120200', 'soja_store_private.assert_purchase_page')],
+      ['Loja', installedFunction('20261112120000', 'soja_store_access')],
+      ['Estoque', installedFunction('20261112120600', 'soja_store_stock')],
       ['Fenasoja AI', migration('20261213063000')],
     ];
     for (const [label, sql] of files) {
