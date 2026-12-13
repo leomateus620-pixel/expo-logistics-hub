@@ -11,15 +11,32 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 const qa = await setup(registry);
 const { db } = qa;
 const url = 'http://127.0.0.1:55137';
-const local = createHandler({
-  ...qa.service,
-  now: () => new Date(),
-  transcription: {
-    async listen() {
-      return 'synthetic-audio-disabled-outside-qa';
+const local = (elapsed: { db: number; tool: number }) =>
+  createHandler({
+    ...qa.service,
+    async authenticate(header) {
+      const session = await qa.service.authenticate(header);
+      return {
+        ...session,
+        async rpc(name, args) {
+          const start = performance.now();
+          try {
+            return await session.rpc(name, args);
+          } finally {
+            const duration = performance.now() - start;
+            elapsed.db += duration;
+            if (!['fenasoja_ai_scope', 'fenasoja_ai_audit'].includes(name)) elapsed.tool += duration;
+          }
+        },
+      };
     },
-  },
-});
+    now: () => new Date(),
+    transcription: {
+      async listen() {
+        return 'synthetic-audio-disabled-outside-qa';
+      },
+    },
+  });
 await seedModules(db);
 const encode = (data: unknown) => Buffer.from(JSON.stringify(data)).toString('base64url');
 const sessions = new Map<string, { actor: number; sid: number; user: Record<string, unknown> }>();
@@ -38,7 +55,8 @@ function session(actor: number, sid: number) {
     encode({ typ: 'JWT', alg: 'none' }) +
     '.' +
     encode({ sub: id(actor), session_id: id(sid), exp: expires_at, role: user.role }) +
-    '.synthetic';
+    '.' +
+    encode('qa-session-only');
   sessions.set('Bearer ' + token, { actor, sid, user });
   return {
     access_token: token,
@@ -88,7 +106,19 @@ async function mock(req: IncomingMessage, res: ServerResponse) {
       body,
       headers: { Authorization: bearer(actor, sid), 'content-type': 'application/json' },
     });
-    const result = await local(req2);
+    const elapsed = { db: 0, tool: 0 };
+    const start = performance.now();
+    const result = await local(elapsed)(req2);
+    const total = performance.now() - start;
+    res.setHeader(
+      'Server-Timing',
+      'db;dur=' +
+        elapsed.db.toFixed(2) +
+        ', tool;dur=' +
+        elapsed.tool.toFixed(2) +
+        ', logic;dur=' +
+        (total - elapsed.db).toFixed(2),
+    );
     res.writeHead(result.status, Object.fromEntries(result.headers));
     return res.end(Buffer.from(await result.arrayBuffer()));
   }
