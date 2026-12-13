@@ -1,0 +1,100 @@
+// Loopback-only, disposable QA. Create a fresh database on every run.
+import postgres from 'postgres';
+import { readFileSync, readdirSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { randomUUID } from 'node:crypto';
+
+export const migrations = 'supabase/migrations/';
+export function readSql(path) {
+  return readFileSync(path, 'utf8').replace(/^\\ir (.+)$/gm, (_, file) =>
+    readSql(resolve(dirname(path), file)),
+  );
+}
+export function migration(prefix) {
+  const files = readdirSync(migrations).filter((file) => file.startsWith(prefix));
+  if (files.length !== 1) throw Error(prefix);
+  return readSql(migrations + files[0]);
+}
+export async function startDb() {
+  const database = 'ai_qa_' + randomUUID().replaceAll('-', '');
+  const host = process.env.AI_QA_SOCKET || '127.0.0.1';
+  if (!['127.0.0.1', '/tmp/fena-ai'].includes(host)) throw Error('QA local apenas');
+  const options = { host, port: 55493, user: 'postgres', database: 'postgres', onnotice: () => {}, max: 6 };
+  const base = postgres(options);
+  const db = postgres({ ...options, database });
+  const cleanup = async () => {
+    await db.end();
+    await base.unsafe('DROP DATABASE IF EXISTS ' + database);
+    await base.end();
+  };
+  try {
+    await base.unsafe('CREATE DATABASE ' + database);
+    for (const role of ['anon', 'authenticated', 'service_role']) {
+      if (!(await base`select 1 from pg_roles where rolname=${role}`).length)
+        await base.unsafe('CREATE ROLE ' + role + ' NOLOGIN');
+    }
+    function installedFunction(prefix, name, end) {
+      const src = migration(prefix);
+      const start = src.indexOf('CREATE OR REPLACE FUNCTION public.' + name + '(');
+      const stop = src.indexOf(end, start);
+      if (start < 0 || stop < 0) throw Error(name);
+      return src.slice(start, stop + end.length);
+    }
+    const kb = migration('20261017070000');
+    const bot = migration('20261016120000');
+    const publicHistory =
+      'CREATE SCHEMA workers_private;\n' +
+      bot.slice(
+        bot.indexOf('CREATE FUNCTION public.ai_workers_redact_text('),
+        bot.indexOf('REVOKE ALL ON FUNCTION public.ai_workers_redact_text'),
+      ) +
+      kb.slice(0, kb.indexOf('CREATE TABLE public.kb_answer_events')) +
+      kb
+        .slice(
+          kb.indexOf('CREATE TABLE workers_private.kb_seed_publications'),
+          kb.indexOf('CREATE FUNCTION public.workers_log_kb_answer'),
+        )
+        .replace(/^(ALTER TABLE public.kb_answer_events|CREATE POLICY kb_events_owner_read).*$/gm, '')
+        .replaceAll(',public.kb_answer_events', '') +
+      '\nCOMMIT;';
+    const files = [
+      [
+        'Agenda e Arena',
+        readSql('scripts/agenda-restaurant/db-fixture.sql')
+          .replaceAll('_event uuid,_user uuid', '_event_id uuid,_user_id uuid')
+          .replace('event_id=_event AND user_id=_user', 'event_id=_event_id AND user_id=_user_id')
+          .replace(/^CREATE ROLE .*$/gm, ''),
+      ],
+      ['Ponte', migration('20261006120000')],
+      ['Suporte local', readSql('scripts/fenasoja-ai/fixture.sql')],
+      ['Institucional', migration('20261117120000')],
+      ['Operador', migration('20261117124500')],
+      ['Unidade', installedFunction('20261106091000', 'cronograma_unit_agenda', '$function$;')],
+      ['Indicadores', installedFunction('20260911132853', 'cronograma_unit_metrics', '$$;')],
+      ['Base institucional', publicHistory],
+      ['Publicação', migration('20261017080000')],
+      ['Fenasoja AI', migration('20261213063000')],
+    ];
+    for (const [label, sql] of files) {
+      const conn = await db.reserve();
+      try {
+        await conn.unsafe(sql).simple();
+      } catch (e) {
+        const pos = Number(e.position);
+        console.error(label, e.message, e.where || sql.slice(Math.max(0, pos - 90), pos + 110));
+        throw e;
+      } finally {
+        conn.release();
+      }
+    }
+    return { db, cleanup, database };
+  } catch (e) {
+    await cleanup();
+    throw e;
+  }
+}
+if (process.argv[1]?.endsWith('local-db.mjs')) {
+  const { cleanup } = await startDb();
+  console.log('Instalação OK');
+  await cleanup();
+}

@@ -1,0 +1,709 @@
+{
+  "units": [
+    {
+      "id": "acolhimento-e-bem-comum",
+      "name": "Acolhimento e Bem Comum",
+      "kind": "comissao",
+      "slug": "acolhimento-e-bem-comum",
+      "capability": "acolhimento_e_bem_comum_access",
+      "agenda": "/comissoes/acolhimento-e-bem-comum/agenda",
+      "home": "/comissoes/acolhimento-e-bem-comum/dashboard",
+      "map": null,
+      "aliases": [
+        "acolhimento-e-bem-comum",
+        "Acolhimento e Bem Comum",
+        "acolhimento"
+      ]
+    },
+    {
+      "id": "agricultura-soja-e-derivados",
+      "name": "Agricultura, Soja e Derivados",
+      "kind": "comissao",
+      "slug": "agricultura-soja-e-derivados",
+      "capability": "agricultura_soja_e_derivados_access",
+      "agenda": "/comissoes/agricultura-soja-e-derivados/agenda",
+      "home": "/comissoes/agricultura-soja-e-derivados/dashboard",
+      "map": null,
+      "aliases": [
+        "agricultura-soja-e-derivados",
+        "Agricultura, Soja e Derivados",
+        "Agricultura e Soja",
+        "agricultura",
+        "soja e derivados"
+      ]
+    },
+    {
+      "id": "arte-e-cultura",
+      "name": "Arte e Cultura",
+      "kind": "comissao",
+      "slug": "arte-cultura",
+      "capability": "arte_cultura_access",
+      "agenda": "/comissoes/arte-cultura/agenda",
+      "home": "/comissoes/arte-cultura/dashboard",
+      "map": null,
+      "aliases": [
+        "arte-e-cultura",
+        "Arte e Cultura",
+        "arte-cultura",
+        "arte e cultura"
+      ]
+    },
+    {
+      "id": "bilheteria",
+      "name": "Bilheteria",
+      "kind": "comissao",
+      "slug": "bilheteria",
+      "capability": "bilheteria_access",
+      "agenda": "/comissoes/bilheteria/agenda",
+      "home": "/comissoes/bilheteria/dashboard",
+      "map": null,
+      "aliases": [
+        "bilheteria",
+        "Bilheteria"
+      ]
+    },
+    {
+      "id": "credenciamento",
+      "name": "Credenciamento",
+      "kind": "comissao",
+      "slug": "credenciamento",
+      "capability": "credenciamento_access",
+      "agenda": "/comissoes/credenciamento/agenda",
+      "home": "/comissoes/credenciamento/dashboard",
+      "map": null,
+      "aliases": [
+        "credenciamento",
+        "Credenciamento"
+      ]
+    },
+    {
+      "id": "cooperativismo",
+      "name": "Cooperativismo",
+      "kind": "comissao",
+      "slug": "cooperativismo",
+      "capability": "cooperativismo_access",
+      "agenda": "/comissoes/cooperativismo/agenda",
+      "home": "/comissoes/cooperativismo/dashboard",
+      "map": null,
+      "aliases": [
+        "cooperativismo",
+        "Cooperativismo"
+      ]
+    },
+    {
+      "id": "espaco-do-automovel",
+      "name": "Espaço do Automóvel",
+      "kind": "comissao",
+      "slug": "espaco-do-automovel",
+      "capability": "espaco_do_automovel_access",
+      "agenda": "/comissoes/espaco-do-automovel/agenda",
+      "home": "/comissoes/espaco-do-automovel/dashboard",
+      "map": "espaco-automovel",
+      "aliases": [
+        "espaco-do-automovel",
+        "Espaço do Automóvel",
+        "automovel",
+        "espaco automovel"
+      ]
+    },
+    {
+      "id": "exporural",
+      "name": "Exporural",
+      "kind": "comissao",
+      "slug": "exporural",
+      "capability": "exporural_access",
+      "agenda": "/comissoes/exporural/agenda",
+      "home": "/comissoes/exporural/mapa-comercial",
+      "map": "exporural",
+      "aliases": [
+        "exporural",
+        "Exporural",
+        "expo rural"
+      ]
+    },
+    {
+      "id": "gastronomia",
+      "name": "Gastronomia",
+      "kind": "comissao",
+      "slug": "gastronomia",
+      "capability": "gastronomia_access",
+      "agenda": "/comissoes/gastronomia/agenda",
+      "home": "/comissoes/gastronomia/dashboard",
+      "map": "gastronomia",
+      "aliases": [
+        "gastronomia",
+        "Gastronomia"
+      ]
+    },
+    {
+      "id": "industria-comercio-e-servicos",
+      "name": "Indústria, Comércio e Serviços",
+      "kind": "comissao",
+      "slug": "industria-comercio-servicos",
+      "capability": "industria_comercio_servicos_access",
+      "agenda": "/comissoes/industria-comercio-servicos/agenda",
+      "home": "/comissoes/industria-comercio-servicos/mapa-comercial",
+      "map": "industria-comercio-servicos",
+      "aliases": [
+        "industria-comercio-e-servicos",
+        "Indústria, Comércio e Serviços",
+        "Indústria e Comércio",
+        "industria-comercio-servicos",
+        "ics",
+        "industria comercio servicos"
+      ]
+    },
+    {
+      "id": "infraestrutura-e-seguranca-do-trabalho",
+      "name": "Infraestrutura e Segurança do Trabalho",
+      "kind": "comissao",
+      "slug": "infraestrutura",
+      "capability": "infraestrutura_access",
+      "agenda": "/comissoes/infraestrutura/agenda",
+      "home": "/comissoes/infraestrutura/dashboard",
+      "map": null,
+      "aliases": [
+        "infraestrutura-e-seguranca-do-trabalho",
+        "Infraestrutura e Segurança do Trabalho",
+        "Infraestrutura",
+        "infraestrutura"
+      ]
+    },
+    {
+      "id": "inovacao-e-experiencia",
+      "name": "Inovação e Tecnologia",
+      "kind": "comissao",
+      "slug": "inovacao-e-experiencia",
+      "capability": "inovacao_e_experiencia_access",
+      "agenda": "/comissoes/inovacao-e-experiencia/agenda",
+      "home": "/comissoes/inovacao-e-experiencia/dashboard",
+      "map": null,
+      "aliases": [
+        "inovacao-e-experiencia",
+        "Inovação e Tecnologia",
+        "inovacao",
+        "inovacao e tecnologia",
+        "inovacao-e-tecnologia"
+      ]
+    },
+    {
+      "id": "logistica-hotelaria-e-turismo",
+      "name": "Logística, Hotelaria e Turismo",
+      "kind": "comissao",
+      "slug": "logistica",
+      "capability": "logistica_access",
+      "agenda": "/comissoes/logistica/agenda",
+      "home": "/comissoes/logistica/dashboard",
+      "map": null,
+      "aliases": [
+        "logistica-hotelaria-e-turismo",
+        "Logística, Hotelaria e Turismo",
+        "Logística",
+        "logistica",
+        "logistica hotelaria turismo"
+      ]
+    },
+    {
+      "id": "mercosul",
+      "name": "Mercosul",
+      "kind": "comissao",
+      "slug": "mercosul",
+      "capability": "mercosul_access",
+      "agenda": "/comissoes/mercosul/agenda",
+      "home": "/comissoes/mercosul/dashboard",
+      "map": null,
+      "aliases": [
+        "mercosul",
+        "Mercosul"
+      ]
+    },
+    {
+      "id": "novas-geracoes",
+      "name": "Novas Gerações",
+      "kind": "comissao",
+      "slug": "novas-geracoes",
+      "capability": "novas_geracoes_access",
+      "agenda": "/comissoes/novas-geracoes/agenda",
+      "home": "/comissoes/novas-geracoes/dashboard",
+      "map": null,
+      "aliases": [
+        "novas-geracoes",
+        "Novas Gerações"
+      ]
+    },
+    {
+      "id": "pecuaria",
+      "name": "Pecuária",
+      "kind": "comissao",
+      "slug": "pecuaria",
+      "capability": "pecuaria_access",
+      "agenda": "/comissoes/pecuaria/agenda",
+      "home": "/comissoes/pecuaria/dashboard",
+      "map": null,
+      "aliases": [
+        "pecuaria",
+        "Pecuária"
+      ]
+    },
+    {
+      "id": "prevencao-e-combate-a-incendio",
+      "name": "Prevenção e Combate a Incêndio",
+      "kind": "comissao",
+      "slug": "prevencao-e-combate-a-incendio",
+      "capability": "prevencao_e_combate_a_incendio_access",
+      "agenda": "/comissoes/prevencao-e-combate-a-incendio/agenda",
+      "home": "/comissoes/prevencao-e-combate-a-incendio/dashboard",
+      "map": null,
+      "aliases": [
+        "prevencao-e-combate-a-incendio",
+        "Prevenção e Combate a Incêndio",
+        "PPCI",
+        "ppci",
+        "incendio"
+      ]
+    },
+    {
+      "id": "recepcao-e-cerimonial",
+      "name": "Recepção e Eventos",
+      "kind": "comissao",
+      "slug": "recepcao-e-cerimonial",
+      "capability": "recepcao_e_cerimonial_access",
+      "agenda": "/comissoes/recepcao-e-cerimonial/agenda",
+      "home": "/comissoes/recepcao-e-cerimonial/dashboard",
+      "map": null,
+      "aliases": [
+        "recepcao-e-cerimonial",
+        "Recepção e Eventos",
+        "recepcao",
+        "cerimonial",
+        "recepcao e eventos"
+      ]
+    },
+    {
+      "id": "relacionamento-e-experiencia",
+      "name": "Relacionamento e Experiência",
+      "kind": "comissao",
+      "slug": "relacionamento-e-experiencia",
+      "capability": "relacionamento_e_experiencia_access",
+      "agenda": "/comissoes/relacionamento-e-experiencia/agenda",
+      "home": "/comissoes/relacionamento-e-experiencia/dashboard",
+      "map": null,
+      "aliases": [
+        "relacionamento-e-experiencia",
+        "Relacionamento e Experiência",
+        "relacionamento"
+      ]
+    },
+    {
+      "id": "relacoes-estrategicas",
+      "name": "Relações Estratégicas",
+      "kind": "comissao",
+      "slug": "relacoes-estrategicas",
+      "capability": "relacoes_estrategicas_access",
+      "agenda": "/comissoes/relacoes-estrategicas/agenda",
+      "home": "/comissoes/relacoes-estrategicas/dashboard",
+      "map": null,
+      "aliases": [
+        "relacoes-estrategicas",
+        "Relações Estratégicas",
+        "relacoes estrategicas"
+      ]
+    },
+    {
+      "id": "saude-bem-estar-e-acessibilidade",
+      "name": "Saúde, Bem-Estar e Acessibilidade",
+      "kind": "comissao",
+      "slug": "saude-bem-estar-e-acessibilidade",
+      "capability": "saude_bem_estar_e_acessibilidade_access",
+      "agenda": "/comissoes/saude-bem-estar-e-acessibilidade/agenda",
+      "home": "/comissoes/saude-bem-estar-e-acessibilidade/dashboard",
+      "map": null,
+      "aliases": [
+        "saude-bem-estar-e-acessibilidade",
+        "Saúde, Bem-Estar e Acessibilidade",
+        "Saúde e Acessibilidade",
+        "saude",
+        "acessibilidade"
+      ]
+    },
+    {
+      "id": "seguranca",
+      "name": "Segurança",
+      "kind": "comissao",
+      "slug": "seguranca",
+      "capability": "seguranca_access",
+      "agenda": "/comissoes/seguranca/agenda",
+      "home": "/comissoes/seguranca/dashboard",
+      "map": null,
+      "aliases": [
+        "seguranca",
+        "Segurança"
+      ]
+    },
+    {
+      "id": "servicos",
+      "name": "Serviços",
+      "kind": "comissao",
+      "slug": "servicos",
+      "capability": "servicos_access",
+      "agenda": "/comissoes/servicos/agenda",
+      "home": "/comissoes/servicos/dashboard",
+      "map": null,
+      "aliases": [
+        "servicos",
+        "Serviços"
+      ]
+    },
+    {
+      "id": "shows",
+      "name": "Shows",
+      "kind": "comissao",
+      "slug": "shows",
+      "capability": "shows_access",
+      "agenda": "/comissoes/shows/agenda",
+      "home": "/comissoes/shows/dashboard",
+      "map": null,
+      "aliases": [
+        "shows",
+        "Shows"
+      ]
+    },
+    {
+      "id": "soja-store",
+      "name": "Soja Store",
+      "kind": "comissao",
+      "slug": "soja-store",
+      "capability": "soja_store_access",
+      "agenda": "/comissoes/soja-store/agenda",
+      "home": "/comissoes/soja-store/dashboard",
+      "map": null,
+      "aliases": [
+        "soja-store",
+        "Soja Store",
+        "sojastore"
+      ]
+    },
+    {
+      "id": "soy-summit",
+      "name": "Soy Summit",
+      "kind": "comissao",
+      "slug": "soy-summit",
+      "capability": "soy_summit_access",
+      "agenda": "/comissoes/soy-summit/agenda",
+      "home": "/comissoes/soy-summit/dashboard",
+      "map": null,
+      "aliases": [
+        "soy-summit",
+        "Soy Summit",
+        "soysummit"
+      ]
+    },
+    {
+      "id": "assessoria-de-sustentabilidade",
+      "name": "Assessoria de Sustentabilidade",
+      "kind": "assessoria",
+      "slug": "assessoria-de-sustentabilidade",
+      "capability": "assessoria_de_sustentabilidade_access",
+      "agenda": "/comissoes/assessoria-de-sustentabilidade/agenda",
+      "home": "/comissoes/assessoria-de-sustentabilidade/dashboard",
+      "map": null,
+      "aliases": [
+        "assessoria-de-sustentabilidade",
+        "Assessoria de Sustentabilidade",
+        "sustentabilidade"
+      ]
+    },
+    {
+      "id": "assessoria-de-imprensa",
+      "name": "Assessoria de Imprensa",
+      "kind": "assessoria",
+      "slug": "assessoria-de-imprensa",
+      "capability": "assessoria_de_imprensa_access",
+      "agenda": "/comissoes/assessoria-de-imprensa/agenda",
+      "home": "/comissoes/assessoria-de-imprensa/dashboard",
+      "map": null,
+      "aliases": [
+        "assessoria-de-imprensa",
+        "Assessoria de Imprensa",
+        "imprensa"
+      ]
+    },
+    {
+      "id": "assessoria-juridica",
+      "name": "Assessoria Jurídica",
+      "kind": "assessoria",
+      "slug": "assessoria-juridica",
+      "capability": "assessoria_juridica_access",
+      "agenda": "/comissoes/assessoria-juridica/agenda",
+      "home": "/comissoes/assessoria-juridica/dashboard",
+      "map": null,
+      "aliases": [
+        "assessoria-juridica",
+        "Assessoria Jurídica",
+        "juridica",
+        "juridico"
+      ]
+    },
+    {
+      "id": "assessoria-de-relacoes-internacionais",
+      "name": "Assessoria de Relações Internacionais",
+      "kind": "assessoria",
+      "slug": "assessoria-de-relacoes-internacionais",
+      "capability": "assessoria_de_relacoes_internacionais_access",
+      "agenda": "/comissoes/assessoria-de-relacoes-internacionais/agenda",
+      "home": "/comissoes/assessoria-de-relacoes-internacionais/dashboard",
+      "map": null,
+      "aliases": [
+        "assessoria-de-relacoes-internacionais",
+        "Assessoria de Relações Internacionais",
+        "Relações Internacionais",
+        "relacoes internacionais"
+      ]
+    },
+    {
+      "id": "assessoria-de-protocolo",
+      "name": "Assessoria de Protocolo",
+      "kind": "assessoria",
+      "slug": "assessoria-de-protocolo",
+      "capability": "assessoria_de_protocolo_access",
+      "agenda": "/comissoes/assessoria-de-protocolo/agenda",
+      "home": "/comissoes/assessoria-de-protocolo/dashboard",
+      "map": null,
+      "aliases": [
+        "assessoria-de-protocolo",
+        "Assessoria de Protocolo",
+        "protocolo"
+      ]
+    },
+    {
+      "id": "assessoria-de-marketing",
+      "name": "Assessoria de Marketing/Comunicação",
+      "kind": "assessoria",
+      "slug": "assessoria-de-marketing",
+      "capability": "assessoria_de_marketing_access",
+      "agenda": "/comissoes/assessoria-de-marketing/agenda",
+      "home": "/comissoes/assessoria-de-marketing/dashboard",
+      "map": null,
+      "aliases": [
+        "assessoria-de-marketing",
+        "Assessoria de Marketing/Comunicação",
+        "Marketing/Comunicação",
+        "marketing",
+        "marketing e comunicacao",
+        "marketing comunicacao",
+        "assessoria de marketing",
+        "assessoria de marketing e comunicacao",
+        "assessoria de marketing comunicacao"
+      ]
+    },
+    {
+      "id": "assessoria-de-sistemas",
+      "name": "Assessoria de Sistemas",
+      "kind": "assessoria",
+      "slug": "assessoria-de-sistemas",
+      "capability": "assessoria_de_sistemas_access",
+      "agenda": "/comissoes/assessoria-de-sistemas/agenda",
+      "home": "/comissoes/assessoria-de-sistemas/dashboard",
+      "map": null,
+      "aliases": [
+        "assessoria-de-sistemas",
+        "Assessoria de Sistemas",
+        "Sistemas",
+        "sistemas",
+        "assessoria de sistemas",
+        "ti",
+        "tecnologia da informacao"
+      ]
+    }
+  ],
+  "modules": [
+    {
+      "slug": "logistica",
+      "capability": "logistica_access",
+      "route": "/comissoes/logistica/dashboard",
+      "menus": [
+        "dashboard",
+        "transportes",
+        "veiculos",
+        "carrinhos-eletricos",
+        "hospedes",
+        "agenda",
+        "agenda-operacional",
+        "equipe",
+        "checklist",
+        "despesas",
+        "relatorio"
+      ],
+      "name": "Logística",
+      "status": "active"
+    },
+    {
+      "slug": "gastronomia",
+      "capability": "gastronomia_access",
+      "route": "/comissoes/gastronomia/dashboard",
+      "menus": [
+        "dashboard",
+        "fornecedores",
+        "locacoes",
+        "locais",
+        "energia",
+        "gastos-por-ponto",
+        "consumo",
+        "distribuicao-bebidas",
+        "mapa-comercial"
+      ],
+      "name": "Gastronomia",
+      "status": "active"
+    },
+    {
+      "slug": "infraestrutura",
+      "capability": "infraestrutura_access",
+      "route": "/comissoes/infraestrutura/dashboard",
+      "menus": [
+        "dashboard",
+        "obras",
+        "materiais",
+        "demandas",
+        "equipes",
+        "fornecedores",
+        "avanco-fisico",
+        "anexos",
+        "relatorios"
+      ],
+      "name": "Infraestrutura",
+      "status": "structuring"
+    },
+    {
+      "slug": "servicos",
+      "capability": "servicos_access",
+      "route": "/comissoes/servicos/dashboard",
+      "menus": [
+        "dashboard",
+        "chamados",
+        "demandas",
+        "equipes",
+        "status",
+        "ocorrencias",
+        "relatorios"
+      ],
+      "name": "Serviços",
+      "status": "structuring"
+    },
+    {
+      "slug": "arte-cultura",
+      "capability": "arte_cultura_access",
+      "route": "/comissoes/arte-cultura/dashboard",
+      "menus": [
+        "dashboard",
+        "atracoes",
+        "artistas",
+        "palcos",
+        "agenda",
+        "demandas-tecnicas",
+        "contratos",
+        "relatorios"
+      ],
+      "name": "Arte e Cultura",
+      "status": "structuring"
+    },
+    {
+      "slug": "novas-geracoes",
+      "capability": "novas_geracoes_access",
+      "route": "/comissoes/novas-geracoes/dashboard",
+      "menus": [
+        "dashboard",
+        "escolas",
+        "participantes",
+        "atividades",
+        "lanches",
+        "agenda",
+        "relatorios"
+      ],
+      "name": "Novas Gerações",
+      "status": "structuring"
+    },
+    {
+      "slug": "seguranca",
+      "capability": "seguranca_access",
+      "route": "/comissoes/seguranca/dashboard",
+      "menus": [
+        "dashboard",
+        "escalas",
+        "ocorrencias",
+        "pontos-criticos",
+        "equipes",
+        "relatorios"
+      ],
+      "name": "Segurança",
+      "status": "structuring"
+    },
+    {
+      "slug": "financeiro-gerencial",
+      "capability": "financial_access",
+      "route": "/comissoes/financeiro-gerencial/dashboard",
+      "menus": [
+        "dashboard",
+        "receitas-projetadas",
+        "receitas-confirmadas",
+        "despesas-previstas",
+        "despesas-realizadas",
+        "orcamento-comissoes",
+        "patrocinios",
+        "simulacoes",
+        "relatorios"
+      ],
+      "name": "Financeiro Gerencial",
+      "status": "restricted"
+    },
+    {
+      "slug": "exporural",
+      "capability": "exporural_access",
+      "route": "/comissoes/exporural/mapa-comercial",
+      "menus": [
+        "mapa-comercial"
+      ],
+      "name": "Exporural",
+      "status": "active"
+    },
+    {
+      "slug": "industria-comercio-servicos",
+      "capability": "industria_comercio_servicos_access",
+      "route": "/comissoes/industria-comercio-servicos/mapa-comercial",
+      "menus": [
+        "mapa-comercial"
+      ],
+      "name": "Indústria, Comércio e Serviços",
+      "status": "active"
+    },
+    {
+      "slug": "espaco-automovel",
+      "capability": "espaco_automovel_access",
+      "route": "/comissoes/espaco-automovel/mapa-comercial",
+      "menus": [
+        "mapa-comercial"
+      ],
+      "name": "Espaço do Automóvel",
+      "status": "active"
+    }
+  ],
+  "maps": [
+    {
+      "slug": "exporural",
+      "path": "/comissoes/exporural/mapa-comercial",
+      "capability": "exporural_access",
+      "segment": "exporural"
+    },
+    {
+      "slug": "industria-comercio-servicos",
+      "path": "/comissoes/industria-comercio-servicos/mapa-comercial",
+      "capability": "industria_comercio_servicos_access",
+      "segment": "industria-comercio-servicos"
+    },
+    {
+      "slug": "espaco-automovel",
+      "path": "/comissoes/espaco-automovel/mapa-comercial",
+      "capability": "espaco_automovel_access",
+      "segment": "espaco-automovel"
+    }
+  ]
+}

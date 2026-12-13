@@ -1,0 +1,117 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { startDb } from './local-db.mjs';
+import { seed, id, who, org, other, central, logistics } from './seed.mjs';
+const { db, cleanup } = await startDb();
+try {
+  await seed(db);
+  const [{ date }] = await db`select ((now() at time zone 'America/Sao_Paulo')::date+1)::text as date`;
+  const actor = id(1);
+  const payload = (request = randomUUID()) => ({
+    request_id: request,
+    source_key: 'fenasoja-ai-' + request,
+    org_id: org,
+    title: 'Alinhamento de infraestrutura',
+    start_date: date,
+    source_year: Number(date.slice(0, 4)),
+    start_time: '15:30',
+    end_time: '16:30',
+    status: 'planejado',
+    category: 'Reunião',
+    event_type: 'reuniao',
+    priority: 'media',
+    location: 'CASA FENASOJA',
+    location_code: 'casa_fenasoja',
+    has_exact_date: true,
+    notify_all_commission_members: false,
+    commissions: [
+      {
+        commission_id: central,
+        commission_slug: 'central',
+        commission_name: 'Comissão Central',
+        relation_role: 'principal',
+      },
+    ],
+    responsibles: [
+      { person_id: id(301), name: 'Fabiano Soltes', is_primary: true },
+      { person_id: id(302), name: 'Jason Drey', is_primary: false },
+    ],
+  });
+  const event = (p, mode, user = actor, sid = id(900)) =>
+    who(
+      db,
+      user,
+      async (tx) =>
+        (await tx`select public.fenasoja_ai_event(${org},${p.request_id},1,${mode},${tx.json(p)}) result`)[0]
+          .result,
+      sid,
+    );
+  const agenda = (user, organization = org) =>
+    who(
+      db,
+      user,
+      async (tx) =>
+        (await tx`select public.fenasoja_ai_agenda(${organization},${date},${date}::date+1,'mine') result`)[0]
+          .result,
+    );
+  const p = payload();
+  assert.equal((await event(p, 'prepare')).state, 'review');
+  await assert.rejects(event({ ...p, title: 'Alterado' }, 'confirm'), /AI_CHANGED/);
+  assert.equal((await event(p, 'confirm', id(7))).state, 'expired');
+  assert.equal((await event(p, 'confirm', actor, id(901))).state, 'expired');
+  const [a, b] = await Promise.all([event(p, 'confirm'), event(p, 'confirm')]);
+  assert.deepEqual(a, b);
+  assert.equal(a.state, 'created');
+  assert.deepEqual(await event(p, 'verify'), a);
+  assert.deepEqual(await event(p, 'cancel'), a);
+  assert.equal((await agenda(actor)).rows[0].id, a.id);
+  assert.equal((await agenda(id(7))).total, 0);
+  await assert.rejects(agenda(actor, other), /AI_DENIED/);
+  await assert.rejects(event(payload(), 'prepare', id(7)), /AI_DENIED/);
+  await assert.rejects(event({ ...payload(), id: a.id }, 'prepare'), /AI_FIELDS/);
+  assert.equal((await db`select * from cronograma_eventos`).length, 1);
+  assert.equal((await db`select * from cronograma_evento_responsaveis`).length, 2);
+  assert.equal((await db`select * from cronograma_evento_comissoes`).length, 1);
+  assert.equal((await db`select * from cronograma_evento_logs`).length, 1);
+  const cancel = payload();
+  assert.equal((await event(cancel, 'prepare')).conflict, true);
+  await event(cancel, 'cancel');
+  assert.equal((await event(cancel, 'confirm')).state, 'expired');
+  const unit = {
+    ...payload(),
+    origin_commission_id: logistics,
+    commission_slug: 'logistica-hotelaria-e-turismo',
+    commissions: [
+      {
+        commission_id: logistics,
+        commission_name: 'Logística, Hotelaria e Turismo',
+        commission_slug: 'logistica-hotelaria-e-turismo',
+        relation_role: 'principal',
+      },
+    ],
+  };
+  await assert.rejects(agenda(id(8)), /AI_DENIED/);
+  assert.equal((await event(unit, 'prepare', id(8))).state, 'review');
+  assert.equal((await event(unit, 'confirm', id(8))).state, 'created');
+  const restaurant = {
+    ...payload(),
+    location: 'CENTRO DE EVENTOS FENASOJA',
+    location_code: 'centro_eventos_fenasoja',
+  };
+  await event(restaurant, 'prepare');
+  assert.equal((await event(restaurant, 'confirm')).forwarded, true);
+  assert.equal((await db`select * from venue_events where approval_status='pendente'`).length, 1);
+  const revoked = payload();
+  await event(revoked, 'prepare');
+  await db`delete from user_capabilities where user_id=${actor} and capability='cronograma_eventos_write'`;
+  await assert.rejects(event(revoked, 'confirm'), /AI_DENIED/);
+  assert.equal((await db`select * from cronograma_eventos`).length, 3);
+  console.log(
+    'OK • concorrência, autoria, reconciliação, isolamento, cancelamento, revogação, unidade e encaminhamento.',
+  );
+} catch (e) {
+  console.error(e.message, e.where, e.detail, e.stack?.split('\n').slice(-4));
+  process.exitCode = 1;
+} finally {
+  await cleanup();
+}
