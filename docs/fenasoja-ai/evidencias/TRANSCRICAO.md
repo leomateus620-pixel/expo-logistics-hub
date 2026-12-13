@@ -10,7 +10,7 @@ Opa, Leonardo! Tudo bem por aí? Eu sou a Fenasoja AI, tua assistente virtual. Q
 **00:12 · Leonardo**  
 O que eu tenho hoje?
 
-**00:14 · Fenasoja AI**  
+**00:15 · Fenasoja AI**  
 Tu tem dois compromissos hoje. O próximo é às três da tarde, na Casa Fenasoja.
 
 **00:20 · Leonardo**  
@@ -35,15 +35,15 @@ Mantém o fim às quatro ou quer uma hora inteira?
 Até quatro e meia.
 
 **00:48 · Fenasoja AI**  
-Ficou Alinhamento de infraestrutura, segunda-feira, 14 de dezembro de 2026, das três e meia às quatro e meia da tarde, na Casa Fenasoja. Fabiano fica como responsável principal, junto com Jason. Os responsáveis podem receber avisos. Vai pra agenda da Comissão Central, sem aviso geral. Posso criar?
-
-**01:07 · Leonardo**  
-Pode criar.
-
-**01:08 · Fenasoja AI**  
-Prontinho, Leonardo! A reunião ficou na tua agenda. Quer abrir o evento?
+Ficou Alinhamento de infraestrutura, segunda-feira, 14 de dezembro de 2026, das três e meia às quatro e meia da tarde, na Casa Fenasoja. Fabiano fica como responsável principal, junto com Jason. Vai pra agenda da Comissão Central, sem aviso geral. Responsáveis e acompanhantes do local podem receber avisos. Pode sincronizar com o Google Agenda de quem tem vínculo e integração ativa. Posso criar?
 
 **01:13 · Leonardo**  
+Pode criar.
+
+**01:15 · Fenasoja AI**  
+Prontinho, Leonardo! A reunião ficou na tua agenda. Quer abrir o evento?
+
+**01:20 · Leonardo**  
 Abre o evento.
 
 O evento salvo é aberto na Agenda com as duas pessoas e a comissão.
@@ -94,66 +94,66 @@ A linha do tempo passa de hoje para amanhã no mesmo painel em modo escuro.
 
 O navegador captou as vozes sintéticas Cadu e Faber. O Whisper large-v3-turbo recebeu o áudio PCM efetivamente produzido no navegador. A voz pf_dora leu as respostas geradas pelo servidor. As legendas acompanham as falas sintetizadas. Nos turnos de correção, também registramos aqui a hipótese ouvida pelo sistema. O tempo inclui a transcrição em CPU.
 
-**00:05 · Fenasoja AI**  
+**00:06 · Fenasoja AI**  
 Opa, Leonardo! Tudo bem por aí? Eu sou a Fenasoja AI, tua assistente virtual. Quer dar uma olhada na tua agenda ou abrir algum menu?
 
-**00:15 · Leonardo**  
+**00:16 · Leonardo**  
 O que eu tenho hoje?
 
-**00:23 · Fenasoja AI**  
+**00:25 · Fenasoja AI**  
 Tu tem dois compromissos hoje. O próximo é às três da tarde, na Casa Fenasoja.
 
-**00:29 · Leonardo**  
+**00:31 · Leonardo**  
 E amanhã?
 
-**00:37 · Fenasoja AI**  
+**00:39 · Fenasoja AI**  
 Amanhã tem uma reunião às sete da noite, também na Casa Fenasoja.
 
-**00:42 · Leonardo**  
+**00:44 · Leonardo**  
 Então marca uma amanhã, das três às quatro da tarde, ali mesmo, com o Fabiano Soltes e o Jason Drey como responsáveis. Vincula a Comissão Central.
 
 > Transcrição automática — Então marca uma manhã, das 3 às 4 da tarde, ali mesmo com o Fabiano Soltz e o Jason Andrei como responsáveis. Vincula a Comissão Central.
 
-**00:58 · Fenasoja AI**  
+**01:01 · Fenasoja AI**  
 Encontrei Fabiano Soltes. Confere essa grafia pra mim?
 
-**01:03 · Leonardo**  
+**01:05 · Leonardo**  
 É essa pessoa.
 
-**01:11 · Fenasoja AI**  
+**01:14 · Fenasoja AI**  
 Encontrei Jason Drey. Confere essa grafia pra mim?
 
-**01:15 · Leonardo**  
+**01:18 · Leonardo**  
 É essa pessoa.
 
-**01:23 · Fenasoja AI**  
+**01:27 · Fenasoja AI**  
 Ouvi “uma manhã”. Pra qual dia tu quer marcar?
 
-**01:27 · Leonardo**  
+**01:30 · Leonardo**  
 É para amanhã, por favor.
 
-**01:35 · Fenasoja AI**  
+**01:39 · Fenasoja AI**  
 Certo. Que título tu quer dar pra reunião?
 
-**01:39 · Leonardo**  
+**01:42 · Leonardo**  
 Alinhamento de infraestrutura. Ah, começa às três e meia.
 
-> Transcrição automática — Alinhamento de Infraestrutura, A, começa às 3h30.
+> Transcrição automática — Alinhamento de Infraestrutura, A começa às 3h30.
 
-**01:49 · Fenasoja AI**  
+**01:53 · Fenasoja AI**  
 Mantém o fim às quatro ou quer uma hora inteira?
 
-**01:53 · Leonardo**  
+**01:57 · Leonardo**  
 Até quatro e meia.
 
-**02:05 · Fenasoja AI**  
-Ficou Alinhamento de Infraestrutura, segunda-feira, 14 de dezembro de 2026, das três e meia às quatro e meia da tarde, na Casa Fenasoja. Fabiano fica como responsável principal, junto com Jason. Os responsáveis podem receber avisos. Vai pra agenda da Comissão Central, sem aviso geral. Posso criar?
+**02:10 · Fenasoja AI**  
+Ficou Alinhamento de Infraestrutura, segunda-feira, 14 de dezembro de 2026, das três e meia às quatro e meia da tarde, na Casa Fenasoja. Fabiano fica como responsável principal, junto com Jason. Vai pra agenda da Comissão Central, sem aviso geral. Responsáveis e acompanhantes do local podem receber avisos. Pode sincronizar com o Google Agenda de quem tem vínculo e integração ativa. Posso criar?
 
-**02:24 · Leonardo**  
+**02:36 · Leonardo**  
 Pode criar.
 
-**02:32 · Fenasoja AI**  
+**02:44 · Fenasoja AI**  
 Prontinho, Leonardo! A reunião ficou na tua agenda. Quer abrir o evento?
 
-**02:37 · Leonardo**  
+**02:49 · Leonardo**  
 Abre o evento.
