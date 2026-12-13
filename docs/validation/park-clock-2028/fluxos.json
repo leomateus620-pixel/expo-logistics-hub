@@ -1,0 +1,715 @@
+{
+  "journey": {
+    "version": "158.0.8127.108",
+    "quality": "detail",
+    "interiors": [
+      {
+        "code": "B1",
+        "target": 0,
+        "position": 0
+      },
+      {
+        "code": "B6",
+        "target": 0,
+        "position": 0
+      },
+      {
+        "code": "B5",
+        "target": 0,
+        "position": 0
+      }
+    ],
+    "status": [
+      {
+        "code": "Q-D-01",
+        "name": "Disponível",
+        "target": "dawn",
+        "title": "Lote 01 · Quadra D · Indústria, Comércio e Serviços"
+      },
+      {
+        "code": "Q-D-01",
+        "name": "Disponível",
+        "target": "day",
+        "title": "Lote 01 · Quadra D · Indústria, Comércio e Serviços"
+      },
+      {
+        "code": "Q-D-01",
+        "name": "Disponível",
+        "target": "dusk",
+        "title": "Lote 01 · Quadra D · Indústria, Comércio e Serviços"
+      },
+      {
+        "code": "Q-D-02",
+        "name": "Vendido",
+        "target": "dawn",
+        "title": "Lote 02 · Quadra D · Indústria, Comércio e Serviços"
+      },
+      {
+        "code": "Q-D-02",
+        "name": "Vendido",
+        "target": "day",
+        "title": "Lote 02 · Quadra D · Indústria, Comércio e Serviços"
+      },
+      {
+        "code": "Q-D-02",
+        "name": "Vendido",
+        "target": "dusk",
+        "title": "Lote 02 · Quadra D · Indústria, Comércio e Serviços"
+      },
+      {
+        "code": "Q-D-04",
+        "name": "Espaço cedido",
+        "target": "dawn",
+        "title": "Lote 04 · Quadra D · Indústria, Comércio e Serviços"
+      },
+      {
+        "code": "Q-D-04",
+        "name": "Espaço cedido",
+        "target": "day",
+        "title": "Lote 04 · Quadra D · Indústria, Comércio e Serviços"
+      },
+      {
+        "code": "Q-D-04",
+        "name": "Espaço cedido",
+        "target": "dusk",
+        "title": "Lote 04 · Quadra D · Indústria, Comércio e Serviços"
+      },
+      {
+        "code": "Q-D-07",
+        "name": "Venda em aberto",
+        "target": "dawn",
+        "title": "Lote 07 · Quadra D · Indústria, Comércio e Serviços"
+      },
+      {
+        "code": "Q-D-07",
+        "name": "Venda em aberto",
+        "target": "day",
+        "title": "Lote 07 · Quadra D · Indústria, Comércio e Serviços"
+      },
+      {
+        "code": "Q-D-07",
+        "name": "Venda em aberto",
+        "target": "dusk",
+        "title": "Lote 07 · Quadra D · Indústria, Comércio e Serviços"
+      },
+      {
+        "code": "Q-D-11",
+        "name": "Bloqueado",
+        "target": "dawn",
+        "title": "Lote 11 · Quadra D · Indústria, Comércio e Serviços"
+      },
+      {
+        "code": "Q-D-11",
+        "name": "Bloqueado",
+        "target": "day",
+        "title": "Lote 11 · Quadra D · Indústria, Comércio e Serviços"
+      },
+      {
+        "code": "Q-D-11",
+        "name": "Bloqueado",
+        "target": "dusk",
+        "title": "Lote 11 · Quadra D · Indústria, Comércio e Serviços"
+      }
+    ],
+    "requests": 1,
+    "errors": [],
+    "checks": [
+      {
+        "name": "Q-D-01-dawn",
+        "light": "dawn",
+        "solar": 3.35,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "Q-D-01-dusk",
+        "light": "dusk",
+        "solar": 2.68,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "Q-D-02-dawn",
+        "light": "dawn",
+        "solar": 3.35,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "Q-D-02-dusk",
+        "light": "dusk",
+        "solar": 2.68,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "Q-D-04-dawn",
+        "light": "dawn",
+        "solar": 3.35,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "Q-D-04-dusk",
+        "light": "dusk",
+        "solar": 2.68,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "Q-D-07-dawn",
+        "light": "dawn",
+        "solar": 3.35,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "Q-D-07-dusk",
+        "light": "dusk",
+        "solar": 2.68,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "Q-D-11-dawn",
+        "light": "dawn",
+        "solar": 3.35,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "Q-D-11-dusk",
+        "light": "dusk",
+        "solar": 2.68,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "rain",
+        "light": "dusk",
+        "solar": 0.2144000000000002,
+        "night": 0,
+        "rain": 1,
+        "lamps": false,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "hydro",
+        "light": "dusk",
+        "solar": 2.08,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 0,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "local",
+        "light": "dusk",
+        "solar": 0,
+        "night": 1,
+        "rain": 0,
+        "lamps": false,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "return-B1",
+        "light": "dusk",
+        "solar": 2.68,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "return-B6",
+        "light": "dusk",
+        "solar": 2.68,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "return-B5",
+        "light": "dusk",
+        "solar": 2.68,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      }
+    ]
+  },
+  "mobile": {
+    "version": "158.0.8127.108",
+    "quality": "fluidity",
+    "requests": 1,
+    "errors": [],
+    "checks": [
+      {
+        "name": "brasilia-day",
+        "light": "day",
+        "solar": 2.2632,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 0,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "nascente-day",
+        "light": "day",
+        "solar": 2.2632,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 0,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "poente-day",
+        "light": "day",
+        "solar": 2.2632,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 0,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "brasilia-dawn",
+        "light": "dawn",
+        "solar": 3.35,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "nascente-dawn",
+        "light": "dawn",
+        "solar": 3.35,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "poente-dawn",
+        "light": "dawn",
+        "solar": 3.35,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "geral-return",
+        "light": "day",
+        "solar": 2.2632,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 0,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "brasilia-return",
+        "light": "day",
+        "solar": 2.2632,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 0,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "brasilia-dusk",
+        "light": "dusk",
+        "solar": 2.68,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "nascente-dusk",
+        "light": "dusk",
+        "solar": 2.68,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "poente-dusk",
+        "light": "dusk",
+        "solar": 2.68,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "brasilia-night",
+        "light": "night",
+        "solar": 0,
+        "night": 1,
+        "rain": 0,
+        "lamps": true,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "nascente-night",
+        "light": "night",
+        "solar": 0,
+        "night": 1,
+        "rain": 0,
+        "lamps": true,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "poente-night",
+        "light": "night",
+        "solar": 0,
+        "night": 1,
+        "rain": 0,
+        "lamps": true,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      }
+    ]
+  },
+  "keyboard": {
+    "version": "158.0.8127.108",
+    "quality": "detail",
+    "control": {
+      "x": 667,
+      "y": 83,
+      "width": 152,
+      "height": 38
+    },
+    "requests": 1,
+    "rapidClicks": 5,
+    "errors": [],
+    "checks": [
+      {
+        "name": "dawn",
+        "light": "dawn",
+        "solar": 3.35,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "dusk",
+        "light": "dusk",
+        "solar": 2.68,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "night",
+        "light": "night",
+        "solar": 0,
+        "night": 1,
+        "rain": 0,
+        "lamps": true,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "rapid",
+        "light": "day",
+        "solar": 2.2632,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 0,
+        "health": "ready",
+        "losses": 0
+      }
+    ]
+  },
+  "off": {
+    "version": "158.0.8127.108",
+    "quality": "fluidity",
+    "control": {
+      "x": 195.21875,
+      "y": 97.890625,
+      "width": 44,
+      "height": 44
+    },
+    "requests": 1,
+    "rapidClicks": 5,
+    "errors": [],
+    "checks": [
+      {
+        "name": "dawn",
+        "light": "dawn",
+        "solar": 3.35,
+        "night": 0,
+        "rain": 0,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "dusk",
+        "light": "dusk",
+        "solar": 2.68,
+        "night": 0,
+        "rain": 0,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "rapid",
+        "light": "dusk",
+        "solar": 2.68,
+        "night": 0,
+        "rain": 0,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      }
+    ]
+  },
+  "webkit": {
+    "version": "26.5",
+    "quality": "fluidity",
+    "control": {
+      "x": 195.21875,
+      "y": 97.890625,
+      "width": 44,
+      "height": 44
+    },
+    "requests": 1,
+    "rapidClicks": 5,
+    "errors": [],
+    "checks": [
+      {
+        "name": "dawn",
+        "light": "dawn",
+        "solar": 3.35,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "dusk",
+        "light": "dusk",
+        "solar": 2.68,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "night",
+        "light": "night",
+        "solar": 0,
+        "night": 1,
+        "rain": 0,
+        "lamps": true,
+        "density": 1,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "rapid",
+        "light": "day",
+        "solar": 2.2632,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 0,
+        "health": "ready",
+        "losses": 0
+      }
+    ]
+  },
+  "fallback": {
+    "version": "158.0.8127.108",
+    "quality": "fluidity",
+    "control": {
+      "x": 667,
+      "y": 83,
+      "width": 152,
+      "height": 38
+    },
+    "requests": 1,
+    "rapidClicks": 5,
+    "errors": [],
+    "checks": [
+      {
+        "name": "dawn",
+        "light": "dawn",
+        "solar": 3.35,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 0,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "dusk",
+        "light": "dusk",
+        "solar": 2.68,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 0,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "night",
+        "light": "night",
+        "solar": 0,
+        "night": 1,
+        "rain": 0,
+        "lamps": true,
+        "density": 0,
+        "health": "ready",
+        "losses": 0
+      },
+      {
+        "name": "rapid",
+        "light": "day",
+        "solar": 2.2632,
+        "night": 0,
+        "rain": 0,
+        "lamps": false,
+        "density": 0,
+        "health": "ready",
+        "losses": 0
+      }
+    ]
+  },
+  "continuity": {
+    "errors": [],
+    "mutations": 0,
+    "cases": [
+      {
+        "name": "programas-dos-emblemas",
+        "ok": true
+      },
+      {
+        "name": "atualizar-lote",
+        "ok": true
+      },
+      {
+        "name": "pavilhao-B1-8",
+        "ok": true,
+        "module": "Módulo 125 do Pavilhão 1",
+        "returnDelta": {
+          "position": 0,
+          "target": 0
+        }
+      },
+      {
+        "name": "pavilhao-B6-11",
+        "ok": true,
+        "module": "Módulo 90 do Pavilhão 3",
+        "returnDelta": {
+          "position": 0,
+          "target": 0
+        }
+      },
+      {
+        "name": "perda-de-contexto",
+        "ok": true
+      }
+    ]
+  }
+}

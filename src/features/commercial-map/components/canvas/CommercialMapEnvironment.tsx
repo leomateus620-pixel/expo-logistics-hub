@@ -1,5 +1,8 @@
+import { clockCloudProjection, clockCloudScattering } from './clockClouds';
+import { useNightMotion } from './useNightMotion';
 import { useMapFeatures } from '../../preferences/mapPreferences';
-import { advanceSunrisePlayback, hasSunrisePlaybackFinished, updateSolarShadow } from '../../utils/lightingTransition';
+import { blendLightColor, blendLightLevel, fitClockShadow, setSolarDirection } from './parkTwilight';
+import { advanceLightBlend, createLightBlend, lightBlendPending, advanceSunrisePlayback, hasSunrisePlaybackFinished, updateSolarShadow } from '../../utils/lightingTransition';
 import { commercialMapDiagnosticsEnabled } from '../../utils/performanceDiagnostics';
 import { COMMERCIAL_MAP_CANONICAL_CONTENT, resolveCommercialMapExecutionPolicy, resolveCommercialMapPostProcessingExecutionBudget } from '../../utils/executionPolicy';
 import { COMMERCIAL_MAP_QUALITY_EVENT } from '../../utils/adaptiveQualityRuntime';
@@ -98,6 +101,11 @@ interface CommercialMapEnvironmentProps {
 
 const DAY_AMBIENT_COLOR = '#dbeaf2';
 const SUNRISE_COLORS = COMMERCIAL_MAP_ENVIRONMENT_CONFIG.sunrise.colors;
+const DAY_DISC = {
+  core: new THREE.Color(SUNRISE_COLORS.sunCore),
+  edge: new THREE.Color(SUNRISE_COLORS.sunEdge),
+  corona: new THREE.Color(SUNRISE_COLORS.corona),
+};
 const CLASSIC_DAYLIGHT = {
   sun: new THREE.Color(COMMERCIAL_MAP_ENVIRONMENT_CONFIG.solar.color),
   horizon: new THREE.Color(SUNRISE_COLORS.finalHorizon),
@@ -218,7 +226,13 @@ function createSky(
   material.uniforms.finalSunriseUpper = { value: new THREE.Color(sunrise.colors.finalUpper) };
   material.uniforms.finalSunriseHorizon = { value: new THREE.Color(sunrise.colors.finalHorizon) };
   material.uniforms.finalSunriseHorizonCool = { value: new THREE.Color(sunrise.colors.finalHorizonCool) };
+  material.uniforms.twilight = { value: new THREE.Vector3() };
+  for (const key of ['zenith', 'upper', 'horizon', 'horizonCool', 'cloudShade', 'cloudEdge']) {
+    material.uniforms['clock_' + key] = { value: new THREE.Color() };
+  }
   material.uniforms.cloudNoise = { value: groundNoiseForMaterial(material) };
+  material.uniforms.cloudFieldMap = { value: material.uniforms.cloudNoise.value };
+  material.uniforms.cloudFieldWeight = { value: 0 };
   material.uniforms.authoredCloudCool = { value: new THREE.Color(palette.cloud) };
   material.uniforms.authoredCloudShade = { value: new THREE.Color(palette.cloudShade) };
   material.uniforms.authoredCloudWarm = { value: new THREE.Color(sunrise.colors.warmCloud) };
@@ -247,6 +261,14 @@ function createSky(
       uniform vec3 finalSunriseUpper;
       uniform vec3 finalSunriseHorizon;
       uniform vec3 finalSunriseHorizonCool;
+      uniform vec3 twilight; // coverage, evening fraction, cloud opacity
+      uniform vec3 clock_zenith;
+      uniform vec3 clock_upper;
+      uniform vec3 clock_horizon;
+      uniform vec3 clock_horizonCool;
+      uniform vec3 clock_cloudShade;
+      uniform vec3 clock_cloudEdge;
+      ${clockCloudProjection}
       uniform sampler2D cloudNoise;
       uniform vec3 authoredCloudCool;
       uniform vec3 authoredCloudShade;
@@ -337,6 +359,34 @@ function createSky(
       );
       float belowHorizon = 1.0 - smoothstep(-0.075, 0.008, altitude);
       composedSky = mix(composedSky, lowerHorizon, belowHorizon);
+      if (twilight.x > 0.0) {
+        // Grazing light is directional, including the band behind the clouds.
+        // Use the same world-locked noise samples as daylight. No new sampler.
+        float evening = twilight.y;
+        float azimuthLight = max(dot(direction.xz, solarDirection), 0.0);
+        float facing = pow(azimuthLight, 3.0);
+        float proximity = max(dot(direction, vSunDirection), 0.0);
+        float aureole = exp(-max(0.0, 1.0 - proximity) * 385.0);
+        float high = smoothstep(0.075, 0.345, altitude);
+        vec3 blue = mix(clock_upper, clock_zenith, high);
+        float mist = 1.0 - smoothstep(0.0, 0.185, altitude);
+        float belt = 1.0 - smoothstep(0.024, mix(0.21, 0.28, evening), altitude);
+        vec3 twilightSky = mix(blue, clock_horizonCool, mist * 0.74);
+        vec3 warmBand = clock_horizon * mix(vec3(1.55, .82, .25), vec3(1.20, .83, .66), evening);
+        twilightSky = mix(twilightSky, warmBand, belt * (0.1 + 0.9 * facing));
+        twilightSky = mix(twilightSky, warmBand * 1.8, aureole * .79);
+        twilightSky += warmBand * (.7 * aureole * aureole + solarAlignment * mist * .14);
+        twilightSky = mix(twilightSky, clock_horizonCool, .38 * (1. - smoothstep(0., .016, altitude)));
+        // Soft, bright fallback also covers low bandwidth and decode failure.
+        float layers = mix(cloudField, .43 * body + .39 * fringe + .18 * wisps, evening);
+        float coverage = smoothstep(.46, .75, layers) * cloudBand * twilight.z;
+        vec3 veilColor = mix(clock_upper + .4, clock_cloudEdge, facing);
+        vec3 analyticClouds = mix(twilightSky, twilightSky * .72 + veilColor * (.28 + .31 * rim), coverage);
+        ${clockCloudScattering}
+        twilightSky = mix(twilightSky, mix(authoredGroundFar, twilightSky,
+          smoothstep(-.14, .012, altitude)), belowHorizon);
+        composedSky = mix(composedSky, twilightSky, twilight.x);
+      }
       if (nightBlend > 0.0005) {
         vec3 nightSky = mix(nightHorizon, nightUpper, smoothstep(0.0, 0.34, skyHeight));
         nightSky = mix(nightSky, nightZenith, smoothstep(0.3, 0.95, skyHeight));
@@ -362,7 +412,7 @@ function createSky(
       gl_FragColor = vec4(max(composedSky + dither / 720.0, vec3(0.0)), 1.0);`,
     );
   // Mode changes uniforms only; both palettes intentionally share one program.
-  material.customProgramCacheKey = () => 'commercial-map-camera-safe-sunrise-sky-v8-directional';
+  material.customProgramCacheKey = () => 'commercial-map-camera-safe-sunrise-sky-v10-clouds';
   material.needsUpdate = true;
   return sky;
 }
@@ -371,6 +421,7 @@ function createCelestialSun(
   sceneAnchor: THREE.Vector3,
   celestialDistance: number,
   initialFrame: CommercialMapSunriseFrame,
+  sky: SunriseSky,
 ) {
   const sunrise = COMMERCIAL_MAP_ENVIRONMENT_CONFIG.sunrise;
   const discRadiusRatio = Math.tan(THREE.MathUtils.degToRad(
@@ -388,6 +439,10 @@ function createCelestialSun(
       uNightBlend: { value: 0 },
       uRainBlend: { value: 0 },
       uDiscRadiusRatio: { value: discRadiusRatio },
+      uClockScale: { value: 1 },
+      cloudFieldMap: sky.material.uniforms.cloudFieldMap,
+      cloudFieldWeight: sky.material.uniforms.cloudFieldWeight,
+      uSkyAnchor: { value: sky.position },
       uSunCore: { value: new THREE.Color(sunrise.colors.sunCore) },
       uSunEdge: { value: new THREE.Color(sunrise.colors.sunEdge) },
       uCorona: { value: new THREE.Color(sunrise.colors.corona) },
@@ -395,7 +450,10 @@ function createCelestialSun(
     },
     vertexShader: `
       varying vec2 vSunUv;
+      varying vec3 vSkyRay;
+      uniform vec3 uSkyAnchor;
       void main() {
+        vSkyRay = (modelMatrix * vec4(position, 1.)).xyz - uSkyAnchor;
         vSunUv = uv * 2.0 - 1.0;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
         gl_Position.z = gl_Position.w;
@@ -407,6 +465,9 @@ function createCelestialSun(
       uniform float uNightBlend;
       uniform float uRainBlend;
       uniform float uDiscRadiusRatio;
+      ${clockCloudProjection}
+      varying vec3 vSkyRay;
+      uniform float uClockScale;
       uniform vec3 uSunCore;
       uniform vec3 uSunEdge;
       uniform vec3 uCorona;
@@ -414,9 +475,13 @@ function createCelestialSun(
       varying vec2 vSunUv;
 
       void main() {
-        float radius = length(vSunUv);
+        float radius = length(vSunUv) / uClockScale;
         if (radius > 1.0) discard;
-        float reveal = smoothstep(0.025, 0.16, uSunriseProgress) * (1.0 - uNightBlend) * (1.0 - uRainBlend * .96);
+        float reveal = smoothstep(0.025, 0.16, uSunriseProgress) * (1.0 - uNightBlend) * (1.0 - smoothstep(.0, .83, uRainBlend));
+        if (cloudFieldWeight > 0.) {
+          float depth = opticalDepth(cloudCoordinates(normalize(vSkyRay)));
+          reveal *= mix(1., exp(-3.4 * depth), cloudFieldWeight);
+        }
         float disc = 1.0 - smoothstep(
           uDiscRadiusRatio * 0.84,
           uDiscRadiusRatio,
@@ -514,9 +579,9 @@ function resolveShadowRadiusTexels(radiusAt2048: number, shadowMapSize: number) 
   return Math.max(1, radiusAt2048 * (shadowMapSize / 2048));
 }
 
-function updateSkyFrame(sky: SunriseSky, frame: CommercialMapSunriseFrame) {
+function updateSkyFrame(sky: SunriseSky, frame: CommercialMapSunriseFrame, direction: THREE.Vector3) {
   const material = sky.material;
-  (material.uniforms.sunPosition.value as THREE.Vector3).set(...frame.direction);
+  (material.uniforms.sunPosition.value as THREE.Vector3).copy(direction);
   material.uniforms.sunriseProgress.value = frame.easedProgress;
 }
 
@@ -550,8 +615,8 @@ export function useCommercialMapAtmosphereResources({
   // Unit-size geometry scales with the current scene envelope; mode/resize
   // never replaces the material and drops its cached shader program.
   const celestialSun = useMemo(
-    () => createCelestialSun(new THREE.Vector3(), 1, initial.initialFrame),
-    [initial],
+    () => createCelestialSun(new THREE.Vector3(), 1, initial.initialFrame, sky),
+    [initial, sky],
   );
   // Keep both authored palettes and both quality inputs alive. Updating or
   // disposing them on a mode/tier switch invalidates Three's cached PMREM
@@ -1194,6 +1259,7 @@ export function CommercialMapSceneEnvironment({
     const previousFog = scene.fog;
     const previousEnvironment = scene.environment;
     const previousEnvironmentIntensity = scene.environmentIntensity;
+    const previousRotation = scene.environmentRotation.clone();
     scene.background = background;
     scene.fog = fog;
     scene.environment = reflectionTexture;
@@ -1208,6 +1274,7 @@ export function CommercialMapSceneEnvironment({
       if (scene.environment === reflectionTexture) {
         scene.environment = previousEnvironment;
         scene.environmentIntensity = previousEnvironmentIntensity;
+        scene.environmentRotation.copy(previousRotation);
       }
     };
   }, [active, background, environmentIntensity, fog, invalidate, reflectionTexture, scene]);
@@ -1235,7 +1302,9 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
   const sunrisePhase = useCommercialMapStore((state) => state.sunrisePhase);
   const sunriseSequence = useCommercialMapStore((state) => state.sunriseSequence);
   const sunriseStartedAt = useCommercialMapStore((state) => state.sunriseStartedAt);
-  const requestSunrise = useCommercialMapStore((state) => state.requestSunrise);
+  const lightStep = useCommercialMapStore(state => staticDaylight ? 'opening' : state.lightStep);
+  const look = !hydrologicalModeActive && (lightStep === 'dawn' || lightStep === 'dusk') ? lightStep : 'day';
+  const motion = useNightMotion(nightMode);
   const extras = useMapFeatures();
   const rainModeActive = useCommercialMapStore((state) => state.rainModeActive);
   // Daylight materials also consume the night uniform when rain is omitted.
@@ -1243,6 +1312,10 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
   const cameraNavigating = useCommercialMapStore((state) => state.cameraNavigating);
   const mode: CommercialMapEnvironmentMode = hydrologicalModeActive ? 'hydrological' : 'normal';
   const warmDaylight = useParkAppearance() === 'warm-natural' && mode === 'normal';
+  // Optional refinement after the first clock action only. Reuse the same
+  // renderer cache in both appearances. Opening, the public park and area
+  // links keep their existing network path.
+  const clouds = useWarmParkTexture('clouds', lightStep !== 'opening');
   const grass = useWarmParkTexture('grass', active && warmDaylight);
   const woodland = useWarmParkTexture('woodland', active && warmDaylight);
   const cover = useWarmParkTexture('cover', active && warmDaylight);
@@ -1276,7 +1349,8 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
   const cloudOpacity = hydrologicalModeActive
     ? COMMERCIAL_MAP_ENVIRONMENT_CONFIG.clouds.hydrologicalOpacity
     : COMMERCIAL_MAP_ENVIRONMENT_CONFIG.clouds.opacity;
-  const initialSunriseProgress = useRef(sunrisePhase === 'complete' ? 1 : 0);
+  const initialSunriseProgress = useRef(sunrisePhase === 'running' && !staticDaylight ? 0 : 1);
+  const daylightFrame = useMemo(() => resolveCommercialMapSunriseFrame(1, mode), [mode]);
   const initialFrame = useMemo(
     () => resolveCommercialMapSunriseFrame(initialSunriseProgress.current, mode),
     [mode],
@@ -1446,9 +1520,15 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
     visualSunDistance: layout.visualSunDistance,
     reflectionTextureWidth,
   });
+  useLayoutEffect(() => {
+    if (!clouds) return;
+    sky.material.uniforms.cloudFieldMap.value = clouds;
+    invalidate();
+  }, [clouds, invalidate, sky]);
   const ambientRef = useRef<THREE.AmbientLight>(null);
   const hemisphereRef = useRef<THREE.HemisphereLight>(null);
   const outerGroundRef = useRef<THREE.Mesh>(null);
+  const clock = useRef(createLightBlend(look));
   const playback = useRef({ sequence: -1, progress: initialSunriseProgress.current, from: 0, elapsed: 0, rewinding: false });
   const timeline = useRef({
     sequence: -1,
@@ -1508,7 +1588,7 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
 
   useEffect(() => () => hydrologicalGroundMaterial?.dispose(), [hydrologicalGroundMaterial]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     timeline.current.sequence = sunriseSequence;
     timeline.current.lastAppliedProgress = -1;
     timeline.current.lastShadowUpdateAt = Number.NEGATIVE_INFINITY;
@@ -1525,6 +1605,7 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
     layout.naturalFogFar,
     mode,
     nightMode,
+    look,
     rainModeActive,
     qualityTier,
     sky,
@@ -1568,15 +1649,13 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
         textures: gl.info.memory.textures,
       });
     }
-    if (useCommercialMapStore.getState().sunrisePhase === 'idle') requestSunrise();
-    else invalidate();
+    invalidate();
   }, [
     camera,
     gl,
     hydrologicalGroundMaterial,
     invalidate,
     normalGroundMaterial,
-    requestSunrise,
     staticDaylight,
     scene,
   ]);
@@ -1593,33 +1672,46 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
     if (!active) return;
     const liveState = useCommercialMapStore.getState();
     const now = typeof performance === 'undefined' ? Date.now() : performance.now();
-    const isRunning = liveState.sunrisePhase === 'running';
+    const isRunning = !staticDaylight && liveState.sunrisePhase === 'running';
     const compiling = isCommercialSceneCompiling(gl);
-    const progress = advanceSunrisePlayback(playback.current, liveState.sunriseSequence, isRunning,
-      liveState.sunrisePhase === 'complete', delta, compiling || document.hidden || nightMode);
+    const progress = advanceSunrisePlayback(
+      playback.current, liveState.sunriseSequence, isRunning, !isRunning, delta, compiling || document.hidden || nightMode,
+    );
     if (compiling || document.hidden) return;
     const nightTarget = nightMode ? 1 : 0;
-    const dampedNight = THREE.MathUtils.damp(
+    // A night focus borrows the sky, never the clock position. Keep its solar
+    // bearing fixed during fade-out. Reorient under darkness before relighting.
+    const blend = clock.current;
+    const clockChanged = !nightMode && advanceLightBlend(blend, look, delta,
+      motion.reduced || timeline.current.nightBlend === 1 || hydrologicalModeActive);
+    const dampedNight = motion.reduced ? nightTarget : THREE.MathUtils.damp(
       timeline.current.nightBlend,
       nightTarget,
       nightMode
         ? COMMERCIAL_MAP_NIGHT_ATMOSPHERE.blendInLambda
         : COMMERCIAL_MAP_NIGHT_ATMOSPHERE.blendOutLambda,
-      Math.min(delta, .05),
+      motion.delta(delta),
     );
     const nightSettled = Math.abs(dampedNight - nightTarget) < 0.0015;
     const nightBlend = nightSettled ? nightTarget : dampedNight;
     const nightChanged = nightBlend !== timeline.current.nightBlend;
     timeline.current.nightBlend = nightBlend;
     commercialMapFrameActivity(gl).nightBlend = nightBlend;
-    const rainBlend = extras.rain_enabled ? advanceRainBlend(rain.blend.value, liveState.rainModeActive, delta) : 0;
+    const raining = !staticDaylight && extras.rain_enabled && liveState.rainModeActive;
+    const rainBlend = advanceRainBlend(rain.blend.value, raining, delta);
     const rainChanged = rainBlend !== rain.blend.value;
     rain.blend.value = rainBlend;
     rain.night.value = nightBlend;
-    const rainSettled = rainBlend === (liveState.rainModeActive ? 1 : 0);
+    const rainSettled = rainBlend === (raining ? 1 : 0);
+    // A slow or failed optional decode must never block the next gesture.
+    const detail = sky.material.uniforms.cloudFieldWeight;
+    const fieldTarget = !hydrologicalModeActive && clouds ? blend.dawn + blend.dusk : 0;
+    const previousDetail = detail.value;
+    detail.value = motion.reduced || timeline.current.nightBlend === 1
+      ? fieldTarget : Math.min(fieldTarget, previousDetail + Math.min(delta, .05) * 5);
     const frameChanged = progress !== timeline.current.lastAppliedProgress
       || liveState.sunriseSequence !== timeline.current.sequence
-      || nightChanged || rainChanged;
+      || clockChanged || nightChanged || rainChanged || previousDetail !== detail.value;
     const cameraSignature = commercialMapDiagnosticsEnabled
       ? [
           ...camera.matrixWorld.elements,
@@ -1628,18 +1720,39 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
       : '';
     const diagnosticsStale = commercialMapDiagnosticsEnabled
       && cameraSignature !== timeline.current.lastCameraSignature;
-    if ((isRunning && !hasSunrisePlaybackFinished(playback.current) && !nightMode) || !nightSettled || !rainSettled) {
+    if (detail.value !== fieldTarget || (isRunning && !hasSunrisePlaybackFinished(playback.current) && !nightMode)
+      || (!nightMode && lightBlendPending(blend)) || !nightSettled || !rainSettled) {
       requestCommercialMapAnimationFrame(gl, invalidate, COMMERCIAL_MAP_ANIMATION.environment);
     }
     if (isRunning && hasSunrisePlaybackFinished(playback.current)) liveState.completeSunrise(liveState.sunriseSequence);
     if (!frameChanged && !diagnosticsStale) return;
 
-    const frame = resolveCommercialMapSunriseFrame(progress, mode);
+    const frame = progress === 1 ? daylightFrame : resolveCommercialMapSunriseFrame(progress, mode);
+    const morning = hydrologicalModeActive ? 0 : blend.dawn;
+    const evening = hydrologicalModeActive ? 0 : blend.dusk;
+    const twilight = morning + evening;
     if (frameChanged) {
       timeline.current.sequence = liveState.sunriseSequence;
       timeline.current.lastAppliedProgress = progress;
-      frameDirection.set(...frame.direction);
-      updateSkyFrame(sky, frame);
+      if (twilight > 0) setSolarDirection(frameDirection, morning, evening);
+      else frameDirection.set(...frame.direction);
+      updateSkyFrame(sky, frame, frameDirection);
+      const uniforms = sky.material.uniforms;
+      const disc = celestialSun.material.uniforms;
+      const fraction = twilight > 0 ? evening / twilight : 0;
+      uniforms.twilight.value.set(twilight, fraction, blendLightLevel(0, 'cloudOpacity', 1 - fraction, fraction));
+      if (twilight > 0) {
+        blendLightColor(uniforms.clock_zenith.value, 'zenith', 1 - fraction, fraction);
+        blendLightColor(uniforms.clock_upper.value, 'upper', 1 - fraction, fraction);
+        blendLightColor(uniforms.clock_horizon.value, 'horizon', 1 - fraction, fraction);
+        blendLightColor(uniforms.clock_horizonCool.value, 'horizonCool', 1 - fraction, fraction);
+        blendLightColor(uniforms.clock_cloudShade.value, 'cloudShade', 1 - fraction, fraction);
+        blendLightColor(uniforms.clock_cloudEdge.value, 'cloudEdge', 1 - fraction, fraction);
+      }
+      disc.uClockScale.value = blendLightLevel(1, 'discScale', morning, evening);
+      blendLightColor(disc.uSunCore.value.copy(DAY_DISC.core), 'core', morning, evening);
+      blendLightColor(disc.uSunEdge.value.copy(DAY_DISC.edge), 'core', morning, evening);
+      blendLightColor(disc.uCorona.value.copy(DAY_DISC.corona), 'corona', morning, evening);
       updateCelestialSun(
         celestialSun,
         sceneAnchor,
@@ -1660,8 +1773,11 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
       // Set scene-referred illumination before the one ACES transform in each
       // render path. Changing camera exposure would also grade the sales marks.
       sunLight.color.lerpColors(CLASSIC_DAYLIGHT.sun, NATURAL_DAYLIGHT.sun, warm);
-      const solarExposure = 1 - warm * 0.08;
-      updateSolarShadow(sunLight, gl, frame.sunlightIntensity * solarExposure * daylight * (1 - rainBlend * .7),
+      const clear = daylight * (1 - rainBlend);
+      blendLightColor(sunLight.color, 'sun', morning * clear, evening * clear);
+      const solar = blendLightLevel(frame.sunlightIntensity * (1 - warm * .08), 'sunlight', morning, evening);
+      fitClockShadow(sunLight, frameDirection, shadowExtent, shadowFrustum, twilight);
+      updateSolarShadow(sunLight, gl, solar * daylight * (1 - rainBlend * (.7 + .22 * twilight)),
         previousSunX !== sunLight.position.x || previousSunY !== sunLight.position.y || previousSunZ !== sunLight.position.z);
       sky.material.uniforms.finalSunriseHorizon.value.lerpColors(CLASSIC_DAYLIGHT.horizon, NATURAL_DAYLIGHT.horizon, warm);
       sky.material.uniforms.finalSunriseUpper.value.lerpColors(CLASSIC_DAYLIGHT.upper, NATURAL_DAYLIGHT.upper, warm);
@@ -1679,8 +1795,11 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
           nightBlend,
         );
         ambientRef.current.color.lerpColors(dayColors.ambient, nightColors.ambient, nightBlend);
+        blendLightColor(ambientRef.current.color, 'ambient', morning * clear, evening * clear);
         ambientRef.current.color.lerp(rainColors.ambient, rainBlend * .2 * daylight);
         ambientRef.current.intensity *= (1 + rainBlend * .08) * (1 - warm * .12);
+        ambientRef.current.intensity = blendLightLevel(ambientRef.current.intensity, 'ambientIntensity',
+          morning * clear, evening * clear);
       }
       if (hemisphereRef.current) {
         hemisphereRef.current.intensity = THREE.MathUtils.lerp(
@@ -1700,12 +1819,17 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
         );
         hemisphereRef.current.color.lerp(NATURAL_DAYLIGHT.skyFill, warm);
         hemisphereRef.current.groundColor.lerp(NATURAL_DAYLIGHT.groundFill, warm);
+        blendLightColor(hemisphereRef.current.color, 'skyFill', morning * clear, evening * clear);
+        blendLightColor(hemisphereRef.current.groundColor, 'groundFill', morning * clear, evening * clear);
+        hemisphereRef.current.intensity = blendLightLevel(hemisphereRef.current.intensity, 'hemisphereIntensity',
+          morning * clear, evening * clear);
         hemisphereRef.current.color.lerp(rainColors.ambient, rainBlend * .25 * daylight);
         hemisphereRef.current.groundColor.lerp(rainColors.ground, rainBlend * .12 * daylight);
         hemisphereRef.current.intensity *= 1 - rainBlend * .18;
       }
       dayFogColor.lerpColors(preSunriseFog, finalSunriseFog, frame.cloudWarmth);
       dayFogColor.lerp(NATURAL_DAYLIGHT.horizon, warm);
+      blendLightColor(dayFogColor, 'fog', morning, evening);
       fogColor.lerpColors(dayFogColor, nightColors.fog, nightBlend);
       fog.color.copy(fogColor);
       background.lerpColors(dayBackground, nightColors.background, nightBlend);
@@ -1719,16 +1843,26 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
       fog.near = THREE.MathUtils.lerp(fog.near, layout.naturalFogNear, warm);
       fog.far = THREE.MathUtils.lerp(fog.far, layout.naturalFogFar, warm);
       scene.environmentIntensity = THREE.MathUtils.lerp(
-        frame.environmentIntensity,
+        blendLightLevel(frame.environmentIntensity, 'environmentIntensity', morning, evening),
         night.environmentIntensity,
         nightBlend,
       ) * (1 - rainBlend * .2);
+      // Three r170 negates this Euler for the PMREM lookup. Rotate the existing
+      // daylight lobe into the new bearing, then undo it for interiors/night.
+      if (scene.environment === reflectionTexture) {
+        const rotation = twilight > 0 ? clear : 0;
+        scene.environmentRotation.set(
+          (Math.asin(frameDirection.y) - THREE.MathUtils.degToRad(COMMERCIAL_MAP_ENVIRONMENT_CONFIG.sunrise.endElevationDegrees)) * rotation,
+          Math.atan2(-frameDirection.x, -frameDirection.z) * rotation, 0,
+        );
+      }
     }
 
     const diagnosticBucket = progress >= 1 ? 2 : progress >= 0.45 ? 1 : 0;
     if (
       commercialMapDiagnosticsEnabled
-      && (diagnosticBucket !== timeline.current.lastDiagnosticBucket || diagnosticsStale)
+      && (diagnosticBucket !== timeline.current.lastDiagnosticBucket || diagnosticsStale
+        || (clockChanged && !lightBlendPending(blend)) || (nightChanged && nightSettled))
     ) {
       timeline.current.lastDiagnosticBucket = diagnosticBucket;
       timeline.current.lastCameraSignature = cameraSignature;
@@ -1741,7 +1875,8 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
       gl.domElement.dataset.commercialMapSunriseDiagnostics = JSON.stringify({
         qualityTier,
         progress: Number(progress.toFixed(4)),
-        direction: frame.direction.map((value) => Number(value.toFixed(5))),
+        lightStep, nightBlend, twilight,
+        direction: frameDirection.toArray().map((value) => Number(value.toFixed(5))),
         horizonTarget: horizonTarget.toArray().map((value) => Number(value.toFixed(2))),
         sunWorld: sunWorldScratch
           .copy(sceneAnchor)
@@ -1758,8 +1893,8 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
         safeCameraMaxDistance: Number(cameraDistanceBounds.maxDistance.toFixed(3)),
         fogNear: Number(fog.near.toFixed(3)),
         fogFar: Number(fog.far.toFixed(3)),
-        azimuthMapDegrees: COMMERCIAL_MAP_ENVIRONMENT_CONFIG.sunrise.azimuthMapDegrees,
-        elevationDegrees: Number(frame.elevationDegrees.toFixed(3)),
+        azimuthMapDegrees: THREE.MathUtils.radToDeg(Math.atan2(frameDirection.x, -frameDirection.z)),
+        elevationDegrees: THREE.MathUtils.radToDeg(Math.asin(frameDirection.y)),
         renderer: {
           calls: gl.info.render.calls,
           triangles: gl.info.render.triangles,

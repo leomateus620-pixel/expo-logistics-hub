@@ -52,3 +52,39 @@ export function updateSolarShadow(
     renderer.shadowMap.needsUpdate = true;
   }
 }
+
+export type SolarLook = 'dawn' | 'day' | 'dusk';
+const duration = .68;
+
+export function createLightBlend(target: SolarLook) {
+  return {
+    target, elapsed: duration, dawn: Number(target === 'dawn'), dusk: Number(target === 'dusk'),
+    fromDawn: 0, fromDusk: 0,
+  };
+}
+
+/** One interruptible transition, advanced only by presented, visible frames.
+ * Day's weight is the remainder. Interpolating bearings, rather than vectors,
+ * keeps the light above ground even for opposite directions when Night is off.
+ */
+export function advanceLightBlend(
+  blend: ReturnType<typeof createLightBlend>, target: SolarLook, delta: number, immediate: boolean,
+) {
+  if (target !== blend.target) {
+    blend.target = target;
+    blend.fromDawn = blend.dawn;
+    blend.fromDusk = blend.dusk;
+    blend.elapsed = 0;
+  }
+  if (blend.elapsed >= duration) return false;
+  blend.elapsed = immediate ? duration : Math.min(duration, blend.elapsed + Math.min(.05, Math.max(0, delta)));
+  const t = blend.elapsed / duration;
+  const weight = t * t * (3 - 2 * t);
+  blend.dawn = blend.fromDawn * (1 - weight) + Number(target === 'dawn') * weight;
+  blend.dusk = blend.fromDusk * (1 - weight) + Number(target === 'dusk') * weight;
+  return true;
+}
+
+export function lightBlendPending(blend: ReturnType<typeof createLightBlend>) {
+  return blend.elapsed < duration;
+}

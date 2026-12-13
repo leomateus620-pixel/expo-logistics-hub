@@ -89,7 +89,7 @@ describe('ícones próprios dos controles do Mapa Comercial', () => {
       expect(icon('overview')).toHaveClass('fenasoja-map-icon--map');
       expect(icon('top')).toHaveClass('fenasoja-map-icon--layers');
       expect(icon('hydrological-network')).toHaveClass('fenasoja-map-icon--hydrology');
-      expect(icon('night-mode')).toHaveClass('fenasoja-map-icon--moon');
+      expect(icon('light-clock')).toHaveClass('fenasoja-map-icon--light-clock');
       expect(icon('rain-mode')).toHaveClass('fenasoja-map-icon--rain');
     }
     expect(screen.getAllByRole('button', { name: 'Ativar chuva' })).toHaveLength(2);

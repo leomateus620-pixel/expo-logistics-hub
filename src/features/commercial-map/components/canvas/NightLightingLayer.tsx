@@ -1,3 +1,4 @@
+import { useNightMotion } from './useNightMotion';
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -193,6 +194,7 @@ function NightLightingInstances({
   const hqScreenRef = useRef<THREE.InstancedMesh>(null);
   const invalidate = useThree((state) => state.invalidate);
   const nightModeActive = useCommercialMapStore((state) => state.nightModeActive);
+  const motion = useNightMotion(nightModeActive);
   const runtime = useRef({
     reveal: nightModeActive ? 1 : 0,
     presence: polesVisible ? 1 : 0,
@@ -418,11 +420,11 @@ function NightLightingInstances({
     const liveNight = useCommercialMapStore.getState().nightModeActive;
     const revealTarget = liveNight ? 1 : 0;
     const presenceTarget = polesVisible ? 1 : 0;
-    const nextReveal = THREE.MathUtils.damp(
+    const nextReveal = motion.reduced ? revealTarget : THREE.MathUtils.damp(
       state.reveal,
       revealTarget,
       liveNight ? config.revealLambdaIn : config.revealLambdaOut,
-      Math.min(delta, .05),
+      motion.delta(delta),
     );
     const nextPresence = THREE.MathUtils.damp(state.presence, presenceTarget, 10, delta);
     const revealSettled = Math.abs(nextReveal - revealTarget) < REVEAL_EPSILON;

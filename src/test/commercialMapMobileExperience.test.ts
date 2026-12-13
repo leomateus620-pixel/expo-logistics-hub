@@ -193,7 +193,7 @@ describe('arquitetura mobile-first do Mapa Comercial', () => {
     expect(toolbar).toContain('commercial-map-toolbar-menu-focus-selection');
     // Compact alternatives remain accessible in the portal while available
     // container width determines which direct shortcuts fit in the capsule.
-    expect(toolbar).toContain('commercial-map-night-toggle');
+    expect(toolbar).toContain('<MapLightClock compact');
     // Without the floating Filtros button every shortcut fits from 320 px; only
     // the commission layout, with lateral offsets, still trims shortcuts.
     expect(declarations(styles, '.commercial-map-toolbar-mobile .commercial-map-toolbar-focus-selection', 'display')).toEqual([]);

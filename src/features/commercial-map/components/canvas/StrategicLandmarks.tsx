@@ -2873,7 +2873,8 @@ function NightAwareAmusementPark({
   return (
     <AmusementPark
       bounds={bounds}
-      parkActive={!suspended && (selected || nightModeActive)}
+      parkActive={!suspended && selected}
+      lightsOn={!suspended && (selected || nightModeActive)}
       reducedGraphics={reducedGraphics}
     />
   );

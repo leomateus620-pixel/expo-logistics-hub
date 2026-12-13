@@ -53,6 +53,21 @@ describe('atmosphere resource lifetime is independent of Hydrological visibility
     expect(hydroTexture.version).toBe(hydroVersion);
   });
 
+  it('shares one density field between the solar disc and the sky, with a noise fallback', () => {
+    const { result, rerender } = renderHook(useCommercialMapAtmosphereResources, { initialProps: props() });
+    const { sky, celestialSun } = result.current;
+    const field = sky.material.uniforms.cloudFieldMap;
+    expect(field.value).toBe(sky.material.uniforms.cloudNoise.value);
+    expect(sky.material.uniforms.cloudFieldWeight.value).toBe(0);
+    expect(celestialSun.material.uniforms.cloudFieldWeight).toBe(sky.material.uniforms.cloudFieldWeight);
+    const texture = new THREE.Texture();
+    field.value = texture;
+    rerender(props('hydrological'));
+    expect(result.current.celestialSun.material.uniforms.cloudFieldMap.value).toBe(texture);
+    expect(result.current.celestialSun.material.uniforms.uSkyAnchor.value).toBe(sky.position);
+    texture.dispose();
+  });
+
   it('resizes and repositions atmosphere without replacing geometry or materials', () => {
     const { result, rerender } = renderHook(useCommercialMapAtmosphereResources, { initialProps: props() });
     const first = result.current;

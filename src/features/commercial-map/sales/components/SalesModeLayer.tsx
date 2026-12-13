@@ -34,7 +34,6 @@ export function SalesModeLayer({ projectId, operatorId, lots, entities = [], can
   const selectionCount = useSalesStore((state) => state.selection.length);
   const checkoutOpen = useSalesStore((state) => state.checkoutOpen);
   const setTreesVisible = useCommercialMapStore((state) => state.setTreesVisible);
-  const setNightModeActive = useCommercialMapStore((state) => state.setNightModeActive);
   const setSalesPresentationActive = useCommercialMapStore((state) => state.setSalesPresentationActive);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [availabilityNotices, setAvailabilityNotices] = useState<string[]>([]);
@@ -42,7 +41,7 @@ export function SalesModeLayer({ projectId, operatorId, lots, entities = [], can
   const [contract, setContract] = useState<string | null>(null);
   const owner = projectId && operatorId ? { projectId, operatorId } : null;
   const ownerKey = owner ? `${owner.projectId}:${owner.operatorId}` : null;
-  const previousVisuals = useRef<{ trees: boolean; night: boolean } | null>(null);
+  const previousVisuals = useRef<{ trees: boolean } | null>(null);
 
   const { summary, loading } = useSalesCart(projectId, active);
   const { eligible } = useSalesEligibility(projectId, active);
@@ -87,19 +86,17 @@ export function SalesModeLayer({ projectId, operatorId, lots, entities = [], can
   useEffect(() => {
     if (!active) return undefined;
     const store = useCommercialMapStore.getState();
-    previousVisuals.current = { trees: store.treesVisible, night: store.nightModeActive };
+    previousVisuals.current = { trees: store.treesVisible };
     setSalesPresentationActive(true);
     setTreesVisible(false);
-    setNightModeActive(false);
     return () => {
       setSalesPresentationActive(false);
       const snapshot = previousVisuals.current;
       if (!snapshot) return;
       setTreesVisible(snapshot.trees);
-      setNightModeActive(snapshot.night);
       previousVisuals.current = null;
     };
-  }, [active, setNightModeActive, setSalesPresentationActive, setTreesVisible]);
+  }, [active, setSalesPresentationActive, setTreesVisible]);
 
   useEffect(() => {
     if (!active || checkoutOpen) setSheetOpen(false);

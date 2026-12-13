@@ -1,6 +1,7 @@
 import { useLayoutEffect, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { CommercialMapBootLoader } from '../components/CommercialMapBootLoader';
+import { lightSelection } from '../state/lightClock';
 import { readParkPreferences } from '../state/parkAppearance';
 import { useCommercialMapStore } from '../state/useCommercialMapStore';
 import { MapPreferencesContext, type MapPreferences } from './mapPreferences';
@@ -15,14 +16,14 @@ export function ManagedMapPreferences({ children }: { children: ReactNode }) {
     useCommercialMapStore.setState({
       appearance: settings.appearance, qualityPreference: settings.quality,
       reducedGraphics: settings.quality === 'fluidity',
-      rainModeActive: false, nightModeActive: false, hydrologicalModeActive: false,
+      ...lightSelection('opening'), rainModeActive: false, hydrologicalModeActive: false,
     });
     setVisit(settings);
   }, [query.data, query.isFetchedAfterMount, query.isPaused, visit]);
   useLayoutEffect(() => () => {
     const local = readParkPreferences();
     useCommercialMapStore.setState({ ...local, reducedGraphics: local.qualityPreference === 'fluidity',
-      rainModeActive: false, nightModeActive: false, hydrologicalModeActive: false });
+      ...lightSelection('opening'), rainModeActive: false, hydrologicalModeActive: false });
   }, []);
   if (visit) return <MapPreferencesContext.Provider value={visit}>{children}</MapPreferencesContext.Provider>;
   if (query.isError || query.isPaused) return <main className="grid min-h-[40vh] place-content-center gap-3 p-6" role="alert">

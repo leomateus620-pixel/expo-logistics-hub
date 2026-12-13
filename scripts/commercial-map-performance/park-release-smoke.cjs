@@ -44,11 +44,18 @@ if (!/^\d+$/.test(port) || !inventory) throw Error('Expected loopback port and m
           (prev) => qaRoot().camera.matrixWorld.elements.some((n, i) => Math.abs(prev[i] - n) > 1e-3),
           pose,
         );
+        const clock = page.locator('[data-commercial-map-control="light-clock"]:visible');
+        assert.equal(await clock.count(), published ? 0 : 1);
         if (published) {
+          assert(await page.evaluate(() => !qaRoot().scene.getObjectByName('camada-iluminacao-noturna')));
           await page.locator('.park-scene').focus();
           await page.keyboard.press('Enter');
           await page.locator('.public-map-details').waitFor();
         } else {
+          await clock.click();
+          await page.waitForFunction(() => qaRoot().scene.getObjectByName('CommercialMapPhysicalSunriseSky')
+            .material.uniforms.twilight.value.x === 1);
+          assert.equal(await clock.getAttribute('data-light'), 'dawn');
           const input = page.locator('[data-commercial-map-search]:visible').first();
           if (!(await input.isVisible()))
             await page.locator('[data-commercial-map-shell-search-trigger]:visible').first().click();
@@ -59,7 +66,10 @@ if (!/^\d+$/.test(port) || !inventory) throw Error('Expected loopback port and m
             .getByRole('option', { name: /, Q-D-01\./i })
             .first()
             .click();
-          assert.match(await page.locator('.commercial-map-details-panel:visible h2').first().innerText(), /Quadra D/);
+          // The lazy details panel has a temporary heading while its chunk resolves.
+          await page.locator('.commercial-map-details-panel:visible h2').filter({ hasText: /Lote 0?1.*Quadra D/i })
+            .first().waitFor({ timeout: 10000 });
+          assert.equal(await clock.getAttribute('data-light'), 'dawn');
         }
         const state = await page.evaluate(() => ({
           diagnostics: !!window.__commercialMapPerformance,

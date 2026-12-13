@@ -5038,7 +5038,7 @@ function useSceneHydrology(enabled: boolean, entities: MapEntity[], active: bool
 
 function NightAwareEnvironment(props: ComponentProps<typeof CommercialMapEnvironment>) {
   const night = useCommercialMapStore((state) => state.nightModeActive);
-  return <CommercialMapEnvironment {...props} nightMode={night || props.nightMode} />;
+  return <CommercialMapEnvironment {...props} nightMode={!props.staticDaylight && (night || props.nightMode)} />;
 }
 
 function NightAwareResidentialDistrict(props: ComponentProps<typeof LateralResidentialDistrict>) {

@@ -229,16 +229,17 @@ export default function CommercialMapPage(props: CommercialMapPageProps) {
 }
 
 function StandardMapLoader(props: CommercialMapPageProps) {
+  const { user } = useAuth();
   const mapQuery = useCommercialMap(props.scope ?? FULL_COMMERCIAL_MAP_SCOPE);
   const workspace = <MapWorkspace {...props} mapQuery={mapQuery} />;
-  return props.previewData ? workspace : <ManagedMapPreferences>{workspace}</ManagedMapPreferences>;
+  return props.previewData ? workspace : <ManagedMapPreferences key={user?.id}>{workspace}</ManagedMapPreferences>;
 }
 
 function PresidentMapLoader({ president }: { president: PresidentOwner }) {
   const { userId, orgId, scope } = president;
   const owner = useMemo(() => ({ userId, orgId, scope }), [userId, orgId, scope]);
   const mapQuery = usePresidentMap(owner);
-  return <ManagedMapPreferences><MapWorkspace president={owner} mapQuery={mapQuery} /></ManagedMapPreferences>;
+  return <ManagedMapPreferences key={userId}><MapWorkspace president={owner} mapQuery={mapQuery} /></ManagedMapPreferences>;
 }
 
 type MapLoadState = Pick<ReturnType<typeof useCommercialMap>, 'data' | 'dataUpdatedAt' | 'isLoading' | 'isError' | 'isFetching' | 'failureCount' | 'error'>
@@ -489,7 +490,9 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
   const inspectingGastronomy = saleResolution?.groups.some((group) => group.kind === 'gastronomy'
     && group.spaces.some((space) => space.entityId === selectedEntityId || space.entityId === selectedEntity?.parentEntityId));
   const selectedLot = scopedData.lots.find((lot) => lot.entityId === selectedEntityId);
+  const withoutFocus = useCommercialMapStore((state) => state.selectionWithoutFocusId === state.selectedEntityId);
   const selectedKind = selectedEntity ? resolveStrategicLandmarkKind(selectedEntity) : null;
+  const parkOwnsLight = selectedKind === 'amusement-park' && !salesModeActive && !withoutFocus;
   const selectedGeometryEntity = selectedEntity?.classification === 'FOOD_POINT' ? null : selectedEntity;
   const visitEntityId = selectedLot && selectedEntity && selectedEntity.classification !== 'INTERNAL_STAND'
     ? (selectedEntity.classification === 'FOOD_POINT' ? selectedEntity.parentEntityId ?? undefined : selectedEntity.id)
@@ -1087,9 +1090,13 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
                   Voltar à vista anterior
                 </button>
               )}
+              {(soyHarvestActive || christmasPlaying || lunarCinematicUiActive) && (
+                <span className="sr-only" role="status">Relógio de luz indisponível durante a apresentação.</span>
+              )}
               {!interiorEntity && (
                 <div style={{ display: visitEnabled || soyHarvestActive || christmasPlaying ? 'none' : 'contents' }} data-visit-preserved-controls>
                   {!lunarCinematicUiActive && <CommercialMapTopBar
+                    parkOwnsLight={parkOwnsLight}
                     soyHarvestAvailable={soyHarvestAvailable}
                     areaScope={areaScope}
                     permissions={permissions}
@@ -1098,6 +1105,7 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
                   />}
 
                   {!lunarCinematicUiActive && <MapToolbar
+                    parkOwnsLight={parkOwnsLight}
                     soyHarvestAvailable={soyHarvestAvailable}
                     permissions={permissions}
                     hasSelection={Boolean(selectedEntity)}

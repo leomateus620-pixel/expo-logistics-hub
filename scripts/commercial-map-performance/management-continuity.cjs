@@ -404,13 +404,13 @@ async function main() {
           return { visible: group.visible, materials: group.children.map(mesh => mesh.material.uuid) };
         });
         const before = await markers();
-        if (before.visible) await page.getByRole('button', { name: /(?:Rever )?Amanhecer/i }).first().click();
-        await page.waitForFunction(() => window.reviewPark().scene.getObjectByName('pavilion-sales-progress-markers')?.visible === false);
-        await page.waitForFunction(() => window.reviewPark().scene.getObjectByName('pavilion-sales-progress-markers')?.visible === true,
-          null, { timeout: 40000 });
+        assert(before.visible);
+        await page.locator('[data-commercial-map-control="light-clock"]:visible').click();
+        await page.waitForFunction(() => window.reviewPark().scene.getObjectByName('CommercialMapPhysicalSunriseSky')
+          ?.material.uniforms.twilight.value.x === 1);
         const after = await markers();
-        assert.deepEqual(after.materials, before.materials);
-        return { submitted: warmed, retired: [], visibility: [false, true], retainedAfterSunrise: after.materials.length };
+        assert.deepEqual(after, before);
+        return { submitted: warmed, retired: [], visibility: [before.visible, after.visible], retainedAfterSunrise: after.materials.length };
       });
     }
     await action('area-util', measureDock);

@@ -1,3 +1,4 @@
+import { useNightMotion } from './useNightMotion';
 import { useSceneVegetationEnabled } from './PublicScenePolicyContext';
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
@@ -88,6 +89,7 @@ export const LateralResidentialDistrict = memo(function LateralResidentialDistri
   useEffect(() => () => assets.dispose(), [assets]);
   const invalidate = useThree((state) => state.invalidate);
   const blend = useRef(nightMode ? 1 : 0);
+  const motion = useNightMotion(nightMode);
   const emissives = useMemo(() => Object.entries(assets.materials).flatMap(([kind, material]) => {
     if (!(material instanceof THREE.MeshStandardMaterial)) return [];
     material.emissive.set(kind === 'glass' || kind === 'lamp' ? '#ffd18a' : kind.startsWith('pool') ? '#249caf' : '#506779');
@@ -96,7 +98,7 @@ export const LateralResidentialDistrict = memo(function LateralResidentialDistri
   useEffect(() => { invalidate(); }, [invalidate, nightMode]);
   useFrame((_state, delta) => {
     const target = nightMode ? 1 : 0;
-    const next = THREE.MathUtils.damp(blend.current, target, nightMode ? 2.2 : 2.9, Math.min(delta, .05));
+    const next = motion.reduced ? target : THREE.MathUtils.damp(blend.current, target, nightMode ? 2.2 : 2.9, motion.delta(delta));
     blend.current = Math.abs(next - target) < .0015 ? target : next;
     (assets.materials.lightPool as THREE.ShaderMaterial).uniforms.brightness.value = .65 * blend.current;
     for (const { material, peak } of emissives) material.emissiveIntensity = peak * blend.current;

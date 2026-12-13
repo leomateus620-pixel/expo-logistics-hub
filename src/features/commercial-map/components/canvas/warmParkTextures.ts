@@ -5,6 +5,7 @@ import { captureCommercialMapStageRecorder } from '../../utils/performanceDiagno
 import { scheduleCommercialMapSceneTask } from './DeferredSceneLayer';
 
 const paths = {
+  clouds: '/maps/materials/park-cloud-density-v1.webp',
   grass: '/maps/materials/warm-grass-v2.webp',
   woodland: '/maps/materials/warm-woodland-v1.webp',
   metal: '/maps/materials/warm-metal-v1.webp',
@@ -64,7 +65,7 @@ function subscribe(gl: THREE.WebGLRenderer, kind: Kind, changed: (t: THREE.Textu
         complete();
         new THREE.TextureLoader().load(paths[kind], async texture => {
           texture.name = 'park-natural-' + kind;
-          texture.colorSpace = kind === 'cover' ? THREE.NoColorSpace : THREE.SRGBColorSpace;
+          texture.colorSpace = kind === 'cover' || kind === 'clouds' ? THREE.NoColorSpace : THREE.SRGBColorSpace;
           texture.wrapS = texture.wrapT = kind === 'cover' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
           // Only the albedo uses the 1.60 m scan. The macro normal and
           // roughness retain their own matrix, as do the rear road ribbons.

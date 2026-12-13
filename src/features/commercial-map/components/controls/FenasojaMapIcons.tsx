@@ -1,3 +1,4 @@
+import type { ParkLight } from '../../state/lightClock';
 import { useId, type SVGProps } from 'react';
 import './fenasoja-map-icons.css';
 
@@ -199,6 +200,37 @@ export function FenasojaRainIcon(props: FenasojaMapIconProps) {
         <path className="fenasoja-map-icon__drop" d="M12.1 18.1v2.7" />
         <path className="fenasoja-map-icon__drop" d="M15.6 17.6v2.2" />
       </g>
+    </IconFrame>
+  );
+}
+
+/** Fixed dial, with the arrow and the horizon carrying meaning without colour. */
+export function FenasojaLightClockIcon({ light, pulse }: { light: ParkLight; pulse: number }) {
+  const accent = 'var(--dial-light)';
+  return (
+    <IconFrame iconName="light-clock" aria-hidden="true">
+      <circle cx="12" cy="12" r="10.4" fill="#102d44" stroke="currentColor" strokeOpacity=".75" strokeWidth="1.2" />
+      <g strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.45">
+        <path d="M4.9 15.8h14.2" stroke="currentColor" />
+        <g key={pulse} className={pulse ? 'map-clock-motif' : undefined} stroke={accent} fill={accent}>
+          {light === 'night' ? (
+            <path d="M13.9 5.1a4.75 4.75 0 1 0 3.1 7.1 5.5 5.5 0 0 1-3.1-7.1Z" strokeWidth=".8" />
+          ) : light === 'day' ? (
+            <>
+              <circle cx="12" cy="9.7" r="3.1" stroke="none" />
+              <path d="M12 4v1m0 9.3v.3M6.1 9.7h1.1m9.6 0h1.1M8 5.7l.8.8m6.4 6.4.8.8M8 13.7l.8-.8m6.4-6.4.8-.8" />
+            </>
+          ) : (
+            <>
+              <path d="M7.6 14.4a4.55 4.55 0 0 1 8.8 0Z" strokeWidth=".8" />
+              <path d={light === 'dawn' ? 'M12 9V4.3M9.7 6.6 12 4.3l2.3 2.3' : 'M12 4.3V9M9.7 6.7 12 9l2.3-2.3'} fill="none" />
+            </>
+          )}
+        </g>
+      </g>
+      <path d="M9 18h6" stroke={accent} strokeWidth="1.3" strokeLinecap="round" />
+      {pulse > 0 && <circle key={pulse} className="map-clock-beam" cx="12" cy="12" r="10.4"
+        pathLength="100" stroke={accent} strokeWidth="1.8" strokeLinecap="round" strokeDasharray="22 78" />}
     </IconFrame>
   );
 }

@@ -248,12 +248,17 @@ describe('rolagem e isolamento dos controles do mapa', () => {
     const before = useCommercialMapStore.getState();
     fireEvent.click(within(group).getByRole('button', { name: 'Centralizar seleção' }));
     expect(useCommercialMapStore.getState().cameraSequence).toBe(before.cameraSequence);
+    const clock = within(group).getByRole('button', { name: 'Luz: Padrão. Próximo: Amanhecer' });
+    for (const light of ['dawn', 'day', 'dusk', 'night']) {
+      fireEvent.click(clock);
+      expect(clock).toHaveAttribute('data-light', light);
+    }
     fireEvent.click(within(group).getByRole('button', { name: 'Ativar modo Rede Hidrológica' }));
-    fireEvent.click(within(group).getByRole('button', { name: 'Ativar Modo Noturno' }));
+    expect(clock).toHaveAttribute('aria-disabled', 'true');
     fireEvent.click(within(group).getByRole('button', { name: 'Ativar chuva' }));
     expect(useCommercialMapStore.getState()).toMatchObject({ hydrologicalModeActive: true, nightModeActive: true, rainModeActive: true });
     expect(group).toHaveAttribute('data-glass-theme', 'night');
-    for (const key of ['hydrological-network', 'night-mode', 'rain-mode']) {
+    for (const key of ['hydrological-network', 'rain-mode']) {
       expect(group.querySelector(`[data-commercial-map-control="${key}"]`)).toHaveAttribute('aria-pressed', 'true');
     }
     fireEvent.click(group.querySelector('[data-commercial-map-control="top"]')!);

@@ -1,3 +1,4 @@
+import { useNightMotion } from './useNightMotion';
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -32,6 +33,7 @@ export function FenasojaEventCenter({
   const geometry = useMemo(() => buildEventCenterGeometry(layout.parts, detail), [layout, detail]);
   const night = useCommercialMapStore((state) => state.nightModeActive);
   const invalidate = useThree((state) => state.invalidate);
+  const motion = useNightMotion(night);
   const reveal = useRef(night ? 1 : 0);
   const lightingDirty = useRef(true);
   const washRef = useRef<THREE.Mesh>(null);
@@ -97,7 +99,7 @@ export function FenasojaEventCenter({
     if (!lightingDirty.current && reveal.current === target) return;
     lightingDirty.current = false;
     const lambda = night ? NIGHT_LIGHTING_CONFIG.revealLambdaIn : NIGHT_LIGHTING_CONFIG.revealLambdaOut;
-    reveal.current = THREE.MathUtils.damp(reveal.current, target, lambda, Math.min(delta, 0.05));
+    reveal.current = motion.reduced ? target : THREE.MathUtils.damp(reveal.current, target, lambda, motion.delta(delta));
     if (Math.abs(reveal.current - target) < 0.002) reveal.current = target;
     else invalidate();
     const fade = 1 - toneDown * 0.65;

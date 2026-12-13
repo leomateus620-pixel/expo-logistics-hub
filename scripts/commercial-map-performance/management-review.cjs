@@ -9,6 +9,15 @@ const { views } = require('./park-appearance.cjs');
 const [port, inventory, output] = process.argv.slice(2);
 if (!/^\d+$/.test(port) || !output) throw Error('Expected loopback port, inventory JSON and output directory');
 const tables = JSON.parse(fs.readFileSync(inventory));
+// Read-only synthetic account. Leave the adaptive controller in charge of
+// resolving Fluidez and Detalhe, including the actual framebuffer and tier.
+const preference = process.env.MAP_REVIEW_QUALITY;
+if (preference) {
+  assert(['fluidity', 'detail'].includes(preference));
+  tables.commercial_map_user_preferences = [{
+    quality: preference, appearance: 'warm-natural', rain_enabled: true, night_enabled: true, hydrology_enabled: true,
+  }];
+}
 const capture = process.env.MAP_REVIEW_CAPTURE === '1';
 const slowNetwork = process.env.MAP_REVIEW_NETWORK === '8mbps';
 const warm = process.env.MAP_REVIEW_REOPEN === '1';
@@ -108,7 +117,7 @@ async function run() {
       await page.waitForURL('**/mapa-comercial');
       report.portal.longTasksBeforeClick = await page.evaluate(() => window.portalLongTasks?.filter(([start]) => start < window.reviewTimes.portalClick));
     } else {
-      await page.goto(origin + '/mapa-comercial?qualityQa=HIGH', { waitUntil: 'commit' });
+      await page.goto(origin + (preference ? '/mapa-comercial' : '/mapa-comercial?qualityQa=HIGH'), { waitUntil: 'commit' });
     }
     await ready();
     if (warm) {
