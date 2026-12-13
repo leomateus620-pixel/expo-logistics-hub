@@ -98,6 +98,55 @@ try {
   await event(expiring, 'prepare');
   await db`update fenasoja_ai_private.proposals set created_at=created_at-interval '6 minutes',expires_at=clock_timestamp()-interval '1 minute' where request_id=${expiring.request_id}`;
   assert.equal((await event(expiring, 'confirm')).state, 'expired');
+  // Hold the normal insert inside the transaction. No late event or related effect may survive.
+  await db
+    .unsafe(
+      `
+    create function public.qa_wait() returns trigger language plpgsql as $$
+    begin perform pg_advisory_xact_lock(531904);return new;end $$;
+    create trigger qa_hold after insert on public.cronograma_eventos for each row execute function public.qa_wait();
+  `,
+    )
+    .simple();
+  const withWait = async (expire) => {
+    const delayed = payload();
+    await event(delayed, 'prepare');
+    if (expire)
+      await db`update fenasoja_ai_private.proposals set expires_at=clock_timestamp()+interval '550 milliseconds' where request_id=${delayed.request_id}`;
+    let done;
+    await db.begin(async (hold) => {
+      await hold`select pg_advisory_xact_lock(531904)`;
+      done = assert.rejects(event(delayed, 'confirm'), expire ? /AI_EXPIRED/ : /AI_DENIED|CRONOGRAMA_PERMISSION_DENIED/);
+      const start = Date.now();
+      while (
+        !(
+          await hold`select 1 from pg_locks where locktype='advisory' and not granted and objid=531904
+        and database=(select oid from pg_database where datname=current_database())`
+        ).length
+      ) {
+        assert.ok(Date.now() - start < 1900, 'A transação não chegou ao salvamento');
+        await new Promise((resolve) => setTimeout(resolve, 12));
+      }
+      if (expire) await hold`select pg_sleep(0.65)`;
+      else
+        await hold`delete from user_capabilities where user_id=${actor} and capability='cronograma_eventos_write'`;
+    });
+    await done;
+    if (!expire)
+      await db`insert into public.user_capabilities values (${org},${actor},'cronograma_eventos_write')`;
+    assert.equal(
+      (await db`select * from cronograma_eventos where source_key=${delayed.source_key}`).length,
+      0,
+    );
+    assert.equal((await db`select * from cronograma_evento_logs`).length, 1);
+    assert.equal((await db`select * from cronograma_evento_responsaveis`).length, 2);
+    assert.equal((await db`select * from cronograma_evento_comissoes`).length, 1);
+  };
+  await withWait(true);
+  await withWait(false);
+  await db
+    .unsafe('drop trigger qa_hold on public.cronograma_eventos;drop function public.qa_wait()')
+    .simple();
   const cancel = payload();
   assert.equal((await event(cancel, 'prepare')).conflict, true);
   await event(cancel, 'cancel');

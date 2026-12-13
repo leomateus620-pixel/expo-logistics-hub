@@ -189,7 +189,7 @@ CREATE INDEX ai_proposal_expiry ON fenasoja_ai_private.proposals(expires_at);
 -- A single transaction owns the claim, official save, relationship checks and receipt.
 -- Only an opaque digest is stored. An edited card has a new request and revision.
 CREATE FUNCTION public.fenasoja_ai_event(_org uuid,_request uuid,_revision int,_mode text,_input jsonb)
-RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$
+RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path='' SET lock_timeout='3s' AS $$
 DECLARE
   u uuid:=auth.uid(); sid uuid:=(auth.jwt()->>'session_id')::uuid;
   p fenasoja_ai_private.proposals; payload jsonb; origin uuid; d date; a time; b time;
@@ -299,7 +299,9 @@ BEGIN
    END IF;
    RETURN jsonb_build_object('state','review','expires',p.expires_at,'conflict',conflicts IS NOT NULL,'restaurantAlert',alert);
  END IF;
- IF _mode<>'confirm' OR p.request_id IS NULL OR p.expires_at<=clock_timestamp() THEN RETURN '{"state":"expired"}'; END IF;
+ IF _mode<>'confirm' OR p.request_id IS NULL OR p.expires_at<=clock_timestamp()
+    OR (clock_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date<>t::date
+ THEN RETURN '{"state":"expired"}'; END IF;
  -- Never accept an existing event id or expected_lock_version. The official transaction
  -- also checks request_id, membership, source identity, logs, forwarding and notifications.
  result:=public.cronograma_save_event(payload,NULL);
@@ -316,6 +318,14 @@ BEGIN
         AND l.commission_id IN (SELECT (v2->>'commission_id')::uuid FROM jsonb_array_elements(payload->'commissions') v2))
        <>jsonb_array_length(payload->'commissions')
  THEN RAISE EXCEPTION 'AI_RECEIPT' USING ERRCODE='P0001'; END IF;
+ -- A wait inside the official save can outlive the grant or the confirmation.
+ -- Raising here rolls back the event, dependencies, notification queue and request log together.
+ IF public.fenasoja_ai_scope(_org) IS DISTINCT FROM scope
+    OR (origin IS NOT NULL AND public.cronograma_unit_can_manage(u,origin) IS NOT TRUE)
+ THEN RAISE EXCEPTION 'AI_DENIED' USING ERRCODE='42501'; END IF;
+ IF p.expires_at<=clock_timestamp() OR (clock_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date<>t::date
+    OR d+a<=clock_timestamp() AT TIME ZONE 'America/Sao_Paulo'
+ THEN RAISE EXCEPTION 'AI_EXPIRED' USING ERRCODE='22023'; END IF;
  UPDATE fenasoja_ai_private.proposals SET event_id=eid,saved_version=v,forwarded=(result->'restaurant_forwarding'->>'event_id') IS NOT NULL
  WHERE request_id=p.request_id RETURNING jsonb_build_object('state','created','id',event_id,'version',saved_version,'forwarded',forwarded) INTO receipt;
  RETURN receipt;

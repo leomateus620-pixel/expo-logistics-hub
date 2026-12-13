@@ -176,7 +176,15 @@ function pick(
   index: number,
   options: (Person & { label: string })[],
 ) {
+  if (key !== 'origin') w.repair = { key, index };
   if (options.length > 24) return ask(w, 'Encontrei várias opções. Qual o nome completo?', key);
+  if (key === 'people' && new Set(options.map((o) => canonical(o.label))).size !== options.length) {
+    return ask(
+      w,
+      'Tem pessoas com o mesmo nome e a mesma unidade. Escolhe outro responsável ou confere o cadastro na Agenda.',
+      key,
+    );
+  }
   w.pick = { key, index, options };
   return ask(
     w,
@@ -190,6 +198,7 @@ export function closeName(a: string, b: string) {
   const words = canonical(a).split(' '),
     other = canonical(b).split(' ');
   if (a.length < 3 || a.length > 150 || b.length > 150) return false;
+  const initialMatches = words.length >= 2 && words[0].length >= 3 && words[0] === other[0];
   return words.every((x) =>
     other.some((y) => {
       if (x === y) return true;
@@ -201,7 +210,7 @@ export function closeName(a: string, b: string) {
           row.push(Math.min(d[j + 1] + 1, row[j] + 1, d[j] + Number(x[i] !== y[j])));
         d = row;
       }
-      return d[y.length] <= (x.length > 7 ? 2 : 1);
+      return d[y.length] <= (x.length > 7 || (initialMatches && x.length >= 6) ? 2 : 1);
     }),
   );
 }
@@ -211,8 +220,8 @@ async function eligiblePeople(rt: Runtime, w: Wizard) {
     .parse(await rt.auth.rpc('fenasoja_ai_people', { _org: rt.org, _origin: w.origin ?? null }));
 }
 function optionLabel(rt: Runtime, person: z.infer<typeof official>) {
-  const u = rt.scope!.units.find((x) => person.units.includes(x.id));
-  return (person.name + (u ? ' · ' + u.name : '')).slice(0, 215);
+  const units = rt.scope!.units.filter((x) => person.units.includes(x.id)).map((x) => x.name);
+  return (person.name + (units.length ? ' · ' + units.join(' / ') : '')).slice(0, 215);
 }
 // A choice or a resolved name may disappear before the next utterance, even when the
 // current user's own grants are unchanged. Never replay an ineligible directory entry.
@@ -233,7 +242,10 @@ async function identify(rt: Runtime, w: Wizard) {
       requested.id ? x.id === requested.id : aliases(x).includes(canonical(requested.name)),
     );
     const options = exact.length ? exact : scope.units.filter((u) => closeName(requested.name, u.name));
-    if (!options.length) return ask(w, 'Não consegui confirmar a comissão. Qual é o nome dela?', 'units');
+    if (!options.length) {
+      w.repair = { key: 'units', index: i };
+      return ask(w, 'Não consegui confirmar a comissão. Qual é o nome dela?', 'units');
+    }
     if (exact.length !== 1)
       return pick(
         w,
@@ -281,6 +293,7 @@ async function identify(rt: Runtime, w: Wizard) {
         );
     if (!options.length) {
       delete requested.id;
+      w.repair = { key: 'people', index: i };
       return ask(w, 'Não consegui confirmar ' + requested.name + '. Como é o nome completo?', 'people');
     }
     if (exact.length !== 1 || (!requested.id && normalized.split(' ').length === 1)) {
@@ -353,13 +366,14 @@ function summary(w: Wizard) {
 async function prepare(rt: Runtime, w: Wizard): Promise<Result> {
   const issue = await identify(rt, w);
   if (issue) return issue;
+  delete w.repair;
+  if (w.needsPeriod) return ask(w, 'É de manhã, de tarde ou de noite?', 'period');
   if (!w.title) return ask(w, 'Certo. Que título tu quer dar pra reunião?', 'title');
   if (!w.date || !validDate(w.date) || w.date < rt.today || w.date > '2028-12-31' || w.date < '2026-01-01')
     return ask(w, 'Qual a data no ciclo atual da Agenda, até dezembro de 2028?', 'date');
-  if (w.wait === 'period') return ask(w, 'É de manhã, de tarde ou de noite?', 'period');
   if (!w.start || w.date + 'T' + w.start <= rt.today + 'T' + rt.time)
     return ask(w, 'A que horas começa? Preciso de um horário futuro.', 'start');
-  if (w.wait === 'duration' && w.end)
+  if (w.needsDuration && w.end)
     return ask(w, 'Mantém o fim às ' + speakTime(w.end, false) + ' ou quer uma hora inteira?', 'duration');
   if (!w.end || w.end <= w.start)
     return ask(w, 'Até que horas? O fim precisa ser depois do início, no mesmo dia.', 'end');
@@ -532,6 +546,7 @@ export async function eventTurn(rt: Runtime): Promise<Result> {
       w.people = w.people.filter((person) =>
         eligible.some((p) => p.id === person.id && p.name === person.name),
       );
+      w.repair = { key: 'people', index: w.people.length };
       return ask(w, 'Um responsável não está mais elegível. Quem fica responsável?', 'people');
     }
     if (e.rule === 'AI_UNIT')

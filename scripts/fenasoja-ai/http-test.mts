@@ -116,6 +116,48 @@ try {
   assert.equal(unit.card?.type, 'agenda');
   assert.match(unit.source, /Logística/);
   assert.equal((await ask('Quero criar uma reunião', undefined, 8)).status, 'clarify');
+  // Two unresolved questions must not cancel each other. Only the corrected person changes.
+  const multi = await ask(
+    'Marca uma reunião amanhã das três às quatro na Casa Fenasoja, com o Fabiano Saltis e o Jason Drey como responsáveis.',
+  );
+  assert.ok(multi.card?.type === 'draft' && multi.card.choices.length === 1 && !multi.card.draft.proposalId);
+  const period = await ask('É esse mesmo.', multi.context);
+  assert.match(period.text, /de manhã, de tarde ou de noite/);
+  const named = await ask('De tarde.', period.context);
+  assert.match(named.text, /título/);
+  const chosen = await ask('Ensaio de horários', named.context);
+  assert.ok(chosen.card?.type === 'draft' && chosen.status === 'review');
+  assert.deepEqual(chosen.card.draft.people, ['Fabiano Soltes', 'Jason Drey']);
+  assert.deepEqual([chosen.card.draft.start, chosen.card.draft.end], ['15:00', '16:00']);
+  const repair = await ask(
+    { kind: 'edit', fields: { people: ['Nome Não Localizado', 'Jason Drey'] } },
+    chosen.context,
+  );
+  assert.ok(repair.card?.type === 'draft' && !repair.card.draft.proposalId);
+  const repaired = await ask('Fabiano Soltes', repair.context);
+  assert.ok(repaired.card?.type === 'draft' && repaired.status === 'review');
+  assert.deepEqual(repaired.card.draft.people, ['Fabiano Soltes', 'Jason Drey']);
+  assert.equal((await ask('Deixa pra lá.', repaired.context)).status, 'cancelled');
+  // Two identical legal names in different units. Picking an ordinal is necessary.
+  await db`insert into public.commission_people values (${id(305)},${org},'Fabiano Soltes',${id(7)})`;
+  await db`insert into public.commission_responsibles(org_id,commission_id,person_id,user_id)
+       values(${org},${id(202)},${id(305)},${id(7)})`;
+  const startNew = await ask(
+    'Marca uma reunião amanhã das 17h às 18h na Casa Fenasoja, com o Fabiano Soltes e o Jason Drey como responsáveis.',
+  );
+  assert.ok(
+    startNew.card?.type === 'draft' && startNew.card.choices.length === 2 && !startNew.card.draft.proposalId,
+  );
+  assert.ok(startNew.card.choices.every((s) => s.startsWith('Fabiano Soltes · ')));
+  const again = await ask('Fabiano Soltes', startNew.context);
+  assert.ok(again.card?.type === 'draft' && again.card.choices.length === 2);
+  const first = await ask('O primeiro', again.context);
+  const secondReview = await ask('Revisão de nomes', first.context);
+  assert.ok(secondReview.card?.type === 'draft' && secondReview.status === 'review');
+  assert.deepEqual(secondReview.card.draft.people, ['Fabiano Soltes', 'Jason Drey']);
+  assert.equal((await ask('Cancela.', secondReview.context)).status, 'cancelled');
+  await db`update public.commission_responsibles set active=false where person_id=${id(305)}`;
+  assert.equal(await count(), 4);
   const pending = await ask('Marca uma reunião amanhã às 20h', undefined, 1);
   const homonym = await ask(
     {

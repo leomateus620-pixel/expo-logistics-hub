@@ -176,6 +176,10 @@ export type Wizard = {
   people: Person[];
   units: Person[];
   wait?: 'title' | 'date' | 'start' | 'end' | 'duration' | 'period' | 'people' | 'units' | 'place' | 'origin';
+  // These uncertainties survive a separate question (e.g. an ambiguous name).
+  needsPeriod?: boolean;
+  needsDuration?: boolean;
+  repair?: { key: 'people' | 'units'; index: number };
   pick?: { key: 'people' | 'units' | 'origin'; index: number; options: (Person & { label: string })[] };
   review?: { id: string; expires: string; payload: Parameters; draft: Draft };
 };

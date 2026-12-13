@@ -52,6 +52,7 @@ export function selectField(w: Wizard, index: number) {
   if (p.key === 'origin') w.origin = option.id;
   else w[p.key][p.index] = { name: option.name, id: option.id };
   delete w.pick;
+  delete w.repair;
   delete w.wait;
   return true;
 }
@@ -139,7 +140,10 @@ export function applyFragment(
     Object.assign(w, fields);
     delete w.wait;
     delete w.pick;
-    if (moved && w.end && !fields.end) w.wait = 'duration';
+    delete w.repair;
+    if (fields.start && (fields.end || !w.end)) delete w.needsPeriod;
+    if (fields.end) delete w.needsDuration;
+    if (moved && w.end && !fields.end) w.needsDuration = true;
     return;
   }
   if (c.kind !== 'say') return;
@@ -153,6 +157,13 @@ export function applyFragment(
     );
     if (match.length === 1 && selectField(w, w.pick.options.indexOf(match[0]))) return;
     if (w.pick.key === 'origin') return 'Qual agenda de origem tu quer usar?';
+    if (
+      w.pick.options.length === 1 &&
+      /^(?:e )?(?:sim|correto|isso|essa pessoa|essa mesma|esse mesmo|ta certo)[.!]?$/.test(s)
+    ) {
+      selectField(w, 0);
+      return;
+    }
     delete w.pick;
   }
   const date = resolveDay(raw, today);
@@ -164,7 +175,13 @@ export function applyFragment(
   const time = parseTimes(
     raw,
     w,
-    previous === 'period' ? 'period' : previous === 'end' || previous === 'duration' ? 'end' : undefined,
+    previous === 'period'
+      ? 'period'
+      : previous === 'end' || previous === 'duration'
+        ? 'end'
+        : previous === 'start'
+          ? 'start'
+          : undefined,
   );
   if (time.invalid) {
     w.wait = 'start';
@@ -182,17 +199,34 @@ export function applyFragment(
   else if (previous === 'place' && !date && !time.start && !time.end)
     w.place = clean(raw.replace(/^(?:na|no|em)\s+/iu, ''));
   else if (/\b(?:muda|troca|ajusta|altera)(?:r)? (?:a |o )?(?:sala|local)\b/.test(s)) delete w.place;
-  const ppl = peopleFor(raw, previous === 'people');
-  if (ppl) w.people = /adiciona|inclui|tambem/.test(s) ? [...w.people, ...ppl] : ppl;
-  const linkedUnits = linked(raw, units, previous === 'units');
-  if (linkedUnits) w.units = linkedUnits;
+  const nameOnly =
+    !date &&
+    !time.start &&
+    !time.end &&
+    !place &&
+    !title &&
+    !duration &&
+    !/^(?:sim|nao|pode criar|abre|cria|quero mudar|ajusta|come[cç]a|vincula|troca|muda)\b/.test(s);
+  const ppl = peopleFor(raw, previous === 'people' && nameOnly);
+  if (ppl) {
+    if (w.repair?.key === 'people' && ppl.length && !/\b(?:adiciona|inclui|tambem)\b/.test(s))
+      w.people.splice(w.repair.index, 1, ...ppl);
+    else w.people = /\b(?:adiciona|inclui|tambem)\b/.test(s) ? [...w.people, ...ppl] : ppl;
+  }
+  const linkedUnits = linked(raw, units, previous === 'units' && nameOnly);
+  if (linkedUnits) {
+    if (w.repair?.key === 'units' && linkedUnits.length) w.units.splice(w.repair.index, 1, ...linkedUnits);
+    else w.units = linkedUnits;
+  }
   delete w.wait;
-  if (time.ambiguous || (previous === 'period' && !time.start && !time.end)) w.wait = 'period';
-  else if (
-    (originalStart && time.start && originalStart !== time.start && w.end && !time.end && !duration) ||
-    (previous === 'duration' && !duration && !time.end && !/\b(?:mantem|mantenha|mesmo fim)\b/.test(s))
-  )
-    w.wait = 'duration';
+  if (time.ambiguous) w.needsPeriod = true;
+  else if (time.start && (time.end || !w.end || previous === 'period')) delete w.needsPeriod;
+  if (time.end || duration || (previous === 'duration' && /\b(?:mantem|mantenha|mesmo fim)\b/.test(s)))
+    delete w.needsDuration;
+  else if (originalStart && time.start && originalStart !== time.start && w.end && previous !== 'period')
+    w.needsDuration = true;
+  if (w.needsPeriod) w.wait = 'period';
+  else if (w.needsDuration) w.wait = 'duration';
   if (
     !title &&
     !place &&
