@@ -15,7 +15,7 @@ export function migration(prefix) {
   if (files.length !== 1) throw Error(prefix);
   return readSql(migrations + files[0]);
 }
-export async function startDb() {
+export async function startDb({ installAssistant = true } = {}) {
   const database = 'ai_qa_' + randomUUID().replaceAll('-', '');
   const host = process.env.AI_QA_SOCKET || '127.0.0.1';
   if (!['127.0.0.1', '/tmp/fena-ai'].includes(host)) throw Error('QA local apenas');
@@ -113,7 +113,7 @@ export async function startDb() {
       ['Loja', installedFunction('20261112120200', 'soja_store_private.assert_purchase_page')],
       ['Loja', installedFunction('20261112120000', 'soja_store_access')],
       ['Estoque', installedFunction('20261112120600', 'soja_store_stock')],
-      ['Fenasoja AI', migration('20261213063000')],
+      ...(installAssistant ? [['Fenasoja AI', migration('20261213063000')]] : []),
     ];
     for (const [label, sql] of files) {
       const conn = await db.reserve();
