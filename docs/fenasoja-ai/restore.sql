@@ -1,0 +1,22 @@
+-- Restore this release after checking its hash. Preserve agendas, receipts, audit and both migration histories.
+BEGIN;
+GRANT USAGE ON SCHEMA fenasoja_ai_private TO authenticated;
+GRANT EXECUTE ON FUNCTION public.fenasoja_ai_audit(uuid,uuid,text,text,uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.fenasoja_ai_scope(uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.fenasoja_ai_history(text,integer,jsonb) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.fenasoja_ai_agenda(uuid,date,date,text,text,uuid) TO authenticated;
+GRANT SELECT,INSERT ON fenasoja_ai_private.proposals TO authenticated;
+GRANT UPDATE(cancelled,event_id,saved_version,forwarded) ON fenasoja_ai_private.proposals TO authenticated;
+GRANT EXECUTE ON FUNCTION public.fenasoja_ai_event(uuid,uuid,integer,text,jsonb) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.fenasoja_ai_people(uuid,uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION fenasoja_ai_private.unit_ok(uuid,uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.fenasoja_ai_unit_agenda(uuid,uuid,date,date,text,uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.fenasoja_ai_venue(uuid,text,date,time,time,text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.fenasoja_ai_finance(uuid,integer,date) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.fenasoja_ai_operations(uuid,uuid,text,integer,date) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.fenasoja_ai_store(uuid,uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.fenasoja_ai_gastro(uuid,uuid,text,date) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.fenasoja_ai_map(uuid,text,text,uuid,jsonb) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.fenasoja_ai_commercial(uuid,date,text) TO authenticated;
+NOTIFY pgrst, 'reload schema';
+COMMIT;

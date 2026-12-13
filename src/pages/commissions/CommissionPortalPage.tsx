@@ -1,3 +1,4 @@
+import { usePortalReady } from '@/features/fenasoja-ai/host';
 import {Link, useSearchParams} from 'react-router-dom';
 import {
   Fragment,
@@ -146,6 +147,8 @@ export default function CommissionPortalPage() {
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
   const accessLoading = authLoading || capabilitiesLoading || orgLoading;
   const modulesLoading = hasOrg && (directoryLoading || financialAccess.isLoading || gastronomyAccess.isPending || presidentChecking);
+  // The hero releases both the gallery and the greeting, including when skipped.
+  usePortalReady(!accessLoading && !ecosystemOpen && (Boolean(orgError || capabilitiesError) || (historyReleased && !modulesLoading)));
   const moduleAccessContext = { capSet, hasFullAccess, myRole, memberUnitSlugs, financialAccess: financialAccess.canAccess };
 
   const fallbackPeople = (entry: OfficialUnitEntry) => {

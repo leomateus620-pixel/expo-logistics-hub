@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { takeMicrophone } from '@/lib/microphone';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useCurrentOrg } from '@/hooks/useCurrentOrg';
@@ -17,7 +18,7 @@ const MeetingCaptureEngine = lazy(() => import('./MeetingCaptureEngine'));
 
 export const MEETING_CAPTURE_BINDING_KEY = BINDING_KEY;
 const RECOVERY_PREFIX = 'fenasoja:agenda-meeting:recovery:v1:';
-const CAPTURE_LOCK = 'fenasoja-agenda-meeting-capture';
+
 
 function readStoredTarget(storage?: Storage): MeetingCaptureTarget | null {
   if (!storage) return null;
@@ -113,20 +114,10 @@ function AccountCaptureProvider({ userId, orgId, children }: { userId?: string; 
 
   const acquireLock = useCallback(async () => {
     if (lockReleaseRef.current) return true;
-    const locks = (navigator as Navigator & { locks?: LockManager }).locks;
-    if (!locks?.request) return true;
-    return await new Promise<boolean>((resolve) => {
-      void locks.request(CAPTURE_LOCK, { ifAvailable: true }, (lock) => {
-        if (!lock) {
-          resolve(false);
-          return undefined;
-        }
-        resolve(true);
-        return new Promise<void>((release) => {
-          lockReleaseRef.current = release;
-        });
-      }).catch(() => resolve(true));
-    });
+    const release = await takeMicrophone('meeting');
+    if (!release) return false;
+    lockReleaseRef.current = release;
+    return true;
   }, []);
 
   const startFor = useCallback(async (next: MeetingCaptureTarget, input: AgendaMeetingStartInput) => {

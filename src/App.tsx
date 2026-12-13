@@ -29,6 +29,7 @@ import AuthGuard from './components/AuthGuard';
 import OrgGuard from './components/OrgGuard';
 import CapabilityGuard from './components/CapabilityGuard';
 import Layout from './components/Layout';
+import { Entry as FenasojaAIEntry } from './features/fenasoja-ai/Entry';
 import WorkersLauncher from './components/WorkersLauncher';
 import { GastroMapPreviewScope } from './features/gastronomia/MapPreviewScope';
 import GastroAccessGuard from './features/gastronomia/AccessGuard';
@@ -188,7 +189,7 @@ function RootRoute() {
 }
 
 function InternalRoutesBoundary() {
-  return <AuthGuard><Outlet /></AuthGuard>;
+  return <AuthGuard><Outlet /><FenasojaAIEntry /></AuthGuard>;
 }
 
 function LoginResumeNotFound() {

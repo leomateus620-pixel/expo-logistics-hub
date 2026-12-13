@@ -1,0 +1,22 @@
+-- Disable this release only. Preserve agendas, receipts, audit and both migration histories.
+BEGIN;
+REVOKE EXECUTE ON FUNCTION public.fenasoja_ai_commercial(uuid,date,text) FROM authenticated,anon,PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.fenasoja_ai_map(uuid,text,text,uuid,jsonb) FROM authenticated,anon,PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.fenasoja_ai_gastro(uuid,uuid,text,date) FROM authenticated,anon,PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.fenasoja_ai_store(uuid,uuid) FROM authenticated,anon,PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.fenasoja_ai_operations(uuid,uuid,text,integer,date) FROM authenticated,anon,PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.fenasoja_ai_finance(uuid,integer,date) FROM authenticated,anon,PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.fenasoja_ai_venue(uuid,text,date,time,time,text) FROM authenticated,anon,PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.fenasoja_ai_unit_agenda(uuid,uuid,date,date,text,uuid) FROM authenticated,anon,PUBLIC;
+REVOKE EXECUTE ON FUNCTION fenasoja_ai_private.unit_ok(uuid,uuid) FROM authenticated,anon,PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.fenasoja_ai_people(uuid,uuid) FROM authenticated,anon,PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.fenasoja_ai_event(uuid,uuid,integer,text,jsonb) FROM authenticated,anon,PUBLIC;
+REVOKE UPDATE(cancelled,event_id,saved_version,forwarded) ON fenasoja_ai_private.proposals FROM authenticated,anon,PUBLIC;
+REVOKE SELECT,INSERT ON fenasoja_ai_private.proposals FROM authenticated,anon,PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.fenasoja_ai_agenda(uuid,date,date,text,text,uuid) FROM authenticated,anon,PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.fenasoja_ai_history(text,integer,jsonb) FROM authenticated,anon,PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.fenasoja_ai_scope(uuid) FROM authenticated,anon,PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.fenasoja_ai_audit(uuid,uuid,text,text,uuid) FROM authenticated,anon,PUBLIC;
+REVOKE USAGE ON SCHEMA fenasoja_ai_private FROM authenticated,anon,PUBLIC;
+NOTIFY pgrst, 'reload schema';
+COMMIT;

@@ -142,7 +142,7 @@ export function EventDrawer({
   if (!event) return null;
 
   const commissionItems = getEventCommissionItems(event);
-  const { responsible, guests } = splitEventResponsibles(event);
+  const { responsibles, guests } = splitEventResponsibles(event);
 
 
   const closeDrawer = () => {
@@ -319,8 +319,8 @@ export function EventDrawer({
                     <InfoCard icon={MapPin} label="Local" value={event.location || 'Local a definir'} />
                     <RelationCard
                       icon={UserRound}
-                      label="Responsável"
-                      items={responsible ? [responsible] : []}
+                      label={responsibles.length > 1 ? 'Responsáveis' : 'Responsável'}
+                      items={responsibles}
                       emptyLabel="Responsável a definir"
                     />
                     {guests.length > 0 && (

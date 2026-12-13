@@ -485,7 +485,7 @@ function MobileTimelineEventCard({
   onOpen: (event: CronogramaEvent) => void;
 }) {
   const progress = getSubeventProgress(event);
-  const { responsible, guests } = splitEventResponsibles(event);
+  const { responsibles, guests } = splitEventResponsibles(event);
   const date = event.date!;
   const isToday = date === todayKey;
   const completionPending = Boolean(harvestJob);
@@ -556,7 +556,7 @@ function MobileTimelineEventCard({
 
         <EventPeopleAvatars
           people={[
-            ...(responsible ? [{ key: responsible.key, label: responsible.label, isPrimary: true }] : []),
+            ...responsibles.map(({ key, label, isPrimary }) => ({ key, label, isPrimary })),
             ...guests.map((guest) => ({ key: guest.key, label: guest.label })),
           ]}
           className="cronograma-mobile-event-avatars"
@@ -578,7 +578,7 @@ function MobileTimelineEventCard({
         </span>
 
         <CronogramaEventMeta
-          owner={responsible?.label ?? event.owner}
+          owner={responsibles.map((person) => person.label).join(' · ') || event.owner}
           commission={event.commission}
           guests={guests}
           location={event.location}
