@@ -61,8 +61,9 @@ function HeaderControl({ path }: { path: string }) {
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLElement | null>(null);
 
-  function show() {
-    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  function show(origin: Element | null = document.activeElement) {
+    // Tapping a button in WebKit need not move focus to it.
+    opener.current = origin instanceof HTMLElement ? origin : null;
     setOpen(true);
   }
   function close() {

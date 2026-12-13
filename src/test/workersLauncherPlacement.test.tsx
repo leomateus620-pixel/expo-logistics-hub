@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import WorkersLauncher from '@/components/WorkersLauncher';
@@ -106,11 +106,11 @@ describe('Bot da Equipe nos menus internos', () => {
     expect(trigger.closest('header')).not.toBeNull();
     expect(trigger).toHaveTextContent('');
     expect(trigger).toHaveAttribute('aria-keyshortcuts', 'Control+k Meta+k');
-    trigger.focus();
     fireEvent.click(trigger);
     expect(await screen.findByRole('dialog')).toHaveTextContent('Confirme sua senha');
     fireEvent.keyDown(window, { key: 'k', metaKey: true });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await waitFor(() => expect(trigger).toHaveFocus());
     access.eligible = false;
     view.rerender(moduleHeader(route));
     expect(screen.queryByRole('button', { name: label })).not.toBeInTheDocument();

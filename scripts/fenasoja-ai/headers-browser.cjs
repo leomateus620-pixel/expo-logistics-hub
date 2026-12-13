@@ -73,6 +73,11 @@ async function verify(page, route) {
       await prompt.getByLabel('Senha', { exact: true }).waitFor({ state: 'visible' });
       await page.keyboard.press('Escape');
       await prompt.waitFor({ state: 'hidden' });
+      await page.waitForFunction(
+        () => document.activeElement?.matches('[data-workers-launcher]'),
+        undefined,
+        { timeout: 1800 },
+      );
       assert.ok(await button.evaluate((el) => document.activeElement === el), 'focus returns to the header');
     }
   }
@@ -104,6 +109,7 @@ async function run() {
     }
     await app?.context.close();
     const limited = await open(browser, { actor: 1, sid: 990, width: 390, height: 820 });
+    await limited.ready();
     await limited.page.goto(base + '/cronograma-eventos');
     await limited.page.locator('[data-workers-launcher-slot="agenda"]').waitFor({ state: 'attached' });
     await limited.page.keyboard.press('Control+k');

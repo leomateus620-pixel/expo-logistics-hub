@@ -1,5 +1,11 @@
 import './workers-launcher.css';
-export function WorkersLauncherButton({ open, onOpen }: { open: boolean; onOpen: () => void }) {
+export function WorkersLauncherButton({
+  open,
+  onOpen,
+}: {
+  open: boolean;
+  onOpen: (origin: HTMLButtonElement) => void;
+}) {
   return (
     <button
       type="button"
@@ -9,7 +15,7 @@ export function WorkersLauncherButton({ open, onOpen }: { open: boolean; onOpen:
       aria-keyshortcuts="Control+k Meta+k"
       aria-haspopup="dialog"
       aria-expanded={open}
-      onClick={onOpen}
+      onClick={(event) => onOpen(event.currentTarget)}
       className="workers-launcher-button workers-launcher-button--docked"
     >
       <span className="workers-launcher-button__mascot" aria-hidden="true">
