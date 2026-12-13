@@ -24,4 +24,5 @@ run('deno', 'test', '--allow-env', ...deno, edge + 'handler_test.ts');
 if (!process.argv.includes('--without-postgres')) {
   for (const file of ['migration-test', 'db-test']) run(node, dir + file + '.mjs');
   for (const file of ['http', 'modules', 'discovery', 'corpus']) ts(file + '-test.mts');
+  if (process.env.AI_QA_BIN) ts('real-http.mts');
 }

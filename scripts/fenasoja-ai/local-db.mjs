@@ -15,7 +15,7 @@ export function migration(prefix) {
   if (files.length !== 1) throw Error(prefix);
   return readSql(migrations + files[0]);
 }
-export async function startDb({ installAssistant = true } = {}) {
+export async function startDb({ installAssistant = true, installAuth } = {}) {
   const database = 'ai_qa_' + randomUUID().replaceAll('-', '');
   const host = process.env.AI_QA_SOCKET || '127.0.0.1';
   if (!['127.0.0.1', '/tmp/fena-ai'].includes(host)) throw Error('QA local apenas');
@@ -32,6 +32,10 @@ export async function startDb({ installAssistant = true } = {}) {
     for (const role of ['anon', 'authenticated', 'service_role']) {
       if (!(await base`select 1 from pg_roles where rolname=${role}`).length)
         await base.unsafe('CREATE ROLE ' + role + ' NOLOGIN');
+    }
+    if (installAuth) {
+      await db.unsafe('CREATE SCHEMA auth');
+      await installAuth(database);
     }
     function installedFunction(prefix, name, end = '$$;') {
       const src = migration(prefix);
@@ -115,7 +119,19 @@ export async function startDb({ installAssistant = true } = {}) {
       ['Estoque', installedFunction('20261112120600', 'soja_store_stock')],
       ...(installAssistant ? [['Fenasoja AI', migration('20261213063000')]] : []),
     ];
-    for (const [label, sql] of files) {
+    for (const [label, fixture] of files) {
+      let sql = fixture;
+      if (installAuth && label === 'Agenda e Arena')
+        sql = sql
+          .replace('CREATE SCHEMA auth;', '')
+          .replace(/^CREATE FUNCTION auth\.(uid|role)\(\).*$/gm, '');
+      if (installAuth && label === 'Suporte local')
+        sql =
+          migration('20261202203000') +
+          '\n' +
+          migration('20261206023500').split('DO $hook$')[0] +
+          '\n' +
+          sql.slice(sql.indexOf('CREATE TABLE public.cronograma_planning_viewers'));
       const conn = await db.reserve();
       try {
         await conn.unsafe(sql).simple();
