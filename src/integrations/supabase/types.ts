@@ -15088,6 +15088,104 @@ export type Database = {
         }
         Returns: Json
       }
+      fenasoja_ai_agenda: {
+        Args: {
+          _event?: string
+          _filter: string
+          _from: string
+          _org: string
+          _period?: string
+          _until: string
+        }
+        Returns: Json
+      }
+      fenasoja_ai_audit: {
+        Args: {
+          _operation: string
+          _org: string
+          _outcome: string
+          _resource?: string
+          _turn: string
+        }
+        Returns: boolean
+      }
+      fenasoja_ai_commercial: {
+        Args: { _day: string; _kind: string; _org: string }
+        Returns: Json
+      }
+      fenasoja_ai_event: {
+        Args: {
+          _input: Json
+          _mode: string
+          _org: string
+          _request: string
+          _revision: number
+        }
+        Returns: Json
+      }
+      fenasoja_ai_finance: {
+        Args: { _day: string; _org: string; _year: number }
+        Returns: Json
+      }
+      fenasoja_ai_gastro: {
+        Args: { _commission: string; _day: string; _kind: string; _org: string }
+        Returns: Json
+      }
+      fenasoja_ai_history: {
+        Args: { _context?: Json; _query: string; _year?: number }
+        Returns: Json
+      }
+      fenasoja_ai_map: {
+        Args: {
+          _filters: Json
+          _lot: string
+          _mode: string
+          _org: string
+          _segment: string
+        }
+        Returns: Json
+      }
+      fenasoja_ai_operations: {
+        Args: {
+          _commission: string
+          _day: string
+          _kind: string
+          _org: string
+          _year: number
+        }
+        Returns: Json
+      }
+      fenasoja_ai_people: {
+        Args: { _org: string; _origin: string }
+        Returns: Json
+      }
+      fenasoja_ai_scope: { Args: { _org: string }; Returns: Json }
+      fenasoja_ai_store: {
+        Args: { _commission: string; _org: string }
+        Returns: Json
+      }
+      fenasoja_ai_unit_agenda: {
+        Args: {
+          _commission: string
+          _event: string
+          _from: string
+          _org: string
+          _period: string
+          _until: string
+        }
+        Returns: Json
+      }
+      fenasoja_ai_venue: {
+        Args: {
+          _day: string
+          _end: string
+          _kind: string
+          _org: string
+          _space: string
+          _start: string
+        }
+        Returns: Json
+      }
       fenasoja_session_gate: {
         Args: Record<PropertyKey, never>
         Returns: undefined

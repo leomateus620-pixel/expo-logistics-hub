@@ -344,6 +344,13 @@
       "when": 1797149370282,
       "tag": "0048_fenasoja_ai",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1797179134548,
+      "tag": "0049_fenasoja_ai_install",
+      "breakpoints": true
     }
   ]
 }
