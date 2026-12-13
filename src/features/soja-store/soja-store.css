@@ -390,11 +390,6 @@ a.ss-list-link:hover {
   z-index: 159;
 }
 
-body:has(.ss-form-dialog[data-state="open"]) .workers-launcher-button--floating {
-  opacity: 0;
-  pointer-events: none;
-}
-
 .ss-dialog-viewport {
   z-index: 160;
   grid-template-rows: minmax(0, 1fr);

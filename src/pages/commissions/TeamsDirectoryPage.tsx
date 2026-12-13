@@ -1,3 +1,4 @@
+import { WorkersLauncherSlot } from "@/components/WorkersLauncherSlot";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useOrgCommissions } from "@/hooks/useOrgCommissions";
@@ -14,7 +15,7 @@ export default function TeamsDirectoryPage() {
   const { orgId, myRole } = useCurrentOrg();
   const { user } = useAuth();
   return (
-    <main className="vt-page p-5 md:p-10">
+    <main className="vt-page min-h-dvh content-start bg-background p-5 md:p-10">
       <Link className="text-sm underline" to="/portal">
         Voltar ao Portal
       </Link>
@@ -23,6 +24,7 @@ export default function TeamsDirectoryPage() {
           <h1 className="text-3xl font-semibold">Equipes Fenasoja</h1>
           <p>Comissões e assessorias ativas da organização.</p>
         </div>
+        <WorkersLauncherSlot />
       </header>
       <Input
         aria-label="Buscar equipe"

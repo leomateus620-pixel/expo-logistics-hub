@@ -1,3 +1,4 @@
+import { WorkersLauncherSlot } from '@/components/WorkersLauncherSlot';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Financial2028Workspace } from '@/features/financial-management/operational/Financial2028Workspace';
@@ -1342,7 +1343,7 @@ function Financial2026History({ module }: FinancialManagementPageProps) {
       data-financial-view={view}
       data-financial-motion={isFlagshipFinanceView ? 'full' : 'system'}
     >
-      <section
+      <header
         className={cn(
           'financial-page-header',
           isFlagshipFinanceView && 'financial-page-header--executive',
@@ -1351,8 +1352,9 @@ function Financial2026History({ module }: FinancialManagementPageProps) {
         )}
       >
         {isIntelligenceView ? (
-          <div className="financial-page-header__intelligence-title">
+          <div className="financial-page-header__intelligence-title gap-3">
             <h1>{viewCopy.title}</h1>
+            <WorkersLauncherSlot />
           </div>
         ) : (
           <div className="financial-page-header__main">
@@ -1368,6 +1370,7 @@ function Financial2026History({ module }: FinancialManagementPageProps) {
                 <p>{viewCopy.eyebrow}</p>
                 <h1>{viewCopy.title}</h1>
               </div>
+              <WorkersLauncherSlot />
             </div>
             {!isFlagshipFinanceView && (
               <>
@@ -1390,7 +1393,7 @@ function Financial2026History({ module }: FinancialManagementPageProps) {
               : 'Planilha oficial em modo somente leitura; sem persistência ou correção automática.'}
           />
         )}
-      </section>
+      </header>
 
       {viewContent[view]()}
 

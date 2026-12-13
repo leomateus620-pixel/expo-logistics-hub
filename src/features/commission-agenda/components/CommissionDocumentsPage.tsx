@@ -1,3 +1,4 @@
+import { WorkersLauncherSlot } from '@/components/WorkersLauncherSlot';
 import { useMemo, useState } from 'react';
 import { FileText, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -68,7 +69,7 @@ export function CommissionDocumentsPage({ unit, documents, state = 'ready', onOp
 
   if (state === 'error') {
     return <div className={cn('ua-page', className)}>
-      {standalone && <h1 className="ua-header__title ws-title">Documentos</h1>}
+      {standalone && <header className="ua-header"><h1 className="ua-header__title ws-title">Documentos</h1><WorkersLauncherSlot /></header>}
       <AgendaErrorState onRetry={onRetry} label="os documentos" />
     </div>;
   }
@@ -82,6 +83,7 @@ export function CommissionDocumentsPage({ unit, documents, state = 'ready', onOp
             {`${documents.length} ${documents.length === 1 ? 'documento publicado' : 'documentos publicados'}`}
           </p>}
         </div>
+        {standalone && <WorkersLauncherSlot />}
         {onAddDocument && documents.length > 0 && (
           <WorkspaceButton variant="primary" icon={Plus} onClick={onAddDocument}>Adicionar documento</WorkspaceButton>
         )}

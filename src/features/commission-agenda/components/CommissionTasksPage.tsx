@@ -1,3 +1,4 @@
+import { WorkersLauncherSlot } from '@/components/WorkersLauncherSlot';
 import { ListChecks } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { CommissionUnitViewModel } from '../types';
@@ -19,6 +20,7 @@ export function CommissionTasksPage({ unit, className, standalone = false }: Com
         <div className="min-w-0">
           <Title className="ua-header__title ws-title">{standalone ? 'Tarefas' : `Tarefas ${unitLabel}`}</Title>
         </div>
+        {standalone && <WorkersLauncherSlot />}
       </header>
       <AgendaEmptyState
         icon={ListChecks}

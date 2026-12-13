@@ -1,3 +1,4 @@
+import { WorkersLauncherSlot } from '@/components/WorkersLauncherSlot';
 import { CommercialRenewalHistory } from './CommercialRenewalHistory';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -223,6 +224,7 @@ function CommercialDashboardBody({ data, dataUpdatedAt, isFetching, onClose, onV
             <span>{updatedAtLabel}</span>
           </span>
         </span>
+        <WorkersLauncherSlot surface="dashboard" />
         <button type="button" className="commercial-dashboard-overview-header__close" onClick={onClose} ref={closeButtonRef} aria-label="Fechar Dashboard Comercial"><X aria-hidden="true" /><span>Fechar</span></button>
       </div>
     </header>

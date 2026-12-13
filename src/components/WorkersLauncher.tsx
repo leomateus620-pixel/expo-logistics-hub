@@ -1,56 +1,114 @@
+import { Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import { WorkersLauncherButton } from './WorkersLauncherButton';
-import { subscribeWorkersLauncherPlacement, workersLauncherSlot, type WorkersLauncherSurface } from './workersLauncherPlacement';
-import { Suspense, useEffect, useState, useSyncExternalStore } from 'react';
-import { matchPath, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useCurrentOrg } from '@/hooks/useCurrentOrg';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
+import { isInternalScreen } from '@/lib/isInternalScreen';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { PasswordPrompt, readUnlock, useWorkersEligibility, writeUnlock } from '@/features/workers/WorkersAccessGate';
+import {
+  PasswordPrompt,
+  useWorkersUnlock,
+  useWorkersEligibility,
+} from '@/features/workers/WorkersAccessGate';
+import { WorkersLauncherButton } from './WorkersLauncherButton';
+import { subscribeWorkersLauncherPlacement, workersLauncherSlot } from './workersLauncherPlacement';
 
 const SessionRunner = lazyWithRetry(() => import('@/features/workers/WorkersSessionRunner'));
 const Copilot = lazyWithRetry(() => import('@/features/workers/WorkersCopilot'));
 
-/** Lightweight entry: chat, Motion and map stores load only when the user opens it. */
-export default function WorkersLauncher() {
-  const { user } = useAuth();
-  const { orgId } = useCurrentOrg();
-  const location = useLocation();
-  const isPortal = Boolean(matchPath('/portal', location.pathname));
-  const surface: WorkersLauncherSurface | null = location.pathname === '/mapa-comercial' ? 'map' : location.pathname.startsWith('/cronograma-eventos') ? 'agenda' : null;
-  const slot = useSyncExternalStore(subscribeWorkersLauncherPlacement, () => workersLauncherSlot(surface), () => null);
+function LauncherDialog({ path, close }: { path: string; close: () => void }) {
+  const { unlocked, unlock } = useWorkersUnlock();
+  if (!unlocked)
+    return (
+      <Dialog
+        open
+        onOpenChange={(value) => {
+          if (!value) close();
+        }}
+      >
+        <DialogContent className="max-w-sm border-0 bg-transparent p-0 shadow-none">
+          <DialogTitle className="sr-only">Senha do BOT FENASOJA</DialogTitle>
+          <DialogDescription className="sr-only">Confirme sua senha</DialogDescription>
+          <PasswordPrompt compact onUnlock={unlock} />
+        </DialogContent>
+      </Dialog>
+    );
+  return (
+    <Suspense fallback={null}>
+      <Copilot
+        open
+        onOpenChange={(value) => {
+          if (!value) close();
+        }}
+        context={{ route: path }}
+      />
+    </Suspense>
+  );
+}
+
+function HeaderControl({ path }: { path: string }) {
+  const surface = path.endsWith('/mapa-comercial')
+    ? 'map'
+    : path === '/cronograma-eventos'
+      ? 'agenda'
+      : 'module';
+  const slot = useSyncExternalStore(
+    subscribeWorkersLauncherPlacement,
+    () => workersLauncherSlot(surface),
+    () => null,
+  );
   const [open, setOpen] = useState(false);
-  const isWorkers = location.pathname.startsWith('/equipe-ia') || location.pathname.startsWith('/admin/workers/');
-  const isPublic = /^\/(?:areas\/|login\/|unsubscribe|\.lovable\/)/.test(location.pathname);
-  const { eligible } = useWorkersEligibility();
-  const [unlocked, setUnlocked] = useState(() => readUnlock(user?.id));
-  const enabled = Boolean(user && orgId && !isPublic && !isWorkers && eligible);
-  useEffect(() => { if (open) setUnlocked(readUnlock(user?.id)); }, [open, user?.id]);
+  const opener = useRef<HTMLElement | null>(null);
+
+  function show(origin: Element | null = document.activeElement) {
+    // Tapping a button in WebKit need not move focus to it.
+    opener.current = origin instanceof HTMLElement ? origin : null;
+    setOpen(true);
+  }
+  function close() {
+    setOpen(false);
+    const previous = opener.current;
+    requestAnimationFrame(() => {
+      if (previous?.isConnected) previous.focus({ preventScroll: true });
+    });
+  }
 
   useEffect(() => {
-    if (!enabled) { setOpen(false); return; }
     const onKey = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault(); setOpen(current => !current);
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && !event.repeat) {
+        event.preventDefault();
+        if (open) close();
+        else show();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [enabled]);
+  }, [open]);
 
-  const runner = user && orgId && !isPublic ? <Suspense fallback={null}><SessionRunner key={`${user.id}:${orgId}`} orgId={orgId} userId={user.id} /></Suspense> : null;
-  if (!enabled) return runner;
-  return <>
-    {runner}
-    {surface ? slot && createPortal(<WorkersLauncherButton docked open={open} onOpen={() => setOpen(true)} />, slot)
-      : !isPortal && <WorkersLauncherButton docked={false} open={open} onOpen={() => setOpen(true)} />}
-    {open && !unlocked && <Dialog open onOpenChange={value => { if (!value) setOpen(false); }}>
-      <DialogContent className="max-w-sm border-0 bg-transparent p-0 shadow-none">
-        <DialogTitle className="sr-only">Senha do BOT FENASOJA</DialogTitle><DialogDescription className="sr-only">Confirme sua senha</DialogDescription>
-        <PasswordPrompt compact onUnlock={() => { if (user) { writeUnlock(user.id); setUnlocked(true); } }} />
-      </DialogContent></Dialog>}
-    {open && unlocked && <Suspense fallback={null}><Copilot open={open} onOpenChange={setOpen} showTrigger={false}
-      context={{ route: location.pathname }} /></Suspense>}
-  </>;
+  return (
+    <>
+      {path !== '/portal' && slot && createPortal(<WorkersLauncherButton open={open} onOpen={show} />, slot)}
+      {open && <LauncherDialog path={path} close={close} />}
+    </>
+  );
+}
+
+/** Chat, Motion and map stores load only on demand. No floating fallback while headers change. */
+export default function WorkersLauncher() {
+  const { user } = useAuth();
+  const { orgId } = useCurrentOrg();
+  const { pathname } = useLocation();
+  const { eligible } = useWorkersEligibility();
+  if (!user || !orgId || !isInternalScreen(pathname)) return null;
+  const owner = `${user.id}:${orgId}`;
+  const isWorkers = /^\/(?:equipe-ia|admin\/workers)(?:\/|$)/.test(pathname);
+  return (
+    <>
+      <Suspense fallback={null}>
+        <SessionRunner key={owner} orgId={orgId} userId={user.id} />
+      </Suspense>
+      {!isWorkers && eligible && <HeaderControl key={owner} path={pathname.replace(/\/+$/, '')} />}
+    </>
+  );
 }

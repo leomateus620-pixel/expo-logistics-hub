@@ -1,3 +1,4 @@
+import { WorkersLauncherSlot } from '@/components/WorkersLauncherSlot';
 import { type ReactNode, useMemo, useState } from 'react';
 import { Menu } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
@@ -77,8 +78,9 @@ export default function Layout({ children }: { children: ReactNode }) {
             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Comissão de Logística</p>
             <h1 className="truncate text-sm font-bold text-foreground sm:text-base">{routeLabel}</h1>
           </div>
+          <WorkersLauncherSlot />
           <UpcomingEventsBell />
-          <span className="rounded-md border border-primary/10 bg-accent px-2 py-1 text-[10px] font-black tracking-[0.08em] text-accent-foreground shadow-[var(--elevation-1)]">FENASOJA {cycleYear}</span>
+          <span className="hidden sm:inline rounded-md border border-primary/10 bg-accent px-2 py-1 text-[10px] font-black tracking-[0.08em] text-accent-foreground shadow-[var(--elevation-1)]">FENASOJA {cycleYear}</span>
         </header>
 
         <PageTransition>{children}</PageTransition>

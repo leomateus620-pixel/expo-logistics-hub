@@ -255,9 +255,6 @@
     0 2px 6px #020d1d1f;
   z-index: 38;
 }
-.fa-shell[data-mode='compact'][data-neighbor] {
-  bottom: calc(var(--fa-bottom) + 64px);
-}
 .fa-shell[data-mode='compact'][data-meeting] {
   bottom: calc(var(--fa-bottom) + 96px);
 }

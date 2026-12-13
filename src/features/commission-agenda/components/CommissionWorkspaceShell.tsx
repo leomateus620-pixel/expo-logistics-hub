@@ -1,3 +1,4 @@
+import { WorkersLauncherSlot } from '@/components/WorkersLauncherSlot';
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown, Info, type LucideIcon } from 'lucide-react';
@@ -65,6 +66,7 @@ export function CommissionHeader({ unit, action, titleTag: Title = 'h1', title =
           </div>
         </div>
         <div className="cw-brief-header__controls">
+          <WorkersLauncherSlot />
           <Popover>
             <PopoverTrigger asChild>
               <button type="button" className="cw-brief-header__about ws-focus" aria-label={`Sobre ${unit.name}`}>
@@ -96,6 +98,7 @@ export function CommissionHeader({ unit, action, titleTag: Title = 'h1', title =
         <div className="min-w-0">
           <div className="cw-header__title-row">
             <Title className="cw-header__name ws-display">{title}</Title>
+            <WorkersLauncherSlot />
             <div className="cw-header__eyebrow">
               {title !== unit.name && <span className="ws-label">{unit.name}</span>}
               <span className="ws-label">{unitTypeLabel(unit.type)}</span>

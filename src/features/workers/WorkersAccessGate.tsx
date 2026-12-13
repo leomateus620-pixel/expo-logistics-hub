@@ -39,7 +39,7 @@ export function useWorkersEligibility() {
   return { eligible: query.data === true, isLoading: query.isLoading };
 }
 
-function useUnlocked() {
+export function useWorkersUnlock() {
   const { user } = useAuth();
   const [unlocked, setUnlocked] = useState(() => readUnlock(user?.id));
   useEffect(() => { setUnlocked(readUnlock(user?.id)); }, [user?.id]);
@@ -87,7 +87,7 @@ export function WorkersRestricted() {
 
 export default function WorkersAccessGate({ children, compact }: { children: ReactNode; compact?: boolean }) {
   const { eligible, isLoading } = useWorkersEligibility();
-  const { unlocked, unlock } = useUnlocked();
+  const { unlocked, unlock } = useWorkersUnlock();
   if (isLoading) return <div role="status" className="flex h-full min-h-40 items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>;
   if (!eligible) return <WorkersRestricted />;
   if (!unlocked) return <PasswordPrompt onUnlock={unlock} compact={compact} />;

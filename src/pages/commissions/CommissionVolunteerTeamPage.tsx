@@ -1,3 +1,4 @@
+import { WorkersLauncherSlot } from '@/components/WorkersLauncherSlot';
 import { isLoginResume } from '@/features/portal-auth/loginReturn';
 import { lazy, Suspense, type ReactNode } from "react";
 import { Link, Navigate, useLocation, useParams } from "react-router-dom";
@@ -46,12 +47,12 @@ function ActiveTeam({ unit }: { unit: OrgUnit }) {
   const { canAccess } = useModuleAccess(module);
   const content = (
     <>
-      <Link
-        className="mb-5 inline-flex text-sm underline underline-offset-4"
-        to="/equipes"
-      >
-        Todas as equipes
-      </Link>
+      <header className="mb-5 flex items-center justify-between gap-2">
+        <Link className="inline-flex text-sm underline underline-offset-4" to="/equipes">
+          Todas as equipes
+        </Link>
+        {module.slug !== SOJA_STORE_UNIT && <WorkersLauncherSlot />}
+      </header>
       {module.slug === "logistica" && canAccess ? (
         <Tabs defaultValue="volunteers">
           <TabsList className="mb-6">

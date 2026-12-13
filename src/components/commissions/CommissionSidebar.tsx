@@ -1,4 +1,6 @@
+import { WorkersLauncherSlot } from '@/components/WorkersLauncherSlot';
 import { useEffect, useRef } from 'react';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { resolveOfficialUnit } from '@/modules/commissions/officialCommissionCatalog';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { CalendarDays, ChevronLeft, FileBarChart2, LogOut, Menu, X } from 'lucide-react';
@@ -33,6 +35,7 @@ interface CommissionSidebarProps {
 export default function CommissionSidebar({ module, menuItems, mobileOpen, onMobileOpen, onMobileClose }: CommissionSidebarProps) {
   const { signOut } = useAuth();
   const location = useLocation();
+  const isMobile = useIsMobile();
   const isFinancial = module.slug === 'financeiro-gerencial';
   const { edition, changeEdition } = useFinancialEditionSelection({ canonicalize: false, enabled: isFinancial });
   const ModuleIcon = module.icon;
@@ -239,10 +242,11 @@ export default function CommissionSidebar({ module, menuItems, mobileOpen, onMob
   return (
     <>
       {isFinancial && (
-        <div className="financial-mobile-header md:hidden">
+        <header className="financial-mobile-header md:hidden">
           <span>Financeiro</span>
           <span className="financial-mobile-header__edition">{edition}<small>{edition === '2026' ? 'Histórico' : 'Operacional'}</small></span>
-        </div>
+          {isMobile && <WorkersLauncherSlot surface="mobile" />}
+        </header>
       )}
       <button
         ref={openButtonRef}

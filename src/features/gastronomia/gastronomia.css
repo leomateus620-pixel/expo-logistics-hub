@@ -891,3 +891,7 @@
   .gastro-dashboard-header .gastro-period-trigger { width: auto; padding-inline: .45rem; }
   .gastro-dashboard-header .gastro-period-trigger span { display: inline; }
 }
+@media (max-width: 390px) {
+  .gastro-dashboard-header:has(.workers-launcher-slot:not(:empty)) .gastro-period-trigger { width: 44px; }
+  .gastro-dashboard-header:has(.workers-launcher-slot:not(:empty)) .gastro-period-trigger span { display: none; }
+}

@@ -1,3 +1,4 @@
+import { WorkersLauncherSlot } from '@/components/WorkersLauncherSlot';
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useState } from 'react';
 import { BarChart3, CalendarDays, CalendarPlus, ChevronDown, Info } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -204,6 +205,7 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
           <h1 className="ws-title">Agenda</h1>
           <p className="ws-meta-secondary">{unit.name}</p>
         </div>
+        <WorkersLauncherSlot />
       </div>
       {state === 'ready' && <div className="ua-agenda-header__actions">
         {!isEmptyAgenda && <AgendaToolbar

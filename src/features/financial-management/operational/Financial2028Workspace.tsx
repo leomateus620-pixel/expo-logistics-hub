@@ -1,3 +1,4 @@
+import { WorkersLauncherSlot } from '@/components/WorkersLauncherSlot';
 import { FinancialScheduleSummary } from './FinancialScheduleSummary';
 import { Financial2028Scenarios } from './Financial2028Scenarios';
 import { useQuery } from '@tanstack/react-query';
@@ -46,9 +47,10 @@ export function Financial2028Workspace({ view }: { view: FinancialViewPath }) {
   else if (view === 'relatorios') content = <><ReportsView /><FinancialScheduleSummary editionId={edition.id}/></>;
   else content = <PendingView view={view} />;
   return <>
-    {isRevenue || isExpense || view === 'simulacoes' ? null : <header className="f28-header">
+    {edition && (isRevenue || isExpense || view === 'simulacoes') ? null : <header className="f28-header">
       <span className="f28-header__icon"><copy.Icon aria-hidden="true" /></span>
       <div className="f28-header__copy"><p>{copy.eyebrow}</p><h1>{copy.title}</h1><span className="f28-header__description">{copy.description}</span></div>
+      <WorkersLauncherSlot />
       <div className="f28-header__edition">Fenasoja 2028<span>Operação financeira</span></div>
     </header>}
     <div className="f28-content" data-financial-view={view}>{content}</div>

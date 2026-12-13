@@ -106,6 +106,10 @@
   font-weight: 500;
 }
 
+@media (max-width: 380px) {
+  .financial-mobile-header:has(.workers-launcher-slot:not(:empty)) .financial-mobile-header__edition small { display: none; }
+}
+
 @media (min-width: 768px) {
   .financial-mobile-header { display: none; }
 }

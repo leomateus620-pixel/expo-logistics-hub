@@ -1,3 +1,4 @@
+import { WorkersLauncherSlot } from '@/components/WorkersLauncherSlot';
 import { useEffect, useRef } from 'react';
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import { CalendarDays, ChevronRight, Search } from 'lucide-react';
@@ -84,6 +85,7 @@ export default function GastronomiaPage() {
             <GastroEmblem />
             <div><p className="gastro-kicker">Gastronomia · Fenasoja {context.edition}</p>
               <h1>{title}</h1></div>
+            <WorkersLauncherSlot />
           </div>
           <div className="gastro-period">
             <label>

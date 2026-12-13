@@ -1,3 +1,4 @@
+import { WorkersLauncherSlot } from '@/components/WorkersLauncherSlot';
 import { useState, type ReactNode } from "react";
 import { ChevronLeft, Loader2, LogOut, UtensilsCrossed } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
@@ -78,6 +79,7 @@ export function VenueModuleShell({ children }: VenueModuleShellProps) {
 
           <VenueHeaderSearch className="venue-module-shell__search" />
 
+          <WorkersLauncherSlot />
           <div className="venue-module-shell__actions">
             <VenueNotificationsButton />
             <Button

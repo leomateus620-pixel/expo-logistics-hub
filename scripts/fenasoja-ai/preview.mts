@@ -160,7 +160,14 @@ async function mock(req: IncomingMessage, res: ServerResponse) {
     return send(
       await qa.session(actor, sid).rpc(name, { _org_id: orgId, _capability: JSON.parse(body)?._capability }),
     );
-  if (name === 'gastro_context') return send(await qa.session(actor, sid).rpc(name, { p_org: orgId }));
+  if (name === 'financial_editions' && actor === 11)
+    return send(await db`select * from financial_editions where org_id=${orgId}`);
+  // Only the header is exercised here. Other financial RPCs have no implementation in this UI fixture.
+  if (name.startsWith('financial_')) return send({ code: 'PGRST202', message: 'QA' }, 404);
+  if (name === 'gastro_context') {
+    const gastro = await qa.session(actor, sid).rpc(name, { p_org: orgId });
+    return send(gastro ? { ...gastro, edition: 2028 } : null);
+  }
   if (name === 'cronograma_eventos_full') {
     const events = await who(
       db,
@@ -184,7 +191,7 @@ async function mock(req: IncomingMessage, res: ServerResponse) {
     );
   }
   if (name === 'agenda_meeting_event_permissions') return send({ can_operate: false, can_read: false });
-  if (name === 'ai_workers_can_access') return send(false);
+  if (name === 'ai_workers_can_access') return send(process.env.AI_QA_WORKERS === '1' && [4, 11, 13].includes(actor));
   if (!seen.has(name)) {
     seen.add(name);
     console.log('QA • outside journey', name);

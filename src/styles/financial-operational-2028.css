@@ -147,6 +147,7 @@
   .financial-operational-2028 .f28-composition li > div:first-child { flex-wrap: wrap; row-gap: .3rem; }
   .financial-operational-2028 .f28-composition .financial-amount { flex-basis: 100%; text-align: left; white-space: normal; overflow-wrap: anywhere; }
   .financial-operational-2028 .f28-header { display: grid; grid-template-columns: 2.25rem minmax(0,1fr); align-items: start; gap: .65rem; padding: 1rem; }
+  .financial-operational-2028 .f28-header:has(.workers-launcher-slot:not(:empty)) { grid-template-columns: 2.25rem minmax(0,1fr) auto; }
   .financial-operational-2028 .f28-header__icon { width: 2.25rem; height: 2.25rem; }
   .financial-operational-2028 .f28-header__edition { display: none; }
   .financial-operational-2028 .f28-report-intro { flex-wrap: wrap; }

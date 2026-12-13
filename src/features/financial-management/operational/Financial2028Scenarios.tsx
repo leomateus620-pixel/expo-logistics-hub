@@ -1,3 +1,4 @@
+import { WorkersLauncherSlot } from "@/components/WorkersLauncherSlot";
 import { useMemo, useState } from "react";
 import {
   AlertTriangle,
@@ -104,6 +105,7 @@ export function Financial2028Scenarios({
                   : "Ativar movimento do emblema"}
               </button>
             </ScenarioInfo>
+            <WorkersLauncherSlot />
           </div>
         </div>
         <div className="fsc-hero__tools">

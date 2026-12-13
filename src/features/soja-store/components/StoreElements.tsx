@@ -1,3 +1,4 @@
+import { WorkersLauncherSlot } from "@/components/WorkersLauncherSlot";
 import { useId, useState, type ReactNode } from "react";
 import { AlertCircle, Loader2, SlidersHorizontal, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,7 @@ export function StoreHeading({ title, description, action, icon: Icon, controls,
             <Title className={level === 2 ? "ss-subheading-title" : undefined} tabIndex={-1}>{title}</Title>
             {description && <p>{description}</p>}
           </div>
+          {level === 1 && <WorkersLauncherSlot />}
         </div>
         {action && <div className="ss-heading-action">{action}</div>}
       </div>

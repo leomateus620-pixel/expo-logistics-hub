@@ -1,3 +1,4 @@
+import { WorkersLauncherSlot } from '@/components/WorkersLauncherSlot';
 import { Component, Suspense, lazy, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Expand, Home, X, Eye, RotateCcw } from 'lucide-react';
@@ -40,6 +41,7 @@ export default function SoySummitVisitPage() {
       <Link to={SOY_SUMMIT_HOME} className="soy-visit__back"><ArrowLeft aria-hidden="true" /><span>Voltar ao Soy Summit</span></Link>
       <div className="soy-visit__identity"><span>SOY SUMMIT 2027</span><h1>Centro Cívico 3D</h1><p>{SOY_SUMMIT.venue} · {SOY_SUMMIT.city}</p></div>
       <div className="soy-visit__header-actions">
+        <WorkersLauncherSlot />
         <button onClick={() => fallback ? retry() : setLight(true)} aria-pressed={fallback} title="Apresentação leve"><Eye aria-hidden="true" /><span>{fallback ? 'Visita 3D' : 'Versão leve'}</span></button>
         {typeof document !== 'undefined' && document.fullscreenEnabled && <button aria-label="Alternar tela cheia" onClick={() => {
           const action = document.fullscreenElement ? document.exitFullscreen() : host.current?.requestFullscreen();

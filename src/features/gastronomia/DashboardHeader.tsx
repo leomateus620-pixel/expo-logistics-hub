@@ -1,3 +1,4 @@
+import { WorkersLauncherSlot } from '@/components/WorkersLauncherSlot';
 import { GastroEmblem } from './GastroEmblem';
 import { useState, type FormEvent } from 'react';
 import { CalendarDays, CalendarRange, CalendarFold, Check, ChevronDown, Columns2 } from 'lucide-react';
@@ -74,6 +75,7 @@ export function DashboardHeader({
         <div><h1>Painel da Gastronomia</h1>
           <p className="gastro-period-caption">{period.from === period.to && localDay() === period.from ? 'Hoje · ' : ''}{periodLabel(period.from, period.to)}</p>
         </div>
+        <WorkersLauncherSlot />
       </div>
       <Popover open={open} onOpenChange={toggle}>
         <PopoverTrigger asChild>
