@@ -9,6 +9,27 @@ const segments = [
 export const segmentName = (id: string) =>
   id === 'exporural' ? 'Expo Rural' : catalog.units.find((u) => u.map === id)?.name;
 export const segmentFor = (text: string) => segments.find(([, pattern]) => pattern.test(fold(text)))?.[0];
+// Multiple spoken references must never resolve to the first price or detail.
+// “70 e 2” may be one misformatted number or two distinct lots.
+export function multipleReferences(raw: string) {
+  const s = spokenLot(raw);
+  const spaces =
+    /\b(?:lotes?|modulos?|estandes?|stands?|boxes?|box|espacos?|parcelas?)\s+(?:numero\s+|n[º.o°]?\s*)?\d+[a-z]?\b/g;
+  const halls = /\b(?:pavilh(?:ao|oes) *|p)\d{1,2}\b/g;
+  for (const field of [spaces, halls]) {
+    const refs = [...s.matchAll(field)];
+    if (refs.length > 1) return true;
+    const first = refs[0];
+    if (
+      first &&
+      /^(?:\s*[,/+-]\s*|\s+(?:e|ao|a|ou|ate|mais)\s+(?:o\s+)?)(?:\d|um\b|dois\b|tres\b|quatro\b|cinco\b|seis\b|sete\b|oito\b|nove\b|dez\b|vinte\b|trinta\b|quarenta\b|cinquenta\b|sessenta\b|setenta\b|oitenta\b|noventa\b|cento\b)/.test(
+        s.slice(first.index! + first[0].length),
+      )
+    )
+      return true;
+  }
+  return /\bquadras? [a-z]{1,2} (?:e|ou) (?:a |quadra )?[a-z]\b/.test(s);
+}
 export function commercialQuery(rt: Runtime, raw: string, open: boolean): Commercial | undefined {
   const s = spokenLot(raw),
     previous = rt.previous.state.view;

@@ -36,9 +36,14 @@ try {
   assert.match(hello.text, /Leonardo!/);
   assert.equal(today.card?.type === 'agenda' && today.card.total, 2);
   assert.equal(tomorrow.card?.type === 'agenda' && tomorrow.card.total, 1);
+  assert.equal((await ask('Diz amanhãs.', today.context)).text, tomorrow.text);
   assert.match(draft.text, /título/);
   assert.match(title.text, /Mantém o fim/);
   assert.equal(review.status, 'review');
+  assert.match(review.spokenText, /sem aviso geral.*acompanhantes do local.*Google Agenda/);
+  assert.ok(review.card?.type === 'draft');
+  for (const effect of ['acompanhantes do local', 'integração ativa'])
+    assert.ok(review.card.draft.effects.some((line) => line.includes(effect)));
   assert.match(kb.text, /1966/);
   assert.match(president.text, /Willy Klaus/);
 
@@ -90,6 +95,31 @@ try {
   assert.equal(await count(), 4);
   const opened = await ask({ kind: 'action', action: 'open' }, a.context);
   assert.deepEqual(opened.destination, { kind: 'agenda', event: a.card.eventId });
+  const heard = await ask(
+    'Então marca uma manhã, das 3 às 4 da tarde, ali mesmo, com o Fabiano Soltz e o Jason Andrei como responsáveis. Vincula a Comissão Central.',
+    tomorrow.context,
+  );
+  assert.match(heard.text, /Fabiano Soltes.*grafia/);
+  assert.ok(heard.card?.type === 'draft' && !heard.card.draft.proposalId && !heard.ticket);
+  const otherPerson = await ask('Correto.', heard.context);
+  assert.match(otherPerson.text, /Jason Drey.*grafia/);
+  assert.ok(otherPerson.card?.type === 'draft' && !otherPerson.card.draft.proposalId && !otherPerson.ticket);
+  const asr = await ask('Correto.', otherPerson.context);
+  assert.match(asr.text, /qual dia/);
+  assert.ok(asr.card?.type === 'draft' && !asr.card.draft.proposalId && !asr.card.draft.date);
+  const clarified = await ask('Amanhã.', asr.context);
+  assert.match(clarified.text, /título/);
+  const corrected = await ask('Alinhamento de Infraestrutura, ah, começa às 3h30.', clarified.context);
+  assert.match(corrected.text, /uma hora inteira/);
+  const fixed = await ask('Até quatro e meia.', corrected.context);
+  assert.ok(fixed.card?.type === 'draft' && fixed.status === 'review');
+  assert.deepEqual(
+    [fixed.card.draft.date, fixed.card.draft.start, fixed.card.draft.end],
+    [qa.tomorrow, '15:30', '16:30'],
+  );
+  assert.deepEqual(fixed.card.draft.people, ['Fabiano Soltes', 'Jason Drey']);
+  assert.equal((await ask({ kind: 'cancel' }, fixed.context)).status, 'cancelled');
+  assert.equal(await count(), 4);
   const editor = await ask('Marca uma reunião amanhã às 18h na Casa Fenasoja');
   const reviewed = await ask(
     { kind: 'edit', fields: { title: 'Teste de alteração', end: '18:45' } },

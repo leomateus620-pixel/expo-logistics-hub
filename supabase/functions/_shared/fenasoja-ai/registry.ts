@@ -1,6 +1,6 @@
 import { accessible, answer, catalog, denied, findUnit, type Runtime, type View } from './domain.ts';
 import type { Modules } from './router.ts';
-import { commercialQuery, segmentName } from './commercial-language.ts';
+import { commercialQuery, multipleReferences, segmentName } from './commercial-language.ts';
 import { readCommercial } from './commercial.ts';
 import { readFinance, financeQuery } from './finance.ts';
 import { readVenue, venueQuery } from './venue.ts';
@@ -58,6 +58,22 @@ export const registry: Modules = {
       !/\b(lote|mapa|venda|dashboard comercial)\b/.test(s)
     )
       return unitQuery(rt, raw, open);
+    if (multipleReferences(raw)) {
+      const scope = rt.scope;
+      if (!scope || !(scope.map || scope.segments.length || scope.president.length)) return denied(rt);
+      if (
+        /preco|valor|somar?|quanto custa|quanto vale|exporta/.test(s) &&
+        !(scope.map && scope.analytics && scope.sales)
+      )
+        return denied(rt);
+      return answer(
+        'commercial',
+        'Ouvi mais de um número. Qual espaço tu quer ver? Diz um número e a quadra ou o pavilhão.',
+        {
+          status: 'clarify',
+        },
+      );
+    }
     const query = commercialQuery(rt, raw, open);
     if (query) return { kind: 'commercial', query };
     return unitQuery(rt, raw, open);

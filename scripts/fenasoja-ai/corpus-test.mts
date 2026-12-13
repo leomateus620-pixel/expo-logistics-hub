@@ -87,6 +87,8 @@ try {
       console.log('DIVERGE', key, r?.status, actualCard, r?.text.slice(0, 120), people, date);
     results.push({
       key,
+      expected,
+      observed: r?.status ?? 'unheard',
       intent,
       people,
       date,

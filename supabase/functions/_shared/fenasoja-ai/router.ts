@@ -243,7 +243,14 @@ export async function route(rt: Runtime, modules: Modules): Promise<Result> {
   )
     return history(rt, historyQuery(raw, prior));
   if (!rt.scope) return help(rt, 'link');
-  const follow = continuation.test(s) && prior?.kind === 'agenda';
+  // Only normalize a standalone voice follow-up. Never correct dates in a write by guessing.
+  const agendaInput =
+    prior?.kind === 'agenda' &&
+    c.via === 'voice' &&
+    /^(?:(?:e|diz|mostra) )?(?:depois de )?amanhas?[?.!]*$/.test(s)
+      ? s.replace(/^(?:diz|mostra) /, '').replace(/amanhas\b/, 'amanha')
+      : raw;
+  const follow = continuation.test(fold(agendaInput)) && prior?.kind === 'agenda';
   if (
     follow ||
     (agendaWords.test(s) &&
@@ -252,7 +259,7 @@ export async function route(rt: Runtime, modules: Modules): Promise<Result> {
       ) &&
       !/\b(arena|restaurante|reserva|mapa|financeiro|pavilhao|vendemos|vendas|estoque|gasto)\b/.test(s))
   ) {
-    const query = agendaQuery(rt, raw, follow, open);
+    const query = agendaQuery(rt, agendaInput, follow, open);
     return 'domain' in query ? query : readAgenda(rt, query, open);
   }
   const view = await modules.match(rt, raw, open);

@@ -17,6 +17,7 @@ import {
   civil,
   parseTimes,
   speak,
+  speakRange,
   resolveDay,
   spokenLot,
   money,
@@ -103,9 +104,21 @@ describe('Fenasoja AI • voz e datas civis', () => {
     expect(resolveDay('31/02/2027', day)).toBe('');
     expect(resolveDay('primeiro de janeiro', day)).toBe(add(day, 1));
     expect(parseTimes('das três às quatro').ambiguous).toBe(true);
+    expect(parseTimes('amanhã das 3h às 4h', {}, undefined, true).ambiguous).toBe(true);
+    expect(parseTimes('das quinze e quarenta e cinco às dezesseis e vinte e cinco')).toMatchObject({
+      start: '15:45',
+      end: '16:25',
+    });
     expect(parseTimes('das três às quatro da tarde')).toMatchObject({ start: '15:00', end: '16:00' });
     expect(parseTimes('começa às três e meia', { start: '15:00', end: '16:00' }).start).toBe('15:30');
     expect(parseTimes('até quatro e meia', { start: '15:30', end: '16:00' }, 'end').end).toBe('16:30');
+  });
+  it('fala a transição entre turnos, meio-dia e meia-noite', () => {
+    expect(speakRange('15:30', '16:30')).toBe('das três e meia às quatro e meia da tarde');
+    expect(speakRange('17:00', '18:00')).toBe('das cinco da tarde às seis da noite');
+    expect(speakRange('12:00', '13:00')).toBe('do meio-dia à uma da tarde');
+    expect(speakRange('00:00', '01:00')).toBe('da meia-noite à uma da madrugada');
+    expect(speakRange('11:00', '12:30')).toBe('das onze da manhã ao meio-dia e meia');
   });
   it('lê números sem mudar a unidade nem a precisão', () => {
     expect(spokenLot('lote cento e quatro do Pavilhão treze')).toBe('lote 104 do pavilhao 13');

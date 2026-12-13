@@ -148,6 +148,17 @@ export function speakTime(time: string, withPeriod = true) {
             : ' da noite')
   );
 }
+// Não trate 17h–18h como “cinco às seis da noite”. A locução depende de cada hora.
+export function atHour(time: string, withPeriod = true) {
+  const hour = Number(time.slice(0, 2));
+  return (hour === 12 ? 'ao ' : [0, 1, 13].includes(hour) ? 'à ' : 'às ') + speakTime(time, withPeriod);
+}
+export function speakRange(start: string, end: string) {
+  const h = Number(start.slice(0, 2));
+  const first = h === 12 ? 'do ' : [0, 1, 13].includes(h) ? 'da ' : 'das ';
+  const period = (time: string) => speakTime(time).slice(speakTime(time, false).length);
+  return first + speakTime(start, period(start) !== period(end)) + ' ' + atHour(end);
+}
 export function speak(text: string) {
   return text
     .replace(/\bP(\d{1,2})\b/g, (_, n) => 'Pavilhão ' + under100(+n))
@@ -225,23 +236,8 @@ export function greeting(
     (agenda ? 'dar uma olhada na tua agenda ou abrir algum menu?' : invitation)
   );
 }
-const wordNumbers: Record<string, number> = {
-  ...Object.fromEntries(digits.map((v, i) => [v, i])),
-  uma: 1,
-  duas: 2,
-  catorze: 14,
-  'vinte e uma': 21,
-  'vinte e duas': 22,
-  'vinte e tres': 23,
-  vinte: 20,
-  trinta: 30,
-  quarenta: 40,
-  cinquenta: 50,
-};
-const asNum = (x: string) => wordNumbers[x] ?? Number(x);
-const words = Object.keys(wordNumbers)
-  .sort((a, b) => b.length - a.length)
-  .join('|');
+const asNum = (x: string) => cardinal.get(x) ?? Number(x);
+const words = low;
 const clock =
   '(meio[- ]dia|meia[- ]noite|\\d{1,2}|' +
   words +
@@ -249,7 +245,12 @@ const clock =
   words +
   ')?)?(?:\\s*(?:da|de) (tarde|noite|manha|madrugada))?';
 export type Times = { start?: string; end?: string; ambiguous?: boolean; invalid?: boolean };
-export function parseTimes(raw: string, previous: Times = {}, awaiting?: 'start' | 'end' | 'period'): Times {
+export function parseTimes(
+  raw: string,
+  previous: Times = {},
+  awaiting?: 'start' | 'end' | 'period',
+  spoken = false,
+): Times {
   const s = fold(raw)
     .replace(/…|\.\.\./g, ' ')
     .replace(/\s+/g, ' ')
@@ -263,7 +264,9 @@ export function parseTimes(raw: string, previous: Times = {}, awaiting?: 'start'
   const parts = [...s.matchAll(re)].filter(
     (m) =>
       !(/^(?:a|da)$/.test(m[1] ?? '') && m[2] === 'uma') &&
-      !/^(?:uma|um) (?:reuniao|evento|amanha|encontro)\b/.test(m[0] + s.slice((m.index ?? 0) + m[0].length)),
+      !/^(?:uma|um) (?:reuniao|evento|amanha|manha|encontro)\b/.test(
+        m[0] + s.slice((m.index ?? 0) + m[0].length),
+      ),
   );
   const period =
     [...parts].reverse().find((m) => m[4])?.[4] ??
@@ -297,7 +300,8 @@ export function parseTimes(raw: string, previous: Times = {}, awaiting?: 'start'
     const prev = previous[target] ?? previous.start ?? out.start;
     if (h < 12 && !midnight && h > 0) {
       if (shift === 'tarde' || shift === 'noite' || (!shift && prev && +prev.slice(0, 2) >= 12)) h += 12;
-      else if (!shift && !prev && !/\d(?:h|:)/.test(m[0]) && !/^0\d/.test(hour)) out.ambiguous = true;
+      else if (!shift && !prev && (spoken || !/\d(?:h|:)/.test(m[0])) && !/^0\d/.test(hour))
+        out.ambiguous = true;
     } else if (h === 12 && shift === 'madrugada') h = 0;
     out[target] = pad(h) + ':' + pad(mins);
   }

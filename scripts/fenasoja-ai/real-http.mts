@@ -224,10 +224,15 @@ try {
     });
     assert.match(r.headers.get('cache-control') ?? '', /no-store/);
     const text = await r.text();
-    assert.doesNotMatch(
-      text,
-      /access_token|refresh_token|auth\.|PG(RST)?[0-9]{3}|postgresql:|example\.invalid|sb_publishable_|DADO-PROIBIDO/,
+    // Ciphertext is base64url. A five-character run such as PG902 inside it is
+    // not a diagnostic. Reject actual codes, markers and credentials in the full body.
+    const forbidden =
+      /access_token|refresh_token|auth\.|(?<![a-zA-Z0-9_-])PG(?:RST)?[0-9]{3}(?![a-zA-Z0-9_-])|postgresql:|example\.invalid|sb_publishable_|DADO-PROIBIDO/;
+    assert.ok(
+      !forbidden.test(text) && !(token && text.includes(token)) && !text.includes(secret),
+      'A resposta não deve expor credenciais, dados privados ou diagnósticos.',
     );
+
     return { status: r.status, text };
   };
   const ask = async (token: string, c: Command | string, context?: string, orgId = org) => {

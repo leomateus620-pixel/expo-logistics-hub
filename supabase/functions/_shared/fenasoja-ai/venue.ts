@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { dateLabel } from './contract.ts';
 import { answer, choices, denied, unavailable, type Result, type Runtime, type Venue } from './domain.ts';
-import { fold, parseTimes, resolveDay, speakTime } from './language.ts';
+import { fold, parseTimes, resolveDay, speakRange } from './language.ts';
 
 const slot = z.object({
   from: z.string(),
@@ -105,7 +105,7 @@ export async function readVenue(rt: Runtime, q: Venue, open: boolean): Promise<R
             ' nesse período.',
           { source, state, actions: ['open'], status: 'empty' },
         );
-  const hours = 'das ' + speakTime(main.from) + ' às ' + speakTime(main.to);
+  const hours = speakRange(main.from, main.to);
   let text: string;
   if (q.kind === 'availability') {
     const subject = q.space === 'arena' ? 'A Arena' : 'O Restaurante';

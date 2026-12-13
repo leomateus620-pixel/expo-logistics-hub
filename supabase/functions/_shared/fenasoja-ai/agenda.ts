@@ -14,7 +14,7 @@ import {
   type Unit,
   type WindowQuery,
 } from './domain.ts';
-import { add, fold, resolveDay, speakTime } from './language.ts';
+import { add, fold, resolveDay, atHour as dayPart } from './language.ts';
 
 export const timeline = z.object({
   total: z.number().int().nonnegative(),
@@ -41,12 +41,6 @@ const when = (date: string, today: string) =>
       : date === add(today, 2)
         ? 'depois de amanhã'
         : dateLabel(date);
-const dayPart = (time: string) =>
-  time === '12:00'
-    ? 'ao meio-dia'
-    : time.startsWith('01:') || time.startsWith('13:') || time === '00:00'
-      ? 'à ' + speakTime(time)
-      : 'às ' + speakTime(time);
 export function agendaQuery(rt: Runtime, raw: string, follow = false, open = false): WindowQuery | Result {
   const s = fold(raw);
   const old = rt.previous.state.view;

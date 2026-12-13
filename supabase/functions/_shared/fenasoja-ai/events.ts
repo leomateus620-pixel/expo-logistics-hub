@@ -18,7 +18,7 @@ import {
 } from './domain.ts';
 import { applyFragment, locationCodeForText, cancelPhrase } from './draft.ts';
 import { atPlace, placeLabel } from './agenda.ts';
-import { firstName, fold, speakTime, validDate } from './language.ts';
+import { firstName, fold, atHour, speakRange, validDate } from './language.ts';
 import { resolveOfficialMembers, officialMemberLabel } from './memberIdentity.ts';
 
 const official = z.object({
@@ -146,7 +146,9 @@ function snapshot(w: Wizard): Draft {
     warnings: [],
   };
 }
+const dateHeard = 'Ouvi “uma manhã”. Pra qual dia tu quer marcar?';
 const publicPrompts = new Set([
+  dateHeard,
   'Certo. Que título tu quer dar pra reunião?',
   'É de manhã, de tarde ou de noite?',
   'A que horas começa? Preciso de um horário futuro.',
@@ -154,7 +156,6 @@ const publicPrompts = new Set([
   'Até que horas? O fim precisa ser depois do início, no mesmo dia.',
   'Qual dessas unidades tu quer vincular?',
   'Em qual agenda de origem tu quer criar?',
-  'Confere essa grafia pra mim?',
   'Encontrei mais de uma opção. Qual delas é?',
   'Não consegui confirmar a comissão. Qual é o nome dela?',
 ]);
@@ -203,6 +204,14 @@ export function closeName(a: string, b: string) {
     other.some((y) => {
       if (x === y) return true;
       if (x.length < 3 || Math.abs(x.length - y.length) > 2) return false;
+      // Recognizers alternate between e.g. a final -ey/-ei, -tz/-ts or a prefixed
+      // nasal syllable. Only suggest an option when the first name also matches.
+      if (initialMatches && x.length >= 4 && y.length >= 4) {
+        const soundsLike = (s: string) => s.replace(/ey$/, 'ei').replace(/t(?:z|es)$/, 'ts');
+        const left = soundsLike(x),
+          right = soundsLike(y);
+        if (left === right || left === 'an' + right || right === 'an' + left) return true;
+      }
       let d = Array.from({ length: y.length + 1 }, (_, i) => i);
       for (let i = 0; i < x.length; i++) {
         const row = [i + 1];
@@ -299,7 +308,9 @@ async function identify(rt: Runtime, w: Wizard) {
     if (exact.length !== 1 || (!requested.id && normalized.split(' ').length === 1)) {
       return pick(
         w,
-        options.length === 1 ? 'Confere essa grafia pra mim?' : 'Encontrei mais de uma opção. Qual delas é?',
+        options.length === 1
+          ? 'Encontrei ' + options[0].name + '. Confere essa grafia pra mim?'
+          : 'Encontrei mais de uma opção. Qual delas é?',
         'people',
         i,
         options.map((p) => ({ id: p.id, name: p.name, label: optionLabel(rt, p) })),
@@ -312,6 +323,16 @@ async function identify(rt: Runtime, w: Wizard) {
     w.people[i] = { name: p.name, id: p.id };
   }
   w.people = w.people.filter((p, i, l) => l.findIndex((x) => x.id === p.id) === i);
+}
+function automaticEffects(w: Wizard) {
+  const recipients = [
+    ...(w.people.length ? ['responsáveis'] : []),
+    ...(locationCodeForText(w.place) ? ['acompanhantes do local'] : []),
+  ].join(' e ');
+  return [
+    ...(recipients ? [recipients[0].toUpperCase() + recipients.slice(1) + ' podem receber avisos.'] : []),
+    'Pode sincronizar com o Google Agenda de quem tem vínculo e integração ativa.',
+  ];
 }
 function summary(w: Wizard) {
   const d = w.review!.draft;
@@ -331,9 +352,7 @@ function summary(w: Wizard) {
       ', sem aviso geral.'
     : '';
   const effects = d.warnings.length ? ' ' + d.warnings.join(' ') : '';
-  const sends = names.length
-    ? ' ' + (names.length > 1 ? 'Os responsáveis podem' : 'A pessoa responsável pode') + ' receber avisos.'
-    : '';
+  const sends = ' ' + automaticEffects(w).join(' ');
   const bridge =
     locationCodeForText(w.place) === 'centro_eventos_fenasoja'
       ? ' Vai para aprovação do Restaurante, sem reserva garantida.'
@@ -343,16 +362,14 @@ function summary(w: Wizard) {
     d.title +
     ', ' +
     dateLabel(d.date!) +
-    ', das ' +
-    speakTime(d.start!, false) +
-    ' às ' +
-    speakTime(d.end!) +
+    ', ' +
+    speakRange(d.start!, d.end!) +
     ', ' +
     atPlace(d.place!) +
     '.' +
     who +
-    sends +
     units +
+    sends +
     effects +
     bridge +
     ' Posso criar?';
@@ -367,6 +384,7 @@ async function prepare(rt: Runtime, w: Wizard): Promise<Result> {
   const issue = await identify(rt, w);
   if (issue) return issue;
   delete w.repair;
+  if (w.unclearDate) return ask(w, dateHeard, 'date');
   if (w.needsPeriod) return ask(w, 'É de manhã, de tarde ou de noite?', 'period');
   if (!w.title) return ask(w, 'Certo. Que título tu quer dar pra reunião?', 'title');
   if (!w.date || !validDate(w.date) || w.date < rt.today || w.date > '2028-12-31' || w.date < '2026-01-01')
@@ -374,7 +392,7 @@ async function prepare(rt: Runtime, w: Wizard): Promise<Result> {
   if (!w.start || w.date + 'T' + w.start <= rt.today + 'T' + rt.time)
     return ask(w, 'A que horas começa? Preciso de um horário futuro.', 'start');
   if (w.needsDuration && w.end)
-    return ask(w, 'Mantém o fim às ' + speakTime(w.end, false) + ' ou quer uma hora inteira?', 'duration');
+    return ask(w, 'Mantém o fim ' + atHour(w.end, false) + ' ou quer uma hora inteira?', 'duration');
   if (!w.end || w.end <= w.start)
     return ask(w, 'Até que horas? O fim precisa ser depois do início, no mesmo dia.', 'end');
   if (!w.place) return ask(w, 'Onde vai ser a reunião?', 'place');
@@ -426,11 +444,9 @@ async function prepare(rt: Runtime, w: Wizard): Promise<Result> {
         ? 'Agenda Fenasoja e agendas vinculadas.'
         : 'Agenda Fenasoja · Reunião planejada',
   ];
-  if (w.people.length)
-    effects.push(
-      'Responsáveis podem receber avisos.' + (w.people.length > 1 ? ' O primeiro é o principal.' : ''),
-    );
+  if (w.people.length > 1) effects.push('O primeiro responsável é o principal.');
   if (w.units.length) effects.push('Sem aviso geral à comissão.');
+  effects.push(...automaticEffects(w));
   if (code === 'centro_eventos_fenasoja')
     effects.push('Encaminha ao Restaurante para aprovação. A reserva fica pendente.');
   const warnings: string[] = [];

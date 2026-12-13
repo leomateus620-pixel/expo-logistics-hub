@@ -143,6 +143,7 @@ export function applyFragment(
     delete w.repair;
     if (fields.start && (fields.end || !w.end)) delete w.needsPeriod;
     if (fields.end) delete w.needsDuration;
+    if (fields.date) delete w.unclearDate;
     if (moved && w.end && !fields.end) w.needsDuration = true;
     return;
   }
@@ -159,7 +160,9 @@ export function applyFragment(
     if (w.pick.key === 'origin') return 'Qual agenda de origem tu quer usar?';
     if (
       w.pick.options.length === 1 &&
-      /^(?:e )?(?:sim|correto|isso|essa pessoa|essa mesma|esse mesmo|ta certo)[.!]?$/.test(s)
+      /^(?:sim[, ]+\s*)?(?:e )?(?:sim|corret[oa]|isso|essa pessoa|essa mesma|esse mesmo|ta certo|essa a pessoa|essa mesmo|isso mesmo|a pessoa certa)[.!]?$/.test(
+        s,
+      )
     ) {
       selectField(w, 0);
       return;
@@ -171,7 +174,10 @@ export function applyFragment(
     w.wait = 'date';
     return 'Essa data não é válida. Qual é o dia?';
   }
-  if (date) w.date = date;
+  if (date) {
+    w.date = date;
+    delete w.unclearDate;
+  } else if (c.via === 'voice' && /\buma manha\b/.test(s) && !w.date) w.unclearDate = true;
   const time = parseTimes(
     raw,
     w,
@@ -182,6 +188,7 @@ export function applyFragment(
         : previous === 'start'
           ? 'start'
           : undefined,
+    c.via === 'voice',
   );
   if (time.invalid) {
     w.wait = 'start';

@@ -56,23 +56,16 @@ export type Rpc =
   | 'fenasoja_ai_people'
   | 'cronograma_unit_metrics'
   | 'financial_can'
-  | 'financial_edition_summary'
   | 'fenasoja_ai_commercial'
   | 'fenasoja_ai_map'
   | 'president_map_inventory'
   | 'president_map_detail'
-  | 'map_can_access_segment'
-  | 'venue_get_permissions'
-  | 'venue_check_availability'
   | 'soja_store_access'
-  | 'soja_store_current_dashboard'
-  | 'gastro_context'
   | 'fenasoja_ai_operations'
   | 'fenasoja_ai_venue'
   | 'fenasoja_ai_finance'
   | 'fenasoja_ai_store'
-  | 'fenasoja_ai_gastro'
-  | 'fenasoja_ai_team';
+  | 'fenasoja_ai_gastro';
 export interface Session {
   actor: string;
   sessionId: string;
@@ -184,6 +177,7 @@ export type Wizard = {
   units: Person[];
   wait?: 'title' | 'date' | 'start' | 'end' | 'duration' | 'period' | 'people' | 'units' | 'place' | 'origin';
   // These uncertainties survive a separate question (e.g. an ambiguous name).
+  unclearDate?: boolean;
   needsPeriod?: boolean;
   needsDuration?: boolean;
   repair?: { key: 'people' | 'units'; index: number };

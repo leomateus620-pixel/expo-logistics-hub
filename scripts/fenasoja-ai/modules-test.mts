@@ -57,6 +57,22 @@ try {
     calls.slice(current).some((x) => /ai_map|ai_commercial|inventory/.test(x)),
     false,
   );
+  const noPartialLookup = calls.length;
+  for (const q of [
+    'Lote 70 e 2 da quadra R',
+    'Lotes 70 e 72 da quadra R',
+    'Lote 70 ou lote 72 da quadra R',
+    'Me mostra os pavilhões 1 e 3',
+  ]) {
+    const unclear = await ask(12, q);
+    assert.equal(unclear.status, 'clarify');
+    assert.ok(!unclear.card && !unclear.destination);
+  }
+  assert.equal((await ask(12, 'Quanto custa o lote 72 e o lote 73?')).status, 'denied');
+  assert.equal(
+    calls.slice(noPartialLookup).some((x) => /ai_map|ai_commercial|inventory/.test(x)),
+    false,
+  );
   const lot = 'Me mostra o lote 72 da quadra R';
   for (const actor of [4, 12, 15, 9]) {
     const l = await ask(actor, lot);
