@@ -22,7 +22,10 @@ export function destinationPath(d: Destination): string | null {
     const unit = catalog.units.find((u) => u.slug === d.slug);
     if (!unit) return null;
     if (d.menu === 'home') return unit.home;
-    const local = d.menu === 'equipe' || (unit.slug === 'soja-store' && d.menu === 'estoque');
+    const local =
+      (unit.workspace && ['equipe', 'documentos', 'tarefas'].includes(d.menu)) ||
+      (unit.slug === 'soja-store' && d.menu === 'estoque') ||
+      (unit.slug === 'soy-summit' && d.menu === 'centro-civico-3d');
     if (!local && !catalog.modules.some((m) => m.slug === d.slug && m.menus.includes(d.menu))) return null;
     return '/comissoes/' + unit.slug + '/' + d.menu;
   }

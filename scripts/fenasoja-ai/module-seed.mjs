@@ -96,6 +96,17 @@ export async function seedModules(db) {
   await db`insert into soja_store_private.locations values (${id(1303)},'Quiosque')`;
   await db`insert into soja_store_private.suppliers values (${id(1304)},'DADO-PROIBIDO')`;
   await db`insert into soja_store_private.stock_positions values(${org},${store},${id(1301)},${id(1303)},'OWN',${id(1304)},'STORE',20,3,now())`;
+  for (const [owner, year, state] of [
+    [org, 2028, 'disponivel'],
+    [org, 2026, 'em_uso'],
+    [other, 2028, 'manutencao'],
+  ]) {
+    await db`insert into vehicles values(gen_random_uuid(),${owner},${year},${state},'DADO-PROIBIDO')`;
+    await db`insert into electric_carts values(gen_random_uuid(),${owner},${year},${state},'DADO-PROIBIDO')`;
+    await db`insert into tasks values(gen_random_uuid(),${owner},${year},now()+interval '4 hours','pendente','DADO-PROIBIDO'),
+    (gen_random_uuid(),${owner},${year},now(),'concluida','DADO-PROIBIDO')`;
+    await db`insert into events values(gen_random_uuid(),${owner},${year},now()+interval '15 minutes',now()+interval '1 hour','DADO-PROIBIDO')`;
+  }
   await db`insert into transports values(${id(1401)},${org},2028,now()+interval '1 hour',null,'pendente','DADO-PROIBIDO')`;
   await db`insert into guests_safe values(${id(1402)},${org},2028,now()+interval '2 hours')`;
   await db`insert into qa_gastro values(${org},${id(13)},${project})`;

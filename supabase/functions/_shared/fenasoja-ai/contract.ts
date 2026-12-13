@@ -75,6 +75,7 @@ export const requestSchema = z
       .object({
         unit: slug.optional(),
         lot: uuid.optional(),
+        logisticsYear: z.union([z.literal(2026), z.literal(2028)]).optional(),
         cycle: z.union([z.literal(2026), z.literal(2028)]).optional(),
       })
       .strict()
@@ -191,7 +192,14 @@ export const destinationSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('portal') }).strict(),
   z.object({ kind: z.literal('agenda'), event: uuid.optional(), unit: slug.optional() }).strict(),
   z.object({ kind: z.literal('venue') }).strict(),
-  z.object({ kind: z.literal('module'), slug, menu: slug }).strict(),
+  z
+    .object({
+      kind: z.literal('module'),
+      slug,
+      menu: slug,
+      year: z.union([z.literal(2026), z.literal(2028)]).optional(),
+    })
+    .strict(),
   z
     .object({
       kind: z.literal('map'),

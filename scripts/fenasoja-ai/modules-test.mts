@@ -121,6 +121,28 @@ try {
   assert.equal((await ask(8, stock)).status, 'denied');
   assert.match(JSON.stringify((await ask(8, travel)).card), /pendente/);
   assert.equal((await ask(10, travel)).status, 'denied');
+  for (const [q, menu] of [
+    ['Veículos disponíveis na Logística', 'veiculos'],
+    ['Quantos carrinhos elétricos estão disponíveis?', 'carrinhos-eletricos'],
+    ['Tarefas pendentes do checklist', 'checklist'],
+    ['Agenda operacional da Logística', 'agenda-operacional'],
+  ]) {
+    assert.equal((await ask(10, q)).status, 'denied');
+    const ops = await ask(8, q);
+    assert.equal(ops.card?.type, 'summary');
+    assert.equal(ops.card.fields[0].value, '1');
+    const nav = await ask(8, { kind: 'action', action: 'open' }, ops.context);
+    assert.deepEqual(nav.destination, { kind: 'module', slug: 'logistica', menu, year: 2028 });
+    if (menu === 'veiculos' || menu === 'carrinhos-eletricos') {
+      assert.equal(ops.card.fields[1].value, '1');
+      const past = await ask(8, 'E em 2026?', ops.context);
+      assert.equal(past.card?.type, 'summary');
+      assert.equal(past.card.fields[1].value, '0');
+      assert.equal(past.card.fields[2].value, '1');
+      assert.equal((await ask(8, q + ' amanhã')).status, 'unavailable');
+    }
+  }
+  assert.equal((await ask(12, 'Indicadores de vendas da Expo Rural')).status, 'denied');
   assert.equal((await ask(8, { kind: 'action', action: 'open' }, product.context)).status, 'expired');
   assert.equal((await ask(10, 'Produtos abaixo do mínimo da Soja Store')).status, 'unavailable');
   const meeting = await ask(14, 'Próxima reunião da minha comissão');

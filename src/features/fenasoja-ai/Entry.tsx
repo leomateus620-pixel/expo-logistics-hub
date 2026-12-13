@@ -1,4 +1,5 @@
 import { Component, lazy, Suspense, useCallback, type ReactNode } from 'react';
+import { useLogisticsCycle } from '@/contexts/LogisticsCycleProvider';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useCurrentOrg } from '@/hooks/useCurrentOrg';
@@ -21,6 +22,7 @@ class Boundary extends Component<{ children: ReactNode }, { broken: boolean }> {
 }
 export function Entry() {
   const { session, user } = useAuth();
+  const { cycleYear } = useLogisticsCycle();
   const sid = sessionIdentity(session);
   const { orgId, isLoading, verificationError } = useCurrentOrg();
   const location = useLocation();
@@ -68,6 +70,7 @@ export function Entry() {
     params.get('presidencia'),
     params.get('edicao'),
     params.get('timelineYear'),
+    cycleYear,
   ].join('|');
   return (
     <Boundary key={key}>

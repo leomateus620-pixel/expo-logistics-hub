@@ -12,6 +12,7 @@ import {
   type Command,
 } from './transport';
 import { oncePerSession, preferences, storePreferences, type Preferences } from './preferences';
+import { useLogisticsCycle } from '@/contexts/LogisticsCycleProvider';
 import { screenFor, destinationPath } from './routes';
 import { useSurface } from './useSurface';
 import { useVoice } from './voice/useVoice';
@@ -59,6 +60,7 @@ const safeLabel = (item: Answer) => {
 };
 export function useConversation({ owner, session, org, post, meeting }: AssistantProps) {
   const navigate = useNavigate();
+  const { cycleYear, setCycleYear } = useLogisticsCycle();
   const queryClient = useQueryClient();
   const { pathname, search } = useLocation();
   const route = useRef({ pathname, search });
@@ -66,8 +68,12 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
     route.current = { pathname, search };
   }, [pathname, search]);
   const api = useMemo(
-    () => transport(post, org, () => screenFor(route.current.pathname, route.current.search)),
-    [post, org],
+    () =>
+      transport(post, org, () => ({
+        ...screenFor(route.current.pathname, route.current.search),
+        logisticsYear: cycleYear,
+      })),
+    [post, org, cycleYear],
   );
   const screen = useSurface(pathname);
   const [options, setOptions] = useState(() => preferences(owner));
@@ -253,6 +259,12 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
         if (!path) throw new RequestFault('contract');
         voice.pause();
         setMode('compact');
+        if (
+          next.destination.kind === 'module' &&
+          next.destination.slug === 'logistica' &&
+          next.destination.year
+        )
+          setCycleYear(next.destination.year);
         navigate(path);
         return;
       }

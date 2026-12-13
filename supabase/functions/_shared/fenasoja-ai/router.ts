@@ -247,6 +247,9 @@ export async function route(rt: Runtime, modules: Modules): Promise<Result> {
   if (
     follow ||
     (agendaWords.test(s) &&
+      !/\b(equipe|membros?|documentos?|tarefas?|indicadores?|integrantes?|pendencias?|agenda operacional|checklist)\b/.test(
+        s,
+      ) &&
       !/\b(arena|restaurante|reserva|mapa|financeiro|pavilhao|vendemos|vendas|estoque|gasto)\b/.test(s))
   ) {
     const query = agendaQuery(rt, raw, follow, open);

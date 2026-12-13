@@ -5,8 +5,7 @@ import {
   choices,
   denied,
   findUnit,
-  canonical,
-  aliases,
+  matchUnits,
   unavailable,
   type Result,
   type Runtime,
@@ -22,7 +21,7 @@ type Field = { label: string; value: string };
 const numeric = z.number().nonnegative().int();
 const operation = z.object({
   total: numeric,
-  items: z.array(z.object({ time: z.string().nullable(), state: z.string() })),
+  items: z.array(z.object({ time: z.string().nullable(), state: z.string(), count: numeric.optional() })),
   names: z.array(z.string()).optional(),
 });
 const metrics = z
@@ -76,6 +75,34 @@ const operations: { slug: string; what: UnitQuery; title: string; menu: string; 
   },
   {
     slug: 'logistica',
+    what: 'fleet',
+    title: 'Frota',
+    menu: 'veiculos',
+    pattern: /\b(veiculos?|frota)\b/,
+  },
+  {
+    slug: 'logistica',
+    what: 'carts',
+    title: 'Carrinhos elétricos',
+    menu: 'carrinhos-eletricos',
+    pattern: /\bcarrinhos?(?: eletricos?)?\b/,
+  },
+  {
+    slug: 'logistica',
+    what: 'tasks',
+    title: 'Checklist',
+    menu: 'checklist',
+    pattern: /\bchecklist|tarefas?.*logistica|logistica.*tarefas?/,
+  },
+  {
+    slug: 'logistica',
+    what: 'itinerary',
+    title: 'Agenda operacional',
+    menu: 'agenda-operacional',
+    pattern: /agenda operacional/,
+  },
+  {
+    slug: 'logistica',
     what: 'journeys',
     title: 'Deslocamentos',
     menu: 'transportes',
@@ -125,64 +152,62 @@ const operations: { slug: string; what: UnitQuery; title: string; menu: string; 
     pattern: /pontos? (?:da |de )?(?:gastronomia|alimentacao)|gastronomia.*pontos?/,
   },
 ];
-function matchUnits(rt: Runtime, s: string) {
-  const input = ' ' + canonical(s) + ' ';
-  const matches = (rt.scope?.units ?? [])
-    .map((u) => ({
-      u,
-      size: Math.max(
-        0,
-        ...aliases(u)
-          .filter((a) => input.includes(' ' + a + ' '))
-          .map((a) => a.length),
-      ),
-    }))
-    .filter((x) => x.size > 0 && findUnit(x.u.slug));
-  const max = Math.max(0, ...matches.map((m) => m.size));
-  return matches.filter((m) => m.size === max).map((m) => m.u);
-}
 export function unitQuery(rt: Runtime, raw: string, open: boolean): View | Result | undefined {
   const s = spokenCalendar(raw),
     state = rt.previous.state;
   const old = state.view?.kind === 'unit' ? state.view : undefined;
   const names = matchUnits(rt, s);
-  const op = operations.find((o) => o.pattern.test(s));
+  // "Hotelaria" faz parte do nome institucional. A atividade explícita prevalece.
+  const wantsRollup = /\b(indicadores?|resumo)\b/.test(s);
+  const op = wantsRollup ? undefined : operations.find((o) => o.pattern.test(s));
   const isMine = /minha (comissao|assessoria|unidade|frente)|meu (setor|time)/.test(s);
   const related =
-    /equipe|membros?|integrantes?|pendencia|pendentes?|indicadores?|tarefas?|obrigacoes|(?:da|na) comissao/.test(
+    /documentos?|equipe|membros?|integrantes?|pendencia|pendentes?|indicadores?|tarefas?|obrigacoes|(?:da|na) comissao/.test(
       s,
     );
   if (!op && !isMine && !related && !names.length && !(old && /^(e |amanha|hoje)/.test(s))) return;
-  const year = s.includes('2026')
-    ? 2026
-    : s.includes('2028')
-      ? 2028
-      : (rt.input.screen?.cycle ?? old?.year ?? 2028);
+  const explicitYear = s.match(/\b(?:edicao |ciclo |em |de )?(20\d{2})\b/)?.[1];
+  const year =
+    explicitYear === '2026' || explicitYear === '2028'
+      ? Number(explicitYear)
+      : (old?.year ?? rt.input.screen?.logisticsYear ?? 2028);
+  if (explicitYear && !['2026', '2028'].includes(explicitYear) && /\b(?:edicao|ciclo|em) 20\d{2}\b/.test(s))
+    return answer('unit', 'Qual edição tu quer consultar, 2026 ou 2028?', { status: 'clarify' });
   const day = resolveDay(s, rt.today);
   if (day === '') return answer('unit', 'Qual é a data da consulta?', { status: 'clarify' });
+  const structural =
+    /\b(obras?|materiais|demandas?|escalas?|atracoes?|artistas?|palcos?|escolas?|lanches?|atividades?|ocorrencias?|chamados?|pontos criticos|avanco fisico|relatorios?|compras?|contratos?|despesas?|orcamento)\b/.test(
+      s,
+    );
   let what: UnitQuery = /equipe|membros?|integrantes?/.test(s)
     ? 'team'
-    : /pendencia|pendentes?/.test(s)
-      ? 'pending'
-      : (op?.what ??
-        (/indicadores?|resumo|como (?:esta|anda|vai)|situacao/.test(s)
-          ? 'metrics'
-          : open
-            ? 'menu'
-            : old && day
-              ? old.what
-              : /tarefas?|obrigacoes|custos?|compras?|relatorio|fornecedor|contratos?|despesas?|orcamento|veiculos?|quant|checklist|venda|gastos?/.test(
-                    s,
-                  )
-                ? 'other'
-                : 'metrics'));
+    : /\bdocumentos?\b/.test(s)
+      ? 'documents'
+      : /\btarefas?\b/.test(s) && !op
+        ? 'workspace_tasks'
+        : /\b(centro civico|visita|3d)\b/.test(s) && names.some((u) => u.slug === 'soy-summit')
+          ? 'visit'
+          : structural && !op
+            ? 'other'
+            : /pendencia|pendentes?/.test(s) && op?.what !== 'tasks'
+              ? 'pending'
+              : (op?.what ??
+                (wantsRollup || /como (?:esta|anda|vai)|situacao/.test(s)
+                  ? 'metrics'
+                  : open
+                    ? 'menu'
+                    : old && (day || explicitYear) && !names.length
+                      ? old.what
+                      : /^(?:(?:e )?(?:a )?minha (?:comissao|unidade|assessoria)|meu setor)[.!?]*$/.test(s)
+                        ? 'metrics'
+                        : 'other'));
   const units = rt.scope?.units ?? [];
   const explicit = names.length ? names : op ? units.filter((u) => findUnit(u.slug)?.slug === op.slug) : [];
   if (op && names.length && what === op.what && !names.some((u) => findUnit(u.slug)?.slug === op.slug))
     what = 'other';
   if (op && !names.length && !explicit.length) return denied(rt);
   const mine = units.filter((u) => u.member && accessible(rt.scope, u));
-  const prior = mine.find((u) => u.id === state.unit);
+  const prior = (isMine ? mine : units).find((u) => u.id === state.unit && accessible(rt.scope, u));
   const screen = units.find(
     (u) => findUnit(u.slug)?.slug === rt.input.screen?.unit && accessible(rt.scope, u),
   );
@@ -199,7 +224,7 @@ export function unitQuery(rt: Runtime, raw: string, open: boolean): View | Resul
     id: u.id,
     what,
     year,
-    day: day ?? (what === old?.what ? old.day : undefined),
+    day: day ?? (!explicitYear && what === old?.what && old.id === u.id ? old.day : undefined),
   });
   if (candidates.length > 1)
     return choices(
@@ -225,20 +250,36 @@ export async function readUnit(rt: Runtime, view: UnitView, open: boolean): Prom
     if (!access.enabled || !access.capabilities.includes('stock.view')) return denied(rt);
   }
   const state = { view, unit: id };
+  if (slug === 'logistica' && year !== 2026 && year !== 2028) return unavailable('unit');
+  if (what === 'visit' && slug !== 'soy-summit') return denied(rt);
   if (open) {
     const menu =
       op?.menu ??
-      (what === 'pending' && slug === 'logistica'
-        ? 'transportes'
-        : what === 'team' && slug !== 'gastronomia'
-          ? 'equipe'
-          : 'home');
+      (what === 'visit'
+        ? 'centro-civico-3d'
+        : what === 'documents' && module.workspace
+          ? 'documentos'
+          : what === 'workspace_tasks' && module.workspace
+            ? 'tarefas'
+            : what === 'pending' && slug === 'logistica'
+              ? 'transportes'
+              : what === 'team' && (module.workspace || slug === 'logistica')
+                ? 'equipe'
+                : 'home');
     if (menu === 'home' && module.home.endsWith('/mapa-comercial'))
       return answer('unit', 'Abrindo a agenda da unidade.', {
         state,
         destination: { kind: 'agenda', unit: slug },
       });
-    return answer('unit', 'Abrindo ' + u.name + '.', { state, destination: { kind: 'module', slug, menu } });
+    return answer('unit', 'Abrindo ' + u.name + '.', {
+      state,
+      destination: {
+        kind: 'module',
+        slug,
+        menu,
+        year: slug === 'logistica' && (year === 2026 || year === 2028) ? year : undefined,
+      },
+    });
   }
   const fields: Field[] = [];
   const day = view.day ?? rt.today;
@@ -247,7 +288,19 @@ export async function readUnit(rt: Runtime, view: UnitView, open: boolean): Prom
     title = op?.title ?? u.name,
     privateData = false,
     empty = false;
-  if (what === 'metrics' || what === 'menu') {
+  if (what === 'workspace_tasks')
+    return answer('unit', 'O plano de tarefas dessa unidade ainda está em preparação. Quer abrir o menu?', {
+      state,
+      status: 'unavailable',
+      actions: ['open'],
+    });
+  if (what === 'visit')
+    return answer('unit', 'Posso abrir a visita ao Centro Cívico do Soy Summit.', {
+      state,
+      status: 'clarify',
+      actions: ['open'],
+    });
+  if (what === 'metrics' || what === 'menu' || what === 'documents') {
     const [data] = metrics.parse(await rt.auth.rpc('cronograma_unit_metrics', { _commission_id: id }));
     title = 'Agenda · ' + u.name;
     fields.push(
@@ -264,18 +317,68 @@ export async function readUnit(rt: Runtime, view: UnitView, open: boolean): Prom
       (data.upcoming === 1 ? 'um evento' : data.upcoming + ' eventos') +
       ' a partir de hoje.';
     source = 'Indicadores da unidade';
-  } else if (what === 'team' || what === 'pending' || what === 'journeys' || what === 'guests') {
+    if (what === 'documents') {
+      fields.splice(0, 4);
+      title = 'Documentos · ' + u.name;
+      text =
+        'Em ' +
+        u.name +
+        ', encontrei ' +
+        (data.documents === 1 ? 'um documento' : data.documents + ' documentos') +
+        ' na área da unidade.';
+    }
+  } else if (what === 'team' || what === 'pending' || op?.slug === 'logistica') {
+    const fleet = what === 'fleet' || what === 'carts';
+    if (fleet && view.day && view.day !== rt.today)
+      return answer(
+        'unit',
+        'Só consigo conferir a situação cadastrada agora. Quer abrir o controle da Logística?',
+        { status: 'unavailable', actions: ['open'], state },
+      );
+    if (fleet && year === 2026 && view.day) return unavailable('unit', ['open'], state);
     const data = operation.parse(
       await rt.auth.rpc('fenasoja_ai_operations', {
         _org: rt.org,
         _commission: id,
         _kind: what,
         _year: year,
-        _day: view.day ?? null,
+        _day: fleet ? null : (view.day ?? null),
       }),
     );
     empty = data.total === 0;
-    if (what === 'team') {
+    if (fleet) {
+      const labels = new Map([
+        ['disponivel', 'Disponíveis'],
+        ['em_uso', 'Em uso'],
+        ['manutencao', 'Manutenção'],
+        ['inativo', 'Inativos'],
+      ]);
+      if (
+        data.items.some((i) => !labels.has(i.state) || i.count === undefined) ||
+        data.items.reduce((n, i) => n + (i.count ?? 0), 0) !== data.total
+      )
+        return unavailable('unit', ['open'], state);
+      const ready = data.items.find((i) => i.state === 'disponivel')?.count ?? 0;
+      source = u.name + ' · Edição ' + year;
+      fields.push({ label: 'Total cadastrado', value: String(data.total) });
+      for (const [key, label] of labels)
+        fields.push({ label, value: String(data.items.find((i) => i.state === key)?.count ?? 0) });
+      const noun = what === 'carts' ? 'carrinho' : 'veículo';
+      text =
+        'Na edição ' +
+        year +
+        ', ' +
+        (data.total === 1
+          ? 'o único ' + noun + ' ' + (ready ? 'consta como disponível' : 'não consta como disponível')
+          : ready +
+            ' de ' +
+            data.total +
+            ' ' +
+            noun +
+            's ' +
+            (ready === 1 ? 'consta como disponível' : 'constam como disponíveis')) +
+        '. Confere as reservas antes de usar.';
+    } else if (what === 'team') {
       title = 'Equipe · ' + u.name;
       fields.push(
         { label: 'Pessoas vinculadas', value: String(data.total) },
@@ -286,13 +389,17 @@ export async function readUnit(rt: Runtime, view: UnitView, open: boolean): Prom
     } else {
       const logistic = slug === 'logistica';
       const category =
-        what === 'guests'
-          ? 'Check-ins'
-          : what === 'journeys'
-            ? 'Deslocamentos'
-            : logistic
-              ? 'Deslocamentos pendentes'
-              : 'Eventos pendentes ou sem data';
+        what === 'tasks'
+          ? 'Tarefas pendentes'
+          : what === 'itinerary'
+            ? 'Compromissos operacionais'
+            : what === 'guests'
+              ? 'Check-ins'
+              : what === 'journeys'
+                ? 'Deslocamentos'
+                : logistic
+                  ? 'Deslocamentos pendentes'
+                  : 'Eventos pendentes ou sem data';
       title = category;
       source = u.name + (logistic ? ' · Edição ' + year : ' · Agenda da unidade');
       fields.push(
@@ -303,19 +410,25 @@ export async function readUnit(rt: Runtime, view: UnitView, open: boolean): Prom
         })),
       );
       const singular =
-        what === 'guests'
-          ? 'check-in'
-          : what === 'journeys'
-            ? 'deslocamento'
-            : logistic
-              ? 'deslocamento pendente'
-              : 'evento pendente ou sem data';
+        what === 'tasks'
+          ? 'tarefa pendente'
+          : what === 'itinerary'
+            ? 'compromisso operacional'
+            : what === 'guests'
+              ? 'check-in'
+              : what === 'journeys'
+                ? 'deslocamento'
+                : logistic
+                  ? 'deslocamento pendente'
+                  : 'evento pendente ou sem data';
       const first = data.items[0];
       text =
         'Em ' +
         u.name +
         ', encontrei ' +
-        (data.total === 1 ? 'um ' + singular : data.total + ' ' + category.toLowerCase()) +
+        (data.total === 1
+          ? (what === 'tasks' ? 'uma ' : 'um ') + singular
+          : data.total + ' ' + category.toLowerCase()) +
         (view.day ? ' para ' + dateLabel(view.day) : '') +
         '.';
       if (first?.time) text += ' O primeiro horário é ' + first.time.replace(/ (\d\d:\d\d)$/, ' às $1') + '.';

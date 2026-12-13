@@ -8,7 +8,7 @@ import {
   denied,
   expired,
   findUnit,
-  references,
+  matchUnits,
   type Result,
   type Runtime,
   type Unit,
@@ -87,7 +87,7 @@ export function agendaQuery(rt: Runtime, raw: string, follow = false, open = fal
     who: /\bquem\b|quais.*responsaveis/.test(s) || prior?.who,
   };
   const units = rt.scope?.units ?? [];
-  const explicit = units.filter((u) => references(raw, u) && !!findUnit(u.slug));
+  const explicit = matchUnits(rt, raw);
   const wantsUnit = /\b(comissao|assessoria|unidade|setor|frente)\b/.test(s) || explicit.length > 0;
   if (wantsUnit) {
     const mine = units.filter((u) => u.member && accessible(rt.scope, u));

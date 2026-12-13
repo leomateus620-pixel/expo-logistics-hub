@@ -45,6 +45,19 @@ export const registry: Modules = {
         },
       );
     }
+    // Evita interpretar nomes como "Espaço do Automóvel" como consulta de vendas.
+    if (
+      /\b(equipe|integrantes?|membros?|documentos?|tarefas?|indicadores?|pendencias?|pendentes?)\b/.test(s) &&
+      !/\b(vend\w*|comercia\w*|mapa|painel|dashboard|lotes?|precos?|area|valor\w*|pavilhao|estoque)\b/.test(s)
+    ) {
+      const unit = unitQuery(rt, raw, open);
+      if (unit) return unit;
+    }
+    if (
+      /\b(veiculos?|frota|carrinhos?|checklist|agenda operacional|transporte|deslocamentos?)\b/.test(s) &&
+      !/\b(lote|mapa|venda|dashboard comercial)\b/.test(s)
+    )
+      return unitQuery(rt, raw, open);
     const query = commercialQuery(rt, raw, open);
     if (query) return { kind: 'commercial', query };
     return unitQuery(rt, raw, open);

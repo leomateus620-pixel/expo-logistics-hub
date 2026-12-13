@@ -19,6 +19,17 @@ CREATE TABLE soja_store_private.variants(id uuid,sku text,label text,product_id 
 CREATE TABLE soja_store_private.products(id uuid,name text,unit text);
 CREATE TABLE soja_store_private.locations(id uuid,name text);
 CREATE TABLE soja_store_private.suppliers(id uuid,name text);
+CREATE TABLE public.vehicles(id uuid,org_id uuid,cycle_year int,status text,private_text text);
+CREATE TABLE public.electric_carts(LIKE public.vehicles);
+CREATE TABLE public.tasks(id uuid,org_id uuid,cycle_year int,due_em timestamptz,status text,private_text text);
+CREATE TABLE public.events(id uuid,org_id uuid,cycle_year int,inicio_em timestamptz,fim_em timestamptz,private_text text);
+GRANT SELECT ON public.vehicles,public.electric_carts,public.tasks,public.events TO authenticated;
+DO $$ DECLARE t text; BEGIN
+  FOREACH t IN ARRAY ARRAY['vehicles','electric_carts','tasks','events'] LOOP
+    EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY',t);
+    EXECUTE format('CREATE POLICY qa_ops ON public.%I FOR SELECT TO authenticated USING (public.is_org_member(auth.uid(), org_id))',t);
+  END LOOP;
+END $$;
 CREATE TABLE public.transports(id uuid,org_id uuid,cycle_year int,inicio_em timestamptz,fim_em timestamptz,status text,private_text text);
 CREATE TABLE public.guests_safe(id uuid,org_id uuid,cycle_year int,checkin_em timestamptz);
 GRANT SELECT ON public.transports,public.guests_safe TO authenticated;

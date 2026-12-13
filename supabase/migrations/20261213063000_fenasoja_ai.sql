@@ -555,7 +555,18 @@ BEGIN
      FROM public.cronograma_unit_agenda(_commission) e
      WHERE e.status IN ('aguardando_definicao','pendente') OR
        (e.status NOT IN ('concluido','concluído','completed','cancelado','cancelled') AND e.start_date IS NULL);
- ELSIF slug_='logistica-hotelaria-e-turismo' AND _kind IN ('journeys','pending','guests') THEN
+ ELSIF slug_='logistica-hotelaria-e-turismo' AND _kind IN ('fleet','carts') AND _day IS NULL THEN
+   -- Situação cadastrada. Não é promessa de disponibilidade nem consulta de reservas.
+   WITH list AS (
+     SELECT v.status::text state FROM public.vehicles v
+       WHERE _kind='fleet' AND v.org_id=_org AND v.cycle_year=_year
+     UNION ALL
+     SELECT v.status::text FROM public.electric_carts v
+       WHERE _kind='carts' AND v.org_id=_org AND v.cycle_year=_year
+   ), grouped AS (SELECT state,count(*) n FROM list GROUP BY state)
+   SELECT jsonb_build_object('total',coalesce(sum(n),0),'items',coalesce(jsonb_agg(jsonb_build_object(
+       'time',NULL,'state',state,'count',n) ORDER BY state),'[]')) INTO data FROM grouped;
+ ELSIF slug_='logistica-hotelaria-e-turismo' AND _kind IN ('journeys','pending','guests','tasks','itinerary') THEN
    WITH list AS MATERIALIZED (
      SELECT t.id,t.inicio_em AS at_time,t.status::text AS state FROM public.transports t
      WHERE _kind IN ('journeys','pending') AND t.org_id=_org AND t.cycle_year=_year
@@ -566,6 +577,15 @@ BEGIN
      SELECT g.id,g.checkin_em,'check-in' FROM public.guests_safe g
      WHERE _kind='guests' AND g.org_id=_org AND g.cycle_year=_year AND
        (CASE WHEN _day IS NOT NULL THEN g.checkin_em>=lower_bound AND g.checkin_em<upper_bound ELSE g.checkin_em>=now() END)
+     UNION ALL
+     SELECT t.id,t.due_em,'pendente' FROM public.tasks t
+     WHERE _kind='tasks' AND t.org_id=_org AND t.cycle_year=_year AND t.status='pendente'
+       AND (_day IS NULL OR (t.due_em>=lower_bound AND t.due_em<upper_bound))
+     UNION ALL
+     SELECT e.id,e.inicio_em,'compromisso operacional' FROM public.events e
+     WHERE _kind='itinerary' AND e.org_id=_org AND e.cycle_year=_year AND
+       (CASE WHEN _day IS NOT NULL THEN e.inicio_em<upper_bound AND coalesce(e.fim_em,e.inicio_em)>=lower_bound
+         ELSE coalesce(e.fim_em,e.inicio_em)>=now() END)
    ), next_rows AS (SELECT * FROM list ORDER BY at_time NULLS LAST,id LIMIT 8)
    SELECT jsonb_build_object('total',(SELECT count(*) FROM list),'items',coalesce(jsonb_agg(jsonb_build_object(
       'time',to_char(at_time AT TIME ZONE 'America/Sao_Paulo','DD/MM/YYYY HH24:MI'),'state',state) ORDER BY at_time,id),'[]')) INTO data FROM next_rows;

@@ -134,7 +134,14 @@ export type Venue = {
 export type UnitQuery =
   | 'agenda'
   | 'metrics'
+  | 'documents'
+  | 'workspace_tasks'
+  | 'visit'
   | 'team'
+  | 'fleet'
+  | 'carts'
+  | 'tasks'
+  | 'itinerary'
   | 'journeys'
   | 'guests'
   | 'pending'
@@ -270,6 +277,22 @@ export const aliases = (u: Unit) =>
 export function references(s: string, u: Unit) {
   const input = ' ' + canonical(s) + ' ';
   return aliases(u).some((value) => input.includes(' ' + value + ' '));
+}
+export function matchUnits(rt: Runtime, s: string) {
+  const input = ' ' + canonical(s) + ' ';
+  const matches = (rt.scope?.units ?? [])
+    .map((u) => ({
+      u,
+      size: Math.max(
+        0,
+        ...aliases(u)
+          .filter((a) => input.includes(' ' + a + ' '))
+          .map((a) => a.length),
+      ),
+    }))
+    .filter((x) => x.size > 0 && findUnit(x.u.slug));
+  const max = Math.max(0, ...matches.map((m) => m.size));
+  return matches.filter((m) => m.size === max).map((m) => m.u);
 }
 export function accessible(scope: Scope, u: Unit) {
   const entry = findUnit(u.slug);
