@@ -275,11 +275,120 @@ async function daily(rt: Runtime, q: Commercial): Promise<Result> {
   });
 }
 
+const collator = new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' });
+function inventoryAnswer(
+  q: Commercial,
+  data: Row[],
+  stats: ReturnType<typeof aggregate>,
+  president?: Pre,
+): Result {
+  // Quantities always use Dashboard's complete eligible snapshot, never the 65-row map lookup.
+  const sold = q.metric === 'soldList';
+  const status = sold ? ('SOLD' as const) : ('AVAILABLE' as const);
+  const total = sold ? stats.soldLots : stats.availableLots;
+  const title = scopeName(q),
+    source = sourceFor(president),
+    state = withView(q);
+  if (!stats.commercialLots)
+    return answer('commercial', 'Não há espaços comercializáveis nesse recorte.', {
+      source,
+      state,
+      status: 'empty',
+      actions: ['open'],
+    });
+  const groups = new Map<string, string[]>();
+  let food = 0,
+    modules = 0;
+  for (const r of data) {
+    if (r.status !== status) continue;
+    const point = r.unit !== 'SQUARE_METER';
+    if (point) food++;
+    const hall = hallNumber(r.hall);
+    if (!point && r.hall) modules++;
+    const segment = r.segment ? segmentName(r.segment) : null;
+    const zone = r.hall
+      ? hall
+        ? 'Pavilhão ' + hall
+        : 'Pavilhão sem identificação'
+      : point
+        ? r.structure?.trim()
+        : r.block?.trim()
+          ? 'Quadra ' + r.block.trim()
+          : null;
+    const label = (
+      (!sold && segment && !q.segment
+        ? segment
+        : [segment && !q.segment && !hall ? segment : null, zone].filter(Boolean).join(' · ')) ||
+      segment ||
+      (point ? 'Pontos de alimentação' : 'Outros espaços')
+    ).slice(0, 220);
+    const name = point
+      ? r.label?.trim() || 'Ponto sem nome'
+      : r.number?.trim()
+        ? (r.hall ? 'Módulo ' : 'Lote ') + r.number.trim()
+        : r.label?.trim() || (r.area ? 'Espaço de ' + decimal(r.area) + ' m²' : 'Espaço sem número');
+    const items = groups.get(label) ?? [];
+    items.push(name.slice(0, 220));
+    groups.set(label, items);
+  }
+  const sections = [...groups]
+    .map(([label, names]) => ({
+      label,
+      count: names.length,
+      ...(sold ? { names: names.sort(collator.compare) } : {}),
+    }))
+    .sort((a, b) => b.count - a.count || collator.compare(a.label, b.label));
+  const scope = president
+    ? 'Na visão da presidência de ' + title
+    : title === 'Mapa Comercial'
+      ? 'Na visão interna do Mapa Comercial'
+      : 'Na visão interna de ' + title;
+  const noun = (amount: number, one: string, many: string) => amount + ' ' + (amount === 1 ? one : many);
+  const property = (count: number) =>
+    sold ? (count === 1 ? 'vendido' : 'vendidos') : count === 1 ? 'disponível' : 'disponíveis';
+  const lots = total - food - modules;
+  const parts = [
+    lots && noun(lots, 'lote', 'lotes'),
+    modules && noun(modules, 'módulo', 'módulos'),
+    food && noun(food, 'ponto de alimentação', 'pontos de alimentação'),
+  ].filter((x): x is string => !!x);
+  let text = scope + ', ';
+  if (!total) text += 'não há espaços ' + property(0) + '.';
+  else if (parts.length === 1) text += 'há ' + parts[0] + ' ' + property(total) + '.';
+  else {
+    const breakdown = parts.slice(0, -1).join(', ') + ' e ' + parts.at(-1);
+    text += 'há ' + breakdown + ' ' + property(total) + '. São ' + total + ' espaços ao todo.';
+  }
+  if (sold && total) {
+    if (total <= 3 && !food)
+      text +=
+        ' ' + sections.map((section) => section.label + ', ' + section.names!.join(', ')).join('. ') + '.';
+    else text += ' A lista está organizada por localização.';
+  }
+  return answer('commercial', text, {
+    state,
+    source,
+    actions: [sold ? 'availableCount' : 'soldList', 'open'],
+    card: {
+      type: 'inventory',
+      title,
+      status,
+      total,
+      food,
+      modules,
+      commercial: stats.commercialLots,
+      groups: sections,
+    },
+  });
+}
+
 function summarize(q: Commercial, data: Row[], president?: Pre): Result {
   const state = withView(q),
     source = sourceFor(president),
     title = scopeName(q);
   const stats = aggregate(data, q.second);
+  if (q.metric === 'soldList' || q.metric === 'availableCount')
+    return inventoryAnswer(q, data, stats, president);
   const amount = q.metric === 'confirmed' || q.metric === 'potential';
   if (amount) {
     if (

@@ -1,6 +1,6 @@
 import { setup } from './harness.mts';
 import { id, org, other } from './seed.mjs';
-import { seedModules, project } from './module-seed.mjs';
+import { seedModules, seedInventoryVolume, project } from './module-seed.mjs';
 import assert from 'node:assert/strict';
 import { responseSchema, type Command } from '../../supabase/functions/_shared/fenasoja-ai/contract.ts';
 import { registry } from '../../supabase/functions/_shared/fenasoja-ai/registry.ts';
@@ -39,6 +39,37 @@ try {
   assert.equal(await check(president.context, 9), 204);
   assert.doesNotMatch(JSON.stringify(president), /R\$|1\.050|real\b|reais/);
   assert.equal((await ask(9, 'Qual o total em reais das vendas?', president.context)).status, 'denied');
+  const soldQuestion = 'Quais os lotes que estão comercializados?';
+  const availableQuestion = 'Quantos lotes estão disponíveis?';
+  const fullList = await ask(4, soldQuestion);
+  assert.ok(fullList.card?.type === 'inventory' && fullList.card.status === 'SOLD');
+  assert.equal(fullList.card.total, 4);
+  assert.equal(fullList.card.commercial, 15);
+  assert.deepEqual(
+    fullList.card.groups.flatMap((g) => g.names),
+    ['Lote 72', 'Lote 73', 'Lote 74', 'Lote 75'],
+  );
+  const sectorList = await ask(9, 'Quais são os lotes vendidos?', president.context);
+  assert.ok(sectorList.card?.type === 'inventory');
+  assert.match(sectorList.spokenText, /presidência.*Expo Rural.*4 lotes/);
+  assert.equal(sectorList.card.commercial, 10);
+  assert.doesNotMatch(JSON.stringify(sectorList.card), /R\$|1\.050|Lote 76|Lote 77|Lote 82/);
+  const sectorFree = await ask(9, { kind: 'action', action: 'availableCount' }, sectorList.context);
+  assert.ok(sectorFree.card?.type === 'inventory' && sectorFree.card.status === 'AVAILABLE');
+  assert.equal(sectorFree.card.total, 4);
+  assert.equal(sectorFree.card.food, 0);
+  assert.equal(await check(sectorFree.context, 9), 204);
+  const free = await ask(4, availableQuestion, fullList.context);
+  assert.ok(free.card?.type === 'inventory' && free.card.status === 'AVAILABLE');
+  assert.equal(free.card.total, 9);
+  assert.equal(free.card.food, 1);
+  assert.equal(free.card.modules, 4);
+  assert.match(free.spokenText, /4 lotes, 4 módulos e 1 ponto de alimentação disponíveis.*9 espaços/);
+  const hallFree = await ask(4, 'Quantos módulos estão disponíveis no Pavilhão 8?');
+  assert.ok(hallFree.card?.type === 'inventory' && hallFree.card.modules === 4 && hallFree.card.food === 0);
+  assert.match(hallFree.spokenText, /4 módulos disponíveis/);
+  assert.ok(free.card.groups.every((g) => !g.names));
+  assert.deepEqual((await ask(4, { kind: 'action', action: 'soldList' }, free.context)).card, fullList.card);
   const current = calls.length;
   for (const actor of [7, 12, 15]) {
     const denied = await ask(actor, sales);
@@ -46,6 +77,8 @@ try {
     assert.equal(denied.card, undefined);
     assert.equal(denied.actions.includes('today'), actor === 7);
     for (const q of [
+      soldQuestion,
+      availableQuestion,
       'Lista os preços dos lotes',
       'Soma os lotes vendidos',
       'Exporta as vendas',
@@ -183,11 +216,22 @@ try {
   const gap = await ask(4, { kind: 'action', action: 'area' }, sold.context);
   assert.equal(gap.status, 'unavailable');
   assert.match(gap.text, /9 de 10/);
+  await seedInventoryVolume(db);
+  const large = await ask(4, soldQuestion);
+  assert.ok(large.card?.type === 'inventory');
+  assert.equal(large.card.total, 84);
+  assert.equal(large.card.commercial, 95);
+  assert.equal(large.card.modules, 80);
+  assert.equal(large.card.groups[0].names?.at(-1), 'Módulo 179');
+  const stillScoped = await ask(9, soldQuestion);
+  assert.deepEqual(stillScoped.card, sectorList.card);
   await db`update financial_access_roster set active=false`;
   await db`update commission_responsibles set active=false where user_id=${id(10)}`;
   await db`select app_private.president_map_revoke(${project},'exporural','Teste')`;
   for (const [actor, item] of [
     [9, president],
+    [9, sectorList],
+    [9, sectorFree],
     [11, bank],
     [10, product],
   ] as const) {

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { weekStart, weekLabel, projectWeek } from '../_shared/fenasoja-ai/week.ts';
 import { authenticate } from './session.ts';
 import { createHandler, type Services } from '../_shared/fenasoja-ai/handler.ts';
 import { eleven, interpreter } from '../_shared/fenasoja-ai/providers.ts';
@@ -275,20 +276,20 @@ Deno.test('Falha de serviço, acesso negado e quota não equivalem a uma agenda 
   assert.equal((await f.send({ kind: 'listen' })).status, 429);
   assert.equal((await f.send(say('Hoje'))).status, 429);
 });
-Deno.test('O gateway recebe só os parâmetros de voz aprovados e limita os bytes', async () => {
+Deno.test('Só a ElevenLabs recebe a chave e os parâmetros de voz aprovados e limita os bytes', async () => {
   const paths: string[] = [];
   const provider = eleven({
     apiKey: 'connection-fixture',
-    gatewayKey: 'gateway-fixture',
     voiceId: 'voicefixturevoice001',
     fetcher: async (url, init) => {
       const endpoint = new URL(String(url));
-      assert.equal(endpoint.origin, 'https://connector-gateway.lovable.dev');
+      assert.equal(endpoint.origin, 'https://api.elevenlabs.io');
       assert.equal(init?.redirect, 'error');
       assert.equal(init?.cache, 'no-store');
       const h = new Headers(init?.headers);
-      assert.equal(h.get('X-Connection-Api-Key'), 'connection-fixture');
-      assert.equal(h.get('authorization'), 'Bearer gateway-fixture');
+      assert.equal(h.get('xi-api-key'), 'connection-fixture');
+      assert.equal(h.get('authorization'), null);
+      assert.equal(h.get('X-Connection-Api-Key'), null);
       paths.push(endpoint.pathname);
       if (endpoint.pathname.includes('single-use-token')) {
         assert.equal(endpoint.searchParams.get('max_session_duration_seconds'), '180');
@@ -305,12 +306,14 @@ Deno.test('O gateway recebe só os parâmetros de voz aprovados e limita os byte
   const signal = new AbortController().signal;
   assert.equal(await provider.listen(signal), 'short-lived-test-only');
   assert.equal((await new Response(await provider.speak('Opa!', signal)).arrayBuffer()).byteLength, 2);
-  assert.equal(paths.length, 2);
+  assert.deepEqual(paths, [
+    '/v1/single-use-token/realtime_scribe',
+    '/v1/text-to-speech/voicefixturevoice001/stream',
+  ]);
   await assert.rejects(provider.speak('x'.repeat(461), signal), Failure);
   for (const status of [429, 502]) {
     const down = eleven({
       apiKey: 'test',
-      direct: true,
       voiceId: 'voicefixturevoice001',
       fetcher: async () => new Response('never display this', { status }),
     });
@@ -318,7 +321,6 @@ Deno.test('O gateway recebe só os parâmetros de voz aprovados e limita os byte
   }
   const oversized = eleven({
     apiKey: 'test',
-    direct: true,
     voiceId: 'voicefixturevoice001',
     fetcher: async () =>
       new Response(new Uint8Array(24000 * 90 + 1), { headers: { 'content-type': 'audio/pcm' } }),
@@ -372,3 +374,49 @@ Deno.test(
     assert.equal(payload.parallel_tool_calls, false);
   },
 );
+
+Deno.test('Semana civil • segunda a domingo, fim exclusivo e virada de ano', () => {
+  assert.equal(weekStart('Quais são os eventos na próxima semana?', '2026-12-13'), '2026-12-14');
+  assert.equal(weekStart('E na semana que vem?', '2026-12-27'), '2026-12-28');
+  assert.equal(weekStart('na próxima semana', '2026-12-28'), '2027-01-04');
+  assert.equal(weekStart('nesta semana', '2027-01-01'), '2026-12-28');
+  assert.equal(weekStart('semana passada', '2027-01-04'), '2026-12-28');
+  assert.equal(
+    weekLabel('2026-12-28', '2027-01-04', '2026-12-27'),
+    '28 de dezembro de 2026 a 3 de janeiro de 2027',
+  );
+  const q = { from: '2026-12-14', until: '2026-12-21', period: 'day', filter: 'mine' } as const;
+  const event = (d: number, t: string, end: string, status = 'planejado') => ({
+    id: crypto.randomUUID(),
+    start_date: '2026-12-' + d,
+    title: 'Evento ' + d,
+    status,
+    start_time: t,
+    end_date: null,
+    end_time: end,
+    location: null,
+    event_time: null,
+    description: 'privado',
+    contact: 'privado',
+  });
+  const rows = [
+    event(13, '23:00', '00:00'),
+    event(13, '22:00', '01:00'),
+    event(14, '08:00', '10:00'),
+    event(15, '12:00', '15:00', 'cancelado'),
+    event(16, '12:00', '15:00', 'adiado'),
+    { ...event(18, '14:00', '10:00'), end_date: '2026-12-19' },
+    event(20, '22:00', '23:59'),
+    event(21, '00:00', '12:00'),
+  ];
+  const all = projectWeek({ count: rows.length, rows }, q);
+  assert.equal(all.total, 4);
+  assert.deepEqual(
+    all.rows.map((x) => x.title),
+    ['Evento 13', 'Evento 14', 'Evento 18', 'Evento 20'],
+  );
+  assert.doesNotMatch(JSON.stringify(all), /privado/);
+  assert.equal(projectWeek({ count: rows.length, rows }, { ...q, period: 'morning' }).total, 3);
+  assert.throws(() => projectWeek({ count: rows.length + 1, rows }, q));
+  assert.throws(() => projectWeek({ count: 2, rows: [rows[0], rows[0]] }, q));
+});

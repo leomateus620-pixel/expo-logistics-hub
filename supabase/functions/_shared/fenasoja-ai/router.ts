@@ -30,9 +30,9 @@ const forbidden =
 const opening =
   /^(?:(?:por favor|agora|sim|entao)[, ]+)*(?:pode |quero )?(?:abre|abrir|abra|acessa|acessar|ir (?:pra|para)|me leva|vai (?:pra|para)|entra|entrar|navega|mostra (?:esse|este) lote)\b/;
 const agendaWords =
-  /\b(?:agenda|compromissos?|reunioes|reuniao|meu dia|tenho|responsavel|responsaveis|convidad[oa]s?|convites?|depois do almoco|antes do almoco|eventos?|meu calendario)\b/;
+  /\b(?:agenda|compromissos?|reunioes|reuniao|meu dia|minha semana|programacao da semana|tenho|responsavel|responsaveis|convidad[oa]s?|convites?|depois do almoco|antes do almoco|eventos?|meu calendario)\b/;
 const continuation =
-  /^(?:e |mas |agora )?(?:para |pra |no dia |no |na )?(?:hoje|amanha|ontem|depois de amanha|segunda|terca|quarta|quinta|sexta|sabado|domingo|a tarde|depois do almoco|de manha|pela manha|semana|proxim[oa]|quem ficou responsavel|quem sao os responsaveis|\d{1,2}\/\d{1,2})(?:[,.?! ]|$)/;
+  /^(?:e |mas |agora )?(?:para |pra |no dia |no |na )?(?:hoje|amanha|ontem|depois de amanha|segunda|terca|quarta|quinta|sexta|sabado|domingo|a tarde|depois do almoco|de manha|pela manha|semana|proxima semana|esta semana|proxim[oa]|quem ficou responsavel|quem sao os responsaveis|\d{1,2}\/\d{1,2})(?:[,.?! ]|$)/;
 function help(rt: Runtime, topic: 'help' | 'news' | 'link' | 'hello' = 'help'): Result {
   const actions: Action[] = [
     ...(rt.scope?.agenda ? ['today' as const] : []),
@@ -186,7 +186,11 @@ export async function route(rt: Runtime, modules: Modules): Promise<Result> {
   }
   if (
     action === 'menu' ||
-    (/\b(?:menus?|opcoes|modulos|atalhos)\b/.test(s) && !open) ||
+    (/\b(?:menus?|opcoes|modulos|atalhos)\b/.test(s) &&
+      !open &&
+      !/\b(pavilhao|p\d{1,2}|lotes?|vendidos|comercializados|mapa|quadra|quantos modulos|modulos (?:livres|a venda))\b/.test(
+        s,
+      )) ||
     /^(?:abrir|abre) (?:um |o )?menu[.!?]?$/.test(s)
   )
     return menu(rt, modules);
@@ -203,17 +207,14 @@ export async function route(rt: Runtime, modules: Modules): Promise<Result> {
   }
   if (
     prior?.kind === 'commercial' &&
-    action &&
-    ['area', 'count', 'confirmed', 'potential'].includes(action)
+    (action === 'area' ||
+      action === 'count' ||
+      action === 'confirmed' ||
+      action === 'potential' ||
+      action === 'soldList' ||
+      action === 'availableCount')
   ) {
-    const metric =
-      action === 'area'
-        ? 'area'
-        : action === 'count'
-          ? 'count'
-          : action === 'confirmed'
-            ? 'confirmed'
-            : 'potential';
+    const metric = action;
     return run(rt, modules, { kind: 'commercial', query: { ...prior.query, metric } });
   }
   if (action === 'private' && prior) return run(rt, modules, prior);

@@ -14,20 +14,15 @@ export interface Interpreter {
 }
 type VoiceOptions = {
   apiKey: string;
-  gatewayKey?: string;
   voiceId: string;
-  direct?: boolean;
   fetcher?: typeof fetch;
 };
 export function eleven(options: VoiceOptions): Transcription & Synthesis {
-  const base = options.direct
-    ? 'https://api.elevenlabs.io/v1/'
-    : 'https://connector-gateway.lovable.dev/elevenlabs/v1/';
+  // The ElevenLabs connector stores a provider key in the project. It is not a gateway token.
+  const base = 'https://api.elevenlabs.io/v1/';
   async function post(path: string, data: unknown, signal: AbortSignal) {
-    if (!options.apiKey || (!options.direct && !options.gatewayKey)) throw new Failure('unavailable');
-    const credentials: Record<string, string> = options.direct
-      ? { 'xi-api-key': options.apiKey }
-      : { Authorization: 'Bearer ' + options.gatewayKey, 'X-Connection-Api-Key': options.apiKey };
+    if (!options.apiKey) throw new Failure('unavailable');
+    const credentials = { 'xi-api-key': options.apiKey };
     const r = await (options.fetcher ?? fetch)(base + path, {
       method: 'POST',
       redirect: 'error',

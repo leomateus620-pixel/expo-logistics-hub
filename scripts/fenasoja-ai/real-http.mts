@@ -7,6 +7,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import assert from 'node:assert/strict';
 import { startDb } from './local-db.mjs';
 import { seedModules } from './module-seed.mjs';
+import { weekStart } from '../../supabase/functions/_shared/fenasoja-ai/week.ts';
 import { id, org, other, seed } from './seed.mjs';
 import { responseSchema, type Command } from '../../supabase/functions/_shared/fenasoja-ai/contract.ts';
 
@@ -70,7 +71,8 @@ const observed: string[] = [];
 const gateway = createServer(async (req, res) => {
   try {
     const auth = req.url === '/auth/v1/user';
-    if (!auth && !/^\/rest\/v1\/rpc\/[a-z_]+$/.test(req.url ?? '')) throw Error();
+    const calendar = req.method === 'GET' && req.url?.startsWith('/rest/v1/cronograma_eventos?');
+    if (!auth && !calendar && !/^\/rest\/v1\/rpc\/[a-z_]+$/.test(req.url ?? '')) throw Error();
     if (!req.headers.authorization || !req.headers.apikey?.startsWith('sb_publishable_')) throw Error();
     if (auth) checked++;
     else calls++;
@@ -80,8 +82,12 @@ const gateway = createServer(async (req, res) => {
     const payload = await fetch(loop(auth ? 55311 : 55312) + path, {
       method: req.method,
       redirect: 'error',
-      headers: { Authorization: req.headers.authorization, 'Content-Type': 'application/json' },
-      body: auth ? undefined : Buffer.concat(body),
+      headers: {
+        Authorization: req.headers.authorization,
+        'Content-Type': 'application/json',
+        ...(calendar ? { Prefer: 'count=exact' } : {}),
+      },
+      body: auth || calendar ? undefined : Buffer.concat(body),
     });
     const text = await payload.text();
     if (!payload.ok) {
@@ -91,6 +97,8 @@ const gateway = createServer(async (req, res) => {
       } catch {}
       observed.push(path + ' ' + payload.status + ' ' + code);
     }
+    if (calendar && payload.headers.has('content-range'))
+      res.setHeader('Content-Range', payload.headers.get('content-range')!);
     res.writeHead(payload.status, { 'Content-Type': 'application/json' }).end(text);
   } catch {
     res.writeHead(502).end();
@@ -248,7 +256,9 @@ try {
   assert.equal((await send(one.token.slice(0, -6) + 'XXXXXX', { kind: 'hello' })).status, 401);
   const [{ today, tomorrow }] =
     await db`select (now() at time zone 'America/Sao_Paulo')::date::text today,((now() at time zone 'America/Sao_Paulo')::date+1)::text tomorrow`;
+  const monday = weekStart('próxima semana', today)!;
   for (const [date, at] of [
+    ...(monday === tomorrow ? [] : [[monday, 11] as const]),
     [today, 15],
     [today, 18],
     [tomorrow, 19],
@@ -295,6 +305,24 @@ try {
   assert.match((await ask(volunteer.token, 'Quando foi a primeira Fenasoja?')).text, /1966/);
   const next = await ask(one.token, 'E amanhã?', day.context);
   assert.ok(next.card?.type === 'agenda' && next.card.total === 1);
+  const qWeek = 'Quais são os eventos na próxima semana?';
+  const week = await ask(admin.token, qWeek);
+  assert.ok(week.card?.type === 'agenda' && week.card.weekStart === monday && week.card.total === 1);
+  assert.equal(week.card.events[0].date, monday);
+  const otherWeek = await ask(two.token, qWeek, undefined, other);
+  assert.doesNotMatch(JSON.stringify(otherWeek), /Compromisso QA|Leonardo/);
+  const weekPersonal = await ask(admin.token, 'Quais são os meus eventos na próxima semana?');
+  assert.equal(weekPersonal.status, 'empty');
+  const soldInventory = await ask(admin.token, 'Quais os lotes que estão comercializados?', week.context);
+  assert.ok(soldInventory.card?.type === 'inventory' && soldInventory.card.status === 'SOLD');
+  assert.equal(soldInventory.card.total, 4);
+  const availableInventory = await ask(
+    admin.token,
+    'Quantos lotes estão disponíveis?',
+    soldInventory.context,
+  );
+  assert.ok(availableInventory.card?.type === 'inventory' && availableInventory.card.status === 'AVAILABLE');
+  assert.equal(availableInventory.card.total, 9);
   const draft = await ask(
     one.token,
     'Então marca uma amanhã, das três às quatro da tarde, ali mesmo, com o Fabiano Soltes e o Jason Drey como responsáveis. Vincula a Comissão Central.',

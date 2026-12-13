@@ -1,6 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { Failure, type Session } from '../_shared/fenasoja-ai/domain.ts';
+import { add } from '../_shared/fenasoja-ai/language.ts';
+import { weekColumns, weekLimit } from '../_shared/fenasoja-ai/week.ts';
 import { databaseFailure } from '../_shared/fenasoja-ai/handler.ts';
 
 const decode = (jwt: string) => JSON.parse(atob(jwt.split('.')[1].replaceAll('-', '+').replaceAll('_', '/')));
@@ -43,6 +45,24 @@ export async function authenticate(bearer: string, signal: AbortSignal): Promise
   return {
     actor: data.user.id,
     sessionId: token.data.session_id,
+    async visibleWeek(org, from, until) {
+      if (!z.string().date().safeParse(from).success || add(from, 7) !== until) throw new Failure('invalid');
+      const { data, count, error } = await client
+        .from('cronograma_eventos')
+        .select(weekColumns, { count: 'exact' })
+        .eq('org_id', org)
+        .eq('has_exact_date', true)
+        .lt('start_date', until)
+        .or('start_date.gte.' + add(from, -1) + ',end_date.gte.' + from)
+        .order('start_date')
+        .order('start_time', { nullsFirst: true })
+        .order('id')
+        .limit(weekLimit)
+        .abortSignal(signal);
+      if (error) throw databaseFailure(error.code, error.message);
+      if (count === null || count > weekLimit) throw new Failure('unavailable');
+      return { count, rows: data };
+    },
     async rpc(name, args) {
       const { data, error } = await client.rpc(name, args).abortSignal(signal);
       if (error) throw databaseFailure(error.code, error.message);

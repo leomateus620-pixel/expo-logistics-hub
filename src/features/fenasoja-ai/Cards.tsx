@@ -27,6 +27,7 @@ import {
   Layers,
   Link2,
   BookOpenText,
+  Search,
   LayoutGrid,
   CalendarRange,
   CheckCircle2,
@@ -55,6 +56,32 @@ type Props = { c: Conversation; item: Answer };
 const statusText = (s: string) => s.replaceAll('_', ' ').replace(/^./, (l) => l.toUpperCase());
 const eventTime = (e: Item) => (e.start ? range(e.start, e.end) : e.timeLabel || 'Sem horário');
 
+function Week({ start, events, next }: { start: string; events: Item[]; next: string | null }) {
+  const active = events.find((e) => e.id === next)?.date;
+  return (
+    <ol className="fa-week" aria-label="Semana de segunda-feira a domingo">
+      {['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'].map((day, i) => {
+        const date = new Date(start + 'T12:00Z');
+        date.setUTCDate(date.getUTCDate() + i);
+        const value = date.toISOString().slice(0, 10);
+        const occupied = events.some(
+          (e) =>
+            e.date &&
+            e.date <= value &&
+            ((e.endDate || e.date) > value ||
+              ((e.endDate || e.date) === value && (e.date === value || e.end !== '00:00'))),
+        );
+        return (
+          <li data-active={active === value || undefined} data-occupied={occupied || undefined} key={day}>
+            <span>{day}</span>
+            <strong>{date.getUTCDate()}</strong>
+            {occupied && <span className="sr-only">com evento</span>}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
 function Agenda({ card, c }: { card: Extract<Card, { type?: 'agenda' }>; c: Conversation }) {
   const [selected, setSelected] = useState<string>();
   const base = useId();
@@ -65,12 +92,14 @@ function Agenda({ card, c }: { card: Extract<Card, { type?: 'agenda' }>; c: Conv
         {card.title}
         <span className="fa-counter">{card.total}</span>
       </h3>
+      {card.weekStart && <Week start={card.weekStart} events={card.events} next={card.next} />}
       <ol>
         {card.events.map((event, i) => {
           const open = selected === event.id;
           const next = card.next === event.id;
           const id = base + '-' + i;
           const same =
+            !card.weekStart &&
             event.date &&
             event.date === card.events[0].date &&
             card.events.every((e) => e.date === event.date);
@@ -152,6 +181,127 @@ function Fields({
         </div>
       ))}
     </dl>
+  );
+}
+const inventoryTerms = (s: string) =>
+  s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim().split(/\s+/).filter(Boolean);
+function Inventory({ card }: { card: Extract<Card, { type?: 'inventory' }> }) {
+  const listId = useId();
+  const sold = card.status === 'SOLD';
+  const [expanded, setExpanded] = useState<number | null>(sold ? 0 : null);
+  const [search, setSearch] = useState('');
+  const num = (n: number) => n.toLocaleString('pt-BR');
+  const terms = inventoryTerms(search);
+  const groups = !terms.length
+    ? card.groups
+    : card.groups.flatMap((group) => {
+        const names = group.names?.filter((name) => {
+          const tokens = inventoryTerms(group.label + ' ' + name);
+          return terms.every((term) =>
+            tokens.some((token) => (/^\d+$/.test(term) ? token === term : token.includes(term))),
+          );
+        });
+        return names?.length ? [{ ...group, count: names.length, names }] : [];
+      });
+  const breakdown = [
+    ['Lotes', card.total - card.food - card.modules],
+    ['Módulos', card.modules],
+    ['Alimentação', card.food],
+  ] as const;
+  const headline = sold
+    ? card.total === 1
+      ? 'Espaço vendido'
+      : 'Espaços vendidos'
+    : card.total === 1
+      ? 'Espaço disponível'
+      : 'Espaços disponíveis';
+  return (
+    <div className="fa-stock" data-status={card.status}>
+      <h3>
+        <LayoutGrid size={18} aria-hidden />
+        {card.title}
+      </h3>
+      <div className="fa-progress">
+        <div>
+          <small>{headline}</small>
+          <strong>{num(card.total)}</strong>
+          <p>
+            {percent(card.total, card.commercial)} de {num(card.commercial)} espaços
+          </p>
+        </div>
+        <Suspense fallback={<span className="fa-ring" />}>
+          <ShareChart numerator={card.total} denominator={card.commercial} />
+        </Suspense>
+      </div>
+      {(card.food > 0 || card.modules > 0) && (
+        <dl className="fa-stock-split">
+          {breakdown.map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{num(value)}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {sold && card.total > 8 && (
+        <label className="fa-filter">
+          <Search size={15} aria-hidden />
+          <input
+            type="search"
+            value={search}
+            autoComplete="off"
+            maxLength={80}
+            aria-label="Filtrar espaços vendidos por número ou localização"
+            placeholder="Número ou localização"
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setExpanded(0);
+            }}
+          />
+        </label>
+      )}
+      {terms.length > 0 && (
+        <small className="fa-filter-results" role="status">
+          {groups.length
+            ? 'Espaços encontrados · ' + num(groups.reduce((n, g) => n + g.count, 0))
+            : 'Nenhum espaço na lista com esse filtro.'}
+        </small>
+      )}
+      {groups.map((group, i) => {
+        const id = listId + '-' + i;
+        const visible = i === expanded;
+        if (!group.names)
+          return (
+            <div className="fa-stock-total" key={group.label}>
+              <span>{group.label}</span>
+              <b>{num(group.count)}</b>
+              <span aria-hidden className="fa-stock-meter">
+                <span style={{ width: (group.count / card.total) * 100 + '%' }} />
+              </span>
+            </div>
+          );
+        return (
+          <div className="fa-stock-group" key={group.label}>
+            <Disclosure
+              icon={MapPin}
+              label={group.label + ' · ' + num(group.count)}
+              expanded={visible}
+              aria-controls={id}
+              onClick={() => setExpanded(visible ? null : i)}
+            />
+            <div id={id} hidden={!visible}>
+              {visible && (
+                <ul aria-label={group.label}>
+                  {group.names.map((name, n) => (
+                    <li key={n}>{name}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
   );
 }
 function Progress({ card }: { card: Extract<Card, { type?: 'progress' }> }) {
@@ -343,6 +493,7 @@ export function ResultCard({ item, c }: Props) {
         </>
       )}
       {card.type === 'receipt' && <Detail draft={card.draft} saved review={false} />}
+      {card.type === 'inventory' && <Inventory key={item.turnId} card={card} />}
       {card.type === 'progress' && <Progress card={card} />}
       {card.type === 'venue' && <Venue card={card} />}
       {(card.type === 'lot' || card.type === 'summary') && <Numeric card={card} />}
@@ -374,6 +525,8 @@ const controls: Record<Action, [string, LucideIcon]> = {
   new: ['Criar evento', CalendarPlus],
   open: ['Abrir menu', ArrowUpRight],
   area: ['Por área', Ruler],
+  availableCount: ['Disponíveis', LayoutGrid],
+  soldList: ['Vendidos', MapPin],
   count: ['Por quantidade', Layers],
   confirmed: ['Total confirmado', Check],
   potential: ['Valor comercial', ChartNoAxesCombined],
@@ -416,7 +569,7 @@ export function Replies({ item, c }: Props) {
       ? 'Abrir agenda'
       : card?.type === 'receipt'
         ? 'Abrir evento'
-        : card?.type === 'progress'
+        : card?.type === 'progress' || card?.type === 'inventory'
           ? 'Abrir painel'
           : card?.type === 'lot'
             ? 'Abrir no mapa'
