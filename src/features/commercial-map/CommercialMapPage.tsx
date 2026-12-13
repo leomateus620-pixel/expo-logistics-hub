@@ -1,3 +1,4 @@
+import { useMapSelection } from '@/features/fenasoja-ai/host';
 import { OrderDocumentsContext } from './dashboard/salesOrders/OrderDocumentsContext';
 import type { TimelineView } from './timeline/timelineCamera';
 import { createReplaySession, type ReplaySession } from './timeline/replaySession';
@@ -308,7 +309,8 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
   const recoveredSalesAvailable = permissions.canManageSales && !isPreview && !isCommissionScope && !visitEnabled;
   const presidentPanel = Boolean(presidentDashboard) && searchParams.get('painel') === 'dashboard';
   const internalDashboardVisible = dashboardAvailable || (recoveredSalesOpen && recoveredSalesAvailable);
-  const dashboardOpen = Boolean(presidentPanel) || (internalDashboardOpen && internalDashboardVisible);
+  const requestedDashboard = dashboardAvailable && !president && searchParams.get('painel') === 'dashboard';
+  const dashboardOpen = Boolean(presidentPanel) || requestedDashboard || (internalDashboardOpen && internalDashboardVisible);
   const dashboardVisible = Boolean(presidentPanel) || internalDashboardVisible;
   const [saleResolution, setSaleResolution] = useState<SaleInspectionResolution | null>(null);
   useEffect(() => () => useSaleInspectionStore.getState().clear(), []);
@@ -319,7 +321,7 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
   const closeDashboard = useCallback(() => {
     setDashboardOpen(false);
     setRecoveredSalesOpen(false);
-    if (presidentPanel) setSearchParams(current => {
+    if (presidentPanel || requestedDashboard) setSearchParams(current => {
       const next = new URLSearchParams(current);
       next.delete('painel');
       next.delete('ficha');
@@ -328,7 +330,7 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
     window.requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(
       '[data-commercial-dashboard-trigger]',
     )?.focus());
-  }, [presidentPanel, setSearchParams]);
+  }, [presidentPanel, requestedDashboard, setSearchParams]);
   const technicalValidationAllowed = !isCommissionScope
     && canUseTechnicalValidationOverlay(areaScope, permissions);
   const mapScopeKey = president ? presidentSceneKey(president) : scope.mode === 'commission'
@@ -490,6 +492,7 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
   const inspectingGastronomy = saleResolution?.groups.some((group) => group.kind === 'gastronomy'
     && group.spaces.some((space) => space.entityId === selectedEntityId || space.entityId === selectedEntity?.parentEntityId));
   const selectedLot = scopedData.lots.find((lot) => lot.entityId === selectedEntityId);
+  useMapSelection(!isPreview && !visitEnabled && activeScopeKey === mapScopeKey ? selectedLot?.id : undefined);
   const withoutFocus = useCommercialMapStore((state) => state.selectionWithoutFocusId === state.selectedEntityId);
   const selectedKind = selectedEntity ? resolveStrategicLandmarkKind(selectedEntity) : null;
   const parkOwnsLight = selectedKind === 'amusement-park' && !salesModeActive && !withoutFocus;

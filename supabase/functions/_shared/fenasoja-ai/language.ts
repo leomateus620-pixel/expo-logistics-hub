@@ -33,7 +33,7 @@ const weekdays = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 's
 const months =
   'janeiro fevereiro marco abril maio junho julho agosto setembro outubro novembro dezembro'.split(' ');
 export function resolveDay(raw: string, today: string): string | undefined {
-  const s = fold(raw);
+  const s = spokenCalendar(raw);
   const iso = s.match(/\b(\d{4}-\d\d-\d\d)\b/);
   if (iso) return validDate(iso[1]) ? iso[1] : '';
   const dm = s.match(/\b(\d{1,2})[/.](\d{1,2})(?:[/.](\d{2,4}))?\b/);
@@ -85,6 +85,52 @@ function under100(n: number, feminine = false): string {
       : digits[n]
     : tens[Math.floor(n / 10)] + (n % 10 ? ' e ' + under100(n % 10, feminine) : '');
 }
+// Apply number recognition to date and lot fields only, never to a person's name or a title.
+const cardinal = new Map<string, number>();
+for (let i = 0; i < 100; i++) {
+  cardinal.set(fold(under100(i)), i);
+  cardinal.set(fold(under100(i, true)), i);
+}
+cardinal.set('catorze', 14);
+const low = [...cardinal.keys()].sort((a, b) => b.length - a.length).join('|');
+const yearWords = new RegExp('\\b(dois mil|mil novecentos)(?: e)? (' + low + ')\\b', 'g');
+const dateWords = new RegExp('\\b(primeiro|' + low + ')(?= de (?:' + months.join('|') + ')\\b)', 'g');
+export function spokenCalendar(raw: string) {
+  return fold(raw)
+    .replace(yearWords, (_, base: string, n: string) =>
+      String((base === 'dois mil' ? 2000 : 1900) + cardinal.get(n)!),
+    )
+    .replace(dateWords, (n) => String(n === 'primeiro' ? 1 : cardinal.get(n)));
+}
+const high = [
+  '',
+  'cento',
+  'duzentos',
+  'trezentos',
+  'quatrocentos',
+  'quinhentos',
+  'seiscentos',
+  'setecentos',
+  'oitocentos',
+  'novecentos',
+];
+const lotWords = new RegExp(
+  '\\b((?:lote|modulo|estande|stand|box|espaco|parcela|pavilhao|p) (?:numero )?)(?:(' +
+    high.slice(1).join('|') +
+    '|cem)(?: e (' +
+    low +
+    '))?|(' +
+    low +
+    '))\\b',
+  'g',
+);
+export function spokenLot(raw: string) {
+  return spokenCalendar(raw).replace(
+    lotWords,
+    (_, prefix, h, rest, n) =>
+      prefix + String((h ? (h === 'cem' ? 1 : high.indexOf(h)) * 100 : 0) + (cardinal.get(rest ?? n) ?? 0)),
+  );
+}
 export function speakTime(time: string, withPeriod = true) {
   const [h, m] = time.split(':').map(Number);
   const when = h === 0 ? 'meia-noite' : h === 12 ? 'meio-dia' : under100(h % 12, true);
@@ -105,7 +151,9 @@ export function speakTime(time: string, withPeriod = true) {
 export function speak(text: string) {
   return text
     .replace(/\bP(\d{1,2})\b/g, (_, n) => 'Pavilhão ' + under100(+n))
-    .replace(/\b(\d\d):(\d\d)\b/g, (t) => speakTime(t))
+    .replace(/\b([01]?\d|2[0-3])(?:h([0-5]\d)?|:([0-5]\d))\b/g, (_, h, m, minute) =>
+      speakTime(pad(+h) + ':' + (m ?? minute ?? '00')),
+    )
     .replace(
       /(\d+)(?:,(\d+))?%/g,
       (_, n, d) =>
@@ -124,7 +172,9 @@ export function speak(text: string) {
 }
 export const money = (cents: number) => {
   if (!Number.isSafeInteger(cents)) throw Error('Valor inválido');
-  return (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const abs = BigInt(Math.abs(cents));
+  const whole = (abs / 100n).toLocaleString('pt-BR');
+  return (cents < 0 ? '-' : '') + 'R$\u00a0' + whole + ',' + pad(Number(abs % 100n));
 };
 export function firstName(name: string | null) {
   if (
@@ -203,7 +253,7 @@ export function parseTimes(raw: string, previous: Times = {}, awaiting?: 'start'
       !/^(?:uma|um) (?:reuniao|evento|amanha|encontro)\b/.test(m[0] + s.slice((m.index ?? 0) + m[0].length)),
   );
   const period =
-    parts.findLast((m) => m[4])?.[4] ??
+    [...parts].reverse().find((m) => m[4])?.[4] ??
     (awaiting === 'period'
       ? s.match(/^(?:pela |a )?(tarde|noite|manha|madrugada)[.!?]?$/)?.[1]
       : undefined) ??

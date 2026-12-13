@@ -5,7 +5,7 @@ import { readCommercial } from './commercial.ts';
 import { readFinance, financeQuery } from './finance.ts';
 import { readVenue, venueQuery } from './venue.ts';
 import { readUnit, unitQuery } from './units.ts';
-import { fold } from './language.ts';
+import { spokenCalendar } from './language.ts';
 
 const finance =
   /\b(financeiro|financeira|fluxo de caixa|entrada de caixa|orcamento|previsto|comprometido|receitas?|recebido|despesas?|despesa paga|saldo de caixa)\b/;
@@ -17,7 +17,7 @@ function isFollow(s: string) {
 }
 export const registry: Modules = {
   async match(rt, raw, open) {
-    const s = fold(raw),
+    const s = spokenCalendar(raw),
       previous = rt.previous.state.view;
     const follow = isFollow(s);
     if (venue.test(s) || (previous?.kind === 'venue' && follow))

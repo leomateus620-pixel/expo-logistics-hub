@@ -1,4 +1,4 @@
-import { fold, resolveDay } from './language.ts';
+import { fold, resolveDay, spokenLot } from './language.ts';
 import { catalog, type Runtime, type Commercial } from './domain.ts';
 const segments = [
   ['exporural', /\bexpo\s*rural\b/],
@@ -9,31 +9,8 @@ const segments = [
 export const segmentName = (id: string) =>
   id === 'exporural' ? 'Expo Rural' : catalog.units.find((u) => u.map === id)?.name;
 export const segmentFor = (text: string) => segments.find(([, pattern]) => pattern.test(fold(text)))?.[0];
-const numberNames: Record<string, number> = {
-  um: 1,
-  dois: 2,
-  tres: 3,
-  quatro: 4,
-  cinco: 5,
-  seis: 6,
-  sete: 7,
-  oito: 8,
-  nove: 9,
-  dez: 10,
-  onze: 11,
-  doze: 12,
-  treze: 13,
-  quatorze: 14,
-  catorze: 14,
-  'setenta e dois': 72,
-};
-const numeric = (s: string) =>
-  s.replace(
-    /\b(?:setenta e dois|um|dois|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|quatorze|catorze)\b/g,
-    (x) => String(numberNames[x]),
-  );
 export function commercialQuery(rt: Runtime, raw: string, open: boolean): Commercial | undefined {
-  const s = numeric(fold(raw)),
+  const s = spokenLot(raw),
     previous = rt.previous.state.view;
   const old = previous?.kind === 'commercial' ? previous.query : undefined;
   const direct = segmentFor(raw);

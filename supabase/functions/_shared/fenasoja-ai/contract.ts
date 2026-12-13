@@ -137,8 +137,8 @@ const cards = z.discriminatedUnion('type', [
     .object({
       type: z.literal('progress'),
       title: label,
-      numerator: total,
-      denominator: total.positive(),
+      numerator: z.number().finite().safe().nonnegative(),
+      denominator: z.number().finite().safe().positive(),
       unit: z.enum(['espaços', 'm²']),
       complete: z.literal(true),
       fields,
@@ -235,7 +235,14 @@ export const responseSchema = z
   .superRefine((r, c) => {
     const bad = (message: string) => c.addIssue({ code: z.ZodIssueCode.custom, message });
     const card = r.card;
-    if (card?.type === 'progress' && card.numerator > card.denominator) bad('Fração inválida');
+    if (card?.type === 'progress') {
+      if (card.numerator > card.denominator) bad('Fração inválida');
+      if (
+        card.unit === 'espaços' &&
+        (!Number.isSafeInteger(card.numerator) || !Number.isSafeInteger(card.denominator))
+      )
+        bad('Contagem fracionada');
+    }
     if (
       card?.type === 'agenda' &&
       (card.events.length > card.total ||

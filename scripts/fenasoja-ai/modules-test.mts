@@ -136,6 +136,11 @@ try {
   assert.equal((await ask(7, v)).status, 'denied');
   assert.equal((await ask(3, 'Tem montagem na Arena antes do almoço?')).status, 'empty');
   assert.equal((await ask(3, 'Qual é a próxima reserva confirmada?')).status, 'clarify');
+  await db`update commercial_lots set official_area_sqm=568.78 where id=${id(709)}`;
+  const fractional = await ask(4, { kind: 'action', action: 'area' }, sold.context);
+  assert.equal(fractional.card?.type, 'progress');
+  assert.equal(fractional.card.denominator, 1568.78);
+  assert.match(fractional.text, /1\.568,78 m²/);
   await db`update commercial_lots set official_area_sqm=null where id=${id(709)}`;
   const gap = await ask(4, { kind: 'action', action: 'area' }, sold.context);
   assert.equal(gap.status, 'unavailable');

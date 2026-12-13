@@ -8,7 +8,7 @@ export const cancelPhrase = (s: string) =>
     fold(s),
   );
 export const wantsCreation = (s: string) =>
-  /\b(?:marc[aer]|agend(?:a|e|ar)|cria[r]?|crie|cadastr[ae]|cadastrar|inclui[r]?|program[ae]) (?:pra mim |para mim )?(?:um[a]?|o|a|nov[oa]|evento|reuniao|encontro|compromisso|amanha|hoje)\b/.test(
+  /\b(?:marca[r]?|marque|agend(?:a|e|ar)|cria[r]?|crie|cadastr[ae]|cadastrar|inclui[r]?|program[ae]) (?:pra mim |para mim )?(?:um[a]?|o|a|nov[oa]|evento|reuniao|encontro|compromisso|amanha|hoje)\b/.test(
     fold(s).replace(/\b(na|da|minha) agenda\b/g, ' '),
   ) || /\b(nov[oa] (?:reuniao|evento|compromisso)|preciso (?:marcar|agendar))\b/.test(fold(s));
 const clean = (s: string) =>

@@ -302,10 +302,14 @@ async function identify(rt: Runtime, w: Wizard) {
 }
 function summary(w: Wizard) {
   const d = w.review!.draft;
+  const firstNames = d.people.map((name) => firstName(name) || name);
+  const distinct = new Set(firstNames).size === d.people.length;
   const who = d.people.length
     ? ' ' +
-      join(d.people) +
-      (d.people.length === 1 ? ' fica responsável.' : ' ficam responsáveis. A primeira pessoa é a principal.')
+      join(distinct ? firstNames : d.people) +
+      (d.people.length === 1
+        ? ' fica responsável.'
+        : ' ficam responsáveis, com a primeira pessoa como principal.')
     : '';
   const units = d.units.length ? ' Vínculo com ' + join(d.units) + '.' : '';
   const effects = d.warnings.length ? ' ' + d.warnings.join(' ') : '';
@@ -396,11 +400,18 @@ async function prepare(rt: Runtime, w: Wizard): Promise<Result> {
   };
   const proposal = await eventRequest(rt, id, w.revision, 'prepare', payload);
   if (proposal.state !== 'review') return expired();
-  const effects = [w.origin ? 'Origem · ' + principal!.name : 'Agenda Fenasoja · Reunião planejada'];
-  if (w.units.length) effects.push('Aparece nas agendas das unidades vinculadas.');
+  const effects = [
+    w.origin
+      ? 'Origem · ' + principal!.name
+      : w.units.length
+        ? 'Agenda Fenasoja e agendas vinculadas.'
+        : 'Agenda Fenasoja · Reunião planejada',
+  ];
   if (w.people.length)
-    effects.push('Responsáveis podem receber os avisos da Agenda. A primeira pessoa fica como principal.');
-  effects.push('Sem notificação para a comissão inteira.');
+    effects.push(
+      'Responsáveis podem receber avisos.' + (w.people.length > 1 ? ' O primeiro é o principal.' : ''),
+    );
+  if (w.units.length) effects.push('Sem aviso geral à comissão.');
   if (code === 'centro_eventos_fenasoja')
     effects.push('Encaminha ao Restaurante para aprovação. A reserva fica pendente.');
   const warnings: string[] = [];

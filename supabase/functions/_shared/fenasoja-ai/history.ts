@@ -1,11 +1,11 @@
 import { KB_EDITIONS } from '../workers/kb-editions.ts';
 import { kbCitations, searchKnowledgeBase } from '../workers/knowledge-base.ts';
 import { answer, unavailable, type Result, type Runtime, type View } from './domain.ts';
-import { fold } from './language.ts';
+import { spokenCalendar } from './language.ts';
 
 type History = Extract<View, { kind: 'history' }>;
 export function historyQuery(raw: string, prior?: View): History {
-  const s = fold(raw);
+  const s = spokenCalendar(raw);
   const first = KB_EDITIONS.find((e) => e.number === 1 && e.number_confirmed)?.year;
   const year = s.match(/\b(19\d\d|20\d\d)\b/)?.[1];
   const isFirst = /primeira|1[ªa°]|primeiro/.test(s);

@@ -14,7 +14,7 @@ import {
   type UnitQuery,
   type View,
 } from './domain.ts';
-import { fold, money, resolveDay, speak } from './language.ts';
+import { spokenCalendar, money, resolveDay, speak } from './language.ts';
 import { dateLabel } from './contract.ts';
 
 type UnitView = Extract<View, { kind: 'unit' }>;
@@ -142,7 +142,7 @@ function matchUnits(rt: Runtime, s: string) {
   return matches.filter((m) => m.size === max).map((m) => m.u);
 }
 export function unitQuery(rt: Runtime, raw: string, open: boolean): View | Result | undefined {
-  const s = fold(raw),
+  const s = spokenCalendar(raw),
     state = rt.previous.state;
   const old = state.view?.kind === 'unit' ? state.view : undefined;
   const names = matchUnits(rt, s);
