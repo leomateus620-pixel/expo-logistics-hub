@@ -281,6 +281,7 @@ export const RegionalHighwayNetwork = memo(function RegionalHighwayNetwork({
       </mesh>
       {network.shoulders && (
         <mesh
+          name="park-highway:shoulder"
           geometry={network.shoulders}
           raycast={NO_RAYCAST}
           receiveShadow={!reducedGraphics}
@@ -305,6 +306,7 @@ export const RegionalHighwayNetwork = memo(function RegionalHighwayNetwork({
       )}
       {network.carriageway && (
         <mesh
+          name="park-highway:asphalt"
           geometry={network.carriageway}
           receiveShadow={!reducedGraphics}
           dispose={null}

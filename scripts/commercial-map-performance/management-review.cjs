@@ -13,7 +13,7 @@ const tables = JSON.parse(fs.readFileSync(inventory));
 // resolving Fluidez and Detalhe, including the actual framebuffer and tier.
 const preference = process.env.MAP_REVIEW_QUALITY;
 if (preference) {
-  assert(['fluidity', 'detail'].includes(preference));
+  assert(['auto', 'fluidity', 'detail'].includes(preference));
   tables.commercial_map_user_preferences = [{
     quality: preference, appearance: 'warm-natural', rain_enabled: true, night_enabled: true, hydrology_enabled: true,
   }];

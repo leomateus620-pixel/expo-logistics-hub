@@ -132,7 +132,7 @@ const RoadLayerNetwork = memo(function RoadLayerNetwork({
   return (
     <group>
       {network.asphalt && contextOpacity > 0.015 && (
-        <mesh geometry={network.asphalt} receiveShadow raycast={NO_RAYCAST}>
+        <mesh name="park-street:asphalt" geometry={network.asphalt} receiveShadow raycast={NO_RAYCAST}>
           <meshStandardMaterial
             color={asphaltColor}
             map={aggregate ?? surfaceTextures?.asphalt?.map}
@@ -150,7 +150,7 @@ const RoadLayerNetwork = memo(function RoadLayerNetwork({
       )}
 
       {network.intersections && contextOpacity > 0.015 && (
-        <mesh geometry={network.intersections} receiveShadow raycast={NO_RAYCAST}>
+        <mesh name="park-street:intersections" geometry={network.intersections} receiveShadow raycast={NO_RAYCAST}>
           <meshStandardMaterial
             color={asphaltColor}
             map={aggregate ?? surfaceTextures?.asphalt?.map}
@@ -171,7 +171,7 @@ const RoadLayerNetwork = memo(function RoadLayerNetwork({
       )}
 
       {network.pedestrian && contextOpacity > 0.015 && (
-        <mesh geometry={network.pedestrian} receiveShadow raycast={NO_RAYCAST}>
+        <mesh name="park-street:pedestrian" geometry={network.pedestrian} receiveShadow raycast={NO_RAYCAST}>
           <meshStandardMaterial
             color={warm ? NATURAL_ROAD_SURFACES.pedestrian : ROAD_MATERIAL_COLORS.pedestrian}
             map={surfaceTextures?.pedestrian?.map}
@@ -189,7 +189,7 @@ const RoadLayerNetwork = memo(function RoadLayerNetwork({
       )}
 
       {network.gutters && contextOpacity > 0.015 && !reducedGraphics && (
-        <mesh geometry={network.gutters} receiveShadow raycast={NO_RAYCAST} renderOrder={2}>
+        <mesh name="park-street:gutters" geometry={network.gutters} receiveShadow raycast={NO_RAYCAST} renderOrder={2}>
           <meshStandardMaterial
             color={ROAD_MATERIAL_COLORS.gutter}
             roughness={1}
@@ -202,7 +202,7 @@ const RoadLayerNetwork = memo(function RoadLayerNetwork({
       )}
 
       {network.curbs && contextOpacity > 0.015 && (
-        <mesh geometry={network.curbs} receiveShadow raycast={NO_RAYCAST}>
+        <mesh name="park-street:curbs" geometry={network.curbs} receiveShadow raycast={NO_RAYCAST}>
           <meshStandardMaterial
             color={ROAD_MATERIAL_COLORS.curb}
             roughness={0.9}

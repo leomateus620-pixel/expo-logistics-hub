@@ -243,7 +243,7 @@ export const AdministrativeCenterEntrance = memo(function AdministrativeCenterEn
   useEffect(() => () => { texture?.dispose(); signMaterial.dispose(); }, [signMaterial, texture]);
   useEffect(() => () => hedgeMaterial.dispose(), [hedgeMaterial]);
   useEffect(() => () => { lawnMaterial.dispose(); roofMaterial.dispose(); }, [lawnMaterial, roofMaterial]);
-  return <group name="administrative-center-entrance:B11" raycast={NO_RAYCAST} dispose={null}>
+  return <group name="administrative-center-entrance:B11" userData={{ entranceLayout: layout }} raycast={NO_RAYCAST} dispose={null}>
     {(Object.keys(batchMaterials) as Batch[]).map(key => <mesh key={key} name={`administrative-center-entrance:${key}`} geometry={geometry[key]} material={batchMaterials[key]}
       castShadow={key === 'structure' || key === 'roof' || key === 'hedge'} receiveShadow raycast={NO_RAYCAST} dispose={null} />)}
     <mesh name="administrative-center-identity-face" geometry={geometry.sign} material={signMaterial} raycast={NO_RAYCAST} dispose={null} />

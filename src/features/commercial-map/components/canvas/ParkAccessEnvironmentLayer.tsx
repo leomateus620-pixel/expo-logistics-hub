@@ -225,7 +225,7 @@ function createInternalAmbientTree() {
   return merged;
 }
 
-function createInternalAmbientMaterial(atlas: THREE.Texture) {
+export function createInternalAmbientMaterial(atlas: THREE.Texture) {
   const material = createInternalFoliageMaterial(atlas, true);
   const foliageHook = material.onBeforeCompile;
   material.onBeforeCompile = (shader, renderer) => {

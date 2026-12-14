@@ -1,0 +1,481 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1760 1235" role="img" aria-labelledby="title sub" style="font-family:system-ui, sans-serif"><title id="title">Cobertura por bloco de terreno</title><desc id="sub">Cada quadro amplia um nível independente. A área central vazia já aparece no nível anterior. A orientação segue os eixos X e Z da planta.</desc>
+<rect x="0.0" y="0.0" width="1760.0" height="1235.0" rx="0" fill="#f4f6f2"/>
+<text x="46.0" y="44.0" text-anchor="start" fill="#00685c" font-size="14" font-weight="730">FENASOJA  2028     /     SANTA ROSA     /     MAPA COMERCIAL</text>
+<text x="44.0" y="95.0" text-anchor="start" fill="#122f3d" font-size="39" font-weight="740">Cobertura por bloco de terreno</text>
+<text x="46.0" y="134.0" text-anchor="start" fill="#485f67" font-size="19" font-weight="450">Cada quadro amplia um nível independente. A área central vazia já aparece no nível anterior. A orientação segue os eixos X e Z da planta.</text>
+<rect x="42.0" y="168.0" width="404.0" height="454.0" rx="14" fill="white"/>
+<text x="57.0" y="200.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="500">Nível 0   ·   ±1,152 km</text>
+<text x="57.0" y="222.0" text-anchor="start" fill="#485f67" font-size="15" font-weight="500">16 blocos  /  3.654 volumes</text>
+<rect x="55.0" y="237.0" width="90.0" height="90.0" rx="7" fill="#58968c"/>
+<text x="63.0" y="256.0" text-anchor="start" fill="white" font-size="13" font-weight="500">18 m</text>
+<text x="63.0" y="284.0" text-anchor="start" fill="white" font-size="21" font-weight="720">398</text>
+<text x="63.0" y="304.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="63.0" y="319.0" text-anchor="start" fill="white" font-size="12" font-weight="500">73% alt.</text>
+<rect x="150.0" y="237.0" width="90.0" height="90.0" rx="7" fill="#4e9086"/>
+<text x="158.0" y="256.0" text-anchor="start" fill="white" font-size="13" font-weight="500">18 m</text>
+<text x="158.0" y="284.0" text-anchor="start" fill="white" font-size="21" font-weight="720">586</text>
+<text x="158.0" y="304.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="158.0" y="319.0" text-anchor="start" fill="white" font-size="12" font-weight="500">76% alt.</text>
+<rect x="245.0" y="237.0" width="90.0" height="90.0" rx="7" fill="#659e96"/>
+<text x="253.0" y="256.0" text-anchor="start" fill="white" font-size="13" font-weight="500">18 m</text>
+<text x="253.0" y="284.0" text-anchor="start" fill="white" font-size="21" font-weight="720">224</text>
+<text x="253.0" y="304.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="253.0" y="319.0" text-anchor="start" fill="white" font-size="12" font-weight="500">75% alt.</text>
+<rect x="340.0" y="237.0" width="90.0" height="90.0" rx="7" fill="#92bbb4"/>
+<text x="348.0" y="256.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">18 m</text>
+<text x="348.0" y="284.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">33</text>
+<text x="348.0" y="304.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="348.0" y="319.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">67% alt.</text>
+<rect x="55.0" y="332.0" width="90.0" height="90.0" rx="7" fill="#539389"/>
+<text x="63.0" y="351.0" text-anchor="start" fill="white" font-size="13" font-weight="500">18 m</text>
+<text x="63.0" y="379.0" text-anchor="start" fill="white" font-size="21" font-weight="720">489</text>
+<text x="63.0" y="399.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="63.0" y="414.0" text-anchor="start" fill="white" font-size="12" font-weight="500">75% alt.</text>
+<rect x="150.0" y="332.0" width="90.0" height="90.0" rx="7" fill="#76a9a1"/>
+<text x="158.0" y="351.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">18 m</text>
+<text x="158.0" y="379.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">108</text>
+<text x="158.0" y="399.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="158.0" y="414.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">67% alt.</text>
+<rect x="245.0" y="332.0" width="90.0" height="90.0" rx="7" fill="#81b0a8"/>
+<text x="253.0" y="351.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">18 m</text>
+<text x="253.0" y="379.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">69</text>
+<text x="253.0" y="399.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="253.0" y="414.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">84% alt.</text>
+<rect x="340.0" y="332.0" width="90.0" height="90.0" rx="7" fill="#83b1aa"/>
+<text x="348.0" y="351.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">18 m</text>
+<text x="348.0" y="379.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">63</text>
+<text x="348.0" y="399.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="348.0" y="414.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">59% alt.</text>
+<rect x="55.0" y="427.0" width="90.0" height="90.0" rx="7" fill="#4f9087"/>
+<text x="63.0" y="446.0" text-anchor="start" fill="white" font-size="13" font-weight="500">18 m</text>
+<text x="63.0" y="474.0" text-anchor="start" fill="white" font-size="21" font-weight="720">568</text>
+<text x="63.0" y="494.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="63.0" y="509.0" text-anchor="start" fill="white" font-size="12" font-weight="500">79% alt.</text>
+<rect x="150.0" y="427.0" width="90.0" height="90.0" rx="7" fill="#68a097"/>
+<text x="158.0" y="446.0" text-anchor="start" fill="white" font-size="13" font-weight="500">18 m</text>
+<text x="158.0" y="474.0" text-anchor="start" fill="white" font-size="21" font-weight="720">203</text>
+<text x="158.0" y="494.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="158.0" y="509.0" text-anchor="start" fill="white" font-size="12" font-weight="500">78% alt.</text>
+<rect x="245.0" y="427.0" width="90.0" height="90.0" rx="7" fill="#a3c5bf"/>
+<text x="253.0" y="446.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">18 m</text>
+<text x="253.0" y="474.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">16</text>
+<text x="253.0" y="494.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="253.0" y="509.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">69% alt.</text>
+<rect x="340.0" y="427.0" width="90.0" height="90.0" rx="7" fill="#7aaca4"/>
+<text x="348.0" y="446.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">18 m</text>
+<text x="348.0" y="474.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">91</text>
+<text x="348.0" y="494.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="348.0" y="509.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">54% alt.</text>
+<rect x="55.0" y="522.0" width="90.0" height="90.0" rx="7" fill="#4e9086"/>
+<text x="63.0" y="541.0" text-anchor="start" fill="white" font-size="13" font-weight="500">18 m</text>
+<text x="63.0" y="569.0" text-anchor="start" fill="white" font-size="21" font-weight="720">587</text>
+<text x="63.0" y="589.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="63.0" y="604.0" text-anchor="start" fill="white" font-size="12" font-weight="500">78% alt.</text>
+<rect x="150.0" y="522.0" width="90.0" height="90.0" rx="7" fill="#74a8a0"/>
+<text x="158.0" y="541.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">18 m</text>
+<text x="158.0" y="569.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">119</text>
+<text x="158.0" y="589.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="158.0" y="604.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">71% alt.</text>
+<rect x="245.0" y="522.0" width="90.0" height="90.0" rx="7" fill="#7eaea6"/>
+<text x="253.0" y="541.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">18 m</text>
+<text x="253.0" y="569.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">77</text>
+<text x="253.0" y="589.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="253.0" y="604.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">52% alt.</text>
+<rect x="340.0" y="522.0" width="90.0" height="90.0" rx="7" fill="#9ac0b9"/>
+<text x="348.0" y="541.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">18 m</text>
+<text x="348.0" y="569.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">23</text>
+<text x="348.0" y="589.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="348.0" y="604.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">61% alt.</text>
+<rect x="464.0" y="168.0" width="404.0" height="454.0" rx="14" fill="white"/>
+<text x="479.0" y="200.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="500">Nível 1   ·   ±2,304 km</text>
+<text x="479.0" y="222.0" text-anchor="start" fill="#485f67" font-size="15" font-weight="500">12 blocos  /  9.304 volumes</text>
+<rect x="477.0" y="237.0" width="90.0" height="90.0" rx="7" fill="#2d7b70"/>
+<text x="485.0" y="256.0" text-anchor="start" fill="white" font-size="13" font-weight="500">36 m</text>
+<text x="485.0" y="284.0" text-anchor="start" fill="white" font-size="21" font-weight="720">2.397</text>
+<text x="485.0" y="304.0" text-anchor="start" fill="white" font-size="12" font-weight="500">2 ref.</text>
+<text x="485.0" y="319.0" text-anchor="start" fill="white" font-size="12" font-weight="500">78% alt.</text>
+<rect x="572.0" y="237.0" width="90.0" height="90.0" rx="7" fill="#3e857b"/>
+<text x="580.0" y="256.0" text-anchor="start" fill="white" font-size="13" font-weight="500">36 m</text>
+<text x="580.0" y="284.0" text-anchor="start" fill="white" font-size="21" font-weight="720">1.166</text>
+<text x="580.0" y="304.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="580.0" y="319.0" text-anchor="start" fill="white" font-size="12" font-weight="500">75% alt.</text>
+<rect x="667.0" y="237.0" width="90.0" height="90.0" rx="7" fill="#5d9990"/>
+<text x="675.0" y="256.0" text-anchor="start" fill="white" font-size="13" font-weight="500">36 m</text>
+<text x="675.0" y="284.0" text-anchor="start" fill="white" font-size="21" font-weight="720">316</text>
+<text x="675.0" y="304.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="675.0" y="319.0" text-anchor="start" fill="white" font-size="12" font-weight="500">64% alt.</text>
+<rect x="762.0" y="237.0" width="90.0" height="90.0" rx="7" fill="#8bb7af"/>
+<text x="770.0" y="256.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">36 m</text>
+<text x="770.0" y="284.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">44</text>
+<text x="770.0" y="304.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="770.0" y="319.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">41% alt.</text>
+<rect x="477.0" y="332.0" width="90.0" height="90.0" rx="7" fill="#307d72"/>
+<text x="485.0" y="351.0" text-anchor="start" fill="white" font-size="13" font-weight="500">36 m</text>
+<text x="485.0" y="379.0" text-anchor="start" fill="white" font-size="21" font-weight="720">2.075</text>
+<text x="485.0" y="399.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="485.0" y="414.0" text-anchor="start" fill="white" font-size="12" font-weight="500">79% alt.</text>
+<rect x="762.0" y="332.0" width="90.0" height="90.0" rx="7" fill="#a6c7c1"/>
+<text x="770.0" y="351.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">36 m</text>
+<text x="770.0" y="379.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">14</text>
+<text x="770.0" y="399.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="770.0" y="414.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">57% alt.</text>
+<rect x="477.0" y="427.0" width="90.0" height="90.0" rx="7" fill="#378176"/>
+<text x="485.0" y="446.0" text-anchor="start" fill="white" font-size="13" font-weight="500">36 m</text>
+<text x="485.0" y="474.0" text-anchor="start" fill="white" font-size="21" font-weight="720">1.579</text>
+<text x="485.0" y="494.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="485.0" y="509.0" text-anchor="start" fill="white" font-size="12" font-weight="500">75% alt.</text>
+<rect x="762.0" y="427.0" width="90.0" height="90.0" rx="7" fill="#87b4ac"/>
+<text x="770.0" y="446.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">36 m</text>
+<text x="770.0" y="474.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">53</text>
+<text x="770.0" y="494.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="770.0" y="509.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">49% alt.</text>
+<rect x="477.0" y="522.0" width="90.0" height="90.0" rx="7" fill="#3c847a"/>
+<text x="485.0" y="541.0" text-anchor="start" fill="white" font-size="13" font-weight="500">36 m</text>
+<text x="485.0" y="569.0" text-anchor="start" fill="white" font-size="21" font-weight="720">1.298</text>
+<text x="485.0" y="589.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="485.0" y="604.0" text-anchor="start" fill="white" font-size="12" font-weight="500">78% alt.</text>
+<rect x="572.0" y="522.0" width="90.0" height="90.0" rx="7" fill="#659e95"/>
+<text x="580.0" y="541.0" text-anchor="start" fill="white" font-size="13" font-weight="500">36 m</text>
+<text x="580.0" y="569.0" text-anchor="start" fill="white" font-size="21" font-weight="720">226</text>
+<text x="580.0" y="589.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="580.0" y="604.0" text-anchor="start" fill="white" font-size="12" font-weight="500">70% alt.</text>
+<rect x="667.0" y="522.0" width="90.0" height="90.0" rx="7" fill="#72a79e"/>
+<text x="675.0" y="541.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">36 m</text>
+<text x="675.0" y="569.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">128</text>
+<text x="675.0" y="589.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="675.0" y="604.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">66% alt.</text>
+<rect x="762.0" y="522.0" width="90.0" height="90.0" rx="7" fill="#b2cfc9"/>
+<text x="770.0" y="541.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">36 m</text>
+<text x="770.0" y="569.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">8</text>
+<text x="770.0" y="589.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="770.0" y="604.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">50% alt.</text>
+<rect x="886.0" y="168.0" width="404.0" height="454.0" rx="14" fill="white"/>
+<text x="901.0" y="200.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="500">Nível 2   ·   ±4,608 km</text>
+<text x="901.0" y="222.0" text-anchor="start" fill="#485f67" font-size="15" font-weight="500">12 blocos  /  23.494 volumes</text>
+<rect x="899.0" y="237.0" width="90.0" height="90.0" rx="7" fill="#25766b"/>
+<text x="907.0" y="256.0" text-anchor="start" fill="white" font-size="13" font-weight="500">72 m</text>
+<text x="907.0" y="284.0" text-anchor="start" fill="white" font-size="21" font-weight="720">3.291</text>
+<text x="907.0" y="304.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="907.0" y="319.0" text-anchor="start" fill="white" font-size="12" font-weight="500">71% alt.</text>
+<rect x="994.0" y="237.0" width="90.0" height="90.0" rx="7" fill="#26766b"/>
+<text x="1002.0" y="256.0" text-anchor="start" fill="white" font-size="13" font-weight="500">72 m</text>
+<text x="1002.0" y="284.0" text-anchor="start" fill="white" font-size="21" font-weight="720">3.267</text>
+<text x="1002.0" y="304.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="1002.0" y="319.0" text-anchor="start" fill="white" font-size="12" font-weight="500">76% alt.</text>
+<rect x="1089.0" y="237.0" width="90.0" height="90.0" rx="7" fill="#3a8378"/>
+<text x="1097.0" y="256.0" text-anchor="start" fill="white" font-size="13" font-weight="500">72 m</text>
+<text x="1097.0" y="284.0" text-anchor="start" fill="white" font-size="21" font-weight="720">1.389</text>
+<text x="1097.0" y="304.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="1097.0" y="319.0" text-anchor="start" fill="white" font-size="12" font-weight="500">66% alt.</text>
+<rect x="1184.0" y="237.0" width="90.0" height="90.0" rx="7" fill="#71a69e"/>
+<text x="1192.0" y="256.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">72 m</text>
+<text x="1192.0" y="284.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">135</text>
+<text x="1192.0" y="304.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="1192.0" y="319.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">40% alt.</text>
+<rect x="899.0" y="332.0" width="90.0" height="90.0" rx="7" fill="#1a6e63"/>
+<text x="907.0" y="351.0" text-anchor="start" fill="white" font-size="13" font-weight="500">72 m</text>
+<text x="907.0" y="379.0" text-anchor="start" fill="white" font-size="21" font-weight="720">5.432</text>
+<text x="907.0" y="399.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="907.0" y="414.0" text-anchor="start" fill="white" font-size="12" font-weight="500">73% alt.</text>
+<rect x="1184.0" y="332.0" width="90.0" height="90.0" rx="7" fill="#609b92"/>
+<text x="1192.0" y="351.0" text-anchor="start" fill="white" font-size="13" font-weight="500">72 m</text>
+<text x="1192.0" y="379.0" text-anchor="start" fill="white" font-size="21" font-weight="720">275</text>
+<text x="1192.0" y="399.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="1192.0" y="414.0" text-anchor="start" fill="white" font-size="12" font-weight="500">48% alt.</text>
+<rect x="899.0" y="427.0" width="90.0" height="90.0" rx="7" fill="#217368"/>
+<text x="907.0" y="446.0" text-anchor="start" fill="white" font-size="13" font-weight="500">72 m</text>
+<text x="907.0" y="474.0" text-anchor="start" fill="white" font-size="21" font-weight="720">3.892</text>
+<text x="907.0" y="494.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="907.0" y="509.0" text-anchor="start" fill="white" font-size="12" font-weight="500">75% alt.</text>
+<rect x="1184.0" y="427.0" width="90.0" height="90.0" rx="7" fill="#669f96"/>
+<text x="1192.0" y="446.0" text-anchor="start" fill="white" font-size="13" font-weight="500">72 m</text>
+<text x="1192.0" y="474.0" text-anchor="start" fill="white" font-size="21" font-weight="720">214</text>
+<text x="1192.0" y="494.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="1192.0" y="509.0" text-anchor="start" fill="white" font-size="12" font-weight="500">49% alt.</text>
+<rect x="899.0" y="522.0" width="90.0" height="90.0" rx="7" fill="#1f7166"/>
+<text x="907.0" y="541.0" text-anchor="start" fill="white" font-size="13" font-weight="500">72 m</text>
+<text x="907.0" y="569.0" text-anchor="start" fill="white" font-size="21" font-weight="720">4.399</text>
+<text x="907.0" y="589.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="907.0" y="604.0" text-anchor="start" fill="white" font-size="12" font-weight="500">75% alt.</text>
+<rect x="994.0" y="522.0" width="90.0" height="90.0" rx="7" fill="#488c82"/>
+<text x="1002.0" y="541.0" text-anchor="start" fill="white" font-size="13" font-weight="500">72 m</text>
+<text x="1002.0" y="569.0" text-anchor="start" fill="white" font-size="21" font-weight="720">764</text>
+<text x="1002.0" y="589.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="1002.0" y="604.0" text-anchor="start" fill="white" font-size="12" font-weight="500">70% alt.</text>
+<rect x="1089.0" y="522.0" width="90.0" height="90.0" rx="7" fill="#669e96"/>
+<text x="1097.0" y="541.0" text-anchor="start" fill="white" font-size="13" font-weight="500">72 m</text>
+<text x="1097.0" y="569.0" text-anchor="start" fill="white" font-size="21" font-weight="720">221</text>
+<text x="1097.0" y="589.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="1097.0" y="604.0" text-anchor="start" fill="white" font-size="12" font-weight="500">56% alt.</text>
+<rect x="1184.0" y="522.0" width="90.0" height="90.0" rx="7" fill="#669f96"/>
+<text x="1192.0" y="541.0" text-anchor="start" fill="white" font-size="13" font-weight="500">72 m</text>
+<text x="1192.0" y="569.0" text-anchor="start" fill="white" font-size="21" font-weight="720">215</text>
+<text x="1192.0" y="589.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="1192.0" y="604.0" text-anchor="start" fill="white" font-size="12" font-weight="500">20% alt.</text>
+<rect x="1308.0" y="168.0" width="404.0" height="454.0" rx="14" fill="white"/>
+<text x="1323.0" y="200.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="500">Nível 3   ·   ±9,216 km</text>
+<text x="1323.0" y="222.0" text-anchor="start" fill="#485f67" font-size="15" font-weight="500">12 blocos  /  15.366 volumes</text>
+<rect x="1321.0" y="237.0" width="90.0" height="90.0" rx="7" fill="#5a978e"/>
+<text x="1329.0" y="256.0" text-anchor="start" fill="white" font-size="13" font-weight="500">144 m</text>
+<text x="1329.0" y="284.0" text-anchor="start" fill="white" font-size="21" font-weight="720">359</text>
+<text x="1329.0" y="304.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="1329.0" y="319.0" text-anchor="start" fill="white" font-size="12" font-weight="500">51% alt.</text>
+<rect x="1416.0" y="237.0" width="90.0" height="90.0" rx="7" fill="#458a80"/>
+<text x="1424.0" y="256.0" text-anchor="start" fill="white" font-size="13" font-weight="500">144 m</text>
+<text x="1424.0" y="284.0" text-anchor="start" fill="white" font-size="21" font-weight="720">867</text>
+<text x="1424.0" y="304.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="1424.0" y="319.0" text-anchor="start" fill="white" font-size="12" font-weight="500">55% alt.</text>
+<rect x="1511.0" y="237.0" width="90.0" height="90.0" rx="7" fill="#3d857b"/>
+<text x="1519.0" y="256.0" text-anchor="start" fill="white" font-size="13" font-weight="500">144 m</text>
+<text x="1519.0" y="284.0" text-anchor="start" fill="white" font-size="21" font-weight="720">1.197</text>
+<text x="1519.0" y="304.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="1519.0" y="319.0" text-anchor="start" fill="white" font-size="12" font-weight="500">56% alt.</text>
+<rect x="1606.0" y="237.0" width="90.0" height="90.0" rx="7" fill="#4d8f85"/>
+<text x="1614.0" y="256.0" text-anchor="start" fill="white" font-size="13" font-weight="500">144 m</text>
+<text x="1614.0" y="284.0" text-anchor="start" fill="white" font-size="21" font-weight="720">632</text>
+<text x="1614.0" y="304.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="1614.0" y="319.0" text-anchor="start" fill="white" font-size="12" font-weight="500">51% alt.</text>
+<rect x="1321.0" y="332.0" width="90.0" height="90.0" rx="7" fill="#347f74"/>
+<text x="1329.0" y="351.0" text-anchor="start" fill="white" font-size="13" font-weight="500">144 m</text>
+<text x="1329.0" y="379.0" text-anchor="start" fill="white" font-size="21" font-weight="720">1.799</text>
+<text x="1329.0" y="399.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="1329.0" y="414.0" text-anchor="start" fill="white" font-size="12" font-weight="500">57% alt.</text>
+<rect x="1606.0" y="332.0" width="90.0" height="90.0" rx="7" fill="#4d8f85"/>
+<text x="1614.0" y="351.0" text-anchor="start" fill="white" font-size="13" font-weight="500">144 m</text>
+<text x="1614.0" y="379.0" text-anchor="start" fill="white" font-size="21" font-weight="720">618</text>
+<text x="1614.0" y="399.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="1614.0" y="414.0" text-anchor="start" fill="white" font-size="12" font-weight="500">16% alt.</text>
+<rect x="1321.0" y="427.0" width="90.0" height="90.0" rx="7" fill="#25766b"/>
+<text x="1329.0" y="446.0" text-anchor="start" fill="white" font-size="13" font-weight="500">144 m</text>
+<text x="1329.0" y="474.0" text-anchor="start" fill="white" font-size="21" font-weight="720">3.311</text>
+<text x="1329.0" y="494.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="1329.0" y="509.0" text-anchor="start" fill="white" font-size="12" font-weight="500">75% alt.</text>
+<rect x="1606.0" y="427.0" width="90.0" height="90.0" rx="7" fill="#2a796e"/>
+<text x="1614.0" y="446.0" text-anchor="start" fill="white" font-size="13" font-weight="500">144 m</text>
+<text x="1614.0" y="474.0" text-anchor="start" fill="white" font-size="21" font-weight="720">2.734</text>
+<text x="1614.0" y="494.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="1614.0" y="509.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0% alt.</text>
+<rect x="1321.0" y="522.0" width="90.0" height="90.0" rx="7" fill="#55948a"/>
+<text x="1329.0" y="541.0" text-anchor="start" fill="white" font-size="13" font-weight="500">144 m</text>
+<text x="1329.0" y="569.0" text-anchor="start" fill="white" font-size="21" font-weight="720">449</text>
+<text x="1329.0" y="589.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="1329.0" y="604.0" text-anchor="start" fill="white" font-size="12" font-weight="500">50% alt.</text>
+<rect x="1416.0" y="522.0" width="90.0" height="90.0" rx="7" fill="#458a80"/>
+<text x="1424.0" y="541.0" text-anchor="start" fill="white" font-size="13" font-weight="500">144 m</text>
+<text x="1424.0" y="569.0" text-anchor="start" fill="white" font-size="21" font-weight="720">859</text>
+<text x="1424.0" y="589.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="1424.0" y="604.0" text-anchor="start" fill="white" font-size="12" font-weight="500">55% alt.</text>
+<rect x="1511.0" y="522.0" width="90.0" height="90.0" rx="7" fill="#529289"/>
+<text x="1519.0" y="541.0" text-anchor="start" fill="white" font-size="13" font-weight="500">144 m</text>
+<text x="1519.0" y="569.0" text-anchor="start" fill="white" font-size="21" font-weight="720">508</text>
+<text x="1519.0" y="589.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="1519.0" y="604.0" text-anchor="start" fill="white" font-size="12" font-weight="500">7% alt.</text>
+<rect x="1606.0" y="522.0" width="90.0" height="90.0" rx="7" fill="#317d72"/>
+<text x="1614.0" y="541.0" text-anchor="start" fill="white" font-size="13" font-weight="500">144 m</text>
+<text x="1614.0" y="569.0" text-anchor="start" fill="white" font-size="21" font-weight="720">2.033</text>
+<text x="1614.0" y="589.0" text-anchor="start" fill="white" font-size="12" font-weight="500">21 ref.</text>
+<text x="1614.0" y="604.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0% alt.</text>
+<rect x="42.0" y="647.0" width="404.0" height="454.0" rx="14" fill="white"/>
+<text x="57.0" y="679.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="500">Nível 4   ·   ±18,432 km</text>
+<text x="57.0" y="701.0" text-anchor="start" fill="#485f67" font-size="15" font-weight="500">12 blocos  /  18.594 volumes</text>
+<rect x="55.0" y="716.0" width="90.0" height="90.0" rx="7" fill="#509188"/>
+<text x="63.0" y="735.0" text-anchor="start" fill="white" font-size="13" font-weight="500">288 m</text>
+<text x="63.0" y="763.0" text-anchor="start" fill="white" font-size="21" font-weight="720">538</text>
+<text x="63.0" y="783.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="63.0" y="798.0" text-anchor="start" fill="white" font-size="12" font-weight="500">29% alt.</text>
+<rect x="150.0" y="716.0" width="90.0" height="90.0" rx="7" fill="#2b796f"/>
+<text x="158.0" y="735.0" text-anchor="start" fill="white" font-size="13" font-weight="500">288 m</text>
+<text x="158.0" y="763.0" text-anchor="start" fill="white" font-size="21" font-weight="720">2.577</text>
+<text x="158.0" y="783.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="158.0" y="798.0" text-anchor="start" fill="white" font-size="12" font-weight="500">56% alt.</text>
+<rect x="245.0" y="716.0" width="90.0" height="90.0" rx="7" fill="#2a796e"/>
+<text x="253.0" y="735.0" text-anchor="start" fill="white" font-size="13" font-weight="500">288 m</text>
+<text x="253.0" y="763.0" text-anchor="start" fill="white" font-size="21" font-weight="720">2.727</text>
+<text x="253.0" y="783.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="253.0" y="798.0" text-anchor="start" fill="white" font-size="12" font-weight="500">55% alt.</text>
+<rect x="340.0" y="716.0" width="90.0" height="90.0" rx="7" fill="#2b796e"/>
+<text x="348.0" y="735.0" text-anchor="start" fill="white" font-size="13" font-weight="500">288 m</text>
+<text x="348.0" y="763.0" text-anchor="start" fill="white" font-size="21" font-weight="720">2.626</text>
+<text x="348.0" y="783.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="348.0" y="798.0" text-anchor="start" fill="white" font-size="12" font-weight="500">48% alt.</text>
+<rect x="55.0" y="811.0" width="90.0" height="90.0" rx="7" fill="#41877d"/>
+<text x="63.0" y="830.0" text-anchor="start" fill="white" font-size="13" font-weight="500">288 m</text>
+<text x="63.0" y="858.0" text-anchor="start" fill="white" font-size="21" font-weight="720">1.040</text>
+<text x="63.0" y="878.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="63.0" y="893.0" text-anchor="start" fill="white" font-size="12" font-weight="500">42% alt.</text>
+<rect x="340.0" y="811.0" width="90.0" height="90.0" rx="7" fill="#3f867c"/>
+<text x="348.0" y="830.0" text-anchor="start" fill="white" font-size="13" font-weight="500">288 m</text>
+<text x="348.0" y="858.0" text-anchor="start" fill="white" font-size="21" font-weight="720">1.116</text>
+<text x="348.0" y="878.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="348.0" y="893.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0% alt.</text>
+<rect x="55.0" y="906.0" width="90.0" height="90.0" rx="7" fill="#3a8379"/>
+<text x="63.0" y="925.0" text-anchor="start" fill="white" font-size="13" font-weight="500">288 m</text>
+<text x="63.0" y="953.0" text-anchor="start" fill="white" font-size="21" font-weight="720">1.365</text>
+<text x="63.0" y="973.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="63.0" y="988.0" text-anchor="start" fill="white" font-size="12" font-weight="500">51% alt.</text>
+<rect x="340.0" y="906.0" width="90.0" height="90.0" rx="7" fill="#29786d"/>
+<text x="348.0" y="925.0" text-anchor="start" fill="white" font-size="13" font-weight="500">288 m</text>
+<text x="348.0" y="953.0" text-anchor="start" fill="white" font-size="21" font-weight="720">2.777</text>
+<text x="348.0" y="973.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="348.0" y="988.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0% alt.</text>
+<rect x="55.0" y="1001.0" width="90.0" height="90.0" rx="7" fill="#5d9990"/>
+<text x="63.0" y="1020.0" text-anchor="start" fill="white" font-size="13" font-weight="500">288 m</text>
+<text x="63.0" y="1048.0" text-anchor="start" fill="white" font-size="21" font-weight="720">317</text>
+<text x="63.0" y="1068.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="63.0" y="1083.0" text-anchor="start" fill="white" font-size="12" font-weight="500">37% alt.</text>
+<rect x="150.0" y="1001.0" width="90.0" height="90.0" rx="7" fill="#3a8378"/>
+<text x="158.0" y="1020.0" text-anchor="start" fill="white" font-size="13" font-weight="500">288 m</text>
+<text x="158.0" y="1048.0" text-anchor="start" fill="white" font-size="21" font-weight="720">1.399</text>
+<text x="158.0" y="1068.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="158.0" y="1083.0" text-anchor="start" fill="white" font-size="12" font-weight="500">33% alt.</text>
+<rect x="245.0" y="1001.0" width="90.0" height="90.0" rx="7" fill="#358075"/>
+<text x="253.0" y="1020.0" text-anchor="start" fill="white" font-size="13" font-weight="500">288 m</text>
+<text x="253.0" y="1048.0" text-anchor="start" fill="white" font-size="21" font-weight="720">1.715</text>
+<text x="253.0" y="1068.0" text-anchor="start" fill="white" font-size="12" font-weight="500">5 ref.</text>
+<text x="253.0" y="1083.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0% alt.</text>
+<rect x="340.0" y="1001.0" width="90.0" height="90.0" rx="7" fill="#58968c"/>
+<text x="348.0" y="1020.0" text-anchor="start" fill="white" font-size="13" font-weight="500">288 m</text>
+<text x="348.0" y="1048.0" text-anchor="start" fill="white" font-size="21" font-weight="720">397</text>
+<text x="348.0" y="1068.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0 ref.</text>
+<text x="348.0" y="1083.0" text-anchor="start" fill="white" font-size="12" font-weight="500">0% alt.</text>
+<rect x="464.0" y="647.0" width="404.0" height="454.0" rx="14" fill="white"/>
+<text x="479.0" y="679.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="500">Nível 5   ·   ±36,864 km</text>
+<text x="479.0" y="701.0" text-anchor="start" fill="#485f67" font-size="15" font-weight="500">12 blocos  /  70 volumes</text>
+<rect x="477.0" y="716.0" width="90.0" height="90.0" rx="7" fill="#d6e6e1"/>
+<text x="485.0" y="735.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">576 m</text>
+<text x="485.0" y="763.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">1</text>
+<text x="485.0" y="783.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="485.0" y="798.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0% alt.</text>
+<rect x="572.0" y="716.0" width="90.0" height="90.0" rx="7" fill="#d6e6e1"/>
+<text x="580.0" y="735.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">576 m</text>
+<text x="580.0" y="763.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">1</text>
+<text x="580.0" y="783.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="580.0" y="798.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0% alt.</text>
+<rect x="667.0" y="716.0" width="90.0" height="90.0" rx="7" fill="#bbd5cf"/>
+<text x="675.0" y="735.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">288 m</text>
+<text x="675.0" y="763.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">5</text>
+<text x="675.0" y="783.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="675.0" y="798.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0% alt.</text>
+<rect x="762.0" y="716.0" width="90.0" height="90.0" rx="7" fill="#ccdfda"/>
+<text x="770.0" y="735.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">144 m</text>
+<text x="770.0" y="763.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">2</text>
+<text x="770.0" y="783.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="770.0" y="798.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0% alt.</text>
+<rect x="477.0" y="811.0" width="90.0" height="90.0" rx="7" fill="#bbd5cf"/>
+<text x="485.0" y="830.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">576 m</text>
+<text x="485.0" y="858.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">5</text>
+<text x="485.0" y="878.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="485.0" y="893.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0% alt.</text>
+<rect x="762.0" y="811.0" width="90.0" height="90.0" rx="7" fill="#ccdfda"/>
+<text x="770.0" y="830.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">144 m</text>
+<text x="770.0" y="858.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">2</text>
+<text x="770.0" y="878.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="770.0" y="893.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0% alt.</text>
+<rect x="477.0" y="906.0" width="90.0" height="90.0" rx="7" fill="#b5d1cb"/>
+<text x="485.0" y="925.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">576 m</text>
+<text x="485.0" y="953.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">7</text>
+<text x="485.0" y="973.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">1 ref.</text>
+<text x="485.0" y="988.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0% alt.</text>
+<rect x="762.0" y="906.0" width="90.0" height="90.0" rx="7" fill="#ccdfda"/>
+<text x="770.0" y="925.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">144 m</text>
+<text x="770.0" y="953.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">2</text>
+<text x="770.0" y="973.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="770.0" y="988.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0% alt.</text>
+<rect x="477.0" y="1001.0" width="90.0" height="90.0" rx="7" fill="#d6e6e1"/>
+<text x="485.0" y="1020.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">576 m</text>
+<text x="485.0" y="1048.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">1</text>
+<text x="485.0" y="1068.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="485.0" y="1083.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0% alt.</text>
+<rect x="572.0" y="1001.0" width="90.0" height="90.0" rx="7" fill="#9dc1bb"/>
+<text x="580.0" y="1020.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">576 m</text>
+<text x="580.0" y="1048.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">21</text>
+<text x="580.0" y="1068.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">2 ref.</text>
+<text x="580.0" y="1083.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0% alt.</text>
+<rect x="667.0" y="1001.0" width="90.0" height="90.0" rx="7" fill="#9bc1ba"/>
+<text x="675.0" y="1020.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">288 m</text>
+<text x="675.0" y="1048.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">22</text>
+<text x="675.0" y="1068.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="675.0" y="1083.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0% alt.</text>
+<rect x="762.0" y="1001.0" width="90.0" height="90.0" rx="7" fill="#d6e6e1"/>
+<text x="770.0" y="1020.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">144 m</text>
+<text x="770.0" y="1048.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">1</text>
+<text x="770.0" y="1068.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="770.0" y="1083.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0% alt.</text>
+<rect x="886.0" y="647.0" width="404.0" height="454.0" rx="14" fill="white"/>
+<text x="901.0" y="679.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="500">Nível 6   ·   ±73,728 km</text>
+<text x="901.0" y="701.0" text-anchor="start" fill="#485f67" font-size="15" font-weight="500">12 blocos  /  210 volumes</text>
+<rect x="899.0" y="716.0" width="90.0" height="90.0" rx="7" fill="#d6e6e1"/>
+<text x="907.0" y="735.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">1152 m</text>
+<text x="907.0" y="763.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">1</text>
+<text x="907.0" y="783.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="907.0" y="798.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0% alt.</text>
+<rect x="994.0" y="716.0" width="90.0" height="90.0" rx="7" fill="#8cb7b0"/>
+<text x="1002.0" y="735.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">576 m</text>
+<text x="1002.0" y="763.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">43</text>
+<text x="1002.0" y="783.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">8 ref.</text>
+<text x="1002.0" y="798.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0% alt.</text>
+<rect x="1089.0" y="716.0" width="90.0" height="90.0" rx="7" fill="#a4c6c0"/>
+<text x="1097.0" y="735.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">288 m</text>
+<text x="1097.0" y="763.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">15</text>
+<text x="1097.0" y="783.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="1097.0" y="798.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0% alt.</text>
+<rect x="1184.0" y="716.0" width="90.0" height="90.0" rx="7" fill="#d6e6e1"/>
+<text x="1192.0" y="735.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">288 m</text>
+<text x="1192.0" y="763.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">1</text>
+<text x="1192.0" y="783.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="1192.0" y="798.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0% alt.</text>
+<rect x="899.0" y="811.0" width="90.0" height="90.0" rx="7" fill="#86b3ac"/>
+<text x="907.0" y="830.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">1152 m</text>
+<text x="907.0" y="858.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">55</text>
+<text x="907.0" y="878.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">6 ref.</text>
+<text x="907.0" y="893.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0% alt.</text>
+<rect x="1184.0" y="811.0" width="90.0" height="90.0" rx="7" fill="#a4c6c0"/>
+<text x="1192.0" y="830.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">288 m</text>
+<text x="1192.0" y="858.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">15</text>
+<text x="1192.0" y="878.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="1192.0" y="893.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0% alt.</text>
+<rect x="899.0" y="906.0" width="90.0" height="90.0" rx="7" fill="#b5d1cb"/>
+<text x="907.0" y="925.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">1152 m</text>
+<text x="907.0" y="953.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">7</text>
+<text x="907.0" y="973.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="907.0" y="988.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0% alt.</text>
+<rect x="1184.0" y="906.0" width="90.0" height="90.0" rx="7" fill="#c0d8d2"/>
+<text x="1192.0" y="925.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">288 m</text>
+<text x="1192.0" y="953.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">4</text>
+<text x="1192.0" y="973.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="1192.0" y="988.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0% alt.</text>
+<rect x="899.0" y="1001.0" width="90.0" height="90.0" rx="7" fill="#b8d3cd"/>
+<text x="907.0" y="1020.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">1152 m</text>
+<text x="907.0" y="1048.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">6</text>
+<text x="907.0" y="1068.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="907.0" y="1083.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0% alt.</text>
+<rect x="994.0" y="1001.0" width="90.0" height="90.0" rx="7" fill="#96bdb6"/>
+<text x="1002.0" y="1020.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">576 m</text>
+<text x="1002.0" y="1048.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">28</text>
+<text x="1002.0" y="1068.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="1002.0" y="1083.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0% alt.</text>
+<rect x="1089.0" y="1001.0" width="90.0" height="90.0" rx="7" fill="#91bab3"/>
+<text x="1097.0" y="1020.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">288 m</text>
+<text x="1097.0" y="1048.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">34</text>
+<text x="1097.0" y="1068.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="1097.0" y="1083.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0% alt.</text>
+<rect x="1184.0" y="1001.0" width="90.0" height="90.0" rx="7" fill="#d6e6e1"/>
+<text x="1192.0" y="1020.0" text-anchor="start" fill="#122f3d" font-size="13" font-weight="500">288 m</text>
+<text x="1192.0" y="1048.0" text-anchor="start" fill="#122f3d" font-size="21" font-weight="720">1</text>
+<text x="1192.0" y="1068.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0 ref.</text>
+<text x="1192.0" y="1083.0" text-anchor="start" fill="#122f3d" font-size="12" font-weight="500">0% alt.</text>
+<rect x="1308.0" y="647.0" width="404.0" height="454.0" rx="14" fill="#122f3d"/>
+<text x="1331.0" y="693.0" text-anchor="start" fill="white" font-size="23" font-weight="720">Como ler cada bloco</text>
+<text x="1331.0" y="752.0" text-anchor="start" fill="#b8ead8" font-size="19" font-weight="660">18 a 1.152 m</text>
+<text x="1331.0" y="776.0" text-anchor="start" fill="white" font-size="15" font-weight="430">Espaçamento entre amostras da malha</text>
+<text x="1331.0" y="821.0" text-anchor="start" fill="#b8ead8" font-size="19" font-weight="660">70.692 volumes</text>
+<text x="1331.0" y="845.0" text-anchor="start" fill="white" font-size="15" font-weight="430">Número em destaque por bloco</text>
+<text x="1331.0" y="890.0" text-anchor="start" fill="#b8ead8" font-size="19" font-weight="660">45 ref.</text>
+<text x="1331.0" y="914.0" text-anchor="start" fill="white" font-size="15" font-weight="430">Altura declarada ou pavimentos</text>
+<text x="1331.0" y="959.0" text-anchor="start" fill="#b8ead8" font-size="19" font-weight="660">38.806 alt.</text>
+<text x="1331.0" y="983.0" text-anchor="start" fill="white" font-size="15" font-weight="430">Estimativas por imagem, em percentual</text>
+<text x="1331.0" y="1028.0" text-anchor="start" fill="#b8ead8" font-size="19" font-weight="660">31.841 por tipologia</text>
+<text x="1331.0" y="1052.0" text-anchor="start" fill="white" font-size="15" font-weight="430">Demais volumes, com menor confiança</text>
+<text x="44.0" y="1151.0" text-anchor="start" fill="#122f3d" font-size="18" font-weight="500">As bordas de níveis diferentes usam amostras comuns. O tamanho físico do bloco dobra a cada nível. O recorte visual termina fora do raio de 70 km.</text>
+<text x="44.0" y="1187.0" text-anchor="start" fill="#485f67" font-size="17" font-weight="500">As contagens excluem o cadastro local. Ausência de volume na malha distante não significa ausência de ocupação no terreno.</text>
+</svg>

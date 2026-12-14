@@ -67,7 +67,7 @@ export const PavilionGroundInterfaces = memo(function PavilionGroundInterfaces({
   }, [layout]);
   useEffect(() => () => { geometry.slabs?.dispose(); geometry.rails?.dispose(); }, [geometry]);
   return <group name="pavilion-ground-interfaces" raycast={NO_RAYCAST} dispose={null}>
-    {geometry.slabs && <mesh geometry={geometry.slabs} material={materials.platform} receiveShadow raycast={NO_RAYCAST} />}
-    {!cutaway && geometry.rails && <mesh geometry={geometry.rails} material={materials.metal} raycast={NO_RAYCAST} />}
+    {geometry.slabs && <mesh name="pavilion-finish:threshold" geometry={geometry.slabs} material={materials.platform} receiveShadow raycast={NO_RAYCAST} />}
+    {!cutaway && geometry.rails && <mesh name="pavilion-finish:handrail" geometry={geometry.rails} material={materials.metal} raycast={NO_RAYCAST} />}
   </group>;
 });

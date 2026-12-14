@@ -1,0 +1,194 @@
+[
+  {
+    "id": "asphalt_track",
+    "periodM": 2.0,
+    "channel": "Diffuse",
+    "size": 858925,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_track/asphalt_track_diff_1k.jpg",
+    "md5": "92e0682878c39430e521cce235ac1f75"
+  },
+  {
+    "id": "asphalt_track",
+    "periodM": 2.0,
+    "channel": "nor_gl",
+    "size": 832851,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_track/asphalt_track_nor_gl_1k.jpg",
+    "md5": "d61d8e22e24ea0e44873b9c9c97d4e0c"
+  },
+  {
+    "id": "asphalt_track",
+    "periodM": 2.0,
+    "channel": "Rough",
+    "size": 459197,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_track/asphalt_track_rough_1k.jpg",
+    "md5": "c57f7b3a42ebfaf58e44c0ccc83326c3"
+  },
+  {
+    "id": "concrete_pavement",
+    "periodM": 1.8,
+    "channel": "Diffuse",
+    "size": 926197,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_pavement/concrete_pavement_diff_1k.jpg",
+    "md5": "b7a0d071a3406d55a1c3e9a73a06df03"
+  },
+  {
+    "id": "concrete_pavement",
+    "periodM": 1.8,
+    "channel": "nor_gl",
+    "size": 1184345,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_pavement/concrete_pavement_nor_gl_1k.jpg",
+    "md5": "025a1d4e910cf3e5b3d63ada43a791d8"
+  },
+  {
+    "id": "concrete_pavement",
+    "periodM": 1.8,
+    "channel": "Rough",
+    "size": 475799,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_pavement/concrete_pavement_rough_1k.jpg",
+    "md5": "e5a0fc9831bad12c7b3779179aa706f7"
+  },
+  {
+    "id": "grass_ground",
+    "periodM": 2.51,
+    "channel": "Diffuse",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_ground/grass_ground_diff_1k.jpg",
+    "md5": "299047258586c762735b7284d3c662c3",
+    "size": 876584
+  },
+  {
+    "id": "grass_ground",
+    "periodM": 2.51,
+    "channel": "nor_gl",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_ground/grass_ground_nor_gl_1k.jpg",
+    "md5": "d518c5b2af6f2c0297bc807b351f511f",
+    "size": 1310516
+  },
+  {
+    "id": "grass_ground",
+    "periodM": 2.51,
+    "channel": "Rough",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_ground/grass_ground_rough_1k.jpg",
+    "md5": "2e6afca246cf6b80bdb53f46fe7e5ce5",
+    "size": 328190
+  },
+  {
+    "id": "bark_brown_02",
+    "periodM": 1.0,
+    "channel": "Diffuse",
+    "size": 659592,
+    "md5": "6669cca520594bdca19f94084984ab72",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_02/bark_brown_02_diff_1k.jpg"
+  },
+  {
+    "id": "bark_brown_02",
+    "periodM": 1.0,
+    "channel": "nor_gl",
+    "size": 1015623,
+    "md5": "1cad3fe0349a44df2d4d1c2859c79920",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_02/bark_brown_02_nor_gl_1k.jpg"
+  },
+  {
+    "id": "bark_brown_02",
+    "periodM": 1.0,
+    "channel": "Rough",
+    "size": 337946,
+    "md5": "bbcde696e5b9418cdcb2abe638965417",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_02/bark_brown_02_rough_1k.jpg"
+  },
+  {
+    "id": "plastered_wall",
+    "periodM": 2.0,
+    "channel": "Diffuse",
+    "size": 617080,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plastered_wall/plastered_wall_diff_1k.jpg",
+    "md5": "9f64cd14ded4938e64ab6c6bb3de3c19"
+  },
+  {
+    "id": "plastered_wall",
+    "periodM": 2.0,
+    "channel": "nor_gl",
+    "size": 1072153,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plastered_wall/plastered_wall_nor_gl_1k.jpg",
+    "md5": "e3e00c5d9a589621bf3cc541d9fb7d81"
+  },
+  {
+    "id": "plastered_wall",
+    "periodM": 2.0,
+    "channel": "Rough",
+    "size": 387134,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plastered_wall/plastered_wall_rough_1k.jpg",
+    "md5": "5c5f8e9c43bf183b45274575a7eac318"
+  },
+  {
+    "id": "clay_roof_tiles_02",
+    "periodM": 2.5,
+    "channel": "Diffuse",
+    "size": 903929,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_roof_tiles_02/clay_roof_tiles_02_diff_1k.jpg",
+    "md5": "43c45fa3ac4c68ffb28aa813cec32608"
+  },
+  {
+    "id": "clay_roof_tiles_02",
+    "periodM": 2.5,
+    "channel": "nor_gl",
+    "size": 990101,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_roof_tiles_02/clay_roof_tiles_02_nor_gl_1k.jpg",
+    "md5": "9e24ddc6fbf048291f8e24bfb1f16e6d"
+  },
+  {
+    "id": "clay_roof_tiles_02",
+    "periodM": 2.5,
+    "channel": "Rough",
+    "size": 341520,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_roof_tiles_02/clay_roof_tiles_02_rough_1k.jpg",
+    "md5": "f26a67aa20fbdcb7b70b85ccf4153245"
+  },
+  {
+    "id": "corrugated_iron_03",
+    "periodM": 2.0,
+    "channel": "Diffuse",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/corrugated_iron_03/corrugated_iron_03_diff_1k.jpg",
+    "md5": "e066ab142176aee5e974f86c0463c02c",
+    "size": 479372
+  },
+  {
+    "id": "corrugated_iron_03",
+    "periodM": 2.0,
+    "channel": "nor_gl",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/corrugated_iron_03/corrugated_iron_03_nor_gl_1k.jpg",
+    "md5": "0e32aa6a9b361b237c0faf236f0cbdec",
+    "size": 524530
+  },
+  {
+    "id": "corrugated_iron_03",
+    "periodM": 2.0,
+    "channel": "Rough",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/corrugated_iron_03/corrugated_iron_03_rough_1k.jpg",
+    "md5": "0cb4f4bf7150b8c3de6e67cb3ce78978",
+    "size": 175319
+  },
+  {
+    "id": "red_brick",
+    "periodM": 1.4,
+    "channel": "Diffuse",
+    "size": 766044,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_brick/red_brick_diff_1k.jpg",
+    "md5": "269e69449755abd1ede473e634b670e7"
+  },
+  {
+    "id": "red_brick",
+    "periodM": 1.4,
+    "channel": "nor_gl",
+    "size": 1052038,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_brick/red_brick_nor_gl_1k.jpg",
+    "md5": "3a49f27fb909b2db794f60bf1ce6659f"
+  },
+  {
+    "id": "red_brick",
+    "periodM": 1.4,
+    "channel": "Rough",
+    "size": 178614,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_brick/red_brick_rough_1k.jpg",
+    "md5": "7ffbf7a7d2e0cff0a9c5f8848f9fada2"
+  }
+]

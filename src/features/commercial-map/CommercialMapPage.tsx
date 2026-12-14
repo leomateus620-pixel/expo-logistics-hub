@@ -1,3 +1,5 @@
+import { MapSourceCredit } from './components/panels/UltraQuality';
+import { UltraSession, createUltraSession } from './state/parkSession';
 import { useMapSelection } from '@/features/fenasoja-ai/host';
 import { OrderDocumentsContext } from './dashboard/salesOrders/OrderDocumentsContext';
 import type { TimelineView } from './timeline/timelineCamera';
@@ -336,6 +338,8 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
   const mapScopeKey = president ? presidentSceneKey(president) : scope.mode === 'commission'
     ? `commission:${scope.commissionId}:${scope.segmentId}`
     : 'full-map';
+  const ultra = useMemo(() => !isCommissionScope && webglAvailable && import.meta.env.VITE_MAP_ULTRA_REALISTIC !== 'false'
+    ? createUltraSession() : null, [isCommissionScope, webglAvailable, mapScopeKey, user?.id, mapQuery.data?.project.id]);
   const lunarLaunchActive = lunarLaunchPhase !== 'idle';
   const lunarCinematicUiActive = lunarLaunchActive || lunarLaunchReturning;
   const christmasPhase = useChristmasSession((state) => state.phase);
@@ -935,6 +939,7 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
   const presidentDetails = president && selectedEntity ? <PresidentMapDetails owner={president} entity={selectedEntity} lot={selectedLot}
     revision={data.revision} locate={handleDashboardViewLot} childrenLots={foodChildren.size ? scopedData.lots.filter(lot => foodChildren.has(lot.entityId)) : undefined} /> : null;
   return (
+    <UltraSession.Provider value={ultra}>
     <OrderDocumentsContext.Provider value={recoveredSalesAvailable && permissions.canManageContracts && !dashboardOpen
       ? orderId => openRecoveredOrder(orderId, 'contracts') : null}>
     <MapLotDeepLink lotId={activeScopeKey === mapScopeKey && (!isCommissionScope || activeSegmentId === lockedSegmentId) ? searchParams.get('lote') : null} lots={scopedData.lots} onOpen={handleDashboardViewLot}
@@ -1045,10 +1050,7 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
               </Suspense>
               <VisitOverlay headquartersInterior={interiorKind === 'fenasoja-headquarters'} />
               {soyHarvestAvailable && <SoyHarvestOverlay />}
-              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer"
-                style={{position:'absolute',right:8,bottom:8,zIndex:5,fontSize:10,padding:'2px 5px',borderRadius:3,background:'#f5f7efdd',color:'#384b42'}}>
-                Entorno © OpenStreetMap
-              </a>
+              <MapSourceCredit />
               <div
                 className="commercial-map-lunar-launch-hud"
                 data-phase={lunarLaunchPhase}
@@ -1287,5 +1289,6 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
       </div>
     </section>
     </OrderDocumentsContext.Provider>
+    </UltraSession.Provider>
   );
 }

@@ -229,6 +229,8 @@ import { RoadInfrastructure } from './RoadInfrastructure';
 import { StrategicLandmarkMesh, StrategicLandmarkSelectionShaderWarmup } from './StrategicLandmarks';
 import { CommercialMapInteriorShaderWarmup } from './CommercialMapInteriorShaderWarmup';
 import { TechnicalValidationOverlay } from './TechnicalValidationOverlay';
+import { useUltraRequest } from '../../state/parkSession';
+import { UltraParkBridge } from './UltraParkBridge';
 import { CommercialTreeLayer } from './CommercialTreeLayer';
 import { createInternalLeafAtlas } from '../../utils/internalTreeVisuals';
 import { CommercialElectricalInfrastructureLayer } from './CommercialElectricalInfrastructureLayer';
@@ -2548,6 +2550,7 @@ function CameraRig({
   const resizeRefitTimer = useRef<number | null>(null);
   const pendingResizeRefit = useRef(false);
   const preserveManualView = useRef(false);
+  const horizonShift = useRef(0);
   const resizeRefitSuppressedUntil = useRef(0);
   const resizeRefitView = useRef<() => void>(() => undefined);
   const suppressNextDetailsRefit = useRef(false);
@@ -2820,6 +2823,7 @@ function CameraRig({
       || performance.now() - visitRestoredAt.current < 300) return;
     if (replayRef.current && source !== 'timeline') return;
     if ((source === 'viewport-limits' || source === 'safety-limits') && performance.now() - replayRestoreAt.current < COMMERCIAL_MAP_MANUAL_NAVIGATION_REFIT_SUPPRESSION_MS) return;
+    if (source !== 'park-horizon' && source !== 'panel-layout') horizonShift.current = 0;
     if (source !== 'panel-layout') clampQueuedCameraPose(minDistance, maxDistance, clampTarget);
     const controls = controlsRef.current;
     if (publicPolicy && !initialized.current && camera instanceof THREE.PerspectiveCamera) {
@@ -3508,6 +3512,37 @@ function CameraRig({
     startCameraMove,
   ]);
 
+  const { session: ultraSession, ticket: ultraTicket } = useUltraRequest();
+  useLayoutEffect(() => {
+    if (!ultraSession || !ultraTicket || publicPolicy || interiorEntity || hydrologicalModeActive || replay) return;
+    ultraSession.orient = (direction, shift) => {
+      // Optical shift raises the skyline without expanding the park's
+      // orbit radius or tilting/scaling the land independently of the lens.
+      horizonShift.current = shift;
+      const distance = controlsMaximumDistance * .985;
+      targetLookAt.current.set(0, .52, 0);
+      targetPosition.current.set(...direction).normalize().multiplyScalar(distance).add(targetLookAt.current);
+      startCameraMove(controlsMinimumDistance, controlsMaximumDistance, true,
+        { fov: 38, near: Math.max(.05, distance / 1600), far: cameraFarPlane, zoom: 1, viewOffset: { x: 0, y: shift } },
+        'park-horizon', window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+      // The closing layers panel may reframe the lens, never replace this
+      // explicit bearing with the previously selected overview preset.
+      preserveManualView.current = true;
+    };
+    return () => { ultraSession.orient = undefined; };
+  }, [ultraSession, ultraTicket, publicPolicy, interiorEntity, hydrologicalModeActive, replay,
+    controlsMaximumDistance, controlsMinimumDistance, cameraFarPlane, startCameraMove]);
+
+  useLayoutEffect(() => {
+    if (ultraTicket || !horizonShift.current || !(camera instanceof THREE.PerspectiveCamera)) return;
+    horizonShift.current = 0;
+    const lens = contextualCameraViewOffset(size.width, size.height, readContextualViewportInsets(gl.domElement));
+    const transition = cameraTransition.current;
+    if (transition.active) transition.toLens.viewOffset = lens;
+    else applyContextualCameraViewOffset(camera, size.width, size.height, lens);
+    invalidate();
+  }, [ultraTicket, camera, gl, size.width, size.height, invalidate]);
+
   // Inspeção de venda: enquadra as geometrias reais (lotes externos + pavilhões)
   // pelo mesmo voo único do CameraRig; um novo pedido substitui o anterior.
   const saleFrameSequence = useSaleInspectionStore((state) => state.frameSequence);
@@ -3611,10 +3646,11 @@ function CameraRig({
     if (preserveManualView.current) {
       if (!(camera instanceof THREE.PerspectiveCamera)) return;
       const viewOffset = contextualCameraViewOffset(size.width, size.height, readContextualViewportInsets(gl.domElement));
+      if (horizonShift.current) viewOffset.y = horizonShift.current;
       const transition = cameraTransition.current;
       // The exterior dock often finishes resizing before the return flight.
       // Reframe its destination lens without freezing an intermediate orbit.
-      if (transition.active && transition.source === 'interior-return') {
+      if (transition.active && (transition.source === 'interior-return' || transition.source === 'park-horizon')) {
         transition.toLens.viewOffset = viewOffset;
         return;
       }
@@ -5928,6 +5964,14 @@ export const CommercialParkScene = memo(function Scene({
         reducedGraphics={reducedGraphics}
         adaptiveQualityTier={renderQualityTier}
         nightMode={nightAtmosphereActive}
+      />}
+      {!publicPolicy && !publicPavilion && <UltraParkBridge
+        exterior={exteriorVisible && !interiorEntity && !hydrologicalModeActive}
+        treesVisible={treesVisible && !salesPresentationActive}
+        leafAtlas={parkLeafAtlas}
+        trees={presentedSceneTrees}
+        surfaces={treeSurfaceEntities}
+        tier={renderQualityTier}
       />}
       {christmasEnabled && !publicPolicy && <ChristmasLayer
         entities={entities}

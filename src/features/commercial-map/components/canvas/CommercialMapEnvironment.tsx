@@ -1937,6 +1937,7 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
         ]}
       />
       <mesh
+        name="commercial-map-ground-plane"
         ref={outerGroundRef}
         rotation={[-Math.PI / 2, 0, 0]}
         position={[extent.centerX, COMMERCIAL_MAP_GROUND_ELEVATION, extent.centerZ]}

@@ -66,6 +66,9 @@ exports.install = async (context, tables = {}, { network = false } = {}) => {
     )
       response = 0;
     else if (["financial_can", "ai_workers_can_access"].includes(table)) response = false;
+    else if (target.pathname.endsWith("/rest/v1/rpc/get_lot_contract_history") && method === "POST")
+      response = { saleId: null, orderId: null, saleReference: null, canUpload: false, documentsAccessible: false,
+        canViewHistory: false, contracts: [], history: [] };
     else if (table === "gastro_context") response = null;
     else if (table === "commercial-sale-logo-urls") response = { logos: {} };
     else if (table === "workers-routines" && command === "snapshot") {

@@ -48,6 +48,8 @@ self.addEventListener('fetch', (event) => {
   // Never intercept Supabase / cross-origin APIs
   if (url.hostname.includes('supabase')) return;
   if (url.origin !== self.location.origin) return;
+  // Opt-in map derivatives use the HTTP cache and a verified, versioned manifest.
+  if (url.pathname.startsWith('/maps/ultra-realistic/')) return;
 
   // Navigation: network-first with 3s timeout, no HTML cache fallback
   if (req.mode === 'navigate') {
