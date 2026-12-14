@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="768" height="448" viewBox="0 0 768 448">
+  <title>Colheita no noroeste</title>
+  <desc>Composição original para o acabamento ilustrativo da empena do Centro Administrativo. Lavouras, soja, araucárias e o rio ao amanhecer.</desc>
+  <defs>
+    <path id="leaf" d="M0 0Q15 -55 86 -31Q64 19 0 0Z" fill="#437d71" stroke="#e1d6ad" stroke-width="3"/>
+    <g id="folha">
+      <use xlink:href="#leaf"/>
+      <path d="M0 0Q37 -17 74 -27M26 -11L42 -28M43 -17L52 -9" stroke="#e3d8ac" stroke-width="2" fill="none"/>
+    </g>
+    <g id="soja">
+      <path d="M0 0Q17 -4 20 18Q39 18 40 37Q55 42 54 56Q73 78 68 99Q59 84 36 74Q12 60 5 38Q-5 17 0 0" fill="#d7a140" stroke="#81563c" stroke-width="3"/>
+      <path d="M3 4Q1 45 59 82" fill="none" stroke="#f8dc83" stroke-width="5"/>
+      <g fill="#edc263"><circle cx="15" cy="22" r="7"/><circle cx="30" cy="40" r="8"/><circle cx="46" cy="59" r="8"/></g>
+    </g>
+    <g id="araucaria">
+      <path d="M-5 1L-2 -134L2 -133L6 2" fill="#493f49"/>
+      <path d="M0 -80Q-47 -81 -53 -115 M0 -89Q45 -91 45 -136 M0 -108Q-31 -110 -30 -149 M0 -115Q28 -121 30 -154" stroke="#493f49" stroke-width="5" fill="none"/>
+      <path d="M-68 -114Q-79 -132 -56 -129Q-42 -146 -23 -132L-14 -119L12 -126Q43 -161 64 -138L58 -123L26 -113L-17 -106L-37 -110L-46 -101ZM-45 -139Q-51 -159 -26 -160Q-14 -178 14 -162Q47 -166 48 -147L24 -142L5 -127L-19 -134Z" fill="#2c6866"/>
+      <path d="M-50 -147Q-23 -165 17 -154M-66 -115Q-36 -128 -23 -116M25 -128Q39 -145 60 -133" fill="none" stroke="#94a071" stroke-width="6"/>
+    </g>
+    <path id="sulco" d="M415 242Q543 280 768 298" fill="none" stroke="#efd497" stroke-width="4"/>
+    <path id="ave" d="M0 0Q19 -7 30 5Q37 -10 58 -14Q36 -5 32 12Q21 1 0 0Z" fill="#54525d"/>
+  </defs>
+  <rect width="768" height="448" fill="#86b6ca"/>
+  <path d="M-20 18Q202 131 416 39Q529 -10 785 19V0H-20" fill="#76a7c2"/>
+  <circle cx="398" cy="120" r="108" fill="#f1d3a1"/>
+  <circle cx="398" cy="120" r="91" fill="#df8554"/>
+  <circle cx="398" cy="120" r="80" fill="#efb94d"/>
+  <path d="M0 106Q30 89 85 90Q99 73 123 81Q139 24 197 68Q237 52 251 84Q285 79 353 106M465 80Q492 61 531 65Q557 32 582 46Q622 19 648 54Q661 43 714 80" fill="#eddbbe"/>
+  <path d="M149 91H292M515 69H666M225 124H472M357 103H507M287 112H370" fill="none" stroke="#f3d4a4" stroke-width="5"/>
+  <use xlink:href="#ave" transform="translate(203,51) rotate(6)"/>
+  <use xlink:href="#ave" transform="translate(256,34) scale(.56)"/>
+  <use xlink:href="#ave" transform="translate(285,57) scale(.67)"/>
+  <path d="M0 126Q83 105 154 147Q273 92 387 173Q533 102 626 153Q721 93 768 108V303H0" fill="#6f828f"/>
+  <path d="M0 173Q76 141 146 175Q261 115 395 175Q434 154 523 155Q601 121 768 177V319H0" fill="#a9796f"/>
+  <path d="M-5 139Q91 135 248 203Q414 138 580 185Q690 143 768 140V377H-5Z" fill="#7a965c"/>
+  <path d="M62 164L197 175L397 248L185 257Z" fill="#c99c4e"/>
+  <path d="M0 182Q141 176 248 216T585 200L797 189V450H0" fill="#bd6e4d"/>
+  <path d="M354 191Q459 148 634 195L768 162V298L410 242L423 207Z" fill="#c8ad60"/>
+  <path d="M600 183L768 165V289L662 281Z" fill="#809550"/>
+  <use xlink:href="#sulco" transform="translate(-10,-21)"/>
+  <use xlink:href="#sulco" transform="translate(-29,-14)"/>
+  <use xlink:href="#sulco"/>
+  <use xlink:href="#sulco" transform="translate(-20,10)"/>
+  <use xlink:href="#sulco" transform="translate(-30,23)"/>
+  <path d="M394 175C291 198 533 209 394 235C261 262 142 229 116 281C85 336 538 344 559 448H310C182 355 56 356 51 286C41 182 463 265 413 213C385 196 330 191 394 175Z" fill="#eedbaa"/>
+  <path d="M397 175C320 196 517 214 378 233C245 251 120 234 96 277C60 338 473 330 535 448H343C231 361 72 346 68 286C64 197 481 263 418 211C391 192 349 193 397 175" fill="#46839d"/>
+  <path d="M135 257Q189 232 343 237M104 303Q133 320 228 335M348 229L424 217" stroke="#91cfcc" stroke-width="5" fill="none"/>
+  <path d="M411 448Q484 307 768 305V448Z" fill="#537f65"/>
+  <path d="M492 448Q580 341 768 321M560 448Q614 376 768 338M653 448Q736 374 768 368" stroke="#a5ac64" fill="none" stroke-width="8"/>
+  <use xlink:href="#araucaria" transform="translate(615 226) scale(.63)"/>
+  <use xlink:href="#araucaria" transform="translate(700 273) scale(1.16)"/>
+  <path d="M79 452Q211 266 88 64M105 326L278 196M135 244L15 145M145 343L242 319" fill="none" stroke="#e8d8ab" stroke-width="11"/>
+  <path d="M79 452Q211 266 88 64M105 326L278 196M135 244L15 145M145 343L242 319" fill="none" stroke="#365754" stroke-width="5"/>
+  <use xlink:href="#folha" transform="translate(111 128) rotate(-98) scale(1.38)"/>
+  <use xlink:href="#folha" transform="translate(123 155) rotate(-40) scale(1.27)"/>
+  <use xlink:href="#folha" transform="translate(141 208) rotate(-5) scale(1.34)"/>
+  <use xlink:href="#folha" transform="translate(88 208) rotate(-135) scale(1.1)"/>
+  <use xlink:href="#folha" transform="translate(117 243) rotate(-169) scale(1.39)"/>
+  <use xlink:href="#folha" transform="translate(153 329) rotate(19) scale(1.75)"/>
+  <use xlink:href="#folha" transform="translate(105 402) rotate(45) scale(1.82)"/>
+  <use xlink:href="#folha" transform="translate(112 365) rotate(-109) scale(1.8)"/>
+  <use xlink:href="#folha" transform="translate(244 223) rotate(-25)"/>
+  <use xlink:href="#soja" transform="translate(119 165) rotate(58) scale(.74)"/>
+  <use xlink:href="#soja" transform="translate(174 278) rotate(44)"/>
+  <use xlink:href="#soja" transform="translate(201 253) rotate(17) scale(.93)"/>
+  <use xlink:href="#soja" transform="translate(221 240) rotate(-17) scale(.9)"/>
+  <use xlink:href="#soja" transform="translate(117 343) rotate(70) scale(1.32)"/>
+  <rect width="768" height="448" fill="#e7dbb7" opacity=".17"/>
+</svg>
