@@ -338,8 +338,12 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
   const mapScopeKey = president ? presidentSceneKey(president) : scope.mode === 'commission'
     ? `commission:${scope.commissionId}:${scope.segmentId}`
     : 'full-map';
-  const ultra = useMemo(() => !isCommissionScope && webglAvailable && import.meta.env.VITE_MAP_ULTRA_REALISTIC !== 'false'
-    ? createUltraSession() : null, [isCommissionScope, webglAvailable, mapScopeKey, user?.id, mapQuery.data?.project.id]);
+  // A request belongs to one open map. Never reuse it for another account,
+  // project or scoped view when the router keeps this component mounted.
+  const ultraScope = !isCommissionScope && webglAvailable && import.meta.env.VITE_MAP_ULTRA_REALISTIC !== 'false'
+    && mapQuery.data && (user?.id || isPreview)
+    ? JSON.stringify([mapScopeKey, user?.id, mapQuery.data.project.id]) : null;
+  const ultra = useMemo(() => ultraScope ? createUltraSession() : null, [ultraScope]);
   const lunarLaunchActive = lunarLaunchPhase !== 'idle';
   const lunarCinematicUiActive = lunarLaunchActive || lunarLaunchReturning;
   const christmasPhase = useChristmasSession((state) => state.phase);

@@ -207,7 +207,7 @@ def profile(terrain,water,out):
     orthometric = terrain.source.altitude(*geographic(x,z))
     horizons = []
     with (out/'cortes.csv').open('w',newline='') as f:
-        writer = csv.writer(f)
+        writer = csv.writer(f, lineterminator='\n')
         writer.writerow(['az_deg','r_m','GLO30_EGM08_m','source_enu_m','mesh_enu_m','river'])
         for i in range(0,360,30):
             for j in range(1,len(r),2):

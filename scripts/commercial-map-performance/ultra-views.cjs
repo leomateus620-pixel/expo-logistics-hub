@@ -57,7 +57,7 @@ const fronts = [
 ];
 async function pose(page, view) {
   const [name, position, target] = view;
-  await page.evaluate(({position, target}) => {
+  await page.evaluate(({position, target,shift}) => {
     const root = window.reviewRoot();
     if (!window.releasePose) {
       const store = root.scene.__r3f.root;
@@ -72,9 +72,13 @@ async function pose(page, view) {
     root.camera.fov = 38;
     root.camera.zoom = 1;
     root.camera.clearViewOffset();
+    if (shift) {
+      const {width,height}=root.size;
+      root.camera.setViewOffset(width,height,0,height*shift,width,height);
+    }
     root.camera.updateProjectionMatrix();
     root.invalidate(3);
-  }, { position, target });
+  }, { position, target, shift:view[3] });
   await page.waitForTimeout(name.startsWith('az-') ? 160 : 530);
 }
 async function layers(page) {
@@ -153,9 +157,17 @@ function circle(height,n) {
   const a=(n+29.804)*Math.PI/180;
   return ['az-'+height+'-'+n,[14.18,height,26.55],[14.18+12*Math.cos(a),height+12*tilt,26.55+12*Math.sin(a)]];
 }
-function azimuths() {
+// Additional orbit at the actual hard limit. Match the desktop river
+// preset's lens and pitch, keeping the same ground target all around.
+function limitOrbit(distance,n) {
+  const a=n*Math.PI/180+Math.atan2(.49705758,.86771756);
+  const radius=distance*Math.cos(.43);
+  return ['limite-'+n,[-radius*Math.cos(a),.52+distance*Math.sin(.43),-radius*Math.sin(a)],[0,.52,0],-.376];
+}
+function azimuths(maxDistance) {
   const list=[];
   for (const height of [.299,16,86]) for(let n=0;n<=360;n+=30) list.push(circle(height,n));
+  if(maxDistance) for(let n=0;n<=360;n+=30) list.push(limitOrbit(maxDistance,n));
   return list;
 }
 async function main() {
@@ -165,7 +177,10 @@ async function main() {
   const report={revision:process.env.MAP_QA_REVISION,profile,browser:browser.version(),errors,views:[]};
   try {
     if (profile==='ultra') await enter(page);
-    let list = process.env.RINGS ? [...views,...azimuths()] : views;
+    const maximum = await page.evaluate(()=>window.reviewRoot().controls.maxDistance);
+    assert(Number.isFinite(maximum) && maximum>0);
+    report.maximum=maximum;
+    let list = process.env.RINGS ? [...views,...azimuths(maximum)] : views;
     if (process.env.FRONTS) list=list.concat(fronts);
     if (process.env.SHOTS) list=list.filter(([name])=>new RegExp(process.env.SHOTS).test(name));
     for(const view of list) {
@@ -190,4 +205,4 @@ async function main() {
   }
 }
 if (require.main === module) main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={setup,views,fronts,circle,azimuths,pose,snapshot,layers,enter};
+module.exports={setup,views,fronts,circle,limitOrbit,azimuths,pose,snapshot,layers,enter};

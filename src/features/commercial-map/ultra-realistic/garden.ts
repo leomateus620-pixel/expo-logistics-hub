@@ -3,9 +3,8 @@ import {
   Quaternion, Vector3, type Texture,
 } from 'three';
 import { mergeBufferGeometries } from 'three-stdlib';
-import { createInternalAmbientMaterial } from '../components/canvas/ParkAccessEnvironmentLayer';
 import { pilotRandom } from '../utils/vegetationPilot';
-import { createInternalLeafLobe } from '../utils/internalTreeVisuals';
+import { createInternalAmbientMaterial, createInternalLeafLobe } from '../utils/internalTreeVisuals';
 
 // Same normalized local axes as RestaurantFrontageFurniture. The placement,
 // rotation, colour, visibility and stem count still belong to that component.
