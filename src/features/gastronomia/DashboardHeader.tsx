@@ -94,9 +94,9 @@ export function DashboardHeader({
             <h2>Período do painel</h2>
             <div className="gastro-period-modes">
               {[
-                { id: 'dia', label: 'Dia', Icon: CalendarDays },
-                { id: 'intervalo', label: 'Intervalo', Icon: CalendarRange },
-                { id: 'edicao', label: 'Edição', Icon: CalendarFold },
+                { id: 'dia' as const, label: 'Dia', Icon: CalendarDays },
+                { id: 'intervalo' as const, label: 'Intervalo', Icon: CalendarRange },
+                { id: 'edicao' as const, label: 'Edição', Icon: CalendarFold },
               ].map(({ id, label, Icon }) => (
                 <button type="button" key={id} aria-pressed={mode === id} onClick={() => setMode(id)}>
                   <Icon size={17} />
