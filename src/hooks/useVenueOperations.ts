@@ -422,7 +422,7 @@ async function fetchVenueAuditPage(
     nextCursor:
       entries.length === VENUE_AUDIT_PAGE_SIZE &&
       (nextCursor?.createdAt !== before?.createdAt ||
-        nextCursor.id !== before?.id)
+        nextCursor!.id !== before?.id)
         ? nextCursor
         : null,
   };

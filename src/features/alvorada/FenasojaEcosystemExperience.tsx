@@ -154,7 +154,7 @@ export function FenasojaEcosystemExperienceView({
       aria-modal="true"
       aria-label={ECOSYSTEM_DIALOG_LABEL}
     >
-      <div aria-hidden={navigation.view === 'memorial'} {...(navigation.view === 'memorial' ? { inert: '' } : {})}>
+      <div aria-hidden={navigation.view === 'memorial'} {...(navigation.view === 'memorial' ? { inert: true } : {})}>
       <OrganizationalEcosystem
         active={navigation.view === 'organization'}
         error={organizationalData.error}

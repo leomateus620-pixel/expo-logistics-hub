@@ -23,5 +23,5 @@ export const Route = createFileRoute("/areas/$slug/$token")({
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
-  component: AreaRoute,
+  component: () => <AreaRoute />,
 });

@@ -44,13 +44,13 @@ export function resolveGastronomyMarkerAnchor(entity: MapEntity, structure?: Map
 
   switch (resolveStrategicLandmarkKind(entity)) {
     case 'fenasoja-event-center': {
-      const { marker } = eventCenterArchitectureDimensions(eventCenterModelBounds(bounds, yaw), height);
+      const { marker } = eventCenterArchitectureDimensions(eventCenterModelBounds(bounds, yaw), height!);
       return onRoof(...marker);
     }
     case 'fenasoja-restaurant': {
       // The presentation has already merged C2 and C3. Use the hall ridge
       // on that combined footprint, behind the covered frontage.
-      const layout = createFenasojaRestaurantLayout(commercialPavilionModelBounds(bounds, yaw), height);
+      const layout = createFenasojaRestaurantLayout(commercialPavilionModelBounds(bounds, yaw), height!);
       return onRoof(0, layout.groundElevation + layout.ridgeHeight + 0.022, layout.bodyCenterZ);
     }
     case 'exporural-restaurant': {
@@ -60,24 +60,24 @@ export function resolveGastronomyMarkerAnchor(entity: MapEntity, structure?: Map
         + mainWallHeight + mainRoofRise + 0.028, 0);
     }
     case 'gastronomic-alameda': {
-      const { building, roof } = createGastronomicAlamedaLayout(fitRotatedStructureBounds(bounds, yaw), height);
+      const { building, roof } = createGastronomicAlamedaLayout(fitRotatedStructureBounds(bounds, yaw), height!);
       return onRoof(0, roof.ridgeY + 0.072, building.centerZ);
     }
     case 'mirante-pavilion': {
       // The covered platform begins beyond the north landing. The lateral
       // structure and the arena terrace have independent presentation geometry.
-      const { roof } = createMiranteLayout(bounds, height, MIRANTE_SITE_PROFILE);
+      const { roof } = createMiranteLayout(bounds, height!, MIRANTE_SITE_PROFILE);
       return onRoof(0, roof.ridgeY + 0.85 * roof.thickness, roof.centerZ);
     }
     case 'livestock-tent':
-      return onRoof(0, height + 0.0225, 0);
+      return onRoof(0, height! + 0.0225, 0);
     case 'crioulos-center': {
       const { roof } = resolveCrioulosArchitectureEnvelope();
       const [offsetX, offsetZ] = GATE_FOUR_DISTRICT_LAYOUT.crioulos.visualOffset;
       return onRoof(roof.center[0] + offsetX, roof.ridgeY, roof.center[1] + offsetZ);
     }
     case 'via-expressa': {
-      const layout = createViaExpressaLayout(viaExpressaModelBounds(bounds, yaw), height, false);
+      const layout = createViaExpressaLayout(viaExpressaModelBounds(bounds, yaw), height!, false);
       return onRoof(0, layout.height + layout.roofThickness * 0.68, layout.centerZ);
     }
     case 'chopp-truck': {

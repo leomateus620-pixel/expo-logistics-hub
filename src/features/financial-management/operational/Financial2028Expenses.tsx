@@ -44,7 +44,7 @@ export function Financial2028Expenses({ edition, focus }: { edition: FinancialEd
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   const shell = useRef<HTMLDivElement>(null);
   const group = useRef<ImperativePanelGroupHandle>(null);
-  const saveTimer = useRef<ReturnType<typeof setTimeout>>();
+  const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const latestLayout = useRef<number | null>(null);
   const ids = useId();
   useEffect(() => { setSide(focus); }, [focus]);

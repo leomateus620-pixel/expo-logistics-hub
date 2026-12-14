@@ -68,15 +68,18 @@ export function useNavigate(): NavigateFunction {
 
 export function useLocation() {
   const loc = tsLocation();
+  // The router reports the query with its leading "?"; react-router's `search` carries exactly one.
+  const query = (loc.searchStr ?? "").replace(/^\?/, "");
   return useMemo(
     () => ({
       pathname: loc.pathname,
-      search: loc.searchStr ? `?${loc.searchStr}` : "",
-      hash: loc.hash ?? "",
+      search: query ? `?${query}` : "",
+      // react-router reports the fragment with its "#".
+      hash: loc.hash ? `#${loc.hash.replace(/^#/, "")}` : "",
       state: (loc.state ?? null) as unknown,
-      key: loc.pathname + (loc.searchStr ?? ""),
+      key: loc.pathname + (query ? `?${query}` : ""),
     }),
-    [loc.pathname, loc.searchStr, loc.hash, loc.state],
+    [loc.pathname, query, loc.hash, loc.state],
   );
 }
 

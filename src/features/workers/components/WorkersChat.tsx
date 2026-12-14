@@ -30,7 +30,7 @@ type BrowserRecognition = { lang: string; continuous: boolean; interimResults: b
 
 function MessageBubble({ message, streaming, onRetry, onEdit, conversationId, onRefreshCommercial, commercialActionsDisabled }: { message: WorkerChatMessage; streaming: boolean; onRetry?: (requestId: string) => void; onEdit?: (requestId: string) => void; conversationId?: string | null; onRefreshCommercial?: (snapshotId: string) => void; commercialActionsDisabled?: boolean }) {
   const reducedMotion = useReducedMotion();
-  const [copied, setCopied] = useState(false); const timer = useRef<ReturnType<typeof setTimeout>>();
+  const [copied, setCopied] = useState(false); const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   const worker = getWorker(message.workerId) ?? getWorker('agenda')!;
   const hasStructuredSources = /^```fenasoja-response\r?\n/.test(message.content.trimStart());

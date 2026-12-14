@@ -69,7 +69,7 @@ export function LateralDistrictQaScene() {
   const { camera, gl, invalidate, scene, size } = useThree();
   const controls = useThree((state) => state.controls) as OrbitControls | null;
   const sweep = useRef<{ started: number; frames: number[]; scheduler: number[]; valid: boolean; observed?: boolean; finished?: boolean } | null>(null);
-  const schedulerFrame = useRef<number>();
+  const schedulerFrame = useRef<number>(undefined);
   const hidden = useRef(false);
   const captureRequested = useRef(false);
   const heldMirantePose = useRef<{ position: Vector3; target: Vector3 } | null>(null);
@@ -126,7 +126,7 @@ export function LateralDistrictQaScene() {
           target: new Vector3(mirante.minX + 0.4, terrace.y + 0.28, mirante.minZ + 0.2),
         },
       };
-      const mirantePose = miranteViews[view];
+      const mirantePose = (miranteViews as Record<string, (typeof miranteViews)[keyof typeof miranteViews] | undefined>)[view];
       // Registered avenue interval: world x[-47,13], exterior z[28,44].
       const center = mirantePose ? mirantePose.target : new Vector3(-17, 0.1, 35.5);
       const portrait = size.height > size.width;

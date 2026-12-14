@@ -14,5 +14,5 @@ export const Route = createFileRoute("/q/$code")({
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
-  component: PublicParkQrRoute,
+  component: () => <PublicParkQrRoute />,
 });

@@ -56,7 +56,7 @@ describe('agenda presentation helpers', () => {
     const dashboard = buildDashboard(FIXTURE_EVENTS, 6, FIXTURE_TODAY);
     const next = getNextEvent(FIXTURE_EVENTS, FIXTURE_TODAY);
     expect(dashboard.nextEvent?.id).toBe(next?.id);
-    expect(next?.date >= FIXTURE_TODAY).toBe(true);
+    expect(next!.date! >= FIXTURE_TODAY).toBe(true);
     expect(dashboard.documents).toBe(6);
     expect(dashboard.upcoming + dashboard.completed).toBeLessThanOrEqual(FIXTURE_EVENTS.length);
   });

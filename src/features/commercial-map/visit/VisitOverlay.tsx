@@ -20,14 +20,14 @@ function VisitRecoveryControls() {
 }
 
 class VisitOverlayBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
+  override state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
-  componentDidCatch(error: Error) {
+  override componentDidCatch(error: Error) {
     console.error('Visit controls failed', error);
     if (document.pointerLockElement) document.exitPointerLock?.();
     useVisitStore.setState({ error: 'Não foi possível carregar os controles da visita. Use Sair para restaurar a vista anterior.' });
   }
-  render() { return this.state.failed ? <VisitRecoveryControls /> : this.props.children; }
+  override render() { return this.state.failed ? <VisitRecoveryControls /> : this.props.children; }
 }
 
 /** Boundary resets per visit without replacing the map, renderer or controls. */

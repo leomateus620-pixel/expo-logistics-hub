@@ -10,10 +10,10 @@ import './soy-visit.css';
 
 const VenueScene = lazy(() => import('./VenueScene'));
 class SceneBoundary extends Component<{ children: ReactNode; onError: (message: string) => void }, { failed: boolean }> {
-  state = { failed: false };
+  override state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
-  componentDidCatch(error: Error) { this.props.onError(error.message); }
-  render() { return this.state.failed ? null : this.props.children; }
+  override componentDidCatch(error: Error) { this.props.onError(error.message); }
+  override render() { return this.state.failed ? null : this.props.children; }
 }
 
 export default function SoySummitVisitPage() {

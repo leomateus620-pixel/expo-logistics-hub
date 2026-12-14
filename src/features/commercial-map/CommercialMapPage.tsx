@@ -206,9 +206,9 @@ function withPersistedCamera(
     ...segment,
     camera: {
       direction: direction.map(Number) as [number, number, number],
-      padding: Number(camera.padding),
-      minDistanceRatio: Number(camera.minDistanceRatio),
-      maxDistanceRatio: Number(camera.maxDistanceRatio),
+      padding: Number(camera!.padding),
+      minDistanceRatio: Number(camera!.minDistanceRatio),
+      maxDistanceRatio: Number(camera!.maxDistanceRatio),
     },
   } satisfies CommercialMapSegmentDefinition;
 }
@@ -952,7 +952,7 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
       {!replay && <CommercialMapHeaderTools
         weatherOwner={user && permissions.canView && !isCommissionScope && data.project.id === TIMELINE_PROJECT && !(selectedEntity && (activePanel === 'details' || activePanel === 'details-layers')) && !saleResolution ? user.id : undefined}
         onStartTimeline={canReplay && rendererStatusForChristmas === 'ready' ? () => setTimeline({
-          owner: user!.id, session: createReplaySession(timelineViewReader.current?.()),
+          owner: user!.id, session: createReplaySession(timelineViewReader.current?.() ?? undefined),
         }) : undefined}
         publicLinksAvailable={permissions.canViewMapAnalytics}
         managementActions={managementActions}

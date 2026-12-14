@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { BrowserRouter } from "@/lib/app-router";
+import { BrowserRouter } from '@/lib/app-router-testing';
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { storeRpc } from "../api/store";
 import { PurchasesPage, purchasesPath } from "./PurchasesPage";

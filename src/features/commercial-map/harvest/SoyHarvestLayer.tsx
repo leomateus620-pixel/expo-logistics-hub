@@ -10,10 +10,10 @@ const loadRuntime = () => runtime ??= import('./SoyHarvestExperience').catch(err
   throw Object.assign(new Error('Falha local ao carregar a demonstração de soja.'), { cause: error });
 });
 class LocalBoundary extends Component<{children: ReactNode}, {failed:boolean}> {
-  state={failed:false};
+  override state={failed:false};
   static getDerivedStateFromError() { return {failed:true}; }
-  componentDidCatch() { useSoyHarvestStore.getState().fail('Não foi possível preparar o ciclo. Tente novamente.'); }
-  render() { return this.state.failed ? null : this.props.children; }
+  override componentDidCatch() { useSoyHarvestStore.getState().fail('Não foi possível preparar o ciclo. Tente novamente.'); }
+  override render() { return this.state.failed ? null : this.props.children; }
 }
 
 /** The chunk is requested only when a user has explicitly started this session.

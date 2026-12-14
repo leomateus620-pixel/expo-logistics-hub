@@ -1,5 +1,5 @@
 // AUTO-GENERATED from canonical TypeScript declarations. Do not edit.
-// Source inputs + generator SHA256: 53b6cf9cf9349a3f28f4d9791e4bfaaf06888a7a567dae4c4ee3b0ccfe0a6330
+// Source inputs + generator SHA256: c78c819a32d9203170ec391ba8783208bb1720e64043fd8729a09e52c6779ebd
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import type { z } from 'zod';

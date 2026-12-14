@@ -64,7 +64,7 @@ export function closestPointOnSegment(
 export function nearestPointOnPolygonBoundary(
   point: SpatialPoint,
   polygon: readonly SpatialPoint[],
-) {
+): { point: SpatialPoint; segmentIndex: number; distance: number } | null {
   if (polygon.length === 0) return null;
   let nearest: { point: SpatialPoint; segmentIndex: number; distance: number } | null = null;
   polygon.forEach((start, segmentIndex) => {

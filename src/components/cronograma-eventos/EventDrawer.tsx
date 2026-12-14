@@ -82,7 +82,7 @@ interface EventDrawerProps {
   startInEdit?: boolean;
   canManage?: boolean;
   canDelete?: boolean;
-  returnFocusRef?: RefObject<HTMLElement>;
+  returnFocusRef?: RefObject<HTMLElement | null>;
   history?: CronogramaHistoryEntry[];
   historyLoading?: boolean;
   historyError?: unknown;

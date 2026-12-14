@@ -73,7 +73,7 @@ export async function loadBeverageReport(project: string, from?: string, to?: st
   const limit = 250;
   let asOf: string | null = null;
   for (let offset=0; ; offset+=limit) {
-    const page = await rpc<{rows:BeverageRow[];as_of:string}>('gastro_beverage_rollup',{
+    const page: {rows:BeverageRow[];as_of:string} = await rpc<{rows:BeverageRow[];as_of:string}>('gastro_beverage_rollup',{
       p_project:project,p_from:from||null,p_to:to||null,p_offset:offset,p_limit:limit,p_as_of:asOf,
     });
     result.push(...page.rows);

@@ -168,7 +168,7 @@ export function TimelineBoard({
                       </span>
                     </button>
                     <div className={cn('grid gap-2 overflow-hidden transition-opacity duration-200', open ? 'max-h-[900px] opacity-100' : 'max-h-0 opacity-0')}>
-                      {monthEvents.map((event) => (
+                      {monthEvents.map((event: (typeof dated)[number]) => (
                         <TimelineItem key={event.id} event={event} onOpen={onOpen} />
                       ))}
                     </div>

@@ -4,5 +4,5 @@ import { parkShareHead } from "@/features/commercial-map/public/park/parkShareMe
 
 export const Route = createFileRoute("/parque-completo")({
   head: () => parkShareHead(),
-  component: PublicParkRoute,
+  component: () => <PublicParkRoute />,
 });

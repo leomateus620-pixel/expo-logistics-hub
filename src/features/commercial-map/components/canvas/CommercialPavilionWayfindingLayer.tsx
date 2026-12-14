@@ -130,7 +130,7 @@ function PavilionAccessTooltip({
   hint,
 }: {
   id: string;
-  anchorRef: RefObject<HTMLButtonElement>;
+  anchorRef: RefObject<HTMLButtonElement | null>;
   label: string;
   hint?: string;
 }) {

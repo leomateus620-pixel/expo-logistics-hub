@@ -1,0 +1,214 @@
+{
+ "functions": [
+  {
+   "name": "admin-reset-password",
+   "classification": "unknown",
+   "signal": "sem chamadas em src/ e sem assinatura",
+   "outcome": "left"
+  },
+  {
+   "name": "agenda-meeting-control",
+   "classification": "internal-only",
+   "signal": "chamada em AgendaMeetingEdgeClient.ts; compartilha _shared/agenda-meeting com o worker agendado",
+   "outcome": "left"
+  },
+  {
+   "name": "agenda-meeting-export",
+   "classification": "internal-only (custom response)",
+   "signal": "chamada em AgendaMeetingEdgeClient.ts; devolve PDF/DOCX binário",
+   "outcome": "left"
+  },
+  {
+   "name": "agenda-meeting-transcribe-segment",
+   "classification": "internal-only (custom response)",
+   "signal": "chamada em AgendaMeetingEdgeClient.ts; recebe áudio binário",
+   "outcome": "left"
+  },
+  {
+   "name": "agenda-meeting-worker",
+   "classification": "cron target",
+   "signal": "referenciada em supabase/migrations (agendamento)",
+   "outcome": "left"
+  },
+  {
+   "name": "auth-email-hook",
+   "classification": "webhook receiver",
+   "signal": "verifica assinatura (@lovable.dev/webhooks-js)",
+   "outcome": "left"
+  },
+  {
+   "name": "commercial-sale-logo-urls",
+   "classification": "unknown",
+   "signal": "chamada em saleLogo.ts, mas URL também citada em docs/scripts e usada sem login por links públicos",
+   "outcome": "left"
+  },
+  {
+   "name": "create-user",
+   "classification": "internal-only",
+   "signal": "chamada em TeamPage.tsx",
+   "outcome": "left"
+  },
+  {
+   "name": "estimate-return",
+   "classification": "internal-only",
+   "signal": "chamada em 3 arquivos de src/",
+   "outcome": "left"
+  },
+  {
+   "name": "event-assignment-push",
+   "classification": "unknown",
+   "signal": "sem chamadas em src/; verify_jwt=false (chamada servidor-a-servidor)",
+   "outcome": "left"
+  },
+  {
+   "name": "event-reminders",
+   "classification": "cron target",
+   "signal": "sem chamadas em src/; job a cada minuto criado no banco (sem migração)",
+   "outcome": "left"
+  },
+  {
+   "name": "fenasoja-ai",
+   "classification": "unknown",
+   "signal": "chamada em src/, mas URL fixa citada em 8 docs/scripts e implantada pelo fluxo externo",
+   "outcome": "left"
+  },
+  {
+   "name": "google-calendar-oauth-callback",
+   "classification": "webhook receiver",
+   "signal": "URL de retorno registrada no Google OAuth",
+   "outcome": "left"
+  },
+  {
+   "name": "google-calendar-oauth",
+   "classification": "internal-only",
+   "signal": "chamada em 2 arquivos de src/; par do callback",
+   "outcome": "left"
+  },
+  {
+   "name": "google-sync-worker",
+   "classification": "cron target",
+   "signal": "referenciada em supabase/migrations (agendamento) e por outras funções",
+   "outcome": "left"
+  },
+  {
+   "name": "handle-email-suppression",
+   "classification": "webhook receiver",
+   "signal": "verifica assinatura (@lovable.dev/webhooks-js)",
+   "outcome": "left"
+  },
+  {
+   "name": "handle-email-unsubscribe",
+   "classification": "internal-only",
+   "signal": "chamada em UnsubscribePage.tsx",
+   "outcome": "left"
+  },
+  {
+   "name": "mcp",
+   "classification": "MCP server",
+   "signal": "importa @lovable.dev/mcp-js",
+   "outcome": "left"
+  },
+  {
+   "name": "next-events-feed",
+   "classification": "internal-only",
+   "signal": "chamada em UpcomingEventsBell.tsx",
+   "outcome": "left"
+  },
+  {
+   "name": "park-weather-worker",
+   "classification": "cron target",
+   "signal": "referenciada em supabase/migrations (agendamento)",
+   "outcome": "left"
+  },
+  {
+   "name": "places-autocomplete",
+   "classification": "internal-only",
+   "signal": "chamada em 2 arquivos de src/",
+   "outcome": "left"
+  },
+  {
+   "name": "preview-transactional-email",
+   "classification": "unknown",
+   "signal": "sem chamadas em src/",
+   "outcome": "left"
+  },
+  {
+   "name": "process-email-queue",
+   "classification": "cron target",
+   "signal": "fila de e-mails processada por agendamento no banco",
+   "outcome": "left"
+  },
+  {
+   "name": "provision-fenasoja-users",
+   "classification": "unknown",
+   "signal": "sem chamadas em src/",
+   "outcome": "left"
+  },
+  {
+   "name": "provision-presidentes-2028",
+   "classification": "unknown",
+   "signal": "sem chamadas em src/",
+   "outcome": "left"
+  },
+  {
+   "name": "security-audit-selfcheck",
+   "classification": "internal-only",
+   "signal": "chamada em SettingsPage.tsx",
+   "outcome": "left"
+  },
+  {
+   "name": "send-push-notification",
+   "classification": "unknown",
+   "signal": "chamada por outras funções (event-reminders, event-assignment-push, venueNotifications)",
+   "outcome": "left"
+  },
+  {
+   "name": "send-transactional-email",
+   "classification": "unknown",
+   "signal": "chamada por event-reminders",
+   "outcome": "left"
+  },
+  {
+   "name": "team-avatar",
+   "classification": "Deno-only dependency",
+   "signal": "npm:@imagemagick/magick-wasm via runtime Deno",
+   "outcome": "left"
+  },
+  {
+   "name": "transport-lifecycle",
+   "classification": "internal-only",
+   "signal": "chamada em useTransports.ts e useVehicleUsage.ts",
+   "outcome": "left"
+  },
+  {
+   "name": "weather-service",
+   "classification": "internal-only",
+   "signal": "chamada em 2 hooks de src/",
+   "outcome": "left"
+  },
+  {
+   "name": "workers-actions",
+   "classification": "unknown",
+   "signal": "chamada em src/, mas URL citada em 40 pontos de docs/scripts",
+   "outcome": "left"
+  },
+  {
+   "name": "workers-commercial-reports",
+   "classification": "cron target",
+   "signal": "referenciada em supabase/migrations (agendamento)",
+   "outcome": "left"
+  },
+  {
+   "name": "workers-orchestrator",
+   "classification": "unknown",
+   "signal": "chamada em src/, mas URL citada em docs/scripts",
+   "outcome": "left"
+  },
+  {
+   "name": "workers-routines",
+   "classification": "unknown",
+   "signal": "chamada em src/, mas URL citada em 56 pontos de docs/scripts",
+   "outcome": "left"
+  }
+ ]
+}

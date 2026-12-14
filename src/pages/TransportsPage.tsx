@@ -1313,7 +1313,7 @@ setReturnForm({ inicio_em: '', voo_numero: '', voo_checkin: '', horario_saida: '
             onOpenChange={(v) => { setOdometerOpen(v); if (!v) setOdometerCtx(null); }}
             transport={t}
             vehicle={v}
-            driverName={drv?.nome_exibicao}
+            driverName={drv?.nome_exibicao ?? undefined}
             estimatedKm={estKm}
             isReturnFlow={!!odometerCtx?.isReturnFlow}
             isPending={update.isPending || completeReturn.isPending}

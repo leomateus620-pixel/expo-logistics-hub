@@ -65,7 +65,7 @@ export function buildExporuralArchitecture(
     ['wall', 'platform', 'white', 'dark', 'glass', 'metal', 'roof', 'trim'].map(
       (k) => [k, []],
     ),
-  ) as Record<C4Finish, C4Part[]>;
+  ) as unknown as Record<C4Finish, C4Part[]>;
   const cutRoof: C4Part[] = [];
   const thickness = s * 0.018;
   const add = (

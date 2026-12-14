@@ -18,7 +18,7 @@ const HEAD = { y: 1.274, rx: .375, ry: .381, rz: .317 };
 const NO_PICK = () => undefined;
 const UP = new Vector3(0, 1, 0);
 const colors = Object.keys(PALETTE) as Color[];
-const parts = (): Parts => Object.fromEntries(colors.map(color => [color, []])) as Parts;
+const parts = (): Parts => Object.fromEntries(colors.map(color => [color, []])) as unknown as Parts;
 
 function sphere(p: Parts, color: Color, xyz: [number, number, number], size: [number, number, number], turn = 0, segments = 18) {
   const g = new SphereGeometry(1, segments, 12);

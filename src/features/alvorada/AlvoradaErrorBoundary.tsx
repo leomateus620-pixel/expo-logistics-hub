@@ -15,20 +15,20 @@ export class AlvoradaErrorBoundary extends Component<
   AlvoradaErrorBoundaryProps,
   AlvoradaErrorBoundaryState
 > {
-  state: AlvoradaErrorBoundaryState = { failed: false };
+  override state: AlvoradaErrorBoundaryState = { failed: false };
 
   static getDerivedStateFromError() {
     return { failed: true };
   }
 
-  componentDidCatch(error: Error, info: ErrorInfo) {
+  override componentDidCatch(error: Error, info: ErrorInfo) {
     this.props.onError();
     if (import.meta.env.DEV) {
       console.warn('A experiência Alvorada ativou o fallback WebGL.', error, info.componentStack);
     }
   }
 
-  render() {
+  override render() {
     return this.state.failed ? this.props.fallback : this.props.children;
   }
 }

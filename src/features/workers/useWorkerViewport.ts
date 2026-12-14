@@ -1,7 +1,7 @@
 import { useLayoutEffect, type RefObject } from 'react';
 
 /** The outer page/sheet owns viewport geometry; messages only flex inside it. */
-export function useWorkerViewport(ref: RefObject<HTMLElement>, enabled = true, ownerSelector?: string, lockDocument = false) {
+export function useWorkerViewport(ref: RefObject<HTMLElement | null>, enabled = true, ownerSelector?: string, lockDocument = false) {
   useLayoutEffect(() => {
     if (!enabled || !ref.current) return;
     const owner = ownerSelector ? ref.current.closest<HTMLElement>(ownerSelector) : ref.current;

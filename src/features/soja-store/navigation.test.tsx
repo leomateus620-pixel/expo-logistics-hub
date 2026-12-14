@@ -1,7 +1,8 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { useState } from 'react';
-import { MemoryRouter, Route, Routes } from '@/lib/app-router';
+import { Route, Routes } from '@/lib/app-router';
+import { MemoryRouter } from '@/lib/app-router-testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildWorkspaceNavigation, resolveWorkspaceSection, WORKSPACE_SECTION_PATHS } from '@/features/commission-agenda/lib/workspace-navigation';
 import { buildSojaStoreMenu, SOJA_STORE_SECTION_PATHS, SOJA_STORE_WORKSPACE_PATHS } from './navigation';

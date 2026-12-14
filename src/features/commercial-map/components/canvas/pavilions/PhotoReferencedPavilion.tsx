@@ -97,7 +97,7 @@ export const PhotoReferencedPavilion = memo(function PhotoReferencedPavilion({ l
   useEffect(() => () => unitBoxGeometry.dispose(), [unitBoxGeometry]);
   useEffect(() => () => triangles.forEach(item => item.geometry.dispose()), [triangles]);
   if (!architecture) return null;
-  const materialFor = (key: PavilionArchitectureMaterial) => materials[key] ?? materials.wall;
+  const materialFor = (key: PavilionArchitectureMaterial) => (materials as unknown as Record<string, typeof materials.wall | undefined>)[key] ?? materials.wall;
   return <group name={`architecture-2026:${layout.publicIdentifier}`} dispose={null}>
     {!cutaway && <>
       {(Object.entries(architecture.batches) as [PavilionArchitectureMaterial, PavilionArchitectureInstance[]][]).map(([key, items]) => (

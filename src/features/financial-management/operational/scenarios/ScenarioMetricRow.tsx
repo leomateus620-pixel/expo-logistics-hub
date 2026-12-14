@@ -24,7 +24,7 @@ export function ScenarioInfo({
   hover?: boolean;
 }) {
   const [open, setOpen] = useState(false),
-    timer = useRef<ReturnType<typeof setTimeout>>();
+    timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const enter = () => {
     clearTimeout(timer.current);
     setOpen(true);

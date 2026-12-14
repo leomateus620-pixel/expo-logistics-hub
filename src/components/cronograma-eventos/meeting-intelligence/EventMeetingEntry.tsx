@@ -73,7 +73,7 @@ function EventSessionStatus({ context, otherCapture }: { context: AgendaMeetingC
 export function EventMeetingEntry({ context, onOpen, entryRef }: {
   context: AgendaMeetingContext;
   onOpen: () => void;
-  entryRef: RefObject<HTMLButtonElement>;
+  entryRef: RefObject<HTMLButtonElement | null>;
 }) {
   const capture = useOptionalMeetingCapture();
   const available = Boolean(context.persistedEvent && context.orgId && context.eventId);

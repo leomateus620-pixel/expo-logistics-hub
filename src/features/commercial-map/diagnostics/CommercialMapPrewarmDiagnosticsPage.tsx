@@ -13,7 +13,7 @@ declare global {
  * Explicit fixture override: no authentication, permission or network SLA claim. */
 export default function CommercialMapPrewarmDiagnosticsPage() {
   const queryClient = useQueryClient();
-  const controller = useRef<ReturnType<typeof createCommercialMapPrewarm>>();
+  const controller = useRef<ReturnType<typeof createCommercialMapPrewarm>>(undefined);
   const policy = new URLSearchParams(window.location.search).get('policy') ?? 'idle';
   const quality = new URLSearchParams(window.location.search).get('qualityQa');
   const qualityQuery = quality && ['LOW', 'MEDIUM', 'HIGH', 'ULTRA'].includes(quality) ? `&qualityQa=${quality}` : '';

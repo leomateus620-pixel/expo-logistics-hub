@@ -60,7 +60,7 @@ export function ProductFormDialog({ product, scope, queryKey, onClose, onSaved }
 
   const serverMessage = (command.error as { message?: string } | null)?.message ?? "";
   const duplicateCode = /DUPLICATE_SKU|DUPLICATE_BARCODE/i.test(serverMessage);
-  const stale = !!product && product.version > version;
+  const stale = !!product && product.version > version!;
   const locked = command.isPending || command.isUncertain;
   const fieldId = (name: string) => `${formId}-${name}`;
 

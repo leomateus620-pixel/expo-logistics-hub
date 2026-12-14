@@ -131,7 +131,7 @@ export function useCommercialMap(scope: CommercialMapQueryScope = FULL_COMMERCIA
   const identity = JSON.stringify(options.queryKey); // internal comparison only
   const bootStartedAt = getCommercialMapBootSnapshot().startedAt;
   const routeData = useRef<{ identity: string; client: typeof queryClient; bootStartedAt: number;
-    observation: ReturnType<typeof createCommercialMapRouteDataObservation> }>();
+    observation: ReturnType<typeof createCommercialMapRouteDataObservation> }>(undefined);
   if (options.enabled && (routeData.current?.identity !== identity || routeData.current.client !== queryClient
     || routeData.current.bootStartedAt !== bootStartedAt)) {
     routeData.current = { identity, client: queryClient, bootStartedAt, observation: createCommercialMapRouteDataObservation(

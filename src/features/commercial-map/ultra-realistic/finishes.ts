@@ -502,8 +502,8 @@ function finish(source: Material, kind: number | undefined, highway: boolean, te
   if (shared) {
     material.map = material.normalMap = material.roughnessMap = material.bumpMap = null;
     if (ceramic) {
-      delete material.defines.USE_UV;
-      material.defines.STANDARD = '';
+      delete material.defines!.USE_UV;
+      material.defines!.STANDARD = '';
     }
     key = 'physical-atlas';
   }
@@ -665,7 +665,7 @@ export function parkFinishes(scene: Scene, textures: Surfaces, light: RegionalLi
   // The photographed B12 facade is loaded by the original distance trigger.
   // Observe that single subtree without initiating its download or polling.
   const watched = new Set<Mesh['parent']>();
-  function watch(node:Mesh['parent']) {
+  function watch(node:Mesh['parent']|undefined) {
     if (!node || watched.has(node)) return;
     watched.add(node);
     node.addEventListener('childadded',markDirty);

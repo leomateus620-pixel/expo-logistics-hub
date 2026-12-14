@@ -68,7 +68,7 @@ const FenasojaCountdownCompact = memo(function FenasojaCountdownCompact({
       data-concealed={concealed || undefined}
       aria-labelledby="portal-official-countdown-title"
       aria-hidden={concealed || undefined}
-      {...(concealed ? ({ inert: '' } as Record<string, string>) : {})}
+      {...(concealed ? ({ inert: true }) : {})}
     >
       <div className="portal-official-countdown__intro">
         <span className="portal-official-countdown__spark" aria-hidden="true">
@@ -127,8 +127,8 @@ const FenasojaCountdownCompact = memo(function FenasojaCountdownCompact({
 export const OfficialCountdownCompact = memo(function OfficialCountdownCompact(props: OfficialCountdownCompactProps) {
   const [soy, setSoy] = useState(false);
   return <div className="portal-event-switcher" data-event={soy ? 'soy' : 'fenasoja'}
-    {...(props.concealed ? { 'aria-hidden': true, inert: '' } as Record<string, unknown> : {})}>
-    <div style={{ display: 'contents' }} {...(soy ? { 'aria-hidden': true, inert: '' } as Record<string, unknown> : {})}>
+    {...(props.concealed ? { 'aria-hidden': true, inert: true } : {})}>
+    <div style={{ display: 'contents' }} {...(soy ? { 'aria-hidden': true, inert: true } : {})}>
       <FenasojaCountdownCompact {...props} />
     </div>
     {soy && <div className="portal-event-switcher__soy"><SoySummitCountdown compact /></div>}

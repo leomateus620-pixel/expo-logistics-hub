@@ -1,10 +1,12 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import {
+  ClientOnly,
   HeadContent,
   Outlet,
   Scripts,
   createRootRouteWithContext,
+  type ErrorComponentProps,
   useRouter,
   useRouterState,
 } from "@tanstack/react-router";
@@ -27,12 +29,9 @@ const PARK_FRAME_PATH = "/comissoes/gastronomia/maquete-3d";
 const bootFallbackCss =
   "@keyframes fenasoja-spin{to{transform:rotate(360deg)}}" +
   "@media(prefers-reduced-motion:reduce){#boot-fallback [role=status]{animation:none;border-top-color:#F9C121}}" +
-  "#root:not(:empty)~#boot-fallback{display:none}";
+  "html[data-app-ready] #boot-fallback{display:none!important}";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  // The app is an authenticated, WebGL-heavy client application: the server sends the document
-  // head (titles and link previews per address) and the browser renders the interface.
-  ssr: false,
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -247,10 +246,26 @@ function PublicMapOutlet() {
   return known ? <Outlet /> : <InvalidLink />;
 }
 
+/**
+ * The server sends the document head of each address (titles and link previews); the interface
+ * itself is an authenticated, WebGL-heavy application rendered only in the browser.
+ */
 function RootComponent() {
+  return (
+    <ClientOnly fallback={null}>
+      <BrowserApplication />
+    </ClientOnly>
+  );
+}
+
+function BrowserApplication() {
   const { queryClient } = Route.useRouteContext();
   const [entry] = useState(resolveEntry);
   useStaleBundleRecovery();
+  useLayoutEffect(() => {
+    // The interface is mounted: retire the loading indicator sent with the document.
+    document.documentElement.setAttribute("data-app-ready", "");
+  }, []);
   useEffect(() => {
     if (entry.kind === "redirect") window.location.replace(entry.to);
   }, [entry]);
@@ -293,7 +308,7 @@ function NotFoundFallback() {
   );
 }
 
-function RootError({ error, reset }: { error: Error; reset: () => void }) {
+function RootError({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   useEffect(() => {
     console.error(error);

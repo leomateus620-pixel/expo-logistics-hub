@@ -182,7 +182,7 @@ export function BudgetDialog({ edition, budget, open, onOpenChange, usedCommissi
   return (
     <DialogForm open={open} onOpenChange={onOpenChange} context="Orçamento por comissão" title={budget ? 'Editar orçamento' : 'Novo orçamento de comissão'}
       description="O valor planejado é a soma das linhas; aqui você define o teto e o responsável." pending={save.isPending} error={save.error}
-      validate={() => !budget && !commissionId ? { 'fin-commission': 'Escolha a comissão.' } : {}}
+      validate={(): Record<string, string> => !budget && !commissionId ? { 'fin-commission': 'Escolha a comissão.' } : {}}
       onSubmit={() => save.mutate({
         entity: 'budget', expectedVersion: budget?.version ?? null, reason: reason || null,
         payload: budget

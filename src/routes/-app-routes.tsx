@@ -14,7 +14,7 @@ import PushPermissionPrompt from '@/components/notifications/PushPermissionPromp
 import { Toaster as Sonner } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useQueryClient } from '@tanstack/react-query';
-import { BrowserRouter, Navigate, Outlet, Route, Routes, useParams, useLocation } from 'react-router-dom';
+import { Navigate, Outlet, Route, RouteBase, Routes, useParams, useLocation } from '@/lib/app-router';
 import { AuthProvider } from '@/contexts/AuthProvider';
 import { MeetingCaptureProvider } from '@/features/agenda-meeting-intelligence/provider/MeetingCaptureProvider';
 import { useOptionalMeetingCapture } from '@/features/agenda-meeting-intelligence/provider/meetingCaptureContext';

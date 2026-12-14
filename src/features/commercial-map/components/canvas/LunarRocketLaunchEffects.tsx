@@ -769,7 +769,7 @@ export function LunarRocketLaunchRig({
       lastTap.current = null;
       return;
     }
-    trySetPointerCapture(event.target, event.nativeEvent.pointerId);
+    trySetPointerCapture(event.target!, event.nativeEvent.pointerId);
     tapDown.current = {
       pointerId: event.nativeEvent.pointerId,
       timeMs: event.nativeEvent.timeStamp,
@@ -781,7 +781,7 @@ export function LunarRocketLaunchRig({
   const handlePointerUp = (event: ThreeEvent<PointerEvent>) => {
     if (event.nativeEvent.pointerType !== 'touch') return;
     lastTouchInteractionAt.current = event.nativeEvent.timeStamp;
-    tryReleasePointerCapture(event.target, event.nativeEvent.pointerId);
+    tryReleasePointerCapture(event.target!, event.nativeEvent.pointerId);
     const down = tapDown.current;
     tapDown.current = null;
     if (!down || down.pointerId !== event.nativeEvent.pointerId) return;
@@ -885,7 +885,7 @@ export function LunarRocketLaunchRig({
           onPointerUp={handlePointerUp}
           onPointerCancel={(event) => {
             lastTouchInteractionAt.current = event.nativeEvent.timeStamp;
-            tryReleasePointerCapture(event.target, event.nativeEvent.pointerId);
+            tryReleasePointerCapture(event.target!, event.nativeEvent.pointerId);
             activeTouchPointers.current.delete(event.nativeEvent.pointerId);
             tapDown.current = null;
             lastTap.current = null;

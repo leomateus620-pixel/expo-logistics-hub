@@ -142,7 +142,7 @@ export function hydrologicalNodeRenderKind(
  * park scale. Ordering between official diameters remains monotonic.
  */
 export function hydrologicalPipeRenderRadius(diameterMm: number | null | undefined) {
-  const safeDiameter = Number.isFinite(diameterMm) ? Math.max(0, diameterMm) : 0;
+  const safeDiameter = typeof diameterMm === 'number' && Number.isFinite(diameterMm) ? Math.max(0, diameterMm) : 0;
   return Math.min(0.108, Math.max(0.054, 0.039 + safeDiameter * 0.00076));
 }
 

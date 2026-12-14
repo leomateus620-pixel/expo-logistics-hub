@@ -6,13 +6,13 @@ import { SoyHarvestScene } from './SoyHarvestScene';
 import { registerSoyHarvestContextLoss } from './registerSoyHarvestContextLoss';
 
 class SoySceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
+  override state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
-  componentDidCatch(error: Error) {
+  override componentDidCatch(error: Error) {
     console.error('Soy harvest scene failed', error);
     useSoyHarvestStore.getState().fail('Não foi possível preparar a demonstração. O mapa continua disponível.');
   }
-  render() { return this.state.failed ? null : this.props.children; }
+  override render() { return this.state.failed ? null : this.props.children; }
 }
 
 function SoyHarvestRuntime() {

@@ -45,7 +45,7 @@ export function Financial2028RevenueComparison({ edition, focus }: { edition: Fi
   const [split] = useState(initialSplit);
   const shell = useRef<HTMLDivElement>(null);
   const group = useRef<ImperativePanelGroupHandle>(null);
-  const saveTimer = useRef<ReturnType<typeof setTimeout>>();
+  const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const latestLayout = useRef<number | null>(null);
   const ids = useId();
   useEffect(() => { setActive(focus); }, [focus]);

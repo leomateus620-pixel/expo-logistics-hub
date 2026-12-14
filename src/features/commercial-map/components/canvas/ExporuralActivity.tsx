@@ -21,7 +21,7 @@ export function ExporuralActivity({
   selected: boolean;
   reducedGraphics: boolean;
   kitchen: { x: number; z: number; floor: number; chimneyY: number };
-  roof: RefObject<THREE.Group>;
+  roof: RefObject<THREE.Group | null>;
   roofMaterial: THREE.MeshStandardMaterial;
 }) {
   const root = useRef<THREE.Group>(null),

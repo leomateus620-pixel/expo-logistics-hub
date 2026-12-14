@@ -65,10 +65,10 @@ function StillFrame({entities,points}:ScenePayload) {
 }
 
 class FrameBoundary extends Component<{children:ReactNode},{failed:boolean}> {
-  state={failed:false};
+  override state={failed:false};
   static getDerivedStateFromError(){return {failed:true}}
-  componentDidCatch(){send('unavailable')}
-  render(){return this.state.failed?null:this.props.children}
+  override componentDidCatch(){send('unavailable')}
+  override render(){return this.state.failed?null:this.props.children}
 }
 
 function FrameApp() {
@@ -106,7 +106,8 @@ function FrameApp() {
     window.addEventListener('pagehide',release);
   },[]);
   const appearance=useCommercialMapStore(state=>state.appearance);
-  const createRenderer=useCallback((canvas:HTMLCanvasElement)=>{
+  const createRenderer=useCallback((defaults:{canvas:unknown})=>{
+    const canvas=defaults.canvas as HTMLCanvasElement;
     const options={canvas,antialias:!constrained,alpha:false,powerPreference:'low-power' as const,preserveDrawingBuffer:true};
     try{return new THREE.WebGLRenderer(options)}
     catch(e){send('unavailable');throw e}

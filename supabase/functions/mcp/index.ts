@@ -3,10 +3,10 @@
 // supabase function: mcp
 // Bundled from src/lib/mcp/index.ts by @lovable.dev/mcp-js.
 // src/lib/mcp/index.ts
-import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.26.3";
 
 // src/lib/mcp/tools/list-events.ts
-import { defineTool } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { defineTool } from "npm:@lovable.dev/mcp-js@0.26.3";
 
 // src/lib/mcp/supabase.ts
 import { createClient } from "npm:@supabase/supabase-js@^2.96.0";
@@ -1307,49 +1307,6 @@ async function executeMcpReadTool(client, userId, name, input2) {
   return publicWorkerToolResult(await executeWorkerTool(name, input2, ctx));
 }
 
-// src/lib/workers/inventory.ts
-var workerReadSourceInventory = Object.freeze({ tables: Object.freeze(READ_TABLES), rpcs: Object.freeze(READ_RPCS) });
-var futureWorkerWriteInventory = Object.freeze([
-  { worker: "agenda", rpc: "cronograma_save_event", capability: "cronograma_eventos_write", enabled: false },
-  { worker: "agenda", rpc: "cronograma_save_subevent", capability: "cronograma_eventos_write", enabled: false },
-  { worker: "agenda", rpc: "cronograma_save_subevent_plan", capability: "cronograma_eventos_write", enabled: false },
-  { worker: "arena", rpc: "venue_save_event_note", capability: "venue_events_manage", enabled: false },
-  { worker: "arena", rpc: "venue_update_checklist_item", capability: "venue_operations_manage", enabled: false },
-  { worker: "arena", rpc: "venue_save_event", capability: "venue_events_manage", enabled: false },
-  { worker: "mapa", rpc: "start_commercial_negotiation", capability: "map.manage_sales", enabled: false },
-  { worker: "mapa", rpc: "reserve_commercial_lot", capability: "map.manage_sales", enabled: false },
-  { worker: "comissao", rpc: null, capability: null, enabled: false, reason: "N\xE3o h\xE1 RPC segura de cria\xE7\xE3o de tarefa; useTasks faz INSERT direto." }
-]);
-var prohibitedWorkerOperations = Object.freeze([
-  "cronograma_delete_event",
-  "cronograma_delete_subevent",
-  "venue_delete_event",
-  "financial_record_movement",
-  "financial_reverse_movement",
-  "financial_transition_expense",
-  "confirm_sale_order_items",
-  "cancel_sale_order_items",
-  "revise_sale_order_items",
-  "register_commercial_sale_order",
-  "public_map_link_rotate",
-  "public_map_link_set_active",
-  "public_map_track",
-  "publish_commercial_map",
-  "save_map_geometry",
-  "set_lot_price_override",
-  "apply_lot_price_rules_2028",
-  "transport-lifecycle",
-  "weather-service",
-  "send-push-notification",
-  "send-transactional-email",
-  "sql",
-  "insert",
-  "update",
-  "delete",
-  "create_user",
-  "update_capabilities"
-]);
-
 // src/lib/mcp/tools/list-events.ts
 var definition = workerToolDefinitions.find((tool2) => tool2.name === "list_events");
 var list_events_default = defineTool({
@@ -1370,7 +1327,7 @@ var list_events_default = defineTool({
 });
 
 // src/lib/mcp/tools/get-event.ts
-import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.26.3";
 var definition2 = workerToolDefinitions.find((tool2) => tool2.name === "get_event");
 var get_event_default = defineTool2({
   name: "get_event",
@@ -1390,7 +1347,7 @@ var get_event_default = defineTool2({
 });
 
 // src/lib/mcp/tools/create-event.ts
-import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.26.3";
 import { z as z9 } from "npm:zod@^3.25.76";
 var create_event_default = defineTool3({
   name: "create_event",
@@ -1443,7 +1400,7 @@ var create_event_default = defineTool3({
 });
 
 // src/lib/mcp/tools/list-transports.ts
-import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@0.26.3";
 var definition3 = workerToolDefinitions.find((tool2) => tool2.name === "list_transports");
 var list_transports_default = defineTool4({
   name: "list_transports",
@@ -1477,5 +1434,5 @@ var mcp_default = defineMcp({
 });
 
 // lovable-mcp-supabase-entry.ts
-import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@0.26.2/stacks/supabase";
+import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@0.26.3/stacks/supabase";
 Deno.serve(createSupabaseHandler(mcp_default, { functionName: "mcp" }));

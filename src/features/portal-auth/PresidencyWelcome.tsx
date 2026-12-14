@@ -12,7 +12,7 @@ export function PresidencyWelcome({ sessionId, orgId, ready, destinations, retry
   ready: boolean;
   destinations: PresidencyDestination[];
   retryDashboard?: () => void;
-  returnFocus: RefObject<HTMLElement>;
+  returnFocus: RefObject<HTMLElement | null>;
 }) {
   const [open, setOpen] = useState(false);
   const openFrom = useRef<HTMLElement | null>(null);

@@ -92,10 +92,10 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
   const [revision, setRevision] = useState(0);
   const visible = screen.visible && !disabled;
   const active = visible && mode !== 'compact';
-  const sending = useRef<Sent>();
-  const latest = useRef<Answer>();
-  const request = useRef<AbortController>();
-  const lastTask = useRef<Task>();
+  const sending = useRef<Sent>(undefined);
+  const latest = useRef<Answer>(undefined);
+  const request = useRef<AbortController>(undefined);
+  const lastTask = useRef<Task>(undefined);
   const lastUsed = useRef(false);
   const mounted = useRef(false);
   const inFront = useRef(active);

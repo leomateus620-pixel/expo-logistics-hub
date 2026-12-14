@@ -447,7 +447,7 @@ export function resolveRearRoadOwnerAtLocalPoint(
       match = { owner: definition.officialOwnerIdentifier, normalizedDistance };
     }
   });
-  return match?.owner ?? null;
+  return (match as { owner: string; normalizedDistance: number } | null)?.owner ?? null;
 }
 
 function pointToSegmentDistance(point: LocalPoint, start: LocalPoint, end: LocalPoint) {

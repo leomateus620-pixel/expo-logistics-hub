@@ -8,7 +8,7 @@ import { SurfaceControls } from './SurfaceControls';
 export function Timeline({ onOpen, hrefFor, active = true }: { onOpen: (piece: MemorialPiece) => void; hrefFor: (piece: MemorialPiece) => string; active?: boolean }) {
   const viewport = useRef<HTMLDivElement>(null);
   const world = useRef<HTMLOListElement>(null);
-  const controls = useRef<SurfaceControls>();
+  const controls = useRef<SurfaceControls>(undefined);
   const view = useRef<SurfaceView>({ x: 0, y: 0, scale: 1 });
   const [size, setSize] = useState({ width: 1, height: 1 });
   const layout = galleryLayout(size);

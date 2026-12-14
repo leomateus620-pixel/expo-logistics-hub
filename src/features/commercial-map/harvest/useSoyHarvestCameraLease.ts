@@ -14,7 +14,7 @@ type Snapshot = {
 };
 
 /** Only CameraRig calls apply. The lazy agricultural scene publishes numeric poses. */
-export function useSoyHarvestCameraLease(camera: Camera, controlsRef: RefObject<OrbitControls>, invalidate: () => void) {
+export function useSoyHarvestCameraLease(camera: Camera, controlsRef: RefObject<OrbitControls | null>, invalidate: () => void) {
   const enabled = useSoyHarvestStore(s => s.enabled);
   const restoring = useSoyHarvestStore(s => s.status === 'restoring');
   const saved = useRef<Snapshot | null>(null);

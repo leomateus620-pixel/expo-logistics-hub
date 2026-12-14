@@ -10,7 +10,7 @@ export default function PublicParkQrPage() {
   const [state, setState] = useState<'checking' | 'expired' | 'missing' | 'unavailable'>('checking');
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    document.title = 'QR Code do Parque Completo · Fenasoja';
+    document.title = 'Parque Fenasoja em 3D';
     if (!code) {
       setState('missing');
       return;
@@ -53,7 +53,7 @@ export default function PublicParkQrPage() {
           missing: 'QR Code não encontrado',
           unavailable: 'QR Code temporariamente indisponível',
         }[state]}</h1>
-        {state !== 'checking' && <a className="rounded-lg bg-[#1b6042] px-4 py-3 font-semibold text-white" href={PUBLIC_PARK_URL}>Abrir Parque Completo</a>}
+        {state !== 'checking' && <a className="rounded-lg bg-[#1b6042] px-4 py-3 font-semibold text-white" href={PUBLIC_PARK_URL}>Abrir Parque Fenasoja em 3D</a>}
         {state === 'unavailable' && <button type="button" className="min-h-11 px-4 underline" onClick={() => setAttempt((n) => n + 1)}>Tentar novamente</button>}
       </section>
     </main>

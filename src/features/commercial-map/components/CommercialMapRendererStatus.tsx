@@ -28,7 +28,7 @@ export function CommercialMapRendererStatus({ active = true, onOpenList }: { act
   const [status, setStatus] = useState<RenderHealthStatus>('ready');
   const boot = useSyncExternalStore(subscribeCommercialMapBoot, getCommercialMapBootSnapshot, getCommercialMapBootSnapshot);
 
-  const presentedVisit = useRef<number>();
+  const presentedVisit = useRef<number>(undefined);
   useEffect(() => {
     if (boot.commercialMapReady) presentedVisit.current = boot.startedAt;
   }, [boot.commercialMapReady, boot.startedAt]);

@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter } from '@/lib/app-router';
+import { MemoryRouter } from '@/lib/app-router-testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import WorkersRoot from '../WorkersRoot';
 import { WorkersChat } from '../components/WorkersChat';

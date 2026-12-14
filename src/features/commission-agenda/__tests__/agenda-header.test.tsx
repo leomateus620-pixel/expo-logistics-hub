@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { CalendarDays } from 'lucide-react';
-import { MemoryRouter } from '@/lib/app-router';
+import { MemoryRouter } from '@/lib/app-router-testing';
 import { describe, expect, it } from 'vitest';
 import { CommissionAgendaPage } from '../components/CommissionAgendaPage';
 import { CommissionWorkspaceShell } from '../components/CommissionWorkspaceShell';

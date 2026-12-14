@@ -143,8 +143,8 @@ export function indexTimeline(data: TimelineData) {
         const trail = states.get(lot.id);
         let historical: Stock = 'UNKNOWN';
         for (let i = (trail?.length ?? 0) - 1; i >= 0; i--) {
-          if (trail[i].day <= day) {
-            historical = trail[i].status;
+          if (trail![i].day <= day) {
+            historical = trail![i].status;
             break;
           }
         }

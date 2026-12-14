@@ -1,6 +1,6 @@
 import { OFFICIAL_REFERENCE_DATA } from '../data/officialReference2026';
 import { createExporural2028Preview } from '../data/exporuralReference2028';
-import persistedStageLayout from '../../../test/fixtures/soyGatePersistedLayout.json';
+import persistedStageLayout from './fixtures/soyGatePersistedLayout.json';
 import { presentCommercialMapData } from '../utils/presentCommercialMapData';
 import type { Coordinate } from '../types';
 

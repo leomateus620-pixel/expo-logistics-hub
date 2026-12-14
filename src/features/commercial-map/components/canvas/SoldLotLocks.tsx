@@ -97,7 +97,7 @@ function SoldMarkerBatch({ surfaces, confirmation, obstacles, placements, select
     const fit = createMapSurfaceProjector(levelMapSurface(surface.geometry.coordinates, center.y));
     return [{ id: surface.id, center, fit, clearance: placement.clearance }];
   }), [surfaces, confirmation, infrastructureMode, placements, obstacles, selectedId, hoveredId]);
-  const last = useRef<{ positioned: typeof positioned; matrix: THREE.Matrix4; width: number; height: number }>();
+  const last = useRef<{ positioned: typeof positioned; matrix: THREE.Matrix4; width: number; height: number }>(undefined);
   const scratch = useMemo(() => ({ projection: new THREE.Matrix4(), matrix: new THREE.Matrix4(), eye: new THREE.Vector3() }), []);
   useFrame(({ camera, size }) => {
     const mesh = resources.mesh;

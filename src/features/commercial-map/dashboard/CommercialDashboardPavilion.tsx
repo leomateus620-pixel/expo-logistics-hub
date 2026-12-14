@@ -49,7 +49,7 @@ export function PavilionWorkspace({ snapshot, onViewLot, selection, highlightedS
   const accessBounds = useMemo(() => projectPavilionAccessMarkers(projected, geometry.accesses).map(marker => marker.bounds), [projected, geometry.accesses]);
   const coherentPayload = useMemo(() => payload && occupancyMatchesInventory(payload, snapshot.records.map(r => r.lot)) ? payload : undefined, [payload, snapshot.records]);
   const occupancyLots = coherentPayload?.lots, contractsAccessible = coherentPayload?.contractsAccessible;
-  const groups = useMemo(() => occupancyLots ? buildPavilionOccupancyGroups({ lots: occupancyLots, contractsAccessible }) : [], [occupancyLots, contractsAccessible]);
+  const groups = useMemo(() => occupancyLots ? buildPavilionOccupancyGroups({ lots: occupancyLots, contractsAccessible: contractsAccessible! }) : [], [occupancyLots, contractsAccessible]);
   const [fullscreen, setFullscreen] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
   const [showCompanies, setShowCompanies] = useState(true);

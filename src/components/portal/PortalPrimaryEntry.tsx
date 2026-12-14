@@ -175,7 +175,7 @@ export function PortalPrimaryEntry({
           id={panelId}
           className="portal-primary-entry__panel"
           aria-hidden={!expanded}
-          {...(!expanded ? ({ inert: '' } as Record<string, string>) : {})}
+          {...(!expanded ? ({ inert: true }) : {})}
         >
           <div className="portal-primary-entry__panel-clip">
             <div className="portal-primary-entry__panel-content">{children}</div>

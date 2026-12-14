@@ -25,7 +25,7 @@ function removeTelemetryAttributes(element: HTMLElement): void {
  * twice per second, then stops. Frame data never enters React state and the
  * static graph does not keep a permanent animation loop alive.
  */
-export function useOrgPerformanceTelemetry(active: boolean): RefObject<HTMLDivElement> {
+export function useOrgPerformanceTelemetry(active: boolean): RefObject<HTMLDivElement | null> {
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

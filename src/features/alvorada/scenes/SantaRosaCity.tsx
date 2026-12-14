@@ -1213,7 +1213,7 @@ export function SantaRosaCity({ quality }: SantaRosaCityProps) {
         >
           <primitive
             attach="material"
-            object={buildingMaterials.get(batch.classId)?.material}
+            object={buildingMaterials.get(batch.classId)!.material}
           />
         </mesh>
       ))}

@@ -434,7 +434,7 @@ export default function AgendaPage() {
                         shift={shift}
                         index={idx}
                         isCurrent={isCurrent}
-                        member={member}
+                        member={member as React.ComponentProps<typeof AgendaItemCard3D>['member']}
                         commission={comm}
                         onOpen={setDetailItem}
                       />

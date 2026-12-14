@@ -124,7 +124,7 @@ describe('useOrganizationalEcosystemData', () => {
 
     await act(async () => result.current.refetch());
 
-    expect(refetch.mock.calls.map(([filters]) => filters.queryKey)).toEqual([
+    expect(refetch.mock.calls.map(([filters]) => filters!.queryKey)).toEqual([
       ['my-org-membership'],
       ['org-members'],
       ['org-member-commission-names'],

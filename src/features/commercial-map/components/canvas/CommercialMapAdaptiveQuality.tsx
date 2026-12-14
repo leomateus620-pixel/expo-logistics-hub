@@ -86,7 +86,7 @@ export function CommercialMapAdaptiveQualityController({
   const committedEffectTier = useRef<CommercialMapQualityTier>(initialState.tier);
   const pendingSceneTier = useRef<CommercialMapQualityTier | null>(null);
   const pixelRatioState = useRef(createCommercialMapPixelRatioState(gl.getPixelRatio()));
-  const pendingPixelRatioBase = useRef<number | undefined>();
+  const pendingPixelRatioBase = useRef<number | undefined>(undefined);
   const pixelRatioSyncDeferred = useRef(false);
   const idleCommitTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const frameWindow = useRef(createCommercialMapFrameTimeWindow());

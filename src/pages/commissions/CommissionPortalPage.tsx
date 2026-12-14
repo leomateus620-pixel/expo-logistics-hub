@@ -373,7 +373,7 @@ export default function CommissionPortalPage() {
       document.documentElement.style.overflow = documentOverflow;
       document.documentElement.style.scrollbarGutter = documentScrollbarGutter;
       if (previousAriaHidden === null) portal?.removeAttribute('aria-hidden');
-      else portal?.setAttribute('aria-hidden', previousAriaHidden);
+      else if (previousAriaHidden !== undefined) portal?.setAttribute('aria-hidden', previousAriaHidden);
       if (!hadInert) portal?.removeAttribute('inert');
       window.requestAnimationFrame(() => ecosystemLauncher?.focus({ preventScroll: true }));
     };

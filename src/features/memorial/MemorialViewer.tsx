@@ -10,8 +10,8 @@ export default function MemorialViewer({ piece }: { piece: MemorialPiece }) {
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const image = useRef<HTMLImageElement>(null);
-  const engine = useRef<PlateRenderer>();
-  const input = useRef<SurfaceControls>();
+  const engine = useRef<PlateRenderer>(undefined);
+  const input = useRef<SurfaceControls>(undefined);
   const pose = useRef(initialPose());
   const size = useRef({ width: 1, height: 1 });
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');

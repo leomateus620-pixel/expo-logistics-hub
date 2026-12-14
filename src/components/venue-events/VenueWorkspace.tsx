@@ -1518,7 +1518,7 @@ export function VenueWorkspace() {
                 eventos cadastrados
               </span>
               <span>
-                <strong>{statusFilter === "all" ? "Todos" : EVENT_STATUS_LABELS[statusFilter]}</strong>
+                <strong>{statusFilter === "all" ? "Todos" : EVENT_STATUS_LABELS[statusFilter as keyof typeof EVENT_STATUS_LABELS]}</strong>
                 status consultado
               </span>
             </>
@@ -2027,8 +2027,8 @@ export function VenueWorkspace() {
                               {event?.title ||
                                 entry.entity.replaceAll("_", " ")}
                             </small>
-                            {entry.after_data?.reason && (
-                              <p>{String(entry.after_data.reason)}</p>
+                            {Boolean(entry.after_data?.reason) && (
+                              <p>{String(entry.after_data!.reason)}</p>
                             )}
                           </div>
                           <div className="venue-audit-table__actor">

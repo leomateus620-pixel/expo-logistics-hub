@@ -16,13 +16,13 @@ export class CronogramaRouteBoundary extends Component<
   CronogramaRouteBoundaryProps,
   CronogramaRouteBoundaryState
 > {
-  state: CronogramaRouteBoundaryState = { hasError: false };
+  override state: CronogramaRouteBoundaryState = { hasError: false };
 
   static getDerivedStateFromError(): CronogramaRouteBoundaryState {
     return { hasError: true };
   }
 
-  componentDidCatch(error: Error, info: ErrorInfo) {
+  override componentDidCatch(error: Error, info: ErrorInfo) {
     const component = info.componentStack
       ?.split('\n')
       .map((line) => line.trim())
@@ -41,7 +41,7 @@ export class CronogramaRouteBoundary extends Component<
     window.location.reload();
   };
 
-  render() {
+  override render() {
     if (!this.state.hasError) return this.props.children;
 
     return (

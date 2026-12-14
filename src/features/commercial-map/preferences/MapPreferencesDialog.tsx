@@ -16,7 +16,7 @@ function PreferencesForm({ close }: { close: () => void }) {
   const [changes, setChanges] = useState<Partial<MapPreferences>>({});
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
-  const pending = useRef<AbortController>();
+  const pending = useRef<AbortController>(undefined);
   useEffect(() => () => pending.current?.abort(), []);
   if (!query.data) return <div role="status">{query.isError || query.isPaused
     ? <><p>Não foi possível carregar suas preferências.</p><Button variant="outline" onClick={() => void query.refetch()}>Tentar novamente</Button></>

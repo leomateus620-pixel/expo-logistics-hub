@@ -47,7 +47,7 @@ function readPose(camera: PerspectiveCamera, controls: OrbitControls): Pose {
 export function useChristmasCameraLease(
   eligible: boolean,
   camera: Camera,
-  controlsRef: RefObject<OrbitControls>,
+  controlsRef: RefObject<OrbitControls | null>,
   renderer: WebGLRenderer,
   invalidate: () => void,
   canAcquire: () => boolean,

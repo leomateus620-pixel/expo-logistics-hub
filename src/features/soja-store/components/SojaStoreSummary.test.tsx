@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { MemoryRouter } from "@/lib/app-router";
+import { MemoryRouter } from '@/lib/app-router-testing';
 import { afterEach, expect, it, vi } from "vitest";
 import { SojaStoreSummary } from "./SojaStoreSummary";
 

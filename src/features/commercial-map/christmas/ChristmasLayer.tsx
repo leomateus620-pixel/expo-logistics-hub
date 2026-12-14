@@ -13,10 +13,10 @@ function loadExperience() {
 }
 
 class ChristmasBoundary extends Component<{ id: number; children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
+  override state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
-  componentDidCatch() { useChristmasSession.getState().greet(this.props.id); }
-  render() { return this.state.failed ? null : this.props.children; }
+  override componentDidCatch() { useChristmasSession.getState().greet(this.props.id); }
+  override render() { return this.state.failed ? null : this.props.children; }
 }
 
 export function ChristmasLayer({ reduced, ...props }: Omit<ComponentProps<typeof ChristmasExperience>, 'id'>) {

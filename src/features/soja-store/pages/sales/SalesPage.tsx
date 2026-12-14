@@ -320,7 +320,7 @@ function SaleForm({ scope, queryKey, sessions, initialSessionId, ready, methodsA
   }, [draftTerm]);
   const options = useQuery({
     queryKey: [...queryKey, "sale-options", session?.location_id, term], meta: { persist: false }, enabled: !!session,
-    queryFn: () => storeRpc<SaleOption[]>("soja_store_sale_options", { ...scope, _location_id: session.location_id, _search: term || null }),
+    queryFn: () => storeRpc<SaleOption[]>("soja_store_sale_options", { ...scope, _location_id: session!.location_id, _search: term || null }),
   });
   const command = useStoreCommand(scope, (request, payload: object) => storeRpc<CommandResult>("soja_store_create_sale", {
     ...scope, _request_id: request, _payload: payload,

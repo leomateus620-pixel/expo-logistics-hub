@@ -34,10 +34,10 @@ const EMPTY_MATCHES: ReadonlySet<string> = new Set();
 const EMPTY_COMPANIES = getPublicSoldCompanies([]);
 
 class PublicCanvasBoundary extends Component<{ children: ReactNode; fallback: ReactNode; onFailure: () => void }, { failed: boolean }> {
-  state = { failed: false };
+  override state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
-  componentDidCatch() { this.props.onFailure(); }
-  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+  override componentDidCatch() { this.props.onFailure(); }
+  override render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
 function InvalidLink() {
@@ -112,7 +112,7 @@ function PublicAreaMap({ slug, token }: { slug: string; token: string }) {
   }, [contextEntities, inventoryEntities, usesParkContext]);
   const interactionScope = useMemo(() => buildPublicInteractionScope(lots), [lots]);
   // Price/status revisions do not replace render policy, material variants or camera bounds.
-  const policyRef = useRef<{ key: string; value: ReturnType<typeof createPublicExternalScenePolicy> }>();
+  const policyRef = useRef<{ key: string; value: ReturnType<typeof createPublicExternalScenePolicy> }>(undefined);
   const policyKey = data ? JSON.stringify([data.scope.kind, data.entities.map(e => [e.id, e.geometry, e.classification, e.parentEntityId]), lots.map(lot => [lot.id, lot.entityId])]) : '';
   if (data && policyRef.current?.key !== policyKey) policyRef.current = { key: policyKey, value: createPublicExternalScenePolicy(data) };
   const publicScenePolicy = policyRef.current?.value ?? null;

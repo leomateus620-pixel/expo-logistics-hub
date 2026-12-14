@@ -149,7 +149,7 @@ export default function TransportCard({ t, members, vehicles, guests, highlightI
             </span>
           ))}
           {(() => {
-            const hotels = [...new Set(transportGuests.map((g: any) => g.hotel_nome).filter(Boolean))];
+            const hotels = [...new Set<string>(transportGuests.map((g: any) => g.hotel_nome).filter(Boolean))];
             return hotels.map((h: string) => (
               <span key={h} className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-muted/40 text-[11px] text-muted-foreground">
                 🏨 {h}

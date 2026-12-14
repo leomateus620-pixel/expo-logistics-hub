@@ -48,7 +48,7 @@ export async function financeReport(projectId:string, from:string,to:string): Pr
   let after=0,cut:number|null=null,header:Header|null=null;
   const events:FinEvent[]=[];
   for (;;) {
-    const {data,error}=await client.rpc<Page>('gastro_finance_page',{p_project:projectId,p_from:from,p_to:to,p_after:after,p_cut:cut,p_limit:120});
+    const {data,error}:{data:Page;error:{message:string;code:string}|null}=await client.rpc<Page>('gastro_finance_page',{p_project:projectId,p_from:from,p_to:to,p_after:after,p_cut:cut,p_limit:120});
     if(error)throw Error(error.message);
     if(cut!==null && data.cut!==cut)throw Error('O corte da consulta mudou. Consulte o período novamente.');
     header??=data.header;cut=data.cut;events.push(...data.events);

@@ -52,7 +52,7 @@ export function FinancialInfo({
 }) {
   const [open, setOpen] = useState(false);
   const id = useId();
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const pointer = useRef("mouse");
   const trigger = useRef<HTMLButtonElement>(null),
     content = useRef<HTMLDivElement>(null);

@@ -50,7 +50,7 @@ export async function registerCession(
     p_id: id,
     p_project: project,
     p_beneficiary: beneficiary.trim(),
-    p_exhibitor: exhibitor,
+    p_exhibitor: exhibitor!,
     p_purpose: purpose.trim(),
     p_lots: lots,
   });

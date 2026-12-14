@@ -27,5 +27,11 @@ Regras de frontend do Mapa Comercial: `src/features/commercial-map/AGENTS.md`. R
 
 ## Cursor Cloud specific instructions
 
-- `npm install` (não `npm ci`: lock sem drizzle-kit/drizzle-orm/postgres). `npm run dev` em 127.0.0.1:8080. Verificar com `npm run typecheck`, `npm run build`, `npm test` (lint tem dívida histórica no README).
+- `bun install` (lock oficial: `bun.lock`). `bun run dev` em 127.0.0.1:8080. Verificar com `npm run typecheck`, `npm run build`, `npm test` (lint tem dívida histórica no README).
 - Sem sessão: portal em `/`; login do mapa em `/login/mapa-comercial`; variáveis públicas no `.env` versionado.
+
+- Routing runs on TanStack Start file routes (`src/routes/`); screens keep importing navigation from `@/lib/app-router` (react-router-compatible surface with descendant `<Routes>`), never from `@tanstack/react-router` or `router-compat` directly — why: one place keeps relative targets, merged params, plain query strings and `#` fragments behaving as before.
+- The server renders only the document head; the interface mounts in the browser inside `ClientOnly` in `src/routes/__root.tsx`. Link previews (title, description, image, canonical) are declared in the `head()` of each route file, with public-map values kept beside the feature (`parkShareMetadata.ts`) — why: messaging apps read the first HTML and never run the app.
+- Query strings stay plain through `src/lib/search-serialization.ts` in every router (app and tests) — why: the router default JSON-encodes values and would break existing links and `searchParams.get`.
+- Tests wrap screens with `MemoryRouter`/`BrowserRouter` from `@/lib/app-router-testing`; the former `src/test/` suite is kept in `.lovable/migrate-to-tanstack/test-backups/` until re-wired — why: it predates strict typing and the new entry points.
+- React 19: pass `inert` as a boolean (`inert: true`), never an empty string — why: an empty string is read as false and leaves hidden panels interactive.

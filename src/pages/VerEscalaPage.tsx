@@ -110,7 +110,7 @@ export default function VerEscalaPage() {
   // Index once instead of scanning every assignment for every calendar cell.
   const assignmentsByShift = useMemo(() => {
     const map: Record<string, typeof assignments> = {};
-    assignments.forEach((assignment) => {
+    assignments.forEach((assignment: any) => {
       if (!map[assignment.schedule_shift_id]) map[assignment.schedule_shift_id] = [];
       map[assignment.schedule_shift_id].push(assignment);
     });
@@ -134,8 +134,8 @@ export default function VerEscalaPage() {
 
   const memberNameByUserId = useMemo(() => {
     const map = new Map<string, string>();
-    members.forEach((member) => map.set(member.user_id, member.nome_exibicao || '—'));
-    logisticaMembers.forEach((member) => map.set(member.user_id, member.nome_exibicao || '—'));
+    members.forEach((member) => map.set(member.user_id!, member.nome_exibicao || '—'));
+    logisticaMembers.forEach((member) => map.set(member.user_id!, member.nome_exibicao || '—'));
     return map;
   }, [logisticaMembers, members]);
 
@@ -145,7 +145,7 @@ export default function VerEscalaPage() {
   );
 
   const activeSchedules = useMemo(
-    () => schedules.filter((schedule) => schedule.status === 'ativa'),
+    () => schedules.filter((schedule: any) => schedule.status === 'ativa'),
     [schedules],
   );
 
@@ -333,7 +333,7 @@ export default function VerEscalaPage() {
             <span className="font-mono text-[10px] font-bold text-primary">{activeSchedules.length}</span>
           </div>
           <div className="flex snap-x gap-2 overflow-x-auto pb-1 scrollbar-hide">
-            {activeSchedules.map((s) => (
+            {activeSchedules.map((s: any) => (
               <Badge key={s.id} variant="secondary" className="shrink-0 snap-start border border-primary/10 bg-primary/5 px-3 py-1.5 text-xs shadow-[var(--elevation-1)]">
                 {s.nome} • {format(new Date(s.data_inicio), 'dd/MM')} – {format(new Date(s.data_fim), 'dd/MM')}
               </Badge>

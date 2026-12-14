@@ -16,7 +16,7 @@ interface PortalActionPhraseProps {
  * user allows motion and the card is not hovered or focused, so text never
  * changes under the pointer. Without IntersectionObserver it stays static.
  */
-function useRotationAllowed(ref: RefObject<HTMLElement>) {
+function useRotationAllowed(ref: RefObject<HTMLElement | null>) {
   const [visible, setVisible] = useState(false);
   const [engaged, setEngaged] = useState(false);
   const [pageVisible, setPageVisible] = useState(() => typeof document === 'undefined' || !document.hidden);

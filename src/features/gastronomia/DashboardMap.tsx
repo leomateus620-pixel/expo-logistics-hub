@@ -14,9 +14,9 @@ const base='/comissoes/gastronomia';
 const action='inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border bg-card px-2 text-sm font-semibold';
 
 class SceneBoundary extends Component<{children:ReactNode},{failed:boolean}> {
-  state={failed:false};
+  override state={failed:false};
   static getDerivedStateFromError(){return {failed:true}}
-  render(){return this.state.failed?<div role="status" className="rounded-lg border p-3">Modelo 3D indisponível neste dispositivo. Consulte os pontos pela lista.</div>:this.props.children}
+  override render(){return this.state.failed?<div role="status" className="rounded-lg border p-3">Modelo 3D indisponível neste dispositivo. Consulte os pontos pela lista.</div>:this.props.children}
 }
 
 export default function DashboardMap(props:MenuProps) {
@@ -27,7 +27,7 @@ function ParkMap({projectId,userId,day,from,to}:MenuProps) {
   const location=useLocation();
   const client=useQueryClient();
   const key=['gastronomia',userId,projectId,'aerial-preview'];
-  const lastRevision=useRef<string>();
+  const lastRevision=useRef<string>(undefined);
   const revKey=[...key,'revision'];
   const allowed=Boolean(projectId&&userId);
   const revision=useQuery({queryKey:revKey,enabled:allowed,meta:{persist:false},refetchInterval:180000,
@@ -37,7 +37,7 @@ function ParkMap({projectId,userId,day,from,to}:MenuProps) {
       if(error)throw error;
       return String((data as {revision:number}|null)?.revision??0);
     }});
-  const refreshTimer=useRef<ReturnType<typeof setTimeout>>();
+  const refreshTimer=useRef<ReturnType<typeof setTimeout>>(undefined);
   const refresh=useCallback(()=>{
     clearTimeout(refreshTimer.current);
     refreshTimer.current=setTimeout(()=>{void client.invalidateQueries({predicate:q=>q.queryKey[0]==='gastronomia'&&q.queryKey[1]===userId

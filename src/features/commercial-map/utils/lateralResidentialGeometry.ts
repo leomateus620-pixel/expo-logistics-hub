@@ -70,7 +70,7 @@ function newCell(id: string, polygon: readonly DistrictPoint[]): ResidentialRend
     id,
     center: [(minX + maxX) / 2, (minZ + maxZ) / 2],
     radius: Math.hypot(maxX - minX, maxZ - minZ) / 2 + 2,
-    batches: Object.fromEntries(BATCH_KINDS.map((kind) => [kind, []])) as ResidentialRenderCell['batches'],
+    batches: Object.fromEntries(BATCH_KINDS.map((kind) => [kind, []])) as unknown as ResidentialRenderCell['batches'],
     surfaces: [],
   };
 }

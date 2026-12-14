@@ -38,7 +38,7 @@ export const CommercialPavilionDimensionsLayer = memo(function CommercialPavilio
     return {
       parts: [...parts, ...plan.supportSpaces.map(part => ({ ...projectCommercialPavilionModuleRect(part, frame), number: -1 }))],
       numbers: plan.cells.filter(cell => cell.shape).map(cell => ({ number: cell.number,
-        anchor: projectCommercialPavilionReferencePoint(cell.shape!.labelAnchor, frame),
+        anchor: projectCommercialPavilionReferencePoint(cell.shape!.labelAnchor!, frame),
         rect: projectCommercialPavilionModuleRect(cell, frame) })),
     };
   }, [plan, footprint]);

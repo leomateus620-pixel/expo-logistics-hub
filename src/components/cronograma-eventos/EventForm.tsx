@@ -166,7 +166,7 @@ export function EventForm({
     );
   }, [currentMember, user]);
 
-  const newSourceKey = useRef<string>();
+  const newSourceKey = useRef<string>(undefined);
   if (!event && !newSourceKey.current) newSourceKey.current = `manual-${newRequestId()}`;
   const initialForm = useMemo<CronogramaEvent>(() => {
     const next = {

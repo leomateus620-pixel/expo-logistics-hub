@@ -14,16 +14,35 @@ import {
   type ReactNode,
 } from 'react';
 import {
-  Navigate as CompatNavigate,
-  useLocation,
+  Link as CompatLink,
+  NavLink as CompatNavLink,
+  useLocation as useCompatLocation,
   useNavigate as useCompatNavigate,
-  useParams as useRouterParams,
+  useSearchParams as useCompatSearchParams,
+  type LinkProps as CompatLinkProps,
+  type NavLinkProps as CompatNavLinkProps,
   type NavigateFunction as CompatNavigateFunction,
-  type NavigateOptions,
 } from './router-compat';
+import { forwardRef, useCallback, useEffect, useRef } from 'react';
+import { useRouterState } from '@tanstack/react-router';
 
-export { Link, NavLink, Outlet, useLocation, useSearchParams } from './router-compat';
-export type { LinkProps, NavLinkProps, NavigateOptions } from './router-compat';
+export { Outlet } from './router-compat';
+
+/** react-router options; scroll position is never reset on navigation, as before. */
+export type NavigateOptions = { replace?: boolean; state?: unknown; preventScrollReset?: boolean };
+
+export type AppLocation = {
+  pathname: string;
+  search: string;
+  hash: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- same contract as react-router's Location.state
+  state: any;
+  key: string;
+};
+
+export function useLocation(): AppLocation {
+  return useCompatLocation();
+}
 
 export type To = string | { pathname?: string; search?: string; hash?: string };
 
@@ -68,27 +87,38 @@ export function useNavigate(): NavigateFunction {
     () =>
       ((to: To | number, options?: NavigateOptions) => {
         if (typeof to === 'number') return navigate(to);
-        return navigate(resolveTarget(toHref(to, pathname), base), options);
+        return navigate(resolveTarget(toHref(to, pathname), base), {
+          ...(options?.replace !== undefined ? { replace: options.replace } : {}),
+          ...(options?.state !== undefined ? { state: options.state } : {}),
+        });
       }) as NavigateFunction,
     [navigate, base, pathname],
   );
 }
 
+/** Redirects once per target, like react-router's Navigate (state identity never re-triggers it). */
 export function Navigate({ to, replace, state }: { to: To; replace?: boolean; state?: unknown }) {
-  const { base } = useContext(RouteScopeContext);
+  const navigate = useNavigate();
   const { pathname } = useLocation();
-  return (
-    <CompatNavigate
-      to={resolveTarget(toHref(to, pathname), base)}
-      {...(replace !== undefined ? { replace } : {})}
-      {...(state !== undefined ? { state } : {})}
-    />
-  );
+  const href = toHref(to, pathname);
+  const issued = useRef<string | null>(null);
+  const options = useRef({ replace, state });
+  options.current = { replace, state };
+  useEffect(() => {
+    if (issued.current === href) return;
+    issued.current = href;
+    navigate(href, {
+      ...(options.current.replace !== undefined ? { replace: options.current.replace } : {}),
+      ...(options.current.state !== undefined ? { state: options.current.state } : {}),
+    });
+  }, [href, navigate]);
+  return null;
 }
 
 /** Params of the matched file route merged with those of enclosing descendant routes. */
 export function useParams<T extends Params = Params>(): T {
-  const routed = useRouterParams<Params>();
+  // Read from the router state rather than a match context, so it also works outside <Matches>.
+  const routed = useRouterState({ select: (state) => state.matches[state.matches.length - 1]?.params as Params | undefined });
   const { params } = useContext(RouteScopeContext);
   return useMemo(() => {
     const merged: Params = { ...routed, ...params };
@@ -209,4 +239,51 @@ export function useMatch(pattern: string): { params: Params; pathname: string } 
     const found = match({ path: pattern }, trim(pathname));
     return found ? { params: found.params, pathname } : null;
   }, [pattern, pathname]);
+}
+
+export type LinkProps = Omit<CompatLinkProps, 'to' | 'state'> & { to: To; state?: unknown };
+
+/** Link accepting react-router targets: strings, relative paths and { pathname, search, hash }. */
+export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link({ to, state, ...rest }, ref) {
+  const { base } = useContext(RouteScopeContext);
+  const { pathname } = useLocation();
+  return (
+    <CompatLink ref={ref} to={resolveTarget(toHref(to, pathname), base)} {...(state !== undefined ? { state: state as never } : {})} {...(rest as Omit<CompatLinkProps, 'to' | 'state'>)} />
+  );
+});
+
+export type NavLinkProps = Omit<CompatNavLinkProps, 'to' | 'state'> & { to: To; state?: unknown };
+
+export const NavLink = forwardRef<HTMLAnchorElement, NavLinkProps>(function NavLink({ to, state, ...rest }, ref) {
+  const { base } = useContext(RouteScopeContext);
+  const { pathname } = useLocation();
+  return (
+    <CompatNavLink ref={ref} to={resolveTarget(toHref(to, pathname), base)} {...(state !== undefined ? { state: state as never } : {})} {...(rest as Omit<CompatNavLinkProps, 'to' | 'state'>)} />
+  );
+});
+
+type SearchParamsInit = URLSearchParams | Record<string, string> | ((previous: URLSearchParams) => URLSearchParams);
+type SetSearchParams = (init: SearchParamsInit, options?: NavigateOptions) => void;
+
+/** react-router's useSearchParams, including the navigation state option. */
+export function useSearchParams(): [URLSearchParams, SetSearchParams] {
+  const [params, setCompat] = useCompatSearchParams();
+  const navigate = useCompatNavigate();
+  const setParams = useCallback<SetSearchParams>(
+    (init, options) => {
+      if (options?.state === undefined) {
+        setCompat(init, options?.replace !== undefined ? { replace: options.replace } : undefined);
+        return;
+      }
+      const current = new URLSearchParams(window.location.search);
+      const next = typeof init === 'function' ? init(current) : init instanceof URLSearchParams ? init : new URLSearchParams(init);
+      const query = next.toString();
+      navigate(window.location.pathname + (query ? '?' + query : ''), {
+        state: options.state,
+        ...(options.replace !== undefined ? { replace: options.replace } : {}),
+      });
+    },
+    [setCompat, navigate],
+  );
+  return [params, setParams];
 }

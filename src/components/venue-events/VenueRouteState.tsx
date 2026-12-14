@@ -23,13 +23,13 @@ export class VenueRouteBoundary extends Component<
   VenueRouteBoundaryProps,
   VenueRouteBoundaryState
 > {
-  state: VenueRouteBoundaryState = { hasError: false };
+  override state: VenueRouteBoundaryState = { hasError: false };
 
   static getDerivedStateFromError(): VenueRouteBoundaryState {
     return { hasError: true };
   }
 
-  componentDidCatch(error: Error, info: ErrorInfo) {
+  override componentDidCatch(error: Error, info: ErrorInfo) {
     const component = info.componentStack
       ?.split("\n")
       .map((line) => line.trim())
@@ -48,7 +48,7 @@ export class VenueRouteBoundary extends Component<
     window.location.reload();
   };
 
-  render() {
+  override render() {
     if (!this.state.hasError) return this.props.children;
 
     return (

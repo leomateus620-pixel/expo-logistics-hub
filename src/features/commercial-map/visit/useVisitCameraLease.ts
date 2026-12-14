@@ -8,7 +8,7 @@ import { stopCommercialMapOrbitMotion } from '../utils/cameraTransition';
 const controlFields = ['enabled','enableDamping','enablePan','enableRotate','enableZoom','zoomToCursor',
   'minDistance','maxDistance','minPolarAngle','maxPolarAngle','minAzimuthAngle','maxAzimuthAngle'] as const;
 /** Ownership lives in CameraRig; the lazy controller only publishes numeric poses. */
-export function useVisitCameraLease(camera: Camera, controlsRef: RefObject<OrbitControls>, invalidate: () => void) {
+export function useVisitCameraLease(camera: Camera, controlsRef: RefObject<OrbitControls | null>, invalidate: () => void) {
   const enabled = useVisitStore(s => s.enabled);
   const snapshot = useRef<null | {
     position: number[]; quaternion: number[]; up: number[]; target: number[];

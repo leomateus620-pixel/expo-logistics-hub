@@ -67,7 +67,7 @@ function validValue(value: number | null): value is number {
   return value != null && Number.isFinite(value) && value >= 0;
 }
 
-function InspectionFrame({ enabled, frameRef, onMouseLeave, children }: { enabled: boolean; frameRef: RefObject<HTMLDivElement>; onMouseLeave: () => void; children: ReactNode }) {
+function InspectionFrame({ enabled, frameRef, onMouseLeave, children }: { enabled: boolean; frameRef: RefObject<HTMLDivElement | null>; onMouseLeave: () => void; children: ReactNode }) {
   return enabled ? <div className="commercial-dashboard-pavilion-frame" ref={frameRef} onMouseLeave={onMouseLeave}>{children}</div> : <>{children}</>;
 }
 

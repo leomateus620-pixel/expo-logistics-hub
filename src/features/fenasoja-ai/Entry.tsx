@@ -12,11 +12,11 @@ import type { AssistantFetch } from './transport';
 // Keep async component failures inside the assistant, without reloading the user's work.
 const Assistant = lazy(() => import('./Assistant'));
 class Boundary extends Component<{ children: ReactNode }, { broken: boolean }> {
-  state = { broken: false };
+  override state = { broken: false };
   static getDerivedStateFromError() {
     return { broken: true };
   }
-  render() {
+  override render() {
     return this.state.broken ? null : this.props.children;
   }
 }

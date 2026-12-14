@@ -613,7 +613,7 @@ export const venueEventDraftSchema = z
       ["endTime", "Informe o horário final."],
     ];
     requiredFields.forEach(([field, message]) => {
-      if (!draft[field])
+      if (!(draft as Record<string, unknown>)[field])
         context.addIssue({
           code: z.ZodIssueCode.custom,
           path: [field],

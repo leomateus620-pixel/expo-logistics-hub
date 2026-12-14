@@ -23,9 +23,9 @@ const PhysicsBumperCars = lazy(preloadBumperPhysics);
 
 // A failed secondary download/physics initialization must not unmount Canvas.
 class BumperPhysicsBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
+  override state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
-  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+  override render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
 const NO_RAYCAST = () => undefined;
@@ -406,7 +406,7 @@ function KamikazeArm({
   mirrored,
   parkActive,
 }: {
-  armRef: React.RefObject<THREE.Group>;
+  armRef: React.RefObject<THREE.Group | null>;
   restRadians: number;
   zOffset: number;
   mirrored: boolean;

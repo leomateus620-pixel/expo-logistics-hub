@@ -83,7 +83,7 @@ export function CessionMarkers({ entries }: { entries: readonly Marker[] }) {
 
   const matrix = useMemo(() => new Matrix4(), []);
   const cameraPoint = useMemo(() => new Vector3(), []);
-  const prior = useRef<{ markers: typeof markers; projection: Matrix4; height: number; width: number }>();
+  const prior = useRef<{ markers: typeof markers; projection: Matrix4; height: number; width: number }>(undefined);
   useEffect(() => { invalidate(); }, [invalidate, markers]);
   useFrame(({ camera, size }) => {
     camera.updateMatrixWorld();

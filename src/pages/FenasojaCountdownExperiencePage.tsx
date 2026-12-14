@@ -99,20 +99,20 @@ class AtmosphereBoundary extends Component<
   { children: ReactNode },
   { failed: boolean }
 > {
-  state = { failed: false };
+  override state = { failed: false };
 
   static getDerivedStateFromError() {
     return { failed: true };
   }
 
-  componentDidCatch(error: Error, info: ErrorInfo) {
+  override componentDidCatch(error: Error, info: ErrorInfo) {
     console.warn('[countdown-atmosphere] enhanced_renderer_unavailable', {
       errorName: error.name || 'Error',
       component: info.componentStack?.split('\n').find(Boolean)?.trim() || 'unknown',
     });
   }
 
-  render() {
+  override render() {
     return this.state.failed ? null : this.props.children;
   }
 }

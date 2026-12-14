@@ -122,14 +122,14 @@ export function TimelineControls({
       session.dispose();
     };
   }, [load, project, retry, session]);
-  const today = frame && frame.day === index.last;
-  const dayTitle = today && !index.data.firstAt ? 'Hoje' : frame?.day ? 'Dia ' + frame.day : 'Início';
+  const today = frame && frame.day === index!.last;
+  const dayTitle = today && !index!.data.firstAt ? 'Hoje' : frame?.day ? 'Dia ' + frame.day : 'Início';
   const missing =
     frame &&
     frame.unknown +
       frame.missingShapes +
-      index.data.undatedSales +
-      index.data.unverifiedCompletions +
+      index!.data.undatedSales +
+      index!.data.unverifiedCompletions +
       frame.unmatched >
       0;
   const legend: Stock[] = ['AVAILABLE', 'SALE_OPEN', 'SOLD'];
@@ -314,7 +314,7 @@ export function TimelineControls({
           <div className="ct-actions">
             <button
               className="ct-play"
-              disabled={today && !playing}
+              disabled={Boolean(today) && !playing}
               onClick={playing ? session.pause : session.play}
             >
               {playing ? <Pause /> : <Play />}
@@ -329,7 +329,7 @@ export function TimelineControls({
               <ChevronLeft />
             </button>
             <button
-              disabled={today}
+              disabled={Boolean(today)}
               onClick={() => session.move(frame.day + 1)}
               aria-label="Próximo dia"
               title="Próximo dia"

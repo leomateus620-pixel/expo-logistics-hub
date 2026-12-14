@@ -10,7 +10,7 @@ export default defineTool({
   handler: async (input, ctx) => {
     if (!ctx.isAuthenticated()) return notAuthenticated();
     try {
-      const result = await executeMcpReadTool(supabaseForUser(ctx), ctx.getUserId(), 'get_event', input);
+      const result = await executeMcpReadTool(supabaseForUser(ctx), ctx.getUserId()!, 'get_event', input);
       return { content: [{ type: 'text' as const, text: JSON.stringify(result) }], structuredContent: { event: result.records[0] ?? null, citations: result.citations } };
     } catch (error) {
       return { content: [{ type: 'text' as const, text: error instanceof WorkerToolError ? error.message : 'Não foi possível consultar o evento.' }], isError: true };

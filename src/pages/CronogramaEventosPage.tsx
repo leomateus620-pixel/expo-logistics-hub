@@ -512,7 +512,7 @@ export default function CronogramaEventosPage() {
     setPresentationLock(null);
     setSearchParams((current) => {
       const next = new URLSearchParams(current);
-      next.set('workspace', event.id || event.sourceKey);
+      next.set('workspace', (event.id || event.sourceKey)!);
       return next;
     });
     window.setTimeout(() => window.scrollTo({ left: 0, top: 0, behavior: 'auto' }), 0);
@@ -725,7 +725,7 @@ export default function CronogramaEventosPage() {
       storage: 'relational',
     }, workspaceEvent.subevents?.length ?? 0);
     const result = await cronograma.createSubevent.mutateAsync({
-      eventId: workspaceEvent.id || workspaceEvent.sourceKey,
+      eventId: (workspaceEvent.id || workspaceEvent.sourceKey)!,
       draft,
       requestId: input.requestId,
     });
@@ -749,7 +749,7 @@ export default function CronogramaEventosPage() {
       commissionSlug: input.commissionSlug || undefined,
     }, subevent.sortOrder ?? 0);
     await cronograma.updateSubevent.mutateAsync({
-      eventId: workspaceEvent.id || workspaceEvent.sourceKey,
+      eventId: (workspaceEvent.id || workspaceEvent.sourceKey)!,
       subeventId: subevent.id,
       draft,
     });
@@ -760,7 +760,7 @@ export default function CronogramaEventosPage() {
       throw new Error('Não foi possível identificar este subevento. Atualize a página e tente novamente.');
     }
     await cronograma.deleteSubevent.mutateAsync({
-      eventId: workspaceEvent.id || workspaceEvent.sourceKey,
+      eventId: (workspaceEvent.id || workspaceEvent.sourceKey)!,
       subeventId: subevent.id,
     });
   };
@@ -769,7 +769,7 @@ export default function CronogramaEventosPage() {
     if (!workspaceEvent) throw new Error('Evento principal não encontrado. Atualize a página e tente novamente.');
     const existingCount = workspaceEvent.subevents?.length ?? 0;
     await cronograma.saveSubeventPlan.mutateAsync({
-      eventId: workspaceEvent.id || workspaceEvent.sourceKey,
+      eventId: (workspaceEvent.id || workspaceEvent.sourceKey)!,
       subevents: items.map((item, index) => {
         const draft = visualSubeventToSourceDraft({
           id: item.id,

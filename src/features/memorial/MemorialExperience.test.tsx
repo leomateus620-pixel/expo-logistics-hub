@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within, cleanup } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { useSearchParams, MemoryRouter, useLocation, useNavigate } from '@/lib/app-router';
+import { useSearchParams, useLocation, useNavigate } from '@/lib/app-router';
+import { MemoryRouter } from '@/lib/app-router-testing';
 import { FenasojaEcosystemExperienceView } from '@/features/alvorada/FenasojaEcosystemExperience';
 import { readEcosystemLocation, writeEcosystemLocation } from '@/features/alvorada/ecosystemNavigation';
 import { timelinePieces } from './catalog';
@@ -14,7 +15,7 @@ function Flow() {
   return <><output data-testid="location">{location.pathname}{location.search}</output><button onClick={() => go(-1)}>Browser back</button><button onClick={() => go(1)}>Browser forward</button>{navigation && <FenasojaEcosystemExperienceView
     onComplete={() => setParams(current => writeEcosystemLocation(current,null))}
     navigation={navigation} onNavigate={target => setParams(current => writeEcosystemLocation(current,target))}
-    organizationalData={{ graph: null, isLoading: false, error: null, refetch: async () => undefined }}
+    organizationalData={{ graph: null!, isLoading: false, error: null, refetch: async () => undefined }}
   />}</>;
 }
 

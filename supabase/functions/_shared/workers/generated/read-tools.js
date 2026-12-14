@@ -2,8 +2,8 @@
 // AUTO-GENERATED. Do not edit; canonical source: src/lib/workers/index.ts.
 // Regenerate: node scripts/workers/build-edge-registry.mjs
 // Verify without writing: node scripts/workers/build-edge-registry.mjs --check
-// Source inputs + generator SHA256: 53b6cf9cf9349a3f28f4d9791e4bfaaf06888a7a567dae4c4ee3b0ccfe0a6330
-// esbuild: 0.21.5; ESM JavaScript; external runtime dependency: zod.
+// Source inputs + generator SHA256: c78c819a32d9203170ec391ba8783208bb1720e64043fd8729a09e52c6779ebd
+// esbuild: 0.25.12; ESM JavaScript; external runtime dependency: zod.
 // Input src/lib/workers/access.ts SHA256 e831e76d097707346be3b82114890dc5608aa95532255847c76ab46d77aa0aea
 // Input src/lib/workers/analytics.ts SHA256 d6c3fa36d36347ef5a7d3200615ed933dbd4095727cd45c0f7671edad65fc6a2
 // Input src/lib/workers/auth-failure.ts SHA256 468a11683d18687c7d3d92753ed8a2e0866532e5b5a7dec797051f7990b6a687
@@ -86,6 +86,7 @@ function hasWorkerPolicy(policy, ctx) {
       return true;
     case "commission":
       return true;
+    // Handler additionally limits to the caller's persisted commission IDs.
     case "map":
       return operator || map2("map.view");
     case "map_sales":
@@ -1261,49 +1262,6 @@ async function executeWorkerTool(name, input2, context) {
   if (!parsed.success) throw new WorkerToolError("INVALID_INPUT", "Parâmetros inválidos para esta consulta.");
   return dispatch(definition, parsed.data, ctx);
 }
-
-// src/lib/workers/inventory.ts
-var workerReadSourceInventory = Object.freeze({ tables: Object.freeze(READ_TABLES), rpcs: Object.freeze(READ_RPCS) });
-var futureWorkerWriteInventory = Object.freeze([
-  { worker: "agenda", rpc: "cronograma_save_event", capability: "cronograma_eventos_write", enabled: false },
-  { worker: "agenda", rpc: "cronograma_save_subevent", capability: "cronograma_eventos_write", enabled: false },
-  { worker: "agenda", rpc: "cronograma_save_subevent_plan", capability: "cronograma_eventos_write", enabled: false },
-  { worker: "arena", rpc: "venue_save_event_note", capability: "venue_events_manage", enabled: false },
-  { worker: "arena", rpc: "venue_update_checklist_item", capability: "venue_operations_manage", enabled: false },
-  { worker: "arena", rpc: "venue_save_event", capability: "venue_events_manage", enabled: false },
-  { worker: "mapa", rpc: "start_commercial_negotiation", capability: "map.manage_sales", enabled: false },
-  { worker: "mapa", rpc: "reserve_commercial_lot", capability: "map.manage_sales", enabled: false },
-  { worker: "comissao", rpc: null, capability: null, enabled: false, reason: "Não há RPC segura de criação de tarefa; useTasks faz INSERT direto." }
-]);
-var prohibitedWorkerOperations = Object.freeze([
-  "cronograma_delete_event",
-  "cronograma_delete_subevent",
-  "venue_delete_event",
-  "financial_record_movement",
-  "financial_reverse_movement",
-  "financial_transition_expense",
-  "confirm_sale_order_items",
-  "cancel_sale_order_items",
-  "revise_sale_order_items",
-  "register_commercial_sale_order",
-  "public_map_link_rotate",
-  "public_map_link_set_active",
-  "public_map_track",
-  "publish_commercial_map",
-  "save_map_geometry",
-  "set_lot_price_override",
-  "apply_lot_price_rules_2028",
-  "transport-lifecycle",
-  "weather-service",
-  "send-push-notification",
-  "send-transactional-email",
-  "sql",
-  "insert",
-  "update",
-  "delete",
-  "create_user",
-  "update_capabilities"
-]);
 export {
   executeWorkerTool,
   listWorkerTools,

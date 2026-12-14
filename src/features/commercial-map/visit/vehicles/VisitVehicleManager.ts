@@ -134,7 +134,7 @@ export class VisitVehicleManager {
         this.prepared = 'cart';
       }
       if (!ready.cart) return;
-      this.cart.stop();
+      this.cart!.stop();
       this.syncOccupant();
       useVisitStore.getState().setMobilityPhase('cart-driving');
       return;
@@ -169,7 +169,7 @@ export class VisitVehicleManager {
       if (ready.helicopter) {
         state.setMobilityPhase('helicopter-arriving');
         state.setVehicleNotice('Helicóptero se aproximando.');
-      } else this.helicopter.step(dt, zeroFlightInput, this.world, this.landing);
+      } else this.helicopter!.step(dt, zeroFlightInput, this.world, this.landing);
       return;
     }
     if (phase === 'helicopter-arriving') { this.focusArrival(dt, input, manualLook); this.arrive(dt); return; }

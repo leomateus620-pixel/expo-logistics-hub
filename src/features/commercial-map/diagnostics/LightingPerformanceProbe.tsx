@@ -50,7 +50,7 @@ export function LightingPerformanceProbe() {
         if (Array.isArray(object.material)) object.material.forEach((material) => materialIds.add(material.uuid));
         else if (object.material) materialIds.add(object.material.uuid);
       });
-      countListeners(controls);
+      countListeners(controls ?? undefined);
       window.__commercialMapEnvironmentSnapshot = {
         at: performance.now(), position: camera.position.toArray(), quaternion: camera.quaternion.toArray(),
         target: (controls as unknown as { target?: Vector3 })?.target?.toArray() ?? [],

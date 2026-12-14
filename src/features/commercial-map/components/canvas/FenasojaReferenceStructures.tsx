@@ -434,7 +434,7 @@ function GastronomicAlamedaArchitecture({
   }, [layout]);
   const blockJoints = useMemo<InstanceTransform[]>(() => {
     if (!showDetail) return [];
-    return foundations.flatMap(({position,scale}) => Array.from({length: 4}, (_,i) => ({position: [position[0], .015+i*.055, position[2]+scale![2]/2+.001] as Vector3Tuple, scale: [scale![0],.005,.003] as Vector3Tuple})));
+    return foundations.flatMap(({position,scale}) => Array.from({length: 4}, (_,i) => ({position: [position![0], .015+i*.055, position![2]+scale![2]/2+.001] as Vector3Tuple, scale: [scale![0],.005,.003] as Vector3Tuple})));
   }, [foundations, showDetail]);
   const masonry = useMemo<InstanceTransform[]>(() => {
     const items: InstanceTransform[] = [], half = layout.building.width / 2;

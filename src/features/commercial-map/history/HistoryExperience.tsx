@@ -3,9 +3,9 @@ import { ArrowLeft, BookOpen, X } from 'lucide-react';
 import './history.css';
 
 class EditorialBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
+  override state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
-  render() {
+  override render() {
     return this.state.failed
       ? <p role="alert" className="fenasoja-history-message">Não foi possível carregar esta história. Volte às informações e tente novamente. O mapa continua disponível.</p>
       : this.props.children;

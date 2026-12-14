@@ -9,7 +9,7 @@ import './memorial.css';
 export default function MemorialExperience({ navigation, onNavigate }: { navigation: EcosystemLocation; onNavigate: (target: EcosystemLocation) => void }) {
   const gallery = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
-  const returnPiece = useRef<string>();
+  const returnPiece = useRef<string>(undefined);
   const wasDetail = useRef(false);
   const origin = useRef<CSSProperties>({});
   const candidate = findPiece(navigation.pieceId);
@@ -42,7 +42,7 @@ export default function MemorialExperience({ navigation, onNavigate }: { navigat
   }, [piece]);
   return <section className="memorial" aria-label="Memorial do Voluntariado" data-detail-open={Boolean(piece)}>
     <div className="memorial-environment" aria-hidden="true"><div className="memorial-environment__mineral" /><div className="memorial-environment__edges" /><div className="memorial-environment__light" /></div>
-    <div className="memorial-gallery" ref={gallery} aria-hidden={Boolean(piece)} {...(piece ? { inert: '' } : {})}>
+    <div className="memorial-gallery" ref={gallery} aria-hidden={Boolean(piece)} {...(piece ? { inert: true } : {})}>
       <header className="memorial-gallery__header">
         <div><h1 ref={title} tabIndex={-1}>Memorial do Voluntariado</h1><p>1966–2026 <span aria-hidden="true">·</span> 25 edições</p></div>
         <button type="button" className="memorial-back" onClick={home} aria-label="Voltar ao Ecossistema"><ArrowLeft size={18} aria-hidden="true" /><span>Ecossistema</span></button>

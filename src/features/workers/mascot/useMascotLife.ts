@@ -23,7 +23,7 @@ function subscribePointer(subscriber: PointerSubscriber) {
   return () => { pointerSubscribers.delete(subscriber); if (!pointerSubscribers.size) { window.removeEventListener('pointermove', dispatchPointer); window.removeEventListener('pointerdown', dispatchPointer); if (pointerFrame) cancelAnimationFrame(pointerFrame); pointerFrame = 0; } };
 }
 
-export function useMascotActive(ref: RefObject<Element>, paused = false, explicitMotionOverride = false) {
+export function useMascotActive(ref: RefObject<Element | null>, paused = false, explicitMotionOverride = false) {
   const [reducedMotion, setReducedMotion] = useState(() => typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches));
   const [inView, setInView] = useState(true);
   const [hidden, setHidden] = useState(() => typeof document !== 'undefined' && document.hidden);
@@ -53,14 +53,14 @@ export function useMascotActive(ref: RefObject<Element>, paused = false, explici
   return eligible && withinBudget;
 }
 
-export function useMascotLife(ref: RefObject<HTMLSpanElement>, { seed, paused, interactive }: { seed: string; paused: boolean; interactive: boolean }) {
+export function useMascotLife(ref: RefObject<HTMLSpanElement | null>, { seed, paused, interactive }: { seed: string; paused: boolean; interactive: boolean }) {
   const active = useMascotActive(ref, paused);
   const [blinking, setBlinking] = useState(false);
   const random = useMemo(() => seededRandom(seed), [seed]);
   const rhythm = useMemo(() => { const next = seededRandom(seed); return { duration: 3.2 + next() * 1.6, delay: -next() * 4, rotateDuration: 6 + next() * 3 }; }, [seed]);
   const x = useMotionValue(0); const y = useMotionValue(0);
   const pupilX = useSpring(x, { stiffness: 300, damping: 30 }); const pupilY = useSpring(y, { stiffness: 300, damping: 30 });
-  const resetTimer = useRef<ReturnType<typeof setTimeout>>();
+  const resetTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => {
     if (!active) { setBlinking(false); return; }
     const timers = new Set<ReturnType<typeof setTimeout>>();

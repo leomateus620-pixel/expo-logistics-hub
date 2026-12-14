@@ -16,7 +16,7 @@ const SLOW_AFTER_MS = 12_000;
  * renderizador confirma quadros apresentados. Nenhuma tela preta silenciosa:
  * a demora vira `slow` e a falha do contexto gráfico vira `failed`.
  */
-export function usePublicMapRenderState(host: RefObject<HTMLDivElement>, enabled: boolean, attempt = 0): PublicMapRenderState {
+export function usePublicMapRenderState(host: RefObject<HTMLDivElement | null>, enabled: boolean, attempt = 0): PublicMapRenderState {
   const [state, setState] = useState<PublicMapRenderState>('preparing');
 
   useEffect(() => {

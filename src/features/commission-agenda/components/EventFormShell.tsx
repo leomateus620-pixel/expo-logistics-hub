@@ -77,7 +77,7 @@ const STATUS_OPTIONS: EventStatus[] = ['requested', 'confirmed', 'rescheduled'];
 
 export function EventFormShell({ event, unitId, unitLabel, canEditLinks = true, peopleOptions = [], unitOptions = [], onSubmit, onCancel, onSavingChange }: EventFormShellProps) {
   const id = useId();
-  const sourceIdentity = useRef<string>();
+  const sourceIdentity = useRef<string>(undefined);
   if (!event && !sourceIdentity.current) sourceIdentity.current = `unidade-${unitId ?? 'agenda'}-${newRequestId()}`;
   const [draft, setDraft] = useState<AgendaEventDraft>(() => draftFromEvent(event, unitId, sourceIdentity.current));
   const [touched, setTouched] = useState<Record<string, boolean>>({});

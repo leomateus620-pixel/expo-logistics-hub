@@ -17,7 +17,7 @@ const inventory: CommercialReportSnapshot['inventory'] = Array.from({ length: 12
 });
 const rows: CommercialReportSnapshot['rows'] = inventory.filter(lot => lot.associations.length).map((lot, index) => ({
   id: lot.associations[0].rowId, orderId: uuid(500 + index), saleId: uuid(600 + index), lotId: lot.lotId, exhibitorId: lot.associations[0].exhibitorId,
-  reference: `TESTE-${index + 1}`, displayName: lot.associations[0].displayName, lotLabel: lot.lotLabel, historicalLotLabel: lot.lotLabel,
+  reference: `TESTE-${index + 1}`, displayName: lot.associations[0].displayName, historicalDisplayName: null, lotLabel: lot.lotLabel, historicalLotLabel: lot.lotLabel,
   lotNumber: lot.lotNumber, block: 'R', pavilionId: null, pavilionName: null, segmentId: uuid(4), segmentName: 'ExpoRural · teste', category: 'external',
   mapStatus: lot.status, state: lot.status === 'SOLD' ? 'signed' : 'pending', partialOrder: false, historicalArea: 120, currentArea: 120,
   principalCents: 1200000, feesCents: 10000, totalCents: 1210000, createdAt: '2026-10-20T12:00:00Z', signedAt: lot.status === 'SOLD' ? '2026-10-21T12:00:00Z' : null,

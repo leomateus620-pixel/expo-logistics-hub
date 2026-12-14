@@ -15,23 +15,23 @@ export class MobileCronogramaErrorBoundary extends Component<
   MobileCronogramaErrorBoundaryProps,
   MobileCronogramaErrorBoundaryState
 > {
-  state: MobileCronogramaErrorBoundaryState = { hasError: false };
+  override state: MobileCronogramaErrorBoundaryState = { hasError: false };
 
   static getDerivedStateFromError() {
     return { hasError: true };
   }
 
-  componentDidCatch(_error: Error, _info: ErrorInfo) {
+  override componentDidCatch(_error: Error, _info: ErrorInfo) {
     // The boundary deliberately keeps the failure local instead of exposing the page background.
   }
 
-  componentDidUpdate(previousProps: MobileCronogramaErrorBoundaryProps) {
+  override componentDidUpdate(previousProps: MobileCronogramaErrorBoundaryProps) {
     if (this.state.hasError && previousProps.resetKey !== this.props.resetKey) {
       this.setState({ hasError: false });
     }
   }
 
-  render() {
+  override render() {
     if (!this.state.hasError) return this.props.children;
 
     return (

@@ -465,7 +465,7 @@ export function layoutTerritorialOrientation(items: readonly OrientationItem[], 
       const obstacleOutlines = obstacles.map(outline => outline[0]);
       for (const x of [.25, .5, .75]) for (const z of [.25, .5, .75]) {
         const point: Coordinate = [box.minX + (box.maxX - box.minX) * x, box.minZ + (box.maxZ - box.minZ) * z];
-        if (lotPointClearance(point, rings, obstacleOutlines) > .02) yield point;
+        if (lotPointClearance(point, rings!, obstacleOutlines) > .02) yield point;
       }
     }
     const ratio = aspectRatios.get(item.id) ?? item.name.length * .48;

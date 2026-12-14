@@ -14,10 +14,10 @@ interface MobileDialogFrameProps {
   footer?: ReactNode;
   onRequestClose: () => void;
   closeLabel?: string;
-  returnFocusRef?: RefObject<HTMLElement>;
+  returnFocusRef?: RefObject<HTMLElement | null>;
   testId?: string;
   closeDisabled?: boolean;
-  bodyRef?: RefObject<HTMLDivElement>;
+  bodyRef?: RefObject<HTMLDivElement | null>;
 }
 
 export function MobileDialogFrame({

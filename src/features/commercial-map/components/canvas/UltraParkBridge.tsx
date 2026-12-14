@@ -18,7 +18,7 @@ function Activation({ view, session, ticket }: {
 }) {
   const get = useThree(state => state.get);
   const presenting = useCommercialMapPresentationVisible();
-  const runtime = useRef<UltraRuntime>();
+  const runtime = useRef<UltraRuntime>(undefined);
   const current = useRef({ ...view, presenting });
   useLayoutEffect(() => {
     current.current = { ...view, presenting };

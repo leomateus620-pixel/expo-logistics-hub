@@ -7,7 +7,8 @@ const RELOAD_FLAG = 'lovable:chunk-reload';
  * On a dynamic import failure it forces a single hard reload so the
  * browser fetches the fresh index/manifest instead of a 404 chunk.
  */
-export function lazyWithRetry<T extends ComponentType<unknown>>(
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- lazy() accepts components with any props
+export function lazyWithRetry<T extends ComponentType<any>>(
   factory: () => Promise<{ default: T }>,
 ) {
   return lazy(async () => {

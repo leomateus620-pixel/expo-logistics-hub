@@ -298,8 +298,8 @@ export default function Dashboard() {
     const next = transports
       .filter((t: any) => t.status === 'pendente' && t.inicio_em)
       .map((t: any) => ({ t, ts: new Date(t.inicio_em).getTime() }))
-      .filter(({ ts }) => ts > now && ts - now < 2 * 60 * 60 * 1000)
-      .sort((a, b) => a.ts - b.ts)[0];
+      .filter(({ ts }: { ts: number }) => ts > now && ts - now < 2 * 60 * 60 * 1000)
+      .sort((a: { ts: number }, b: { ts: number }) => a.ts - b.ts)[0];
     if (!next) return undefined;
     const mins = Math.round((next.ts - now) / 60000);
     return mins <= 1 ? 'agora' : mins < 60 ? `em ${mins}min` : `em ${Math.floor(mins / 60)}h${mins % 60 ? mins % 60 + 'm' : ''}`;
@@ -666,7 +666,7 @@ export default function Dashboard() {
 
         const renderDayGroup = (
           source: Record<string, any[]>,
-          renderer: (e: any) => JSX.Element,
+          renderer: (e: any) => React.JSX.Element,
           accentClass: string,
         ) => (
           <div className="space-y-3">

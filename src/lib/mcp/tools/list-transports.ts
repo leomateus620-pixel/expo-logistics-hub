@@ -10,7 +10,7 @@ export default defineTool({
   handler: async (input, ctx) => {
     if (!ctx.isAuthenticated()) return notAuthenticated();
     try {
-      const result = await executeMcpReadTool(supabaseForUser(ctx), ctx.getUserId(), 'list_transports', input);
+      const result = await executeMcpReadTool(supabaseForUser(ctx), ctx.getUserId()!, 'list_transports', input);
       return { content: [{ type: 'text' as const, text: JSON.stringify(result) }], structuredContent: { transports: result.records, citations: result.citations, total: result.total, truncated: result.truncated } };
     } catch (error) {
       return { content: [{ type: 'text' as const, text: error instanceof WorkerToolError ? error.message : 'Não foi possível consultar os transportes.' }], isError: true };

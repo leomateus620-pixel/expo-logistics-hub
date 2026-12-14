@@ -35,7 +35,7 @@ export function useStoreCommand<Payload>(
     onSettled: () => { submitting.current = false; },
   });
 
-  const submit: typeof mutation.mutate = (payload, options) => {
+  const submit = (payload: Payload, options?: Parameters<typeof mutation.mutate>[1]) => {
     if (submitting.current) return;
     submitting.current = true;
     mutation.mutate(payload, options);

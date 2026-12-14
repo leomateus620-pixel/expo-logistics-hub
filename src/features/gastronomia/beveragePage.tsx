@@ -44,12 +44,12 @@ function ReceiptList({projectId,userId,from,to,id,catalog,product,openReturn}:Me
       <strong className="flex items-center gap-1.5">{r.direction==='out'?<ArrowUpRight size={17}/>:<ArrowDownLeft size={17}/>}
         {r.direction==='out'?'Saída':'Retorno'} · {shortDay(r.day)} · {r.at_time.slice(0,5)}</strong>
       {r.lines.map(l=><p key={l.pack_id}>{l.product} · {l.label} · {shipping(l.quantity,l.shipping_unit)} × {amount(l.content)} {l.unit} = <strong>{amount(l.quantity*l.content)} {l.unit}</strong>
-        {l.cost_brl!==null?' · '+brl(l.cost_brl)+' ('+amount(l.unit_cost)+' R$/'+(l.cost_basis==='volume'?l.shipping_unit:l.unit)+')':' · Custo a conferir'}</p>)}
+        {l.cost_brl!==null?' · '+brl(l.cost_brl)+' ('+amount(l.unit_cost!)+' R$/'+(l.cost_basis==='volume'?l.shipping_unit:l.unit)+')':' · Custo a conferir'}</p>)}
       <p>Saída por {r.dispatcher} · recebido por {r.recipient}</p>
       <p>Registrado por {r.actor_name} em {new Date(r.recorded_at).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})}</p>
       {r.origin&&<p>Origem · {r.origin}</p>}{r.invoice&&<p>Comprovante · {r.invoice}</p>}
       {r.original_id&&<p className="break-all text-xs">Entrega de origem · {r.original_id}</p>}
-      {r.direction==='out'&&r.lines.some(l=>l.remaining>0)&&<Button variant="outline" className="mt-2 w-fit" onClick={()=>openReturn(r)}><RotateCcw/>Registrar retorno</Button>}
+      {r.direction==='out'&&r.lines.some(l=>l.remaining!>0)&&<Button variant="outline" className="mt-2 w-fit" onClick={()=>openReturn(r)}><RotateCcw/>Registrar retorno</Button>}
     </article>)}
     {history.hasNextPage&&<Button variant="outline" onClick={()=>history.fetchNextPage()} disabled={history.isFetchingNextPage}>Ver mais lançamentos</Button>}
   </div>;
@@ -83,7 +83,7 @@ export function BeveragePage(props: MenuProps) {
   const destination=filters.get('destino'), product=filters.get('bebida');
   const action=modes[filters.get('acao')||''];
   const query=filters.get('buscaBebida')||'';
-  const update=(changes:Record<string,string|null>,replace=true)=>{
+  const update=(changes:Record<string,string|null|undefined>,replace=true)=>{
     setFilters(previous=>{
       const next=new URLSearchParams(previous);
       for(const [key,val] of Object.entries(changes)) {if(val)next.set(key,val);else next.delete(key);}
@@ -176,7 +176,7 @@ export function BeveragePage(props: MenuProps) {
           <span className="block text-sm">{amount(r.out_content-r.returned_content)} {r.unit}{r.known_cost!==null?' · '+brl(r.known_cost):''} · Ver lançamentos</span>
         </button>)}</div>
       </SheetContent></Sheet>}
-    {action&&(action!=='return'||original)&&(action!=='archive'||archive)&&<BeverageForm key={[props.userId,props.projectId,action].join('-')} {...props} catalog={data} destinationId={filters.get('destinoForm')||destination} productId={draftProduct} archive={archive} original={action==='return'?original:undefined} kind={action} onClose={close} changeKind={k=>update({acao:modeUrl(k)})} returnFocus={focusOrigin}
+    {action&&(action!=='return'||original)&&(action!=='archive'||archive)&&<BeverageForm key={[props.userId,props.projectId,action].join('-')} {...props} catalog={data} destinationId={(filters.get('destinoForm')||destination)??undefined} productId={draftProduct} archive={archive} original={action==='return'?original:undefined} kind={action} onClose={close} changeKind={k=>update({acao:modeUrl(k)})} returnFocus={focusOrigin}
       onSaved={(kind,id)=>{
         if(kind==='product'){setDraftProduct(id);setNotice('Bebida cadastrada.');update({acao:'apresentacao'});return;}
         if(kind==='pack')setDraftProduct(undefined);

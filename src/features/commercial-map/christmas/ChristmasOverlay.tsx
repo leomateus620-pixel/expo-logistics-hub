@@ -27,7 +27,7 @@ export function ChristmasButton({ onStart, disabled }: { onStart: () => void; di
   );
 }
 
-export function ChristmasOverlay({ viewportRef }: { viewportRef: RefObject<HTMLDivElement> }) {
+export function ChristmasOverlay({ viewportRef }: { viewportRef: RefObject<HTMLDivElement | null> }) {
   const id = useChristmasSession((state) => state.id);
   const phase = useChristmasSession((state) => state.phase);
   const greet = useChristmasSession((state) => state.greet);

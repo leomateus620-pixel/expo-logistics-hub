@@ -70,7 +70,7 @@ export function ScenarioRevenueMapping({
         _revenue_id: row.id,
         _category: choices[row.id],
         _origin_kind: "manual",
-        _origin_id: null,
+        _origin_id: null!,
         _expected_version: row.version,
         _request_id: requests.current.get(key)!,
       });

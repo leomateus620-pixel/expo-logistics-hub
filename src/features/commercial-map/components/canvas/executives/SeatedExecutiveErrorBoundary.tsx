@@ -13,17 +13,17 @@ export class SeatedExecutiveErrorBoundary extends Component<
   SeatedExecutiveErrorBoundaryProps,
   SeatedExecutiveErrorBoundaryState
 > {
-  state: SeatedExecutiveErrorBoundaryState = { failed: false };
+  override state: SeatedExecutiveErrorBoundaryState = { failed: false };
 
   static getDerivedStateFromError(): SeatedExecutiveErrorBoundaryState {
     return { failed: true };
   }
 
-  componentDidCatch() {
+  override componentDidCatch() {
     // The visual layer intentionally degrades to null; the room remains usable.
   }
 
-  render() {
+  override render() {
     return this.state.failed ? null : this.props.children;
   }
 }

@@ -39,7 +39,7 @@ export function PackageOrderRevision({ orgId, orderId, detail, onClose, onSaved 
     try {
       await registerPrivateContractUpload({
         dir: orgId + '/orders/' + orderId, file, operation: 'revise_sale_order_items',
-        args: { p_order_id: orderId, p_expected_updated_at: version.data.updatedAt,
+        args: { p_order_id: orderId, p_expected_updated_at: version.data!.updatedAt,
           p_installments: payment.installments.map((line) => ({ due_date: line.dueDate, amount: line.amountCents / 100 })),
           p_reconciliation_checked: checked },
       });

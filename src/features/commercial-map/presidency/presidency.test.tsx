@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter, Route, Routes, useParams } from '@/lib/app-router';
+import { Route, Routes, useParams } from '@/lib/app-router';
+import { MemoryRouter } from '@/lib/app-router-testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { recognizeLoginReturn } from '@/features/portal-auth/loginReturn';

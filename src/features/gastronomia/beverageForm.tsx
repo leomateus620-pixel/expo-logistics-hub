@@ -41,7 +41,7 @@ export function BeverageForm(props:FormProps) {
   const [error,setError]=useState(''), [saved,setSaved]=useState('');
   const [busy,setBusy]=useState(false);
   const guard=useRef(false);
-  const retry=useRef<{encoded:string;id:string}>();
+  const retry=useRef<{encoded:string;id:string}>(undefined);
   const [uncertain,setUncertain]=useState(false);
   const form=useRef<HTMLFormElement>(null);
   const availablePacks=catalog.packs.filter(p=>!p.archived&&catalog.products.some(b=>b.id===p.product_id&&!b.archived));
@@ -63,7 +63,7 @@ export function BeverageForm(props:FormProps) {
         lines:lines.map(l=>({pack_id:l.pack_id,quantity:Number(l.quantity),unit_cost:l.unit_cost===''?null:Number(l.unit_cost),cost_basis:l.unit_cost===''?null:l.cost_basis}))};
       if(new Set(lines.map(l=>l.pack_id)).size!==lines.length){setError('Cada apresentação deve aparecer uma vez. Ajuste a quantidade na linha existente.');return;}
     } else if (kind==='return') {
-      input={...values,day,at_time:atTime,destination_id:original.destination_id,original_id:original.id,
+      input={...values,day,at_time:atTime,destination_id:original!.destination_id,original_id:original!.id,
         lines:Object.entries(returns).filter(([,q])=>Number(q)>0).map(([pack_id,q])=>({pack_id,quantity:Number(q)}))};
       if(!(input.lines as unknown[]).length){setError('Informe a quantidade devolvida de pelo menos uma apresentação.');return;}
     } else if (kind==='pack') input={...values,product_id:product,shipping_unit:shippingUnit,unit,content:Number(values.content)};
@@ -96,12 +96,12 @@ export function BeverageForm(props:FormProps) {
   },{un:0,L:0,known:false,cents:0});
   if(kind==='return'&&original){
     for(const item of original.lines){
-      const count=Math.min(item.remaining,Math.max(0,Number(returns[item.pack_id])||0));
+      const count=Math.min(item.remaining!,Math.max(0,Number(returns[item.pack_id])||0));
       preview[item.unit]+=count*item.content;
       if(count>0&&item.unit_cost!==null){
         preview.known=true;
-        preview.cents+=lineCostCents(item.remaining,item.content,item.unit_cost,item.cost_basis==='conteudo')-
-          lineCostCents(item.remaining-count,item.content,item.unit_cost,item.cost_basis==='conteudo');
+        preview.cents+=lineCostCents(item.remaining!,item.content,item.unit_cost,item.cost_basis==='conteudo')-
+          lineCostCents(item.remaining!-count,item.content,item.unit_cost,item.cost_basis==='conteudo');
       }
     }
   }
@@ -159,7 +159,7 @@ export function BeverageForm(props:FormProps) {
               {supplierCatalog.isError&&<p className="text-sm" role="status">Erro ao consultar fornecedores. Informe a origem abaixo.</p>}
               {!supplier&&textField('origin','Outra origem (opcional)',false,200)}
             </>}
-            {kind==='return'&&original?.lines.filter(l=>l.remaining>0).map(l=><Field key={l.pack_id} title={l.product+' · '+l.label+' · saldo '+shipping(l.remaining,l.shipping_unit)}><Input type="number" inputMode="numeric" min="0" max={l.remaining} step="1" placeholder="0" value={returns[l.pack_id]||''} onChange={e=>setReturns({...returns,[l.pack_id]:e.target.value})}/></Field>)}
+            {kind==='return'&&original?.lines.filter(l=>l.remaining!>0).map(l=><Field key={l.pack_id} title={l.product+' · '+l.label+' · saldo '+shipping(l.remaining!,l.shipping_unit)}><Input type="number" inputMode="numeric" min="0" max={l.remaining!} step="1" placeholder="0" value={returns[l.pack_id]||''} onChange={e=>setReturns({...returns,[l.pack_id]:e.target.value})}/></Field>)}
             {move&&<>
               {textField('dispatcher',kind==='out'?'Responsável pela saída':'Quem devolveu',true)}
               {textField('recipient','Quem recebeu',true)}

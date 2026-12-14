@@ -10,7 +10,7 @@ const sizes = { xs: 24, sm: 40, md: 64, lg: 120, xl: 200 };
 export function WorkerMascot({ shape, color, mood = 'idle', size = 'md', interactive = false, seed = shape, paused = false, ariaLabel, className = '' }: WorkerMascotProps) {
   const id = useId().replace(/:/g, ''); const ref = useRef<HTMLSpanElement>(null);
   const { active, blinking, pupilX, pupilY, rhythm } = useMascotLife(ref, { seed, paused, interactive });
-  const [happy, setHappy] = useState(false); const happyTimer = useRef<ReturnType<typeof setTimeout>>();
+  const [happy, setHappy] = useState(false); const happyTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(happyTimer.current), []);
   const actualMood = happy ? 'happy' : mood;
   const react = () => { if (!interactive) return; setHappy(true); clearTimeout(happyTimer.current); happyTimer.current = setTimeout(() => setHappy(false), 600); };

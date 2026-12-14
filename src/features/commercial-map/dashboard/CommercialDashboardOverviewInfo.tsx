@@ -24,7 +24,7 @@ export function OverviewInfo({ label, title, lead, facts = [], note, align = 'en
   const [open, setOpen] = useState(false);
   const pinned = useRef(false);
   const pointerFocus = useRef(false);
-  const timer = useRef<number>();
+  const timer = useRef<number>(undefined);
   const clear = () => window.clearTimeout(timer.current);
   const schedule = (next: boolean, delay: number) => {
     clear();

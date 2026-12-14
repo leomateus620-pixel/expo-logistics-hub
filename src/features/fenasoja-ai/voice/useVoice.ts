@@ -23,10 +23,10 @@ export function useVoice(params: Params) {
   useLayoutEffect(() => {
     latest.current = params;
   });
-  const audio = useRef<AudioContext>();
-  const input = useRef<VoiceInput>();
+  const audio = useRef<AudioContext>(undefined);
+  const input = useRef<VoiceInput>(undefined);
   const attempt = useRef(0);
-  const output = useRef<AbortController>();
+  const output = useRef<AbortController>(undefined);
   const levels = useRef({ input: 0, output: 0 }).current;
   const spoken = useRef({ text: '', end: -Infinity });
   const [playback, setPlayback] = useState<Playback>('quiet');

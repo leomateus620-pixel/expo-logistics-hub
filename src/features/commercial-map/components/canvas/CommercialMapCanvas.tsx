@@ -312,13 +312,13 @@ const CommercialMapRainLayer = lazy(() => import('./CommercialMapRainLayer'));
 const VisitMode = lazy(() => import('../../visit/VisitMode'));
 
 class VisitFeatureBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
+  override state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
-  componentDidCatch(error: Error) {
+  override componentDidCatch(error: Error) {
     console.error('Visit mode failed', error);
     useVisitStore.setState({ error: 'Não foi possível preparar a visita. Saia e tente novamente.', phase: 'active' });
   }
-  render() { return this.state.failed ? null : this.props.children; }
+  override render() { return this.state.failed ? null : this.props.children; }
 }
 
 function DeferredPhysicsPreload() {
@@ -386,25 +386,25 @@ class SceneAssetBoundary extends Component<{
   children: ReactNode;
   resetKey: string;
 }, { failed: boolean }> {
-  state = { failed: false };
+  override state = { failed: false };
 
   static getDerivedStateFromError() {
     return { failed: true };
   }
 
-  componentDidCatch(error: Error, info: ErrorInfo) {
+  override componentDidCatch(error: Error, info: ErrorInfo) {
     if (commercialMapDiagnosticsEnabled) {
       console.warn('[CommercialMap] optional scene asset failed; keeping the active map', error, info);
     }
   }
 
-  componentDidUpdate(previous: Readonly<{ children: ReactNode; resetKey: string }>) {
+  override componentDidUpdate(previous: Readonly<{ children: ReactNode; resetKey: string }>) {
     if (this.state.failed && previous.resetKey !== this.props.resetKey) {
       this.setState({ failed: false });
     }
   }
 
-  render() {
+  override render() {
     return this.state.failed ? null : this.props.children;
   }
 }
@@ -3055,7 +3055,7 @@ function CameraRig({
         controlsMinimumDistance,
         controlsMaximumDistance,
         true,
-        { zoom: 1, viewOffset: null },
+        { zoom: 1, viewOffset: undefined },
         'timeline',
       );
     });
@@ -6557,7 +6557,8 @@ export const CommercialMapCanvas = memo(function CommercialMapCanvas(props: Comm
     canvasCleanup.current = null;
   }, []);
 
-  const createRenderer = useCallback((canvas: HTMLCanvasElement) => {
+  const createRenderer = useCallback((defaults: { canvas: unknown }) => {
+    const canvas = defaults.canvas as HTMLCanvasElement;
     markCommercialMapStage('renderer:create:start');
     markCommercialMapStage('webgl-context:start');
     const configuration = { canvas, ...initialRenderConfig.current!.renderer };

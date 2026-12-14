@@ -55,8 +55,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const currentKey = useRef<string | null>(null);
   const owner = useRef(rememberedUser());
   const generation = useRef(0);
-  const latestToken = useRef<string>();
-  const verifyCurrent = useRef<() => void>();
+  const latestToken = useRef<string>(undefined);
+  const verifyCurrent = useRef<() => void>(undefined);
   const ignoredSession = useRef<string | null>(null);
 
   const clearPrivateState = useCallback(() => {

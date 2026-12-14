@@ -41,8 +41,8 @@ interface GestureSnapshot {
 
 export interface UseOrgViewportOptions {
   bounds: OrgLayoutBounds;
-  topControlsRef?: RefObject<HTMLElement>;
-  bottomControlsRef?: RefObject<HTMLElement>;
+  topControlsRef?: RefObject<HTMLElement | null>;
+  bottomControlsRef?: RefObject<HTMLElement | null>;
   minimumInteractiveScale?: number;
   resizeFocusPoint?: OrgLayoutPoint | null;
   onBackgroundPress?: () => void;
@@ -65,7 +65,7 @@ export interface OrgViewportController {
   onPointerUp: (event: ReactPointerEvent<HTMLDivElement>) => void;
   onWheel: (event: ReactWheelEvent<HTMLDivElement>) => void;
   reset: () => void;
-  viewportRef: RefObject<HTMLDivElement>;
+  viewportRef: RefObject<HTMLDivElement | null>;
   zoomBy: (factor: number) => void;
 }
 

@@ -83,7 +83,7 @@ export function usePresidentMap(owner: PresidentOwner) {
     queryKey, queryFn: async ({ signal }) => {
       const previous = client.getQueryData<Park>(queryKey);
       const { data, error, status } = await supabase.rpc('president_map_park_context', {
-        p_org_id: orgId, p_project_id: scope.project_id, p_slug: scope.slug, p_known_revision: previous?.revision ?? null,
+        p_org_id: orgId, p_project_id: scope.project_id, p_slug: scope.slug, p_known_revision: (previous?.revision ?? null)!,
       }).abortSignal(signal);
       if (error) {
         if (isAccessRejection(error)) {

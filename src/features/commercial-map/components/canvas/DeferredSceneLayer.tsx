@@ -301,14 +301,14 @@ function releasePreparedTask(task: { complete: () => void; released: boolean }) 
 export class DeferredSceneErrorBoundary extends Component<{
   id: string; children: ReactNode; onFailure: () => void;
 }, { failed: boolean }> {
-  state = { failed: false };
+  override state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
-  componentDidCatch(error: Error, info: ErrorInfo) {
+  override componentDidCatch(error: Error, info: ErrorInfo) {
     markCommercialMapStage(`hydrate:${this.props.id}:failed`, undefined, true);
     if (commercialMapDiagnosticsEnabled) console.warn('[CommercialMap] optional layer unavailable', this.props.id, error, info);
     this.props.onFailure();
   }
-  render() { return this.state.failed ? null : this.props.children; }
+  override render() { return this.state.failed ? null : this.props.children; }
 }
 
 /** State is local to this boundary: admitting a layer never rerenders the world. */

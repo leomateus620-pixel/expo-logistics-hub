@@ -69,7 +69,7 @@ export function ExporuralQa() {
         },
         rotor: rotor && {
           phase: rotor.rotation.z,
-          yaw: rotor.parent.rotation.y,
+          yaw: rotor.parent!.rotation.y,
           axis: new THREE.Vector3(0, 0, 1)
             .applyQuaternion(rotor.getWorldQuaternion(new THREE.Quaternion()))
             .toArray(),

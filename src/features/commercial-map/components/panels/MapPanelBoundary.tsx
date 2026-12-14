@@ -6,17 +6,17 @@ export class MapPanelBoundary extends Component<{
   title?: string;
   children: ReactNode;
 }, { failed: boolean }> {
-  state = { failed: false };
+  override state = { failed: false };
 
   static getDerivedStateFromError() {
     return { failed: true };
   }
 
-  componentDidUpdate(previous: Readonly<{ resetKey: string; children: ReactNode }>) {
+  override componentDidUpdate(previous: Readonly<{ resetKey: string; children: ReactNode }>) {
     if (this.state.failed && previous.resetKey !== this.props.resetKey) this.setState({ failed: false });
   }
 
-  render() {
+  override render() {
     if (!this.state.failed) return this.props.children;
     return (
       <aside className="commercial-map-panel commercial-map-details-panel commercial-map-details-skeleton" role="status">
