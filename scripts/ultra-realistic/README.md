@@ -26,7 +26,7 @@ python "$P/bake.py" "$R/raw" "$R/pacote" "$R/relatorio"
 python "$P/publish.py" "$R/pacote"
 ```
 
-O último comando verifica todos os tamanhos, nomes e SHA-256, recusa sobras e compara o resultado com o que está distribuído. Em 14/12/2026 o ensaio com os recortes guardados e a seleção de colunas refeita gerou 41 arquivos idênticos na revisão v5. A v6 tem 53 arquivos e inclui mais um nível de detalhe urbano. Isso testa a transformação local. O conteúdo publicado nas URLs, as versões de codec, a disponibilidade do catálogo histórico e a ordem dos registros de um WFS externo podem mudar.
+O último comando verifica todos os tamanhos, nomes e SHA-256, recusa sobras e compara o resultado com o que está distribuído. O ensaio de 14/12/2026 com os recortes guardados e a seleção de colunas refeita reproduziu os 53 arquivos da versão 6 e os 15 relatórios derivados. O SHA-256 do manifesto foi `a779d9f9bfc74a4f5f7c244ad2c62a1661f40830c63add614c53a57fa01d66a4`. Isso testa a transformação local. O conteúdo publicado nas URLs, as versões de codec, a disponibilidade do catálogo histórico e a ordem dos registros de um WFS externo podem mudar.
 
 ## Conferência fora do produto
 

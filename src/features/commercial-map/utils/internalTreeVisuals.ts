@@ -188,3 +188,18 @@ export function createInternalLeafLobe(sprayCount = 40, sprayScale = 1) {
   geometry.computeBoundingBox(); geometry.computeBoundingSphere();
   return geometry;
 }
+
+export function createInternalAmbientMaterial(atlas: THREE.Texture) {
+  const material = createInternalFoliageMaterial(atlas, true);
+  const foliageHook = material.onBeforeCompile;
+  material.onBeforeCompile = (shader, renderer) => {
+    foliageHook.call(material, shader, renderer);
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute float internalFoliage; varying float vInternalFoliage;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvInternalFoliage = internalFoliage;');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vInternalFoliage;')
+      .replace('#include <map_fragment>', '#ifdef USE_MAP\n diffuseColor *= mix(vec4(1.), texture2D(map, vMapUv), vInternalFoliage);\n#endif');
+  };
+  material.customProgramCacheKey = () => 'internal-ambient-foliage-v1';
+  material.forceSinglePass = true;
+  return material;
+}

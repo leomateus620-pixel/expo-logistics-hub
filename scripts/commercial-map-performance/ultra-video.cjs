@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { once } = require('node:events');
-const { setup, views, circle, pose, enter, snapshot } = require('./ultra-views.cjs');
+const { setup, fronts, circle, limitOrbit, pose, enter, snapshot } = require('./ultra-views.cjs');
 const { project, rings } = require('./ultra-functional.cjs');
 const fps = 30;
 const count = n => process.env.PREVIEW ? Math.ceil(n / 12) : n;
@@ -16,7 +16,7 @@ const samples = (duration,f) => Array.from({ length:count(duration) },(_,i)=>f(i
 const repeat = (view,n) => samples(n,()=>view);
 
 function journey() {
-  const street = views[0];
+  const street = fronts.find(([key])=>key==='B-pedestre');
   const [,eye,facade] = street;
   const start = Math.atan2(eye[2]-facade[2],eye[0]-facade[0]);
   const initial = Math.hypot(eye[2]-facade[2],eye[0]-facade[0]);
@@ -50,11 +50,12 @@ function journey() {
   ];
 }
 
-function clips() {
+function clips(maximum) {
   const turns = [.299,16,86].map((h,i)=>({
     name:['01-pedestre','02-obliqua','03-alta'][i],
     views:samples(361,t=>circle(h,360*t)),
   }));
+  if(maximum) turns.push({name:'04-limite',views:samples(361,t=>limitOrbit(maximum,360*t))});
   return [{ name:'00-percurso', views:journey(), inspect:true },...turns];
 }
 
@@ -142,7 +143,9 @@ async function main(){
   const ctx=await setup(port,inventory,{rain:false,reducedMotion:'reduce'});
   try {
     if(profile==='ultra') await enter(ctx.page);
-    const selected=clips().filter(c=>!process.env.CLIPS||new RegExp(process.env.CLIPS).test(c.name));
+    const maximum = await ctx.page.evaluate(()=>window.reviewRoot().controls.maxDistance);
+    assert(Number.isFinite(maximum) && maximum>0);
+    const selected=clips(maximum).filter(c=>!process.env.CLIPS||new RegExp(process.env.CLIPS).test(c.name));
     assert(selected.length>0);
     for(const clip of selected.sort((a,b)=>Number(!!a.inspect)-Number(!!b.inspect))) {
       await capture(ctx,clip,out,profile);

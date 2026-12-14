@@ -20,7 +20,14 @@ import { DISTRICT_STRIDE } from '@/features/commercial-map/ultra-realistic/distr
 import { ACCESS_JUNCTION } from '@/features/commercial-map/data/accessJunctionReconstruction';
 import { adaptParkAccessSpatialPlan } from '@/features/commercial-map/utils/parkAccessSpatialPlanAdapter';
 import { buildParkAccessRenderModel, disposeParkAccessRenderModel } from '@/features/commercial-map/utils/parkAccessInfrastructure';
-import { InstancedMesh, Mesh, MeshBasicMaterial, Object3D, Raycaster, Scene } from 'three';
+import { gardenLeaf, plantedBed } from '@/features/commercial-map/ultra-realistic/garden';
+import { instanceTemplates } from '@/features/commercial-map/ultra-realistic/regionalGeometry';
+import { leafFloor, woodlandBounds } from '@/features/commercial-map/ultra-realistic/woodland';
+import { pavementReturns } from '@/features/commercial-map/ultra-realistic/thresholds';
+import { PARK_ACCESS_SPATIAL_PLAN } from '@/features/commercial-map/data/parkAccessSpatialPlan';
+import { PAVILION_COURTYARD } from '@/features/commercial-map/data/pavilionCourtyard';
+import { OFFICIAL_EXTERIOR_ENTITIES } from '@/features/commercial-map/data/officialExterior2026';
+import { BoxGeometry, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, Raycaster, Scene } from 'three';
 
 const root = 'public/maps/ultra-realistic';
 const load = (asset:Asset) => readFileSync(join(root,asset.file));
@@ -400,6 +407,96 @@ describe('Mapa Comercial | sessão do Ultra Realista',()=>{
     } finally {
       material.dispose();
       disposeParkAccessRenderModel(model);
+    }
+  });
+
+  it('mantém a serrapilheira sobre o solo de apoio sem cobrir o passeio',()=>{
+    const { woodlandPath }=PARK_ACCESS_SPATIAL_PLAN;
+    const [x,z,w,h]=woodlandBounds;
+    const seen = new Set<number>();
+    for(const [a,b] of woodlandPath.centerline) expect(leafFloor(a,b)).toBeUndefined();
+    for(let a=x;a<x+w;a+=.087) for(let b=z;b<z+h;b+=.081) {
+      const y=leafFloor(a,b);
+      if(y!==undefined) seen.add(y);
+    }
+    expect([...seen].sort()).toEqual([.025,.031,.032]);
+    expect(leafFloor(x-1,z-1)).toBeUndefined();
+  });
+
+  it('conserva a caixa das floreiras e a continuidade do pecíolo, lâmina e nervura',()=>{
+    const planter=plantedBed();
+    planter.computeBoundingBox();
+    expect(planter.boundingBox!.min.toArray()).toEqual([-.5,-.5,-.5]);
+    expect(planter.boundingBox!.max.toArray()).toEqual([.5,.5,.5]);
+    planter.dispose();
+    for(const palm of [true,false]) {
+      const {geometry,material}=gardenLeaf(palm);
+      const {position,normal,uv,color}=geometry.attributes;
+      expect([normal.count,uv.count,color.count]).toEqual([position.count,position.count,position.count]);
+      expect(Object.values(geometry.attributes).every(a=>a.array.every(Number.isFinite))).toBe(true);
+      expect(geometry.index!.array.every(i=>i<position.count)).toBe(true);
+      if (!palm) {
+        geometry.computeBoundingBox();
+        expect(geometry.boundingBox!.min.y).toBeLessThan(-.7);
+        expect(geometry.boundingBox!.max.y).toBeGreaterThan(.28);
+      }
+      geometry.dispose();
+      material.dispose();
+    }
+  });
+
+  it('troca só o topo da copa e preserva localização, identidade e silhueta das faces verticais',()=>{
+    const make=instanceTemplates();
+    const data=new Float32Array([1,2,3,4,5,6,7,8]);
+    const close=make(data,false,true), far=make(data,false,false);
+    for(const family of [close,far]) {
+      expect(family.instanceCount).toBe(1);
+      expect(family.attributes.place.getX(0)).toBe(1);
+      expect(family.attributes.form.getW(0)).toBe(8);
+    }
+    const nearby=close.attributes.position, remote=far.attributes.position;
+    expect(nearby.array.slice(0,54)).toEqual(remote.array.slice(0,54));
+    expect(new Set(Array.from({length:nearby.count-18},(_,i)=>nearby.getY(i+18))).size).toBe(3);
+    expect(new Set(Array.from({length:remote.count-18},(_,i)=>remote.getY(i+18))).size).toBe(1);
+    close.dispose();
+    far.dispose();
+  });
+
+  it('faz o retorno da soleira somente dentro da pegada oficial da respectiva plataforma',()=>{
+    for(const id of ['B3','B4','B5']) {
+      const scene=new Scene();
+      const shell=new Object3D();
+      shell.name='architecture-2026:'+id;
+      scene.add(shell);
+      expect(pavementReturns(scene)).toBeUndefined();
+      const ring=OFFICIAL_EXTERIOR_ENTITIES.find(e=>e.publicIdentifier===id)!.geometry.coordinates[0];
+      const left=Math.min(...ring.map(([x])=>x)),right=Math.max(...ring.map(([x])=>x));
+      const front=Math.min(...ring.map(([,z])=>z));
+      const geo=new BoxGeometry(right-left-.2,.03,.8);
+      const mat=new MeshBasicMaterial();
+      const slab=new InstancedMesh(geo,mat,1);
+      slab.name='pavilion-finish:platform';
+      shell.add(slab);
+      shell.position.set((left+right)/2,0,front+.5);
+      const returns=pavementReturns(scene)!;
+      returns.geometry.computeBoundingBox();
+      const box=returns.geometry.boundingBox!;
+      expect(box.min.x).toBeCloseTo(left,5);
+      expect(box.max.x).toBeCloseTo(right,5);
+      expect(box.min.z).toBeCloseTo(front,5);
+      expect(box.max.y).toBeCloseTo(PAVILION_COURTYARD.elevation,5);
+      expect(box.max.z).toBeLessThan(front+1.01);
+      const caster = new Raycaster();
+      caster.ray.origin.set((left+right)/2,1,front+.04);
+      caster.ray.direction.set(0,-1,0);
+      expect(caster.intersectObject(returns,false)).toHaveLength(0);
+      shell.position.z+=.5;
+      expect(pavementReturns(scene)).toBeUndefined();
+      returns.geometry.dispose();
+      returns.material.dispose();
+      mat.dispose();
+      geo.dispose();
+      slab.dispose();
     }
   });
 });
