@@ -218,7 +218,7 @@ function ParkTerrain({
   useEffect(() => () => geometry.dispose(), [geometry]);
 
   return (
-    <mesh geometry={geometry} position={[0, 0.035, 0]} receiveShadow raycast={NO_RAYCAST}>
+    <mesh name="amusement-ground" geometry={geometry} position={[0, 0.035, 0]} receiveShadow raycast={NO_RAYCAST}>
       <meshStandardMaterial
         ref={materialRef}
         vertexColors
@@ -286,6 +286,7 @@ function ParkFence({
   return (
     <instancedMesh
       ref={mesh}
+      name="amusement-fence"
       args={[undefined, undefined, transforms.length]}
       raycast={NO_RAYCAST}
       frustumCulled={false}
@@ -360,6 +361,7 @@ function FerrisWheel({ parkActive, lightsOn, reducedGraphics }: Omit<AmusementPa
           return (
             <group
               key={index}
+              name="amusement-gondola"
               ref={(node) => { cabins.current[index] = node; }}
               position={[Math.cos(angle) * 1.05, Math.sin(angle) * 1.05, 0]}
             >
@@ -415,7 +417,7 @@ function KamikazeArm({
     [],
   );
   return (
-    <group ref={armRef} position={[0, 2.75, zOffset]} rotation={[0, 0, restRadians]}>
+    <group name="amusement-pendulum" ref={armRef} position={[0, 2.75, zOffset]} rotation={[0, 0, restRadians]}>
       <mesh position={[0, -0.86, 0]} castShadow>
         <boxGeometry args={[0.16, 1.72, 0.18]} />
         <meshStandardMaterial color="#e33d49" metalness={0.42} roughness={0.34} />
@@ -489,7 +491,7 @@ function Kamikaze({ parkActive, lightsOn }: Pick<AmusementParkProps, 'parkActive
   ], []);
 
   return (
-    <group position={[1.82, 0.14, -0.28]}>
+    <group name="amusement-tower" position={[1.82, 0.14, -0.28]}>
       <mesh position={[0, 0.02, 0]} receiveShadow raycast={NO_RAYCAST}>
         <boxGeometry args={[1.5, 0.09, 1.2]} />
         <meshStandardMaterial color="#75664d" roughness={0.94} />
@@ -579,7 +581,7 @@ function BumperCars({ parkActive, lightsOn, reducedGraphics }: Omit<AmusementPar
   }, [reducedGraphics]);
 
   return (
-    <group position={[0.35, 0.13, 1.62]}>
+    <group name="amusement-cars" position={[0.35, 0.13, 1.62]}>
       <mesh receiveShadow>
         <boxGeometry args={[2.55, 0.12, 1.7]} />
         <meshStandardMaterial
@@ -636,7 +638,7 @@ function EntranceGate({ parkActive, depth }: { parkActive: boolean; depth: numbe
     [],
   );
   return (
-    <group position={[0, 0.08, -depth * 0.46]}>
+    <group name="amusement-entrance" position={[0, 0.08, -depth * 0.46]}>
       {[-0.62, 0.62].map((x) => (
         <mesh key={x} position={[x, 0.5, 0]} castShadow>
           <boxGeometry args={[0.12, 1, 0.12]} />

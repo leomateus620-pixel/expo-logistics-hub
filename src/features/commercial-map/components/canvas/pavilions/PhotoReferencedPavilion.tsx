@@ -18,7 +18,8 @@ import { retainPavilionFinish } from './PavilionArchitectureMaterials';
 const NO_RAYCAST = () => undefined;
 const SHADOW_MATERIALS = new Set<PavilionArchitectureMaterial>(['wall', 'trim', 'roof', 'brick', 'cladding']);
 
-function ArchitectureInstances({ geometry, material, items, castShadow }: {
+function ArchitectureInstances({ geometry, material, items, castShadow, finish }: {
+  finish: PavilionArchitectureMaterial;
   geometry: THREE.BufferGeometry;
   material: THREE.Material;
   items: PavilionArchitectureInstance[];
@@ -43,7 +44,7 @@ function ArchitectureInstances({ geometry, material, items, castShadow }: {
     mesh.current.computeBoundingBox();
     mesh.current.computeBoundingSphere();
   }, [items]);
-  return <instancedMesh ref={setMesh} args={[geometry, material, items.length]}
+  return <instancedMesh name={`pavilion-finish:${finish}`} ref={setMesh} args={[geometry, material, items.length]}
     castShadow={castShadow} receiveShadow raycast={NO_RAYCAST} dispose={null} />;
 }
 
@@ -100,9 +101,9 @@ export const PhotoReferencedPavilion = memo(function PhotoReferencedPavilion({ l
   return <group name={`architecture-2026:${layout.publicIdentifier}`} dispose={null}>
     {!cutaway && <>
       {(Object.entries(architecture.batches) as [PavilionArchitectureMaterial, PavilionArchitectureInstance[]][]).map(([key, items]) => (
-        <ArchitectureInstances key={key} geometry={unitBoxGeometry} material={materialFor(key)} items={items} castShadow={SHADOW_MATERIALS.has(key)} />
+        <ArchitectureInstances key={key} finish={key} geometry={unitBoxGeometry} material={materialFor(key)} items={items} castShadow={SHADOW_MATERIALS.has(key)} />
       ))}
-      {triangles.map(item => <mesh key={item.key} geometry={item.geometry} material={materialFor(item.key)}
+      {triangles.map(item => <mesh key={item.key} name={`pavilion-finish:${item.key}`} geometry={item.geometry} material={materialFor(item.key)}
         castShadow receiveShadow raycast={NO_RAYCAST} dispose={null} />)}
     </>}
     <PavilionGroundInterfaces layout={layout} materials={materials} cutaway={cutaway} />

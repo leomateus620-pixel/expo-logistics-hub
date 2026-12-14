@@ -12,6 +12,12 @@ let sharedTextures: Textures | null = null;
 let textureOwners = 0;
 const colorTileScales = new WeakMap<THREE.Material, THREE.Uniform<number>>();
 
+// The optional exterior finish follows LOD changes without cloning the map
+// or replacing the lifecycle owned by retainPavilionFinish.
+export function pavilionColorScale(material: THREE.Material) {
+  return colorTileScales.get(material)?.value ?? 1;
+}
+
 function noise(x: number, y: number) {
   const n = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
   return n - Math.floor(n);

@@ -2,7 +2,7 @@ const CAR_COLORS = ['#e64045', '#1687be', '#f0b930', '#7149b4', '#e76f31', '#159
 export function BumperCarBody({ index }: { index: number }) {
   return (
     <>
-      <mesh castShadow>
+      <mesh name="bumper-car-hull" castShadow>
         <boxGeometry args={[0.5, 0.2, 0.38]} />
         <meshStandardMaterial
           color={CAR_COLORS[index % CAR_COLORS.length]}

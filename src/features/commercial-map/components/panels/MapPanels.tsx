@@ -18,7 +18,6 @@ import {
   LockKeyhole,
   Ruler,
   Palette,
-  Gauge,
   Scissors,
   ShieldAlert,
   ShoppingBag,
@@ -39,7 +38,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { CLASSIFICATION_LABELS, COMMERCIAL_PHASES, STATUS_CONFIG } from '../../constants';
 import { useLotActivity, useLotContractHistory, useLotContractVersions, useLotSaleHistory, useMapMutations } from '../../hooks/useCommercialMap';
-import { PARK_APPEARANCES, PARK_QUALITY_CHOICES, type ParkAppearance, type ParkQualityPreference } from '../../state/parkAppearance';
+import { ParkQualitySelector } from './UltraQuality';
+import { PARK_APPEARANCES, type ParkAppearance } from '../../state/parkAppearance';
 import { useCommercialMapStore } from '../../state/useCommercialMapStore';
 import { selectCommercialElectricalInfrastructureForScene } from '../../utils/electricalInfrastructure';
 import { selectCommercialTreesForScene } from '../../utils/treeLayer';
@@ -231,8 +231,6 @@ export function LayersPanel({
   const setReferenceOpacity = useCommercialMapStore((state) => state.setReferenceOpacity);
   const appearance = useCommercialMapStore((state) => state.appearance);
   const setAppearance = useCommercialMapStore((state) => state.setAppearance);
-  const quality = useCommercialMapStore((state) => state.qualityPreference);
-  const setQuality = useCommercialMapStore((state) => state.setQualityPreference);
   const counts = useMemo(() => entities.reduce<Record<string, number>>((acc, entity) => {
     acc[entity.layerId] = (acc[entity.layerId] ?? 0) + 1;
     return acc;
@@ -267,13 +265,7 @@ export function LayersPanel({
               {Object.entries(PARK_APPEARANCES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
           </label>
-          <label>
-            <Gauge aria-hidden="true" />
-            <span>Qualidade</span>
-            <select value={quality} onChange={(event) => setQuality(event.target.value as ParkQualityPreference)}>
-              {Object.entries(PARK_QUALITY_CHOICES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-            </select>
-          </label>
+          <ParkQualitySelector />
         </div>
         <div className="commercial-map-panel-section">
           {layers.filter((layer) => layer.key !== 'reference' && (counts[layer.id] ?? 0) > 0).map((layer) => (

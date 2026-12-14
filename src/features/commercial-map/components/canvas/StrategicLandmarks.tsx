@@ -549,6 +549,13 @@ function useLandmarkMaterials(
       platform: material(palette.platform, 0.94),
       metal: material(palette.metal, 0.62, 0.16),
     };
+    // Stable semantics survive batching. Per-session finishes never infer a
+    // building by its palette or by the commercial number on the sign.
+    result.wall.name = 'landmark-wall';
+    result.platform.name = 'landmark-platform';
+    result.roof.name = 'landmark-roof';
+    result.glass.name = 'landmark-glass';
+    if (kind === 'administrative-center') result.accent.name = 'administration-plinth';
     result.white.side = THREE.DoubleSide;
     if (
       kind === 'commercial-pavilion'
@@ -1320,6 +1327,7 @@ function ReferenceMuralPanel({
 
   return (
     <mesh
+      name={`reference-mural:${variant}`}
       geometry={UNIT_PLANE}
       material={muralMaterial}
       position={position}

@@ -190,6 +190,7 @@ export function compileCommercialMapPrograms(
   renderer: THREE.WebGLRenderer, objects: THREE.Object3D, camera: THREE.Camera, scene: THREE.Scene,
   signal?: AbortSignal,
   record: CommercialMapStageRecorder = captureCommercialMapStageRecorder(),
+  validateLink?: (program: WebGLProgram) => void,
 ) {
   if (signal?.aborted) return Promise.reject(new DOMException('Shader preparation cancelled', 'AbortError'));
   programPreparations.set(renderer, (programPreparations.get(renderer) ?? 0) + 1);
@@ -198,7 +199,7 @@ export function compileCommercialMapPrograms(
     if (remaining > 0) programPreparations.set(renderer, remaining); else programPreparations.delete(renderer);
   };
   try {
-    return prepareCompiledPrograms(renderer, objects, camera, scene, signal, record).finally(release);
+    return prepareCompiledPrograms(renderer, objects, camera, scene, signal, record, validateLink).finally(release);
   } catch (error) {
     release();
     return Promise.reject(error);
@@ -208,6 +209,7 @@ export function compileCommercialMapPrograms(
 function prepareCompiledPrograms(
   renderer: THREE.WebGLRenderer, objects: THREE.Object3D, camera: THREE.Camera, scene: THREE.Scene,
   signal: AbortSignal | undefined, record: CommercialMapStageRecorder,
+  validateLink?: (program: WebGLProgram) => void,
 ) {
   const submissionStartedAt = commercialMapDiagnosticsEnabled ? performance.now() : 0;
   let materials: Set<THREE.Material>;
@@ -289,6 +291,9 @@ function prepareCompiledPrograms(
               // Three r170 defers uniform/attribute reflection until onFirstUse.
               // Initialize only ready programs, without binding a render target
               // or changing their material, camera or scene state.
+              // Optional scenery can reject its own failed links before
+              // Three reports them as failures of the shared map renderer.
+              if (validateLink && program.program) validateLink(program.program);
               program.getUniforms?.();
               if (signal?.aborted) throw new DOMException('Shader preparation cancelled', 'AbortError');
               program.getAttributes?.();
