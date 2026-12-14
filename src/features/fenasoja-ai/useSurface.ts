@@ -3,7 +3,7 @@ import { usePortalReleased } from './host';
 
 export function useSurface(path: string) {
   const introReady = usePortalReleased();
-  const portal = path === '/portal';
+  const portal = path.replace(/\/+$/, '') === '/portal';
   const allowed = !portal || introReady;
   const [screen, setScreen] = useState({ visible: false, focused: false });
   useLayoutEffect(() => {

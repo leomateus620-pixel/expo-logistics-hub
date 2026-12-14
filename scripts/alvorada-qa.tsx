@@ -5,9 +5,9 @@
 // `?graph`: the organizational ecosystem alone (37-node fixture).
 import React, { lazy, Suspense, useState, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from '@/lib/app-router-testing';
 import { FenasojaPortalHero } from '../src/components/portal/FenasojaPortalHero';
-import '../src/index.css';
+import '../src/styles.css';
 import '../src/styles/commission-portal.css';
 
 const EcosystemFixture = lazy(async () => {

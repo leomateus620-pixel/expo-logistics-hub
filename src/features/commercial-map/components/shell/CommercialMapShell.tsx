@@ -116,7 +116,7 @@ export function CommercialMapShell({ children }: { children: ReactNode }) {
                 }}
                 placeholder="ID, nome, quadra, lote, rua ou empresa"
                 aria-label="Buscar no mapa comercial"
-                aria-keyshortcuts="Control+K Meta+K"
+                aria-keyshortcuts="Control+Shift+K Meta+Shift+K"
                 autoComplete="off"
               />
               <button type="button" onClick={() => closeSearch(true)} aria-label="Fechar e limpar busca">
@@ -132,7 +132,7 @@ export function CommercialMapShell({ children }: { children: ReactNode }) {
               aria-label={search ? 'Abrir busca do mapa, filtro ativo' : 'Buscar no mapa comercial'}
               aria-expanded={isSearchOpen}
               aria-controls="commercial-map-mobile-search"
-              aria-keyshortcuts="Control+K Meta+K"
+              aria-keyshortcuts="Control+Shift+K Meta+Shift+K"
               data-commercial-map-shell-search-trigger
             >
               <Search aria-hidden="true" />

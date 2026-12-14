@@ -1,3 +1,4 @@
+import { EventCreationBeam } from './EventCreationBeam';
 import { memo, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { BadgeCheck, PanelLeftClose, PanelLeftOpen, Plus } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -75,30 +76,32 @@ export const CronogramaSideNav = memo(function CronogramaSideNav({
 
         {shell?.createAction && (
           <div className="cronograma-sidenav__primary">
-            {collapsed ? (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    onClick={() => shell.createAction?.()}
-                    className="cronograma-sidenav__create focus-ring"
-                    aria-label="Novo evento"
-                  >
-                    <Plus aria-hidden="true" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent side="right">Novo evento</TooltipContent>
-              </Tooltip>
-            ) : (
-              <button
-                type="button"
-                onClick={() => shell.createAction?.()}
-                className="cronograma-sidenav__create focus-ring"
-              >
-                <Plus aria-hidden="true" />
-                <span>Novo evento</span>
-              </button>
-            )}
+            <EventCreationBeam>
+              {collapsed ? (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      onClick={() => shell.createAction?.()}
+                      className="cronograma-sidenav__create focus-ring"
+                      aria-label="Novo evento"
+                    >
+                      <Plus aria-hidden="true" />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="right">Novo evento</TooltipContent>
+                </Tooltip>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => shell.createAction?.()}
+                  className="cronograma-sidenav__create focus-ring"
+                >
+                  <Plus aria-hidden="true" />
+                  <span>Novo evento</span>
+                </button>
+              )}
+            </EventCreationBeam>
           </div>
         )}
 

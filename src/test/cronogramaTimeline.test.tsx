@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import './cronogramaFormFixtures';
 
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
@@ -28,6 +29,11 @@ import {
   resetCronogramaTemporalFilters,
 } from '@/lib/cronograma-timeline';
 import { resolveCronogramaReturnFocus } from '@/lib/cronograma-focus';
+
+import { CronogramaShellProvider } from '@/components/cronograma-eventos/CronogramaShellContext';
+import { CronogramaTemporalControls } from '@/components/cronograma-eventos/CronogramaTemporalControls';
+
+vi.mock('@/components/cronograma-eventos/EventoAnexosSection', () => ({ EventoAnexosSection: () => null }));
 
 const baseEvent: CronogramaEvent = {
   id: 'event-2026-july',
@@ -360,12 +366,12 @@ describe('domínio temporal do cronograma', () => {
 describe('navegador do ciclo na linha do tempo', () => {
   it('renderiza ano atual, etapas, totais e mantém botões semanticamente focáveis', () => {
     renderTimeline();
-    const cycle = screen.getByRole('list', { name: 'Anos do planejamento institucional' });
+    const cycle = screen.getByRole('group', { name: 'Ciclo 2026–2028' });
     const yearButtons = within(cycle).getAllByRole('button');
     expect(yearButtons).toHaveLength(3);
-    expect(yearButtons[0]).toHaveAttribute('aria-current', 'step');
-    expect(yearButtons[0]).toHaveAccessibleName(/2026 selecionado, etapa Estruturação, 2 eventos, ano atual/i);
-    expect(yearButtons[1]).toHaveAccessibleName(/Selecionar 2027, etapa Consolidação, 1 evento/i);
+    expect(yearButtons[0]).toHaveAttribute('aria-pressed', 'true');
+    expect(yearButtons[0]).toHaveAccessibleName(/2026, etapa Estruturação, 2 eventos/i);
+    expect(yearButtons[1]).toHaveAccessibleName(/2027, etapa Consolidação, 1 evento/i);
     yearButtons[1].focus();
     expect(yearButtons[1]).toHaveFocus();
   });
@@ -376,12 +382,12 @@ describe('navegador do ciclo na linha do tempo', () => {
     renderTimeline({ onClearFilters, onPositionChange });
     const preservedMonthNode = document.querySelector('[data-focus-key="month:2026-07"]');
 
-    fireEvent.click(screen.getByRole('button', { name: /Selecionar 2027, etapa Consolidação/i }));
-    expect(screen.getByRole('button', { name: /2027 selecionado/i })).toHaveAttribute('aria-current', 'step');
-    expect(within(screen.getByRole('navigation', { name: 'Navegação entre períodos' })).getByText('Fevereiro de 2027')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /2027, etapa Consolidação/i }));
+    expect(screen.getByRole('button', { name: /^2027, etapa/i })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('Fevereiro de 2027').closest('[data-month]')).toHaveAttribute('data-active', 'true');
 
-    fireEvent.click(screen.getByRole('button', { name: /Selecionar 2028, etapa Realização/i }));
-    expect(screen.getByRole('button', { name: /2028 selecionado/i })).toHaveAttribute('aria-current', 'step');
+    fireEvent.click(screen.getByRole('button', { name: /2028, etapa Realização/i }));
+    expect(screen.getByRole('button', { name: /^2028, etapa/i })).toHaveAttribute('aria-pressed', 'true');
     expect(onClearFilters).not.toHaveBeenCalled();
     expect(document.querySelector('[data-focus-key="month:2026-07"]')).toBe(preservedMonthNode);
     expect(onPositionChange).toHaveBeenLastCalledWith(expect.objectContaining({
@@ -402,11 +408,12 @@ describe('navegador do ciclo na linha do tempo', () => {
       onReturnToFullCycle,
     });
 
-    const year2027 = screen.getByRole('button', { name: /Selecionar 2027, etapa Consolidação, 1 evento, 0 correspondem/i });
+    const year2027 = screen.getByRole('button', { name: /2027, etapa Consolidação, 1 evento/i });
     expect(year2027).toBeEnabled();
+    expect(year2027).toHaveTextContent('0/1');
     fireEvent.click(year2027);
     expect(screen.getByText('Nenhum evento encontrado em 2027 com os filtros atuais.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /2027 selecionado/i })).toHaveAttribute('aria-current', 'step');
+    expect(screen.getByRole('button', { name: /^2027, etapa/i })).toHaveAttribute('aria-pressed', 'true');
 
     fireEvent.click(screen.getByRole('button', { name: 'Ver todo o ciclo' }));
     expect(onReturnToFullCycle).toHaveBeenCalledOnce();
@@ -431,12 +438,12 @@ describe('navegador do ciclo na linha do tempo', () => {
   it('mantém anos sem eventos visíveis, identificados e indisponíveis', () => {
     renderTimeline({ events: [baseEvent], allEvents: [baseEvent] });
     const unavailableYear = screen.getByRole('button', {
-      name: /Selecionar 2027, etapa Consolidação, 0 eventos, ano indisponível/i,
+      name: /2027, etapa Consolidação, 0 eventos/i,
     });
     expect(unavailableYear).toBeDisabled();
   });
 
-  it('reconcilia uma URL persistida para um ano que ficou indisponível', async () => {
+  it('preserva o foco de uma URL válida mesmo quando o ano ficou sem eventos', async () => {
     const onPositionChange = vi.fn();
     renderTimeline({
       events: [baseEvent],
@@ -445,19 +452,21 @@ describe('navegador do ciclo na linha do tempo', () => {
       onPositionChange,
     });
 
-    expect(screen.getByRole('button', { name: /2026 selecionado/i })).toHaveAttribute('aria-current', 'step');
-    await waitFor(() => expect(onPositionChange).toHaveBeenCalledWith(expect.objectContaining({
-      year: 2026,
-      reason: 'reconcile',
-      replace: true,
-    })));
+    expect(screen.getByRole('button', { name: /^2027, etapa/i })).toHaveAttribute('aria-pressed', 'true');
+    expect(onPositionChange).not.toHaveBeenCalledWith(expect.objectContaining({ reason: 'reconcile' }));
   });
 
   it('Ir para hoje restaura julho de 2026 e atualiza o ano', () => {
-    renderTimeline({ requestedYear: 2027, requestedMonth: '2027-02' });
+    render(
+      <CronogramaShellProvider>
+        <CronogramaTemporalControls />
+        <CronogramaTimelineBoard events={cycleEvents} allEvents={cycleEvents} onOpen={vi.fn()}
+          onClearFilters={vi.fn()} todayKey="2026-07-14" requestedYear={2027} requestedMonth="2027-02" />
+      </CronogramaShellProvider>,
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Ir para o período de hoje' }));
-    expect(screen.getByRole('button', { name: /2026 selecionado/i })).toHaveAttribute('aria-current', 'step');
-    expect(within(screen.getByRole('navigation', { name: 'Navegação entre períodos' })).getByText('Julho de 2026')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^2026, etapa/i })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('Julho de 2026').closest('[data-month]')).toHaveAttribute('data-active', 'true');
   });
 
   it('restaura ano e mês ao navegar pelo histórico externo', async () => {
@@ -474,8 +483,8 @@ describe('navegador do ciclo na linha do tempo', () => {
       />,
     );
 
-    await waitFor(() => expect(screen.getByRole('button', { name: /2028 selecionado/i })).toHaveAttribute('aria-current', 'step'));
-    expect(within(screen.getByRole('navigation', { name: 'Navegação entre períodos' })).getByText('Janeiro de 2028')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('button', { name: /^2028, etapa/i })).toHaveAttribute('aria-pressed', 'true'));
+    expect(screen.getByText('Janeiro de 2028').closest('[data-month]')).toHaveAttribute('data-active', 'true');
   });
 
   it('acompanha rolagem manual e bloqueia realimentação durante navegação programática', () => {
@@ -484,13 +493,13 @@ describe('navegador do ciclo na linha do tempo', () => {
     const month2027 = document.querySelector('[data-focus-key="month:2027-02"]');
     if (!month2027) throw new Error('Mês 2027 não renderizado');
     triggerIntersection(month2027);
-    expect(screen.getByRole('button', { name: /2027 selecionado/i })).toHaveAttribute('aria-current', 'step');
+    expect(screen.getByRole('button', { name: /^2027, etapa/i })).toHaveAttribute('aria-pressed', 'true');
 
-    fireEvent.click(screen.getByRole('button', { name: /Selecionar 2028, etapa Realização/i }));
+    fireEvent.click(screen.getByRole('button', { name: /2028, etapa Realização/i }));
     const month2026 = document.querySelector('[data-focus-key="month:2026-07"]');
     if (!month2026) throw new Error('Mês 2026 não renderizado');
     triggerIntersection(month2026, 1);
-    expect(screen.getByRole('button', { name: /2028 selecionado/i })).toHaveAttribute('aria-current', 'step');
+    expect(screen.getByRole('button', { name: /^2028, etapa/i })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('sincroniza filtros temporais com o ano do período principal', async () => {
@@ -510,13 +519,13 @@ describe('navegador do ciclo na linha do tempo', () => {
       />,
     );
 
-    await waitFor(() => expect(screen.getByRole('button', { name: /2026 selecionado/i })).toHaveAttribute('aria-current', 'step'));
+    await waitFor(() => expect(screen.getByRole('button', { name: /^2026, etapa/i })).toHaveAttribute('aria-pressed', 'true'));
   });
 
   it('mantém o ano após refetch e abertura de detalhes', () => {
     const onOpen = vi.fn();
     const { rerender } = renderTimeline({ onOpen });
-    fireEvent.click(screen.getByRole('button', { name: /Selecionar 2027, etapa Consolidação/i }));
+    fireEvent.click(screen.getByRole('button', { name: /2027, etapa Consolidação/i }));
 
     const refreshed = cycleEvents.map((event) => ({ ...event }));
     rerender(
@@ -532,19 +541,18 @@ describe('navegador do ciclo na linha do tempo', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: /Abertura do ciclo 2027/i }));
     expect(onOpen).toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: /2027 selecionado/i })).toHaveAttribute('aria-current', 'step');
+    expect(screen.getByRole('button', { name: /^2027, etapa/i })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('usa movimento reduzido e mantém um único seletor horizontal no mobile', async () => {
     setMediaMatches({ mobile: true, reducedMotion: true });
     renderTimeline();
     scrollIntoView.mockClear();
-    fireEvent.click(screen.getByRole('button', { name: /Selecionar 2027, etapa Consolidação/i }));
+    fireEvent.click(screen.getByRole('button', { name: /2027, etapa Consolidação/i }));
 
     await waitFor(() => expect(scrollIntoView).toHaveBeenCalled());
     expect(scrollIntoView.mock.calls.some(([options]) => options?.behavior === 'auto')).toBe(true);
-    expect(scrollIntoView.mock.calls.some(([options]) => options?.inline === 'nearest')).toBe(true);
-    expect(screen.getAllByRole('list', { name: 'Anos do planejamento institucional' })).toHaveLength(1);
+    expect(screen.getAllByRole('group', { name: 'Ciclo 2026–2028' })).toHaveLength(1);
   });
 });
 
@@ -687,19 +695,19 @@ describe('componentes críticos preservados', () => {
     );
 
     const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByText('Leitura executiva')).toBeInTheDocument();
+    expect(within(dialog).queryByLabelText('Título')).not.toBeInTheDocument();
     fireEvent.click(within(dialog).getByRole('button', { name: /Editar evento/i }));
-    expect(await screen.findByText('Modo de edição')).toBeInTheDocument();
+    expect(await screen.findByLabelText('Título')).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'Título alterado' } });
-    await waitFor(() => expect(screen.getByText('Há alterações ainda não salvas.')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Alterações não salvas.')).toBeInTheDocument());
     fireEvent.click(screen.getByRole('button', { name: 'Fechar detalhes do evento' }));
 
     expect(await screen.findByRole('alertdialog')).toBeInTheDocument();
     expect(screen.getByText('Descartar alterações?')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Continuar editando/i }));
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
-    expect(screen.getByText('Modo de edição')).toBeInTheDocument();
+    expect(screen.getByLabelText('Título')).toHaveValue('Título alterado');
     expect(onOpenChange).not.toHaveBeenCalledWith(false);
   });
 });

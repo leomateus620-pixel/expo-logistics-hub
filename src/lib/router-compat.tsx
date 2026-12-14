@@ -2,6 +2,7 @@
  * Router-compat shim — bridges React Router v6 call sites to
  * @tanstack/react-router without hand-rewriting every component.
  */
+import { parsePlainSearch } from "./search-serialization";
 import {
   useNavigate as tsNavigate,
   useLocation as tsLocation,
@@ -24,15 +25,16 @@ import {
 
 // ---------- shared URL parsing ----------
 
-function parseTo(to: string): { pathname: string; search?: Record<string, string>; hash?: string } {
-  const [beforeHash = "", hashStr] = (to ?? "").split("#");
-  const [pathname, searchStr] = beforeHash.split("?");
+function parseTo(to: string) {
+  // Split at the first separator only. Later ? and # belong to the value.
+  const fragment = to.indexOf("#");
+  const beforeHash = fragment < 0 ? to : to.slice(0, fragment);
+  const query = beforeHash.indexOf("?");
+  const pathname = query < 0 ? beforeHash : beforeHash.slice(0, query);
   return {
-    // react-router keeps the current path for search-only ("?a=1") and
-    // hash-only ("#section") targets; TanStack's "." means current route.
     pathname: pathname || ".",
-    ...(searchStr ? { search: Object.fromEntries(new URLSearchParams(searchStr)) } : {}),
-    ...(hashStr ? { hash: hashStr } : {}),
+    search: query < 0 ? undefined : parsePlainSearch(beforeHash.slice(query)),
+    hash: fragment < 0 ? undefined : to.slice(fragment + 1),
   };
 }
 
@@ -113,8 +115,7 @@ export function useSearchParams(): [URLSearchParams, (init: URLSearchParams | Re
           : init instanceof URLSearchParams
             ? init
             : new URLSearchParams(init);
-      const searchObj: Record<string, string> = {};
-      next.forEach((v, k) => { searchObj[k] = v; });
+      const searchObj = parsePlainSearch(next.toString());
       nav({
         to: live.pathname,
         search: searchObj as never,

@@ -139,7 +139,7 @@ export function EarthScene({ quality }: { quality: AlvoradaQualityProfile }) {
   const arrival = useRef({ night: 0, normal: 0, cloud: 0, detail: 0 });
   const arrived = useRef({ night: false, normal: false, cloud: false, detail: false });
   const sunDirection = useMemo(() => latitudeLongitudeToVector3(8, 6, 1).normalize(), []);
-  const earthUniforms = useMemo(() => ({
+  const earthDefaults = useMemo(() => ({
     dayMap: { value: placeholders.day as THREE.Texture },
     dayDetailMap: { value: placeholders.day as THREE.Texture },
     nightMap: { value: placeholders.night as THREE.Texture },
@@ -153,16 +153,25 @@ export function EarthScene({ quality }: { quality: AlvoradaQualityProfile }) {
     cloudMix: { value: 0 },
     sunDirection: { value: sunDirection },
   }), [placeholders, sunDirection]);
-  const cloudUniforms = useMemo(() => ({
+  const cloudDefaults = useMemo(() => ({
     cloudMap: { value: placeholders.cloud as THREE.Texture },
     opacity: { value: 0 },
     sunDirection: { value: sunDirection },
   }), [placeholders, sunDirection]);
-  const atmosphereUniforms = useMemo(() => ({
+  const atmosphereDefaults = useMemo(() => ({
     opacity: { value: 0.28 }, sunDirection: { value: sunDirection },
   }), [sunDirection]);
 
+  // Fiber 9 copies the JSX uniforms. Only the mounted materials own the live samplers.
+  const earthMaterial = useRef<THREE.ShaderMaterial>(null);
+  const cloudMaterial = useRef<THREE.ShaderMaterial>(null);
+  const atmosphereMaterial = useRef<THREE.ShaderMaterial>(null);
+  const decodedSurface = useRef<THREE.Texture | null>(null);
+
   useEffect(() => {
+    const earthUniforms = earthMaterial.current?.uniforms;
+    const cloudUniforms = cloudMaterial.current?.uniforms;
+    if (!earthUniforms || !cloudUniforms) return;
     let active = true;
     const dayUrl = textures.surface;
     const configure = (texture: THREE.Texture, color: boolean) => {
@@ -184,6 +193,7 @@ export function EarthScene({ quality }: { quality: AlvoradaQualityProfile }) {
     }).then((texture) => {
       if (!active) return;
       earthUniforms.dayMap.value = configure(texture, true);
+      decodedSurface.current = texture;
       readiness.current.report({ kind: 'critical-assets-ready', detail: { url: dayUrl } });
     }).catch((error: unknown) => {
       if (!active) return;
@@ -223,15 +233,20 @@ export function EarthScene({ quality }: { quality: AlvoradaQualityProfile }) {
 
     return () => {
       active = false;
+      decodedSurface.current = null;
       [dayUrl, ...secondary.map(([url]) => url)].forEach(releaseAlvoradaTexture);
       Object.values(placeholders).forEach((texture) => texture.dispose());
     };
-  }, [anisotropy, cloudUniforms, earthUniforms, placeholders, readiness, textures]);
+  }, [anisotropy, placeholders, readiness, textures]);
 
   useFrame(() => {
     const fade = deriveAlvoradaVisualState(timeline.current.elapsed).earthOpacity;
     if (root.current) root.current.visible = fade > 0.001;
     if (fade <= 0.001) return;
+    const earthUniforms = earthMaterial.current?.uniforms;
+    const cloudUniforms = cloudMaterial.current?.uniforms;
+    const atmosphereUniforms = atmosphereMaterial.current?.uniforms;
+    if (!earthUniforms || !cloudUniforms || !atmosphereUniforms) return;
     const step = timeline.current.delta / SECONDARY_ARRIVAL_SECONDS;
     (Object.keys(arrival.current) as Array<keyof typeof arrival.current>).forEach((key) => {
       if (arrived.current[key] && arrival.current[key] < 1) {
@@ -257,30 +272,32 @@ export function EarthScene({ quality }: { quality: AlvoradaQualityProfile }) {
   const segments = quality.mobile ? 80 : 112;
   return (
     <group ref={root} name="AlvoradaEarth">
-      <mesh name="AlvoradaCanonicalSurface" onAfterRender={() => {
+      <mesh name="AlvoradaCanonicalSurface" onAfterRender={(_renderer, _scene, _camera, _geometry, material) => {
+        const surface = decodedSurface.current;
         if (readiness.current.canonicalGlobeRendered || !readiness.current.criticalAssetsReady
           || gl.getContext().isContextLost() || gl.info.render.calls === 0
           || gl.domElement.width < 2 || gl.domElement.height < 2
-          || earthUniforms.dayMap.value === placeholders.day) return;
+          || !surface || material !== earthMaterial.current
+          || earthMaterial.current.uniforms.dayMap.value !== surface) return;
         readiness.current.canonicalGlobeRendered = true;
         readiness.current.report({ kind: 'canonical-globe-presented', detail: {
           elapsed: timeline.current.elapsed, surface: textures.surface,
-          decoder: earthUniforms.dayMap.value.userData.alvoradaDecoder,
+          decoder: surface.userData.alvoradaDecoder, width: (surface.image as { width: number }).width,
         } });
       }}>
         <sphereGeometry args={[EARTH_RADIUS, segments, Math.round(segments * 0.66)]} />
-        <shaderMaterial fragmentShader={earthFragmentShader} vertexShader={earthVertexShader}
-          uniforms={earthUniforms} transparent />
+        <shaderMaterial ref={earthMaterial} fragmentShader={earthFragmentShader} vertexShader={earthVertexShader}
+          uniforms={earthDefaults} transparent />
       </mesh>
       <mesh ref={cloudMesh} scale={1.003}>
         <sphereGeometry args={[EARTH_RADIUS, 80, 48]} />
-        <shaderMaterial fragmentShader={cloudFragmentShader} vertexShader={earthVertexShader}
-          uniforms={cloudUniforms} transparent depthWrite={false} />
+        <shaderMaterial ref={cloudMaterial} fragmentShader={cloudFragmentShader} vertexShader={earthVertexShader}
+          uniforms={cloudDefaults} transparent depthWrite={false} />
       </mesh>
       <mesh scale={1.006}>
         <sphereGeometry args={[EARTH_RADIUS, 80, 48]} />
-        <shaderMaterial fragmentShader={atmosphereFragmentShader} vertexShader={earthVertexShader}
-          uniforms={atmosphereUniforms} blending={THREE.AdditiveBlending}
+        <shaderMaterial ref={atmosphereMaterial} fragmentShader={atmosphereFragmentShader} vertexShader={earthVertexShader}
+          uniforms={atmosphereDefaults} blending={THREE.AdditiveBlending}
           side={THREE.BackSide} transparent depthWrite={false} />
       </mesh>
       <BrazilLayer />

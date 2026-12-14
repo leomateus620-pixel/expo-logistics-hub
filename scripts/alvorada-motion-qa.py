@@ -207,6 +207,16 @@ async def matched_journey(browser, mobile, preference, base, output, name, check
             dataset = await page.locator('[data-testid=alvorada-intro]').evaluate('(el)=>({...el.dataset})')
             check(dataset['visualEngine'] == 'webgl-canonical', 'Wrong visual engine at capture')
             check(dataset['motionMode'] == 'canonical', 'Wrong motion mode at capture')
+            if state['canvas'] and 0 < target < 4:
+                maps = state['graphics']['surfaceMaps']
+                required = ['dayMap', 'nightMap', 'normalMap', 'cloudMap']
+                if not mobile:
+                    required.append('dayDetailMap')
+                check(all(maps[name] > 1 for name in required), f'Placeholder textures at {label}: {maps}')
+                mix = state['graphics']['surfaceMix']
+                check(all(mix[key] > 0 for key in ('cloudMix', 'normalMix', 'nightMix')),
+                      f'Earth layers absent at {label}: {mix}')
+                check(mobile or mix['detailMix'] > 0, f'Desktop detail absent at {label}')
             if state['canvas']:
                 check(abs(float(state['canvas']['elapsed']) - target) < .001,
                       f'Capture missed authored checkpoint {label}: {state["canvas"]["elapsed"]}')

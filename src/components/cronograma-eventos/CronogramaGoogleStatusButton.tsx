@@ -105,6 +105,7 @@ export const CronogramaGoogleStatusButton = memo(function CronogramaGoogleStatus
             <span className="cronograma-command-chip__glyph" aria-hidden="true">
               <img src={googleCalendarIcon} alt="" width="18" height="18" />
             </span>
+            <span className="lg:hidden">Google Agenda</span>
             <span className="cronograma-command-signal" aria-hidden="true" />
           </button>
         </PopoverTrigger>

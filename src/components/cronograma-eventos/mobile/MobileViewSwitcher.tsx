@@ -1,8 +1,7 @@
-import { ChevronDown, Plus } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { useCronogramaSideNavItems } from '../CronogramaSideNav';
-import { useCronogramaShell } from '../CronogramaShellContext';
 import type { CronogramaView } from '../types';
 import { useExclusiveMobileOverlay } from './mobileOverlayStore';
 import '@/styles/cronograma-mobile-refit.css';
@@ -16,7 +15,6 @@ interface MobileViewSwitcherProps {
 /** Seletor único de visão: ícone + nome da visão atual, com popover curto e sólido. */
 export function MobileViewSwitcher({ activeView, onChange, className }: MobileViewSwitcherProps) {
   const items = useCronogramaSideNavItems();
-  const shell = useCronogramaShell();
   const [open, setOpen] = useExclusiveMobileOverlay('mobile-view');
   const active = items.find((item) => item.value === activeView);
   const ActiveIcon = active?.icon;
@@ -37,20 +35,6 @@ export function MobileViewSwitcher({ activeView, onChange, className }: MobileVi
       </PopoverTrigger>
 
       <PopoverContent align="start" sideOffset={8} className="cronograma-mobile-popover w-[15rem] p-2">
-        {shell?.createAction && (
-          <button
-            type="button"
-            onClick={() => {
-              setOpen(false);
-              shell.createAction?.();
-            }}
-            className="cronograma-mobile-popover__create focus-ring"
-          >
-            <Plus aria-hidden="true" />
-            <span>Novo evento</span>
-          </button>
-        )}
-
         <nav className="cronograma-mobile-popover__list" aria-label="Visões da agenda">
           {items.map((item) => {
             const Icon = item.icon;

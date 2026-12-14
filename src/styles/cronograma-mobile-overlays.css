@@ -28,7 +28,8 @@
   height: var(--cronograma-mobile-viewport-height, 100dvh);
   max-height: none;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  overflow: hidden;
+  /* Keep focus scrolling inside the body, never move the fixed header/footer. */
+  overflow: clip;
   border: 0;
   background: oklch(var(--background));
   color: oklch(var(--foreground));

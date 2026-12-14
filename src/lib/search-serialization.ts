@@ -4,7 +4,7 @@
  * every `searchParams.get(...)` read in the interface.
  */
 export function parsePlainSearch(searchStr: string): Record<string, string | string[]> {
-  const search: Record<string, string | string[]> = {};
+  const search: Record<string, string | string[]> = Object.create(null);
   new URLSearchParams(searchStr).forEach((value, key) => {
     const current = search[key];
     if (current === undefined) search[key] = value;

@@ -79,6 +79,44 @@
   }
 }
 
+@media (min-width: 1024px) {
+  .cronograma-command-layer__right .cronograma-week-pill {
+    max-width: 20rem;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .cronograma-command-layer__right .cronograma-week-pill {
+    max-width: 12rem;
+    gap: 0.4rem;
+    padding-inline: 0.45rem;
+  }
+
+  .cronograma-command-layer__right .cronograma-week-pill__caption {
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+
+  .cronograma-command-layer__right .cronograma-week-pill__metrics {
+    font-size: 0.8rem;
+  }
+
+  .cronograma-command-layer__right .cronograma-week-pill__period,
+  .cronograma-command-layer__right .cronograma-command-preparation__head b {
+    display: none;
+  }
+
+  .cronograma-command-layer__right .cronograma-command-preparation__body {
+    min-width: 4.5rem;
+  }
+}
+
+.cronograma-module-bar .cronograma-command-chip--push .cronograma-command-chip__glyph {
+  background: #173b59;
+  color: #ffd15c;
+  box-shadow: inset 0 0 0 1px rgb(255 209 92 / 0.28);
+}
+
 /* Busca reduzida e ancorada à esquerda. */
 .cronograma-module-bar .cronograma-command-search {
   display: flex;
@@ -94,33 +132,65 @@
   display: none;
 }
 
-.cronograma-command-layer__mobile-signout,
-.cronograma-command-layer__mobile-modes {
-  display: none;
-}
-
 @media (max-width: 1023px) {
-  /* Duas faixas de controles; o resumo e a busca compartilham o espaço abaixo. */
   .cronograma-module-bar[data-layout='command'] .cronograma-command-layer {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 0.5rem;
-    padding-block: 0.6rem;
+    gap: 0.45rem;
+    padding-block: 0.45rem;
   }
 
   .cronograma-command-layer__left {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
+    gap: clamp(0.2rem, 1.4vw, 0.65rem);
   }
 
   .cronograma-command-layer__left .cronograma-module-back {
     min-height: 2.75rem;
+    padding-inline: 0.45rem;
   }
 
-  .cronograma-command-layer__mobile-signout {
-    display: flex;
-    margin-inline-start: auto;
+  .cronograma-mobile-title {
+    white-space: nowrap;
+    margin-inline: 0.2rem auto;
+    color: #fff;
+    font-size: clamp(0.94rem, 4.5vw, 1.15rem);
+    letter-spacing: -0.025em;
+  }
+
+  .cronograma-mobile-more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    min-height: 2.75rem;
+    padding-inline: 0.5rem;
+    border: 1px solid rgb(178 204 245 / 22%);
+    border-radius: 0.8rem;
+    background: rgb(255 255 255 / 6%);
+    color: #eff6ff;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .cronograma-mobile-more[aria-expanded='true'] {
+    color: #ffda73;
+    border-color: currentColor;
+  }
+
+  .cronograma-mobile-more[aria-expanded='true'] svg:last-child,
+  .cronograma-week-pill--mobile[aria-expanded='true'] .cronograma-week-pill__chevron {
+    transform: rotate(180deg);
+  }
+
+  .cronograma-mobile-more:focus-visible {
+    outline: 2px solid #ffda73;
+    outline-offset: 2px;
+  }
+
+  .cronograma-command-layer__mobile {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.65rem;
   }
 
   .cronograma-command-layer__mobile-modes {
@@ -129,10 +199,29 @@
   }
 
   .cronograma-command-layer__right {
+    display: none;
+  }
+
+  .cronograma-command-layer__right[data-open] {
     display: grid;
-    grid-template-columns: max-content minmax(0, 1fr) max-content max-content;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     min-width: 0;
-    gap: 0.5rem;
+    gap: 0.4rem;
+    padding-block: 0.45rem;
+    border-block: 1px solid rgb(178 204 245 / 16%);
+  }
+
+  .cronograma-command-layer__right .cronograma-command-chip,
+  .cronograma-command-layer__right .cronograma-module-signout {
+    width: 100%;
+    justify-content: flex-start;
+    font-size: 0.74rem;
+    font-weight: 650;
+    gap: 0.35rem;
+  }
+
+  .cronograma-command-layer__right .cronograma-command-chip__glyph {
+    flex: none;
   }
 
   .cronograma-command-layer__right .cronograma-command-layer__google {
@@ -165,6 +254,7 @@
   }
 
   .cronograma-command-summary-slot {
+    flex: 1 1 0;
     display: grid;
     min-width: 0;
     min-height: 2.75rem;
@@ -184,6 +274,8 @@
 
   .cronograma-module-bar .cronograma-command-summary-slot .cronograma-week-pill--mobile {
     min-height: 2.75rem;
+    padding: 0.25rem 0.5rem;
+    gap: 0.45rem;
   }
 
   .cronograma-command-summary-slot .cronograma-mobile-search-toggle__field {
@@ -193,12 +285,6 @@
 
   .cronograma-command-summary-slot .cronograma-mobile-search-toggle__field input {
     min-height: 2.75rem;
-  }
-
-  .cronograma-module-bar .cronograma-command-chip--push .cronograma-command-chip__glyph {
-    background: #173b59;
-    color: #ffd15c;
-    box-shadow: inset 0 0 0 1px rgb(255 209 92 / 0.28);
   }
 
   .cronograma-module-bar .cronograma-command-preparation {
@@ -218,22 +304,29 @@
   }
 
   .cronograma-module-bar .cronograma-command-preparation__head {
+    display: flex;
+  }
+
+  .cronograma-module-bar .cronograma-command-preparation__head b {
     display: none;
   }
 }
 
 @media (max-width: 359px) {
-  .cronograma-command-layer__left,
-  .cronograma-command-layer__right {
-    gap: 0.25rem;
+  .cronograma-command-layer__left .cronograma-module-back,
+  .cronograma-mobile-more {
+    padding-inline: 0.28rem;
+    gap: 0.1rem;
   }
+
+  .cronograma-mobile-title { margin-inline-start: 0; }
+  .cronograma-command-layer__left { gap: 0.18rem; }
+  .cronograma-command-layer__left .cronograma-module-back { padding-inline: 0.2rem; }
+  .cronograma-mobile-more { padding-inline: 0.21rem; }
+  .cronograma-command-layer__left .cronograma-mobile-search-toggle__button { flex: none; }
 }
 
 @media (min-width: 900px) and (max-width: 1023px) {
-  .cronograma-command-layer__right {
-    grid-template-columns: max-content minmax(0, 1fr) max-content max-content max-content;
-  }
-
   .cronograma-module-bar .cronograma-command-temporal--intermediate {
     display: inline-flex;
   }
@@ -369,9 +462,6 @@
     display: inline;
   }
 
-  .cronograma-command-layer__left .cronograma-module-back {
-    padding-inline: 0.5rem;
-  }
 
 }
 

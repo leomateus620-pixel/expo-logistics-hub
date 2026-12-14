@@ -6,7 +6,7 @@ import {
   Check,
   CircleAlert,
   Loader2,
-  
+  Plus,
   SlidersHorizontal,
   SunMedium,
   X,
@@ -35,6 +35,8 @@ import type {
   CronogramaPriority,
   CronogramaStatus,
 } from '../types';
+import { useCronogramaShell } from '../CronogramaShellContext';
+import { EventCreationBeam } from '../EventCreationBeam';
 import { useMobileOverlayHistory } from './useMobileOverlayHistory';
 
 interface MobileCronogramaFiltersProps {
@@ -131,6 +133,7 @@ export function MobileCronogramaFilters({
   onOverlayOpenChange,
   leading,
 }: MobileCronogramaFiltersProps) {
+  const shell = useCronogramaShell();
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [draftFilters, setDraftFilters] = useState(filters);
   const activeChips = useMemo(() => buildActiveChips(filters), [filters]);
@@ -187,33 +190,43 @@ export function MobileCronogramaFilters({
         </button>
       </div>
 
-      <div className="cronograma-mobile-filter-strip">
-        <span className="cronograma-mobile-result-count" aria-live="polite">
-          {resultCount} de {totalCount} eventos
-        </span>
-        <span className="cronograma-mobile-period-hint">{periodLabels[filters.period]}</span>
-        {syncing && (
-          <span className="cronograma-mobile-syncing" role="status">
-            <Loader2 aria-hidden="true" />
-            Sincronizando
+      <div className="cronograma-mobile-results">
+        <div className="cronograma-mobile-filter-strip">
+          <span className="cronograma-mobile-result-count" aria-live="polite">
+            {resultCount} de {totalCount} eventos
           </span>
-        )}
-        {activeChips.map((chip) => (
-          <button
-            key={chip.key}
-            type="button"
-            onClick={() => onChange(chip.clear(filters))}
-            className="cronograma-mobile-filter-chip"
-            aria-label={`Remover filtro ${chip.label}`}
-          >
-            <span>{chip.label}</span>
-            <X aria-hidden="true" />
-          </button>
-        ))}
-        {activeChips.length > 0 && (
-          <button type="button" onClick={onClear} className="cronograma-mobile-clear-all">
-            Limpar
-          </button>
+          <span className="cronograma-mobile-period-hint">{periodLabels[filters.period]}</span>
+          {syncing && (
+            <span className="cronograma-mobile-syncing" role="status">
+              <Loader2 aria-hidden="true" />
+              Sincronizando
+            </span>
+          )}
+          {activeChips.map((chip) => (
+            <button
+              key={chip.key}
+              type="button"
+              onClick={() => onChange(chip.clear(filters))}
+              className="cronograma-mobile-filter-chip"
+              aria-label={`Remover filtro ${chip.label}`}
+            >
+              <span>{chip.label}</span>
+              <X aria-hidden="true" />
+            </button>
+          ))}
+          {activeChips.length > 0 && (
+            <button type="button" onClick={onClear} className="cronograma-mobile-clear-all">
+              Limpar
+            </button>
+          )}
+        </div>
+        {shell?.createAction && (
+          <EventCreationBeam>
+            <button type="button" onClick={shell.createAction} className="cronograma-mobile-create focus-ring">
+              <Plus aria-hidden="true" />
+              Novo evento
+            </button>
+          </EventCreationBeam>
         )}
       </div>
 

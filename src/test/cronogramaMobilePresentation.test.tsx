@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
+import './cronogramaFormFixtures';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -13,6 +14,9 @@ import type {
   CronogramaFilters,
 } from '@/components/cronograma-eventos/types';
 import { shouldReleaseClosedMobileSelection } from '@/hooks/useCronogramaMobilePresentation';
+
+import { CronogramaShellProvider, useCronogramaShell } from '@/components/cronograma-eventos/CronogramaShellContext';
+import { MobileViewSwitcher } from '@/components/cronograma-eventos/mobile/MobileViewSwitcher';
 
 const HISTORY_KEY = '__cronogramaMobileOverlay';
 const initialRoute = '/cronograma-eventos?view=timeline&year=2026#foco';
@@ -117,6 +121,35 @@ afterEach(() => {
   document.body.removeAttribute('data-scroll-locked');
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+});
+
+function Toolbar({ create }: { create: (() => void) | null }) {
+  const { registerCreateAction } = useCronogramaShell()!;
+  useEffect(() => registerCreateAction(create), [create, registerCreateAction]);
+  return (
+    <MobileCronogramaFilters
+      leading={<MobileViewSwitcher activeView="timeline" onChange={vi.fn()} />}
+      filters={emptyFilters} events={cycleEvents} onChange={vi.fn()} onClear={vi.fn()}
+      resultCount={3} totalCount={3}
+    />
+  );
+}
+
+it('mostra a criação na barra somente com permissão e mantém Pendências no seletor', async () => {
+  const create = vi.fn();
+  const toolbar = (action: (() => void) | null) => (
+    <CronogramaShellProvider><Toolbar create={action} /></CronogramaShellProvider>
+  );
+  const { rerender } = render(toolbar(null));
+  expect(screen.queryByText('Novo evento')).not.toBeInTheDocument();
+  rerender(toolbar(create));
+  fireEvent.click(screen.getByRole('button', { name: 'Novo evento' }));
+  expect(create).toHaveBeenCalledOnce();
+  fireEvent.click(screen.getByRole('button', { name: /Trocar visão/ }));
+  expect(await screen.findByRole('button', { name: 'Pendências' })).toBeVisible();
+  expect(screen.getAllByText('Novo evento')).toHaveLength(1);
+  rerender(toolbar(null));
+  expect(screen.queryByText('Novo evento')).not.toBeInTheDocument();
 });
 
 describe('linha do tempo móvel', () => {
@@ -243,6 +276,26 @@ describe('cadastro móvel e histórico', () => {
 
     expect(historyBack).toHaveBeenCalledOnce();
     expect(window.history.state).not.toHaveProperty(HISTORY_KEY);
+  });
+
+  it('bloqueia reenvio, acende o botão durante a gravação e conserva os dados se ela falhar', async () => {
+    let fail!: (reason: Error) => void;
+    const onSubmit = vi.fn(() => new Promise<void>((_, reject) => { fail = reject; }));
+    render(<CreateHarness onSubmit={onSubmit} />);
+    const title = await screen.findByRole('textbox', { name: /Título/i });
+    fireEvent.change(title, { target: { value: 'Encontro da equipe' } });
+    const create = screen.getByRole('button', { name: 'Criar evento' });
+    expect(create.closest('[data-beam]')).not.toHaveAttribute('data-active');
+    fireEvent.click(create);
+    expect(create).toBeDisabled();
+    expect(create.closest('[data-beam]')).toHaveAttribute('data-active');
+    fireEvent.submit(title.closest('form')!);
+    expect(onSubmit).toHaveBeenCalledOnce();
+    await act(async () => fail(new Error('Gravação indisponível')));
+    expect(title).toHaveValue('Encontro da equipe');
+    expect(create).toBeEnabled();
+    expect(create.closest('[data-beam]')).not.toHaveAttribute('data-active');
+    expect(screen.getByText('Gravação indisponível')).toBeInTheDocument();
   });
 
   it('mantém o defaultYear informado ao criar um evento sem data', async () => {

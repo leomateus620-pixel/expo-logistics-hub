@@ -18,7 +18,7 @@ function implementationSources(directory: string): string[] {
 }
 
 describe('contrato de acesso: ecossistema direto e introdução embutida na contagem', () => {
-  const app = source('src/App.tsx');
+  const app = source('src/routes/-app-routes.tsx');
   const portalPage = source('src/pages/commissions/CommissionPortalPage.tsx');
   const portalRegistry = source('src/modules/portal/portalRegistry.ts');
   const sidebar = source('src/components/Sidebar.tsx');
@@ -92,7 +92,7 @@ describe('contrato de acesso: ecossistema direto e introdução embutida na cont
   });
 
   it('embute a introdução no card da contagem oficial sem substituir a contagem', () => {
-    expect(app).toContain('path="/cronograma-eventos/contagem-oficial"');
+    expect(source('src/routeTree.gen.ts')).toContain("fullPath: '/cronograma-eventos/contagem-oficial'");
     expect(portalPage).toMatch(/<FenasojaPortalHero\b[^>]*onIntroReleased=\{releaseHistory\}/);
     expect(portalPage).toContain('introSuppressed={ecosystemOpen}');
     expect(portalHero).toMatch(/presentation !== 'done'[\s\S]*?onIntroReleased\(\)/);
@@ -104,7 +104,7 @@ describe('contrato de acesso: ecossistema direto e introdução embutida na cont
     // The countdown keeps its layout and clock while concealed: it is hidden,
     // never unmounted, so the card never jumps when the intro leaves.
     expect(countdownCompact).toContain('data-concealed={concealed || undefined}');
-    expect(countdownCompact).toMatch(/concealed \? \(\{ inert: '' \}/);
+    expect(countdownCompact).toMatch(/concealed \? \(\{ inert: true \}/);
     expect(countdownCompact).toContain('useFenasojaCountdown');
     expect(countdownCompact).not.toMatch(/new Date\(['"]2028/);
     expect(intro).not.toMatch(/useNavigate|<Link|window\.location|history\.|createPortal/);
@@ -138,7 +138,7 @@ describe('contrato de acesso: ecossistema direto e introdução embutida na cont
   });
 
   it('keeps a single full cinematic policy without changing global accessibility', () => {
-    const globalCss = source('src/index.css');
+    const globalCss = source('src/styles.css');
     const portalCss = source('src/styles/commission-portal.css');
     expect(globalCss).toContain('@media (prefers-reduced-motion: reduce)');
     expect(portalCss).toContain('@media (prefers-reduced-motion: reduce)');

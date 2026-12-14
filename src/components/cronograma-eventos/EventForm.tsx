@@ -1,3 +1,4 @@
+import { EventCreationBeam } from './EventCreationBeam';
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { CalendarClock, Layers3, Save, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -713,10 +714,12 @@ export function EventForm({
             <X className="h-4 w-4" />
             Cancelar
           </Button>
-          <Button type="submit" disabled={isSaving} className="rounded-lg">
-            <Save className="h-4 w-4" />
-            {isSaving ? 'Salvando…' : submitLabel}
-          </Button>
+          <EventCreationBeam editing={Boolean(event)} saving={isSaving}>
+            <Button type="submit" disabled={isSaving} className="rounded-lg">
+              <Save className="h-4 w-4" />
+              {isSaving ? 'Salvando…' : submitLabel}
+            </Button>
+          </EventCreationBeam>
         </div>
       )}
     </form>

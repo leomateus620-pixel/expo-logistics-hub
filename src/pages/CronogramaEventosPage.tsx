@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, CalendarDays, CalendarOff, History, Loader2, RefreshCw } from 'lucide-react';
+import { AlertTriangle, CalendarDays, History, Loader2, RefreshCw } from 'lucide-react';
 import { useNavigate, useSearchParams } from '@/lib/app-router';
 import { toast } from 'sonner';
 import { CalendarMonthView } from '@/components/cronograma-eventos/CalendarMonthView';
@@ -461,7 +461,7 @@ export default function CronogramaEventosPage() {
   const openEvent = useCallback((
     event: CronogramaEvent,
     edit = false,
-    completionAnimationEligible = false,
+    action?: 'complete' | 'created',
   ) => {
     overlayOpenRef.current.drawer = true;
     setPresentationLock((current) => current ?? viewportIsMobilePresentation);
@@ -472,7 +472,7 @@ export default function CronogramaEventosPage() {
     if (activeTrigger) drawerReturnFocusRef.current = activeTrigger;
     setSelectedSourceUnavailable(false);
     setSelectedEvent(event);
-    completionAnimationEventKeyRef.current = activeView === 'timeline' && completionAnimationEligible
+    completionAnimationEventKeyRef.current = activeView === 'timeline' && action === 'complete'
       ? getHarvestEventKey(event)
       : null;
     setDrawerStartsEditing(edit);
@@ -480,6 +480,11 @@ export default function CronogramaEventosPage() {
     const identity = event.id || event.sourceKey;
     setSearchParams((current) => {
       const next = new URLSearchParams(current);
+      // One navigation keeps the new month and event together under TanStack.
+      if (action === 'created' && event.date && isCronogramaCycleYear(event.year)) {
+        next.set('timelineYear', String(event.year));
+        next.set('timelineMonth', event.date.slice(0, 7));
+      }
       if (identity) next.set('event', identity);
       if (edit) next.set('mode', 'edit'); else next.delete('mode');
       next.delete('subevent');
@@ -637,8 +642,7 @@ export default function CronogramaEventosPage() {
     const created = await cronograma.create.mutateAsync(visualEventToDraft(nextEvent));
     const createdEvent = adaptCronogramaEvent(created, todayKey);
     setSelectedEvent(createdEvent);
-    if (created.restaurantForwarding) toast.success(cronogramaSaveSuccessMessage(created));
-    notifySavedWithoutDate(createdEvent);
+    notifyCreated(createdEvent, created.restaurantForwarding ? cronogramaSaveSuccessMessage(created) : undefined);
   };
 
   const handleDeleteEvent = async (event: CronogramaEvent) => {
@@ -863,13 +867,21 @@ export default function CronogramaEventosPage() {
     };
   };
 
+  const notifyCreated = (event: CronogramaEvent, message?: string) => {
+    if (event.date || message) {
+      toast.success(message || 'Evento criado.', {
+        style: { color: '#145233', background: '#ecfdf3', borderColor: '#9edbbb' },
+      });
+    }
+    notifySavedWithoutDate(event);
+  };
+
   const handleCreate = (event: CronogramaEvent) => {
     const nextEvent = prepareNewEvent(event);
     cronograma.create.mutate(visualEventToDraft(nextEvent), {
       onSuccess: (sourceEvent) => {
         const createdEvent = adaptCronogramaEvent(sourceEvent, todayKey);
-        if (sourceEvent.restaurantForwarding) toast.success(cronogramaSaveSuccessMessage(sourceEvent));
-        notifySavedWithoutDate(createdEvent);
+        notifyCreated(createdEvent, sourceEvent.restaurantForwarding ? cronogramaSaveSuccessMessage(sourceEvent) : undefined);
         overlayOpenRef.current.create = false;
         setCreateOpen(false);
         openEvent(createdEvent);
@@ -880,8 +892,7 @@ export default function CronogramaEventosPage() {
   const handleMobileCreate = async (event: CronogramaEvent) => {
     const created = await cronograma.create.mutateAsync(visualEventToDraft(prepareNewEvent(event)));
     const createdEvent = adaptCronogramaEvent(created, todayKey);
-    if (created.restaurantForwarding) toast.success(cronogramaSaveSuccessMessage(created));
-    notifySavedWithoutDate(createdEvent);
+    notifyCreated(createdEvent, created.restaurantForwarding ? cronogramaSaveSuccessMessage(created) : undefined);
     setPendingCreatedEvent(createdEvent);
   };
 
@@ -897,17 +908,10 @@ export default function CronogramaEventosPage() {
         return;
       }
       setPendingCreatedEvent(null);
-      if (pendingCreatedEvent.date && isCronogramaCycleYear(pendingCreatedEvent.year)) {
-        handleTimelinePositionChange({
-          year: pendingCreatedEvent.year,
-          month: pendingCreatedEvent.date.slice(0, 7),
-          replace: true,
-        });
-      }
-      openEvent(pendingCreatedEvent);
+      openEvent(pendingCreatedEvent, false, 'created');
     }, 230);
     return () => window.clearTimeout(timeout);
-  }, [createOpen, handleTimelinePositionChange, openEvent, pendingCreatedEvent]);
+  }, [createOpen, openEvent, pendingCreatedEvent]);
 
   const preferredCalendarYear = filters.year === 'all' ? undefined : filters.year;
   const operationalContent = (
@@ -992,29 +996,12 @@ export default function CronogramaEventosPage() {
               <History size={16} aria-hidden="true" />Eventos concluídos <strong>{eventBuckets.completed.length}</strong>
             </button>
           )}
-          {activeView === 'timeline' && eventBuckets.undated.length > 0 && (
-            <button
-              type="button"
-              onClick={() => openPendingSection('no_date')}
-              className="focus-ring mb-3 flex w-full items-center gap-3 rounded-xl border border-amber-900/15 bg-amber-50/80 px-4 py-2.5 text-left text-sm text-amber-950 transition-colors hover:bg-amber-100/80"
-            >
-              <CalendarOff className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="min-w-0 flex-1">
-                <strong>
-                  {eventBuckets.undated.length} {eventBuckets.undated.length === 1 ? 'evento sem data' : 'eventos sem data'}
-                </strong>
-                {' '}não {eventBuckets.undated.length === 1 ? 'aparece' : 'aparecem'} na linha do tempo
-              </span>
-              <span className="shrink-0 text-xs font-bold underline underline-offset-2">Ver em Pendências</span>
-            </button>
-          )}
-
           {activeView === 'timeline' && (
             contentIsMobilePresentation ? (
               <MobileCronogramaTimeline
                 events={filteredEvents}
                 allEvents={events}
-                onOpen={(event) => openEvent(event, false, true)}
+                onOpen={(event) => openEvent(event, false, 'complete')}
                 onClearFilters={clearFilters}
                 onReturnToFullCycle={returnToFullCycle}
                 onOpenUndated={() => openPendingSection('no_date')}
@@ -1032,7 +1019,7 @@ export default function CronogramaEventosPage() {
                 events={filteredEvents}
                 allEvents={events}
                 selectedEventId={selectedEvent?.id ?? null}
-                onOpen={(event) => openEvent(event, false, true)}
+                onOpen={(event) => openEvent(event, false, 'complete')}
                 onClearFilters={clearFilters}
                 onReturnToFullCycle={returnToFullCycle}
                 onOpenUndated={() => openPendingSection('no_date')}

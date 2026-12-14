@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { registerWorkersLauncherSlot, type WorkersLauncherSurface } from './workersLauncherPlacement';
 import './workers-launcher.css';
 
-/** Placement only. Authorization and the dialog stay in WorkersLauncher. */
+/** Shared header slot. Fenasoja IA owns visibility, shortcuts and the conversation. */
 export function WorkersLauncherSlot({ surface = 'module' }: { surface?: WorkersLauncherSurface }) {
   const ref = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
