@@ -1,4 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
+import { useLocation } from '@/lib/app-router';
+import { subscribeWorkersLauncherPlacement, workersLauncherSlot } from '@/components/workersLauncherPlacement';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import {
   ArrowLeft,
   ArrowUp,
@@ -354,6 +357,14 @@ function Chat({ c }: { c: Conversation }) {
 }
 export default function Assistant(props: AssistantProps) {
   const c = useConversation(props);
+  const path = useLocation().pathname.replace(/\/+$/, '');
+  const surface = path.endsWith('/mapa-comercial') ? 'map' : path === '/cronograma-eventos' ? 'agenda' : 'module';
+  const slot = useSyncExternalStore(
+    subscribeWorkersLauncherPlacement,
+    () => path === '/portal' ? null : workersLauncherSlot(surface),
+    () => null,
+  );
+  const headerButton = useRef<HTMLButtonElement>(null);
   const compact = c.mode === 'compact',
     hello = c.mode === 'welcome',
     chat = c.mode === 'chat';
@@ -369,7 +380,7 @@ export default function Assistant(props: AssistantProps) {
     if (!c.visible || hello || previous === c.mode) return;
     if (compact && previous === 'welcome') return;
     if (compact) {
-      element.current?.querySelector<HTMLElement>('.fa-launch')?.focus({ preventScroll: true });
+      (headerButton.current ?? element.current?.querySelector<HTMLElement>('.fa-launch'))?.focus({ preventScroll: true });
       return;
     }
     const target =
@@ -406,8 +417,9 @@ export default function Assistant(props: AssistantProps) {
   }, [panel, c.visible]);
   useEffect(() => {
     function shortcut(e: KeyboardEvent) {
-      if (!c.visible || e.repeat || e.isComposing) return;
-      if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyJ') {
+      if (!c.visible || e.defaultPrevented || e.repeat || e.isComposing) return;
+      if ((e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyJ') ||
+          (!e.altKey && !e.shiftKey && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
         e.preventDefault();
         if (panel) c.minimize();
         else c.open();
@@ -425,6 +437,23 @@ export default function Assistant(props: AssistantProps) {
     return () => window.removeEventListener('keydown', shortcut, true);
   }, [c, hello, panel, chat]);
   if (!c.visible) return null;
+  const launcher = slot && createPortal(
+    <button
+      ref={headerButton}
+      type="button"
+      className="workers-launcher-button workers-launcher-button--docked"
+      aria-keyshortcuts="Control+k Meta+k Alt+j"
+      aria-expanded={panel}
+      aria-label={panel ? 'Minimizar Fenasoja IA' : 'Abrir Fenasoja IA'}
+      title="Fenasoja IA (Ctrl/⌘ + K)"
+      onClick={() => panel ? c.minimize() : c.open()}
+    >
+      <Sunrise levels={c.voice.levels} phase={c.phase} small />
+    </button>,
+    slot,
+  );
+  if (compact && launcher) return launcher;
+
   const enableVoice = !c.meeting && !c.options.textOnly && c.reply?.voice !== false;
   const announce = c.problem || (c.pending !== 'idle' ? status(c) : c.reply?.text);
   return (
@@ -445,6 +474,7 @@ export default function Assistant(props: AssistantProps) {
       data-meeting={c.meeting || undefined}
       data-map={c.screen.map || undefined}
     >
+      {launcher}
       <div className="fa-reader" role="status" aria-live="polite" aria-atomic="true">
         {!compact && announce}
       </div>
@@ -456,7 +486,7 @@ export default function Assistant(props: AssistantProps) {
       {compact ? (
         <button
           type="button"
-          aria-keyshortcuts="Alt+j"
+          aria-keyshortcuts="Control+k Meta+k Alt+j"
           aria-expanded="false"
           className="fa-launch"
           aria-label={'Abrir Fenasoja AI' + (c.minimizedVoice ? ' e retomar a voz' : '')}

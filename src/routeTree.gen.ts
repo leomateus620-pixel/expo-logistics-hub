@@ -12,8 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as InternalRouteImport } from './routes/_internal'
 import { Route as ParqueCompletoRouteImport } from './routes/parque-completo'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
-import { Route as _devComissaoAgendaRouteImport } from './routes/__dev.comissao-agenda'
-import { Route as _devSoySummitRouteImport } from './routes/__dev.soy-summit'
+import { Route as _devComissaoAgendaRouteImport } from './routes/[_]_dev.comissao-agenda'
+import { Route as _devSoySummitRouteImport } from './routes/[_]_dev.soy-summit'
 import { Route as InternalIndexRouteImport } from './routes/_internal.index'
 import { Route as InternalSplatRouteImport } from './routes/_internal.$'
 import { Route as InternalEquipesRouteImport } from './routes/_internal.equipes'
@@ -25,10 +25,10 @@ import { Route as LoginModuleSlugRouteImport } from './routes/login.$moduleSlug'
 import { Route as LoginAdminRouteImport } from './routes/login.admin'
 import { Route as QCodeRouteImport } from './routes/q.$code'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
-import { Route as Internal_devCommercialMapInterfaceRouteImport } from './routes/_internal.__dev.commercial-map-interface'
-import { Route as Internal_devCommercialMapPrewarmRouteImport } from './routes/_internal.__dev.commercial-map-prewarm'
-import { Route as Internal_devCommercialMapRenderingRouteImport } from './routes/_internal.__dev.commercial-map-rendering'
-import { Route as Internal_devExteriorCatalogRouteImport } from './routes/_internal.__dev.exterior-catalog'
+import { Route as Internal_devCommercialMapInterfaceRouteImport } from './routes/_internal.[_]_dev.commercial-map-interface'
+import { Route as Internal_devCommercialMapPrewarmRouteImport } from './routes/_internal.[_]_dev.commercial-map-prewarm'
+import { Route as Internal_devCommercialMapRenderingRouteImport } from './routes/_internal.[_]_dev.commercial-map-rendering'
+import { Route as Internal_devExteriorCatalogRouteImport } from './routes/_internal.[_]_dev.exterior-catalog'
 import { Route as InternalAdminIndexRouteImport } from './routes/_internal.admin.index'
 import { Route as InternalAdminSplatRouteImport } from './routes/_internal.admin.$'
 import { Route as InternalCronogramaEventosIndexRouteImport } from './routes/_internal.cronograma-eventos.index'
@@ -61,12 +61,12 @@ const UnsubscribeRoute = UnsubscribeRouteImport.update({
 } as any)
 const _devComissaoAgendaRoute = _devComissaoAgendaRouteImport.update({
   id: '/__dev/comissao-agenda',
-  path: '/comissao-agenda',
+  path: '/__dev/comissao-agenda',
   getParentRoute: () => rootRouteImport,
 } as any)
 const _devSoySummitRoute = _devSoySummitRouteImport.update({
   id: '/__dev/soy-summit',
-  path: '/soy-summit',
+  path: '/__dev/soy-summit',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InternalIndexRoute = InternalIndexRouteImport.update({
@@ -127,25 +127,25 @@ const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
 const Internal_devCommercialMapInterfaceRoute =
   Internal_devCommercialMapInterfaceRouteImport.update({
     id: '/__dev/commercial-map-interface',
-    path: '/commercial-map-interface',
+    path: '/__dev/commercial-map-interface',
     getParentRoute: () => InternalRoute,
   } as any)
 const Internal_devCommercialMapPrewarmRoute =
   Internal_devCommercialMapPrewarmRouteImport.update({
     id: '/__dev/commercial-map-prewarm',
-    path: '/commercial-map-prewarm',
+    path: '/__dev/commercial-map-prewarm',
     getParentRoute: () => InternalRoute,
   } as any)
 const Internal_devCommercialMapRenderingRoute =
   Internal_devCommercialMapRenderingRouteImport.update({
     id: '/__dev/commercial-map-rendering',
-    path: '/commercial-map-rendering',
+    path: '/__dev/commercial-map-rendering',
     getParentRoute: () => InternalRoute,
   } as any)
 const Internal_devExteriorCatalogRoute =
   Internal_devExteriorCatalogRouteImport.update({
     id: '/__dev/exterior-catalog',
-    path: '/exterior-catalog',
+    path: '/__dev/exterior-catalog',
     getParentRoute: () => InternalRoute,
   } as any)
 const InternalAdminIndexRoute = InternalAdminIndexRouteImport.update({
@@ -238,8 +238,8 @@ export interface FileRoutesByFullPath {
   '/': typeof InternalIndexRoute
   '/parque-completo': typeof ParqueCompletoRoute
   '/unsubscribe': typeof UnsubscribeRoute
-  '/comissao-agenda': typeof _devComissaoAgendaRoute
-  '/soy-summit': typeof _devSoySummitRoute
+  '/__dev/comissao-agenda': typeof _devComissaoAgendaRoute
+  '/__dev/soy-summit': typeof _devSoySummitRoute
   '/$': typeof InternalSplatRoute
   '/equipes': typeof InternalEquipesRoute
   '/mapa-comercial': typeof InternalMapaComercialRoute
@@ -250,10 +250,10 @@ export interface FileRoutesByFullPath {
   '/q/$code': typeof QCodeRoute
   '/login/': typeof LoginIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
-  '/commercial-map-interface': typeof Internal_devCommercialMapInterfaceRoute
-  '/commercial-map-prewarm': typeof Internal_devCommercialMapPrewarmRoute
-  '/commercial-map-rendering': typeof Internal_devCommercialMapRenderingRoute
-  '/exterior-catalog': typeof Internal_devExteriorCatalogRoute
+  '/__dev/commercial-map-interface': typeof Internal_devCommercialMapInterfaceRoute
+  '/__dev/commercial-map-prewarm': typeof Internal_devCommercialMapPrewarmRoute
+  '/__dev/commercial-map-rendering': typeof Internal_devCommercialMapRenderingRoute
+  '/__dev/exterior-catalog': typeof Internal_devExteriorCatalogRoute
   '/admin/$': typeof InternalAdminSplatRoute
   '/cronograma-eventos/contagem-oficial': typeof InternalCronogramaEventosContagemOficialRoute
   '/equipe-ia/$': typeof InternalEquipeIaSplatRoute
@@ -273,8 +273,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/parque-completo': typeof ParqueCompletoRoute
   '/unsubscribe': typeof UnsubscribeRoute
-  '/comissao-agenda': typeof _devComissaoAgendaRoute
-  '/soy-summit': typeof _devSoySummitRoute
+  '/__dev/comissao-agenda': typeof _devComissaoAgendaRoute
+  '/__dev/soy-summit': typeof _devSoySummitRoute
   '/$': typeof InternalSplatRoute
   '/equipes': typeof InternalEquipesRoute
   '/mapa-comercial': typeof InternalMapaComercialRoute
@@ -286,10 +286,10 @@ export interface FileRoutesByTo {
   '/': typeof InternalIndexRoute
   '/login': typeof LoginIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
-  '/commercial-map-interface': typeof Internal_devCommercialMapInterfaceRoute
-  '/commercial-map-prewarm': typeof Internal_devCommercialMapPrewarmRoute
-  '/commercial-map-rendering': typeof Internal_devCommercialMapRenderingRoute
-  '/exterior-catalog': typeof Internal_devExteriorCatalogRoute
+  '/__dev/commercial-map-interface': typeof Internal_devCommercialMapInterfaceRoute
+  '/__dev/commercial-map-prewarm': typeof Internal_devCommercialMapPrewarmRoute
+  '/__dev/commercial-map-rendering': typeof Internal_devCommercialMapRenderingRoute
+  '/__dev/exterior-catalog': typeof Internal_devExteriorCatalogRoute
   '/admin/$': typeof InternalAdminSplatRoute
   '/cronograma-eventos/contagem-oficial': typeof InternalCronogramaEventosContagemOficialRoute
   '/equipe-ia/$': typeof InternalEquipeIaSplatRoute
@@ -350,8 +350,8 @@ export interface FileRouteTypes {
     | '/'
     | '/parque-completo'
     | '/unsubscribe'
-    | '/comissao-agenda'
-    | '/soy-summit'
+    | '/__dev/comissao-agenda'
+    | '/__dev/soy-summit'
     | '/$'
     | '/equipes'
     | '/mapa-comercial'
@@ -362,10 +362,10 @@ export interface FileRouteTypes {
     | '/q/$code'
     | '/login/'
     | '/.lovable/oauth/consent'
-    | '/commercial-map-interface'
-    | '/commercial-map-prewarm'
-    | '/commercial-map-rendering'
-    | '/exterior-catalog'
+    | '/__dev/commercial-map-interface'
+    | '/__dev/commercial-map-prewarm'
+    | '/__dev/commercial-map-rendering'
+    | '/__dev/exterior-catalog'
     | '/admin/$'
     | '/cronograma-eventos/contagem-oficial'
     | '/equipe-ia/$'
@@ -385,8 +385,8 @@ export interface FileRouteTypes {
   to:
     | '/parque-completo'
     | '/unsubscribe'
-    | '/comissao-agenda'
-    | '/soy-summit'
+    | '/__dev/comissao-agenda'
+    | '/__dev/soy-summit'
     | '/$'
     | '/equipes'
     | '/mapa-comercial'
@@ -398,10 +398,10 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/.lovable/oauth/consent'
-    | '/commercial-map-interface'
-    | '/commercial-map-prewarm'
-    | '/commercial-map-rendering'
-    | '/exterior-catalog'
+    | '/__dev/commercial-map-interface'
+    | '/__dev/commercial-map-prewarm'
+    | '/__dev/commercial-map-rendering'
+    | '/__dev/exterior-catalog'
     | '/admin/$'
     | '/cronograma-eventos/contagem-oficial'
     | '/equipe-ia/$'
@@ -496,15 +496,15 @@ declare module '@tanstack/react-router' {
     }
     '/__dev/comissao-agenda': {
       id: '/__dev/comissao-agenda'
-      path: '/comissao-agenda'
-      fullPath: '/comissao-agenda'
+      path: '/__dev/comissao-agenda'
+      fullPath: '/__dev/comissao-agenda'
       preLoaderRoute: typeof _devComissaoAgendaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/__dev/soy-summit': {
       id: '/__dev/soy-summit'
-      path: '/soy-summit'
-      fullPath: '/soy-summit'
+      path: '/__dev/soy-summit'
+      fullPath: '/__dev/soy-summit'
       preLoaderRoute: typeof _devSoySummitRouteImport
       parentRoute: typeof rootRouteImport
     }
@@ -587,29 +587,29 @@ declare module '@tanstack/react-router' {
     }
     '/_internal/__dev/commercial-map-interface': {
       id: '/_internal/__dev/commercial-map-interface'
-      path: '/commercial-map-interface'
-      fullPath: '/commercial-map-interface'
+      path: '/__dev/commercial-map-interface'
+      fullPath: '/__dev/commercial-map-interface'
       preLoaderRoute: typeof Internal_devCommercialMapInterfaceRouteImport
       parentRoute: typeof InternalRoute
     }
     '/_internal/__dev/commercial-map-prewarm': {
       id: '/_internal/__dev/commercial-map-prewarm'
-      path: '/commercial-map-prewarm'
-      fullPath: '/commercial-map-prewarm'
+      path: '/__dev/commercial-map-prewarm'
+      fullPath: '/__dev/commercial-map-prewarm'
       preLoaderRoute: typeof Internal_devCommercialMapPrewarmRouteImport
       parentRoute: typeof InternalRoute
     }
     '/_internal/__dev/commercial-map-rendering': {
       id: '/_internal/__dev/commercial-map-rendering'
-      path: '/commercial-map-rendering'
-      fullPath: '/commercial-map-rendering'
+      path: '/__dev/commercial-map-rendering'
+      fullPath: '/__dev/commercial-map-rendering'
       preLoaderRoute: typeof Internal_devCommercialMapRenderingRouteImport
       parentRoute: typeof InternalRoute
     }
     '/_internal/__dev/exterior-catalog': {
       id: '/_internal/__dev/exterior-catalog'
-      path: '/exterior-catalog'
-      fullPath: '/exterior-catalog'
+      path: '/__dev/exterior-catalog'
+      fullPath: '/__dev/exterior-catalog'
       preLoaderRoute: typeof Internal_devExteriorCatalogRouteImport
       parentRoute: typeof InternalRoute
     }

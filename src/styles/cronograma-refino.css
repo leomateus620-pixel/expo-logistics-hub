@@ -583,6 +583,33 @@
   display: flex;
 }
 
+.cronograma-sidenav__primary .cronograma-create-beam,
+.cronograma-mobile-event-actions .cronograma-create-beam > button {
+  width: 100%;
+}
+
+/* Narrow reflection on the solid amber face follows the gold border sweep. */
+@media (prefers-reduced-motion: no-preference) {
+  .cronograma-create-beam[data-active] button {
+    position: relative;
+    overflow: clip;
+  }
+
+  .cronograma-create-beam[data-active] button::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 34%, #fff6b937 44%, #fffde6a8 50%, #fff6b937 56%, transparent 66%);
+    pointer-events: none;
+    animation: cronograma-create-reflection 1.8s ease-in-out infinite;
+  }
+}
+
+@keyframes cronograma-create-reflection {
+  0% { transform: translateX(-92%); }
+  72%, 100% { transform: translateX(92%); }
+}
+
 .cronograma-sidenav__create {
   display: inline-flex;
   width: 100%;

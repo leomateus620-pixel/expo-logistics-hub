@@ -1,3 +1,4 @@
+import { EventCreationBeam } from '../EventCreationBeam';
 import { useEffect, useId, useState } from 'react';
 import { Loader2, Save, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -85,10 +86,12 @@ export function MobileCreateEventScreen({
             <Button type="button" variant="outline" onClick={requestClose} disabled={saving} className="rounded-xl">
               <X className="h-4 w-4" />Cancelar
             </Button>
-            <Button type="submit" form={formId} disabled={saving} className="rounded-xl">
-              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-              {saving ? 'Criando…' : 'Criar evento'}
-            </Button>
+            <EventCreationBeam saving={saving}>
+              <Button type="submit" form={formId} disabled={saving} className="rounded-xl">
+                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                {saving ? 'Criando…' : 'Criar evento'}
+              </Button>
+            </EventCreationBeam>
           </div>
         )}
       >

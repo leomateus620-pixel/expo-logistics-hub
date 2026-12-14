@@ -146,11 +146,11 @@ export function MapToolbar({
           }}
           placeholder={areaScope === 'exporural' ? 'Lote, quadra, rua ou estrutura Exporural' : 'ID, nome, quadra, lote, rua ou empresa'}
           aria-label={areaScope === 'exporural' ? 'Buscar somente na Exporural' : 'Buscar no mapa comercial'}
-          aria-keyshortcuts="Control+K Meta+K"
+          aria-keyshortcuts="Control+Shift+K Meta+Shift+K"
           autoComplete="off"
         />
         {search && <button type="button" className="commercial-map-search-clear" onClick={() => setSearch('')} aria-label="Limpar busca"><X /></button>}
-        <kbd aria-hidden="true">Ctrl K</kbd>
+        <kbd aria-hidden="true">Ctrl ⇧ K</kbd>
       </div>}
 
       {showDesktopControls && <div className="commercial-map-toolbar commercial-map-toolbar--desktop" aria-label="Controles do mapa">

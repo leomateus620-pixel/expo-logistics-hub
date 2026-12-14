@@ -6,7 +6,7 @@ on:
     paths:
       - 'src/features/alvorada/**'
       - 'src/components/portal/FenasojaPortalHero.tsx'
-      - 'src/index.css'
+      - 'src/styles.css'
       - 'src/styles/commission-portal.css'
       - 'src/test/alvorada*'
       - 'scripts/alvorada-motion*'
@@ -46,7 +46,7 @@ jobs:
           git rev-parse HEAD > runtime-motion/commit.txt
           npx vitest run src/test/alvorada --reporter=json --outputFile=runtime-motion/unit-tests.json
       - name: TypeScript
-        run: npx tsc --noEmit -p tsconfig.app.json
+        run: npm run typecheck
       - name: Production build and production-built fixture
         run: |
           set -o pipefail

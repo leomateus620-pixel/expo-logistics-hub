@@ -22,8 +22,9 @@
 }
 .workers-launcher-slot .workers-launcher-button:active { background: color-mix(in srgb, currentColor 15%, transparent); }
 .workers-launcher-slot .workers-launcher-button:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
-.workers-launcher-button__mascot { position: relative; display: block; width: 30px; height: 30px; flex: 0 0 30px; }
-.workers-launcher-button__mascot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.workers-launcher-button__blink { opacity: 0; animation: launcher-bot-blink 7s step-end infinite; }
-@keyframes launcher-bot-blink { 0%, 92%, 96%, 100% { opacity: 0; } 93%, 95% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .workers-launcher-button__blink { animation: none; } }
+.workers-launcher-slot .workers-launcher-button .fa-sunrise {
+  width: 36px;
+  height: 36px;
+  filter: drop-shadow(0 2px 5px rgb(21 191 163 / 28%));
+  pointer-events: none;
+}

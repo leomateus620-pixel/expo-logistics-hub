@@ -1,10 +1,10 @@
 // Development/CI fixture only. No production route or authentication bypass.
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from '@/lib/app-router-testing';
 import { AlvoradaIntro } from '../src/features/alvorada/AlvoradaIntro';
 import { FenasojaPortalHero } from '../src/components/portal/FenasojaPortalHero';
-import '../src/index.css';
+import '../src/styles.css';
 import '../src/styles/commission-portal.css';
 
 const params = new URLSearchParams(location.search);

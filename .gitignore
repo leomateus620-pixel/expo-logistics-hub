@@ -10,6 +10,9 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+.output/
+.wrangler/
+dist-alvorada-motion/
 dist-qa/
 artifacts/alvorada-qa-dist/
 artifacts/alvorada/

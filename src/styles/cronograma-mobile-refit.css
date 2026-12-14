@@ -104,7 +104,7 @@
   flex: 1 1 auto;
   align-items: center;
   gap: 0.4rem;
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   padding-inline: 0.65rem;
   border-radius: 0.85rem;
   border: 1px solid oklch(var(--brand-navy-900) / 0.16);
@@ -182,14 +182,27 @@
   box-shadow: 0 26px 48px -26px oklch(var(--brand-navy-900) / 0.85);
 }
 
-.cronograma-mobile-popover__create {
+.cronograma-mobile-results {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.cronograma-mobile-results .cronograma-create-beam {
+  flex: none;
+}
+
+.cronograma-mobile-create {
   display: inline-flex;
   width: 100%;
-  min-height: 2.6rem;
+  min-height: 2.75rem;
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  margin-bottom: 0.35rem;
+  padding-inline: 0.85rem;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 #fff9, 0 3px 7px rgb(159 93 6 / 15%);
   border-radius: 0.75rem;
   border: 1px solid oklch(var(--brand-gold-500) / 0.5);
   background: linear-gradient(150deg, oklch(var(--brand-gold-500)), oklch(var(--brand-orange-500)));
@@ -198,7 +211,7 @@
   font-weight: 900;
 }
 
-.cronograma-mobile-popover__create svg {
+.cronograma-mobile-create svg {
   width: 1rem;
   height: 1rem;
 }
@@ -283,12 +296,14 @@
 
 /* Filtros compactos */
 .cronograma-mobile-filter-pill {
+  min-width: 2.75rem;
+  justify-content: center;
   position: relative;
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
   gap: 0.35rem;
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   padding-inline: 0.6rem;
   border-radius: 0.85rem;
   border: 1px solid oklch(var(--brand-navy-900) / 0.16);
@@ -369,9 +384,9 @@
 }
 
 .cronograma-week-pill--mobile .cronograma-week-pill__caption {
-  font-size: 0.5rem;
-  letter-spacing: 0.14em;
-  opacity: 0.6;
+  font-size: 0.58rem;
+  letter-spacing: 0.09em;
+  color: #bacce2;
 }
 
 .cronograma-week-pill--mobile .cronograma-week-pill__value {
@@ -563,5 +578,32 @@
 
   .cronograma-page[data-presentation='mobile'] .cronograma-mobile-month-context h2 {
     font-size: 0.88rem;
+  }
+}
+
+@media (max-width: 359px) {
+  .cronograma-mobile-results .cronograma-mobile-period-hint,
+  .cronograma-mobile-switcher--cycle em {
+    display: none;
+  }
+  .cronograma-mobile-switcher {
+    gap: 0.25rem;
+    padding-inline: 0.44rem;
+  }
+  .cronograma-page[data-presentation='mobile'] .cronograma-mobile-month-navigation {
+    gap: 0.2rem;
+  }
+  .cronograma-page[data-presentation='mobile'] .cronograma-mobile-today-button {
+    padding-inline: 0.32rem;
+  }
+  .cronograma-page[data-presentation='mobile'] .cronograma-mobile-month-context h2 {
+    font-size: 0.78rem;
+  }
+}
+
+@media (min-width: 360px) and (max-width: 399px) {
+  .cronograma-mobile-results .cronograma-mobile-period-hint {
+    letter-spacing: 0;
+    padding-inline: 0.25rem;
   }
 }

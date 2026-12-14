@@ -207,8 +207,8 @@ describe('interações do cadastro do cronograma', () => {
     fireEvent.click(trigger);
 
     const listbox = await screen.findByRole('listbox', { name: 'Comissão ou Assessoria responsável' });
-    expect(screen.getByText('Comissões')).toBeInTheDocument();
-    expect(screen.getByText('Assessorias')).toBeInTheDocument();
+    expect(within(listbox).getByText('Comissões')).toBeInTheDocument();
+    expect(within(listbox).getByText('Assessorias')).toBeInTheDocument();
     expect(within(listbox).getByRole('option', { name: /Logística, Hotelaria e Turismo.*Eduardo Santos/i }))
       .toHaveAttribute('aria-selected', 'true');
 
@@ -288,8 +288,8 @@ describe('interações do cadastro do cronograma', () => {
     fireEvent.click(within(selectedList).getByRole('button', { name: 'Remover Zélia Savoldi' }));
     selectedList = screen.getByRole('list', { name: 'Responsáveis do evento selecionados' });
     expect(within(selectedList).queryByText('Zélia Savoldi')).not.toBeInTheDocument();
-    expect(within(selectedList).getByText('Fabiano Soltis').closest('li'))
-      .toHaveAttribute('data-primary', 'true');
+    // Removing a primary no longer promotes a guest without explicit selection.
+    expect(selectedList.querySelector('[data-primary]')).toBeNull();
 
     fireEvent.change(search, { target: { value: 'Joana Ávila' } });
     fireEvent.click(within(listbox).getByRole('option', { name: /Adicionar .*Joana Ávila/i }));

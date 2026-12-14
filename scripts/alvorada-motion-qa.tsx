@@ -1,15 +1,16 @@
 // Isolated QA entry, not an authenticated route or a production runtime switch.
 import { useState } from 'react';
+import type { Mesh, ShaderMaterial } from 'three';
 import { _roots } from '@react-three/fiber';
 import { createRoot } from 'react-dom/client';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from '@/lib/app-router-testing';
 import { FenasojaPortalHero } from '../src/components/portal/FenasojaPortalHero';
 import { collectAlvoradaDiagnostic } from '../src/features/alvorada/diagnostics';
 import { getAlvoradaQualityProfile } from '../src/features/alvorada/capabilities';
 import { getEarthTextureUrls } from '../src/features/alvorada/earthAssets';
 import { loadAlvoradaText, ALVORADA_CRITICAL_GEODATA } from '../src/features/alvorada/alvoradaAssets';
 import { versionAlvoradaAsset } from '../src/features/alvorada/assetVersion';
-import '../src/index.css';
+import '../src/styles.css';
 import '../src/styles/commission-portal.css';
 
 async function warmVisualAssets() {
@@ -49,8 +50,20 @@ function graphicsSnapshot() {
     }
     return values;
   });
-  const earth = scene.getObjectByName('AlvoradaCanonicalSurface');
+  const earth = scene.getObjectByName('AlvoradaCanonicalSurface') as Mesh | undefined;
+  // Read the active ShaderMaterial, not the initial React props. A 1px placeholder
+  // also produces a lit sphere and can pass brightness/contrast checks.
+  const uniforms = (earth?.material as ShaderMaterial | undefined)?.uniforms;
+  const surfaceMaps = Object.fromEntries(
+    ['dayMap', 'dayDetailMap', 'nightMap', 'normalMap', 'cloudMap'].map(
+      key => [key, uniforms?.[key]?.value?.image?.width ?? 0],
+    ),
+  );
   return {
+    surfaceMaps,
+    surfaceMix: Object.fromEntries(['cloudMix', 'normalMix', 'nightMix', 'detailMix'].map(
+      key => [key, uniforms?.[key]?.value ?? 0],
+    )),
     viewport: Array.from(context.getParameter(context.VIEWPORT)),
     scissor: Array.from(context.getParameter(context.SCISSOR_BOX)),
     drawingBuffer: [context.drawingBufferWidth, context.drawingBufferHeight],

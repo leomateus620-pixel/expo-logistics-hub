@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CalendarClock, ChevronDown, Loader2, ChevronRight, RefreshCw } from 'lucide-react';
 import { useNavigate } from '@/lib/app-router';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,7 @@ import {
   type WeeklySummary,
   type WeeklySummaryEntry,
 } from '@/lib/cronograma-weekly-summary';
+import { useExclusiveMobileOverlay } from './mobile/mobileOverlayStore';
 import '@/styles/cronograma-weekly-summary.css';
 
 
@@ -102,7 +103,12 @@ export function WeeklySummaryPill({ presentation = 'desktop' }: { presentation?:
   const { summary, isLoading, isError, refetch } = useCronogramaWeeklySummary();
   const viewportIsMobile = useCronogramaMobilePresentation();
   const navigate = useNavigate();
-  const [open, setOpen] = useState(false);
+  const desktopState = useState(false);
+  const mobileState = useExclusiveMobileOverlay('agenda-summary');
+  const [open, setOpen] = presentation === 'mobile' ? mobileState : desktopState;
+  useEffect(() => {
+    if (presentation === 'mobile') return () => setOpen(false);
+  }, [presentation, setOpen]);
 
   const useDrawer = presentation === 'mobile' || viewportIsMobile;
   const className = `cronograma-week-pill focus-ring${presentation === 'mobile' ? ' cronograma-week-pill--mobile' : ''}`;
@@ -146,6 +152,9 @@ export function WeeklySummaryPill({ presentation = 'desktop' }: { presentation?:
   };
 
   const parts = buildCollapsedParts(summary);
+  const eventCount = summary.eventCount
+    ? `${summary.eventCount} ${summary.eventCount === 1 ? 'evento' : 'eventos'}`
+    : 'nenhum evento';
 
   const trigger = (
     <button
@@ -160,8 +169,10 @@ export function WeeklySummaryPill({ presentation = 'desktop' }: { presentation?:
       <span className="cronograma-week-pill__label">
         <span className="cronograma-week-pill__caption">Resumo da semana</span>
         <span className="cronograma-week-pill__value">
-          <span className="cronograma-week-pill__period">{parts.prefix}</span>
-          <span className="cronograma-week-pill__metrics">{parts.summary}</span>
+          {presentation === 'desktop' && <span className="cronograma-week-pill__period">{parts.prefix}</span>}
+          <span className="cronograma-week-pill__metrics">
+            {presentation === 'mobile' ? eventCount : parts.summary}
+          </span>
         </span>
       </span>
       <ChevronDown className="cronograma-week-pill__chevron h-4 w-4" aria-hidden="true" />

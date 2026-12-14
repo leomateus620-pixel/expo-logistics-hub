@@ -46,11 +46,12 @@ export const CronogramaPushStatusButton = memo(function CronogramaPushStatusButt
           type="button"
           className="cronograma-command-chip cronograma-command-chip--push focus-ring"
           data-signal={signal}
-          aria-label={`Avisos no celular: ${stateLabel}`}
+          aria-label={`Notificações no celular: ${stateLabel}`}
         >
           <span className="cronograma-command-chip__glyph" aria-hidden="true">
             <BellRing className="h-[18px] w-[18px]" />
           </span>
+          <span className="lg:hidden">Notificações</span>
           <span className="cronograma-command-signal" aria-hidden="true" />
         </button>
       </PopoverTrigger>

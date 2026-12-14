@@ -56,6 +56,7 @@ export function Entry() {
     !actor ||
     !session ||
     isLoading ||
+    /^\/(?:equipe-ia|admin\/workers)(?:\/|$)/.test(location.pathname) ||
     !isInternalScreen(location.pathname)
   )
     return null;

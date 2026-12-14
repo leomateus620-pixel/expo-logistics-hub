@@ -635,7 +635,8 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
       }
       if (
         !lunarCinematicUiActive
-        && (event.metaKey || event.ctrlKey)
+        && !event.defaultPrevented && !event.isComposing && !event.repeat
+        && (event.metaKey || event.ctrlKey) && event.shiftKey && !event.altKey
         && event.key.toLowerCase() === 'k'
       ) {
         event.preventDefault();

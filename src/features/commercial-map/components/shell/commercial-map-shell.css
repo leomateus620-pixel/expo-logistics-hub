@@ -224,7 +224,7 @@
   border-radius: 9px;
   color: var(--tool-ink);
 }
-.commercial-map-header-tools .workers-launcher-button__mascot { width: 27px; height: 27px; flex-basis: 27px; }
+.commercial-map-header-tools .workers-launcher-slot .workers-launcher-button .fa-sunrise { width: 30px; height: 30px; }
 .commercial-map-header-sales__motion { position: relative; display: block; width: 24px; height: 24px; flex: 0 0 24px; overflow: hidden; isolation: isolate; border-radius: 5px; }
 .commercial-map-header-tools .commercial-map-header-sales__cart { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; animation: commercial-map-cart-flight var(--header-cart-flight-duration) cubic-bezier(.2,.7,.25,1) 1 both; }
 .commercial-map-header-tools .commercial-map-header-sales__flame { position: absolute; z-index: 1; bottom: 0; left: 0; width: 13px; height: 15px; color: #ffd56b; fill: rgb(255 170 54 / .65); opacity: 0; animation: commercial-map-cart-ignition var(--header-cart-flight-duration) cubic-bezier(.2,.7,.25,1) 1 both; }

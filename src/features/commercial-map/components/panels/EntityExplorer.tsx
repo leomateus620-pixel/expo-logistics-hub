@@ -205,13 +205,13 @@ function ExplorerControls({ explorer, variant, inputRef, onSearchKeyDown, onEsca
             onKeyDown={handleSearchKeyDown}
             placeholder="ID, nome, quadra, lote, rua ou empresa"
             aria-label="Buscar entidades do parque"
-            aria-keyshortcuts="Control+K Meta+K"
+            aria-keyshortcuts="Control+Shift+K Meta+Shift+K"
             autoComplete="off"
           />
           {search && (
             <button type="button" onClick={() => setSearch('')} aria-label="Limpar busca"><X /></button>
           )}
-          <kbd aria-hidden="true">Ctrl K</kbd>
+          <kbd aria-hidden="true">Ctrl ⇧ K</kbd>
         </label>
         <div className="commercial-map-explorer-count" role="status" aria-live="polite">
           <strong>{explorer.filteredCount}</strong>

@@ -1,7 +1,7 @@
 // Standalone loopback server for a disposable two-org test. Never imported by the app.
 import { createServer } from 'vite';
 import { resolve } from 'node:path';
-import react from '@vitejs/plugin-react-swc';
+import react from '@vitejs/plugin-react';
 import { setup, bearer } from './harness.mts';
 import { id, org, other, who } from './seed.mjs';
 import { seedModules, seedInventoryVolume } from './module-seed.mjs';

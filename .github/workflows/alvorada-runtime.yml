@@ -43,7 +43,7 @@ jobs:
           python -m playwright install --with-deps chromium webkit
       - name: Differential browser audit
         run: |
-          npx vite --host 127.0.0.1 --port 4180 --mode qa > runtime-audit/vite.log 2>&1 &
+          npx vite --config scripts/alvorada-qa.config.ts --host 127.0.0.1 --port 4180 --mode qa > runtime-audit/vite.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4180/scripts/alvorada-host-qa.html > /dev/null && break; sleep 1; done
           python scripts/alvorada-runtime-qa.py
       - name: Public delivery headers (no credentials)
