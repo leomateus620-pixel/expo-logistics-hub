@@ -15,7 +15,7 @@ import { usePresidentScopes } from './presidency/access';
 import { presidentSceneKey, usePresidentMap } from './presidency/usePresidentMap';
 import type { PresidentOwner } from './presidency/usePresidentInventory';
 import { PresidentMapDetails } from './presidency/PresidentMapDetails';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from '@/lib/app-router';
 import { useAuth } from '@/hooks/useAuth';
 import { useQueryClient } from '@tanstack/react-query';
 import {

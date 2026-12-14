@@ -1,0 +1,322 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
+import {
+  HeadContent,
+  Outlet,
+  Scripts,
+  createRootRouteWithContext,
+  useRouter,
+  useRouterState,
+} from "@tanstack/react-router";
+import appCss from "../styles.css?url";
+import { reportLovableError } from "@/lib/lovable-error-reporting";
+import {
+  isPublicAreaPath,
+  isPublicMapHost,
+  isPublicParkPath,
+  resolveCanonicalRedirect,
+} from "@/features/commercial-map/public/publicMapHost";
+import { InvalidLink, PublicMapProviders } from "@/features/commercial-map/public/PublicMapApp";
+import { AppProviders } from "./-app-routes";
+
+const SYSTEM_TITLE = "Fenasoja 2028 | Gestão Operacional";
+const SYSTEM_DESCRIPTION = "Sistema integrado de gestão operacional da Fenasoja 2028.";
+const BACKEND_ORIGIN = "https://btfaumhroqtqzxomqorx.supabase.co";
+const PARK_FRAME_PATH = "/comissoes/gastronomia/maquete-3d";
+
+const bootFallbackCss =
+  "@keyframes fenasoja-spin{to{transform:rotate(360deg)}}" +
+  "@media(prefers-reduced-motion:reduce){#boot-fallback [role=status]{animation:none;border-top-color:#F9C121}}" +
+  "#root:not(:empty)~#boot-fallback{display:none}";
+
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  // The app is an authenticated, WebGL-heavy client application: the server sends the document
+  // head (titles and link previews per address) and the browser renders the interface.
+  ssr: false,
+  head: () => ({
+    meta: [
+      { charSet: "utf-8" },
+      { name: "viewport", content: "width=device-width, initial-scale=1.0, viewport-fit=cover" },
+      { name: "theme-color", content: "#031834" },
+      { name: "color-scheme", content: "light dark" },
+      { title: SYSTEM_TITLE },
+      { name: "description", content: SYSTEM_DESCRIPTION },
+      { name: "author", content: "Fenasoja" },
+      { property: "og:type", content: "website" },
+      { property: "og:title", content: SYSTEM_TITLE },
+      { property: "og:description", content: SYSTEM_DESCRIPTION },
+      { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: SYSTEM_TITLE },
+      { name: "twitter:description", content: SYSTEM_DESCRIPTION },
+    ],
+    links: [
+      { rel: "preconnect", href: BACKEND_ORIGIN, crossOrigin: "anonymous" },
+      { rel: "dns-prefetch", href: BACKEND_ORIGIN },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap",
+      },
+      { rel: "stylesheet", href: appCss },
+      { rel: "icon", href: "/favicon.ico" },
+    ],
+  }),
+  shellComponent: RootShell,
+  component: RootComponent,
+  notFoundComponent: NotFoundFallback,
+  errorComponent: RootError,
+});
+
+function RootShell({ children }: { children: ReactNode }) {
+  return (
+    <html lang="pt-BR" suppressHydrationWarning>
+      <head>
+        <HeadContent />
+      </head>
+      <body style={{ margin: 0, background: "#031834" }}>
+        <div id="root">{children}</div>
+        <div
+          id="boot-fallback"
+          style={{
+            position: "fixed",
+            inset: 0,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            background: "#031834",
+            color: "#F9C121",
+            fontFamily: "Inter,system-ui,-apple-system,sans-serif",
+          }}
+        >
+          <div
+            role="status"
+            aria-label="Carregando Fenasoja 2028"
+            style={{
+              width: 36,
+              height: 36,
+              border: "3px solid rgba(249,193,33,0.24)",
+              borderTopColor: "#F2751A",
+              borderRadius: "50%",
+              animation: "fenasoja-spin 0.8s linear infinite",
+            }}
+          />
+          <style dangerouslySetInnerHTML={{ __html: bootFallbackCss }} />
+        </div>
+        <noscript>
+          <div
+            style={{
+              position: "fixed",
+              inset: 0,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              background: "#031834",
+              color: "#F9FAFB",
+              fontFamily: "Inter,system-ui,sans-serif",
+              padding: "2rem",
+              textAlign: "center",
+            }}
+          >
+            <div>
+              <h1 style={{ color: "#F9C121" }}>Fenasoja 2028</h1>
+              <p>Habilite o JavaScript para acessar o sistema.</p>
+            </div>
+          </div>
+        </noscript>
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+// ported from main.tsx — recover once from a stale bundle after a new version is published
+const RECOVERY_KEY = "fenasoja-recovery-attempted";
+
+function safeSession(): Storage | null {
+  try {
+    return window.sessionStorage;
+  } catch {
+    return null;
+  }
+}
+
+async function nukeCachesAndReload() {
+  const session = safeSession();
+  try {
+    if (session?.getItem(RECOVERY_KEY)) return;
+  } catch {
+    /* storage unavailable */
+  }
+  try {
+    session?.setItem(RECOVERY_KEY, "1");
+  } catch {
+    /* storage unavailable */
+  }
+  try {
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((key) => caches.delete(key)));
+    }
+    if ("serviceWorker" in navigator) {
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(registrations.map((registration) => registration.unregister()));
+    }
+  } catch {
+    /* best effort */
+  }
+  window.location.reload();
+}
+
+function isChunkError(message?: string, filename?: string) {
+  if (!message && !filename) return false;
+  const m = (message || "").toLowerCase();
+  const f = (filename || "").toLowerCase();
+  if (
+    m.includes("chunkloaderror") ||
+    m.includes("failed to fetch dynamically imported module") ||
+    m.includes("importing a module script failed") ||
+    m.includes("loading chunk") ||
+    m.includes("loading css chunk")
+  )
+    return true;
+  // TDZ / init errors coming from a hashed asset bundle
+  return (
+    (m.includes("before initialization") || m.includes("can't access lexical declaration")) &&
+    /\/assets\/.*-[a-z0-9_-]{6,}\.(js|mjs)/.test(f)
+  );
+}
+
+function useStaleBundleRecovery() {
+  useEffect(() => {
+    const onError = (event: ErrorEvent) => {
+      const filename = event.filename || "";
+      const nested: unknown = event.error;
+      const nestedMessage =
+        nested && typeof nested === "object" && "message" in nested ? String(nested.message) : String(nested);
+      if (isChunkError(event.message, filename) || isChunkError(nestedMessage, filename)) void nukeCachesAndReload();
+    };
+    const onRejection = (event: PromiseRejectionEvent) => {
+      const reason: unknown = event.reason;
+      const detail = reason && typeof reason === "object" ? (reason as { message?: unknown; stack?: unknown }) : null;
+      const message = typeof reason === "string" ? reason : typeof detail?.message === "string" ? detail.message : undefined;
+      const stack = typeof detail?.stack === "string" ? detail.stack : "";
+      if (isChunkError(message, stack)) void nukeCachesAndReload();
+    };
+    window.addEventListener("error", onError);
+    window.addEventListener("unhandledrejection", onRejection);
+    return () => {
+      window.removeEventListener("error", onError);
+      window.removeEventListener("unhandledrejection", onRejection);
+    };
+  }, []);
+}
+
+type Entry = { kind: "redirect"; to: string } | { kind: "park-frame" } | { kind: "public" } | { kind: "system" };
+
+/** Same decision main.tsx took once per page load: which application owns this address. */
+function resolveEntry(): Entry {
+  const { hostname, pathname } = window.location;
+  const redirect = resolveCanonicalRedirect(window.location);
+  if (redirect) return { kind: "redirect", to: redirect };
+  const publicHost = isPublicMapHost(hostname) || isPublicParkPath(pathname);
+  if (publicHost) return { kind: "public" };
+  if (window.parent !== window && pathname === PARK_FRAME_PATH) return { kind: "park-frame" };
+  return { kind: "system" };
+}
+
+/** The 3D model preview runs alone inside its frame, outside the application tree. */
+function ParkFrame() {
+  const [host, setHost] = useState<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!host) return;
+    let cancelled = false;
+    void import("@/features/gastronomia/mountParkFrame").then(({ mountParkFrame }) => {
+      if (!cancelled) mountParkFrame(host);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [host]);
+  return <div ref={setHost} style={{ position: "fixed", inset: 0 }} />;
+}
+
+function PublicMapOutlet() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const known = isPublicParkPath(pathname) || isPublicAreaPath(pathname) || /^\/q\/[^/]+\/?$/.test(pathname);
+  return known ? <Outlet /> : <InvalidLink />;
+}
+
+function RootComponent() {
+  const { queryClient } = Route.useRouteContext();
+  const [entry] = useState(resolveEntry);
+  useStaleBundleRecovery();
+  useEffect(() => {
+    if (entry.kind === "redirect") window.location.replace(entry.to);
+  }, [entry]);
+
+  if (entry.kind === "redirect") return null;
+  if (entry.kind === "park-frame") return <ParkFrame />;
+  if (entry.kind === "public")
+    return (
+      <PublicMapProviders>
+        <PublicMapOutlet />
+      </PublicMapProviders>
+    );
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AppProviders>
+        <Outlet />
+      </AppProviders>
+    </QueryClientProvider>
+  );
+}
+
+function FallbackFrame({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <main className="flex min-h-[100dvh] items-center justify-center bg-background p-6 text-center text-foreground">
+      <div className="max-w-sm space-y-4">
+        <h1 className="text-xl font-bold tracking-tight">{title}</h1>
+        {children}
+      </div>
+    </main>
+  );
+}
+
+function NotFoundFallback() {
+  return (
+    <FallbackFrame title="Página não encontrada">
+      <a className="inline-flex h-11 items-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground" href="/">
+        Ir para o início
+      </a>
+    </FallbackFrame>
+  );
+}
+
+function RootError({ error, reset }: { error: Error; reset: () => void }) {
+  const router = useRouter();
+  useEffect(() => {
+    console.error(error);
+    reportLovableError(error, { boundary: "tanstack_root_error_component" });
+  }, [error]);
+  return (
+    <FallbackFrame title="Esta página não carregou">
+      <p className="text-sm text-muted-foreground">Algo deu errado ao abrir esta tela. Tente novamente.</p>
+      <div className="flex justify-center gap-3">
+        <button
+          type="button"
+          className="h-11 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground"
+          onClick={() => {
+            void router.invalidate();
+            reset();
+          }}
+        >
+          Tentar novamente
+        </button>
+        <a className="inline-flex h-11 items-center rounded-xl border border-border px-5 text-sm font-semibold" href="/">
+          Ir para o início
+        </a>
+      </div>
+    </FallbackFrame>
+  );
+}

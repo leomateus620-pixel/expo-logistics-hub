@@ -1,5 +1,5 @@
 import { ArrowRight, CalendarDays, CalendarPlus, FileText, ListChecks, Users } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/app-router';
 import { cn } from '@/lib/utils';
 import type { AgendaEventViewModel, AgendaLoadState, CommissionUnitViewModel, DocumentViewModel } from '../types';
 import { buildDashboard, getTodayKey, isCompletedLike, sortByChronology } from '../lib/agenda-presentation';

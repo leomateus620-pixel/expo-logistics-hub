@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState, useMemo, useEffect, useLayoutEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from '@/lib/app-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { invalidateInstitutionalAgendas } from '@/lib/institutional-agenda-cache';
 import {

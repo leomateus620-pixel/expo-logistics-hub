@@ -1,5 +1,5 @@
 import { lazy, Suspense, useLayoutEffect, useRef, type ReactNode } from 'react';
-import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useSearchParams } from '@/lib/app-router';
 import { standardPresidentMap, usePresidentScopes } from './access';
 import type { CommercialMapSegmentId } from '../data/commercialMapSegments';
 

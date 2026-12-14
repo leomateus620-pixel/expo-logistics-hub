@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Link, NavLink, useLocation, useMatch } from 'react-router-dom';
+import { Link, NavLink, useLocation, useMatch } from '@/lib/app-router';
 import { ChevronLeft, Ellipsis, LogOut, Menu } from 'lucide-react';
 import { FenasojaBrand } from '@/components/brand/FenasojaBrand';
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet';

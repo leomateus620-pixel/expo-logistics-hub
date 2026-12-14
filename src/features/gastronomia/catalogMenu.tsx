@@ -1,7 +1,7 @@
 import { useFinanceReport } from './useFinanceReport';
 import { PointPeriodSummary } from './PointPeriodSummary';
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from '@/lib/app-router';
 import { AlertCircle, ArrowLeft, Archive, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, ClipboardCheck, Clock3, FileText, GlassWater, History, Link2, MapPin, Navigation, Pencil, Plus, ReceiptText, Store, Unlink, Users } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';

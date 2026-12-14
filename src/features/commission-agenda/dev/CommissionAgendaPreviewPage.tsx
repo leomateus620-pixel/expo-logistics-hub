@@ -11,7 +11,7 @@
  * with `fixtures/` once the backend phase lands.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from '@/lib/app-router';
 import { CalendarPlus } from 'lucide-react';
 import CommissionLayout from '@/components/commissions/CommissionLayout';
 import type { CommissionMenuItem } from '@/modules/commissions/commissionRegistry';

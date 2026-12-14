@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils';
 import { ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/app-router';
 import { ArrowUpRight } from 'lucide-react';
 
 interface StatCardProps {
@@ -71,7 +71,7 @@ export default function StatCard({
       className={cn(
         'group relative flex min-h-[124px] flex-col rounded-xl border border-border bg-card p-4 text-card-foreground shadow-[var(--shadow-xs)]',
         to &&
-          'cursor-pointer transition-[background-color,border-color,box-shadow] duration-200 hover:border-primary/35 hover:bg-muted/25 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none',
+          'cursor-pointer transition-[background-color,border-color,box-shadow] duration-200 hover:border-primary/35 hover:bg-muted/25 hover:shadow-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none',
       )}
       onClick={to ? activate : undefined}
       tabIndex={to ? 0 : undefined}

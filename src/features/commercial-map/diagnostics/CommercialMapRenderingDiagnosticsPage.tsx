@@ -3,7 +3,7 @@ import { installBenvenutoSurfaceQa } from './benvenutoSurfaceQa';
 import { EnvironmentBenchmark } from './EnvironmentBenchmark';
 import { useCommercialMapBootVisit } from '../hooks/useCommercialMapBootVisit';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/app-router';
 import { useVisitStore } from '../visit/useVisitStore';
 import { VISIT_SPAWN_LABELS, VISIT_SPAWN_POINTS, visitSpawnEntity, type VisitSpawnId } from '../visit/VisitSpawnManager';
 import { VisitOverlay } from '../visit/VisitOverlay';

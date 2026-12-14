@@ -1,0 +1,689 @@
+{
+ "customizations": [
+  {
+   "token": "--font-sans",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--font-mono",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-border",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-input",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-ring",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-background",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-foreground",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-primary",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-primary-foreground",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-action",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-action-foreground",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-secondary",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-secondary-foreground",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-destructive",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-destructive-foreground",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-muted",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-muted-foreground",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-accent",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-accent-foreground",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-popover",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-popover-foreground",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-card",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-card-foreground",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-success",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-success-foreground",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-warning",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-warning-foreground",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-info",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-info-foreground",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-gold",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-gold-foreground",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-cream",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-cream-foreground",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-sidebar",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-sidebar-foreground",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-sidebar-primary",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-sidebar-primary-foreground",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-sidebar-accent",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-sidebar-accent-foreground",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-sidebar-border",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-sidebar-ring",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-brand-indigo",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-brand-navy",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-brand-nearblack",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-brand-orange",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-brand-gold",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-brand-green",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-brand-blue",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-brand-cream",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-brand-white",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--color-ring-offset-background",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--radius-sm",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--radius-md",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--radius-lg",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--radius-xl",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--radius-2xl",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--radius-3xl",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--radius-4xl",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--shadow-sm",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--shadow",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--shadow-md",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--shadow-lg",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--shadow-xl",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--shadow-2xl",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--shadow-inner",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--drop-shadow-sm",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--drop-shadow",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--drop-shadow-md",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--drop-shadow-lg",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--drop-shadow-xl",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--drop-shadow-2xl",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--blur-sm",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--blur",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--blur-md",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--blur-lg",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--blur-xl",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--blur-2xl",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--blur-3xl",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--default-ring-width",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--default-ring-color",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--animate-accordion-down",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--animate-accordion-up",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--animate-pulse-soft",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--animate-shimmer",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--animate-float",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--animate-card-enter-3d",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--animate-shimmer-diagonal",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--animate-gold-pulse",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--animate-icon-spin-slow",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--animate-icon-glide",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--animate-cart-shimmer",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--animate-halo-breath",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--animate-recipient-rise",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--animate-gold-shimmer",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--animate-floating-bar-in",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes accordion-down",
+   "source": "tailwind.config.ts / src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes accordion-up",
+   "source": "tailwind.config.ts / src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes pulse-soft",
+   "source": "tailwind.config.ts / src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes shimmer",
+   "source": "tailwind.config.ts / src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes float",
+   "source": "tailwind.config.ts / src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes card-enter-3d",
+   "source": "tailwind.config.ts / src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes shimmer-diagonal",
+   "source": "tailwind.config.ts / src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes gold-pulse",
+   "source": "tailwind.config.ts / src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes icon-spin-slow",
+   "source": "tailwind.config.ts / src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes icon-glide",
+   "source": "tailwind.config.ts / src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes cart-shimmer",
+   "source": "tailwind.config.ts / src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes halo-breath",
+   "source": "tailwind.config.ts / src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes recipient-rise",
+   "source": "tailwind.config.ts / src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes gold-shimmer",
+   "source": "tailwind.config.ts / src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes floating-bar-in",
+   "source": "tailwind.config.ts / src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes page-in",
+   "source": "tailwind.config.ts / src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes card-enter",
+   "source": "tailwind.config.ts / src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes soft-rise",
+   "source": "tailwind.config.ts / src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes cronograma-view-in",
+   "source": "tailwind.config.ts / src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes cronograma-list-in",
+   "source": "tailwind.config.ts / src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes cronograma-calendar-in",
+   "source": "tailwind.config.ts / src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes cronograma-expanded-in",
+   "source": "tailwind.config.ts / src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes cronograma-drawer-content-in",
+   "source": "tailwind.config.ts / src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes premium-soft-rise",
+   "source": "tailwind.config.ts / src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes premium-route-in",
+   "source": "tailwind.config.ts / src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--cronograma-forest",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--cronograma-forest-soft",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--cronograma-line",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--cronograma-paper",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--glass-blur-nav",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--glass-blur-panel",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--glass-highlight",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--shadow-premium",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--shadow-pressed",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "container (centered, 2rem, 1400px)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "dark variant (class)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "hover variant (v3 parity)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@layer base (body, html, border color)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@layer utilities (.glass, .status-badge, .focus-ring, card utilities)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "legacy component styles (src/index.css body, 3.5k lines)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "styles/tokens.css import (from main.tsx)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "Google Fonts Inter/JetBrains Mono (moved to head link)",
+   "source": "src/index.css",
+   "reappliedIn": "src/routes/__root.tsx"
+  }
+ ]
+}

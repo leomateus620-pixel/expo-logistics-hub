@@ -1,6 +1,6 @@
 import { isLoginResume } from '@/features/portal-auth/loginReturn';
 import type { ReactNode } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate, useLocation } from '@/lib/app-router';
 import { useCapabilities } from '@/hooks/useCapabilities';
 import { Loader2 } from 'lucide-react';
 

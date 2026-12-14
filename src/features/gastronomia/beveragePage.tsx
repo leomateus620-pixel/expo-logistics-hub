@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from '@/lib/app-router';
 import { Archive, ArrowDownLeft, ArrowUpRight, Beer, ChartNoAxesColumn, Check, ChevronDown, CircleAlert, ClipboardList, Droplets, FileDown, MapPin, Package, PackagePlus, Plus, RotateCcw, Search, Truck, UserRound, Wine } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
@@ -21,7 +21,7 @@ const modeUrl=(kind:BeverageAction)=>Object.keys(modes).find(key=>modes[key]===k
 const searchText=(value:string)=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');
 function Expand({icon,title,children,initial=false}: {icon:ReactNode;title:string;children:ReactNode;initial?:boolean}) {
   return <details className="group min-w-0" open={initial||undefined}>
-    <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+    <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
       {icon}<span>{title}</span><ChevronDown className="ml-auto size-4 shrink-0 transition group-open:rotate-180"/></summary>
     {children}
   </details>;
@@ -60,7 +60,7 @@ function Ranking({rows,unit,by,choose}: {rows:BeverageRow[];unit:Unit;by:'produc
   const max=Math.max(...list.map(r=>Math.abs(r.value)),1);
   return <div className="space-y-1">
     {!list.length&&<p className="py-2 text-sm text-muted-foreground">Sem lançamentos em {unit}.</p>}
-    {list.map(r=><button className="block min-h-11 w-full rounded-md px-1 py-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" key={r.id} onClick={()=>choose(r.id)}>
+    {list.map(r=><button className="block min-h-11 w-full rounded-md px-1 py-1 text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring" key={r.id} onClick={()=>choose(r.id)}>
       <span className="flex justify-between gap-3 text-sm"><span>{by==='day'?shortDay(r.name):r.name}</span><strong className="shrink-0 tabular-nums">{amount(r.value)} {unit}</strong></span>
       <span aria-hidden className="mt-1 block h-1.5 rounded-full bg-muted"><span className="block h-full rounded-full gastro-series" style={{width:(Math.abs(r.value)*100/max)+'%'}}/></span>
     </button>)}

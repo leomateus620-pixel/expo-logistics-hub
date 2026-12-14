@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/app-router';
 import { ArrowUpRight, Clock3, FileSearch, ReceiptText } from 'lucide-react';
 import type { CatalogPoint } from './catalog';
 import { dateBR, inPeriod, money } from './finance';

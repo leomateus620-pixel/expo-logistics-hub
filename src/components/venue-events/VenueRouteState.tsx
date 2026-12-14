@@ -6,7 +6,7 @@ import {
   ShieldX,
   UtensilsCrossed,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/app-router";
 import { FenasojaBrand } from "@/components/brand/FenasojaBrand";
 import { Button } from "@/components/ui/button";
 import "@/styles/venue-events-shell.css";

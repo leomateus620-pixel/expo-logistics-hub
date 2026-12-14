@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { Navigate, useLocation, useParams } from 'react-router-dom';
+import { Navigate, useLocation, useParams } from '@/lib/app-router';
 import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { FenasojaBrand } from '@/components/brand/FenasojaBrand';
 import { FenasojaGoldenSoybean } from '@/components/brand/FenasojaGoldenSoybean';

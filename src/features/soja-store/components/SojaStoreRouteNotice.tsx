@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/app-router';
 import { Button } from '@/components/ui/button';
 import { SOJA_STORE_UNIT } from '../navigation';
 

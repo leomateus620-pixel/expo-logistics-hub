@@ -1,7 +1,7 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from '@/lib/app-router';
 import { ArrowUpRight, MapPinned } from 'lucide-react';
 import { STATUS_CONFIG } from '@/features/commercial-map/constants';
 import { FoodStructureIcon } from '@/features/commercial-map/components/commercial/FoodStructureIcon';

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from '@/lib/app-router';
 import { ArrowUpRight, CircleAlert } from 'lucide-react';
 import { getCommissionModule } from '@/modules/commissions/commissionRegistry';
 import { useGastroCatalog } from './catalog';

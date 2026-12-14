@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { useFinanceReport } from './useFinanceReport';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from '@/lib/app-router';
 import { AlertCircle, ArrowLeft, CheckCircle2, ChevronDown, ClipboardCheck, Clock3, Download, History, ListFilter, Plus, ReceiptText, RotateCcw, Search, Settings2, Ticket, Users, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';

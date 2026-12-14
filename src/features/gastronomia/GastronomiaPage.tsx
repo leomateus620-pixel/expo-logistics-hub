@@ -1,6 +1,6 @@
 import { WorkersLauncherSlot } from '@/components/WorkersLauncherSlot';
 import { useEffect, useRef } from 'react';
-import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useSearchParams } from '@/lib/app-router';
 import { CalendarDays, ChevronRight, Search } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { getCommissionModule } from '@/modules/commissions/commissionRegistry';

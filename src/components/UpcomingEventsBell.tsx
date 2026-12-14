@@ -6,7 +6,7 @@ import { Bell, Calendar, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/app-router';
 
 interface UpcomingEvent {
   id: string;

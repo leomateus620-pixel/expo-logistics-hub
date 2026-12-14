@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/app-router';
 import { AlertCircle, ShieldCheck, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { DashboardAlert } from '@/hooks/useDashboardMetrics';

@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, ChevronRight, Package, Plus, Search } from "lucide-react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "@/lib/app-router";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { readCatalog, storeError, type CommandResult, type StoreScope } from "../api/store";

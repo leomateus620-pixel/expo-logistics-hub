@@ -48,7 +48,7 @@ export default function PickupHeroCard({ onClick, available, inUse }: Props) {
       onPointerMove={handleMove}
       onPointerLeave={handleLeave}
       style={{ perspective: '1200px' }}
-      className="group relative w-full cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary/50 rounded-2xl"
+      className="group relative w-full cursor-pointer outline-hidden focus-visible:ring-2 focus-visible:ring-primary/50 rounded-2xl"
     >
       <div
         style={{

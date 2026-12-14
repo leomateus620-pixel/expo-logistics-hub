@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, ShoppingBag } from "lucide-react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "@/lib/app-router";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PurchaseOption } from "../../components/PurchaseOption";

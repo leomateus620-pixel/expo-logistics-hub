@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from '@/lib/app-router';
 import { supabase } from '@/integrations/supabase/client';
 import LoginPage from '@/pages/LoginPage';
 import { Loader2, ShieldCheck } from 'lucide-react';

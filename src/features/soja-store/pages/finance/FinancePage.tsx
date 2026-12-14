@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "@/lib/app-router";
 import { Plus, Search, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { storeError, storeRpc, type CommandResult, type StoreScope } from "../../api/store";

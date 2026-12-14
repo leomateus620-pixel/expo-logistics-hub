@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronLeft, Loader2, LogOut, MapPin, MapPinned, Scan, Search, Shrink, X } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from '@/lib/app-router';
 import { FenasojaBrand } from '@/components/brand/FenasojaBrand';
 import fenasojaSymbol from '@/assets/brand/fenasoja-symbol-144.webp';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';

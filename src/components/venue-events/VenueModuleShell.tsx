@@ -1,7 +1,7 @@
 import { WorkersLauncherSlot } from '@/components/WorkersLauncherSlot';
 import { useState, type ReactNode } from "react";
 import { ChevronLeft, Loader2, LogOut, UtensilsCrossed } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "@/lib/app-router";
 import { AgendaWordmark } from '@/components/brand/AgendaWordmark';
 import { FenasojaBrand } from "@/components/brand/FenasojaBrand";
 import { Button } from "@/components/ui/button";

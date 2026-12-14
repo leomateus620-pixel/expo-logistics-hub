@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/app-router';
 import { cn } from '@/lib/utils';
 import {
   Sparkles, MapPin, Zap, Car, Users, CalendarDays, Gauge, Bike, AlertCircle, ChevronDown,

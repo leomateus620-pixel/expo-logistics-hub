@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/app-router";
 import { Button } from "@/components/ui/button";
 import { storeError, storeRpc, type CommandResult, type StoreScope } from "../api/store";
 import { PurchaseOption } from "../components/PurchaseOption";

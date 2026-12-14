@@ -1,6 +1,6 @@
 import { isLoginResume } from '@/features/portal-auth/loginReturn';
 import { lazy, Suspense } from 'react';
-import { Navigate, useLocation, useParams } from 'react-router-dom';
+import { Navigate, useLocation, useParams } from '@/lib/app-router';
 import { Button } from '@/components/ui/button';
 import type { useSojaStoreAccess } from '../hooks/useSojaStoreAccess';
 import { canOpenSojaStoreSection, SOJA_STORE_SECTIONS, type SojaStoreSection } from '../navigation';

@@ -1,5 +1,5 @@
 import { render, screen, cleanup } from "@testing-library/react";
-import { MemoryRouter, Routes, Route } from "react-router-dom";
+import { MemoryRouter, Routes, Route } from "@/lib/app-router";
 import { afterEach, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { officialUnitResolutions } from "@/modules/commissions/officialCommissionCatalog";

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor, within, cleanup } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { useSearchParams, MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
+import { useSearchParams, MemoryRouter, useLocation, useNavigate } from '@/lib/app-router';
 import { FenasojaEcosystemExperienceView } from '@/features/alvorada/FenasojaEcosystemExperience';
 import { readEcosystemLocation, writeEcosystemLocation } from '@/features/alvorada/ecosystemNavigation';
 import { timelinePieces } from './catalog';

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from '@/lib/app-router';
 import { ArrowUpRight, ChartNoAxesCombined, Table2 } from 'lucide-react';
 import {
   Area,

@@ -78,7 +78,7 @@ export function ViewContentTransition({
       aria-label={ariaLabel}
       aria-labelledby={ariaLabel ? undefined : `cronograma-tab-${view}`}
       tabIndex={0}
-      className="cronograma-view-transition min-h-[430px] rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
+      className="cronograma-view-transition min-h-[430px] rounded-xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
     >
       {children}
     </section>

@@ -1,7 +1,7 @@
 import { WorkersLauncherSlot } from '@/components/WorkersLauncherSlot';
 import { isLoginResume } from '@/features/portal-auth/loginReturn';
 import { lazy, Suspense, type ReactNode } from "react";
-import { Link, Navigate, useLocation, useParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useParams } from "@/lib/app-router";
 import { Users } from "lucide-react";
 import { useOrgCommissions } from "@/hooks/useOrgCommissions";
 import { useModuleAccess } from "@/hooks/useModuleAccess";

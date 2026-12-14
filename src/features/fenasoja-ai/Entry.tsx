@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense, useCallback, type ReactNode } from 'react';
 import { useLogisticsCycle } from '@/contexts/LogisticsCycleProvider';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from '@/lib/app-router';
 import { useAuth } from '@/hooks/useAuth';
 import { useCurrentOrg } from '@/hooks/useCurrentOrg';
 import { sessionIdentity } from '@/features/portal-auth/session';

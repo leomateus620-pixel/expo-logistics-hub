@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "@/lib/app-router";
 import { afterEach, expect, it, vi } from "vitest";
 import { Toaster } from "sonner";
 import { CustomersPage } from "./CustomersPage";

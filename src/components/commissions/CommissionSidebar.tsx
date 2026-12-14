@@ -2,7 +2,7 @@ import { WorkersLauncherSlot } from '@/components/WorkersLauncherSlot';
 import { useEffect, useRef } from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { resolveOfficialUnit } from '@/modules/commissions/officialCommissionCatalog';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation } from '@/lib/app-router';
 import { CalendarDays, ChevronLeft, FileBarChart2, LogOut, Menu, X } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';

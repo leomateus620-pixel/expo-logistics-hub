@@ -1,6 +1,6 @@
 import { WorkersLauncherSlot } from '@/components/WorkersLauncherSlot';
 import { Component, Suspense, lazy, useRef, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/app-router';
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Expand, Home, X, Eye, RotateCcw } from 'lucide-react';
 import { SoySummitCountdown } from '@/components/countdown/SoySummitCountdown';
 import { SOY_SUMMIT, SOY_SUMMIT_HOME } from '@/config/soy-summit';

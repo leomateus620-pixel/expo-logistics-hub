@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { cn, rawTime } from '@/lib/utils';
 // import { TransportWeatherCard } from '@/components/weather/TransportWeatherCard'; // desativado
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/app-router';
 
 function getShift(iso?: string): 'manha' | 'tarde' | 'noite' {
   if (!iso) return 'manha';

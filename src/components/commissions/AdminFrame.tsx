@@ -1,6 +1,6 @@
 import { WorkersLauncherSlot } from '@/components/WorkersLauncherSlot';
 import { ReactNode } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink } from '@/lib/app-router';
 import { LogOut, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useCapabilities } from '@/hooks/useCapabilities';

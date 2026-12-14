@@ -1,7 +1,7 @@
 import { useId, useState, type FormEvent } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Activity, ArrowDownToLine, Banknote, ChevronRight, ClipboardList, Package, RefreshCw, ShoppingBag, Warehouse } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/app-router";
 import { readOperationalFilters } from "../domain/operationalFilters";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";

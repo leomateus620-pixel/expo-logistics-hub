@@ -1,5 +1,5 @@
 import { Component, Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from '@/lib/app-router';
 import { AlertTriangle, Crosshair, LayoutList, Map as MapIcon } from 'lucide-react';
 import { useSalesStore } from '../sales/useSalesSelection';
 import { PUBLIC_NAVIGATION_SAVE_EVENT, readPublicNavigation, savePublicNavigation, takePublicNavigation } from './publicNavigation';

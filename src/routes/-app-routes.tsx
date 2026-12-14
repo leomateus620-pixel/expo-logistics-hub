@@ -1,6 +1,7 @@
-import "./styles/cronograma-operational-overrides.css";
-import "./styles/cronograma-mobile.css";
-import "./styles/cronograma-mobile-overlays.css";
+/* Route elements, access guards and providers of the management system (ported from App.tsx). */
+import "@/styles/cronograma-operational-overrides.css";
+import "@/styles/cronograma-mobile.css";
+import "@/styles/cronograma-mobile-overlays.css";
 import { InstitutionalPeopleProvider } from '@/features/volunteers/InstitutionalPeopleProvider';
 import { Fragment, lazy, Suspense, useLayoutEffect, useState, type ReactNode } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
@@ -12,77 +13,77 @@ import { Toaster } from '@/components/ui/toaster';
 import PushPermissionPrompt from '@/components/notifications/PushPermissionPrompt';
 import { Toaster as Sonner } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useParams, useLocation } from 'react-router-dom';
-import { AuthProvider } from './contexts/AuthProvider';
-import { MeetingCaptureProvider } from './features/agenda-meeting-intelligence/provider/MeetingCaptureProvider';
-import { useOptionalMeetingCapture } from './features/agenda-meeting-intelligence/provider/meetingCaptureContext';
-import { CapabilitiesProvider } from './contexts/CapabilitiesProvider';
-import { LogisticsCycleProvider } from './contexts/LogisticsCycleProvider';
-import { useAuth } from './hooks/useAuth';
-import { useCapabilities } from './hooks/useCapabilities';
-import { useCurrentOrg } from './hooks/useCurrentOrg';
+import { AuthProvider } from '@/contexts/AuthProvider';
+import { MeetingCaptureProvider } from '@/features/agenda-meeting-intelligence/provider/MeetingCaptureProvider';
+import { useOptionalMeetingCapture } from '@/features/agenda-meeting-intelligence/provider/meetingCaptureContext';
+import { CapabilitiesProvider } from '@/contexts/CapabilitiesProvider';
+import { LogisticsCycleProvider } from '@/contexts/LogisticsCycleProvider';
+import { useAuth } from '@/hooks/useAuth';
+import { useCapabilities } from '@/hooks/useCapabilities';
+import { useCurrentOrg } from '@/hooks/useCurrentOrg';
 import { sessionIdentity } from '@/features/portal-auth/session';
 import { AuthStatus } from '@/features/portal-auth/AuthStatus';
 import { isLoginResume } from '@/features/portal-auth/loginReturn';
-import AuthGuard from './components/AuthGuard';
-import OrgGuard from './components/OrgGuard';
-import CapabilityGuard from './components/CapabilityGuard';
-import Layout from './components/Layout';
-import { Entry as FenasojaAIEntry } from './features/fenasoja-ai/Entry';
-import WorkersLauncher from './components/WorkersLauncher';
-import { GastroMapPreviewScope } from './features/gastronomia/MapPreviewScope';
-import GastroAccessGuard from './features/gastronomia/AccessGuard';
-import CommissionLayout from './components/commissions/CommissionLayout';
-import ModuleAccessGuard from './components/commissions/ModuleAccessGuard';
-import { CronogramaModuleShell } from './components/cronograma-eventos/CronogramaModuleShell';
+import AuthGuard from '@/components/AuthGuard';
+import OrgGuard from '@/components/OrgGuard';
+import CapabilityGuard from '@/components/CapabilityGuard';
+import Layout from '@/components/Layout';
+import { Entry as FenasojaAIEntry } from '@/features/fenasoja-ai/Entry';
+import WorkersLauncher from '@/components/WorkersLauncher';
+import { GastroMapPreviewScope } from '@/features/gastronomia/MapPreviewScope';
+import GastroAccessGuard from '@/features/gastronomia/AccessGuard';
+import CommissionLayout from '@/components/commissions/CommissionLayout';
+import ModuleAccessGuard from '@/components/commissions/ModuleAccessGuard';
+import { CronogramaModuleShell } from '@/components/cronograma-eventos/CronogramaModuleShell';
 import {
   CronogramaPermissionDenied,
   CronogramaRouteBoundary,
   CronogramaRouteLoading,
-} from './components/cronograma-eventos/CronogramaRouteState';
-import { VenueModuleShell } from './components/venue-events/VenueModuleShell';
+} from '@/components/cronograma-eventos/CronogramaRouteState';
+import { VenueModuleShell } from '@/components/venue-events/VenueModuleShell';
 import {
   VenuePermissionDenied,
   VenueRouteBoundary,
   VenueRouteLoading,
-} from './components/venue-events/VenueRouteState';
-import LoginPage from './pages/LoginPage';
-import OAuthConsent from './pages/OAuthConsent';
+} from '@/components/venue-events/VenueRouteState';
+import LoginPage from '@/pages/LoginPage';
+import OAuthConsent from '@/pages/OAuthConsent';
 import { resolveCommissionRouteModule, resolveOfficialUnit } from '@/modules/commissions/officialCommissionCatalog';
 import {
   getCommissionModule,
-} from './modules/commissions/commissionRegistry';
-import { standardPresidentMap, usePresidentScopes } from './features/commercial-map/presidency/access';
-import PresidentEntry from './features/commercial-map/presidency/PresidentEntry';
-import type { CommercialMapSegmentId } from './features/commercial-map/data/commercialMapSegments';
-import { resolveMapPermissions } from './features/commercial-map/utils/permissions';
-import { getCommissionMapPortal } from './modules/commissions/commissionMapPortalRegistry';
+} from '@/modules/commissions/commissionRegistry';
+import { standardPresidentMap, usePresidentScopes } from '@/features/commercial-map/presidency/access';
+import PresidentEntry from '@/features/commercial-map/presidency/PresidentEntry';
+import type { CommercialMapSegmentId } from '@/features/commercial-map/data/commercialMapSegments';
+import { resolveMapPermissions } from '@/features/commercial-map/utils/permissions';
+import { getCommissionMapPortal } from '@/modules/commissions/commissionMapPortalRegistry';
 
-const Dashboard = lazyWithRetry(() => import('./pages/Dashboard'));
-const WorkersRoot = lazyWithRetry(() => import('./features/workers/WorkersRoot'));
-const WorkersAdminGuard = lazyWithRetry(() => import('./features/workers/WorkersAdminGuard'));
-const VehiclesPage = lazyWithRetry(() => import('./pages/VehiclesPage'));
-const ElectricCartsPage = lazyWithRetry(() => import('./pages/ElectricCartsPage'));
-const ElectricCartsReportPage = lazyWithRetry(() => import('./pages/ElectricCartsReportPage'));
-const ScootersPage = lazyWithRetry(() => import('./pages/ScootersPage'));
-const TransportsPage = lazyWithRetry(() => import('./pages/TransportsPage'));
-const GuestsPage = lazyWithRetry(() => import('./pages/GuestsPage'));
-const AgendaPage = lazyWithRetry(() => import('./pages/AgendaPage'));
-const ChecklistPage = lazyWithRetry(() => import('./pages/ChecklistPage'));
-const TeamPage = lazyWithRetry(() => import('./pages/TeamPage'));
-const SettingsPage = lazyWithRetry(() => import('./pages/SettingsPage'));
-const VerEscalaPage = lazyWithRetry(() => import('./pages/VerEscalaPage'));
-const KmEmissoesPage = lazyWithRetry(() => import('./pages/KmEmissoesPage'));
-const SystemReportPage = lazyWithRetry(() => import('./pages/SystemReportPage'));
-const ExpensesPage = lazyWithRetry(() => import('./pages/ExpensesPage'));
-const MobilityAuthPage = lazyWithRetry(() => import('./pages/MobilityAuthPage'));
-const FenasojaEventsPage = lazyWithRetry(() => import('./pages/FenasojaEventsPage'));
-const CronogramaEventosPage = lazyWithRetry(() => import('./pages/CronogramaEventosPage'));
-const VenueEventsPage = lazyWithRetry(() => import('./pages/VenueEventsPage'));
-const GoogleCalendarCallbackPage = lazyWithRetry(() => import('./pages/GoogleCalendarCallbackPage'));
+const Dashboard = lazyWithRetry(() => import('@/pages/Dashboard'));
+const WorkersRoot = lazyWithRetry(() => import('@/features/workers/WorkersRoot'));
+const WorkersAdminGuard = lazyWithRetry(() => import('@/features/workers/WorkersAdminGuard'));
+const VehiclesPage = lazyWithRetry(() => import('@/pages/VehiclesPage'));
+const ElectricCartsPage = lazyWithRetry(() => import('@/pages/ElectricCartsPage'));
+const ElectricCartsReportPage = lazyWithRetry(() => import('@/pages/ElectricCartsReportPage'));
+const ScootersPage = lazyWithRetry(() => import('@/pages/ScootersPage'));
+const TransportsPage = lazyWithRetry(() => import('@/pages/TransportsPage'));
+const GuestsPage = lazyWithRetry(() => import('@/pages/GuestsPage'));
+const AgendaPage = lazyWithRetry(() => import('@/pages/AgendaPage'));
+const ChecklistPage = lazyWithRetry(() => import('@/pages/ChecklistPage'));
+const TeamPage = lazyWithRetry(() => import('@/pages/TeamPage'));
+const SettingsPage = lazyWithRetry(() => import('@/pages/SettingsPage'));
+const VerEscalaPage = lazyWithRetry(() => import('@/pages/VerEscalaPage'));
+const KmEmissoesPage = lazyWithRetry(() => import('@/pages/KmEmissoesPage'));
+const SystemReportPage = lazyWithRetry(() => import('@/pages/SystemReportPage'));
+const ExpensesPage = lazyWithRetry(() => import('@/pages/ExpensesPage'));
+const MobilityAuthPage = lazyWithRetry(() => import('@/pages/MobilityAuthPage'));
+const FenasojaEventsPage = lazyWithRetry(() => import('@/pages/FenasojaEventsPage'));
+const CronogramaEventosPage = lazyWithRetry(() => import('@/pages/CronogramaEventosPage'));
+const VenueEventsPage = lazyWithRetry(() => import('@/pages/VenueEventsPage'));
+const GoogleCalendarCallbackPage = lazyWithRetry(() => import('@/pages/GoogleCalendarCallbackPage'));
 const FenasojaCountdownExperiencePage = lazyWithRetry(
-  () => import('./pages/FenasojaCountdownExperiencePage'),
+  () => import('@/pages/FenasojaCountdownExperiencePage'),
 );
 const CommercialMapPage = lazyWithRetry(async () => {
   beginCommercialMapBoot();
@@ -97,22 +98,22 @@ const CommercialMapRenderingDiagnosticsPage = (import.meta.env.DEV || import.met
     beginCommercialMapBoot();
     const record = captureCommercialMapStageRecorder();
     void preloadHeadquartersGeometry().catch(() => undefined);
-    const module = await import('./features/commercial-map/diagnostics/CommercialMapRenderingDiagnosticsPage');
+    const module = await import('@/features/commercial-map/diagnostics/CommercialMapRenderingDiagnosticsPage');
     record('module-ready');
     return module;
   })
   : null;
 const ExteriorCatalogQa = (import.meta.env.DEV || import.meta.env.VITE_COMMERCIAL_MAP_DIAGNOSTICS === 'true')
-  ? lazyWithRetry(() => import('./features/commercial-map/diagnostics/ExteriorCatalogQa'))
+  ? lazyWithRetry(() => import('@/features/commercial-map/diagnostics/ExteriorCatalogQa'))
   : null;
 const CommercialMapPrewarmDiagnosticsPage = (import.meta.env.DEV || import.meta.env.VITE_COMMERCIAL_MAP_DIAGNOSTICS === 'true')
-  ? lazyWithRetry(() => import('./features/commercial-map/diagnostics/CommercialMapPrewarmDiagnosticsPage')) : null;
+  ? lazyWithRetry(() => import('@/features/commercial-map/diagnostics/CommercialMapPrewarmDiagnosticsPage')) : null;
 const CommercialMapInterfaceDiagnosticsPage = (import.meta.env.DEV || import.meta.env.VITE_COMMERCIAL_MAP_DIAGNOSTICS === 'true')
   ? lazyWithRetry(async () => {
     beginCommercialMapBoot();
     const record = captureCommercialMapStageRecorder();
     void preloadHeadquartersGeometry().catch(() => undefined);
-    const module = await import('./features/commercial-map/diagnostics/CommercialMapInterfaceDiagnosticsPage');
+    const module = await import('@/features/commercial-map/diagnostics/CommercialMapInterfaceDiagnosticsPage');
     record('module-ready');
     return module;
   })
@@ -120,42 +121,35 @@ const CommercialMapInterfaceDiagnosticsPage = (import.meta.env.DEV || import.met
 const PublicAreaMapPage = lazyWithRetry(async () => {
   beginCommercialMapBoot();
   const record = captureCommercialMapStageRecorder();
-  const module = await import('./features/commercial-map/public/PublicAreaMapPage');
+  const module = await import('@/features/commercial-map/public/PublicAreaMapPage');
   record('module-ready');
   return module;
 });
-const NotFound = lazyWithRetry(() => import('./pages/NotFound'));
-const UnsubscribePage = lazyWithRetry(() => import('./pages/UnsubscribePage'));
-const CommissionVolunteerTeamPage = lazyWithRetry(() => import('./pages/commissions/CommissionVolunteerTeamPage'));
-const TeamsDirectoryPage = lazyWithRetry(() => import('./pages/commissions/TeamsDirectoryPage'));
-const CommissionPortalPage = lazyWithRetry(() => import('./pages/commissions/CommissionPortalPage'));
-const GastronomiaPage = lazyWithRetry(() => import('./features/gastronomia/GastronomiaPage'));
-const CommissionDashboardPlaceholder = lazyWithRetry(() => import('./pages/commissions/CommissionDashboardPlaceholder'));
-const CommissionWorkspacePage = lazyWithRetry(() => import('./pages/commissions/CommissionWorkspacePage'));
-const SoySummitVisitPage = lazyWithRetry(() => import('./features/soy-summit/SoySummitVisitPage'));
+const NotFound = lazyWithRetry(() => import('@/pages/NotFound'));
+const UnsubscribePage = lazyWithRetry(() => import('@/pages/UnsubscribePage'));
+const CommissionVolunteerTeamPage = lazyWithRetry(() => import('@/pages/commissions/CommissionVolunteerTeamPage'));
+const TeamsDirectoryPage = lazyWithRetry(() => import('@/pages/commissions/TeamsDirectoryPage'));
+const CommissionPortalPage = lazyWithRetry(() => import('@/pages/commissions/CommissionPortalPage'));
+const GastronomiaPage = lazyWithRetry(() => import('@/features/gastronomia/GastronomiaPage'));
+const CommissionDashboardPlaceholder = lazyWithRetry(() => import('@/pages/commissions/CommissionDashboardPlaceholder'));
+const CommissionWorkspacePage = lazyWithRetry(() => import('@/pages/commissions/CommissionWorkspacePage'));
+const SoySummitVisitPage = lazyWithRetry(() => import('@/features/soy-summit/SoySummitVisitPage'));
 const CommissionAgendaPreviewPage = (import.meta.env.DEV || import.meta.env.VITE_COMMERCIAL_MAP_DIAGNOSTICS === 'true')
-  ? lazyWithRetry(() => import('./features/commission-agenda/dev/CommissionAgendaPreviewPage'))
+  ? lazyWithRetry(() => import('@/features/commission-agenda/dev/CommissionAgendaPreviewPage'))
   : null;
-const FinancialManagementPage = lazyWithRetry(() => import('./pages/commissions/FinancialManagementPage'));
+const FinancialManagementPage = lazyWithRetry(() => import('@/pages/commissions/FinancialManagementPage'));
 const CommissionCommercialMapPage = lazyWithRetry(async () => {
   beginCommercialMapBoot();
   const record = captureCommercialMapStageRecorder();
   void preloadHeadquartersGeometry().catch(() => undefined);
-  const module = await import('./pages/commissions/CommissionCommercialMapPage');
+  const module = await import('@/pages/commissions/CommissionCommercialMapPage');
   record('module-ready');
   return module;
 });
-const AdminPortalPage = lazyWithRetry(() => import('./pages/admin/AdminPortalPage'));
-const AdminOverviewPage = lazyWithRetry(() => import('./pages/admin/AdminOverviewPage'));
-const AdminCommissionPage = lazyWithRetry(() => import('./pages/admin/AdminCommissionPage'));
+const AdminPortalPage = lazyWithRetry(() => import('@/pages/admin/AdminPortalPage'));
+const AdminOverviewPage = lazyWithRetry(() => import('@/pages/admin/AdminOverviewPage'));
+const AdminCommissionPage = lazyWithRetry(() => import('@/pages/admin/AdminCommissionPage'));
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      gcTime: 1000 * 60 * 60 * 24,
-    },
-  },
-});
 
 const FullAccessRoute = ({ children }: { children: ReactNode }) => (
   <CapabilityGuard capability="full_access">{children}</CapabilityGuard>
@@ -167,7 +161,7 @@ const RouteFallback = () => /mapa-comercial|commercial-map/.test(window.location
   </div>
 );
 
-function Suspended({ children }: { children: ReactNode }) {
+export function Suspended({ children }: { children: ReactNode }) {
   return <Suspense fallback={<RouteFallback />}>{children}</Suspense>;
 }
 
@@ -183,16 +177,16 @@ function AuthenticatedLogisticsLayout({ children }: { children: ReactNode }) {
   );
 }
 
-function RootRoute() {
+export function RootRoute() {
   const location = useLocation();
   return <Navigate to={{ pathname: '/portal', search: location.search, hash: location.hash }} replace />;
 }
 
-function InternalRoutesBoundary() {
+export function InternalRoutesBoundary() {
   return <AuthGuard><Outlet /><FenasojaAIEntry /></AuthGuard>;
 }
 
-function LoginResumeNotFound() {
+export function LoginResumeNotFound() {
   return isLoginResume(useLocation().state) ? <Navigate to="/portal" replace /> : <NotFound />;
 }
 
@@ -200,6 +194,7 @@ function LoginResumeNotFound() {
 function SessionScope({ children }: { children: ReactNode }) {
   const { user, session } = useAuth();
   const { orgId } = useCurrentOrg();
+  const queryClient = useQueryClient();
   const { pathname } = useLocation();
   const publicArea = pathname.startsWith('/areas/');
   const scope = [sessionIdentity(session), user?.id, orgId].join('/');
@@ -210,13 +205,13 @@ function SessionScope({ children }: { children: ReactNode }) {
     void queryClient.cancelQueries(onlyThisOrganization);
     queryClient.removeQueries(onlyThisOrganization);
     setMountedScope(scope);
-  }, [scope, mountedScope]);
+  }, [scope, mountedScope, queryClient]);
   if (publicArea) return <Fragment key="public-area">{children}</Fragment>;
   return scope === mountedScope ? <Fragment key={scope}>{children}</Fragment> : <AuthStatus />;
 }
 
 
-function CommercialMapRoute() {
+export function CommercialMapRoute() {
   return <AuthGuard><OrgGuard><CommercialMapAdmission /></OrgGuard></AuthGuard>;
 }
 
@@ -239,7 +234,7 @@ function CommercialMapAdmission() {
   return <CapabilityGuard capability="map.view"><Suspended><CommercialMapPage /></Suspended></CapabilityGuard>;
 }
 
-function LogisticaModuleRoutes() {
+export function LogisticaModuleRoutes() {
   const logistica = getCommissionModule('logistica');
   const location = useLocation();
   const institutional = resolveOfficialUnit('logistica');
@@ -300,7 +295,7 @@ function CommissionMapEntry({ slug, children }: { slug: CommercialMapSegmentId; 
   return <PresidentEntry slug={slug} surface="consulta" fallback={children} />;
 }
 
-function CommissionModuleRoutes() {
+export function CommissionModuleRoutes() {
   const location = useLocation();
   const { moduleSlug } = useParams();
   const module = resolveCommissionRouteModule(moduleSlug);
@@ -400,7 +395,7 @@ function CommissionModuleRoutes() {
   );
 }
 
-function AdminRoutes() {
+export function AdminRoutes() {
   return (
     <AuthGuard>
       <OrgGuard>
@@ -421,7 +416,7 @@ function AdminRoutes() {
   );
 }
 
-function CronogramaModuleRoute() {
+export function CronogramaModuleRoute() {
   return (
     <CronogramaRouteBoundary>
       <AuthGuard>
@@ -439,7 +434,7 @@ function CronogramaModuleRoute() {
   );
 }
 
-function CronogramaCountdownExperienceRoute() {
+export function CronogramaCountdownExperienceRoute() {
   return (
     <CronogramaRouteBoundary>
       <AuthGuard>
@@ -455,7 +450,7 @@ function CronogramaCountdownExperienceRoute() {
   );
 }
 
-function VenueEventsModuleRoute() {
+export function VenueEventsModuleRoute() {
   return (
     <VenueRouteBoundary>
       <AuthGuard>
@@ -473,7 +468,7 @@ function VenueEventsModuleRoute() {
   );
 }
 
-function LegacyLogisticsRoutes() {
+export function LegacyLogisticsRoutes() {
   return (
     <AuthenticatedLogisticsLayout>
       <Routes>
@@ -503,7 +498,7 @@ function LegacyLogisticsRoutes() {
 }
 
 const MeetingCaptureDock = lazy(async () => ({
-  default: (await import('./components/cronograma-eventos/meeting-intelligence/MeetingCaptureDock')).MeetingCaptureDock,
+  default: (await import('@/components/cronograma-eventos/meeting-intelligence/MeetingCaptureDock')).MeetingCaptureDock,
 }));
 
 /** Loads the compact recording bar only when a meeting is bound to this client. */
@@ -513,10 +508,10 @@ function MeetingCaptureDockGate() {
   return <Suspense fallback={null}><MeetingCaptureDock /></Suspense>;
 }
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
+/** Providers and global surfaces of the management system (everything except the public map host). */
+export function AppProviders({ children }: { children: ReactNode }) {
+  return (
     <AuthProvider>
-      <BrowserRouter>
        <SessionScope>
         <LogisticsCycleProvider>
          <CapabilitiesProvider>
@@ -524,50 +519,7 @@ const App = () => (
           <Toaster />
           <Sonner />
            <MeetingCaptureProvider>
-            <GastroMapPreviewScope><Routes>
-              <Route path="/login" element={<LoginPage />} />
-              {import.meta.env.DEV && <Route path="/__dev/soy-summit" element={<Suspended><SoySummitVisitPage /></Suspended>} />}
-              <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
-              <Route path="/unsubscribe" element={<UnsubscribePage />} />
-              <Route path="/login/admin" element={<LoginPage />} />
-              <Route path="/login/:moduleSlug" element={<LoginPage />} />
-              <Route path="/google-calendar/callback" element={<Suspended><GoogleCalendarCallbackPage /></Suspended>} />
-              <Route path="/areas/:slug/:token" element={<Suspended><PublicAreaMapPage /></Suspended>} />
-              {import.meta.env.DEV && CommissionAgendaPreviewPage && (
-                <Route path="/__dev/comissao-agenda" element={<Suspended><CommissionAgendaPreviewPage /></Suspended>} />
-              )}
-              <Route element={<InternalRoutesBoundary />}>
-              <Route path="/" element={<RootRoute />} />
-              <Route path="/portal" element={<Suspended><CommissionPortalPage /></Suspended>} />
-              <Route path="/equipes" element={<OrgGuard><Suspended><TeamsDirectoryPage /></Suspended></OrgGuard>} />
-              <Route path="/comissoes/:moduleSlug/equipe" element={<OrgGuard><Suspended><CommissionVolunteerTeamPage /></Suspended></OrgGuard>} />
-              <Route path="/admin/*" element={<AdminRoutes />} />
-              <Route path="/equipe-ia/*" element={<AuthGuard><OrgGuard><Suspended><WorkersRoot /></Suspended></OrgGuard></AuthGuard>} />
-              <Route
-                path="/cronograma-eventos/contagem-oficial"
-                element={<CronogramaCountdownExperienceRoute />}
-              />
-              <Route path="/cronograma-eventos" element={<CronogramaModuleRoute />} />
-              <Route path="/eventos-restaurante-arena" element={<VenueEventsModuleRoute />} />
-              <Route path="/eventos-restaurante-arena/:venueSlug" element={<VenueEventsModuleRoute />} />
-              <Route path="/eventos-restaurante-arena/:venueSlug/:viewSlug" element={<VenueEventsModuleRoute />} />
-              <Route path="/mapa-comercial" element={<CommercialMapRoute />} />
-              {ExteriorCatalogQa && <Route path="/__dev/exterior-catalog" element={<Suspended><ExteriorCatalogQa /></Suspended>} />}
-              {CommercialMapPrewarmDiagnosticsPage && <Route path="/__dev/commercial-map-prewarm" element={<Suspended><CommercialMapPrewarmDiagnosticsPage /></Suspended>} />}
-              {CommercialMapInterfaceDiagnosticsPage && (
-                <Route path="/__dev/commercial-map-interface" element={<Suspended><CommercialMapInterfaceDiagnosticsPage /></Suspended>} />
-              )}
-              {CommercialMapRenderingDiagnosticsPage && (
-                <Route
-                  path="/__dev/commercial-map-rendering"
-                  element={<Suspended><CommercialMapRenderingDiagnosticsPage /></Suspended>}
-                />
-              )}
-              <Route path="/comissoes/logistica/*" element={<LogisticaModuleRoutes />} />
-              <Route path="/comissoes/:moduleSlug/*" element={<CommissionModuleRoutes />} />
-              <Route path="/*" element={<LegacyLogisticsRoutes />} />
-              </Route>
-            </Routes></GastroMapPreviewScope>
+            <GastroMapPreviewScope>{children}</GastroMapPreviewScope>
             <WorkersLauncher />
             <PushPermissionPrompt />
             <MeetingCaptureDockGate />
@@ -576,9 +528,33 @@ const App = () => (
          </CapabilitiesProvider>
         </LogisticsCycleProvider>
        </SessionScope>
-      </BrowserRouter>
     </AuthProvider>
-  </QueryClientProvider>
-);
+  );
+}
 
-export default App;
+const devTools = import.meta.env.DEV || import.meta.env.VITE_COMMERCIAL_MAP_DIAGNOSTICS === 'true';
+const lazyPage = (Page: ReturnType<typeof lazyWithRetry> | null, enabled = devTools) => () =>
+  enabled && Page ? <Suspended><Page /></Suspended> : <Suspended><LoginResumeNotFound /></Suspended>;
+
+export const LoginRoute = () => <LoginPage />;
+export const OAuthConsentRoute = () => <OAuthConsent />;
+export const UnsubscribeRoute = () => <UnsubscribePage />;
+export const GoogleCalendarCallbackRoute = () => <Suspended><GoogleCalendarCallbackPage /></Suspended>;
+export const PublicAreaRoute = () => <Suspended><PublicAreaMapPage /></Suspended>;
+export const PortalRoute = () => <Suspended><CommissionPortalPage /></Suspended>;
+export const TeamsDirectoryRoute = () => <OrgGuard><Suspended><TeamsDirectoryPage /></Suspended></OrgGuard>;
+export const CommissionVolunteerTeamRoute = () => <OrgGuard><Suspended><CommissionVolunteerTeamPage /></Suspended></OrgGuard>;
+export const WorkersRoute = () => <AuthGuard><OrgGuard><Suspended><WorkersRoot /></Suspended></OrgGuard></AuthGuard>;
+export const AdminSectionRoute = () => <RouteBase base="/admin"><AdminRoutes /></RouteBase>;
+export const LogisticaSectionRoute = () => <RouteBase base="/comissoes/logistica"><LogisticaModuleRoutes /></RouteBase>;
+export function CommissionSectionRoute() {
+  const { moduleSlug } = useParams();
+  return <RouteBase base={'/comissoes/' + (moduleSlug ?? '')}><CommissionModuleRoutes /></RouteBase>;
+}
+export const LegacySectionRoute = () => <RouteBase base=""><LegacyLogisticsRoutes /></RouteBase>;
+export const DevSoySummitRoute = lazyPage(SoySummitVisitPage, import.meta.env.DEV);
+export const DevCommissionAgendaRoute = lazyPage(CommissionAgendaPreviewPage, import.meta.env.DEV);
+export const DevExteriorCatalogRoute = lazyPage(ExteriorCatalogQa);
+export const DevMapPrewarmRoute = lazyPage(CommercialMapPrewarmDiagnosticsPage);
+export const DevMapInterfaceRoute = lazyPage(CommercialMapInterfaceDiagnosticsPage);
+export const DevMapRenderingRoute = lazyPage(CommercialMapRenderingDiagnosticsPage);

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from '@/lib/app-router';
 import { PUBLIC_PARK_URL } from '../publicMapHost';
 import { normalizeParkQrCode, PARK_QR_RETRY_DELAYS_MS } from '../publicParkQr';
 import { resolveParkQr } from './parkData';

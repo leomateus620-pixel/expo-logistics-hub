@@ -6,7 +6,7 @@ import OfflineBanner from '@/components/OfflineBanner';
 import PageTransition from '@/components/PageTransition';
 import type { CommissionMenuItem, CommissionModule } from '@/modules/commissions/commissionRegistry';
 import { cn } from '@/lib/utils';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from '@/lib/app-router';
 import '@/styles/commission-map-portals.css';
 
 interface CommissionLayoutProps {

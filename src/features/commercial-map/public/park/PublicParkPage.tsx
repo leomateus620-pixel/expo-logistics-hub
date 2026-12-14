@@ -10,7 +10,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from '@/lib/app-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowLeft,
@@ -33,7 +33,7 @@ import {
 } from 'lucide-react';
 import { probeCommercialMapWebGL2 } from '../../hooks/useWebGLAvailability';
 import { getPublicArea } from '../publicAreaRegistry';
-import { PUBLIC_PARK_PATH, PUBLIC_PARK_URL } from '../publicMapHost';
+import { PUBLIC_PARK_PATH } from '../publicMapHost';
 import { PUBLIC_MAP_REVISION_POLL_MS } from '../publicRevisionInterval';
 import { PublicLotList } from '../PublicLotList';
 import { PublicLotDetails } from '../PublicLotDetails';
@@ -283,21 +283,6 @@ export default function PublicParkPage() {
     if (!manifest.isError) void client.invalidateQueries({ queryKey: ['park', 'manifest'] });
   }, [denied, manifest.isError, client, close]);
   useEffect(() => {
-    document.title = 'Mapa Fenasoja · Parque Completo';
-    document
-      .querySelector('meta[name="description"]')
-      ?.setAttribute('content', 'Consulte os setores e pavilhões publicados do Parque de Exposições da Fenasoja.');
-    for (const key of ['og:title', 'twitter:title'])
-      document
-        .querySelector('meta[content][' + (key.startsWith('og') ? 'property' : 'name') + '="' + key + '"]')
-        ?.setAttribute('content', document.title);
-    const canonical = document.createElement('link');
-    canonical.rel = 'canonical';
-    canonical.href = PUBLIC_PARK_URL;
-    document.head.append(canonical);
-    return () => canonical.remove();
-  }, []);
-  useEffect(() => {
     if (valid) trackPark(view, 'visit');
   }, [valid, view]);
   const listReady = list && valid && !!inventory.data;
@@ -395,8 +380,8 @@ export default function PublicParkPage() {
         <div className="park-brand">
           <img src={brand} alt="Fenasoja" />
           <div>
-            <span className="park-eyebrow">Mapa Fenasoja</span>
-            <h1>Parque Completo</h1>
+            <span className="park-eyebrow">Fenasoja 2028</span>
+            <h1>Parque Fenasoja em 3D</h1>
           </div>
         </div>
         <button

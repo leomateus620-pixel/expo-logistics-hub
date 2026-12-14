@@ -1,6 +1,6 @@
 import { WorkersLauncherSlot } from "@/components/WorkersLauncherSlot";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/app-router";
 import { useOrgCommissions } from "@/hooks/useOrgCommissions";
 import { useCurrentOrg } from "@/hooks/useCurrentOrg";
 import { useAuth } from "@/hooks/useAuth";

@@ -18,7 +18,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn, rawTime, rawDateShort, todaySP } from '@/lib/utils';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/app-router';
 import { useMemo, memo, lazy, Suspense, useState } from 'react';
 import Metric3DCard from '@/components/dashboard/Metric3DCard';
 import OperationalDynamicIsland from '@/components/dashboard/OperationalDynamicIsland';
@@ -559,7 +559,7 @@ export default function Dashboard() {
               <button
                 type="button"
                 key={t.id}
-                className="flex w-full items-center gap-3 rounded-xl bg-muted/40 p-3 text-left transition-colors duration-150 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                className="flex w-full items-center gap-3 rounded-xl bg-muted/40 p-3 text-left transition-colors duration-150 hover:bg-muted/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 onClick={() => navigate(`/transports?highlight=${t.id}`)}
               >
                 <div className="flex-1 min-w-0">
@@ -605,7 +605,7 @@ export default function Dashboard() {
             <button
               type="button"
               key={e.id}
-              className="flex w-full items-center gap-3 rounded-lg bg-secondary p-2.5 text-left transition-colors duration-150 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              className="flex w-full items-center gap-3 rounded-lg bg-secondary p-2.5 text-left transition-colors duration-150 hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               onClick={() => navigate(e._source === 'transport' ? '/transports' : '/agenda')}
             >
               <div className="flex flex-col gap-0.5 shrink-0 min-w-[48px]">
@@ -636,7 +636,7 @@ export default function Dashboard() {
               type="button"
               key={e.id}
               onClick={() => navigate('/fenasoja-events')}
-              className="flex w-full items-center gap-3 rounded-lg border border-warning/25 bg-warning/[0.07] p-2.5 text-left transition-colors duration-150 hover:bg-warning/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              className="flex w-full items-center gap-3 rounded-lg border border-warning/25 bg-warning/[0.07] p-2.5 text-left transition-colors duration-150 hover:bg-warning/10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               <div className="flex flex-col items-center gap-0.5 shrink-0 min-w-[52px]">
                 <div className="inline-flex items-center gap-1 rounded-md border border-warning/30 bg-warning/15 px-1.5 py-0.5 text-warning-foreground">
@@ -788,7 +788,7 @@ export default function Dashboard() {
               <button
                 type="button"
                 key={t.id}
-                className="flex w-full items-center gap-3 rounded-xl bg-muted/40 p-2.5 text-left transition-colors duration-150 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                className="flex w-full items-center gap-3 rounded-xl bg-muted/40 p-2.5 text-left transition-colors duration-150 hover:bg-muted/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 onClick={() => navigate('/checklist')}
               >
                 <div className={cn('w-2 h-2 rounded-full shrink-0',

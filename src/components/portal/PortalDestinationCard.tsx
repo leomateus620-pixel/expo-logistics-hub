@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/app-router';
 import { ArrowRight, Building2, Loader2, LockKeyhole, LogIn } from 'lucide-react';
 import type { PortalDestination } from '@/modules/portal/portalRegistry';
 import type { PortalAccessPresentation } from '@/components/portal/portalTypes';

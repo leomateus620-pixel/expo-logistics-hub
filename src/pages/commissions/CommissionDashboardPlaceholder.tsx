@@ -1,5 +1,5 @@
 import { WorkersLauncherSlot } from '@/components/WorkersLauncherSlot';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from '@/lib/app-router';
 import { AlertTriangle, ArrowRight, ClipboardList, FileText, Layers3, ShieldCheck, Workflow } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';

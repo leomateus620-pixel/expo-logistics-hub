@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/app-router';
 import { ArrowRight, ChartColumn, LockKeyhole, Sparkles } from 'lucide-react';
 import AdminFrame from '@/components/commissions/AdminFrame';
 import {

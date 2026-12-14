@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties, type ReactNode, type MouseEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from '@/lib/app-router';
 import { flushSync } from 'react-dom';
 import { ArrowUpRight, Check, ChevronDown, Circle, Loader2, ShieldCheck, Sparkles } from 'lucide-react';
 import { m, AnimatePresence, useReducedMotion } from 'motion/react';

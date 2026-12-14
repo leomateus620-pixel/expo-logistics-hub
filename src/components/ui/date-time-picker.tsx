@@ -177,14 +177,14 @@ export function DateTimePicker({
         <button
           type="button"
           onClick={() => handleShortcut("hoje")}
-          className="min-h-8 rounded-lg bg-secondary px-2.5 py-1 text-[11px] font-medium text-secondary-foreground transition-colors duration-150 hover:bg-secondary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+          className="min-h-8 rounded-lg bg-secondary px-2.5 py-1 text-[11px] font-medium text-secondary-foreground transition-colors duration-150 hover:bg-secondary/80 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
         >
           Hoje
         </button>
         <button
           type="button"
           onClick={() => handleShortcut("amanha")}
-          className="min-h-8 rounded-lg bg-secondary px-2.5 py-1 text-[11px] font-medium text-secondary-foreground transition-colors duration-150 hover:bg-secondary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+          className="min-h-8 rounded-lg bg-secondary px-2.5 py-1 text-[11px] font-medium text-secondary-foreground transition-colors duration-150 hover:bg-secondary/80 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
         >
           Amanhã
         </button>
@@ -192,7 +192,7 @@ export function DateTimePicker({
           <button
             type="button"
             onClick={() => handleShortcut("agora")}
-            className="min-h-8 rounded-lg bg-primary/10 px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors duration-150 hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+            className="min-h-8 rounded-lg bg-primary/10 px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors duration-150 hover:bg-primary/15 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
           >
             Agora
           </button>
@@ -221,7 +221,7 @@ export function DateTimePicker({
                 type="button"
                 onClick={() => handleHourChip(h)}
                 className={cn(
-                  "min-h-8 shrink-0 rounded-md px-1.5 py-1 text-[10px] font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
+                  "min-h-8 shrink-0 rounded-md px-1.5 py-1 text-[10px] font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
                   hour === h
                     ? "bg-primary text-primary-foreground shadow-sm"
                     : "bg-secondary/60 hover:bg-secondary text-secondary-foreground"

@@ -1,6 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { AlertTriangle, CalendarRange, Loader2, RefreshCw, ShieldX } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/app-router';
 import { FenasojaBrand } from '@/components/brand/FenasojaBrand';
 import { Button } from '@/components/ui/button';
 

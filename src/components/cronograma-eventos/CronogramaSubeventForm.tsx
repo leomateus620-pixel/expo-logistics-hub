@@ -310,7 +310,7 @@ function SortableSubeventRow({
           {...attributes}
           {...listeners}
           disabled={disabled}
-          className="mt-1 flex h-8 w-8 flex-shrink-0 cursor-grab items-center justify-center rounded-lg text-muted-foreground hover:bg-primary/10 active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-40"
+          className="mt-1 flex h-8 w-8 shrink-0 cursor-grab items-center justify-center rounded-lg text-muted-foreground hover:bg-primary/10 active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-40"
           aria-label={`Reordenar subevento ${index + 1}`}
         >
           <GripVertical className="h-4 w-4" />

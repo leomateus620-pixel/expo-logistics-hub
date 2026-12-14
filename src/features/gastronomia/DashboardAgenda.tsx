@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { ArrowUpRight, CalendarDays, ChevronRight, Clock3, MapPin } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/app-router';
 import { supabase } from '@/integrations/supabase/client';
 import { localDay } from './period';
 import type { MenuProps } from './shared';

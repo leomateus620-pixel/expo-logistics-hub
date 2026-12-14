@@ -100,14 +100,14 @@ export default function ScooterCard({ scooter, responsavel, nextReservation, nex
           <button
             onClick={onHistory}
             aria-label={`Ver histórico de ${scooter.nome || scooter.codigo}`}
-            className="flex min-h-10 min-w-10 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-h-10 min-w-10 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Clock className="h-4 w-4" />
           </button>
           <button
             onClick={onEdit}
             aria-label={`Editar ${scooter.nome || scooter.codigo}`}
-            className="flex min-h-10 min-w-10 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-h-10 min-w-10 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Pencil className="h-4 w-4" />
           </button>
@@ -218,7 +218,7 @@ export default function ScooterCard({ scooter, responsavel, nextReservation, nex
             aria-label={`Devolver ${scooter.nome || scooter.codigo}`}
             className={cn(
               'flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-action text-sm font-bold uppercase tracking-wider text-action-foreground',
-              'transition-colors duration-150 hover:bg-action/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+              'transition-colors duration-150 hover:bg-action/90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
             )}
           >
             <Undo2 className="h-4 w-4" />

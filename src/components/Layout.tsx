@@ -1,7 +1,7 @@
 import { WorkersLauncherSlot } from '@/components/WorkersLauncherSlot';
 import { type ReactNode, useMemo, useState } from 'react';
 import { Menu } from 'lucide-react';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from '@/lib/app-router';
 import Sidebar from './Sidebar';
 import OfflineBanner from './OfflineBanner';
 import DriverGpsBanner from './DriverGpsBanner';

@@ -48,7 +48,7 @@ export default function FloatingPickupBar({ onClick, available, inUse, visible }
             'group relative flex items-center gap-3 h-14 px-3 sm:px-4 rounded-2xl cursor-pointer',
             'bg-background/85 backdrop-blur-xl border border-primary/30',
             'shadow-[0_10px_28px_-12px_oklch(var(--primary)/0.55),inset_0_1px_0_rgba(255,255,255,0.14)]',
-            'outline-none focus-visible:ring-2 focus-visible:ring-primary/50',
+            'outline-hidden focus-visible:ring-2 focus-visible:ring-primary/50',
             'active:scale-[0.985] transition-transform'
           )}
         >

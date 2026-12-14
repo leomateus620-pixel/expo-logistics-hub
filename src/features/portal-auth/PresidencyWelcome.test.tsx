@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useRef } from 'react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from '@/lib/app-router';
 import { expect, it } from 'vitest';
 import { resolveCommissionRouteModule } from '@/modules/commissions/officialCommissionCatalog';
 import { PresidencyWelcome } from './PresidencyWelcome';

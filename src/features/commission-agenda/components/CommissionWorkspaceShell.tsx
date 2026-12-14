@@ -1,6 +1,6 @@
 import { WorkersLauncherSlot } from '@/components/WorkersLauncherSlot';
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/app-router';
 import { ChevronDown, Info, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';

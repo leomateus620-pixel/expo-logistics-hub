@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate, useLocation } from '@/lib/app-router';
 import { useAuth } from '@/hooks/useAuth';
 import { AuthStatus, SessionVerificationError } from '@/features/portal-auth/AuthStatus';
 import { recognizeLoginReturn } from '@/features/portal-auth/loginReturn';

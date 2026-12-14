@@ -1,5 +1,5 @@
 import { usePortalReady } from '@/features/fenasoja-ai/host';
-import {Link, useSearchParams} from 'react-router-dom';
+import {Link, useSearchParams} from '@/lib/app-router';
 import {
   Fragment,
   lazy,

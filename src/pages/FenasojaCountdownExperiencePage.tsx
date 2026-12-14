@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from 'react';
 import { ArrowLeft, CalendarClock, Clock3, Radio, ShieldCheck } from 'lucide-react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from '@/lib/app-router';
 import { FenasojaBrand } from '@/components/brand/FenasojaBrand';
 import { OfficialCountdownDigits } from '@/components/countdown/OfficialCountdownDigits';
 import { useFenasojaCountdown } from '@/hooks/useFenasojaCountdown';

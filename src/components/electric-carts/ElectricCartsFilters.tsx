@@ -35,7 +35,7 @@ export default function ElectricCartsFilters({ search, onSearch, status, onStatu
             <button
               onClick={() => onSearch('')}
               aria-label="Limpar busca"
-              className="absolute right-1 top-1/2 flex min-h-10 min-w-10 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="absolute right-1 top-1/2 flex min-h-10 min-w-10 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -82,7 +82,7 @@ export default function ElectricCartsFilters({ search, onSearch, status, onStatu
             aria-label="Adicionar carrinho elétrico"
             className={cn(
               'inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-3 text-sm font-medium text-muted-foreground',
-              'transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+              'transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring'
             )}
           >
             <Plus className="w-4 h-4" />

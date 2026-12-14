@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from '@/lib/app-router';
 import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, AtSign, Bell, Check, ChevronDown, CircleHelp, CornerDownLeft, Copy, ExternalLink, FileText, Loader2, Menu, MessageCircle, MessageSquareText, Mic, Paperclip, Plus, RefreshCw, ShieldCheck, Square, X } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';

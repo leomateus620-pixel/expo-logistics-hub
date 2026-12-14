@@ -1,5 +1,5 @@
 import { ArrowRight, BarChart3, FileChartColumn, Handshake, LockKeyhole, Scale, TrendingUp, WalletCards } from 'lucide-react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from '@/lib/app-router';
 import type { FinancialViewPath } from '../types';
 import { Financial2028Panel, Financial2028State } from './Financial2028Presentation';
 

@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/app-router';
 import { LockKeyhole, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { CommissionModule } from '@/modules/commissions/commissionRegistry';

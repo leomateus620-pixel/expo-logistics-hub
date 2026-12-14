@@ -250,7 +250,7 @@ export default function TransportForm({
                   type="datetime-local"
                   value={data.inicio_em?.slice(0, 16) || ''}
                   onChange={(e) => setData({ ...data, inicio_em: e.target.value })}
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 />
               </div>
               {(() => {
@@ -355,7 +355,7 @@ export default function TransportForm({
                           type="datetime-local"
                           value={returnForm.inicio_em?.slice(0, 16) || ''}
                           onChange={(e) => setReturnForm((prev: any) => ({ ...prev, inicio_em: e.target.value }))}
-                          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                         />
                       </div>
                       <Input placeholder="Nº do Voo (volta)" value={returnForm.voo_numero} onChange={(e) => setReturnForm((prev: any) => ({ ...prev, voo_numero: e.target.value }))} />
@@ -432,11 +432,11 @@ export default function TransportForm({
                   <div className="grid grid-cols-2 gap-2">
                     <div>
                       <label className="text-[10px] text-muted-foreground mb-0.5 block">Check-in</label>
-                      <input type="datetime-local" value={newGuestForm.checkin_em?.slice(0, 16) || ''} onChange={(e) => setNewGuestForm({ ...newGuestForm, checkin_em: e.target.value })} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" />
+                      <input type="datetime-local" value={newGuestForm.checkin_em?.slice(0, 16) || ''} onChange={(e) => setNewGuestForm({ ...newGuestForm, checkin_em: e.target.value })} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" />
                     </div>
                     <div>
                       <label className="text-[10px] text-muted-foreground mb-0.5 block">Check-out</label>
-                      <input type="datetime-local" value={newGuestForm.checkout_em?.slice(0, 16) || ''} onChange={(e) => setNewGuestForm({ ...newGuestForm, checkout_em: e.target.value })} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" />
+                      <input type="datetime-local" value={newGuestForm.checkout_em?.slice(0, 16) || ''} onChange={(e) => setNewGuestForm({ ...newGuestForm, checkout_em: e.target.value })} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" />
                     </div>
                   </div>
                   <Input placeholder="Observações" value={newGuestForm.observacoes} onChange={(e) => setNewGuestForm({ ...newGuestForm, observacoes: e.target.value })} className="h-9 text-sm" />
@@ -565,7 +565,7 @@ export default function TransportForm({
                       type="datetime-local"
                       value={data.fim_em?.slice(0, 16) || ''}
                       onChange={(e) => setData({ ...data, fim_em: e.target.value })}
-                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     />
                   </div>
                 </>

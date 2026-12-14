@@ -1,6 +1,6 @@
 import { VolunteerTeamById } from '@/features/volunteers/VolunteerTeam';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from '@/lib/app-router';
 import { CalendarPlus, LayoutDashboard, MapPinned, Building2, ArrowUpRight } from 'lucide-react';
 import { SOY_SUMMIT_ROUTE } from '@/config/soy-summit';
 import { useCapabilities } from '@/hooks/useCapabilities';

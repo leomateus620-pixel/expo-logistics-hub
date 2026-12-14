@@ -63,7 +63,7 @@ export function AgendaItemCard3D({
       type="button"
       onClick={() => onOpen(item)}
       className={cn(
-        'agenda-card-depth animate-soft-rise group w-full rounded-xl border bg-card p-4 text-left outline-none',
+        'agenda-card-depth animate-soft-rise group w-full rounded-xl border bg-card p-4 text-left outline-hidden',
         'hover:border-primary/30 hover:bg-card',
         'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
         isCurrent && 'border-success/35 bg-success/[0.035] shadow-[var(--elevation-2)]',

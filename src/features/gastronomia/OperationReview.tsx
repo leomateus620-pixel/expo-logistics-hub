@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/app-router';
 import { ArrowUpRight, CheckCircle2, ChevronDown, ClipboardList, ListChecks } from 'lucide-react';
 import { dateBR, inPeriod, number, tariffAt, unknownQuantity, type FinanceReport } from './finance';
 import { EnergyIcon, VoucherIcon } from './menuIcons';

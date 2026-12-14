@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams } from '@/lib/app-router';
 import { ArrowRight, ClipboardList, FileText, LockKeyhole } from 'lucide-react';
 import AdminFrame from '@/components/commissions/AdminFrame';
 import {

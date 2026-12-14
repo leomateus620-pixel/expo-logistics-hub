@@ -1,6 +1,6 @@
 import { WorkersLauncherSlot } from '@/components/WorkersLauncherSlot';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from '@/lib/app-router';
 import { Financial2028Workspace } from '@/features/financial-management/operational/Financial2028Workspace';
 import { useFinancialEditionSelection } from '@/features/financial-management/operational/useFinancialEditionSelection';
 import {

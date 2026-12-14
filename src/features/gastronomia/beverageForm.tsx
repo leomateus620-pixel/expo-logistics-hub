@@ -8,7 +8,7 @@ import { amount, beverageSave, beverageTypes, brl, lineCostCents, shipping, type
 import type { MenuProps } from './shared';
 import { useGastroCatalog } from './catalog';
 
-const selectStyle='h-11 w-full min-w-0 rounded-md border border-input bg-background px-3 text-base font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+const selectStyle='h-11 w-full min-w-0 rounded-md border border-input bg-background px-3 text-base font-normal focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring';
 export function Field({title,children}: {title:string;children:ReactNode}) {
   const id=useId();
   const input=isValidElement<{id?:string}>(children)&&children.type!=='span' ? children : null;
