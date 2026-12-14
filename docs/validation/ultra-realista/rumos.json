@@ -1,0 +1,411 @@
+[
+  {
+    "width": 1366,
+    "height": 768,
+    "touch": false,
+    "exitDrift": 0,
+    "towns": 67,
+    "maximumErrorVsPackedDegrees": 5.684341886080802e-14,
+    "rotations": 188,
+    "overlapping": 0,
+    "bearings": [
+      {
+        "heading": 328,
+        "eye": [
+          -308.37709541915314,
+          98.35433675772505,
+          11.817140690134408
+        ],
+        "pitch": 1.2637963267948966,
+        "fov": 38,
+        "offset": -168.95999999999998,
+        "names": [
+          "Tuparendi",
+          "Alecrim",
+          "Porto Mauá",
+          "Alba Posse",
+          "Campo Ramón",
+          "Rio Uruguai"
+        ],
+        "banks": [
+          "Argentina",
+          "Brasil"
+        ],
+        "lens": "Luneta · 334° · 15×",
+        "contrastPixels": 62,
+        "contrastPixelsInLens": 2945
+      },
+      {
+        "heading": 286,
+        "eye": [
+          -221.2618334900507,
+          98.35433675772514,
+          215.12619281218446
+        ],
+        "pitch": 1.2637963267948966,
+        "fov": 38,
+        "offset": -168.95999999999998,
+        "names": [
+          "Alecrim",
+          "Porto Vera Cruz",
+          "Panambí",
+          "Porto Lucena",
+          "Los Helechos",
+          "Rio Uruguai"
+        ],
+        "banks": [
+          "Argentina",
+          "Brasil"
+        ],
+        "lens": "Luneta · 292° · 15×",
+        "contrastPixels": 27,
+        "contrastPixelsInLens": 328
+      },
+      {
+        "heading": 334,
+        "eye": [
+          -293.6198102591513,
+          135.47778425209813,
+          -19.530456605318317
+        ],
+        "pitch": 1.1407963267948966,
+        "fov": 38,
+        "offset": -264.704,
+        "names": [
+          "Tuparendi",
+          "Porto Mauá",
+          "Alba Posse",
+          "Colonia Aurora",
+          "Campo Ramón",
+          "Rio Uruguai"
+        ],
+        "banks": [
+          "Argentina",
+          "Brasil"
+        ],
+        "lens": "Luneta · 334° · 15×",
+        "contrastPixels": 165,
+        "contrastPixelsInLens": 6571
+      },
+      {
+        "heading": 292,
+        "eye": [
+          -231.27053607163228,
+          135.47778425209816,
+          181.95595856407667
+        ],
+        "pitch": 1.1407963267948964,
+        "fov": 38,
+        "offset": -264.704,
+        "names": [
+          "Santo Cristo",
+          "Alecrim",
+          "Panambí",
+          "Porto Lucena",
+          "Los Helechos",
+          "Rio Uruguai"
+        ],
+        "banks": [
+          "Argentina",
+          "Brasil"
+        ],
+        "lens": "Luneta · 292° · 15×",
+        "contrastPixels": 83,
+        "contrastPixelsInLens": 1018
+      }
+    ]
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "touch": false,
+    "exitDrift": 0,
+    "towns": 67,
+    "maximumErrorVsPackedDegrees": 5.684341886080802e-14,
+    "bearings": [
+      {
+        "heading": 328,
+        "eye": [
+          -308.37709541915314,
+          98.35433675772505,
+          11.817140690134408
+        ],
+        "pitch": 1.2637963267948966,
+        "fov": 38,
+        "offset": -243.84,
+        "names": [
+          "Tuparendi",
+          "Porto Mauá",
+          "Alba Posse",
+          "Villa Bonita",
+          "Campo Ramón",
+          "Rio Uruguai"
+        ],
+        "banks": [
+          "Argentina",
+          "Brasil"
+        ],
+        "lens": "Luneta · 334° · 10×",
+        "contrastPixels": 158,
+        "contrastPixelsInLens": 2747
+      },
+      {
+        "heading": 286,
+        "eye": [
+          -221.2618334900507,
+          98.35433675772514,
+          215.12619281218446
+        ],
+        "pitch": 1.2637963267948966,
+        "fov": 38,
+        "offset": -243.84,
+        "names": [
+          "Santo Cristo",
+          "Porto Vera Cruz",
+          "Panambí",
+          "San Javier",
+          "Los Helechos",
+          "Rio Uruguai"
+        ],
+        "banks": [
+          "Argentina",
+          "Brasil"
+        ],
+        "lens": "Luneta · 292° · 10×",
+        "contrastPixels": 21,
+        "contrastPixelsInLens": 310
+      },
+      {
+        "heading": 334,
+        "eye": [
+          -293.6198102591513,
+          135.47778425209813,
+          -19.530456605318317
+        ],
+        "pitch": 1.1407963267948966,
+        "fov": 38,
+        "offset": -382.016,
+        "names": [
+          "Tuparendi",
+          "Novo Machado",
+          "Porto Mauá",
+          "Alba Posse",
+          "Colonia Aurora",
+          "Rio Uruguai"
+        ],
+        "banks": [
+          "Argentina",
+          "Brasil"
+        ],
+        "lens": "Luneta · 334° · 10×",
+        "contrastPixels": 410,
+        "contrastPixelsInLens": 6138
+      },
+      {
+        "heading": 292,
+        "eye": [
+          -231.27053607163228,
+          135.47778425209816,
+          181.95595856407667
+        ],
+        "pitch": 1.1407963267948964,
+        "fov": 38,
+        "offset": -382.016,
+        "names": [
+          "Santo Cristo",
+          "Porto Vera Cruz",
+          "Panambí",
+          "Panambi Kilómetro 15",
+          "Los Helechos",
+          "Rio Uruguai"
+        ],
+        "banks": [
+          "Argentina",
+          "Brasil"
+        ],
+        "lens": "Luneta · 292° · 10×",
+        "contrastPixels": 160,
+        "contrastPixelsInLens": 1006
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "touch": true,
+    "exitDrift": 0,
+    "towns": 67,
+    "maximumErrorVsPackedDegrees": 5.684341886080802e-14,
+    "bearings": [
+      {
+        "heading": 328,
+        "eye": [
+          -587.9605430996963,
+          130.86081759985703,
+          22.530896623865825
+        ],
+        "pitch": 1.3527963267948966,
+        "fov": 38,
+        "offset": -18.144000000000002,
+        "names": [
+          "Porto Mauá",
+          "Alba Posse"
+        ],
+        "banks": [
+          "Argentina",
+          "Brasil"
+        ],
+        "lens": "Luneta · 334° · 14×"
+      },
+      {
+        "heading": 286,
+        "eye": [
+          -421.86410637670417,
+          130.86081759985703,
+          410.16571930836693
+        ],
+        "pitch": 1.3527963267948966,
+        "fov": 38,
+        "offset": -18.144000000000002,
+        "names": [
+          "Porto Vera Cruz",
+          "Panambí"
+        ],
+        "banks": [
+          "Argentina",
+          "Brasil"
+        ],
+        "lens": "Luneta · 292° · 14×"
+      },
+      {
+        "heading": 334,
+        "eye": [
+          -587.0947447711802,
+          130.86081759985703,
+          -39.05127663506008
+        ],
+        "pitch": 1.3527963267948966,
+        "fov": 38,
+        "offset": -18.144000000000002,
+        "names": [
+          "Porto Mauá",
+          "25 de Mayo"
+        ],
+        "banks": [
+          "Argentina",
+          "Brasil"
+        ],
+        "lens": "Luneta · 334° · 14×"
+      },
+      {
+        "heading": 292,
+        "eye": [
+          -462.42696032066254,
+          130.86081759985703,
+          363.82213774502173
+        ],
+        "pitch": 1.3527963267948966,
+        "fov": 38,
+        "offset": -18.144000000000002,
+        "names": [
+          "Panambí Kilómetro 8"
+        ],
+        "banks": [
+          "Argentina",
+          "Brasil"
+        ],
+        "lens": "Luneta · 292° · 14×"
+      }
+    ]
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "touch": true,
+    "exitDrift": 0,
+    "towns": 67,
+    "maximumErrorVsPackedDegrees": 5.684341886080802e-14,
+    "bearings": [
+      {
+        "heading": 328,
+        "eye": [
+          -310.3619641208197,
+          91.85256934141464,
+          11.893201698060942
+        ],
+        "pitch": 1.2847963267948965,
+        "fov": 38,
+        "offset": -77.973,
+        "names": [
+          "Porto Mauá",
+          "Alba Posse"
+        ],
+        "banks": [
+          "Argentina",
+          "Brasil"
+        ],
+        "lens": ""
+      },
+      {
+        "heading": 286,
+        "eye": [
+          -222.68598494193068,
+          91.85256934141458,
+          216.5108522222524
+        ],
+        "pitch": 1.2847963267948967,
+        "fov": 38,
+        "offset": -77.973,
+        "names": [
+          "Porto Vera Cruz",
+          "Panambí"
+        ],
+        "banks": [
+          "Argentina",
+          "Brasil"
+        ],
+        "lens": ""
+      },
+      {
+        "heading": 334,
+        "eye": [
+          -309.90494217789444,
+          91.85256934141462,
+          -20.613680731000365
+        ],
+        "pitch": 1.2847963267948965,
+        "fov": 38,
+        "offset": -77.973,
+        "names": [
+          "Porto Mauá",
+          "Santa Rita"
+        ],
+        "banks": [
+          "Argentina",
+          "Brasil"
+        ],
+        "lens": ""
+      },
+      {
+        "heading": 292,
+        "eye": [
+          -244.09756972961623,
+          91.85256934141462,
+          192.04784162197407
+        ],
+        "pitch": 1.2847963267948965,
+        "fov": 38,
+        "offset": -77.973,
+        "names": [
+          "Panambí",
+          "Mojón Grande"
+        ],
+        "banks": [
+          "Argentina",
+          "Brasil"
+        ],
+        "lens": ""
+      }
+    ]
+  }
+]
