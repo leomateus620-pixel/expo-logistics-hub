@@ -1,0 +1,4093 @@
+{
+  "wfs": [
+    "CCAR:BC250_2025_lml_municipio_a",
+    "CGEO:AU_2026_AreasUrbanizadas2022_Brasil",
+    "CGMAT:qg_2022_650_bairro"
+  ],
+  "bbox": [
+    -54.73,
+    -28.05,
+    -54.26,
+    -27.66
+  ],
+  "survey": {
+    "2022/09": 174
+  },
+  "grid": 25,
+  "allMunicipalVolumes": 52033,
+  "inUrban": {
+    "areaKm2": 33.40336,
+    "minM": 103,
+    "maxM": 17406,
+    "count": 42397,
+    "samples": 53469,
+    "near100M": 52687,
+    "medianP95MaxM": [
+      15.7,
+      64.5,
+      422.7
+    ],
+    "meanXZ": [
+      -2258.4,
+      -722.8
+    ],
+    "azimuth": 167.94,
+    "rangeM": 2371
+  },
+  "districts": {
+    "Auxiliadora": {
+      "sectors": 4,
+      "areaKm2": 0.29151,
+      "minM": 4263,
+      "maxM": 4922,
+      "count": 626,
+      "samples": 466,
+      "near100M": 466,
+      "medianP95MaxM": [
+        10.9,
+        41.5,
+        86.0
+      ],
+      "meanXZ": [
+        -2528.9,
+        -3766.2
+      ],
+      "azimuth": 206.31,
+      "rangeM": 4536
+    },
+    "Central": {
+      "sectors": 11,
+      "areaKm2": 2.94636,
+      "minM": 1282,
+      "maxM": 4266,
+      "count": 4849,
+      "samples": 4716,
+      "near100M": 4716,
+      "medianP95MaxM": [
+        12.4,
+        38.4,
+        81.1
+      ],
+      "meanXZ": [
+        -2232.5,
+        1106.1
+      ],
+      "azimuth": 123.84,
+      "rangeM": 2491
+    },
+    "Centro": {
+      "sectors": 20,
+      "areaKm2": 4.44267,
+      "minM": 1200,
+      "maxM": 3999,
+      "count": 6455,
+      "samples": 7104,
+      "near100M": 7048,
+      "medianP95MaxM": [
+        13.4,
+        56.8,
+        140.3
+      ],
+      "meanXZ": [
+        -2171.6,
+        -1118.4
+      ],
+      "azimuth": 177.44,
+      "rangeM": 2443
+    },
+    "Cruzeiro": {
+      "sectors": 19,
+      "areaKm2": 5.05387,
+      "minM": 3073,
+      "maxM": 6640,
+      "count": 8173,
+      "samples": 8094,
+      "near100M": 8070,
+      "medianP95MaxM": [
+        13.1,
+        48.0,
+        120.5
+      ],
+      "meanXZ": [
+        -4030.4,
+        2689.2
+      ],
+      "azimuth": 116.48,
+      "rangeM": 4845
+    },
+    "Figueira": {
+      "sectors": 2,
+      "areaKm2": 0.62744,
+      "minM": 3270,
+      "maxM": 5934,
+      "count": 937,
+      "samples": 1008,
+      "near100M": 1003,
+      "medianP95MaxM": [
+        13.9,
+        46.3,
+        138.8
+      ],
+      "meanXZ": [
+        -4798.5,
+        486.5
+      ],
+      "azimuth": 144.4,
+      "rangeM": 4823
+    },
+    "Glória": {
+      "sectors": 6,
+      "areaKm2": 2.06935,
+      "minM": 103,
+      "maxM": 1647,
+      "count": 2774,
+      "samples": 3312,
+      "near100M": 2950,
+      "medianP95MaxM": [
+        14.9,
+        263.5,
+        422.7
+      ],
+      "meanXZ": [
+        -844.9,
+        154.8
+      ],
+      "azimuth": 139.81,
+      "rangeM": 859
+    },
+    "Industrial": {
+      "sectors": 2,
+      "areaKm2": 0.71932,
+      "minM": 5291,
+      "maxM": 7309,
+      "count": 420,
+      "samples": 1153,
+      "near100M": 1153,
+      "medianP95MaxM": [
+        22.0,
+        59.1,
+        93.3
+      ],
+      "meanXZ": [
+        -6093.6,
+        -1680.2
+      ],
+      "azimuth": 165.61,
+      "rangeM": 6321
+    },
+    "Planalto": {
+      "sectors": 8,
+      "areaKm2": 2.03361,
+      "minM": 3448,
+      "maxM": 5724,
+      "count": 3066,
+      "samples": 3255,
+      "near100M": 3239,
+      "medianP95MaxM": [
+        13.9,
+        59.4,
+        136.1
+      ],
+      "meanXZ": [
+        -3550.9,
+        -2404.6
+      ],
+      "azimuth": 184.3,
+      "rangeM": 4288
+    },
+    "Sulina": {
+      "sectors": 9,
+      "areaKm2": 1.45214,
+      "minM": 2555,
+      "maxM": 4365,
+      "count": 3149,
+      "samples": 2317,
+      "near100M": 2308,
+      "medianP95MaxM": [
+        10.3,
+        43.2,
+        132.4
+      ],
+      "meanXZ": [
+        -1899.8,
+        -2828.9
+      ],
+      "azimuth": 206.31,
+      "rangeM": 3408
+    },
+    "São Francisco": {
+      "sectors": 4,
+      "areaKm2": 1.05705,
+      "minM": 3267,
+      "maxM": 5480,
+      "count": 1661,
+      "samples": 1695,
+      "near100M": 1690,
+      "medianP95MaxM": [
+        13.0,
+        44.3,
+        123.1
+      ],
+      "meanXZ": [
+        -3947.8,
+        -1334.2
+      ],
+      "azimuth": 168.87,
+      "rangeM": 4167
+    },
+    "Timbaúva": {
+      "sectors": 6,
+      "areaKm2": 1.69149,
+      "minM": 420,
+      "maxM": 3048,
+      "count": 2850,
+      "samples": 2714,
+      "near100M": 2714,
+      "medianP95MaxM": [
+        12.7,
+        45.8,
+        87.1
+      ],
+      "meanXZ": [
+        -659.0,
+        -1398.6
+      ],
+      "azimuth": 214.97,
+      "rangeM": 1546
+    }
+  },
+  "outsideDistrictsKm2": 11.01855,
+  "pieces": [
+    {
+      "fid": "2518",
+      "density": "Densa",
+      "areaKm2": 0.03062,
+      "minM": 4982,
+      "maxM": 5220,
+      "count": 27,
+      "samples": 47,
+      "near100M": 47,
+      "medianP95MaxM": [
+        16.4,
+        35.8,
+        47.0
+      ],
+      "meanXZ": [
+        -4650.1,
+        -2090.3
+      ],
+      "azimuth": 174.4,
+      "rangeM": 5098,
+      "parkControls": []
+    },
+    {
+      "fid": "2525",
+      "density": "Densa",
+      "areaKm2": 0.02764,
+      "minM": 2555,
+      "maxM": 2801,
+      "count": 18,
+      "samples": 43,
+      "near100M": 43,
+      "medianP95MaxM": [
+        22.0,
+        43.9,
+        57.2
+      ],
+      "meanXZ": [
+        -658.0,
+        -2618.3
+      ],
+      "azimuth": 226.09,
+      "rangeM": 2700,
+      "parkControls": []
+    },
+    {
+      "fid": "2526",
+      "density": "Densa",
+      "areaKm2": 0.03821,
+      "minM": 2985,
+      "maxM": 3269,
+      "count": 34,
+      "samples": 59,
+      "near100M": 59,
+      "medianP95MaxM": [
+        15.4,
+        37.3,
+        48.4
+      ],
+      "meanXZ": [
+        91.1,
+        -3111.1
+      ],
+      "azimuth": 241.87,
+      "rangeM": 3112,
+      "parkControls": []
+    },
+    {
+      "fid": "2541",
+      "density": "Densa",
+      "areaKm2": 0.01383,
+      "minM": 7602,
+      "maxM": 7783,
+      "count": 43,
+      "samples": 22,
+      "near100M": 22,
+      "medianP95MaxM": [
+        8.4,
+        14.9,
+        17.4
+      ],
+      "meanXZ": [
+        4120.8,
+        -6489.1
+      ],
+      "azimuth": 272.61,
+      "rangeM": 7687,
+      "parkControls": []
+    },
+    {
+      "fid": "2542",
+      "density": "Densa",
+      "areaKm2": 0.01723,
+      "minM": 1195,
+      "maxM": 1364,
+      "count": 14,
+      "samples": 26,
+      "near100M": 26,
+      "medianP95MaxM": [
+        18.1,
+        32.9,
+        50.6
+      ],
+      "meanXZ": [
+        -130.3,
+        1285.0
+      ],
+      "azimuth": 65.98,
+      "rangeM": 1292,
+      "parkControls": []
+    },
+    {
+      "fid": "2540",
+      "density": "Densa",
+      "areaKm2": 0.05319,
+      "minM": 3767,
+      "maxM": 4136,
+      "count": 68,
+      "samples": 83,
+      "near100M": 83,
+      "medianP95MaxM": [
+        14.1,
+        31.7,
+        41.0
+      ],
+      "meanXZ": [
+        1965.2,
+        -3385.3
+      ],
+      "azimuth": 270.33,
+      "rangeM": 3914,
+      "parkControls": []
+    },
+    {
+      "fid": "2513",
+      "density": "Densa",
+      "areaKm2": 0.04556,
+      "minM": 5807,
+      "maxM": 6101,
+      "count": 59,
+      "samples": 73,
+      "near100M": 73,
+      "medianP95MaxM": [
+        14.9,
+        32.8,
+        46.7
+      ],
+      "meanXZ": [
+        -5592.5,
+        -2049.1
+      ],
+      "azimuth": 170.32,
+      "rangeM": 5956,
+      "parkControls": []
+    },
+    {
+      "fid": "2539",
+      "density": "Densa",
+      "areaKm2": 0.07596,
+      "minM": 7627,
+      "maxM": 7975,
+      "count": 60,
+      "samples": 124,
+      "near100M": 124,
+      "medianP95MaxM": [
+        21.5,
+        54.1,
+        75.8
+      ],
+      "meanXZ": [
+        3870.4,
+        -6827.6
+      ],
+      "azimuth": 269.74,
+      "rangeM": 7848,
+      "parkControls": []
+    },
+    {
+      "fid": "2515",
+      "density": "Densa",
+      "areaKm2": 0.02972,
+      "minM": 5410,
+      "maxM": 5650,
+      "count": 72,
+      "samples": 48,
+      "near100M": 48,
+      "medianP95MaxM": [
+        9.6,
+        18.6,
+        20.9
+      ],
+      "meanXZ": [
+        -4896.1,
+        -2575.0
+      ],
+      "azimuth": 177.94,
+      "rangeM": 5532,
+      "parkControls": []
+    },
+    {
+      "fid": "2516",
+      "density": "Densa",
+      "areaKm2": 0.0277,
+      "minM": 5291,
+      "maxM": 5568,
+      "count": 43,
+      "samples": 43,
+      "near100M": 43,
+      "medianP95MaxM": [
+        13.5,
+        26.7,
+        33.6
+      ],
+      "meanXZ": [
+        -5151.2,
+        -1750.7
+      ],
+      "azimuth": 168.97,
+      "rangeM": 5441,
+      "parkControls": []
+    },
+    {
+      "fid": "2517",
+      "density": "Densa",
+      "areaKm2": 0.0382,
+      "minM": 5149,
+      "maxM": 5470,
+      "count": 97,
+      "samples": 58,
+      "near100M": 58,
+      "medianP95MaxM": [
+        8.3,
+        24.0,
+        37.3
+      ],
+      "meanXZ": [
+        -4829.7,
+        -2283.2
+      ],
+      "azimuth": 175.5,
+      "rangeM": 5342,
+      "parkControls": []
+    },
+    {
+      "fid": "2507",
+      "density": "Densa",
+      "areaKm2": 0.23193,
+      "minM": 11690,
+      "maxM": 12639,
+      "count": 298,
+      "samples": 379,
+      "near100M": 379,
+      "medianP95MaxM": [
+        14.4,
+        38.3,
+        60.6
+      ],
+      "meanXZ": [
+        -544.0,
+        -12085.3
+      ],
+      "azimuth": 237.62,
+      "rangeM": 12098,
+      "parkControls": []
+    },
+    {
+      "fid": "2508",
+      "density": "Densa",
+      "areaKm2": 0.04887,
+      "minM": 7713,
+      "maxM": 8008,
+      "count": 31,
+      "samples": 79,
+      "near100M": 79,
+      "medianP95MaxM": [
+        22.0,
+        46.1,
+        58.5
+      ],
+      "meanXZ": [
+        -3367.1,
+        -7123.9
+      ],
+      "azimuth": 214.9,
+      "rangeM": 7880,
+      "parkControls": []
+    },
+    {
+      "fid": "2511",
+      "density": "Densa",
+      "areaKm2": 0.02892,
+      "minM": 6038,
+      "maxM": 6324,
+      "count": 34,
+      "samples": 46,
+      "near100M": 46,
+      "medianP95MaxM": [
+        16.5,
+        39.0,
+        46.1
+      ],
+      "meanXZ": [
+        -5561.7,
+        -2776.6
+      ],
+      "azimuth": 176.72,
+      "rangeM": 6216,
+      "parkControls": []
+    },
+    {
+      "fid": "2512",
+      "density": "Densa",
+      "areaKm2": 0.06988,
+      "minM": 5692,
+      "maxM": 6163,
+      "count": 94,
+      "samples": 110,
+      "near100M": 110,
+      "medianP95MaxM": [
+        12.7,
+        32.3,
+        39.0
+      ],
+      "meanXZ": [
+        -5041.7,
+        -3185.8
+      ],
+      "azimuth": 182.48,
+      "rangeM": 5964,
+      "parkControls": []
+    },
+    {
+      "fid": "2519",
+      "density": "Densa",
+      "areaKm2": 0.10399,
+      "minM": 4809,
+      "maxM": 5335,
+      "count": 212,
+      "samples": 169,
+      "near100M": 169,
+      "medianP95MaxM": [
+        10.4,
+        28.4,
+        38.6
+      ],
+      "meanXZ": [
+        -3288.1,
+        -3807.7
+      ],
+      "azimuth": 199.38,
+      "rangeM": 5031,
+      "parkControls": []
+    },
+    {
+      "fid": "2520",
+      "density": "Densa",
+      "areaKm2": 0.03767,
+      "minM": 5040,
+      "maxM": 5354,
+      "count": 49,
+      "samples": 60,
+      "near100M": 60,
+      "medianP95MaxM": [
+        13.5,
+        30.7,
+        39.3
+      ],
+      "meanXZ": [
+        -2454.1,
+        -4582.7
+      ],
+      "azimuth": 212.02,
+      "rangeM": 5198,
+      "parkControls": []
+    },
+    {
+      "fid": "2521",
+      "density": "Densa",
+      "areaKm2": 0.14512,
+      "minM": 4951,
+      "maxM": 5494,
+      "count": 362,
+      "samples": 233,
+      "near100M": 233,
+      "medianP95MaxM": [
+        9.2,
+        29.1,
+        47.9
+      ],
+      "meanXZ": [
+        -5037.6,
+        1299.1
+      ],
+      "azimuth": 135.73,
+      "rangeM": 5202,
+      "parkControls": []
+    },
+    {
+      "fid": "2528",
+      "density": "Densa",
+      "areaKm2": 0.04428,
+      "minM": 5861,
+      "maxM": 6447,
+      "count": 49,
+      "samples": 73,
+      "near100M": 73,
+      "medianP95MaxM": [
+        14.7,
+        32.6,
+        42.0
+      ],
+      "meanXZ": [
+        1900.6,
+        -5861.6
+      ],
+      "azimuth": 258.16,
+      "rangeM": 6162,
+      "parkControls": []
+    },
+    {
+      "fid": "2529",
+      "density": "Densa",
+      "areaKm2": 0.41355,
+      "minM": 2954,
+      "maxM": 4043,
+      "count": 521,
+      "samples": 662,
+      "near100M": 662,
+      "medianP95MaxM": [
+        13.7,
+        38.2,
+        95.9
+      ],
+      "meanXZ": [
+        767.5,
+        -3473.1
+      ],
+      "azimuth": 252.66,
+      "rangeM": 3557,
+      "parkControls": []
+    },
+    {
+      "fid": "2530",
+      "density": "Densa",
+      "areaKm2": 0.11814,
+      "minM": 4899,
+      "maxM": 5776,
+      "count": 133,
+      "samples": 189,
+      "near100M": 189,
+      "medianP95MaxM": [
+        14.1,
+        34.5,
+        50.0
+      ],
+      "meanXZ": [
+        1763.3,
+        -5084.5
+      ],
+      "azimuth": 259.32,
+      "rangeM": 5382,
+      "parkControls": []
+    },
+    {
+      "fid": "2531",
+      "density": "Densa",
+      "areaKm2": 0.26202,
+      "minM": 1940,
+      "maxM": 2800,
+      "count": 263,
+      "samples": 418,
+      "near100M": 418,
+      "medianP95MaxM": [
+        16.4,
+        43.8,
+        68.1
+      ],
+      "meanXZ": [
+        215.5,
+        -2252.7
+      ],
+      "azimuth": 245.66,
+      "rangeM": 2263,
+      "parkControls": []
+    },
+    {
+      "fid": "2532",
+      "density": "Densa",
+      "areaKm2": 0.31836,
+      "minM": 3955,
+      "maxM": 4771,
+      "count": 414,
+      "samples": 508,
+      "near100M": 508,
+      "medianP95MaxM": [
+        14.3,
+        43.5,
+        58.2
+      ],
+      "meanXZ": [
+        1302.7,
+        -4092.8
+      ],
+      "azimuth": 257.85,
+      "rangeM": 4295,
+      "parkControls": []
+    },
+    {
+      "fid": "2533",
+      "density": "Densa",
+      "areaKm2": 0.15991,
+      "minM": 5888,
+      "maxM": 6244,
+      "count": 223,
+      "samples": 256,
+      "near100M": 256,
+      "medianP95MaxM": [
+        13.1,
+        36.1,
+        51.7
+      ],
+      "meanXZ": [
+        2356.5,
+        -5595.9
+      ],
+      "azimuth": 263.03,
+      "rangeM": 6072,
+      "parkControls": []
+    },
+    {
+      "fid": "2534",
+      "density": "Densa",
+      "areaKm2": 0.0407,
+      "minM": 2652,
+      "maxM": 2879,
+      "count": 58,
+      "samples": 65,
+      "near100M": 65,
+      "medianP95MaxM": [
+        14.1,
+        34.2,
+        44.1
+      ],
+      "meanXZ": [
+        -1772.7,
+        2095.6
+      ],
+      "azimuth": 100.42,
+      "rangeM": 2745,
+      "parkControls": []
+    },
+    {
+      "fid": "2535",
+      "density": "Densa",
+      "areaKm2": 0.01563,
+      "minM": 1660,
+      "maxM": 1842,
+      "count": 40,
+      "samples": 24,
+      "near100M": 24,
+      "medianP95MaxM": [
+        6.9,
+        21.3,
+        24.5
+      ],
+      "meanXZ": [
+        494.3,
+        -1697.4
+      ],
+      "azimuth": 256.43,
+      "rangeM": 1768,
+      "parkControls": []
+    },
+    {
+      "fid": "2536",
+      "density": "Densa",
+      "areaKm2": 0.01286,
+      "minM": 1351,
+      "maxM": 1485,
+      "count": 22,
+      "samples": 20,
+      "near100M": 20,
+      "medianP95MaxM": [
+        10.2,
+        27.2,
+        28.1
+      ],
+      "meanXZ": [
+        440.7,
+        -1352.5
+      ],
+      "azimuth": 258.24,
+      "rangeM": 1422,
+      "parkControls": []
+    },
+    {
+      "fid": "2537",
+      "density": "Densa",
+      "areaKm2": 0.04155,
+      "minM": 4303,
+      "maxM": 4596,
+      "count": 56,
+      "samples": 70,
+      "near100M": 70,
+      "medianP95MaxM": [
+        13.2,
+        29.8,
+        36.7
+      ],
+      "meanXZ": [
+        -2365.8,
+        3780.3
+      ],
+      "azimuth": 92.23,
+      "rangeM": 4460,
+      "parkControls": []
+    },
+    {
+      "fid": "2522",
+      "density": "Densa",
+      "areaKm2": 19.39832,
+      "minM": 216,
+      "maxM": 6520,
+      "count": 32911,
+      "samples": 31058,
+      "near100M": 30853,
+      "medianP95MaxM": [
+        12.4,
+        47.2,
+        314.1
+      ],
+      "meanXZ": [
+        -2609.7,
+        -132.8
+      ],
+      "azimuth": 153.11,
+      "rangeM": 2613,
+      "parkControls": []
+    },
+    {
+      "fid": "2523",
+      "density": "Densa",
+      "areaKm2": 0.02915,
+      "minM": 2885,
+      "maxM": 3246,
+      "count": 67,
+      "samples": 47,
+      "near100M": 47,
+      "medianP95MaxM": [
+        10.5,
+        39.8,
+        53.1
+      ],
+      "meanXZ": [
+        -977.7,
+        -2899.8
+      ],
+      "azimuth": 221.56,
+      "rangeM": 3060,
+      "parkControls": []
+    },
+    {
+      "fid": "2543",
+      "density": "Densa",
+      "areaKm2": 0.03421,
+      "minM": 784,
+      "maxM": 1000,
+      "count": 39,
+      "samples": 51,
+      "near100M": 51,
+      "medianP95MaxM": [
+        14.1,
+        30.2,
+        42.8
+      ],
+      "meanXZ": [
+        889.1,
+        61.5
+      ],
+      "azimuth": 334.15,
+      "rangeM": 891,
+      "parkControls": []
+    },
+    {
+      "fid": "2544",
+      "density": "Densa",
+      "areaKm2": 0.03729,
+      "minM": 883,
+      "maxM": 1087,
+      "count": 41,
+      "samples": 59,
+      "near100M": 59,
+      "medianP95MaxM": [
+        15.0,
+        36.9,
+        48.8
+      ],
+      "meanXZ": [
+        858.9,
+        473.4
+      ],
+      "azimuth": 359.05,
+      "rangeM": 981,
+      "parkControls": []
+    },
+    {
+      "fid": "2545",
+      "density": "Densa",
+      "areaKm2": 0.14365,
+      "minM": 2278,
+      "maxM": 2805,
+      "count": 183,
+      "samples": 229,
+      "near100M": 229,
+      "medianP95MaxM": [
+        13.2,
+        29.3,
+        43.2
+      ],
+      "meanXZ": [
+        -395.6,
+        2467.4
+      ],
+      "azimuth": 69.3,
+      "rangeM": 2499,
+      "parkControls": []
+    },
+    {
+      "fid": "2549",
+      "density": "Densa",
+      "areaKm2": 0.36501,
+      "minM": 7317,
+      "maxM": 8993,
+      "count": 329,
+      "samples": 580,
+      "near100M": 580,
+      "medianP95MaxM": [
+        16.6,
+        41.9,
+        78.0
+      ],
+      "meanXZ": [
+        -1310.1,
+        8071.0
+      ],
+      "azimuth": 69.41,
+      "rangeM": 8177,
+      "parkControls": []
+    },
+    {
+      "fid": "42505",
+      "density": "Densa",
+      "areaKm2": 0.11509,
+      "minM": 3274,
+      "maxM": 3992,
+      "count": 70,
+      "samples": 187,
+      "near100M": 187,
+      "medianP95MaxM": [
+        21.0,
+        46.5,
+        65.3
+      ],
+      "meanXZ": [
+        -3578.3,
+        744.1
+      ],
+      "azimuth": 138.45,
+      "rangeM": 3655,
+      "parkControls": []
+    },
+    {
+      "fid": "48386",
+      "density": "Densa",
+      "areaKm2": 0.29275,
+      "minM": 5987,
+      "maxM": 6515,
+      "count": 138,
+      "samples": 472,
+      "near100M": 472,
+      "medianP95MaxM": [
+        22.5,
+        52.4,
+        81.9
+      ],
+      "meanXZ": [
+        -5810.6,
+        -2305.0
+      ],
+      "azimuth": 171.83,
+      "rangeM": 6251,
+      "parkControls": []
+    },
+    {
+      "fid": "48387",
+      "density": "Densa",
+      "areaKm2": 0.00195,
+      "minM": 11950,
+      "maxM": 12010,
+      "count": 5,
+      "samples": 4,
+      "near100M": 4,
+      "medianP95MaxM": [
+        8.9,
+        15.3,
+        16.2
+      ],
+      "meanXZ": [
+        -122.1,
+        -11980.1
+      ],
+      "azimuth": 239.61,
+      "rangeM": 11981,
+      "parkControls": []
+    },
+    {
+      "fid": "48388",
+      "density": "Densa",
+      "areaKm2": 0.01972,
+      "minM": 5531,
+      "maxM": 5724,
+      "count": 13,
+      "samples": 31,
+      "near100M": 31,
+      "medianP95MaxM": [
+        16.5,
+        46.6,
+        62.2
+      ],
+      "meanXZ": [
+        -4895.4,
+        -2738.4
+      ],
+      "azimuth": 179.42,
+      "rangeM": 5609,
+      "parkControls": []
+    },
+    {
+      "fid": "48389",
+      "density": "Densa",
+      "areaKm2": 0.05115,
+      "minM": 5120,
+      "maxM": 5396,
+      "count": 11,
+      "samples": 82,
+      "near100M": 76,
+      "medianP95MaxM": [
+        49.0,
+        102.1,
+        120.3
+      ],
+      "meanXZ": [
+        -3370.3,
+        -3958.0
+      ],
+      "azimuth": 199.78,
+      "rangeM": 5199,
+      "parkControls": []
+    },
+    {
+      "fid": "48390",
+      "density": "Densa",
+      "areaKm2": 0.029,
+      "minM": 4732,
+      "maxM": 4957,
+      "count": 13,
+      "samples": 44,
+      "near100M": 44,
+      "medianP95MaxM": [
+        21.9,
+        47.4,
+        55.7
+      ],
+      "meanXZ": [
+        -4152.9,
+        -2471.4
+      ],
+      "azimuth": 180.95,
+      "rangeM": 4833,
+      "parkControls": []
+    },
+    {
+      "fid": "48391",
+      "density": "Densa",
+      "areaKm2": 0.04346,
+      "minM": 4701,
+      "maxM": 4974,
+      "count": 20,
+      "samples": 69,
+      "near100M": 69,
+      "medianP95MaxM": [
+        24.8,
+        50.5,
+        70.4
+      ],
+      "meanXZ": [
+        -4514.0,
+        -1741.8
+      ],
+      "azimuth": 171.29,
+      "rangeM": 4838,
+      "parkControls": []
+    },
+    {
+      "fid": "48392",
+      "density": "Densa",
+      "areaKm2": 0.31711,
+      "minM": 4381,
+      "maxM": 5159,
+      "count": 131,
+      "samples": 506,
+      "near100M": 506,
+      "medianP95MaxM": [
+        27.6,
+        67.7,
+        90.8
+      ],
+      "meanXZ": [
+        -3674.2,
+        -2988.5
+      ],
+      "azimuth": 189.32,
+      "rangeM": 4736,
+      "parkControls": []
+    },
+    {
+      "fid": "48393",
+      "density": "Densa",
+      "areaKm2": 0.01487,
+      "minM": 4695,
+      "maxM": 4907,
+      "count": 14,
+      "samples": 26,
+      "near100M": 26,
+      "medianP95MaxM": [
+        16.9,
+        39.0,
+        45.3
+      ],
+      "meanXZ": [
+        -3281.6,
+        -3488.9
+      ],
+      "azimuth": 196.95,
+      "rangeM": 4790,
+      "parkControls": []
+    },
+    {
+      "fid": "48394",
+      "density": "Densa",
+      "areaKm2": 0.00898,
+      "minM": 4404,
+      "maxM": 4549,
+      "count": 4,
+      "samples": 15,
+      "near100M": 15,
+      "medianP95MaxM": [
+        20.9,
+        43.0,
+        43.9
+      ],
+      "meanXZ": [
+        -4058.9,
+        -1838.7
+      ],
+      "azimuth": 174.57,
+      "rangeM": 4456,
+      "parkControls": []
+    },
+    {
+      "fid": "48395",
+      "density": "Densa",
+      "areaKm2": 0.02088,
+      "minM": 3975,
+      "maxM": 4138,
+      "count": 10,
+      "samples": 33,
+      "near100M": 33,
+      "medianP95MaxM": [
+        21.5,
+        38.7,
+        52.1
+      ],
+      "meanXZ": [
+        -3905.8,
+        -1150.1
+      ],
+      "azimuth": 166.6,
+      "rangeM": 4072,
+      "parkControls": []
+    },
+    {
+      "fid": "48396",
+      "density": "Densa",
+      "areaKm2": 0.02341,
+      "minM": 3714,
+      "maxM": 3886,
+      "count": 5,
+      "samples": 36,
+      "near100M": 36,
+      "medianP95MaxM": [
+        28.5,
+        55.7,
+        59.1
+      ],
+      "meanXZ": [
+        -3733.3,
+        -756.7
+      ],
+      "azimuth": 161.65,
+      "rangeM": 3809,
+      "parkControls": []
+    },
+    {
+      "fid": "48397",
+      "density": "Densa",
+      "areaKm2": 0.02035,
+      "minM": 3979,
+      "maxM": 4181,
+      "count": 18,
+      "samples": 31,
+      "near100M": 31,
+      "medianP95MaxM": [
+        17.5,
+        42.2,
+        47.3
+      ],
+      "meanXZ": [
+        -1941.8,
+        -3617.5
+      ],
+      "azimuth": 211.97,
+      "rangeM": 4106,
+      "parkControls": []
+    },
+    {
+      "fid": "48398",
+      "density": "Densa",
+      "areaKm2": 0.0448,
+      "minM": 3391,
+      "maxM": 3643,
+      "count": 13,
+      "samples": 72,
+      "near100M": 67,
+      "medianP95MaxM": [
+        35.7,
+        107.0,
+        123.1
+      ],
+      "meanXZ": [
+        -3410.2,
+        -867.7
+      ],
+      "azimuth": 164.47,
+      "rangeM": 3519,
+      "parkControls": []
+    },
+    {
+      "fid": "48399",
+      "density": "Densa",
+      "areaKm2": 0.09885,
+      "minM": 2449,
+      "maxM": 2956,
+      "count": 63,
+      "samples": 155,
+      "near100M": 146,
+      "medianP95MaxM": [
+        22.4,
+        104.8,
+        132.4
+      ],
+      "meanXZ": [
+        -921.9,
+        -2518.2
+      ],
+      "azimuth": 220.09,
+      "rangeM": 2682,
+      "parkControls": []
+    },
+    {
+      "fid": "48400",
+      "density": "Densa",
+      "areaKm2": 0.1068,
+      "minM": 2041,
+      "maxM": 2476,
+      "count": 74,
+      "samples": 169,
+      "near100M": 169,
+      "medianP95MaxM": [
+        20.4,
+        40.5,
+        62.2
+      ],
+      "meanXZ": [
+        -1153.5,
+        -1944.5
+      ],
+      "azimuth": 209.52,
+      "rangeM": 2261,
+      "parkControls": []
+    },
+    {
+      "fid": "48401",
+      "density": "Densa",
+      "areaKm2": 0.00639,
+      "minM": 6429,
+      "maxM": 6524,
+      "count": 3,
+      "samples": 10,
+      "near100M": 10,
+      "medianP95MaxM": [
+        20.6,
+        40.7,
+        46.3
+      ],
+      "meanXZ": [
+        2029.9,
+        -6148.8
+      ],
+      "azimuth": 258.46,
+      "rangeM": 6475,
+      "parkControls": []
+    },
+    {
+      "fid": "48402",
+      "density": "Densa",
+      "areaKm2": 0.22765,
+      "minM": 1777,
+      "maxM": 2433,
+      "count": 94,
+      "samples": 365,
+      "near100M": 365,
+      "medianP95MaxM": [
+        25.2,
+        56.8,
+        86.6
+      ],
+      "meanXZ": [
+        -298.2,
+        -2085.9
+      ],
+      "azimuth": 232.06,
+      "rangeM": 2107,
+      "parkControls": []
+    },
+    {
+      "fid": "48403",
+      "density": "Densa",
+      "areaKm2": 0.03105,
+      "minM": 4182,
+      "maxM": 4378,
+      "count": 14,
+      "samples": 50,
+      "near100M": 50,
+      "medianP95MaxM": [
+        26.1,
+        44.0,
+        48.8
+      ],
+      "meanXZ": [
+        -2896.5,
+        3156.9
+      ],
+      "azimuth": 102.73,
+      "rangeM": 4284,
+      "parkControls": []
+    },
+    {
+      "fid": "48404",
+      "density": "Densa",
+      "areaKm2": 0.01611,
+      "minM": 5412,
+      "maxM": 5578,
+      "count": 10,
+      "samples": 25,
+      "near100M": 25,
+      "medianP95MaxM": [
+        17.0,
+        30.9,
+        41.4
+      ],
+      "meanXZ": [
+        1924.8,
+        -5132.6
+      ],
+      "azimuth": 260.75,
+      "rangeM": 5482,
+      "parkControls": []
+    },
+    {
+      "fid": "48405",
+      "density": "Densa",
+      "areaKm2": 0.02395,
+      "minM": 1498,
+      "maxM": 1597,
+      "count": 3,
+      "samples": 40,
+      "near100M": 40,
+      "medianP95MaxM": [
+        32.3,
+        64.2,
+        81.9
+      ],
+      "meanXZ": [
+        -108.8,
+        -1555.3
+      ],
+      "azimuth": 236.19,
+      "rangeM": 1559,
+      "parkControls": []
+    },
+    {
+      "fid": "48406",
+      "density": "Densa",
+      "areaKm2": 0.0121,
+      "minM": 5600,
+      "maxM": 5703,
+      "count": 10,
+      "samples": 19,
+      "near100M": 19,
+      "medianP95MaxM": [
+        36.2,
+        72.3,
+        85.8
+      ],
+      "meanXZ": [
+        2091.4,
+        -5220.8
+      ],
+      "azimuth": 262.03,
+      "rangeM": 5624,
+      "parkControls": []
+    },
+    {
+      "fid": "48407",
+      "density": "Densa",
+      "areaKm2": 0.02973,
+      "minM": 4356,
+      "maxM": 4654,
+      "count": 16,
+      "samples": 46,
+      "near100M": 46,
+      "medianP95MaxM": [
+        23.7,
+        72.6,
+        84.3
+      ],
+      "meanXZ": [
+        -2752.3,
+        3605.7
+      ],
+      "azimuth": 97.55,
+      "rangeM": 4536,
+      "parkControls": []
+    },
+    {
+      "fid": "48408",
+      "density": "Densa",
+      "areaKm2": 0.05332,
+      "minM": 2368,
+      "maxM": 2553,
+      "count": 19,
+      "samples": 86,
+      "near100M": 86,
+      "medianP95MaxM": [
+        26.2,
+        45.3,
+        66.1
+      ],
+      "meanXZ": [
+        -1559.7,
+        1881.4
+      ],
+      "azimuth": 99.85,
+      "rangeM": 2444,
+      "parkControls": []
+    },
+    {
+      "fid": "48409",
+      "density": "Densa",
+      "areaKm2": 0.09593,
+      "minM": 658,
+      "maxM": 1215,
+      "count": 47,
+      "samples": 155,
+      "near100M": 155,
+      "medianP95MaxM": [
+        23.9,
+        61.5,
+        69.0
+      ],
+      "meanXZ": [
+        329.7,
+        -807.8
+      ],
+      "azimuth": 262.4,
+      "rangeM": 872,
+      "parkControls": []
+    },
+    {
+      "fid": "48410",
+      "density": "Densa",
+      "areaKm2": 0.07632,
+      "minM": 3773,
+      "maxM": 4217,
+      "count": 19,
+      "samples": 125,
+      "near100M": 125,
+      "medianP95MaxM": [
+        32.4,
+        71.8,
+        85.7
+      ],
+      "meanXZ": [
+        -2079.0,
+        3424.8
+      ],
+      "azimuth": 91.45,
+      "rangeM": 4006,
+      "parkControls": []
+    },
+    {
+      "fid": "48411",
+      "density": "Densa",
+      "areaKm2": 0.15979,
+      "minM": 103,
+      "maxM": 477,
+      "count": 0,
+      "samples": 258,
+      "near100M": 5,
+      "medianP95MaxM": [
+        284.7,
+        387.3,
+        422.7
+      ],
+      "parkControls": [
+        "B1",
+        "B2",
+        "B3",
+        "B6",
+        "B10",
+        "B12",
+        "B13",
+        "B28"
+      ]
+    },
+    {
+      "fid": "48412",
+      "density": "Densa",
+      "areaKm2": 0.04157,
+      "minM": 4175,
+      "maxM": 4405,
+      "count": 27,
+      "samples": 66,
+      "near100M": 66,
+      "medianP95MaxM": [
+        22.3,
+        59.6,
+        69.8
+      ],
+      "meanXZ": [
+        -2102.7,
+        3794.0
+      ],
+      "azimuth": 89.19,
+      "rangeM": 4338,
+      "parkControls": []
+    },
+    {
+      "fid": "48413",
+      "density": "Densa",
+      "areaKm2": 0.17593,
+      "minM": 322,
+      "maxM": 1012,
+      "count": 94,
+      "samples": 280,
+      "near100M": 280,
+      "medianP95MaxM": [
+        21.9,
+        50.5,
+        80.3
+      ],
+      "meanXZ": [
+        -54.3,
+        703.3
+      ],
+      "azimuth": 64.61,
+      "rangeM": 705,
+      "parkControls": []
+    },
+    {
+      "fid": "48414",
+      "density": "Densa",
+      "areaKm2": 0.02437,
+      "minM": 7871,
+      "maxM": 8081,
+      "count": 13,
+      "samples": 39,
+      "near100M": 39,
+      "medianP95MaxM": [
+        20.6,
+        54.1,
+        67.8
+      ],
+      "meanXZ": [
+        4225.3,
+        -6735.6
+      ],
+      "azimuth": 272.29,
+      "rangeM": 7951,
+      "parkControls": []
+    },
+    {
+      "fid": "48415",
+      "density": "Densa",
+      "areaKm2": 0.05722,
+      "minM": 4382,
+      "maxM": 4659,
+      "count": 17,
+      "samples": 93,
+      "near100M": 93,
+      "medianP95MaxM": [
+        32.2,
+        67.5,
+        80.3
+      ],
+      "meanXZ": [
+        -1766.1,
+        4140.8
+      ],
+      "azimuth": 83.29,
+      "rangeM": 4502,
+      "parkControls": []
+    },
+    {
+      "fid": "48416",
+      "density": "Densa",
+      "areaKm2": 0.02623,
+      "minM": 447,
+      "maxM": 642,
+      "count": 1,
+      "samples": 42,
+      "near100M": 42,
+      "medianP95MaxM": [
+        58.0,
+        82.7,
+        92.1
+      ],
+      "meanXZ": [
+        461.6,
+        284.6
+      ],
+      "azimuth": 1.85,
+      "rangeM": 542,
+      "parkControls": []
+    },
+    {
+      "fid": "48417",
+      "density": "Densa",
+      "areaKm2": 0.02964,
+      "minM": 923,
+      "maxM": 1226,
+      "count": 21,
+      "samples": 49,
+      "near100M": 49,
+      "medianP95MaxM": [
+        18.4,
+        49.7,
+        60.1
+      ],
+      "meanXZ": [
+        66.5,
+        1044.7
+      ],
+      "azimuth": 56.55,
+      "rangeM": 1047,
+      "parkControls": []
+    },
+    {
+      "fid": "48418",
+      "density": "Densa",
+      "areaKm2": 0.00718,
+      "minM": 971,
+      "maxM": 1079,
+      "count": 3,
+      "samples": 11,
+      "near100M": 11,
+      "medianP95MaxM": [
+        18.1,
+        30.2,
+        32.6
+      ],
+      "meanXZ": [
+        1025.1,
+        102.7
+      ],
+      "azimuth": 335.91,
+      "rangeM": 1030,
+      "parkControls": []
+    },
+    {
+      "fid": "53798",
+      "density": "Pouco densa",
+      "areaKm2": 0.03324,
+      "minM": 11593,
+      "maxM": 11902,
+      "count": 18,
+      "samples": 53,
+      "near100M": 53,
+      "medianP95MaxM": [
+        22.9,
+        43.9,
+        49.7
+      ],
+      "meanXZ": [
+        -1306.0,
+        -11626.8
+      ],
+      "azimuth": 233.79,
+      "rangeM": 11700,
+      "parkControls": []
+    },
+    {
+      "fid": "53800",
+      "density": "Pouco densa",
+      "areaKm2": 0.10052,
+      "minM": 6344,
+      "maxM": 6799,
+      "count": 70,
+      "samples": 163,
+      "near100M": 163,
+      "medianP95MaxM": [
+        21.8,
+        52.9,
+        75.6
+      ],
+      "meanXZ": [
+        4624.4,
+        4769.9
+      ],
+      "azimuth": 16.08,
+      "rangeM": 6644,
+      "parkControls": []
+    },
+    {
+      "fid": "58724",
+      "density": "Densa",
+      "areaKm2": 0.01969,
+      "minM": 16471,
+      "maxM": 16736,
+      "count": 28,
+      "samples": 32,
+      "near100M": 32,
+      "medianP95MaxM": [
+        15.9,
+        31.4,
+        33.4
+      ],
+      "meanXZ": [
+        -9341.2,
+        -13758.6
+      ],
+      "azimuth": 206.02,
+      "rangeM": 16630,
+      "parkControls": []
+    },
+    {
+      "fid": "58727",
+      "density": "Densa",
+      "areaKm2": 0.08357,
+      "minM": 9182,
+      "maxM": 9871,
+      "count": 50,
+      "samples": 135,
+      "near100M": 135,
+      "medianP95MaxM": [
+        22.5,
+        50.0,
+        78.3
+      ],
+      "meanXZ": [
+        -3151.0,
+        -8888.0
+      ],
+      "azimuth": 220.67,
+      "rangeM": 9430,
+      "parkControls": []
+    },
+    {
+      "fid": "58728",
+      "density": "Densa",
+      "areaKm2": 0.12814,
+      "minM": 9686,
+      "maxM": 10698,
+      "count": 76,
+      "samples": 206,
+      "near100M": 206,
+      "medianP95MaxM": [
+        22.5,
+        62.1,
+        93.1
+      ],
+      "meanXZ": [
+        -2625.4,
+        -9752.0
+      ],
+      "azimuth": 225.13,
+      "rangeM": 10099,
+      "parkControls": []
+    },
+    {
+      "fid": "58729",
+      "density": "Densa",
+      "areaKm2": 0.01996,
+      "minM": 5224,
+      "maxM": 5656,
+      "count": 46,
+      "samples": 31,
+      "near100M": 31,
+      "medianP95MaxM": [
+        10.9,
+        25.5,
+        31.3
+      ],
+      "meanXZ": [
+        -5394.7,
+        819.8
+      ],
+      "azimuth": 141.55,
+      "rangeM": 5457,
+      "parkControls": []
+    },
+    {
+      "fid": "58730",
+      "density": "Densa",
+      "areaKm2": 0.05108,
+      "minM": 5721,
+      "maxM": 5964,
+      "count": 13,
+      "samples": 83,
+      "near100M": 83,
+      "medianP95MaxM": [
+        26.7,
+        52.0,
+        62.1
+      ],
+      "meanXZ": [
+        2556.7,
+        -5236.7
+      ],
+      "azimuth": 266.22,
+      "rangeM": 5827,
+      "parkControls": []
+    },
+    {
+      "fid": "58731",
+      "density": "Densa",
+      "areaKm2": 0.02439,
+      "minM": 7668,
+      "maxM": 7946,
+      "count": 68,
+      "samples": 42,
+      "near100M": 42,
+      "medianP95MaxM": [
+        9.9,
+        28.0,
+        33.9
+      ],
+      "meanXZ": [
+        4101.1,
+        -6684.6
+      ],
+      "azimuth": 271.72,
+      "rangeM": 7842,
+      "parkControls": []
+    },
+    {
+      "fid": "79531",
+      "density": "Pouco densa",
+      "areaKm2": 0.04202,
+      "minM": 1408,
+      "maxM": 1897,
+      "count": 33,
+      "samples": 69,
+      "near100M": 69,
+      "medianP95MaxM": [
+        21.8,
+        50.5,
+        65.5
+      ],
+      "meanXZ": [
+        764.6,
+        1424.5
+      ],
+      "azimuth": 31.97,
+      "rangeM": 1617,
+      "parkControls": []
+    },
+    {
+      "fid": "79516",
+      "density": "Pouco densa",
+      "areaKm2": 0.03197,
+      "minM": 7401,
+      "maxM": 7702,
+      "count": 38,
+      "samples": 49,
+      "near100M": 49,
+      "medianP95MaxM": [
+        14.4,
+        32.5,
+        37.7
+      ],
+      "meanXZ": [
+        -6659.1,
+        -3654.4
+      ],
+      "azimuth": 178.95,
+      "rangeM": 7596,
+      "parkControls": []
+    },
+    {
+      "fid": "79517",
+      "density": "Pouco densa",
+      "areaKm2": 0.05835,
+      "minM": 6900,
+      "maxM": 7275,
+      "count": 68,
+      "samples": 95,
+      "near100M": 95,
+      "medianP95MaxM": [
+        15.1,
+        35.5,
+        40.5
+      ],
+      "meanXZ": [
+        -6227.1,
+        -3297.3
+      ],
+      "azimuth": 178.1,
+      "rangeM": 7046,
+      "parkControls": []
+    },
+    {
+      "fid": "79518",
+      "density": "Pouco densa",
+      "areaKm2": 0.23488,
+      "minM": 6637,
+      "maxM": 7309,
+      "count": 134,
+      "samples": 378,
+      "near100M": 378,
+      "medianP95MaxM": [
+        22.2,
+        63.4,
+        93.3
+      ],
+      "meanXZ": [
+        -6876.3,
+        -805.6
+      ],
+      "azimuth": 156.88,
+      "rangeM": 6923,
+      "parkControls": []
+    },
+    {
+      "fid": "79519",
+      "density": "Pouco densa",
+      "areaKm2": 0.04384,
+      "minM": 6117,
+      "maxM": 6458,
+      "count": 43,
+      "samples": 69,
+      "near100M": 69,
+      "medianP95MaxM": [
+        17.9,
+        38.6,
+        60.9
+      ],
+      "meanXZ": [
+        -5261.2,
+        -3501.3
+      ],
+      "azimuth": 183.84,
+      "rangeM": 6320,
+      "parkControls": []
+    },
+    {
+      "fid": "79520",
+      "density": "Pouco densa",
+      "areaKm2": 0.0167,
+      "minM": 12023,
+      "maxM": 12231,
+      "count": 12,
+      "samples": 27,
+      "near100M": 27,
+      "medianP95MaxM": [
+        19.9,
+        46.8,
+        54.4
+      ],
+      "meanXZ": [
+        178.0,
+        -12134.9
+      ],
+      "azimuth": 241.04,
+      "rangeM": 12136,
+      "parkControls": []
+    },
+    {
+      "fid": "79521",
+      "density": "Pouco densa",
+      "areaKm2": 0.01949,
+      "minM": 6368,
+      "maxM": 6578,
+      "count": 20,
+      "samples": 31,
+      "near100M": 31,
+      "medianP95MaxM": [
+        14.1,
+        32.5,
+        35.2
+      ],
+      "meanXZ": [
+        -5427.9,
+        3496.4
+      ],
+      "azimuth": 117.41,
+      "rangeM": 6457,
+      "parkControls": []
+    },
+    {
+      "fid": "79522",
+      "density": "Pouco densa",
+      "areaKm2": 0.02648,
+      "minM": 6477,
+      "maxM": 6640,
+      "count": 18,
+      "samples": 41,
+      "near100M": 41,
+      "medianP95MaxM": [
+        18.1,
+        35.8,
+        40.2
+      ],
+      "meanXZ": [
+        -5367.9,
+        3759.2
+      ],
+      "azimuth": 115.19,
+      "rangeM": 6553,
+      "parkControls": []
+    },
+    {
+      "fid": "79524",
+      "density": "Pouco densa",
+      "areaKm2": 0.01725,
+      "minM": 5401,
+      "maxM": 5546,
+      "count": 15,
+      "samples": 28,
+      "near100M": 28,
+      "medianP95MaxM": [
+        15.3,
+        32.3,
+        37.1
+      ],
+      "meanXZ": [
+        1226.8,
+        -5346.4
+      ],
+      "azimuth": 253.12,
+      "rangeM": 5485,
+      "parkControls": []
+    },
+    {
+      "fid": "79525",
+      "density": "Pouco densa",
+      "areaKm2": 0.01185,
+      "minM": 5347,
+      "maxM": 5468,
+      "count": 16,
+      "samples": 19,
+      "near100M": 19,
+      "medianP95MaxM": [
+        15.1,
+        22.8,
+        34.2
+      ],
+      "meanXZ": [
+        1451.3,
+        -5220.3
+      ],
+      "azimuth": 255.73,
+      "rangeM": 5418,
+      "parkControls": []
+    },
+    {
+      "fid": "79526",
+      "density": "Pouco densa",
+      "areaKm2": 0.01872,
+      "minM": 4344,
+      "maxM": 4565,
+      "count": 23,
+      "samples": 31,
+      "near100M": 31,
+      "medianP95MaxM": [
+        15.4,
+        32.9,
+        36.5
+      ],
+      "meanXZ": [
+        2063.8,
+        -3942.5
+      ],
+      "azimuth": 267.83,
+      "rangeM": 4450,
+      "parkControls": []
+    },
+    {
+      "fid": "79527",
+      "density": "Pouco densa",
+      "areaKm2": 0.03788,
+      "minM": 7264,
+      "maxM": 7608,
+      "count": 29,
+      "samples": 62,
+      "near100M": 62,
+      "medianP95MaxM": [
+        21.8,
+        52.2,
+        64.2
+      ],
+      "meanXZ": [
+        3605.6,
+        -6504.9
+      ],
+      "azimuth": 269.19,
+      "rangeM": 7437,
+      "parkControls": []
+    },
+    {
+      "fid": "79528",
+      "density": "Pouco densa",
+      "areaKm2": 0.01107,
+      "minM": 3407,
+      "maxM": 3532,
+      "count": 16,
+      "samples": 18,
+      "near100M": 18,
+      "medianP95MaxM": [
+        12.0,
+        26.6,
+        27.5
+      ],
+      "meanXZ": [
+        1623.7,
+        -3069.5
+      ],
+      "azimuth": 268.07,
+      "rangeM": 3472,
+      "parkControls": []
+    },
+    {
+      "fid": "79529",
+      "density": "Pouco densa",
+      "areaKm2": 0.04714,
+      "minM": 470,
+      "maxM": 734,
+      "count": 34,
+      "samples": 73,
+      "near100M": 73,
+      "medianP95MaxM": [
+        18.6,
+        43.8,
+        56.5
+      ],
+      "meanXZ": [
+        572.0,
+        -91.1
+      ],
+      "azimuth": 321.15,
+      "rangeM": 579,
+      "parkControls": []
+    },
+    {
+      "fid": "79530",
+      "density": "Pouco densa",
+      "areaKm2": 0.06786,
+      "minM": 1025,
+      "maxM": 1324,
+      "count": 59,
+      "samples": 110,
+      "near100M": 110,
+      "medianP95MaxM": [
+        17.1,
+        37.6,
+        45.8
+      ],
+      "meanXZ": [
+        1005.6,
+        -580.6
+      ],
+      "azimuth": 300.19,
+      "rangeM": 1161,
+      "parkControls": []
+    },
+    {
+      "fid": "141246",
+      "density": "Pouco densa",
+      "areaKm2": 0.02204,
+      "minM": 2794,
+      "maxM": 2985,
+      "count": 10,
+      "samples": 35,
+      "near100M": 35,
+      "medianP95MaxM": [
+        29.1,
+        59.2,
+        74.2
+      ],
+      "meanXZ": [
+        213.0,
+        -2880.2
+      ],
+      "azimuth": 244.42,
+      "rangeM": 2888,
+      "parkControls": []
+    },
+    {
+      "fid": "141247",
+      "density": "Pouco densa",
+      "areaKm2": 0.16484,
+      "minM": 4457,
+      "maxM": 4750,
+      "count": 109,
+      "samples": 264,
+      "near100M": 264,
+      "medianP95MaxM": [
+        25.0,
+        72.8,
+        92.0
+      ],
+      "meanXZ": [
+        1715.7,
+        -4254.0
+      ],
+      "azimuth": 262.16,
+      "rangeM": 4587,
+      "parkControls": []
+    },
+    {
+      "fid": "141248",
+      "density": "Pouco densa",
+      "areaKm2": 0.07518,
+      "minM": 2962,
+      "maxM": 3289,
+      "count": 60,
+      "samples": 122,
+      "near100M": 122,
+      "medianP95MaxM": [
+        21.9,
+        54.3,
+        69.9
+      ],
+      "meanXZ": [
+        -2042.2,
+        2387.7
+      ],
+      "azimuth": 100.73,
+      "rangeM": 3142,
+      "parkControls": []
+    },
+    {
+      "fid": "145102",
+      "density": "Densa",
+      "areaKm2": 0.05463,
+      "minM": 4364,
+      "maxM": 4700,
+      "count": 71,
+      "samples": 87,
+      "near100M": 87,
+      "medianP95MaxM": [
+        15.3,
+        40.2,
+        60.2
+      ],
+      "meanXZ": [
+        -4434.8,
+        -880.5
+      ],
+      "azimuth": 161.42,
+      "rangeM": 4521,
+      "parkControls": []
+    },
+    {
+      "fid": "145103",
+      "density": "Densa",
+      "areaKm2": 0.01994,
+      "minM": 5621,
+      "maxM": 5842,
+      "count": 34,
+      "samples": 32,
+      "near100M": 32,
+      "medianP95MaxM": [
+        10.5,
+        18.6,
+        20.5
+      ],
+      "meanXZ": [
+        -5446.4,
+        1828.8
+      ],
+      "azimuth": 131.63,
+      "rangeM": 5745,
+      "parkControls": []
+    },
+    {
+      "fid": "145104",
+      "density": "Densa",
+      "areaKm2": 0.0372,
+      "minM": 2637,
+      "maxM": 2869,
+      "count": 35,
+      "samples": 62,
+      "near100M": 62,
+      "medianP95MaxM": [
+        18.7,
+        62.6,
+        89.4
+      ],
+      "meanXZ": [
+        500.0,
+        -2707.7
+      ],
+      "azimuth": 250.66,
+      "rangeM": 2753,
+      "parkControls": []
+    },
+    {
+      "fid": "145105",
+      "density": "Densa",
+      "areaKm2": 0.10542,
+      "minM": 4361,
+      "maxM": 4650,
+      "count": 149,
+      "samples": 170,
+      "near100M": 170,
+      "medianP95MaxM": [
+        14.0,
+        36.9,
+        57.4
+      ],
+      "meanXZ": [
+        -2113.5,
+        3984.5
+      ],
+      "azimuth": 88.14,
+      "rangeM": 4510,
+      "parkControls": []
+    },
+    {
+      "fid": "145106",
+      "density": "Densa",
+      "areaKm2": 0.02211,
+      "minM": 2179,
+      "maxM": 2370,
+      "count": 43,
+      "samples": 35,
+      "near100M": 35,
+      "medianP95MaxM": [
+        10.7,
+        29.2,
+        36.6
+      ],
+      "meanXZ": [
+        -377.9,
+        2229.4
+      ],
+      "azimuth": 69.82,
+      "rangeM": 2261,
+      "parkControls": []
+    },
+    {
+      "fid": "151561",
+      "density": "Pouco densa",
+      "areaKm2": 0.13576,
+      "minM": 16940,
+      "maxM": 17406,
+      "count": 43,
+      "samples": 217,
+      "near100M": 185,
+      "medianP95MaxM": [
+        47.4,
+        128.7,
+        156.3
+      ],
+      "meanXZ": [
+        -434.3,
+        -17173.8
+      ],
+      "azimuth": 238.75,
+      "rangeM": 17179,
+      "parkControls": []
+    },
+    {
+      "fid": "152048",
+      "density": "Pouco densa",
+      "areaKm2": 0.04174,
+      "minM": 10379,
+      "maxM": 10740,
+      "count": 18,
+      "samples": 66,
+      "near100M": 66,
+      "medianP95MaxM": [
+        24.0,
+        68.0,
+        84.2
+      ],
+      "meanXZ": [
+        -158.3,
+        -10589.1
+      ],
+      "azimuth": 239.34,
+      "rangeM": 10590,
+      "parkControls": []
+    },
+    {
+      "fid": "152024",
+      "density": "Pouco densa",
+      "areaKm2": 0.13722,
+      "minM": 15560,
+      "maxM": 16450,
+      "count": 39,
+      "samples": 220,
+      "near100M": 188,
+      "medianP95MaxM": [
+        41.6,
+        121.1,
+        152.8
+      ],
+      "meanXZ": [
+        -7649.6,
+        -13938.5
+      ],
+      "azimuth": 211.44,
+      "rangeM": 15900,
+      "parkControls": []
+    },
+    {
+      "fid": "152025",
+      "density": "Pouco densa",
+      "areaKm2": 0.56039,
+      "minM": 14229,
+      "maxM": 15777,
+      "count": 83,
+      "samples": 892,
+      "near100M": 770,
+      "medianP95MaxM": [
+        58.0,
+        119.7,
+        161.9
+      ],
+      "meanXZ": [
+        -4170.8,
+        -14418.3
+      ],
+      "azimuth": 224.06,
+      "rangeM": 15009,
+      "parkControls": []
+    },
+    {
+      "fid": "152026",
+      "density": "Pouco densa",
+      "areaKm2": 0.15379,
+      "minM": 12832,
+      "maxM": 13727,
+      "count": 38,
+      "samples": 246,
+      "near100M": 241,
+      "medianP95MaxM": [
+        36.9,
+        85.5,
+        116.8
+      ],
+      "meanXZ": [
+        -4683.1,
+        -12392.1
+      ],
+      "azimuth": 219.49,
+      "rangeM": 13247,
+      "parkControls": []
+    },
+    {
+      "fid": "152049",
+      "density": "Pouco densa",
+      "areaKm2": 0.01856,
+      "minM": 5160,
+      "maxM": 5376,
+      "count": 21,
+      "samples": 29,
+      "near100M": 29,
+      "medianP95MaxM": [
+        12.3,
+        25.3,
+        40.8
+      ],
+      "meanXZ": [
+        -4495.6,
+        -2731.4
+      ],
+      "azimuth": 181.48,
+      "rangeM": 5260,
+      "parkControls": []
+    },
+    {
+      "fid": "152027",
+      "density": "Pouco densa",
+      "areaKm2": 0.4654,
+      "minM": 14523,
+      "maxM": 15706,
+      "count": 188,
+      "samples": 748,
+      "near100M": 742,
+      "medianP95MaxM": [
+        29.6,
+        73.2,
+        120.0
+      ],
+      "meanXZ": [
+        -1304.6,
+        -15058.1
+      ],
+      "azimuth": 235.24,
+      "rangeM": 15115,
+      "parkControls": []
+    },
+    {
+      "fid": "152028",
+      "density": "Pouco densa",
+      "areaKm2": 0.08772,
+      "minM": 8010,
+      "maxM": 8641,
+      "count": 52,
+      "samples": 137,
+      "near100M": 137,
+      "medianP95MaxM": [
+        20.9,
+        58.0,
+        64.6
+      ],
+      "meanXZ": [
+        -6689.2,
+        -5010.7
+      ],
+      "azimuth": 187.03,
+      "rangeM": 8358,
+      "parkControls": []
+    },
+    {
+      "fid": "152029",
+      "density": "Pouco densa",
+      "areaKm2": 0.09469,
+      "minM": 12756,
+      "maxM": 13557,
+      "count": 53,
+      "samples": 152,
+      "near100M": 151,
+      "medianP95MaxM": [
+        23.5,
+        62.8,
+        101.9
+      ],
+      "meanXZ": [
+        -1740.9,
+        -13103.1
+      ],
+      "azimuth": 232.63,
+      "rangeM": 13218,
+      "parkControls": []
+    },
+    {
+      "fid": "152030",
+      "density": "Pouco densa",
+      "areaKm2": 0.06391,
+      "minM": 8386,
+      "maxM": 8842,
+      "count": 22,
+      "samples": 101,
+      "near100M": 99,
+      "medianP95MaxM": [
+        27.3,
+        75.7,
+        113.2
+      ],
+      "meanXZ": [
+        -8632.9,
+        -846.2
+      ],
+      "azimuth": 155.79,
+      "rangeM": 8674,
+      "parkControls": []
+    },
+    {
+      "fid": "152031",
+      "density": "Pouco densa",
+      "areaKm2": 0.13248,
+      "minM": 10975,
+      "maxM": 11569,
+      "count": 40,
+      "samples": 208,
+      "near100M": 206,
+      "medianP95MaxM": [
+        32.8,
+        82.4,
+        110.8
+      ],
+      "meanXZ": [
+        -2493.3,
+        -11017.6
+      ],
+      "azimuth": 227.44,
+      "rangeM": 11296,
+      "parkControls": []
+    },
+    {
+      "fid": "152032",
+      "density": "Pouco densa",
+      "areaKm2": 0.08481,
+      "minM": 7121,
+      "maxM": 7880,
+      "count": 28,
+      "samples": 136,
+      "near100M": 128,
+      "medianP95MaxM": [
+        33.0,
+        107.9,
+        167.3
+      ],
+      "meanXZ": [
+        -6035.7,
+        -4309.5
+      ],
+      "azimuth": 185.72,
+      "rangeM": 7416,
+      "parkControls": []
+    },
+    {
+      "fid": "152033",
+      "density": "Pouco densa",
+      "areaKm2": 0.0617,
+      "minM": 8969,
+      "maxM": 9601,
+      "count": 51,
+      "samples": 98,
+      "near100M": 98,
+      "medianP95MaxM": [
+        19.1,
+        50.7,
+        70.3
+      ],
+      "meanXZ": [
+        -3607.6,
+        -8512.9
+      ],
+      "azimuth": 217.23,
+      "rangeM": 9246,
+      "parkControls": []
+    },
+    {
+      "fid": "152034",
+      "density": "Pouco densa",
+      "areaKm2": 0.02807,
+      "minM": 7316,
+      "maxM": 7475,
+      "count": 10,
+      "samples": 46,
+      "near100M": 46,
+      "medianP95MaxM": [
+        27.1,
+        51.0,
+        53.9
+      ],
+      "meanXZ": [
+        -6476.3,
+        -3528.1
+      ],
+      "azimuth": 178.78,
+      "rangeM": 7375,
+      "parkControls": []
+    },
+    {
+      "fid": "152035",
+      "density": "Pouco densa",
+      "areaKm2": 0.0406,
+      "minM": 12081,
+      "maxM": 12510,
+      "count": 19,
+      "samples": 64,
+      "near100M": 64,
+      "medianP95MaxM": [
+        27.3,
+        67.8,
+        91.7
+      ],
+      "meanXZ": [
+        -1352.4,
+        -12169.2
+      ],
+      "azimuth": 233.85,
+      "rangeM": 12244,
+      "parkControls": []
+    },
+    {
+      "fid": "152036",
+      "density": "Pouco densa",
+      "areaKm2": 0.0224,
+      "minM": 12617,
+      "maxM": 12826,
+      "count": 18,
+      "samples": 36,
+      "near100M": 36,
+      "medianP95MaxM": [
+        18.2,
+        43.8,
+        58.5
+      ],
+      "meanXZ": [
+        -967.2,
+        -12706.2
+      ],
+      "azimuth": 235.84,
+      "rangeM": 12743,
+      "parkControls": []
+    },
+    {
+      "fid": "152037",
+      "density": "Pouco densa",
+      "areaKm2": 0.161,
+      "minM": 8771,
+      "maxM": 9666,
+      "count": 48,
+      "samples": 258,
+      "near100M": 256,
+      "medianP95MaxM": [
+        38.5,
+        80.9,
+        111.2
+      ],
+      "meanXZ": [
+        -8937.9,
+        1852.1
+      ],
+      "azimuth": 138.49,
+      "rangeM": 9128,
+      "parkControls": []
+    },
+    {
+      "fid": "152038",
+      "density": "Pouco densa",
+      "areaKm2": 0.09408,
+      "minM": 9236,
+      "maxM": 9888,
+      "count": 39,
+      "samples": 148,
+      "near100M": 148,
+      "medianP95MaxM": [
+        29.5,
+        63.7,
+        84.8
+      ],
+      "meanXZ": [
+        -2239.2,
+        -9274.6
+      ],
+      "azimuth": 226.62,
+      "rangeM": 9541,
+      "parkControls": []
+    },
+    {
+      "fid": "152039",
+      "density": "Pouco densa",
+      "areaKm2": 0.01823,
+      "minM": 12103,
+      "maxM": 12339,
+      "count": 12,
+      "samples": 29,
+      "near100M": 29,
+      "medianP95MaxM": [
+        18.4,
+        48.0,
+        58.7
+      ],
+      "meanXZ": [
+        -529.4,
+        -12170.1
+      ],
+      "azimuth": 237.7,
+      "rangeM": 12182,
+      "parkControls": []
+    },
+    {
+      "fid": "152040",
+      "density": "Pouco densa",
+      "areaKm2": 0.10253,
+      "minM": 6365,
+      "maxM": 6764,
+      "count": 37,
+      "samples": 162,
+      "near100M": 162,
+      "medianP95MaxM": [
+        32.1,
+        67.5,
+        89.4
+      ],
+      "meanXZ": [
+        -6391.4,
+        -1532.1
+      ],
+      "azimuth": 163.68,
+      "rangeM": 6572,
+      "parkControls": []
+    },
+    {
+      "fid": "152041",
+      "density": "Pouco densa",
+      "areaKm2": 0.06867,
+      "minM": 5997,
+      "maxM": 6650,
+      "count": 32,
+      "samples": 110,
+      "near100M": 110,
+      "medianP95MaxM": [
+        28.7,
+        77.0,
+        97.1
+      ],
+      "meanXZ": [
+        -4618.2,
+        -4401.3
+      ],
+      "azimuth": 193.82,
+      "rangeM": 6380,
+      "parkControls": []
+    },
+    {
+      "fid": "152042",
+      "density": "Pouco densa",
+      "areaKm2": 0.04121,
+      "minM": 9515,
+      "maxM": 10195,
+      "count": 25,
+      "samples": 66,
+      "near100M": 66,
+      "medianP95MaxM": [
+        22.4,
+        64.2,
+        97.4
+      ],
+      "meanXZ": [
+        -1489.1,
+        -9691.7
+      ],
+      "azimuth": 231.46,
+      "rangeM": 9805,
+      "parkControls": []
+    },
+    {
+      "fid": "152043",
+      "density": "Pouco densa",
+      "areaKm2": 0.11712,
+      "minM": 8026,
+      "maxM": 8456,
+      "count": 49,
+      "samples": 188,
+      "near100M": 188,
+      "medianP95MaxM": [
+        27.9,
+        59.9,
+        81.7
+      ],
+      "meanXZ": [
+        -1977.8,
+        -8037.2
+      ],
+      "azimuth": 226.37,
+      "rangeM": 8277,
+      "parkControls": []
+    },
+    {
+      "fid": "152044",
+      "density": "Pouco densa",
+      "areaKm2": 0.01712,
+      "minM": 12070,
+      "maxM": 12269,
+      "count": 9,
+      "samples": 26,
+      "near100M": 26,
+      "medianP95MaxM": [
+        22.3,
+        59.3,
+        70.7
+      ],
+      "meanXZ": [
+        489.5,
+        -12158.6
+      ],
+      "azimuth": 242.5,
+      "rangeM": 12168,
+      "parkControls": []
+    },
+    {
+      "fid": "152045",
+      "density": "Pouco densa",
+      "areaKm2": 0.01598,
+      "minM": 5482,
+      "maxM": 5694,
+      "count": 14,
+      "samples": 25,
+      "near100M": 25,
+      "medianP95MaxM": [
+        16.8,
+        33.5,
+        40.3
+      ],
+      "meanXZ": [
+        -4546.3,
+        -3249.8
+      ],
+      "azimuth": 185.75,
+      "rangeM": 5588,
+      "parkControls": []
+    },
+    {
+      "fid": "152046",
+      "density": "Pouco densa",
+      "areaKm2": 0.01979,
+      "minM": 5941,
+      "maxM": 6150,
+      "count": 18,
+      "samples": 31,
+      "near100M": 31,
+      "medianP95MaxM": [
+        16.4,
+        34.5,
+        36.1
+      ],
+      "meanXZ": [
+        -6038.3,
+        -373.7
+      ],
+      "azimuth": 153.74,
+      "rangeM": 6050,
+      "parkControls": []
+    },
+    {
+      "fid": "152047",
+      "density": "Pouco densa",
+      "areaKm2": 0.02585,
+      "minM": 5723,
+      "maxM": 5934,
+      "count": 19,
+      "samples": 40,
+      "near100M": 40,
+      "medianP95MaxM": [
+        21.1,
+        39.7,
+        51.9
+      ],
+      "meanXZ": [
+        -5791.4,
+        -751.3
+      ],
+      "azimuth": 157.59,
+      "rangeM": 5840,
+      "parkControls": []
+    },
+    {
+      "fid": "152050",
+      "density": "Pouco densa",
+      "areaKm2": 0.07508,
+      "minM": 13308,
+      "maxM": 13629,
+      "count": 35,
+      "samples": 121,
+      "near100M": 118,
+      "medianP95MaxM": [
+        34.0,
+        89.2,
+        138.1
+      ],
+      "meanXZ": [
+        1752.5,
+        -13362.6
+      ],
+      "azimuth": 247.67,
+      "rangeM": 13477,
+      "parkControls": []
+    },
+    {
+      "fid": "152051",
+      "density": "Pouco densa",
+      "areaKm2": 0.25664,
+      "minM": 9004,
+      "maxM": 9794,
+      "count": 86,
+      "samples": 407,
+      "near100M": 404,
+      "medianP95MaxM": [
+        30.8,
+        74.0,
+        114.6
+      ],
+      "meanXZ": [
+        -523.4,
+        -9494.6
+      ],
+      "azimuth": 237.04,
+      "rangeM": 9509,
+      "parkControls": []
+    },
+    {
+      "fid": "152052",
+      "density": "Pouco densa",
+      "areaKm2": 0.06837,
+      "minM": 5725,
+      "maxM": 6033,
+      "count": 41,
+      "samples": 112,
+      "near100M": 112,
+      "medianP95MaxM": [
+        23.1,
+        49.9,
+        66.6
+      ],
+      "meanXZ": [
+        -2814.6,
+        -5144.1
+      ],
+      "azimuth": 211.51,
+      "rangeM": 5864,
+      "parkControls": []
+    },
+    {
+      "fid": "152053",
+      "density": "Pouco densa",
+      "areaKm2": 0.07423,
+      "minM": 6235,
+      "maxM": 6634,
+      "count": 34,
+      "samples": 119,
+      "near100M": 118,
+      "medianP95MaxM": [
+        34.3,
+        83.0,
+        101.2
+      ],
+      "meanXZ": [
+        -2421.5,
+        -5894.4
+      ],
+      "azimuth": 217.86,
+      "rangeM": 6372,
+      "parkControls": []
+    },
+    {
+      "fid": "152054",
+      "density": "Pouco densa",
+      "areaKm2": 0.05093,
+      "minM": 7823,
+      "maxM": 8184,
+      "count": 28,
+      "samples": 82,
+      "near100M": 82,
+      "medianP95MaxM": [
+        25.5,
+        55.2,
+        69.8
+      ],
+      "meanXZ": [
+        -7200.2,
+        3533.1
+      ],
+      "azimuth": 124.06,
+      "rangeM": 8020,
+      "parkControls": []
+    },
+    {
+      "fid": "152055",
+      "density": "Pouco densa",
+      "areaKm2": 0.04873,
+      "minM": 5380,
+      "maxM": 5745,
+      "count": 19,
+      "samples": 79,
+      "near100M": 79,
+      "medianP95MaxM": [
+        28.4,
+        64.1,
+        82.8
+      ],
+      "meanXZ": [
+        -1960.3,
+        -5226.5
+      ],
+      "azimuth": 219.63,
+      "rangeM": 5582,
+      "parkControls": []
+    },
+    {
+      "fid": "152056",
+      "density": "Pouco densa",
+      "areaKm2": 0.05217,
+      "minM": 4485,
+      "maxM": 4771,
+      "count": 26,
+      "samples": 85,
+      "near100M": 80,
+      "medianP95MaxM": [
+        29.7,
+        102.1,
+        138.8
+      ],
+      "meanXZ": [
+        -4588.7,
+        -382.7
+      ],
+      "azimuth": 154.96,
+      "rangeM": 4605,
+      "parkControls": []
+    },
+    {
+      "fid": "152057",
+      "density": "Pouco densa",
+      "areaKm2": 0.04125,
+      "minM": 5180,
+      "maxM": 5531,
+      "count": 40,
+      "samples": 67,
+      "near100M": 67,
+      "medianP95MaxM": [
+        18.6,
+        45.5,
+        51.5
+      ],
+      "meanXZ": [
+        -1412.7,
+        -5216.5
+      ],
+      "azimuth": 225.04,
+      "rangeM": 5404,
+      "parkControls": []
+    },
+    {
+      "fid": "152058",
+      "density": "Pouco densa",
+      "areaKm2": 0.13417,
+      "minM": 7411,
+      "maxM": 8097,
+      "count": 49,
+      "samples": 214,
+      "near100M": 214,
+      "medianP95MaxM": [
+        30.3,
+        71.6,
+        98.2
+      ],
+      "meanXZ": [
+        -6650.5,
+        3981.4
+      ],
+      "azimuth": 119.29,
+      "rangeM": 7751,
+      "parkControls": []
+    },
+    {
+      "fid": "152059",
+      "density": "Pouco densa",
+      "areaKm2": 0.03634,
+      "minM": 4248,
+      "maxM": 4572,
+      "count": 25,
+      "samples": 62,
+      "near100M": 62,
+      "medianP95MaxM": [
+        20.9,
+        50.1,
+        54.3
+      ],
+      "meanXZ": [
+        -4211.8,
+        1207.2
+      ],
+      "azimuth": 134.2,
+      "rangeM": 4381,
+      "parkControls": []
+    },
+    {
+      "fid": "152060",
+      "density": "Pouco densa",
+      "areaKm2": 0.5019,
+      "minM": 10251,
+      "maxM": 11611,
+      "count": 139,
+      "samples": 807,
+      "near100M": 791,
+      "medianP95MaxM": [
+        38.6,
+        88.4,
+        131.9
+      ],
+      "meanXZ": [
+        2753.6,
+        -10432.0
+      ],
+      "azimuth": 254.98,
+      "rangeM": 10789,
+      "parkControls": []
+    },
+    {
+      "fid": "152061",
+      "density": "Pouco densa",
+      "areaKm2": 0.08327,
+      "minM": 3690,
+      "maxM": 4232,
+      "count": 75,
+      "samples": 134,
+      "near100M": 134,
+      "medianP95MaxM": [
+        18.4,
+        55.0,
+        90.4
+      ],
+      "meanXZ": [
+        -953.8,
+        -3812.2
+      ],
+      "azimuth": 226.15,
+      "rangeM": 3930,
+      "parkControls": []
+    },
+    {
+      "fid": "152062",
+      "density": "Pouco densa",
+      "areaKm2": 0.0312,
+      "minM": 4066,
+      "maxM": 4449,
+      "count": 28,
+      "samples": 48,
+      "near100M": 48,
+      "medianP95MaxM": [
+        16.4,
+        55.6,
+        67.6
+      ],
+      "meanXZ": [
+        -474.1,
+        -4212.0
+      ],
+      "azimuth": 233.77,
+      "rangeM": 4239,
+      "parkControls": []
+    },
+    {
+      "fid": "152063",
+      "density": "Pouco densa",
+      "areaKm2": 0.10422,
+      "minM": 6998,
+      "maxM": 7445,
+      "count": 39,
+      "samples": 166,
+      "near100M": 151,
+      "medianP95MaxM": [
+        36.4,
+        118.8,
+        156.8
+      ],
+      "meanXZ": [
+        -5316.0,
+        4815.1
+      ],
+      "azimuth": 108.03,
+      "rangeM": 7173,
+      "parkControls": []
+    },
+    {
+      "fid": "152064",
+      "density": "Pouco densa",
+      "areaKm2": 0.03932,
+      "minM": 3699,
+      "maxM": 3963,
+      "count": 24,
+      "samples": 62,
+      "near100M": 62,
+      "medianP95MaxM": [
+        25.9,
+        71.0,
+        86.9
+      ],
+      "meanXZ": [
+        -239.2,
+        -3836.5
+      ],
+      "azimuth": 236.63,
+      "rangeM": 3844,
+      "parkControls": []
+    },
+    {
+      "fid": "152065",
+      "density": "Pouco densa",
+      "areaKm2": 0.05196,
+      "minM": 8033,
+      "maxM": 8227,
+      "count": 44,
+      "samples": 85,
+      "near100M": 85,
+      "medianP95MaxM": [
+        18.1,
+        43.9,
+        64.9
+      ],
+      "meanXZ": [
+        2102.8,
+        -7867.7
+      ],
+      "azimuth": 255.16,
+      "rangeM": 8144,
+      "parkControls": []
+    },
+    {
+      "fid": "152066",
+      "density": "Pouco densa",
+      "areaKm2": 0.07545,
+      "minM": 6101,
+      "maxM": 6558,
+      "count": 52,
+      "samples": 114,
+      "near100M": 114,
+      "medianP95MaxM": [
+        18.7,
+        48.6,
+        95.6
+      ],
+      "meanXZ": [
+        -4701.3,
+        4312.1
+      ],
+      "azimuth": 107.67,
+      "rangeM": 6379,
+      "parkControls": []
+    },
+    {
+      "fid": "152067",
+      "density": "Pouco densa",
+      "areaKm2": 0.08846,
+      "minM": 8562,
+      "maxM": 8930,
+      "count": 57,
+      "samples": 143,
+      "near100M": 142,
+      "medianP95MaxM": [
+        22.9,
+        75.8,
+        112.3
+      ],
+      "meanXZ": [
+        3060.6,
+        -8148.7
+      ],
+      "azimuth": 260.78,
+      "rangeM": 8705,
+      "parkControls": []
+    },
+    {
+      "fid": "152069",
+      "density": "Pouco densa",
+      "areaKm2": 0.06511,
+      "minM": 9899,
+      "maxM": 10326,
+      "count": 32,
+      "samples": 107,
+      "near100M": 107,
+      "medianP95MaxM": [
+        26.2,
+        62.1,
+        88.8
+      ],
+      "meanXZ": [
+        4191.5,
+        -9251.8
+      ],
+      "azimuth": 264.57,
+      "rangeM": 10157,
+      "parkControls": []
+    },
+    {
+      "fid": "152070",
+      "density": "Pouco densa",
+      "areaKm2": 0.01768,
+      "minM": 697,
+      "maxM": 956,
+      "count": 14,
+      "samples": 30,
+      "near100M": 30,
+      "medianP95MaxM": [
+        21.1,
+        40.5,
+        47.6
+      ],
+      "meanXZ": [
+        -282.5,
+        -794.3
+      ],
+      "azimuth": 220.61,
+      "rangeM": 843,
+      "parkControls": []
+    },
+    {
+      "fid": "152072",
+      "density": "Pouco densa",
+      "areaKm2": 0.01566,
+      "minM": 2112,
+      "maxM": 2331,
+      "count": 9,
+      "samples": 25,
+      "near100M": 25,
+      "medianP95MaxM": [
+        23.6,
+        59.7,
+        75.6
+      ],
+      "meanXZ": [
+        946.4,
+        -2050.2
+      ],
+      "azimuth": 264.97,
+      "rangeM": 2258,
+      "parkControls": []
+    },
+    {
+      "fid": "152073",
+      "density": "Pouco densa",
+      "areaKm2": 0.01776,
+      "minM": 1421,
+      "maxM": 1698,
+      "count": 23,
+      "samples": 28,
+      "near100M": 28,
+      "medianP95MaxM": [
+        14.2,
+        27.1,
+        31.2
+      ],
+      "meanXZ": [
+        840.1,
+        -1338.8
+      ],
+      "azimuth": 272.3,
+      "rangeM": 1581,
+      "parkControls": []
+    },
+    {
+      "fid": "152075",
+      "density": "Pouco densa",
+      "areaKm2": 0.0679,
+      "minM": 1266,
+      "maxM": 2011,
+      "count": 28,
+      "samples": 111,
+      "near100M": 111,
+      "medianP95MaxM": [
+        31.7,
+        69.7,
+        87.1
+      ],
+      "meanXZ": [
+        -371.9,
+        1635.5
+      ],
+      "azimuth": 73.01,
+      "rangeM": 1677,
+      "parkControls": []
+    },
+    {
+      "fid": "152077",
+      "density": "Pouco densa",
+      "areaKm2": 0.01773,
+      "minM": 7054,
+      "maxM": 7261,
+      "count": 12,
+      "samples": 28,
+      "near100M": 28,
+      "medianP95MaxM": [
+        21.5,
+        55.3,
+        60.1
+      ],
+      "meanXZ": [
+        4099.8,
+        -5918.2
+      ],
+      "azimuth": 274.91,
+      "rangeM": 7200,
+      "parkControls": []
+    },
+    {
+      "fid": "152078",
+      "density": "Pouco densa",
+      "areaKm2": 0.06092,
+      "minM": 2482,
+      "maxM": 2804,
+      "count": 36,
+      "samples": 98,
+      "near100M": 98,
+      "medianP95MaxM": [
+        22.4,
+        55.6,
+        71.4
+      ],
+      "meanXZ": [
+        1834.0,
+        -1951.2
+      ],
+      "azimuth": 283.42,
+      "rangeM": 2678,
+      "parkControls": []
+    },
+    {
+      "fid": "152081",
+      "density": "Pouco densa",
+      "areaKm2": 0.04835,
+      "minM": 1472,
+      "maxM": 1901,
+      "count": 39,
+      "samples": 80,
+      "near100M": 80,
+      "medianP95MaxM": [
+        21.2,
+        76.2,
+        93.1
+      ],
+      "meanXZ": [
+        325.5,
+        1614.3
+      ],
+      "azimuth": 48.79,
+      "rangeM": 1647,
+      "parkControls": []
+    },
+    {
+      "fid": "152083",
+      "density": "Pouco densa",
+      "areaKm2": 0.05243,
+      "minM": 2522,
+      "maxM": 3368,
+      "count": 33,
+      "samples": 86,
+      "near100M": 86,
+      "medianP95MaxM": [
+        21.4,
+        54.1,
+        79.7
+      ],
+      "meanXZ": [
+        215.2,
+        3022.8
+      ],
+      "azimuth": 56.12,
+      "rangeM": 3030,
+      "parkControls": []
+    },
+    {
+      "fid": "152086",
+      "density": "Pouco densa",
+      "areaKm2": 0.10894,
+      "minM": 3381,
+      "maxM": 4000,
+      "count": 50,
+      "samples": 174,
+      "near100M": 174,
+      "medianP95MaxM": [
+        26.0,
+        61.6,
+        70.7
+      ],
+      "meanXZ": [
+        3324.9,
+        -1585.3
+      ],
+      "azimuth": 304.7,
+      "rangeM": 3683,
+      "parkControls": []
+    },
+    {
+      "fid": "152105",
+      "density": "Pouco densa",
+      "areaKm2": 0.20471,
+      "minM": 10609,
+      "maxM": 11744,
+      "count": 78,
+      "samples": 331,
+      "near100M": 323,
+      "medianP95MaxM": [
+        31.2,
+        76.9,
+        139.2
+      ],
+      "meanXZ": [
+        943.6,
+        11271.8
+      ],
+      "azimuth": 55.41,
+      "rangeM": 11311,
+      "parkControls": []
+    },
+    {
+      "fid": "152088",
+      "density": "Pouco densa",
+      "areaKm2": 0.24087,
+      "minM": 4867,
+      "maxM": 6426,
+      "count": 112,
+      "samples": 382,
+      "near100M": 378,
+      "medianP95MaxM": [
+        26.6,
+        68.1,
+        122.3
+      ],
+      "meanXZ": [
+        4645.7,
+        -3260.5
+      ],
+      "azimuth": 295.13,
+      "rangeM": 5676,
+      "parkControls": []
+    },
+    {
+      "fid": "152089",
+      "density": "Pouco densa",
+      "areaKm2": 0.05181,
+      "minM": 2651,
+      "maxM": 3147,
+      "count": 20,
+      "samples": 82,
+      "near100M": 82,
+      "medianP95MaxM": [
+        27.8,
+        61.5,
+        69.3
+      ],
+      "meanXZ": [
+        2961.3,
+        -8.0
+      ],
+      "azimuth": 330.04,
+      "rangeM": 2961,
+      "parkControls": []
+    },
+    {
+      "fid": "152091",
+      "density": "Pouco densa",
+      "areaKm2": 0.12372,
+      "minM": 2782,
+      "maxM": 3676,
+      "count": 75,
+      "samples": 199,
+      "near100M": 199,
+      "medianP95MaxM": [
+        21.3,
+        49.4,
+        64.2
+      ],
+      "meanXZ": [
+        1692.8,
+        2710.0
+      ],
+      "azimuth": 28.2,
+      "rangeM": 3195,
+      "parkControls": []
+    },
+    {
+      "fid": "152092",
+      "density": "Pouco densa",
+      "areaKm2": 0.10995,
+      "minM": 3871,
+      "maxM": 4471,
+      "count": 33,
+      "samples": 172,
+      "near100M": 168,
+      "medianP95MaxM": [
+        36.2,
+        84.4,
+        108.1
+      ],
+      "meanXZ": [
+        3979.3,
+        -1286.4
+      ],
+      "azimuth": 312.28,
+      "rangeM": 4182,
+      "parkControls": []
+    },
+    {
+      "fid": "152093",
+      "density": "Pouco densa",
+      "areaKm2": 0.23048,
+      "minM": 2267,
+      "maxM": 3624,
+      "count": 103,
+      "samples": 373,
+      "near100M": 366,
+      "medianP95MaxM": [
+        28.2,
+        79.7,
+        120.6
+      ],
+      "meanXZ": [
+        2836.4,
+        742.2
+      ],
+      "azimuth": 344.86,
+      "rangeM": 2932,
+      "parkControls": []
+    },
+    {
+      "fid": "152094",
+      "density": "Pouco densa",
+      "areaKm2": 0.04214,
+      "minM": 3362,
+      "maxM": 3778,
+      "count": 28,
+      "samples": 64,
+      "near100M": 64,
+      "medianP95MaxM": [
+        24.3,
+        55.6,
+        74.3
+      ],
+      "meanXZ": [
+        3482.4,
+        -71.4
+      ],
+      "azimuth": 329.02,
+      "rangeM": 3483,
+      "parkControls": []
+    },
+    {
+      "fid": "152095",
+      "density": "Pouco densa",
+      "areaKm2": 0.1404,
+      "minM": 3875,
+      "maxM": 4435,
+      "count": 52,
+      "samples": 224,
+      "near100M": 224,
+      "medianP95MaxM": [
+        34.5,
+        77.7,
+        95.5
+      ],
+      "meanXZ": [
+        4200.8,
+        -56.9
+      ],
+      "azimuth": 329.42,
+      "rangeM": 4201,
+      "parkControls": []
+    },
+    {
+      "fid": "152097",
+      "density": "Pouco densa",
+      "areaKm2": 0.09322,
+      "minM": 3902,
+      "maxM": 4503,
+      "count": 59,
+      "samples": 146,
+      "near100M": 146,
+      "medianP95MaxM": [
+        21.4,
+        53.9,
+        62.6
+      ],
+      "meanXZ": [
+        3192.8,
+        2632.5
+      ],
+      "azimuth": 9.7,
+      "rangeM": 4138,
+      "parkControls": []
+    },
+    {
+      "fid": "152098",
+      "density": "Pouco densa",
+      "areaKm2": 0.14922,
+      "minM": 7091,
+      "maxM": 7874,
+      "count": 53,
+      "samples": 239,
+      "near100M": 220,
+      "medianP95MaxM": [
+        39.3,
+        106.5,
+        144.8
+      ],
+      "meanXZ": [
+        1554.5,
+        7336.2
+      ],
+      "azimuth": 48.23,
+      "rangeM": 7499,
+      "parkControls": []
+    },
+    {
+      "fid": "152099",
+      "density": "Pouco densa",
+      "areaKm2": 0.03856,
+      "minM": 5400,
+      "maxM": 5743,
+      "count": 34,
+      "samples": 62,
+      "near100M": 62,
+      "medianP95MaxM": [
+        20.0,
+        45.2,
+        60.2
+      ],
+      "meanXZ": [
+        3885.7,
+        3963.0
+      ],
+      "azimuth": 15.76,
+      "rangeM": 5550,
+      "parkControls": []
+    },
+    {
+      "fid": "152100",
+      "density": "Pouco densa",
+      "areaKm2": 0.09503,
+      "minM": 10374,
+      "maxM": 11076,
+      "count": 34,
+      "samples": 151,
+      "near100M": 148,
+      "medianP95MaxM": [
+        29.0,
+        86.5,
+        116.6
+      ],
+      "meanXZ": [
+        9209.6,
+        -5445.9
+      ],
+      "azimuth": 299.6,
+      "rangeM": 10699,
+      "parkControls": []
+    },
+    {
+      "fid": "152104",
+      "density": "Pouco densa",
+      "areaKm2": 0.17314,
+      "minM": 6721,
+      "maxM": 7469,
+      "count": 87,
+      "samples": 277,
+      "near100M": 277,
+      "medianP95MaxM": [
+        26.7,
+        63.5,
+        88.2
+      ],
+      "meanXZ": [
+        3942.4,
+        5831.9
+      ],
+      "azimuth": 26.14,
+      "rangeM": 7039,
+      "parkControls": []
+    },
+    {
+      "fid": "152106",
+      "density": "Pouco densa",
+      "areaKm2": 0.05889,
+      "minM": 6492,
+      "maxM": 6868,
+      "count": 29,
+      "samples": 95,
+      "near100M": 95,
+      "medianP95MaxM": [
+        28.4,
+        71.4,
+        81.1
+      ],
+      "meanXZ": [
+        5788.2,
+        3342.5
+      ],
+      "azimuth": 0.2,
+      "rangeM": 6684,
+      "parkControls": []
+    },
+    {
+      "fid": "188680",
+      "density": "Pouco densa",
+      "areaKm2": 0.00954,
+      "minM": 5376,
+      "maxM": 5505,
+      "count": 4,
+      "samples": 15,
+      "near100M": 15,
+      "medianP95MaxM": [
+        24.5,
+        55.1,
+        64.0
+      ],
+      "meanXZ": [
+        -4665.5,
+        -2797.1
+      ],
+      "azimuth": 181.14,
+      "rangeM": 5440,
+      "parkControls": []
+    },
+    {
+      "fid": "188681",
+      "density": "Pouco densa",
+      "areaKm2": 0.03444,
+      "minM": 5180,
+      "maxM": 5478,
+      "count": 18,
+      "samples": 54,
+      "near100M": 54,
+      "medianP95MaxM": [
+        23.3,
+        53.4,
+        62.9
+      ],
+      "meanXZ": [
+        -4450.1,
+        -2939.1
+      ],
+      "azimuth": 183.64,
+      "rangeM": 5333,
+      "parkControls": []
+    },
+    {
+      "fid": "188683",
+      "density": "Pouco densa",
+      "areaKm2": 0.01329,
+      "minM": 1839,
+      "maxM": 1986,
+      "count": 3,
+      "samples": 21,
+      "near100M": 21,
+      "medianP95MaxM": [
+        28.4,
+        56.9,
+        69.0
+      ],
+      "meanXZ": [
+        -401.1,
+        1853.9
+      ],
+      "azimuth": 72.4,
+      "rangeM": 1897,
+      "parkControls": []
+    },
+    {
+      "fid": "188684",
+      "density": "Pouco densa",
+      "areaKm2": 0.00419,
+      "minM": 7022,
+      "maxM": 7154,
+      "count": 1,
+      "samples": 7,
+      "near100M": 7,
+      "medianP95MaxM": [
+        27.2,
+        44.4,
+        45.7
+      ],
+      "meanXZ": [
+        4036.6,
+        -5807.8
+      ],
+      "azimuth": 274.99,
+      "rangeM": 7073,
+      "parkControls": []
+    },
+    {
+      "fid": "188685",
+      "density": "Pouco densa",
+      "areaKm2": 0.03799,
+      "minM": 1231,
+      "maxM": 1613,
+      "count": 15,
+      "samples": 60,
+      "near100M": 57,
+      "medianP95MaxM": [
+        35.9,
+        96.4,
+        106.3
+      ],
+      "meanXZ": [
+        1332.3,
+        -573.0
+      ],
+      "azimuth": 306.92,
+      "rangeM": 1450,
+      "parkControls": []
+    },
+    {
+      "fid": "188687",
+      "density": "Pouco densa",
+      "areaKm2": 0.00479,
+      "minM": 1842,
+      "maxM": 1940,
+      "count": 2,
+      "samples": 8,
+      "near100M": 8,
+      "medianP95MaxM": [
+        29.7,
+        51.8,
+        51.9
+      ],
+      "meanXZ": [
+        688.5,
+        1778.4
+      ],
+      "azimuth": 39.03,
+      "rangeM": 1907,
+      "parkControls": []
+    }
+  ]
+}

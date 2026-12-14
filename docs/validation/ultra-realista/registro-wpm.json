@@ -1,0 +1,30 @@
+{
+  "CBERS_4A_WPM_20240212_211_148_L4": {
+    "fit": 46,
+    "check": 45,
+    "discarded": 26,
+    "addEN": [
+      5.167,
+      7.633
+    ],
+    "heldOutMedianP95MaxM": [
+      1.494,
+      3.268,
+      3.894
+    ]
+  },
+  "CBERS_4A_WPM_20250113_212_148_L4": {
+    "fit": 9,
+    "check": 10,
+    "discarded": 4,
+    "addEN": [
+      -0.326,
+      -3.613
+    ],
+    "heldOutMedianP95MaxM": [
+      1.62,
+      2.882,
+      3.144
+    ]
+  }
+}

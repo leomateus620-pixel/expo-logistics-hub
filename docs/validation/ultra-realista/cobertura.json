@@ -1,0 +1,5519 @@
+{
+  "manifest": "manifest.a779d9f9bfc74a4f.json",
+  "geodesy": {
+    "origin": [
+      -54.4788531169971,
+      -27.8449510143584
+    ],
+    "axes": [
+      [
+        -0.49705757928138294,
+        0.8677175593929927
+      ],
+      [
+        0.8677175593929926,
+        0.497057579281383
+      ]
+    ],
+    "plan": [
+      [
+        13.396363636363638,
+        26.727272861445783
+      ],
+      [
+        -48.872727272727275,
+        26.40000013253012
+      ],
+      [
+        13.396363636363638,
+        -11.672727331325301
+      ]
+    ],
+    "scale": 0.15,
+    "scales": [
+      0.149826,
+      0.149013,
+      0.1469966
+    ],
+    "residualM": [
+      2.338,
+      0.911,
+      3.051
+    ],
+    "controls": [
+      {
+        "code": "B1",
+        "feature": "01395927-79c2-45e6-84dd-314ad344c585",
+        "source": "Google Open Buildings",
+        "planXZ": [
+          -127.05,
+          102.47
+        ],
+        "referenceXZ": [
+          -129.04,
+          96.0
+        ],
+        "delta": 6.77,
+        "iou": 0.54,
+        "areaRatio": 1.08,
+        "az": 111.3
+      },
+      {
+        "code": "B2",
+        "feature": "d5d964b4-65fc-4718-8ca7-7b4820536727",
+        "source": "Google Open Buildings",
+        "planXZ": [
+          -118.11,
+          142.33
+        ],
+        "referenceXZ": [
+          -121.14,
+          135.56
+        ],
+        "delta": 7.41,
+        "iou": 0.59,
+        "areaRatio": 1.09,
+        "az": 99.9
+      },
+      {
+        "code": "B3",
+        "feature": "7352965e-83f6-4619-b584-dcf8717a45dc",
+        "source": "Google Open Buildings",
+        "planXZ": [
+          -55.35,
+          142.98
+        ],
+        "referenceXZ": [
+          -56.78,
+          137.02
+        ],
+        "delta": 6.13,
+        "iou": 0.7,
+        "areaRatio": 1.1,
+        "az": 81.4
+      },
+      {
+        "code": "B6",
+        "feature": "5bb1e315-a41f-454d-b626-b14026fdc444",
+        "source": "Google Open Buildings",
+        "planXZ": [
+          31.27,
+          140.65
+        ],
+        "referenceXZ": [
+          35.16,
+          133.88
+        ],
+        "delta": 7.81,
+        "iou": 0.599,
+        "areaRatio": 1.24,
+        "az": 47.7
+      },
+      {
+        "code": "B10",
+        "feature": "208955ef-8901-408e-896b-807286b91c55",
+        "source": "Google Open Buildings",
+        "planXZ": [
+          -175.85,
+          -95.93
+        ],
+        "referenceXZ": [
+          -176.53,
+          -106.56
+        ],
+        "delta": 10.65,
+        "iou": 0.277,
+        "areaRatio": 1.12,
+        "az": 178.8
+      },
+      {
+        "code": "B12",
+        "feature": "f83a097f-1d2d-422e-a688-12dac87de0e2",
+        "source": "Google Open Buildings",
+        "planXZ": [
+          100.08,
+          101.8
+        ],
+        "referenceXZ": [
+          109.72,
+          97.61
+        ],
+        "delta": 10.51,
+        "iou": 0.17,
+        "areaRatio": 1.63,
+        "az": 15.7
+      },
+      {
+        "code": "B13",
+        "feature": "ba6d8363-ccd7-41db-9965-b876343c1f86",
+        "source": "Google Open Buildings",
+        "planXZ": [
+          103.94,
+          87.12
+        ],
+        "referenceXZ": [
+          109.7,
+          80.96
+        ],
+        "delta": 8.43,
+        "iou": 0.307,
+        "areaRatio": 1.17,
+        "az": 10.2
+      },
+      {
+        "code": "B28",
+        "feature": "d00856a6-30f1-4463-8fc0-dbf17c629ef0",
+        "source": "Microsoft ML Buildings",
+        "planXZ": [
+          -34.91,
+          -65.45
+        ],
+        "referenceXZ": [
+          -36.61,
+          -75.11
+        ],
+        "delta": 9.8,
+        "iou": 0.097,
+        "areaRatio": 0.68,
+        "az": 212.1
+      }
+    ],
+    "centroidGapM": {
+      "n": 8,
+      "median": 8.12,
+      "p95": 10.601,
+      "max": 10.65
+    }
+  },
+  "seamsM": {
+    "n": 12089,
+    "median": 0.0,
+    "p95": 0.0,
+    "max": 0.0
+  },
+  "blocks": [
+    {
+      "tile": [
+        0,
+        0,
+        0
+      ],
+      "x": -1152,
+      "z": -1152,
+      "width": 576,
+      "resolution": 18,
+      "roofs": 398,
+      "trees": 1644,
+      "heightSources": [
+        0,
+        0,
+        292,
+        106
+      ],
+      "structures": [
+        108,
+        0
+      ],
+      "minY": -71.62,
+      "maxY": -2.44
+    },
+    {
+      "tile": [
+        0,
+        0,
+        1
+      ],
+      "x": -576,
+      "z": -1152,
+      "width": 576,
+      "resolution": 18,
+      "roofs": 586,
+      "trees": 1737,
+      "heightSources": [
+        0,
+        0,
+        445,
+        141
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -39.88,
+      "maxY": -0.56
+    },
+    {
+      "tile": [
+        0,
+        0,
+        2
+      ],
+      "x": 0,
+      "z": -1152,
+      "width": 576,
+      "resolution": 18,
+      "roofs": 224,
+      "trees": 872,
+      "heightSources": [
+        0,
+        0,
+        167,
+        57
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -45.0,
+      "maxY": -1.31
+    },
+    {
+      "tile": [
+        0,
+        0,
+        3
+      ],
+      "x": 576,
+      "z": -1152,
+      "width": 576,
+      "resolution": 18,
+      "roofs": 33,
+      "trees": 1930,
+      "heightSources": [
+        0,
+        0,
+        22,
+        11
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -51.12,
+      "maxY": -6.69
+    },
+    {
+      "tile": [
+        0,
+        1,
+        0
+      ],
+      "x": -1152,
+      "z": -576,
+      "width": 576,
+      "resolution": 18,
+      "roofs": 489,
+      "trees": 2373,
+      "heightSources": [
+        0,
+        0,
+        369,
+        120
+      ],
+      "structures": [
+        270,
+        0
+      ],
+      "minY": -61.62,
+      "maxY": 0.0
+    },
+    {
+      "tile": [
+        0,
+        1,
+        1
+      ],
+      "x": -576,
+      "z": -576,
+      "width": 576,
+      "resolution": 18,
+      "roofs": 108,
+      "trees": 2486,
+      "heightSources": [
+        0,
+        0,
+        72,
+        36
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -3.12,
+      "maxY": 0.0
+    },
+    {
+      "tile": [
+        0,
+        1,
+        2
+      ],
+      "x": 0,
+      "z": -576,
+      "width": 576,
+      "resolution": 18,
+      "roofs": 69,
+      "trees": 969,
+      "heightSources": [
+        0,
+        0,
+        58,
+        11
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -6.69,
+      "maxY": 0.0
+    },
+    {
+      "tile": [
+        0,
+        1,
+        3
+      ],
+      "x": 576,
+      "z": -576,
+      "width": 576,
+      "resolution": 18,
+      "roofs": 63,
+      "trees": 2472,
+      "heightSources": [
+        0,
+        0,
+        37,
+        26
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -40.0,
+      "maxY": -0.25
+    },
+    {
+      "tile": [
+        0,
+        2,
+        0
+      ],
+      "x": -1152,
+      "z": 0,
+      "width": 576,
+      "resolution": 18,
+      "roofs": 568,
+      "trees": 810,
+      "heightSources": [
+        0,
+        0,
+        450,
+        118
+      ],
+      "structures": [
+        576,
+        0
+      ],
+      "minY": -41.38,
+      "maxY": -0.06
+    },
+    {
+      "tile": [
+        0,
+        2,
+        1
+      ],
+      "x": -576,
+      "z": 0,
+      "width": 576,
+      "resolution": 18,
+      "roofs": 203,
+      "trees": 680,
+      "heightSources": [
+        0,
+        0,
+        158,
+        45
+      ],
+      "structures": [
+        630,
+        0
+      ],
+      "minY": -2.12,
+      "maxY": 0.88
+    },
+    {
+      "tile": [
+        0,
+        2,
+        2
+      ],
+      "x": 0,
+      "z": 0,
+      "width": 576,
+      "resolution": 18,
+      "roofs": 16,
+      "trees": 1449,
+      "heightSources": [
+        0,
+        0,
+        11,
+        5
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -6.12,
+      "maxY": 0.75
+    },
+    {
+      "tile": [
+        0,
+        2,
+        3
+      ],
+      "x": 576,
+      "z": 0,
+      "width": 576,
+      "resolution": 18,
+      "roofs": 91,
+      "trees": 2641,
+      "heightSources": [
+        0,
+        0,
+        49,
+        42
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -29.38,
+      "maxY": 1.5
+    },
+    {
+      "tile": [
+        0,
+        3,
+        0
+      ],
+      "x": -1152,
+      "z": 576,
+      "width": 576,
+      "resolution": 18,
+      "roofs": 587,
+      "trees": 629,
+      "heightSources": [
+        0,
+        0,
+        456,
+        131
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -29.44,
+      "maxY": 4.75
+    },
+    {
+      "tile": [
+        0,
+        3,
+        1
+      ],
+      "x": -576,
+      "z": 576,
+      "width": 576,
+      "resolution": 18,
+      "roofs": 119,
+      "trees": 1843,
+      "heightSources": [
+        0,
+        0,
+        84,
+        35
+      ],
+      "structures": [
+        522,
+        0
+      ],
+      "minY": -2.38,
+      "maxY": 7.31
+    },
+    {
+      "tile": [
+        0,
+        3,
+        2
+      ],
+      "x": 0,
+      "z": 576,
+      "width": 576,
+      "resolution": 18,
+      "roofs": 77,
+      "trees": 1760,
+      "heightSources": [
+        0,
+        0,
+        40,
+        37
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -17.38,
+      "maxY": 11.44
+    },
+    {
+      "tile": [
+        0,
+        3,
+        3
+      ],
+      "x": 576,
+      "z": 576,
+      "width": 576,
+      "resolution": 18,
+      "roofs": 23,
+      "trees": 830,
+      "heightSources": [
+        0,
+        0,
+        14,
+        9
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -15.12,
+      "maxY": 23.44
+    },
+    {
+      "tile": [
+        1,
+        0,
+        0
+      ],
+      "x": -2304,
+      "z": -2304,
+      "width": 1152,
+      "resolution": 36,
+      "roofs": 2397,
+      "trees": 1166,
+      "heightSources": [
+        0,
+        2,
+        1865,
+        530
+      ],
+      "structures": [
+        354,
+        0
+      ],
+      "minY": -89.19,
+      "maxY": -16.44
+    },
+    {
+      "tile": [
+        1,
+        0,
+        1
+      ],
+      "x": -1152,
+      "z": -2304,
+      "width": 1152,
+      "resolution": 36,
+      "roofs": 1166,
+      "trees": 2870,
+      "heightSources": [
+        0,
+        0,
+        879,
+        287
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -72.88,
+      "maxY": -9.44
+    },
+    {
+      "tile": [
+        1,
+        0,
+        2
+      ],
+      "x": 0,
+      "z": -2304,
+      "width": 1152,
+      "resolution": 36,
+      "roofs": 316,
+      "trees": 2945,
+      "heightSources": [
+        0,
+        0,
+        202,
+        114
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -65.38,
+      "maxY": -10.5
+    },
+    {
+      "tile": [
+        1,
+        0,
+        3
+      ],
+      "x": 1152,
+      "z": -2304,
+      "width": 1152,
+      "resolution": 36,
+      "roofs": 44,
+      "trees": 698,
+      "heightSources": [
+        0,
+        0,
+        18,
+        26
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -64.25,
+      "maxY": -5.75
+    },
+    {
+      "tile": [
+        1,
+        1,
+        0
+      ],
+      "x": -2304,
+      "z": -1152,
+      "width": 1152,
+      "resolution": 36,
+      "roofs": 2075,
+      "trees": 2437,
+      "heightSources": [
+        0,
+        0,
+        1635,
+        440
+      ],
+      "structures": [
+        432,
+        0
+      ],
+      "minY": -71.62,
+      "maxY": -7.69
+    },
+    {
+      "tile": [
+        1,
+        1,
+        3
+      ],
+      "x": 1152,
+      "z": -1152,
+      "width": 1152,
+      "resolution": 36,
+      "roofs": 14,
+      "trees": 1603,
+      "heightSources": [
+        0,
+        0,
+        8,
+        6
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -55.25,
+      "maxY": -3.38
+    },
+    {
+      "tile": [
+        1,
+        2,
+        0
+      ],
+      "x": -2304,
+      "z": 0,
+      "width": 1152,
+      "resolution": 36,
+      "roofs": 1579,
+      "trees": 3953,
+      "heightSources": [
+        0,
+        0,
+        1180,
+        399
+      ],
+      "structures": [
+        378,
+        0
+      ],
+      "minY": -58.69,
+      "maxY": -3.5
+    },
+    {
+      "tile": [
+        1,
+        2,
+        3
+      ],
+      "x": 1152,
+      "z": 0,
+      "width": 1152,
+      "resolution": 36,
+      "roofs": 53,
+      "trees": 4325,
+      "heightSources": [
+        0,
+        0,
+        26,
+        27
+      ],
+      "structures": [
+        0,
+        300
+      ],
+      "minY": -27.75,
+      "maxY": 25.56
+    },
+    {
+      "tile": [
+        1,
+        3,
+        0
+      ],
+      "x": -2304,
+      "z": 1152,
+      "width": 1152,
+      "resolution": 36,
+      "roofs": 1298,
+      "trees": 1306,
+      "heightSources": [
+        0,
+        0,
+        1006,
+        292
+      ],
+      "structures": [
+        54,
+        0
+      ],
+      "minY": -48.56,
+      "maxY": 8.12
+    },
+    {
+      "tile": [
+        1,
+        3,
+        1
+      ],
+      "x": -1152,
+      "z": 1152,
+      "width": 1152,
+      "resolution": 36,
+      "roofs": 226,
+      "trees": 3350,
+      "heightSources": [
+        0,
+        0,
+        158,
+        68
+      ],
+      "structures": [
+        0,
+        240
+      ],
+      "minY": -43.69,
+      "maxY": 26.69
+    },
+    {
+      "tile": [
+        1,
+        3,
+        2
+      ],
+      "x": 0,
+      "z": 1152,
+      "width": 1152,
+      "resolution": 36,
+      "roofs": 128,
+      "trees": 1938,
+      "heightSources": [
+        0,
+        0,
+        84,
+        44
+      ],
+      "structures": [
+        0,
+        240
+      ],
+      "minY": -8.75,
+      "maxY": 47.25
+    },
+    {
+      "tile": [
+        1,
+        3,
+        3
+      ],
+      "x": 1152,
+      "z": 1152,
+      "width": 1152,
+      "resolution": 36,
+      "roofs": 8,
+      "trees": 786,
+      "heightSources": [
+        0,
+        0,
+        4,
+        4
+      ],
+      "structures": [
+        0,
+        60
+      ],
+      "minY": -13.19,
+      "maxY": 46.19
+    },
+    {
+      "tile": [
+        2,
+        0,
+        0
+      ],
+      "x": -4608,
+      "z": -4608,
+      "width": 2304,
+      "resolution": 72,
+      "roofs": 3291,
+      "trees": 2620,
+      "heightSources": [
+        0,
+        0,
+        2345,
+        946
+      ],
+      "structures": [
+        744,
+        0
+      ],
+      "minY": -110.38,
+      "maxY": -37.5
+    },
+    {
+      "tile": [
+        2,
+        0,
+        1
+      ],
+      "x": -2304,
+      "z": -4608,
+      "width": 2304,
+      "resolution": 72,
+      "roofs": 3267,
+      "trees": 7231,
+      "heightSources": [
+        0,
+        0,
+        2473,
+        794
+      ],
+      "structures": [
+        216,
+        0
+      ],
+      "minY": -114.19,
+      "maxY": -9.44
+    },
+    {
+      "tile": [
+        2,
+        0,
+        2
+      ],
+      "x": 0,
+      "z": -4608,
+      "width": 2304,
+      "resolution": 72,
+      "roofs": 1389,
+      "trees": 3231,
+      "heightSources": [
+        0,
+        0,
+        923,
+        466
+      ],
+      "structures": [
+        42,
+        0
+      ],
+      "minY": -101.5,
+      "maxY": -13.31
+    },
+    {
+      "tile": [
+        2,
+        0,
+        3
+      ],
+      "x": 2304,
+      "z": -4608,
+      "width": 2304,
+      "resolution": 72,
+      "roofs": 135,
+      "trees": 1919,
+      "heightSources": [
+        0,
+        0,
+        54,
+        81
+      ],
+      "structures": [
+        0,
+        240
+      ],
+      "minY": -110.38,
+      "maxY": -21.88
+    },
+    {
+      "tile": [
+        2,
+        1,
+        0
+      ],
+      "x": -4608,
+      "z": -2304,
+      "width": 2304,
+      "resolution": 72,
+      "roofs": 5432,
+      "trees": 4635,
+      "heightSources": [
+        0,
+        0,
+        3990,
+        1442
+      ],
+      "structures": [
+        594,
+        1140
+      ],
+      "minY": -101.56,
+      "maxY": -7.44
+    },
+    {
+      "tile": [
+        2,
+        1,
+        3
+      ],
+      "x": 2304,
+      "z": -2304,
+      "width": 2304,
+      "resolution": 72,
+      "roofs": 275,
+      "trees": 4638,
+      "heightSources": [
+        0,
+        0,
+        132,
+        143
+      ],
+      "structures": [
+        0,
+        300
+      ],
+      "minY": -101.62,
+      "maxY": 5.0
+    },
+    {
+      "tile": [
+        2,
+        2,
+        0
+      ],
+      "x": -4608,
+      "z": 0,
+      "width": 2304,
+      "resolution": 72,
+      "roofs": 3892,
+      "trees": 3577,
+      "heightSources": [
+        0,
+        0,
+        2903,
+        989
+      ],
+      "structures": [
+        204,
+        2760
+      ],
+      "minY": -53.31,
+      "maxY": 15.56
+    },
+    {
+      "tile": [
+        2,
+        2,
+        3
+      ],
+      "x": 2304,
+      "z": 0,
+      "width": 2304,
+      "resolution": 72,
+      "roofs": 214,
+      "trees": 2779,
+      "heightSources": [
+        0,
+        0,
+        104,
+        110
+      ],
+      "structures": [
+        42,
+        60
+      ],
+      "minY": -57.88,
+      "maxY": 22.0
+    },
+    {
+      "tile": [
+        2,
+        3,
+        0
+      ],
+      "x": -4608,
+      "z": 2304,
+      "width": 2304,
+      "resolution": 72,
+      "roofs": 4399,
+      "trees": 2138,
+      "heightSources": [
+        0,
+        0,
+        3311,
+        1088
+      ],
+      "structures": [
+        84,
+        1320
+      ],
+      "minY": -60.56,
+      "maxY": 22.69
+    },
+    {
+      "tile": [
+        2,
+        3,
+        1
+      ],
+      "x": -2304,
+      "z": 2304,
+      "width": 2304,
+      "resolution": 72,
+      "roofs": 764,
+      "trees": 2133,
+      "heightSources": [
+        0,
+        0,
+        537,
+        227
+      ],
+      "structures": [
+        0,
+        300
+      ],
+      "minY": -38.81,
+      "maxY": 26.69
+    },
+    {
+      "tile": [
+        2,
+        3,
+        2
+      ],
+      "x": 0,
+      "z": 2304,
+      "width": 2304,
+      "resolution": 72,
+      "roofs": 221,
+      "trees": 1686,
+      "heightSources": [
+        0,
+        0,
+        124,
+        97
+      ],
+      "structures": [
+        84,
+        0
+      ],
+      "minY": -39.06,
+      "maxY": 44.44
+    },
+    {
+      "tile": [
+        2,
+        3,
+        3
+      ],
+      "x": 2304,
+      "z": 2304,
+      "width": 2304,
+      "resolution": 72,
+      "roofs": 215,
+      "trees": 2044,
+      "heightSources": [
+        0,
+        0,
+        42,
+        173
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -37.69,
+      "maxY": 42.56
+    },
+    {
+      "tile": [
+        3,
+        0,
+        0
+      ],
+      "x": -9216,
+      "z": -9216,
+      "width": 4608,
+      "resolution": 144,
+      "roofs": 359,
+      "trees": 1453,
+      "heightSources": [
+        0,
+        0,
+        184,
+        175
+      ],
+      "structures": [
+        432,
+        0
+      ],
+      "minY": -97.25,
+      "maxY": 8.62
+    },
+    {
+      "tile": [
+        3,
+        0,
+        1
+      ],
+      "x": -4608,
+      "z": -9216,
+      "width": 4608,
+      "resolution": 144,
+      "roofs": 867,
+      "trees": 4220,
+      "heightSources": [
+        0,
+        0,
+        475,
+        392
+      ],
+      "structures": [
+        108,
+        0
+      ],
+      "minY": -116.81,
+      "maxY": -7.0
+    },
+    {
+      "tile": [
+        3,
+        0,
+        2
+      ],
+      "x": 0,
+      "z": -9216,
+      "width": 4608,
+      "resolution": 144,
+      "roofs": 1197,
+      "trees": 4405,
+      "heightSources": [
+        0,
+        0,
+        665,
+        532
+      ],
+      "structures": [
+        810,
+        0
+      ],
+      "minY": -139.62,
+      "maxY": -38.75
+    },
+    {
+      "tile": [
+        3,
+        0,
+        3
+      ],
+      "x": 4608,
+      "z": -9216,
+      "width": 4608,
+      "resolution": 144,
+      "roofs": 632,
+      "trees": 2042,
+      "heightSources": [
+        0,
+        0,
+        325,
+        307
+      ],
+      "structures": [
+        216,
+        0
+      ],
+      "minY": -158.56,
+      "maxY": -35.62
+    },
+    {
+      "tile": [
+        3,
+        1,
+        0
+      ],
+      "x": -9216,
+      "z": -4608,
+      "width": 4608,
+      "resolution": 144,
+      "roofs": 1799,
+      "trees": 3598,
+      "heightSources": [
+        0,
+        0,
+        1027,
+        772
+      ],
+      "structures": [
+        486,
+        120
+      ],
+      "minY": -89.0,
+      "maxY": 11.38
+    },
+    {
+      "tile": [
+        3,
+        1,
+        3
+      ],
+      "x": 4608,
+      "z": -4608,
+      "width": 4608,
+      "resolution": 144,
+      "roofs": 618,
+      "trees": 2943,
+      "heightSources": [
+        0,
+        0,
+        101,
+        517
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -142.5,
+      "maxY": 10.19
+    },
+    {
+      "tile": [
+        3,
+        2,
+        0
+      ],
+      "x": -9216,
+      "z": 0,
+      "width": 4608,
+      "resolution": 144,
+      "roofs": 3311,
+      "trees": 2490,
+      "heightSources": [
+        0,
+        0,
+        2485,
+        826
+      ],
+      "structures": [
+        486,
+        420
+      ],
+      "minY": -79.5,
+      "maxY": 57.88
+    },
+    {
+      "tile": [
+        3,
+        2,
+        3
+      ],
+      "x": 4608,
+      "z": 0,
+      "width": 4608,
+      "resolution": 144,
+      "roofs": 2734,
+      "trees": 2865,
+      "heightSources": [
+        0,
+        0,
+        0,
+        2734
+      ],
+      "structures": [
+        150,
+        0
+      ],
+      "minY": -96.44,
+      "maxY": 33.81
+    },
+    {
+      "tile": [
+        3,
+        3,
+        0
+      ],
+      "x": -9216,
+      "z": 4608,
+      "width": 4608,
+      "resolution": 144,
+      "roofs": 449,
+      "trees": 1269,
+      "heightSources": [
+        0,
+        0,
+        226,
+        223
+      ],
+      "structures": [
+        432,
+        0
+      ],
+      "minY": -101.19,
+      "maxY": 50.56
+    },
+    {
+      "tile": [
+        3,
+        3,
+        1
+      ],
+      "x": -4608,
+      "z": 4608,
+      "width": 4608,
+      "resolution": 144,
+      "roofs": 859,
+      "trees": 3191,
+      "heightSources": [
+        0,
+        0,
+        472,
+        387
+      ],
+      "structures": [
+        108,
+        0
+      ],
+      "minY": -109.69,
+      "maxY": 11.19
+    },
+    {
+      "tile": [
+        3,
+        3,
+        2
+      ],
+      "x": 0,
+      "z": 4608,
+      "width": 4608,
+      "resolution": 144,
+      "roofs": 508,
+      "trees": 2856,
+      "heightSources": [
+        0,
+        0,
+        37,
+        471
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -116.62,
+      "maxY": 5.5
+    },
+    {
+      "tile": [
+        3,
+        3,
+        3
+      ],
+      "x": 4608,
+      "z": 4608,
+      "width": 4608,
+      "resolution": 144,
+      "roofs": 2033,
+      "trees": 1316,
+      "heightSources": [
+        2,
+        19,
+        0,
+        2012
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -131.62,
+      "maxY": 0.81
+    },
+    {
+      "tile": [
+        4,
+        0,
+        0
+      ],
+      "x": -18432,
+      "z": -18432,
+      "width": 9216,
+      "resolution": 288,
+      "roofs": 538,
+      "trees": 0,
+      "heightSources": [
+        0,
+        0,
+        156,
+        382
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -93.5,
+      "maxY": 44.12
+    },
+    {
+      "tile": [
+        4,
+        0,
+        1
+      ],
+      "x": -9216,
+      "z": -18432,
+      "width": 9216,
+      "resolution": 288,
+      "roofs": 2577,
+      "trees": 529,
+      "heightSources": [
+        0,
+        0,
+        1451,
+        1126
+      ],
+      "structures": [
+        162,
+        0
+      ],
+      "minY": -114.69,
+      "maxY": 33.69
+    },
+    {
+      "tile": [
+        4,
+        0,
+        2
+      ],
+      "x": 0,
+      "z": -18432,
+      "width": 9216,
+      "resolution": 288,
+      "roofs": 2727,
+      "trees": 377,
+      "heightSources": [
+        0,
+        0,
+        1498,
+        1229
+      ],
+      "structures": [
+        486,
+        0
+      ],
+      "minY": -142.69,
+      "maxY": 27.06
+    },
+    {
+      "tile": [
+        4,
+        0,
+        3
+      ],
+      "x": 9216,
+      "z": -18432,
+      "width": 9216,
+      "resolution": 288,
+      "roofs": 2626,
+      "trees": 0,
+      "heightSources": [
+        0,
+        0,
+        1268,
+        1358
+      ],
+      "structures": [
+        216,
+        0
+      ],
+      "minY": -182.25,
+      "maxY": 2.38
+    },
+    {
+      "tile": [
+        4,
+        1,
+        0
+      ],
+      "x": -18432,
+      "z": -9216,
+      "width": 9216,
+      "resolution": 288,
+      "roofs": 1040,
+      "trees": 522,
+      "heightSources": [
+        0,
+        0,
+        435,
+        605
+      ],
+      "structures": [
+        258,
+        0
+      ],
+      "minY": -83.31,
+      "maxY": 49.75
+    },
+    {
+      "tile": [
+        4,
+        1,
+        3
+      ],
+      "x": 9216,
+      "z": -9216,
+      "width": 9216,
+      "resolution": 288,
+      "roofs": 1116,
+      "trees": 396,
+      "heightSources": [
+        0,
+        0,
+        5,
+        1111
+      ],
+      "structures": [
+        486,
+        0
+      ],
+      "minY": -210.75,
+      "maxY": -22.62
+    },
+    {
+      "tile": [
+        4,
+        2,
+        0
+      ],
+      "x": -18432,
+      "z": 0,
+      "width": 9216,
+      "resolution": 288,
+      "roofs": 1365,
+      "trees": 579,
+      "heightSources": [
+        0,
+        0,
+        696,
+        669
+      ],
+      "structures": [
+        216,
+        0
+      ],
+      "minY": -81.94,
+      "maxY": 69.81
+    },
+    {
+      "tile": [
+        4,
+        2,
+        3
+      ],
+      "x": 9216,
+      "z": 0,
+      "width": 9216,
+      "resolution": 288,
+      "roofs": 2777,
+      "trees": 494,
+      "heightSources": [
+        0,
+        0,
+        0,
+        2777
+      ],
+      "structures": [
+        162,
+        0
+      ],
+      "minY": -220.75,
+      "maxY": -9.62
+    },
+    {
+      "tile": [
+        4,
+        3,
+        0
+      ],
+      "x": -18432,
+      "z": 9216,
+      "width": 9216,
+      "resolution": 288,
+      "roofs": 317,
+      "trees": 0,
+      "heightSources": [
+        0,
+        0,
+        118,
+        199
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -98.94,
+      "maxY": 12.69
+    },
+    {
+      "tile": [
+        4,
+        3,
+        1
+      ],
+      "x": -9216,
+      "z": 9216,
+      "width": 9216,
+      "resolution": 288,
+      "roofs": 1399,
+      "trees": 627,
+      "heightSources": [
+        0,
+        0,
+        455,
+        944
+      ],
+      "structures": [
+        486,
+        0
+      ],
+      "minY": -136.88,
+      "maxY": -6.5
+    },
+    {
+      "tile": [
+        4,
+        3,
+        2
+      ],
+      "x": 0,
+      "z": 9216,
+      "width": 9216,
+      "resolution": 288,
+      "roofs": 1715,
+      "trees": 580,
+      "heightSources": [
+        0,
+        5,
+        0,
+        1710
+      ],
+      "structures": [
+        864,
+        0
+      ],
+      "minY": -195.31,
+      "maxY": -22.0
+    },
+    {
+      "tile": [
+        4,
+        3,
+        3
+      ],
+      "x": 9216,
+      "z": 9216,
+      "width": 9216,
+      "resolution": 288,
+      "roofs": 397,
+      "trees": 0,
+      "heightSources": [
+        0,
+        0,
+        0,
+        397
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -225.12,
+      "maxY": -73.5
+    },
+    {
+      "tile": [
+        5,
+        0,
+        0
+      ],
+      "x": -36864,
+      "z": -36864,
+      "width": 18432,
+      "resolution": 576,
+      "roofs": 1,
+      "trees": 0,
+      "heightSources": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -347.88,
+      "maxY": -49.81
+    },
+    {
+      "tile": [
+        5,
+        0,
+        1
+      ],
+      "x": -18432,
+      "z": -36864,
+      "width": 18432,
+      "resolution": 576,
+      "roofs": 1,
+      "trees": 0,
+      "heightSources": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -277.62,
+      "maxY": 6.69
+    },
+    {
+      "tile": [
+        5,
+        0,
+        2
+      ],
+      "x": 0,
+      "z": -36864,
+      "width": 18432,
+      "resolution": 288,
+      "roofs": 5,
+      "trees": 0,
+      "heightSources": [
+        0,
+        0,
+        0,
+        5
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -323.38,
+      "maxY": -4.44
+    },
+    {
+      "tile": [
+        5,
+        0,
+        3
+      ],
+      "x": 18432,
+      "z": -36864,
+      "width": 18432,
+      "resolution": 144,
+      "roofs": 2,
+      "trees": 0,
+      "heightSources": [
+        0,
+        0,
+        0,
+        2
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -410.5,
+      "maxY": -66.44
+    },
+    {
+      "tile": [
+        5,
+        1,
+        0
+      ],
+      "x": -36864,
+      "z": -18432,
+      "width": 18432,
+      "resolution": 576,
+      "roofs": 5,
+      "trees": 0,
+      "heightSources": [
+        0,
+        0,
+        0,
+        5
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -252.44,
+      "maxY": 62.75
+    },
+    {
+      "tile": [
+        5,
+        1,
+        3
+      ],
+      "x": 18432,
+      "z": -18432,
+      "width": 18432,
+      "resolution": 144,
+      "roofs": 2,
+      "trees": 0,
+      "heightSources": [
+        0,
+        0,
+        0,
+        2
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -325.94,
+      "maxY": -44.19
+    },
+    {
+      "tile": [
+        5,
+        2,
+        0
+      ],
+      "x": -36864,
+      "z": 0,
+      "width": 18432,
+      "resolution": 576,
+      "roofs": 7,
+      "trees": 0,
+      "heightSources": [
+        0,
+        1,
+        0,
+        6
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -111.81,
+      "maxY": 62.75
+    },
+    {
+      "tile": [
+        5,
+        2,
+        3
+      ],
+      "x": 18432,
+      "z": 0,
+      "width": 18432,
+      "resolution": 144,
+      "roofs": 2,
+      "trees": 0,
+      "heightSources": [
+        0,
+        0,
+        0,
+        2
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -340.94,
+      "maxY": -70.75
+    },
+    {
+      "tile": [
+        5,
+        3,
+        0
+      ],
+      "x": -36864,
+      "z": 18432,
+      "width": 18432,
+      "resolution": 576,
+      "roofs": 1,
+      "trees": 0,
+      "heightSources": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -195.38,
+      "maxY": 4.62
+    },
+    {
+      "tile": [
+        5,
+        3,
+        1
+      ],
+      "x": -18432,
+      "z": 18432,
+      "width": 18432,
+      "resolution": 576,
+      "roofs": 21,
+      "trees": 0,
+      "heightSources": [
+        1,
+        1,
+        0,
+        19
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -252.31,
+      "maxY": 9.56
+    },
+    {
+      "tile": [
+        5,
+        3,
+        2
+      ],
+      "x": 0,
+      "z": 18432,
+      "width": 18432,
+      "resolution": 288,
+      "roofs": 22,
+      "trees": 0,
+      "heightSources": [
+        0,
+        0,
+        0,
+        22
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -289.38,
+      "maxY": -17.19
+    },
+    {
+      "tile": [
+        5,
+        3,
+        3
+      ],
+      "x": 18432,
+      "z": 18432,
+      "width": 18432,
+      "resolution": 144,
+      "roofs": 1,
+      "trees": 0,
+      "heightSources": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -410.56,
+      "maxY": -105.94
+    },
+    {
+      "tile": [
+        6,
+        0,
+        0
+      ],
+      "x": -73728,
+      "z": -73728,
+      "width": 36864,
+      "resolution": 1152,
+      "roofs": 1,
+      "trees": 0,
+      "heightSources": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -527.38,
+      "maxY": -290.69
+    },
+    {
+      "tile": [
+        6,
+        0,
+        1
+      ],
+      "x": -36864,
+      "z": -73728,
+      "width": 36864,
+      "resolution": 576,
+      "roofs": 43,
+      "trees": 0,
+      "heightSources": [
+        2,
+        6,
+        0,
+        35
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -580.44,
+      "maxY": -129.25
+    },
+    {
+      "tile": [
+        6,
+        0,
+        2
+      ],
+      "x": 0,
+      "z": -73728,
+      "width": 36864,
+      "resolution": 288,
+      "roofs": 15,
+      "trees": 0,
+      "heightSources": [
+        0,
+        0,
+        0,
+        15
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -650.06,
+      "maxY": -130.0
+    },
+    {
+      "tile": [
+        6,
+        0,
+        3
+      ],
+      "x": 36864,
+      "z": -73728,
+      "width": 36864,
+      "resolution": 288,
+      "roofs": 1,
+      "trees": 0,
+      "heightSources": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -650.06,
+      "maxY": -251.0
+    },
+    {
+      "tile": [
+        6,
+        1,
+        0
+      ],
+      "x": -73728,
+      "z": -36864,
+      "width": 36864,
+      "resolution": 1152,
+      "roofs": 55,
+      "trees": 0,
+      "heightSources": [
+        0,
+        6,
+        0,
+        49
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -478.0,
+      "maxY": -60.81
+    },
+    {
+      "tile": [
+        6,
+        1,
+        3
+      ],
+      "x": 36864,
+      "z": -36864,
+      "width": 36864,
+      "resolution": 288,
+      "roofs": 15,
+      "trees": 0,
+      "heightSources": [
+        0,
+        0,
+        0,
+        15
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -560.12,
+      "maxY": -119.19
+    },
+    {
+      "tile": [
+        6,
+        2,
+        0
+      ],
+      "x": -73728,
+      "z": 0,
+      "width": 36864,
+      "resolution": 1152,
+      "roofs": 7,
+      "trees": 0,
+      "heightSources": [
+        0,
+        0,
+        0,
+        7
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -496.44,
+      "maxY": -8.25
+    },
+    {
+      "tile": [
+        6,
+        2,
+        3
+      ],
+      "x": 36864,
+      "z": 0,
+      "width": 36864,
+      "resolution": 288,
+      "roofs": 4,
+      "trees": 0,
+      "heightSources": [
+        0,
+        0,
+        0,
+        4
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -562.62,
+      "maxY": -133.5
+    },
+    {
+      "tile": [
+        6,
+        3,
+        0
+      ],
+      "x": -73728,
+      "z": 36864,
+      "width": 36864,
+      "resolution": 1152,
+      "roofs": 6,
+      "trees": 0,
+      "heightSources": [
+        0,
+        0,
+        0,
+        6
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -411.88,
+      "maxY": -105.81
+    },
+    {
+      "tile": [
+        6,
+        3,
+        1
+      ],
+      "x": -36864,
+      "z": 36864,
+      "width": 36864,
+      "resolution": 576,
+      "roofs": 28,
+      "trees": 0,
+      "heightSources": [
+        0,
+        0,
+        0,
+        28
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -434.19,
+      "maxY": -51.94
+    },
+    {
+      "tile": [
+        6,
+        3,
+        2
+      ],
+      "x": 0,
+      "z": 36864,
+      "width": 36864,
+      "resolution": 288,
+      "roofs": 34,
+      "trees": 0,
+      "heightSources": [
+        0,
+        0,
+        0,
+        34
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -606.94,
+      "maxY": -113.0
+    },
+    {
+      "tile": [
+        6,
+        3,
+        3
+      ],
+      "x": 36864,
+      "z": 36864,
+      "width": 36864,
+      "resolution": 288,
+      "roofs": 1,
+      "trees": 0,
+      "heightSources": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "structures": [
+        0,
+        0
+      ],
+      "minY": -608.62,
+      "maxY": -199.94
+    }
+  ],
+  "river": {
+    "island": {
+      "areaM2": 7530,
+      "inside": 76,
+      "outside": 961,
+      "islandNDWI": -0.696,
+      "waterNDWI": 0.712
+    },
+    "areaKm2": 133.9962,
+    "ibgeKm2": 133.0825,
+    "iou": 0.9739,
+    "differentKm2": 3.5369,
+    "distanceM": 35680.9,
+    "borderKm": 218.551,
+    "inWaterPct": 100.0,
+    "bankGap": {
+      "n": 5158,
+      "median": 5.68,
+      "p95": 22.304,
+      "max": 470.385
+    },
+    "largestAt": [
+      -54.5927149,
+      -27.4795112
+    ],
+    "byDirection": {
+      "0": {
+        "n": 843,
+        "median": 4.88,
+        "p95": 14.075,
+        "max": 23.782
+      },
+      "30": {
+        "n": 1161,
+        "median": 7.789,
+        "p95": 41.221,
+        "max": 295.775
+      },
+      "270": {
+        "n": 1436,
+        "median": 5.291,
+        "p95": 32.738,
+        "max": 453.655
+      },
+      "300": {
+        "n": 739,
+        "median": 5.128,
+        "p95": 15.171,
+        "max": 299.186
+      },
+      "330": {
+        "n": 979,
+        "median": 5.177,
+        "p95": 23.25,
+        "max": 470.385
+      }
+    }
+  },
+  "coverage": {
+    "total": 384765,
+    "step": 200,
+    "counts": {
+      "city": 27163,
+      "21JYK": 215993,
+      "21JYJ": 93909,
+      "21JXK": 32484,
+      "21JXJ": 5433,
+      "22JBQ": 9497,
+      "22JBP": 286
+    },
+    "valid": 384765,
+    "replaced": 356,
+    "roundTripMaxM": 3.1017263086921047e-09,
+    "minOrthometricM": 76.0,
+    "maxOrthometricM": 543.01,
+    "bySector": [
+      {
+        "inner": 0,
+        "outer": 800,
+        "azimuth": null,
+        "n": 45,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 45,
+          "median": 2.791,
+          "p95": 7.763,
+          "max": 9.148
+        },
+        "meshGap": {
+          "n": 45,
+          "median": 0.0,
+          "p95": 0.051,
+          "max": 0.058
+        },
+        "substituted": 0,
+        "water": 0
+      },
+      {
+        "inner": 0,
+        "outer": 800,
+        "azimuth": 0,
+        "n": 4,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 4,
+          "median": 3.736,
+          "p95": 5.63,
+          "max": 5.953
+        },
+        "meshGap": {
+          "n": 4,
+          "median": 0.009,
+          "p95": 0.038,
+          "max": 0.041
+        },
+        "substituted": 0,
+        "water": 0
+      },
+      {
+        "inner": 0,
+        "outer": 800,
+        "azimuth": 30,
+        "n": 5,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 5,
+          "median": 3.656,
+          "p95": 5.032,
+          "max": 5.181
+        },
+        "meshGap": {
+          "n": 5,
+          "median": 0.0,
+          "p95": 0.017,
+          "max": 0.019
+        },
+        "substituted": 0,
+        "water": 0
+      },
+      {
+        "inner": 0,
+        "outer": 800,
+        "azimuth": 60,
+        "n": 3,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 3,
+          "median": 2.486,
+          "p95": 2.95,
+          "max": 3.001
+        },
+        "meshGap": {
+          "n": 3,
+          "median": 0.0,
+          "p95": 0.032,
+          "max": 0.035
+        },
+        "substituted": 0,
+        "water": 0
+      },
+      {
+        "inner": 0,
+        "outer": 800,
+        "azimuth": 90,
+        "n": 3,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 3,
+          "median": 3.779,
+          "p95": 8.301,
+          "max": 8.803
+        },
+        "meshGap": {
+          "n": 3,
+          "median": 0.023,
+          "p95": 0.024,
+          "max": 0.024
+        },
+        "substituted": 0,
+        "water": 0
+      },
+      {
+        "inner": 0,
+        "outer": 800,
+        "azimuth": 120,
+        "n": 5,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 5,
+          "median": 2.58,
+          "p95": 7.926,
+          "max": 9.148
+        },
+        "meshGap": {
+          "n": 5,
+          "median": 0.0,
+          "p95": 0.008,
+          "max": 0.009
+        },
+        "substituted": 0,
+        "water": 0
+      },
+      {
+        "inner": 0,
+        "outer": 800,
+        "azimuth": 150,
+        "n": 3,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 3,
+          "median": 1.549,
+          "p95": 7.443,
+          "max": 8.098
+        },
+        "meshGap": {
+          "n": 3,
+          "median": 0.0,
+          "p95": 0.048,
+          "max": 0.053
+        },
+        "substituted": 0,
+        "water": 0
+      },
+      {
+        "inner": 0,
+        "outer": 800,
+        "azimuth": 180,
+        "n": 3,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 3,
+          "median": 0.682,
+          "p95": 2.081,
+          "max": 2.236
+        },
+        "meshGap": {
+          "n": 3,
+          "median": 0.004,
+          "p95": 0.038,
+          "max": 0.041
+        },
+        "substituted": 0,
+        "water": 0
+      },
+      {
+        "inner": 0,
+        "outer": 800,
+        "azimuth": 210,
+        "n": 5,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 5,
+          "median": 2.951,
+          "p95": 5.79,
+          "max": 5.923
+        },
+        "meshGap": {
+          "n": 5,
+          "median": 0.0,
+          "p95": 0.019,
+          "max": 0.022
+        },
+        "substituted": 0,
+        "water": 0
+      },
+      {
+        "inner": 0,
+        "outer": 800,
+        "azimuth": 240,
+        "n": 3,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 3,
+          "median": 4.168,
+          "p95": 4.825,
+          "max": 4.898
+        },
+        "meshGap": {
+          "n": 3,
+          "median": 0.0,
+          "p95": 0.016,
+          "max": 0.018
+        },
+        "substituted": 0,
+        "water": 0
+      },
+      {
+        "inner": 0,
+        "outer": 800,
+        "azimuth": 270,
+        "n": 3,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 3,
+          "median": 2.63,
+          "p95": 4.847,
+          "max": 5.094
+        },
+        "meshGap": {
+          "n": 3,
+          "median": 0.005,
+          "p95": 0.006,
+          "max": 0.006
+        },
+        "substituted": 0,
+        "water": 0
+      },
+      {
+        "inner": 0,
+        "outer": 800,
+        "azimuth": 300,
+        "n": 5,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 5,
+          "median": 1.815,
+          "p95": 4.579,
+          "max": 4.911
+        },
+        "meshGap": {
+          "n": 5,
+          "median": 0.0,
+          "p95": 0.058,
+          "max": 0.058
+        },
+        "substituted": 0,
+        "water": 0
+      },
+      {
+        "inner": 0,
+        "outer": 800,
+        "azimuth": 330,
+        "n": 3,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 3,
+          "median": 2.833,
+          "p95": 6.065,
+          "max": 6.424
+        },
+        "meshGap": {
+          "n": 3,
+          "median": 0.0,
+          "p95": 0.028,
+          "max": 0.031
+        },
+        "substituted": 0,
+        "water": 0
+      },
+      {
+        "inner": 800,
+        "outer": 5000,
+        "azimuth": null,
+        "n": 1896,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 1896,
+          "median": 2.645,
+          "p95": 6.855,
+          "max": 31.132
+        },
+        "meshGap": {
+          "n": 1896,
+          "median": 0.182,
+          "p95": 1.224,
+          "max": 4.513
+        },
+        "substituted": 1,
+        "water": 8
+      },
+      {
+        "inner": 800,
+        "outer": 5000,
+        "azimuth": 0,
+        "n": 151,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 151,
+          "median": 2.957,
+          "p95": 8.422,
+          "max": 24.728
+        },
+        "meshGap": {
+          "n": 151,
+          "median": 0.143,
+          "p95": 0.759,
+          "max": 1.717
+        },
+        "substituted": 0,
+        "water": 1
+      },
+      {
+        "inner": 800,
+        "outer": 5000,
+        "azimuth": 30,
+        "n": 165,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 165,
+          "median": 2.783,
+          "p95": 7.948,
+          "max": 31.132
+        },
+        "meshGap": {
+          "n": 165,
+          "median": 0.122,
+          "p95": 0.851,
+          "max": 2.579
+        },
+        "substituted": 0,
+        "water": 0
+      },
+      {
+        "inner": 800,
+        "outer": 5000,
+        "azimuth": 60,
+        "n": 158,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 158,
+          "median": 2.485,
+          "p95": 6.392,
+          "max": 16.257
+        },
+        "meshGap": {
+          "n": 158,
+          "median": 0.168,
+          "p95": 1.591,
+          "max": 4.513
+        },
+        "substituted": 0,
+        "water": 1
+      },
+      {
+        "inner": 800,
+        "outer": 5000,
+        "azimuth": 90,
+        "n": 151,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 151,
+          "median": 2.396,
+          "p95": 5.723,
+          "max": 10.383
+        },
+        "meshGap": {
+          "n": 151,
+          "median": 0.14,
+          "p95": 1.01,
+          "max": 2.04
+        },
+        "substituted": 0,
+        "water": 1
+      },
+      {
+        "inner": 800,
+        "outer": 5000,
+        "azimuth": 120,
+        "n": 165,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 165,
+          "median": 1.879,
+          "p95": 5.385,
+          "max": 9.494
+        },
+        "meshGap": {
+          "n": 165,
+          "median": 0.168,
+          "p95": 1.028,
+          "max": 2.147
+        },
+        "substituted": 0,
+        "water": 0
+      },
+      {
+        "inner": 800,
+        "outer": 5000,
+        "azimuth": 150,
+        "n": 158,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 158,
+          "median": 2.713,
+          "p95": 7.04,
+          "max": 13.975
+        },
+        "meshGap": {
+          "n": 158,
+          "median": 0.224,
+          "p95": 1.674,
+          "max": 3.16
+        },
+        "substituted": 0,
+        "water": 0
+      },
+      {
+        "inner": 800,
+        "outer": 5000,
+        "azimuth": 180,
+        "n": 151,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 151,
+          "median": 2.944,
+          "p95": 7.941,
+          "max": 14.435
+        },
+        "meshGap": {
+          "n": 151,
+          "median": 0.211,
+          "p95": 1.027,
+          "max": 2.331
+        },
+        "substituted": 0,
+        "water": 0
+      },
+      {
+        "inner": 800,
+        "outer": 5000,
+        "azimuth": 210,
+        "n": 165,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 165,
+          "median": 2.636,
+          "p95": 6.06,
+          "max": 14.161
+        },
+        "meshGap": {
+          "n": 165,
+          "median": 0.222,
+          "p95": 1.27,
+          "max": 2.516
+        },
+        "substituted": 0,
+        "water": 2
+      },
+      {
+        "inner": 800,
+        "outer": 5000,
+        "azimuth": 240,
+        "n": 158,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 158,
+          "median": 2.969,
+          "p95": 7.206,
+          "max": 15.913
+        },
+        "meshGap": {
+          "n": 158,
+          "median": 0.287,
+          "p95": 1.512,
+          "max": 3.511
+        },
+        "substituted": 1,
+        "water": 0
+      },
+      {
+        "inner": 800,
+        "outer": 5000,
+        "azimuth": 270,
+        "n": 151,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 151,
+          "median": 2.509,
+          "p95": 5.143,
+          "max": 7.968
+        },
+        "meshGap": {
+          "n": 151,
+          "median": 0.185,
+          "p95": 0.985,
+          "max": 2.739
+        },
+        "substituted": 0,
+        "water": 1
+      },
+      {
+        "inner": 800,
+        "outer": 5000,
+        "azimuth": 300,
+        "n": 165,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 165,
+          "median": 2.743,
+          "p95": 5.35,
+          "max": 9.261
+        },
+        "meshGap": {
+          "n": 165,
+          "median": 0.196,
+          "p95": 0.921,
+          "max": 3.62
+        },
+        "substituted": 0,
+        "water": 0
+      },
+      {
+        "inner": 800,
+        "outer": 5000,
+        "azimuth": 330,
+        "n": 158,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 158,
+          "median": 2.675,
+          "p95": 5.603,
+          "max": 9.742
+        },
+        "meshGap": {
+          "n": 158,
+          "median": 0.254,
+          "p95": 1.372,
+          "max": 4.06
+        },
+        "substituted": 0,
+        "water": 2
+      },
+      {
+        "inner": 5000,
+        "outer": 15000,
+        "azimuth": null,
+        "n": 15704,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 15704,
+          "median": 2.381,
+          "p95": 6.405,
+          "max": 28.753
+        },
+        "meshGap": {
+          "n": 15704,
+          "median": 1.672,
+          "p95": 8.431,
+          "max": 50.452
+        },
+        "substituted": 13,
+        "water": 63
+      },
+      {
+        "inner": 5000,
+        "outer": 15000,
+        "azimuth": 0,
+        "n": 1300,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 1300,
+          "median": 2.581,
+          "p95": 6.858,
+          "max": 28.753
+        },
+        "meshGap": {
+          "n": 1300,
+          "median": 1.482,
+          "p95": 9.3,
+          "max": 22.527
+        },
+        "substituted": 0,
+        "water": 2
+      },
+      {
+        "inner": 5000,
+        "outer": 15000,
+        "azimuth": 30,
+        "n": 1318,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 1318,
+          "median": 2.792,
+          "p95": 7.706,
+          "max": 25.301
+        },
+        "meshGap": {
+          "n": 1318,
+          "median": 1.797,
+          "p95": 12.318,
+          "max": 50.452
+        },
+        "substituted": 7,
+        "water": 43
+      },
+      {
+        "inner": 5000,
+        "outer": 15000,
+        "azimuth": 60,
+        "n": 1308,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 1308,
+          "median": 2.68,
+          "p95": 6.951,
+          "max": 23.898
+        },
+        "meshGap": {
+          "n": 1308,
+          "median": 2.269,
+          "p95": 9.881,
+          "max": 35.844
+        },
+        "substituted": 2,
+        "water": 1
+      },
+      {
+        "inner": 5000,
+        "outer": 15000,
+        "azimuth": 90,
+        "n": 1300,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 1300,
+          "median": 2.378,
+          "p95": 6.705,
+          "max": 25.088
+        },
+        "meshGap": {
+          "n": 1300,
+          "median": 1.606,
+          "p95": 9.093,
+          "max": 20.095
+        },
+        "substituted": 0,
+        "water": 1
+      },
+      {
+        "inner": 5000,
+        "outer": 15000,
+        "azimuth": 120,
+        "n": 1318,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 1318,
+          "median": 2.232,
+          "p95": 6.12,
+          "max": 14.723
+        },
+        "meshGap": {
+          "n": 1318,
+          "median": 1.562,
+          "p95": 7.996,
+          "max": 19.233
+        },
+        "substituted": 0,
+        "water": 1
+      },
+      {
+        "inner": 5000,
+        "outer": 15000,
+        "azimuth": 150,
+        "n": 1308,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 1308,
+          "median": 2.368,
+          "p95": 6.002,
+          "max": 17.696
+        },
+        "meshGap": {
+          "n": 1308,
+          "median": 1.74,
+          "p95": 7.301,
+          "max": 14.983
+        },
+        "substituted": 0,
+        "water": 3
+      },
+      {
+        "inner": 5000,
+        "outer": 15000,
+        "azimuth": 180,
+        "n": 1300,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 1300,
+          "median": 1.816,
+          "p95": 5.701,
+          "max": 23.668
+        },
+        "meshGap": {
+          "n": 1300,
+          "median": 1.477,
+          "p95": 7.767,
+          "max": 18.156
+        },
+        "substituted": 1,
+        "water": 1
+      },
+      {
+        "inner": 5000,
+        "outer": 15000,
+        "azimuth": 210,
+        "n": 1318,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 1318,
+          "median": 1.89,
+          "p95": 5.932,
+          "max": 20.584
+        },
+        "meshGap": {
+          "n": 1318,
+          "median": 1.532,
+          "p95": 6.913,
+          "max": 18.572
+        },
+        "substituted": 2,
+        "water": 6
+      },
+      {
+        "inner": 5000,
+        "outer": 15000,
+        "azimuth": 240,
+        "n": 1308,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 1308,
+          "median": 2.349,
+          "p95": 6.084,
+          "max": 15.604
+        },
+        "meshGap": {
+          "n": 1308,
+          "median": 1.948,
+          "p95": 7.698,
+          "max": 16.553
+        },
+        "substituted": 0,
+        "water": 2
+      },
+      {
+        "inner": 5000,
+        "outer": 15000,
+        "azimuth": 270,
+        "n": 1300,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 1300,
+          "median": 2.363,
+          "p95": 6.382,
+          "max": 18.542
+        },
+        "meshGap": {
+          "n": 1300,
+          "median": 1.693,
+          "p95": 7.925,
+          "max": 20.996
+        },
+        "substituted": 0,
+        "water": 0
+      },
+      {
+        "inner": 5000,
+        "outer": 15000,
+        "azimuth": 300,
+        "n": 1318,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 1318,
+          "median": 2.579,
+          "p95": 5.899,
+          "max": 14.213
+        },
+        "meshGap": {
+          "n": 1318,
+          "median": 1.523,
+          "p95": 7.463,
+          "max": 17.03
+        },
+        "substituted": 0,
+        "water": 1
+      },
+      {
+        "inner": 5000,
+        "outer": 15000,
+        "azimuth": 330,
+        "n": 1308,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 1308,
+          "median": 2.566,
+          "p95": 6.173,
+          "max": 11.213
+        },
+        "meshGap": {
+          "n": 1308,
+          "median": 1.603,
+          "p95": 6.679,
+          "max": 20.316
+        },
+        "substituted": 1,
+        "water": 2
+      },
+      {
+        "inner": 15000,
+        "outer": 50000,
+        "azimuth": null,
+        "n": 178648,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 178648,
+          "median": 2.078,
+          "p95": 6.79,
+          "max": 31.877
+        },
+        "meshGap": {
+          "n": 178648,
+          "median": 3.438,
+          "p95": 17.449,
+          "max": 73.138
+        },
+        "substituted": 103,
+        "water": 3134
+      },
+      {
+        "inner": 15000,
+        "outer": 50000,
+        "azimuth": 0,
+        "n": 14895,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 14895,
+          "median": 2.267,
+          "p95": 8.19,
+          "max": 26.446
+        },
+        "meshGap": {
+          "n": 14895,
+          "median": 1.421,
+          "p95": 11.25,
+          "max": 40.189
+        },
+        "substituted": 2,
+        "water": 520
+      },
+      {
+        "inner": 15000,
+        "outer": 50000,
+        "azimuth": 30,
+        "n": 14885,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 14885,
+          "median": 2.477,
+          "p95": 7.039,
+          "max": 31.877
+        },
+        "meshGap": {
+          "n": 14885,
+          "median": 2.325,
+          "p95": 11.658,
+          "max": 36.465
+        },
+        "substituted": 19,
+        "water": 200
+      },
+      {
+        "inner": 15000,
+        "outer": 50000,
+        "azimuth": 60,
+        "n": 14882,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 14882,
+          "median": 2.444,
+          "p95": 7.116,
+          "max": 24.867
+        },
+        "meshGap": {
+          "n": 14882,
+          "median": 4.814,
+          "p95": 23.753,
+          "max": 70.086
+        },
+        "substituted": 5,
+        "water": 12
+      },
+      {
+        "inner": 15000,
+        "outer": 50000,
+        "azimuth": 90,
+        "n": 14895,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 14895,
+          "median": 1.888,
+          "p95": 5.802,
+          "max": 29.194
+        },
+        "meshGap": {
+          "n": 14895,
+          "median": 6.25,
+          "p95": 25.076,
+          "max": 73.138
+        },
+        "substituted": 6,
+        "water": 43
+      },
+      {
+        "inner": 15000,
+        "outer": 50000,
+        "azimuth": 120,
+        "n": 14885,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 14885,
+          "median": 1.535,
+          "p95": 4.72,
+          "max": 27.856
+        },
+        "meshGap": {
+          "n": 14885,
+          "median": 5.25,
+          "p95": 19.166,
+          "max": 44.127
+        },
+        "substituted": 8,
+        "water": 75
+      },
+      {
+        "inner": 15000,
+        "outer": 50000,
+        "azimuth": 150,
+        "n": 14882,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 14882,
+          "median": 1.37,
+          "p95": 4.46,
+          "max": 30.484
+        },
+        "meshGap": {
+          "n": 14882,
+          "median": 5.921,
+          "p95": 21.076,
+          "max": 49.447
+        },
+        "substituted": 3,
+        "water": 37
+      },
+      {
+        "inner": 15000,
+        "outer": 50000,
+        "azimuth": 180,
+        "n": 14895,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 14895,
+          "median": 1.775,
+          "p95": 5.865,
+          "max": 28.759
+        },
+        "meshGap": {
+          "n": 14895,
+          "median": 5.505,
+          "p95": 21.864,
+          "max": 62.56
+        },
+        "substituted": 14,
+        "water": 103
+      },
+      {
+        "inner": 15000,
+        "outer": 50000,
+        "azimuth": 210,
+        "n": 14885,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 14885,
+          "median": 1.908,
+          "p95": 6.376,
+          "max": 21.309
+        },
+        "meshGap": {
+          "n": 14885,
+          "median": 4.391,
+          "p95": 16.191,
+          "max": 47.092
+        },
+        "substituted": 31,
+        "water": 653
+      },
+      {
+        "inner": 15000,
+        "outer": 50000,
+        "azimuth": 240,
+        "n": 14882,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 14882,
+          "median": 2.189,
+          "p95": 6.25,
+          "max": 21.365
+        },
+        "meshGap": {
+          "n": 14882,
+          "median": 3.491,
+          "p95": 13.949,
+          "max": 49.338
+        },
+        "substituted": 2,
+        "water": 26
+      },
+      {
+        "inner": 15000,
+        "outer": 50000,
+        "azimuth": 270,
+        "n": 14895,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 14895,
+          "median": 2.309,
+          "p95": 6.606,
+          "max": 25.324
+        },
+        "meshGap": {
+          "n": 14895,
+          "median": 2.193,
+          "p95": 11.279,
+          "max": 32.708
+        },
+        "substituted": 2,
+        "water": 214
+      },
+      {
+        "inner": 15000,
+        "outer": 50000,
+        "azimuth": 300,
+        "n": 14885,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 14885,
+          "median": 2.626,
+          "p95": 7.476,
+          "max": 21.854
+        },
+        "meshGap": {
+          "n": 14885,
+          "median": 1.779,
+          "p95": 10.162,
+          "max": 44.282
+        },
+        "substituted": 3,
+        "water": 561
+      },
+      {
+        "inner": 15000,
+        "outer": 50000,
+        "azimuth": 330,
+        "n": 14882,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 14882,
+          "median": 2.658,
+          "p95": 9.215,
+          "max": 25.491
+        },
+        "meshGap": {
+          "n": 14882,
+          "median": 2.029,
+          "p95": 12.441,
+          "max": 43.54
+        },
+        "substituted": 8,
+        "water": 690
+      },
+      {
+        "inner": 50000,
+        "outer": 70000,
+        "azimuth": null,
+        "n": 188472,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 188472,
+          "median": 2.09,
+          "p95": 8.929,
+          "max": 37.762
+        },
+        "meshGap": {
+          "n": 188472,
+          "median": 4.805,
+          "p95": 20.688,
+          "max": 71.177
+        },
+        "substituted": 239,
+        "water": 2473
+      },
+      {
+        "inner": 50000,
+        "outer": 70000,
+        "azimuth": 0,
+        "n": 15701,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 15701,
+          "median": 4.665,
+          "p95": 13.661,
+          "max": 32.274
+        },
+        "meshGap": {
+          "n": 15701,
+          "median": 4.801,
+          "p95": 20.242,
+          "max": 58.597
+        },
+        "substituted": 1,
+        "water": 2
+      },
+      {
+        "inner": 50000,
+        "outer": 70000,
+        "azimuth": 30,
+        "n": 15710,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 15710,
+          "median": 2.406,
+          "p95": 9.093,
+          "max": 37.762
+        },
+        "meshGap": {
+          "n": 15710,
+          "median": 4.394,
+          "p95": 17.207,
+          "max": 48.743
+        },
+        "substituted": 9,
+        "water": 365
+      },
+      {
+        "inner": 50000,
+        "outer": 70000,
+        "azimuth": 60,
+        "n": 15707,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 15707,
+          "median": 1.948,
+          "p95": 6.536,
+          "max": 24.607
+        },
+        "meshGap": {
+          "n": 15707,
+          "median": 4.529,
+          "p95": 17.34,
+          "max": 67.904
+        },
+        "substituted": 5,
+        "water": 39
+      },
+      {
+        "inner": 50000,
+        "outer": 70000,
+        "azimuth": 90,
+        "n": 15701,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 15701,
+          "median": 1.55,
+          "p95": 5.026,
+          "max": 20.218
+        },
+        "meshGap": {
+          "n": 15701,
+          "median": 6.026,
+          "p95": 20.093,
+          "max": 44.531
+        },
+        "substituted": 28,
+        "water": 69
+      },
+      {
+        "inner": 50000,
+        "outer": 70000,
+        "azimuth": 120,
+        "n": 15710,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 15710,
+          "median": 1.382,
+          "p95": 4.543,
+          "max": 25.917
+        },
+        "meshGap": {
+          "n": 15710,
+          "median": 8.55,
+          "p95": 25.286,
+          "max": 53.216
+        },
+        "substituted": 77,
+        "water": 39
+      },
+      {
+        "inner": 50000,
+        "outer": 70000,
+        "azimuth": 150,
+        "n": 15707,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 15707,
+          "median": 1.533,
+          "p95": 5.578,
+          "max": 37.285
+        },
+        "meshGap": {
+          "n": 15707,
+          "median": 9.065,
+          "p95": 27.044,
+          "max": 56.513
+        },
+        "substituted": 48,
+        "water": 172
+      },
+      {
+        "inner": 50000,
+        "outer": 70000,
+        "azimuth": 180,
+        "n": 15701,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 15701,
+          "median": 1.41,
+          "p95": 5.357,
+          "max": 29.936
+        },
+        "meshGap": {
+          "n": 15701,
+          "median": 9.147,
+          "p95": 29.679,
+          "max": 71.177
+        },
+        "substituted": 34,
+        "water": 150
+      },
+      {
+        "inner": 50000,
+        "outer": 70000,
+        "azimuth": 210,
+        "n": 15710,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 15710,
+          "median": 1.581,
+          "p95": 4.825,
+          "max": 25.042
+        },
+        "meshGap": {
+          "n": 15710,
+          "median": 4.667,
+          "p95": 15.849,
+          "max": 37.638
+        },
+        "substituted": 6,
+        "water": 54
+      },
+      {
+        "inner": 50000,
+        "outer": 70000,
+        "azimuth": 240,
+        "n": 15707,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 15707,
+          "median": 2.168,
+          "p95": 6.756,
+          "max": 25.744
+        },
+        "meshGap": {
+          "n": 15707,
+          "median": 2.884,
+          "p95": 12.867,
+          "max": 40.42
+        },
+        "substituted": 19,
+        "water": 720
+      },
+      {
+        "inner": 50000,
+        "outer": 70000,
+        "azimuth": 270,
+        "n": 15701,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 15701,
+          "median": 2.54,
+          "p95": 9.354,
+          "max": 32.093
+        },
+        "meshGap": {
+          "n": 15701,
+          "median": 2.105,
+          "p95": 10.737,
+          "max": 42.367
+        },
+        "substituted": 12,
+        "water": 856
+      },
+      {
+        "inner": 50000,
+        "outer": 70000,
+        "azimuth": 300,
+        "n": 15710,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 15710,
+          "median": 2.832,
+          "p95": 9.801,
+          "max": 29.872
+        },
+        "meshGap": {
+          "n": 15710,
+          "median": 3.141,
+          "p95": 13.91,
+          "max": 47.184
+        },
+        "substituted": 0,
+        "water": 5
+      },
+      {
+        "inner": 50000,
+        "outer": 70000,
+        "azimuth": 330,
+        "n": 15707,
+        "missingSRTM": 0,
+        "elevationGap": {
+          "n": 15707,
+          "median": 3.889,
+          "p95": 12.14,
+          "max": 32.362
+        },
+        "meshGap": {
+          "n": 15707,
+          "median": 4.364,
+          "p95": 17.789,
+          "max": 60.543
+        },
+        "substituted": 0,
+        "water": 2
+      }
+    ]
+  },
+  "streets": {
+    "pages": 40,
+    "pairs": 48,
+    "overlapMaxByte": 0,
+    "fieldQuantizationM": [
+      {
+        "n": 2330,
+        "median": 0.016,
+        "p95": 0.032,
+        "max": 0.033
+      },
+      {
+        "n": 1237,
+        "median": 0.016,
+        "p95": 0.032,
+        "max": 0.033
+      },
+      {
+        "n": 929,
+        "median": 0.017,
+        "p95": 0.032,
+        "max": 0.033
+      }
+    ],
+    "delegated": [
+      {
+        "source": "r406300",
+        "owner": "BR-472",
+        "lengthM": 11.5,
+        "maxToPavementM": 0.0
+      },
+      {
+        "source": "r406300",
+        "owner": "BR-472",
+        "lengthM": 35.61,
+        "maxToPavementM": 0.0
+      },
+      {
+        "source": "r406300",
+        "owner": "BR-472",
+        "lengthM": 36.2,
+        "maxToPavementM": 0.0
+      },
+      {
+        "source": "w1553497181",
+        "owner": "A1",
+        "lengthM": 37.57,
+        "maxToPavementM": 7.229
+      },
+      {
+        "source": "w833033188",
+        "owner": "A1",
+        "lengthM": 14.22,
+        "maxToPavementM": 9.539
+      },
+      {
+        "source": "w833033188",
+        "owner": "A1",
+        "lengthM": 17.8,
+        "maxToPavementM": 11.477
+      },
+      {
+        "source": "w833033188",
+        "owner": "A1",
+        "lengthM": 17.86,
+        "maxToPavementM": 6.125
+      },
+      {
+        "source": "w833033188",
+        "owner": "A1",
+        "lengthM": 17.9,
+        "maxToPavementM": 3.7
+      },
+      {
+        "source": "w833033192",
+        "owner": "A1",
+        "lengthM": 24.9,
+        "maxToPavementM": 3.967
+      },
+      {
+        "source": "w833033345",
+        "owner": "A1",
+        "lengthM": 25.0,
+        "maxToPavementM": 0.583
+      },
+      {
+        "source": "w833033346",
+        "owner": "A1",
+        "lengthM": 17.91,
+        "maxToPavementM": 6.125
+      },
+      {
+        "source": "w953224598",
+        "owner": "A1",
+        "lengthM": 26.14,
+        "maxToPavementM": 11.466
+      }
+    ]
+  },
+  "canopy": {
+    "dates": {
+      "city": {
+        "2019-04-01": 128,
+        "2019-07-05": 1552,
+        "2019-08-25": 14000
+      },
+      "park": {
+        "2019-08-25": 1
+      },
+      "bank0": {
+        "2019-03-21": 2840,
+        "2019-07-05": 559,
+        "2019-08-27": 1864
+      },
+      "bank1": {
+        "2017-12-12": 961,
+        "2018-11-11": 119,
+        "2019-06-23": 4183
+      }
+    },
+    "areas": [
+      {
+        "angle": 334.2,
+        "instances": 58998,
+        "predicted": 60169,
+        "corrected": 42796,
+        "heightP50": 16.46
+      },
+      {
+        "angle": 291.9,
+        "instances": 57154,
+        "predicted": 57653,
+        "corrected": 35154,
+        "heightP50": 13.55
+      }
+    ],
+    "stands": [
+      {
+        "minM": 0,
+        "maxM": 1150,
+        "stride": 6,
+        "predicted": 31651,
+        "spectral": 28179,
+        "placed": 21927,
+        "corrected": 7380,
+        "heightP50": 12.88,
+        "exposedP50": 9.18
+      },
+      {
+        "minM": 1150,
+        "maxM": 2000,
+        "stride": 9,
+        "predicted": 27874,
+        "spectral": 25734,
+        "placed": 24129,
+        "corrected": 9837,
+        "heightP50": 14.16,
+        "exposedP50": 9.13
+      },
+      {
+        "minM": 2000,
+        "maxM": 3800,
+        "stride": 15,
+        "predicted": 34104,
+        "spectral": 31716,
+        "placed": 29627,
+        "corrected": 13420,
+        "heightP50": 12.81,
+        "exposedP50": 8.84
+      },
+      {
+        "minM": 3800,
+        "maxM": 6200,
+        "stride": 26,
+        "predicted": 30024,
+        "spectral": 28930,
+        "placed": 27842,
+        "corrected": 13414,
+        "heightP50": 13.05,
+        "exposedP50": 8.69
+      },
+      {
+        "minM": 6200,
+        "maxM": 10600,
+        "stride": 51,
+        "predicted": 25156,
+        "spectral": 24750,
+        "placed": 24249,
+        "corrected": 11174,
+        "heightP50": 13.29,
+        "exposedP50": 9.4
+      }
+    ]
+  },
+  "profiles": [
+    {
+      "height": 1.7,
+      "sphereKm": 4.65,
+      "crestDifferenceDeg": {
+        "n": 360,
+        "median": 0.005,
+        "p95": 0.021,
+        "max": 0.034
+      },
+      "riverBearingsSource": [],
+      "riverBearingsMesh": [],
+      "sampled": [
+        {
+          "az": 0,
+          "crestM": 1500,
+          "degrees": 0.907,
+          "lastM": 1500,
+          "elevationAtKm": [
+            312.4,
+            272.4,
+            206.5,
+            447.9
+          ]
+        },
+        {
+          "az": 30,
+          "crestM": 2300,
+          "degrees": 1.048,
+          "lastM": 2300,
+          "elevationAtKm": [
+            322.9,
+            209.5,
+            225.6,
+            232.2
+          ]
+        },
+        {
+          "az": 60,
+          "crestM": 2200,
+          "degrees": 0.633,
+          "lastM": 2200,
+          "elevationAtKm": [
+            276.0,
+            271.9,
+            277.7,
+            436.2
+          ]
+        },
+        {
+          "az": 90,
+          "crestM": 3250,
+          "degrees": 0.273,
+          "lastM": 3250,
+          "elevationAtKm": [
+            317.1,
+            307.6,
+            412.2,
+            513.7
+          ]
+        },
+        {
+          "az": 120,
+          "crestM": 10000,
+          "degrees": 0.213,
+          "lastM": 10000,
+          "elevationAtKm": [
+            319.9,
+            272.5,
+            410.8,
+            354.3
+          ]
+        },
+        {
+          "az": 150,
+          "crestM": 17000,
+          "degrees": 0.169,
+          "lastM": 17000,
+          "elevationAtKm": [
+            270.1,
+            351.1,
+            279.5,
+            296.7
+          ]
+        },
+        {
+          "az": 180,
+          "crestM": 19400,
+          "degrees": 0.077,
+          "lastM": 19400,
+          "elevationAtKm": [
+            270.3,
+            265.2,
+            203.7,
+            263.5
+          ]
+        },
+        {
+          "az": 210,
+          "crestM": 14300,
+          "degrees": 0.071,
+          "lastM": 14300,
+          "elevationAtKm": [
+            216.3,
+            305.2,
+            203.8,
+            205.2
+          ]
+        },
+        {
+          "az": 240,
+          "crestM": 14350,
+          "degrees": 0.022,
+          "lastM": 14350,
+          "elevationAtKm": [
+            223.8,
+            324.1,
+            215.8,
+            214.7
+          ]
+        },
+        {
+          "az": 270,
+          "crestM": 18950,
+          "degrees": -0.039,
+          "lastM": 18950,
+          "elevationAtKm": [
+            239.8,
+            291.8,
+            143.1,
+            116.8
+          ]
+        },
+        {
+          "az": 300,
+          "crestM": 31500,
+          "degrees": -0.118,
+          "lastM": 31500,
+          "elevationAtKm": [
+            242.7,
+            199.5,
+            211.3,
+            358.7
+          ]
+        },
+        {
+          "az": 330,
+          "crestM": 4750,
+          "degrees": 0.094,
+          "lastM": 4750,
+          "elevationAtKm": [
+            329.6,
+            217.5,
+            307.8,
+            278.4
+          ]
+        }
+      ]
+    },
+    {
+      "height": 200,
+      "sphereKm": 50.48,
+      "crestDifferenceDeg": {
+        "n": 360,
+        "median": 0.004,
+        "p95": 0.017,
+        "max": 0.027
+      },
+      "riverBearingsSource": [],
+      "riverBearingsMesh": [],
+      "sampled": [
+        {
+          "az": 0,
+          "crestM": 64550,
+          "degrees": -0.368,
+          "lastM": 64550,
+          "elevationAtKm": [
+            312.4,
+            272.4,
+            206.5,
+            447.9
+          ]
+        },
+        {
+          "az": 30,
+          "crestM": 65000,
+          "degrees": -0.467,
+          "lastM": 65000,
+          "elevationAtKm": [
+            322.9,
+            209.5,
+            225.6,
+            232.2
+          ]
+        },
+        {
+          "az": 60,
+          "crestM": 64500,
+          "degrees": -0.346,
+          "lastM": 64500,
+          "elevationAtKm": [
+            276.0,
+            271.9,
+            277.7,
+            436.2
+          ]
+        },
+        {
+          "az": 90,
+          "crestM": 69050,
+          "degrees": -0.307,
+          "lastM": 69050,
+          "elevationAtKm": [
+            317.1,
+            307.6,
+            412.2,
+            513.7
+          ]
+        },
+        {
+          "az": 120,
+          "crestM": 54950,
+          "degrees": -0.322,
+          "lastM": 54950,
+          "elevationAtKm": [
+            319.9,
+            272.5,
+            410.8,
+            354.3
+          ]
+        },
+        {
+          "az": 150,
+          "crestM": 23700,
+          "degrees": -0.337,
+          "lastM": 23700,
+          "elevationAtKm": [
+            270.1,
+            351.1,
+            279.5,
+            296.7
+          ]
+        },
+        {
+          "az": 180,
+          "crestM": 33800,
+          "degrees": -0.471,
+          "lastM": 33800,
+          "elevationAtKm": [
+            270.3,
+            265.2,
+            203.7,
+            263.5
+          ]
+        },
+        {
+          "az": 210,
+          "crestM": 66550,
+          "degrees": -0.487,
+          "lastM": 66550,
+          "elevationAtKm": [
+            216.3,
+            305.2,
+            203.8,
+            205.2
+          ]
+        },
+        {
+          "az": 240,
+          "crestM": 27000,
+          "degrees": -0.53,
+          "lastM": 27000,
+          "elevationAtKm": [
+            223.8,
+            324.1,
+            215.8,
+            214.7
+          ]
+        },
+        {
+          "az": 270,
+          "crestM": 49450,
+          "degrees": -0.566,
+          "lastM": 49450,
+          "elevationAtKm": [
+            239.8,
+            291.8,
+            143.1,
+            116.8
+          ]
+        },
+        {
+          "az": 300,
+          "crestM": 62400,
+          "degrees": -0.426,
+          "lastM": 62400,
+          "elevationAtKm": [
+            242.7,
+            199.5,
+            211.3,
+            358.7
+          ]
+        },
+        {
+          "az": 330,
+          "crestM": 60450,
+          "degrees": -0.406,
+          "lastM": 60450,
+          "elevationAtKm": [
+            329.6,
+            217.5,
+            307.8,
+            278.4
+          ]
+        }
+      ]
+    },
+    {
+      "height": 385,
+      "sphereKm": 70.04,
+      "crestDifferenceDeg": {
+        "n": 360,
+        "median": 0.004,
+        "p95": 0.013,
+        "max": 0.027
+      },
+      "riverBearingsSource": [
+        334,
+        351
+      ],
+      "riverBearingsMesh": [
+        334,
+        351
+      ],
+      "sampled": [
+        {
+          "az": 0,
+          "crestM": 70000,
+          "degrees": -0.529,
+          "lastM": 70000,
+          "elevationAtKm": [
+            312.4,
+            272.4,
+            206.5,
+            447.9
+          ]
+        },
+        {
+          "az": 30,
+          "crestM": 65000,
+          "degrees": -0.63,
+          "lastM": 65000,
+          "elevationAtKm": [
+            322.9,
+            209.5,
+            225.6,
+            232.2
+          ]
+        },
+        {
+          "az": 60,
+          "crestM": 64500,
+          "degrees": -0.511,
+          "lastM": 64500,
+          "elevationAtKm": [
+            276.0,
+            271.9,
+            277.7,
+            436.2
+          ]
+        },
+        {
+          "az": 90,
+          "crestM": 69050,
+          "degrees": -0.461,
+          "lastM": 69050,
+          "elevationAtKm": [
+            317.1,
+            307.6,
+            412.2,
+            513.7
+          ]
+        },
+        {
+          "az": 120,
+          "crestM": 61350,
+          "degrees": -0.504,
+          "lastM": 61350,
+          "elevationAtKm": [
+            319.9,
+            272.5,
+            410.8,
+            354.3
+          ]
+        },
+        {
+          "az": 150,
+          "crestM": 70000,
+          "degrees": -0.658,
+          "lastM": 70000,
+          "elevationAtKm": [
+            270.1,
+            351.1,
+            279.5,
+            296.7
+          ]
+        },
+        {
+          "az": 180,
+          "crestM": 64900,
+          "degrees": -0.653,
+          "lastM": 64900,
+          "elevationAtKm": [
+            270.3,
+            265.2,
+            203.7,
+            263.5
+          ]
+        },
+        {
+          "az": 210,
+          "crestM": 66550,
+          "degrees": -0.646,
+          "lastM": 66550,
+          "elevationAtKm": [
+            216.3,
+            305.2,
+            203.8,
+            205.2
+          ]
+        },
+        {
+          "az": 240,
+          "crestM": 70000,
+          "degrees": -0.718,
+          "lastM": 70000,
+          "elevationAtKm": [
+            223.8,
+            324.1,
+            215.8,
+            214.7
+          ]
+        },
+        {
+          "az": 270,
+          "crestM": 49450,
+          "degrees": -0.78,
+          "lastM": 49450,
+          "elevationAtKm": [
+            239.8,
+            291.8,
+            143.1,
+            116.8
+          ]
+        },
+        {
+          "az": 300,
+          "crestM": 69650,
+          "degrees": -0.592,
+          "lastM": 69650,
+          "elevationAtKm": [
+            242.7,
+            199.5,
+            211.3,
+            358.7
+          ]
+        },
+        {
+          "az": 330,
+          "crestM": 60450,
+          "degrees": -0.582,
+          "lastM": 60450,
+          "elevationAtKm": [
+            329.6,
+            217.5,
+            307.8,
+            278.4
+          ]
+        }
+      ]
+    },
+    {
+      "height": 655,
+      "sphereKm": 91.36,
+      "crestDifferenceDeg": {
+        "n": 360,
+        "median": 0.004,
+        "p95": 0.013,
+        "max": 0.019
+      },
+      "riverBearingsSource": [
+        291,
+        292,
+        328,
+        330,
+        334,
+        351
+      ],
+      "riverBearingsMesh": [
+        291,
+        292,
+        328,
+        329,
+        330,
+        334,
+        351,
+        352
+      ],
+      "sampled": [
+        {
+          "az": 0,
+          "crestM": 70000,
+          "degrees": -0.75,
+          "lastM": 70000,
+          "elevationAtKm": [
+            312.4,
+            272.4,
+            206.5,
+            447.9
+          ]
+        },
+        {
+          "az": 30,
+          "crestM": 65000,
+          "degrees": -0.868,
+          "lastM": 65000,
+          "elevationAtKm": [
+            322.9,
+            209.5,
+            225.6,
+            232.2
+          ]
+        },
+        {
+          "az": 60,
+          "crestM": 69100,
+          "degrees": -0.735,
+          "lastM": 69100,
+          "elevationAtKm": [
+            276.0,
+            271.9,
+            277.7,
+            436.2
+          ]
+        },
+        {
+          "az": 90,
+          "crestM": 69050,
+          "degrees": -0.685,
+          "lastM": 69050,
+          "elevationAtKm": [
+            317.1,
+            307.6,
+            412.2,
+            513.7
+          ]
+        },
+        {
+          "az": 120,
+          "crestM": 61350,
+          "degrees": -0.756,
+          "lastM": 61350,
+          "elevationAtKm": [
+            319.9,
+            272.5,
+            410.8,
+            354.3
+          ]
+        },
+        {
+          "az": 150,
+          "crestM": 70000,
+          "degrees": -0.879,
+          "lastM": 70000,
+          "elevationAtKm": [
+            270.1,
+            351.1,
+            279.5,
+            296.7
+          ]
+        },
+        {
+          "az": 180,
+          "crestM": 64900,
+          "degrees": -0.891,
+          "lastM": 64900,
+          "elevationAtKm": [
+            270.3,
+            265.2,
+            203.7,
+            263.5
+          ]
+        },
+        {
+          "az": 210,
+          "crestM": 66550,
+          "degrees": -0.878,
+          "lastM": 66550,
+          "elevationAtKm": [
+            216.3,
+            305.2,
+            203.8,
+            205.2
+          ]
+        },
+        {
+          "az": 240,
+          "crestM": 70000,
+          "degrees": -0.939,
+          "lastM": 70000,
+          "elevationAtKm": [
+            223.8,
+            324.1,
+            215.8,
+            214.7
+          ]
+        },
+        {
+          "az": 270,
+          "crestM": 68950,
+          "degrees": -1.015,
+          "lastM": 68950,
+          "elevationAtKm": [
+            239.8,
+            291.8,
+            143.1,
+            116.8
+          ]
+        },
+        {
+          "az": 300,
+          "crestM": 69650,
+          "degrees": -0.814,
+          "lastM": 69650,
+          "elevationAtKm": [
+            242.7,
+            199.5,
+            211.3,
+            358.7
+          ]
+        },
+        {
+          "az": 330,
+          "crestM": 61600,
+          "degrees": -0.834,
+          "lastM": 61600,
+          "elevationAtKm": [
+            329.6,
+            217.5,
+            307.8,
+            278.4
+          ]
+        }
+      ]
+    },
+    {
+      "height": 1500,
+      "sphereKm": 138.25,
+      "crestDifferenceDeg": {
+        "n": 360,
+        "median": 0.003,
+        "p95": 0.014,
+        "max": 0.03
+      },
+      "riverBearingsSource": [
+        1,
+        5,
+        16,
+        17,
+        18,
+        24,
+        265,
+        266,
+        267,
+        268,
+        269,
+        270,
+        273,
+        275,
+        276,
+        277,
+        278,
+        279,
+        283,
+        289,
+        290,
+        291,
+        292,
+        306,
+        308,
+        315,
+        316,
+        317,
+        318,
+        321,
+        328,
+        329,
+        330,
+        331,
+        334,
+        338,
+        339,
+        340,
+        342,
+        343,
+        349,
+        351,
+        352,
+        355,
+        356
+      ],
+      "riverBearingsMesh": [
+        1,
+        5,
+        16,
+        17,
+        18,
+        24,
+        265,
+        266,
+        267,
+        268,
+        269,
+        270,
+        273,
+        274,
+        275,
+        276,
+        277,
+        278,
+        279,
+        283,
+        287,
+        289,
+        290,
+        291,
+        292,
+        303,
+        306,
+        308,
+        315,
+        316,
+        317,
+        318,
+        320,
+        321,
+        328,
+        329,
+        330,
+        331,
+        334,
+        338,
+        339,
+        340,
+        342,
+        343,
+        345,
+        349,
+        351,
+        352,
+        355,
+        356
+      ],
+      "sampled": [
+        {
+          "az": 0,
+          "crestM": 70000,
+          "degrees": -1.441,
+          "lastM": 70000,
+          "elevationAtKm": [
+            312.4,
+            272.4,
+            206.5,
+            447.9
+          ]
+        },
+        {
+          "az": 30,
+          "crestM": 65000,
+          "degrees": -1.612,
+          "lastM": 65000,
+          "elevationAtKm": [
+            322.9,
+            209.5,
+            225.6,
+            232.2
+          ]
+        },
+        {
+          "az": 60,
+          "crestM": 69100,
+          "degrees": -1.436,
+          "lastM": 69100,
+          "elevationAtKm": [
+            276.0,
+            271.9,
+            277.7,
+            436.2
+          ]
+        },
+        {
+          "az": 90,
+          "crestM": 69050,
+          "degrees": -1.386,
+          "lastM": 69050,
+          "elevationAtKm": [
+            317.1,
+            307.6,
+            412.2,
+            513.7
+          ]
+        },
+        {
+          "az": 120,
+          "crestM": 69300,
+          "degrees": -1.493,
+          "lastM": 69300,
+          "elevationAtKm": [
+            319.9,
+            272.5,
+            410.8,
+            354.3
+          ]
+        },
+        {
+          "az": 150,
+          "crestM": 70000,
+          "degrees": -1.57,
+          "lastM": 70000,
+          "elevationAtKm": [
+            270.1,
+            351.1,
+            279.5,
+            296.7
+          ]
+        },
+        {
+          "az": 180,
+          "crestM": 70000,
+          "degrees": -1.588,
+          "lastM": 70000,
+          "elevationAtKm": [
+            270.3,
+            265.2,
+            203.7,
+            263.5
+          ]
+        },
+        {
+          "az": 210,
+          "crestM": 66550,
+          "degrees": -1.605,
+          "lastM": 66550,
+          "elevationAtKm": [
+            216.3,
+            305.2,
+            203.8,
+            205.2
+          ]
+        },
+        {
+          "az": 240,
+          "crestM": 70000,
+          "degrees": -1.63,
+          "lastM": 70000,
+          "elevationAtKm": [
+            223.8,
+            324.1,
+            215.8,
+            214.7
+          ]
+        },
+        {
+          "az": 270,
+          "crestM": 70000,
+          "degrees": -1.709,
+          "lastM": 70000,
+          "elevationAtKm": [
+            239.8,
+            291.8,
+            143.1,
+            116.8
+          ]
+        },
+        {
+          "az": 300,
+          "crestM": 70000,
+          "degrees": -1.507,
+          "lastM": 70000,
+          "elevationAtKm": [
+            242.7,
+            199.5,
+            211.3,
+            358.7
+          ]
+        },
+        {
+          "az": 330,
+          "crestM": 69950,
+          "degrees": -1.581,
+          "lastM": 69950,
+          "elevationAtKm": [
+            329.6,
+            217.5,
+            307.8,
+            278.4
+          ]
+        }
+      ]
+    },
+    {
+      "height": 2200,
+      "sphereKm": 167.43,
+      "crestDifferenceDeg": {
+        "n": 360,
+        "median": 0.004,
+        "p95": 0.013,
+        "max": 0.029
+      },
+      "riverBearingsSource": [
+        1,
+        4,
+        5,
+        7,
+        10,
+        11,
+        12,
+        13,
+        16,
+        17,
+        18,
+        24,
+        27,
+        265,
+        266,
+        267,
+        268,
+        269,
+        270,
+        272,
+        273,
+        274,
+        275,
+        276,
+        277,
+        278,
+        279,
+        283,
+        286,
+        287,
+        289,
+        290,
+        291,
+        292,
+        302,
+        303,
+        306,
+        307,
+        308,
+        311,
+        312,
+        314,
+        315,
+        316,
+        317,
+        318,
+        320,
+        321,
+        328,
+        329,
+        330,
+        331,
+        334,
+        338,
+        339,
+        340,
+        341,
+        342,
+        343,
+        344,
+        345,
+        346,
+        347,
+        349,
+        350,
+        351,
+        352,
+        354,
+        355,
+        356,
+        357,
+        358
+      ],
+      "riverBearingsMesh": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        11,
+        12,
+        13,
+        15,
+        16,
+        17,
+        18,
+        20,
+        24,
+        25,
+        26,
+        27,
+        265,
+        266,
+        267,
+        268,
+        269,
+        270,
+        272,
+        273,
+        274,
+        275,
+        276,
+        277,
+        278,
+        279,
+        281,
+        283,
+        284,
+        286,
+        287,
+        289,
+        290,
+        291,
+        292,
+        296,
+        302,
+        303,
+        306,
+        307,
+        308,
+        309,
+        311,
+        312,
+        314,
+        315,
+        316,
+        317,
+        318,
+        319,
+        320,
+        321,
+        322,
+        323,
+        324,
+        328,
+        329,
+        330,
+        331,
+        334,
+        335,
+        338,
+        339,
+        340,
+        341,
+        342,
+        343,
+        344,
+        345,
+        346,
+        347,
+        349,
+        350,
+        351,
+        352,
+        354,
+        355,
+        356,
+        357,
+        358
+      ],
+      "sampled": [
+        {
+          "az": 0,
+          "crestM": 70000,
+          "degrees": -2.014,
+          "lastM": 70000,
+          "elevationAtKm": [
+            312.4,
+            272.4,
+            206.5,
+            447.9
+          ]
+        },
+        {
+          "az": 30,
+          "crestM": 69950,
+          "degrees": -2.198,
+          "lastM": 69950,
+          "elevationAtKm": [
+            322.9,
+            209.5,
+            225.6,
+            232.2
+          ]
+        },
+        {
+          "az": 60,
+          "crestM": 69750,
+          "degrees": -2.014,
+          "lastM": 69750,
+          "elevationAtKm": [
+            276.0,
+            271.9,
+            277.7,
+            436.2
+          ]
+        },
+        {
+          "az": 90,
+          "crestM": 70000,
+          "degrees": -1.965,
+          "lastM": 70000,
+          "elevationAtKm": [
+            317.1,
+            307.6,
+            412.2,
+            513.7
+          ]
+        },
+        {
+          "az": 120,
+          "crestM": 69300,
+          "degrees": -2.071,
+          "lastM": 69300,
+          "elevationAtKm": [
+            319.9,
+            272.5,
+            410.8,
+            354.3
+          ]
+        },
+        {
+          "az": 150,
+          "crestM": 70000,
+          "degrees": -2.142,
+          "lastM": 70000,
+          "elevationAtKm": [
+            270.1,
+            351.1,
+            279.5,
+            296.7
+          ]
+        },
+        {
+          "az": 180,
+          "crestM": 70000,
+          "degrees": -2.16,
+          "lastM": 70000,
+          "elevationAtKm": [
+            270.3,
+            265.2,
+            203.7,
+            263.5
+          ]
+        },
+        {
+          "az": 210,
+          "crestM": 68750,
+          "degrees": -2.195,
+          "lastM": 68750,
+          "elevationAtKm": [
+            216.3,
+            305.2,
+            203.8,
+            205.2
+          ]
+        },
+        {
+          "az": 240,
+          "crestM": 70000,
+          "degrees": -2.202,
+          "lastM": 70000,
+          "elevationAtKm": [
+            223.8,
+            324.1,
+            215.8,
+            214.7
+          ]
+        },
+        {
+          "az": 270,
+          "crestM": 70000,
+          "degrees": -2.282,
+          "lastM": 70000,
+          "elevationAtKm": [
+            239.8,
+            291.8,
+            143.1,
+            116.8
+          ]
+        },
+        {
+          "az": 300,
+          "crestM": 70000,
+          "degrees": -2.079,
+          "lastM": 70000,
+          "elevationAtKm": [
+            242.7,
+            199.5,
+            211.3,
+            358.7
+          ]
+        },
+        {
+          "az": 330,
+          "crestM": 69950,
+          "degrees": -2.154,
+          "lastM": 69950,
+          "elevationAtKm": [
+            329.6,
+            217.5,
+            307.8,
+            278.4
+          ]
+        }
+      ]
+    }
+  ],
+  "valleys": {
+    "blocks": 9,
+    "seamM": {
+      "n": 2304,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.0
+    },
+    "step": 36,
+    "bounds": [
+      [
+        32256,
+        0,
+        46080,
+        4608
+      ],
+      [
+        27648,
+        -32256,
+        41472,
+        -23040
+      ]
+    ]
+  },
+  "views": [
+    {
+      "azimuth": 328,
+      "centerXZ": [
+        -2055.847,
+        78.779
+      ],
+      "heightM": 656.23,
+      "headingWaterPixels": [
+        0.0,
+        0.141
+      ],
+      "pitchDegrees": 17.59,
+      "lensTargetDeg": 334.2,
+      "lensHeadingDeg": 333.9043,
+      "magnification": 15,
+      "lensWaterPixels": [
+        19.114,
+        19.251
+      ],
+      "nearBestDeg": 329.9,
+      "nearPeakPx": [
+        0.56,
+        0.763
+      ],
+      "bestAzimuth": 334.0,
+      "peakPixels": [
+        1.278,
+        1.278
+      ],
+      "visibleAzimuths": [
+        [
+          328.1,
+          328.4
+        ],
+        [
+          329.6,
+          330.5
+        ],
+        [
+          333.4,
+          334.5
+        ],
+        [
+          349.8,
+          350.5
+        ]
+      ],
+      "n": 601,
+      "meshOnly": 10,
+      "sourceOnly": 0
+    },
+    {
+      "azimuth": 286,
+      "centerXZ": [
+        -1475.079,
+        1434.175
+      ],
+      "heightM": 656.23,
+      "headingWaterPixels": [
+        0.0,
+        0.0
+      ],
+      "pitchDegrees": 17.59,
+      "lensTargetDeg": 291.9,
+      "lensHeadingDeg": 291.6446,
+      "magnification": 15,
+      "lensWaterPixels": [
+        4.532,
+        4.574
+      ],
+      "nearBestDeg": 284.0,
+      "nearPeakPx": [
+        0.0,
+        0.0
+      ],
+      "bestAzimuth": 291.6,
+      "peakPixels": [
+        0.371,
+        0.378
+      ],
+      "visibleAzimuths": [
+        [
+          270.3,
+          270.4
+        ],
+        [
+          290.7,
+          291.7
+        ]
+      ],
+      "n": 601,
+      "meshOnly": 1,
+      "sourceOnly": 0
+    },
+    {
+      "azimuth": 334,
+      "centerXZ": [
+        -1957.465,
+        -130.204
+      ],
+      "heightM": 903.72,
+      "headingWaterPixels": [
+        2.109,
+        2.136
+      ],
+      "pitchDegrees": 24.637,
+      "lensTargetDeg": 334.2,
+      "lensHeadingDeg": 334.1909,
+      "magnification": 15,
+      "lensWaterPixels": [
+        35.3,
+        35.567
+      ],
+      "nearBestDeg": 334.2,
+      "nearPeakPx": [
+        2.405,
+        2.422
+      ],
+      "bestAzimuth": 334.2,
+      "peakPixels": [
+        2.405,
+        2.422
+      ],
+      "visibleAzimuths": [
+        [
+          321.5,
+          321.7
+        ],
+        [
+          328.2,
+          331.0
+        ],
+        [
+          333.5,
+          334.8
+        ],
+        [
+          350.1,
+          351.1
+        ],
+        [
+          359.3,
+          359.6
+        ],
+        [
+          3.2,
+          3.3
+        ]
+      ],
+      "n": 601,
+      "meshOnly": 25,
+      "sourceOnly": 0
+    },
+    {
+      "azimuth": 292,
+      "centerXZ": [
+        -1541.804,
+        1213.039
+      ],
+      "heightM": 903.72,
+      "headingWaterPixels": [
+        0.338,
+        0.351
+      ],
+      "pitchDegrees": 24.637,
+      "lensTargetDeg": 291.9,
+      "lensHeadingDeg": 291.9041,
+      "magnification": 15,
+      "lensWaterPixels": [
+        8.725,
+        8.883
+      ],
+      "nearBestDeg": 291.8,
+      "nearPeakPx": [
+        0.604,
+        0.619
+      ],
+      "bestAzimuth": 270.4,
+      "peakPixels": [
+        0.916,
+        1.024
+      ],
+      "visibleAzimuths": [
+        [
+          266.7,
+          267.1
+        ],
+        [
+          268.5,
+          268.8
+        ],
+        [
+          269.0,
+          270.8
+        ],
+        [
+          276.4,
+          276.9
+        ],
+        [
+          277.1,
+          277.1
+        ],
+        [
+          277.3,
+          278.6
+        ],
+        [
+          282.8,
+          283.3
+        ],
+        [
+          290.9,
+          292.0
+        ],
+        [
+          314.8,
+          314.8
+        ],
+        [
+          319.5,
+          319.7
+        ]
+      ],
+      "n": 601,
+      "meshOnly": 29,
+      "sourceOnly": 0
+    }
+  ]
+}

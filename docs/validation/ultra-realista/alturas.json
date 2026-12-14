@@ -1,0 +1,1008 @@
+{
+  "inside": {
+    "overlap": 3340,
+    "occupied": 3847,
+    "net": {
+      "bias": 0.58,
+      "absoluteM": [
+        2.14,
+        5.49,
+        19.78
+      ]
+    },
+    "gross": {
+      "bias": -0.22,
+      "absoluteM": [
+        0.47,
+        2.82,
+        8.68
+      ]
+    }
+  },
+  "full": {
+    "overlap": 3849,
+    "occupied": 4477,
+    "net": {
+      "bias": 1.02,
+      "absoluteM": [
+        2.12,
+        5.42,
+        19.78
+      ]
+    },
+    "gross": {
+      "bias": -0.12,
+      "absoluteM": [
+        0.37,
+        2.75,
+        8.68
+      ]
+    }
+  },
+  "rings": [
+    {
+      "radius": [
+        0,
+        800
+      ],
+      "angles": [
+        {
+          "overlap": 2,
+          "occupied": 2,
+          "net": {
+            "bias": 1.89,
+            "absoluteM": [
+              1.89,
+              2.31,
+              2.35
+            ]
+          },
+          "gross": {
+            "bias": -0.07,
+            "absoluteM": [
+              0.12,
+              0.18,
+              0.18
+            ]
+          }
+        },
+        {
+          "overlap": 0,
+          "occupied": 0,
+          "net": null,
+          "gross": null
+        },
+        {
+          "overlap": 10,
+          "occupied": 10,
+          "net": {
+            "bias": 3.94,
+            "absoluteM": [
+              3.94,
+              9.39,
+              9.9
+            ]
+          },
+          "gross": {
+            "bias": 0.34,
+            "absoluteM": [
+              0.34,
+              6.18,
+              8.68
+            ]
+          }
+        },
+        {
+          "overlap": 7,
+          "occupied": 7,
+          "net": {
+            "bias": 2.76,
+            "absoluteM": [
+              2.76,
+              4.65,
+              4.92
+            ]
+          },
+          "gross": {
+            "bias": 0.58,
+            "absoluteM": [
+              0.79,
+              0.97,
+              1.01
+            ]
+          }
+        },
+        {
+          "overlap": 14,
+          "occupied": 14,
+          "net": {
+            "bias": -1.27,
+            "absoluteM": [
+              2.03,
+              3.11,
+              3.16
+            ]
+          },
+          "gross": {
+            "bias": -1.39,
+            "absoluteM": [
+              1.39,
+              2.28,
+              2.46
+            ]
+          }
+        },
+        {
+          "overlap": 9,
+          "occupied": 9,
+          "net": {
+            "bias": -0.01,
+            "absoluteM": [
+              1.71,
+              3.32,
+              3.5
+            ]
+          },
+          "gross": {
+            "bias": 0.09,
+            "absoluteM": [
+              0.76,
+              2.29,
+              2.32
+            ]
+          }
+        },
+        {
+          "overlap": 3,
+          "occupied": 3,
+          "net": {
+            "bias": -2.4,
+            "absoluteM": [
+              2.4,
+              3.47,
+              3.59
+            ]
+          },
+          "gross": {
+            "bias": -1.21,
+            "absoluteM": [
+              1.21,
+              2.1,
+              2.2
+            ]
+          }
+        },
+        {
+          "overlap": 6,
+          "occupied": 6,
+          "net": {
+            "bias": -0.37,
+            "absoluteM": [
+              1.24,
+              2.75,
+              3.15
+            ]
+          },
+          "gross": {
+            "bias": -0.39,
+            "absoluteM": [
+              0.41,
+              1.46,
+              1.51
+            ]
+          }
+        },
+        {
+          "overlap": 6,
+          "occupied": 11,
+          "net": {
+            "bias": 1.27,
+            "absoluteM": [
+              1.27,
+              3.67,
+              4.4
+            ]
+          },
+          "gross": {
+            "bias": -0.16,
+            "absoluteM": [
+              0.24,
+              0.33,
+              0.34
+            ]
+          }
+        },
+        {
+          "overlap": 3,
+          "occupied": 6,
+          "net": {
+            "bias": 4.43,
+            "absoluteM": [
+              4.43,
+              5.46,
+              5.58
+            ]
+          },
+          "gross": {
+            "bias": 0.79,
+            "absoluteM": [
+              0.79,
+              1.35,
+              1.41
+            ]
+          }
+        },
+        {
+          "overlap": 3,
+          "occupied": 3,
+          "net": {
+            "bias": 2.26,
+            "absoluteM": [
+              2.26,
+              2.65,
+              2.7
+            ]
+          },
+          "gross": {
+            "bias": -0.05,
+            "absoluteM": [
+              0.06,
+              0.11,
+              0.11
+            ]
+          }
+        },
+        {
+          "overlap": 0,
+          "occupied": 0,
+          "net": null,
+          "gross": null
+        }
+      ]
+    },
+    {
+      "radius": [
+        800,
+        5000
+      ],
+      "angles": [
+        {
+          "overlap": 20,
+          "occupied": 30,
+          "net": {
+            "bias": 2.33,
+            "absoluteM": [
+              2.33,
+              7.86,
+              8.23
+            ]
+          },
+          "gross": {
+            "bias": 0.12,
+            "absoluteM": [
+              0.19,
+              3.66,
+              6.62
+            ]
+          }
+        },
+        {
+          "overlap": 27,
+          "occupied": 28,
+          "net": {
+            "bias": 2.14,
+            "absoluteM": [
+              2.14,
+              10.88,
+              12.75
+            ]
+          },
+          "gross": {
+            "bias": 0.16,
+            "absoluteM": [
+              0.19,
+              2.19,
+              4.76
+            ]
+          }
+        },
+        {
+          "overlap": 32,
+          "occupied": 46,
+          "net": {
+            "bias": 2.39,
+            "absoluteM": [
+              2.39,
+              5.47,
+              6.69
+            ]
+          },
+          "gross": {
+            "bias": 0.21,
+            "absoluteM": [
+              0.22,
+              1.11,
+              3.75
+            ]
+          }
+        },
+        {
+          "overlap": 128,
+          "occupied": 162,
+          "net": {
+            "bias": 1.28,
+            "absoluteM": [
+              1.8,
+              5.83,
+              11.32
+            ]
+          },
+          "gross": {
+            "bias": -0.07,
+            "absoluteM": [
+              0.35,
+              1.76,
+              3.49
+            ]
+          }
+        },
+        {
+          "overlap": 417,
+          "occupied": 436,
+          "net": {
+            "bias": -1.9,
+            "absoluteM": [
+              2.17,
+              4.31,
+              12.82
+            ]
+          },
+          "gross": {
+            "bias": -1.15,
+            "absoluteM": [
+              1.22,
+              2.63,
+              7.89
+            ]
+          }
+        },
+        {
+          "overlap": 230,
+          "occupied": 252,
+          "net": {
+            "bias": -1.55,
+            "absoluteM": [
+              2.28,
+              5.47,
+              19.78
+            ]
+          },
+          "gross": {
+            "bias": -0.86,
+            "absoluteM": [
+              0.92,
+              3.1,
+              8.15
+            ]
+          }
+        },
+        {
+          "overlap": 516,
+          "occupied": 529,
+          "net": {
+            "bias": -2.24,
+            "absoluteM": [
+              2.65,
+              6.06,
+              11.57
+            ]
+          },
+          "gross": {
+            "bias": -1.48,
+            "absoluteM": [
+              1.51,
+              3.43,
+              5.34
+            ]
+          }
+        },
+        {
+          "overlap": 330,
+          "occupied": 341,
+          "net": {
+            "bias": -2.36,
+            "absoluteM": [
+              2.72,
+              6.21,
+              17.56
+            ]
+          },
+          "gross": {
+            "bias": -1.32,
+            "absoluteM": [
+              1.41,
+              3.37,
+              5.95
+            ]
+          }
+        },
+        {
+          "overlap": 114,
+          "occupied": 128,
+          "net": {
+            "bias": 1.55,
+            "absoluteM": [
+              1.78,
+              6.18,
+              11.17
+            ]
+          },
+          "gross": {
+            "bias": -0.08,
+            "absoluteM": [
+              0.19,
+              1.88,
+              2.75
+            ]
+          }
+        },
+        {
+          "overlap": 62,
+          "occupied": 81,
+          "net": {
+            "bias": 1.6,
+            "absoluteM": [
+              1.6,
+              4.59,
+              5.46
+            ]
+          },
+          "gross": {
+            "bias": 0.04,
+            "absoluteM": [
+              0.14,
+              0.74,
+              1.37
+            ]
+          }
+        },
+        {
+          "overlap": 13,
+          "occupied": 17,
+          "net": {
+            "bias": 2.13,
+            "absoluteM": [
+              2.13,
+              2.72,
+              3.04
+            ]
+          },
+          "gross": {
+            "bias": 0.04,
+            "absoluteM": [
+              0.11,
+              0.24,
+              0.28
+            ]
+          }
+        },
+        {
+          "overlap": 15,
+          "occupied": 18,
+          "net": {
+            "bias": 2.24,
+            "absoluteM": [
+              2.24,
+              3.44,
+              3.5
+            ]
+          },
+          "gross": {
+            "bias": 0.13,
+            "absoluteM": [
+              0.15,
+              0.37,
+              0.42
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "radius": [
+        5000,
+        15000
+      ],
+      "angles": [
+        {
+          "overlap": 323,
+          "occupied": 369,
+          "net": {
+            "bias": -0.34,
+            "absoluteM": [
+              1.79,
+              5.43,
+              6.05
+            ]
+          },
+          "gross": {
+            "bias": -0.37,
+            "absoluteM": [
+              0.44,
+              2.62,
+              4.16
+            ]
+          }
+        },
+        {
+          "overlap": 70,
+          "occupied": 87,
+          "net": {
+            "bias": 2.25,
+            "absoluteM": [
+              2.25,
+              4.86,
+              5.53
+            ]
+          },
+          "gross": {
+            "bias": 0.16,
+            "absoluteM": [
+              0.16,
+              0.77,
+              4.02
+            ]
+          }
+        },
+        {
+          "overlap": 74,
+          "occupied": 97,
+          "net": {
+            "bias": 1.86,
+            "absoluteM": [
+              1.86,
+              3.89,
+              5.23
+            ]
+          },
+          "gross": {
+            "bias": 0.1,
+            "absoluteM": [
+              0.12,
+              0.67,
+              2.31
+            ]
+          }
+        },
+        {
+          "overlap": 36,
+          "occupied": 50,
+          "net": {
+            "bias": 2.36,
+            "absoluteM": [
+              2.36,
+              4.36,
+              10.93
+            ]
+          },
+          "gross": {
+            "bias": 0.11,
+            "absoluteM": [
+              0.12,
+              1.23,
+              1.47
+            ]
+          }
+        },
+        {
+          "overlap": 245,
+          "occupied": 281,
+          "net": {
+            "bias": -0.5,
+            "absoluteM": [
+              1.91,
+              4.52,
+              9.99
+            ]
+          },
+          "gross": {
+            "bias": -0.33,
+            "absoluteM": [
+              0.51,
+              2.48,
+              4.37
+            ]
+          }
+        },
+        {
+          "overlap": 76,
+          "occupied": 108,
+          "net": {
+            "bias": 2.24,
+            "absoluteM": [
+              2.24,
+              5.29,
+              8.06
+            ]
+          },
+          "gross": {
+            "bias": 0.11,
+            "absoluteM": [
+              0.13,
+              0.68,
+              1.61
+            ]
+          }
+        },
+        {
+          "overlap": 114,
+          "occupied": 154,
+          "net": {
+            "bias": 2.35,
+            "absoluteM": [
+              2.35,
+              7.67,
+              9.98
+            ]
+          },
+          "gross": {
+            "bias": 0.07,
+            "absoluteM": [
+              0.16,
+              2.2,
+              4.53
+            ]
+          }
+        },
+        {
+          "overlap": 90,
+          "occupied": 111,
+          "net": {
+            "bias": 1.76,
+            "absoluteM": [
+              1.82,
+              4.36,
+              6.94
+            ]
+          },
+          "gross": {
+            "bias": 0.03,
+            "absoluteM": [
+              0.08,
+              0.55,
+              3.33
+            ]
+          }
+        },
+        {
+          "overlap": 99,
+          "occupied": 128,
+          "net": {
+            "bias": 1.85,
+            "absoluteM": [
+              1.85,
+              4.92,
+              7.58
+            ]
+          },
+          "gross": {
+            "bias": 0.03,
+            "absoluteM": [
+              0.1,
+              0.53,
+              0.81
+            ]
+          }
+        },
+        {
+          "overlap": 165,
+          "occupied": 210,
+          "net": {
+            "bias": 1.92,
+            "absoluteM": [
+              1.92,
+              4.9,
+              9.54
+            ]
+          },
+          "gross": {
+            "bias": 0.06,
+            "absoluteM": [
+              0.12,
+              0.73,
+              3.67
+            ]
+          }
+        },
+        {
+          "overlap": 43,
+          "occupied": 58,
+          "net": {
+            "bias": 2.43,
+            "absoluteM": [
+              2.43,
+              4.18,
+              5.17
+            ]
+          },
+          "gross": {
+            "bias": 0.11,
+            "absoluteM": [
+              0.17,
+              1.58,
+              2.2
+            ]
+          }
+        },
+        {
+          "overlap": 38,
+          "occupied": 55,
+          "net": {
+            "bias": 1.49,
+            "absoluteM": [
+              1.49,
+              4.11,
+              5.62
+            ]
+          },
+          "gross": {
+            "bias": 0.03,
+            "absoluteM": [
+              0.08,
+              0.42,
+              1.3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "radius": [
+        15000,
+        18000
+      ],
+      "angles": [
+        {
+          "overlap": 26,
+          "occupied": 34,
+          "net": {
+            "bias": 1.24,
+            "absoluteM": [
+              1.24,
+              4.81,
+              4.93
+            ]
+          },
+          "gross": {
+            "bias": 0.08,
+            "absoluteM": [
+              0.09,
+              0.58,
+              0.65
+            ]
+          }
+        },
+        {
+          "overlap": 15,
+          "occupied": 23,
+          "net": {
+            "bias": 1.7,
+            "absoluteM": [
+              1.7,
+              4.25,
+              4.27
+            ]
+          },
+          "gross": {
+            "bias": 0.12,
+            "absoluteM": [
+              0.14,
+              0.25,
+              0.34
+            ]
+          }
+        },
+        {
+          "overlap": 24,
+          "occupied": 35,
+          "net": {
+            "bias": 2.56,
+            "absoluteM": [
+              2.56,
+              4.15,
+              4.42
+            ]
+          },
+          "gross": {
+            "bias": 0.11,
+            "absoluteM": [
+              0.14,
+              1.81,
+              2.08
+            ]
+          }
+        },
+        {
+          "overlap": 37,
+          "occupied": 50,
+          "net": {
+            "bias": 2.4,
+            "absoluteM": [
+              2.4,
+              4.6,
+              5.07
+            ]
+          },
+          "gross": {
+            "bias": 0.19,
+            "absoluteM": [
+              0.19,
+              0.51,
+              0.72
+            ]
+          }
+        },
+        {
+          "overlap": 16,
+          "occupied": 22,
+          "net": {
+            "bias": 2.69,
+            "absoluteM": [
+              2.69,
+              4.89,
+              6.02
+            ]
+          },
+          "gross": {
+            "bias": 0.13,
+            "absoluteM": [
+              0.13,
+              0.45,
+              0.53
+            ]
+          }
+        },
+        {
+          "overlap": 18,
+          "occupied": 21,
+          "net": {
+            "bias": 2.21,
+            "absoluteM": [
+              2.21,
+              4.05,
+              4.28
+            ]
+          },
+          "gross": {
+            "bias": 0.07,
+            "absoluteM": [
+              0.08,
+              0.21,
+              0.31
+            ]
+          }
+        },
+        {
+          "overlap": 22,
+          "occupied": 25,
+          "net": {
+            "bias": 1.65,
+            "absoluteM": [
+              1.65,
+              3.43,
+              4.47
+            ]
+          },
+          "gross": {
+            "bias": 0.04,
+            "absoluteM": [
+              0.12,
+              0.54,
+              1.01
+            ]
+          }
+        },
+        {
+          "overlap": 45,
+          "occupied": 53,
+          "net": {
+            "bias": 1.87,
+            "absoluteM": [
+              1.87,
+              4.37,
+              9.05
+            ]
+          },
+          "gross": {
+            "bias": 0.08,
+            "absoluteM": [
+              0.09,
+              0.39,
+              1.83
+            ]
+          }
+        },
+        {
+          "overlap": 57,
+          "occupied": 63,
+          "net": {
+            "bias": 1.7,
+            "absoluteM": [
+              1.7,
+              4.29,
+              5.18
+            ]
+          },
+          "gross": {
+            "bias": 0.03,
+            "absoluteM": [
+              0.08,
+              0.29,
+              0.4
+            ]
+          }
+        },
+        {
+          "overlap": 183,
+          "occupied": 220,
+          "net": {
+            "bias": 1.4,
+            "absoluteM": [
+              1.77,
+              4.86,
+              8.68
+            ]
+          },
+          "gross": {
+            "bias": -0.07,
+            "absoluteM": [
+              0.21,
+              2.48,
+              4.23
+            ]
+          }
+        },
+        {
+          "overlap": 41,
+          "occupied": 52,
+          "net": {
+            "bias": 2.17,
+            "absoluteM": [
+              2.17,
+              4.82,
+              4.95
+            ]
+          },
+          "gross": {
+            "bias": 0.12,
+            "absoluteM": [
+              0.14,
+              1.02,
+              2.86
+            ]
+          }
+        },
+        {
+          "overlap": 25,
+          "occupied": 32,
+          "net": {
+            "bias": 1.36,
+            "absoluteM": [
+              1.36,
+              3.6,
+              3.91
+            ]
+          },
+          "gross": {
+            "bias": 0.08,
+            "absoluteM": [
+              0.13,
+              0.8,
+              1.09
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

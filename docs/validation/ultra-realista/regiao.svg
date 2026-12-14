@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1120" role="img" aria-labelledby="title sub" style="font-family:system-ui, sans-serif"><title id="title">Da Benvenuto à fronteira</title><desc id="sub">A distância segue a geodésica a partir da origem ajustada do parque. Cada ponto marca uma sede municipal ou localidade censitária.</desc>
+<rect x="0.0" y="0.0" width="1600.0" height="1120.0" rx="0" fill="#f4f6f2"/>
+<text x="46.0" y="44.0" text-anchor="start" fill="#00685c" font-size="14" font-weight="730">FENASOJA  2028     /     SANTA ROSA     /     MAPA COMERCIAL</text>
+<text x="44.0" y="95.0" text-anchor="start" fill="#122f3d" font-size="39" font-weight="740">Da Benvenuto à fronteira</text>
+<text x="46.0" y="134.0" text-anchor="start" fill="#485f67" font-size="19" font-weight="450">A distância segue a geodésica a partir da origem ajustada do parque. Cada ponto marca uma sede municipal ou localidade censitária.</text>
+<circle cx="509.0" cy="627.0" r="434" fill="#dae9e2" stroke="#b7c9c1"><title></title></circle>
+<circle cx="509.0" cy="627.0" r="310.0" fill="#ecf1ea" stroke="none"><title></title></circle>
+<polygon points="75.2,635.7 80.4,636.3 86.1,639.3 105.5,661.9 108.8,663.2 112.7,661.5 114.8,657.0 114.3,637.6 120.0,631.8 124.6,629.6 136.6,626.1 152.2,629.8 166.4,636.4 170.8,635.9 172.9,633.9 176.3,627.0 175.4,619.3 170.8,614.0 158.1,607.9 139.9,595.0 139.3,587.4 143.5,580.9 149.6,577.5 156.3,576.3 164.2,579.7 175.6,593.2 185.5,595.2 191.0,591.3 194.9,580.1 199.4,577.2 205.8,577.1 210.7,580.1 217.6,581.8 225.9,579.9 229.5,577.3 233.9,565.0 245.6,551.1 249.8,542.3 251.3,522.7 247.1,491.1 248.2,485.7 253.1,480.1 257.2,478.0 263.1,477.3 277.0,479.0 281.9,475.5 288.6,462.5 292.8,440.5 297.1,426.9 304.9,412.0 311.0,411.1 315.5,414.7 318.3,434.0 321.0,442.5 323.0,445.8 326.9,448.1 332.6,448.9 337.5,446.5 341.2,441.7 342.9,435.6 348.2,432.6 358.4,433.5 384.6,441.4 390.2,438.2 391.1,434.1 391.3,429.9 386.0,409.1 387.1,397.1 392.4,393.9 398.8,397.6 404.1,413.5 408.9,420.6 413.9,421.9 421.2,419.0 426.2,411.7 430.9,393.7 438.5,378.9 440.4,363.2 446.0,358.0 452.2,358.7 460.0,366.0 468.3,377.4 473.3,391.7 477.5,394.5 483.0,392.7 489.4,380.8 493.4,377.5 516.2,376.6 528.9,372.3 531.7,366.6 531.4,363.8 516.5,349.6 514.1,344.8 514.5,340.4 519.2,337.3 529.9,338.6 536.8,337.2 549.3,325.8 553.6,326.0 559.5,330.0 575.0,355.3 581.8,364.2 585.9,366.9 593.0,366.5 597.5,357.8 598.0,354.1 595.3,347.8 593.1,330.2 593.5,325.2 595.2,323.4 599.5,324.1 613.4,337.2 623.7,353.6 627.9,354.3 631.8,352.7 638.4,346.9 637.4,332.1 639.5,323.0 641.5,320.6 647.3,317.4 662.4,316.1 669.4,311.9 672.2,302.2 671.3,293.5 672.6,283.8 678.2,269.0 685.0,257.9 684.2,246.5 688.0,231.6 636.8,212.2 583.8,199.5 529.6,193.5 475.0,194.3 420.3,202.2 367.7,216.6 317.4,237.6 270.0,264.7 226.5,297.6 187.4,335.6 153.4,378.3 124.7,425.4 102.4,475.2 86.6,527.4 77.4,581.9 75.2,635.7" stroke-width="0" fill="#e6dbc7" stroke="none"/>
+<polygon points="706.6,240.6 705.5,248.3 708.1,250.8 721.9,253.9 730.8,254.0 706.6,240.6" stroke-width="0" fill="#e6dbc7" stroke="none"/>
+<polyline points="509.0,627.0 509.0,193.0" stroke-width="1" fill="none" stroke="#b9cfc6"/>
+<text x="509.0" y="174.0" text-anchor="middle" fill="#122f3d" font-size="16" font-weight="600">N · 0°</text>
+<polyline points="509.0,627.0 726.0,251.1" stroke-width="1" fill="none" stroke="#b9cfc6"/>
+<text x="738.0" y="235.4" text-anchor="middle" fill="#122f3d" font-size="16" font-weight="600">30°</text>
+<polyline points="509.0,627.0 884.9,410.0" stroke-width="1" fill="none" stroke="#b9cfc6"/>
+<text x="905.6" y="403.0" text-anchor="middle" fill="#122f3d" font-size="16" font-weight="600">60°</text>
+<polyline points="509.0,627.0 943.0,627.0" stroke-width="1" fill="none" stroke="#b9cfc6"/>
+<text x="967.0" y="632.0" text-anchor="middle" fill="#122f3d" font-size="16" font-weight="600">L</text>
+<polyline points="509.0,627.0 884.9,844.0" stroke-width="1" fill="none" stroke="#b9cfc6"/>
+<text x="905.6" y="861.0" text-anchor="middle" fill="#122f3d" font-size="16" font-weight="600">120°</text>
+<polyline points="509.0,627.0 726.0,1002.9" stroke-width="1" fill="none" stroke="#b9cfc6"/>
+<text x="738.0" y="1028.6" text-anchor="middle" fill="#122f3d" font-size="16" font-weight="600">150°</text>
+<polyline points="509.0,627.0 509.0,1061.0" stroke-width="1" fill="none" stroke="#b9cfc6"/>
+<text x="509.0" y="1090.0" text-anchor="middle" fill="#122f3d" font-size="16" font-weight="600">S</text>
+<polyline points="509.0,627.0 292.0,1002.9" stroke-width="1" fill="none" stroke="#b9cfc6"/>
+<text x="280.0" y="1028.6" text-anchor="middle" fill="#122f3d" font-size="16" font-weight="600">210°</text>
+<polyline points="509.0,627.0 133.1,844.0" stroke-width="1" fill="none" stroke="#b9cfc6"/>
+<text x="112.4" y="861.0" text-anchor="middle" fill="#122f3d" font-size="16" font-weight="600">240°</text>
+<polyline points="509.0,627.0 75.0,627.0" stroke-width="1" fill="none" stroke="#b9cfc6"/>
+<text x="51.0" y="632.0" text-anchor="middle" fill="#122f3d" font-size="16" font-weight="600">O</text>
+<polyline points="509.0,627.0 133.1,410.0" stroke-width="1" fill="none" stroke="#b9cfc6"/>
+<text x="112.4" y="403.0" text-anchor="middle" fill="#122f3d" font-size="16" font-weight="600">300°</text>
+<polyline points="509.0,627.0 292.0,251.1" stroke-width="1" fill="none" stroke="#b9cfc6"/>
+<text x="280.0" y="235.4" text-anchor="middle" fill="#122f3d" font-size="16" font-weight="600">330°</text>
+<circle cx="509.0" cy="627.0" r="31.0" fill="none" stroke="#9dbab0"><title></title></circle>
+<text x="516.0" y="652.0" text-anchor="start" fill="#485f67" font-size="14" font-weight="500">5 km</text>
+<circle cx="509.0" cy="627.0" r="93.0" fill="none" stroke="#9dbab0"><title></title></circle>
+<text x="516.0" y="714.0" text-anchor="start" fill="#485f67" font-size="14" font-weight="500">15 km</text>
+<circle cx="509.0" cy="627.0" r="310.0" fill="none" stroke="#9dbab0"><title></title></circle>
+<text x="516.0" y="931.0" text-anchor="start" fill="#485f67" font-size="14" font-weight="500">50 km</text>
+<circle cx="509.0" cy="627.0" r="434.0" fill="none" stroke="#9dbab0"><title></title></circle>
+<text x="516.0" y="1055.0" text-anchor="start" fill="#485f67" font-size="14" font-weight="500">70 km</text>
+<polygon points="75.3,639.2 81.9,639.9 87.8,645.2 89.0,649.7 91.3,652.8 100.5,658.6 104.9,663.6 108.6,664.8 112.8,664.0 114.3,663.1 117.2,658.2 117.5,651.8 115.1,643.5 115.4,638.7 119.4,634.3 124.9,630.9 128.8,630.3 139.6,631.9 157.7,637.4 160.6,636.4 167.5,638.2 171.9,637.9 177.1,629.4 177.0,622.1 175.9,618.1 171.2,611.2 163.8,605.0 156.6,600.9 151.3,595.7 146.2,594.7 142.7,595.1 141.1,594.4 140.6,589.4 142.8,584.3 146.2,580.5 150.5,578.1 154.7,577.6 159.3,578.8 163.7,582.1 173.2,594.4 176.5,596.4 180.0,597.1 186.9,595.8 190.4,594.1 192.8,591.0 195.5,581.5 198.8,579.7 204.1,579.6 212.3,583.8 217.3,584.7 226.8,583.1 230.1,580.7 232.7,576.3 236.9,565.6 241.5,558.0 243.4,555.9 247.8,553.6 250.0,550.9 253.3,544.0 253.0,542.0 254.1,537.6 256.2,534.6 256.8,533.2 254.1,528.7 254.1,520.6 251.0,512.1 250.0,499.2 248.2,491.5 248.7,487.6 250.7,484.4 256.4,479.5 262.2,478.9 276.0,480.5 281.8,478.8 283.5,477.1 288.9,468.0 292.1,456.6 292.7,446.5 294.8,441.6 295.1,437.6 296.4,435.1 296.5,433.3 301.2,427.9 304.0,416.0 307.1,412.7 309.9,412.5 313.1,415.4 314.9,430.1 316.4,435.0 316.3,438.5 320.9,446.5 323.4,448.7 330.4,450.6 333.4,450.0 338.3,447.5 342.3,442.5 345.6,435.0 347.4,433.9 357.3,435.3 372.0,440.7 378.9,441.6 382.5,443.0 384.7,442.8 389.0,441.2 392.4,438.9 393.7,437.4 394.5,434.5 393.4,423.8 392.7,421.6 390.6,418.3 388.0,408.4 388.2,399.1 389.2,396.8 391.0,395.3 393.5,394.7 396.4,397.2 398.9,402.5 402.2,415.5 405.2,419.2 412.3,422.7 418.8,422.0 421.6,420.9 423.1,419.6 426.7,413.5 429.7,401.8 434.2,390.4 440.6,382.7 442.3,376.7 441.2,367.9 441.7,365.3 444.1,361.9 446.4,360.1 451.4,360.3 456.7,364.3 468.6,383.1 472.6,393.9 475.0,395.5 480.4,396.2 482.3,395.3 485.1,391.6 490.0,381.1 493.2,378.8 500.3,377.9 512.6,379.4 516.5,377.7 525.2,376.3 529.9,373.2 531.2,371.4 532.4,367.1 531.8,361.9 529.8,359.3 522.3,353.6 517.9,348.9 515.0,344.3 514.9,341.6 516.2,339.7 518.6,338.4 523.6,338.3 529.8,339.9 536.3,338.6 540.0,336.2 546.8,328.2 549.3,326.5 554.6,328.4 560.4,333.2 566.5,341.9 568.0,346.5 573.1,356.0 582.7,366.4 587.0,368.4 590.0,368.7 594.6,366.2 596.7,363.4 598.6,357.5 598.9,353.4 596.1,346.6 594.6,337.8 594.8,328.0 594.2,325.8 595.5,324.0 597.7,324.3 601.0,326.5 613.9,340.2 621.7,353.3 627.7,355.9 632.6,354.1 638.6,348.4 639.9,346.0 640.2,336.9 642.0,334.6 642.5,332.2 641.9,328.4 640.0,326.3 639.8,324.6 642.3,320.8 646.5,318.9 652.4,318.2 660.1,318.5 666.4,316.2 670.8,313.1 672.9,309.6 674.0,302.9 672.8,292.4 674.3,283.7 678.1,274.4 683.7,264.2 685.9,258.0 686.2,253.4 685.0,247.9 688.6,231.9 687.2,231.3 684.6,243.3 683.1,247.1 684.5,252.5 683.8,257.8 680.9,261.5 675.4,271.5 671.2,284.9 670.1,297.6 670.9,303.4 669.4,308.2 665.5,312.8 661.8,315.1 649.8,314.1 641.4,318.5 638.1,322.8 636.0,332.5 636.3,338.6 637.8,345.1 636.4,347.6 631.0,351.5 627.0,353.0 623.8,352.2 621.4,349.1 617.5,339.7 611.9,332.9 607.5,328.3 600.2,322.9 594.8,322.1 593.1,323.6 590.7,328.8 589.6,338.0 591.1,344.6 596.1,351.8 596.4,356.4 592.3,365.4 589.9,366.2 586.1,365.5 583.4,363.8 577.8,356.9 568.5,339.7 560.8,328.9 555.0,324.8 551.9,323.7 549.3,323.8 548.3,325.0 545.4,326.2 534.0,336.9 531.0,337.4 524.6,335.0 521.3,335.0 516.2,336.6 513.2,339.8 512.3,342.6 512.3,346.4 518.3,354.0 530.1,363.5 530.8,366.4 529.1,369.5 522.3,373.4 516.1,375.3 501.6,374.4 494.8,375.2 489.4,378.9 482.4,391.7 477.5,392.9 475.3,392.5 473.8,390.7 473.3,382.5 471.6,378.6 459.3,363.5 454.4,358.5 451.5,356.7 447.6,356.0 443.2,356.6 439.9,358.4 437.7,361.5 437.9,370.4 434.9,377.8 434.7,383.7 427.0,397.3 426.5,403.2 424.8,409.9 421.4,415.4 416.6,419.7 411.7,420.7 408.3,418.2 405.8,411.7 403.2,400.7 400.4,396.4 397.2,394.1 392.8,392.3 389.5,392.2 386.2,393.2 383.3,400.8 383.0,409.5 383.8,412.9 386.1,417.5 388.7,435.0 387.5,438.9 385.0,440.0 380.5,439.6 359.9,431.4 350.7,430.4 346.9,431.6 342.0,435.6 338.3,442.8 335.1,446.2 332.6,447.5 329.8,447.3 325.9,445.6 323.1,443.2 322.9,437.1 320.2,431.4 320.5,420.9 318.1,413.2 311.6,409.5 307.3,409.3 302.9,410.5 299.0,415.9 291.8,433.1 286.9,453.3 286.0,462.5 282.4,471.5 279.2,473.9 276.0,477.8 273.9,477.5 267.9,474.0 262.4,474.2 257.9,475.6 250.1,480.7 245.9,486.5 245.5,488.9 246.8,496.6 246.6,512.4 248.3,524.9 247.5,532.0 247.8,538.1 244.5,547.7 240.1,553.1 234.3,558.2 231.2,562.5 229.0,567.9 229.1,572.4 227.9,574.1 222.3,577.8 216.3,579.0 212.3,578.6 207.5,575.0 202.8,573.1 201.6,573.3 199.6,575.1 195.9,576.1 193.5,578.2 191.5,586.1 189.4,590.7 186.9,593.1 185.3,593.5 180.7,592.6 175.1,589.0 171.0,585.1 165.7,577.6 159.0,573.3 154.5,573.2 148.4,575.9 141.7,579.2 137.7,583.5 136.4,590.7 137.5,594.4 139.2,596.5 142.9,598.1 149.7,603.1 153.8,607.6 170.8,616.1 173.5,618.6 174.8,621.8 174.8,627.0 171.6,632.8 168.8,635.1 167.0,635.4 163.7,634.3 158.8,630.2 155.2,628.4 149.7,626.8 145.1,627.0 136.1,625.1 117.9,629.9 114.4,633.1 110.9,638.7 110.7,641.2 112.7,645.8 113.4,651.2 111.9,658.3 110.8,660.8 109.2,661.9 106.3,660.4 97.8,650.6 92.1,640.0 89.0,636.5 80.3,633.1 75.0,632.3 75.3,639.2" stroke-width="1" fill="#097ba3" stroke="#097ba3"/>
+<polygon points="705.9,240.3 704.3,242.1 704.3,245.8 704.9,249.0 707.0,251.2 722.2,254.8 732.7,255.1 729.2,253.0 722.9,253.2 708.9,250.1 706.3,247.6 706.2,244.1 707.6,241.1 705.9,240.3" stroke-width="1" fill="#097ba3" stroke="#097ba3"/>
+<circle cx="509.6" cy="640.3" r="4.5" fill="#00685c" stroke="white"><title>Santa Rosa</title></circle>
+<circle cx="506.5" cy="570.2" r="4.5" fill="#00685c" stroke="white"><title>Tuparendi</title></circle>
+<circle cx="397.2" cy="614.2" r="4.5" fill="#00685c" stroke="white"><title>Santo Cristo</title></circle>
+<circle cx="531.8" cy="498.7" r="4.5" fill="#00685c" stroke="white"><title>Tucunduva</title></circle>
+<circle cx="469.6" cy="752.1" r="4.5" fill="#00685c" stroke="white"><title>Senador Salgado Filho</title></circle>
+<circle cx="587.1" cy="754.1" r="4.5" fill="#00685c" stroke="white"><title>Giruá</title></circle>
+<circle cx="657.6" cy="582.5" r="4.5" fill="#00685c" stroke="white"><title>Três de Maio</title></circle>
+<circle cx="684.8" cy="632.3" r="4.5" fill="#00685c" stroke="white"><title>Independência</title></circle>
+<circle cx="612.9" cy="478.0" r="4.5" fill="#00685c" stroke="white"><title>Horizontina</title></circle>
+<circle cx="342.5" cy="700.4" r="4.5" fill="#00685c" stroke="white"><title>Cândido Godói</title></circle>
+<circle cx="495.4" cy="443.6" r="4.5" fill="#00685c" stroke="white"><title>Novo Machado</title></circle>
+<circle cx="385.4" cy="764.9" r="4.5" fill="#00685c" stroke="white"><title>Ubiretama</title></circle>
+<circle cx="518.8" cy="822.7" r="4.5" fill="#00685c" stroke="white"><title>Sete de Setembro</title></circle>
+<circle cx="461.4" cy="832.8" r="4.5" fill="#00685c" stroke="white"><title>Guarani das Missões</title></circle>
+<circle cx="333.7" cy="497.8" r="4.5" fill="#00685c" stroke="white"><title>Alecrim</title></circle>
+<circle cx="392.5" cy="440.9" r="4.5" fill="#00685c" stroke="white"><title>Porto Mauá</title></circle>
+<circle cx="384.0" cy="437.5" r="4.5" fill="#9a4c22" stroke="white"><title>Alba Posse</title></circle>
+<circle cx="723.8" cy="544.9" r="4.5" fill="#00685c" stroke="white"><title>São José do Inhacorá</title></circle>
+<circle cx="580.2" cy="394.7" r="4.5" fill="#00685c" stroke="white"><title>Doutor Maurício Cardoso</title></circle>
+<circle cx="288.5" cy="727.7" r="4.5" fill="#00685c" stroke="white"><title>Campina das Missões</title></circle>
+<circle cx="733.9" cy="506.3" r="4.5" fill="#00685c" stroke="white"><title>Boa Vista do Buricá</title></circle>
+<circle cx="481.3" cy="372.0" r="4.5" fill="#9a4c22" stroke="white"><title>Colonia Aurora</title></circle>
+<circle cx="766.4" cy="619.4" r="4.5" fill="#00685c" stroke="white"><title>Alegria</title></circle>
+<circle cx="351.0" cy="835.0" r="4.5" fill="#00685c" stroke="white"><title>Cerro Largo</title></circle>
+<circle cx="251.0" cy="552.2" r="4.5" fill="#00685c" stroke="white"><title>Porto Vera Cruz</title></circle>
+<circle cx="356.4" cy="404.1" r="4.5" fill="#9a4c22" stroke="white"><title>Santa Rita</title></circle>
+<circle cx="736.9" cy="466.7" r="4.5" fill="#00685c" stroke="white"><title>Nova Candelária</title></circle>
+<circle cx="242.4" cy="543.0" r="4.5" fill="#9a4c22" stroke="white"><title>Panambí</title></circle>
+<circle cx="788.3" cy="652.4" r="4.5" fill="#00685c" stroke="white"><title>Inhacorá</title></circle>
+<circle cx="585.7" cy="348.4" r="4.5" fill="#9a4c22" stroke="white"><title>Alicia Baja</title></circle>
+<circle cx="291.8" cy="818.5" r="4.5" fill="#00685c" stroke="white"><title>Salvador das Missões</title></circle>
+<circle cx="424.9" cy="910.7" r="4.5" fill="#00685c" stroke="white"><title>Mato Queimado</title></circle>
+<circle cx="230.0" cy="749.6" r="4.5" fill="#00685c" stroke="white"><title>São Paulo das Missões</title></circle>
+<circle cx="345.7" cy="364.5" r="4.5" fill="#9a4c22" stroke="white"><title>San Francisco de Asís</title></circle>
+<circle cx="210.2" cy="534.3" r="4.5" fill="#9a4c22" stroke="white"><title>Panambi Kilómetro 15</title></circle>
+<circle cx="257.7" cy="819.3" r="4.5" fill="#00685c" stroke="white"><title>São Pedro do Butiá</title></circle>
+<circle cx="410.8" cy="931.4" r="4.5" fill="#00685c" stroke="white"><title>Caibaté</title></circle>
+<circle cx="824.9" cy="533.5" r="4.5" fill="#00685c" stroke="white"><title>São Martinho</title></circle>
+<circle cx="178.6" cy="633.4" r="4.5" fill="#00685c" stroke="white"><title>Porto Lucena</title></circle>
+<circle cx="586.7" cy="306.1" r="4.5" fill="#9a4c22" stroke="white"><title>Alicia Alta</title></circle>
+<circle cx="200.8" cy="506.4" r="4.5" fill="#9a4c22" stroke="white"><title>Panambí Kilómetro 8</title></circle>
+<circle cx="836.7" cy="681.5" r="4.5" fill="#00685c" stroke="white"><title>Chiapetta</title></circle>
+<circle cx="841.4" cy="588.7" r="4.5" fill="#00685c" stroke="white"><title>São Valério do Sul</title></circle>
+<circle cx="739.6" cy="389.1" r="4.5" fill="#00685c" stroke="white"><title>Crissiumal</title></circle>
+<circle cx="637.8" cy="939.8" r="4.5" fill="#00685c" stroke="white"><title>Santo Ângelo</title></circle>
+<circle cx="496.4" cy="975.8" r="4.5" fill="#00685c" stroke="white"><title>Vitória das Missões</title></circle>
+<circle cx="302.7" cy="909.6" r="4.5" fill="#00685c" stroke="white"><title>Rolador</title></circle>
+<circle cx="833.0" cy="484.6" r="4.5" fill="#00685c" stroke="white"><title>Sede Nova</title></circle>
+<circle cx="345.8" cy="306.5" r="4.5" fill="#9a4c22" stroke="white"><title>25 de Mayo</title></circle>
+<circle cx="819.3" cy="436.0" r="4.5" fill="#00685c" stroke="white"><title>Humaitá</title></circle>
+<circle cx="165.9" cy="476.3" r="4.5" fill="#9a4c22" stroke="white"><title>Barrio Escuela 461</title></circle>
+<circle cx="637.8" cy="982.1" r="4.5" fill="#00685c" stroke="white"><title>Entre-Ijuís</title></circle>
+<circle cx="175.5" cy="825.3" r="4.5" fill="#00685c" stroke="white"><title>Roque Gonzales</title></circle>
+<circle cx="211.2" cy="378.8" r="4.5" fill="#9a4c22" stroke="white"><title>Villa Bonita</title></circle>
+<circle cx="750.3" cy="319.9" r="4.5" fill="#00685c" stroke="white"><title>Tiradentes do Sul</title></circle>
+<circle cx="792.3" cy="909.5" r="4.5" fill="#00685c" stroke="white"><title>Catuípe</title></circle>
+<circle cx="137.8" cy="482.7" r="4.5" fill="#9a4c22" stroke="white"><title>Florentino Ameghino</title></circle>
+<circle cx="106.1" cy="644.9" r="4.5" fill="#9a4c22" stroke="white"><title>San Javier</title></circle>
+<circle cx="105.9" cy="670.2" r="4.5" fill="#00685c" stroke="white"><title>Porto Xavier</title></circle>
+<circle cx="681.7" cy="251.1" r="4.5" fill="#9a4c22" stroke="white"><title>El Soberbio</title></circle>
+<circle cx="143.2" cy="430.5" r="4.5" fill="#9a4c22" stroke="white"><title>Los Helechos</title></circle>
+<circle cx="94.1" cy="536.8" r="4.5" fill="#9a4c22" stroke="white"><title>Mojón Grande</title></circle>
+<circle cx="921.1" cy="514.3" r="4.5" fill="#00685c" stroke="white"><title>Campo Novo</title></circle>
+<circle cx="884.6" cy="424.7" r="4.5" fill="#00685c" stroke="white"><title>Bom Progresso</title></circle>
+<circle cx="175.5" cy="359.3" r="4.5" fill="#9a4c22" stroke="white"><title>Campo Ramón</title></circle>
+<circle cx="937.2" cy="633.5" r="4.5" fill="#00685c" stroke="white"><title>Santo Augusto</title></circle>
+<circle cx="845.7" cy="360.3" r="4.5" fill="#00685c" stroke="white"><title>Três Passos</title></circle>
+<polyline points="509.0,627.0 279.0,258.9" stroke-width="1.6" fill="none" stroke="#097ba3"/>
+<polyline points="509.0,627.0 91.8,507.4" stroke-width="1.6" fill="none" stroke="#097ba3"/>
+<circle cx="509.0" cy="627.0" r="8" fill="#122f3d" stroke="white"><title></title></circle>
+<text x="523.0" y="631.0" text-anchor="start" fill="#122f3d" font-size="17" font-weight="740">Parque</text>
+<polyline points="392.5,440.9 407.5,461.9" stroke-width="1" fill="none" stroke="#485f67"/>
+<text stroke="#f6f6ed" stroke-width="3" paint-order="stroke" x="411.5" y="468.9" text-anchor="start" fill="#122f3d" font-size="15" font-weight="690">Porto Mauá</text>
+<polyline points="384.0,437.5 373.7,403.5" stroke-width="1" fill="none" stroke="#485f67"/>
+<text stroke="#f6f6ed" stroke-width="3" paint-order="stroke" x="371.0" y="403.5" text-anchor="end" fill="#122f3d" font-size="15" font-weight="690">Alba Posse</text>
+<polyline points="251.0,552.2 273.9,578.2" stroke-width="1" fill="none" stroke="#485f67"/>
+<text stroke="#f6f6ed" stroke-width="3" paint-order="stroke" x="280.0" y="585.2" text-anchor="start" fill="#122f3d" font-size="15" font-weight="690">Porto Vera Cruz</text>
+<polyline points="242.4,543.0 229.0,517.0" stroke-width="1" fill="none" stroke="#485f67"/>
+<text stroke="#f6f6ed" stroke-width="3" paint-order="stroke" x="225.4" y="517.0" text-anchor="end" fill="#122f3d" font-size="15" font-weight="690">Panambí</text>
+<text stroke="#f6f6ed" stroke-width="3" paint-order="stroke" x="650.8" y="940.8" text-anchor="start" fill="#122f3d" font-size="15" font-weight="690">Santo Ângelo</text>
+<text stroke="#f6f6ed" stroke-width="3" paint-order="stroke" x="597.1" y="769.1" text-anchor="start" fill="#122f3d" font-size="15" font-weight="690">Giruá</text>
+<text stroke="#f6f6ed" stroke-width="3" paint-order="stroke" x="518.5" y="577.2" text-anchor="start" fill="#122f3d" font-size="15" font-weight="690">Tuparendi</text>
+<text stroke="#f6f6ed" stroke-width="3" paint-order="stroke" x="670.6" y="574.5" text-anchor="start" fill="#122f3d" font-size="15" font-weight="690">Três de Maio</text>
+<text stroke="#f6f6ed" stroke-width="3" paint-order="stroke" x="625.9" y="480.0" text-anchor="start" fill="#122f3d" font-size="15" font-weight="690">Horizontina</text>
+<polyline points="288.5,727.7 297.9,738.7" stroke-width="1" fill="none" stroke="#485f67"/>
+<text stroke="#f6f6ed" stroke-width="3" paint-order="stroke" x="300.5" y="745.7" text-anchor="start" fill="#122f3d" font-size="15" font-weight="690">Campina das Missões</text>
+<text stroke="#f6f6ed" stroke-width="3" paint-order="stroke" x="335.0" y="838.0" text-anchor="end" fill="#122f3d" font-size="15" font-weight="690">Cerro Largo</text>
+<rect x="1022.0" y="185.0" width="530.0" height="403.0" rx="18" fill="white"/>
+<text x="1050.0" y="230.0" text-anchor="start" fill="#122f3d" font-size="25" font-weight="740">Pontos do horizonte</text>
+<text x="1050.0" y="267.0" text-anchor="start" fill="#00685c" font-size="19" font-weight="680">49 sedes no Brasil</text>
+<text x="1050.0" y="298.0" text-anchor="start" fill="#9a4c22" font-size="19" font-weight="680">18 localidades na Argentina</text>
+<text x="1050.0" y="347.0" text-anchor="start" fill="#097ba3" font-size="21" font-weight="690">Rio Uruguai</text>
+<text x="1050.0" y="380.0" text-anchor="start" fill="#122f3d" font-size="17" font-weight="500">35,7 km até a margem mais próxima</text>
+<text x="1050.0" y="408.0" text-anchor="start" fill="#122f3d" font-size="17" font-weight="500">218,6 km de divisa dentro do recorte</text>
+<text x="1050.0" y="436.0" text-anchor="start" fill="#122f3d" font-size="17" font-weight="500">134,0 km² de lâmina de água cartografada</text>
+<text x="1050.0" y="493.0" text-anchor="start" fill="#485f67" font-size="17" font-weight="500">O anel externo inclui a faixa de 50 a 70 km.</text>
+<text x="1050.0" y="522.0" text-anchor="start" fill="#485f67" font-size="17" font-weight="500">A linha de visão depende da altura da câmera.</text>
+<text x="1050.0" y="551.0" text-anchor="start" fill="#485f67" font-size="17" font-weight="500">Os ícones indicam direção, mesmo atrás de morros.</text>
+<rect x="1022.0" y="617.0" width="530.0" height="360.0" rx="18" fill="#122f3d"/>
+<text x="1050.0" y="665.0" text-anchor="start" fill="white" font-size="24" font-weight="700">O que aparece do parque</text>
+<text x="1050.0" y="718.0" text-anchor="start" fill="#a6e1d5" font-size="20" font-weight="680">Porto Mauá    ·    328°</text>
+<text x="1050.0" y="751.0" text-anchor="start" fill="white" font-size="16" font-weight="400">Maior faixa de água comum à fonte e à malha</text>
+<text x="1050.0" y="779.0" text-anchor="start" fill="white" font-size="17" font-weight="550">334,0°    /    cerca de 1,28 px na fonte</text>
+<text x="1050.0" y="836.0" text-anchor="start" fill="#a6e1d5" font-size="20" font-weight="680">Porto Vera Cruz    ·    286°</text>
+<text x="1050.0" y="869.0" text-anchor="start" fill="white" font-size="16" font-weight="400">Maior faixa de água comum à fonte e à malha</text>
+<text x="1050.0" y="897.0" text-anchor="start" fill="white" font-size="17" font-weight="550">291,6°    /    cerca de 0,37 px na fonte</text>
+<text x="1028.0" y="1021.0" text-anchor="start" fill="#485f67" font-size="15" font-weight="500">Projeção estimada em 1.366 × 768, câmera a 656 m</text>
+<text x="1028.0" y="1048.0" text-anchor="start" fill="#485f67" font-size="15" font-weight="500">OSM / Overture · IBGE · INDEC / Georef · Copernicus</text>
+</svg>
