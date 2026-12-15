@@ -1,3 +1,4 @@
+import { PersonalAgendaHelp } from '@/components/commissions/PersonalAgendaHelp';
 import { memo, useMemo, useState } from 'react';
 import { ChevronDown, ExternalLink, Loader2, RefreshCw, Unlink } from 'lucide-react';
 import googleCalendarIcon from '@/assets/google-calendar.svg';
@@ -133,6 +134,8 @@ export const CronogramaGoogleStatusButton = memo(function CronogramaGoogleStatus
                 : state.description}
             </p>
           )}
+
+          {personal && <PersonalAgendaHelp service="google" />}
 
           <div className="cronograma-command-popover__actions">
             {state.primaryAction === 'open_calendar' ? (
