@@ -87,6 +87,36 @@ async function journey(browser) {
   assert.equal(await result.json(), true);
   await visit('dia-seguinte', 390, 908, false);
 }
+// The server has committed consumption. An end-to-end deadline must not
+// discard a valid response in flight just because preparation was slow.
+async function slow(browser) {
+  const f = setup(1);
+  const app = await open(browser, {
+    ...f,
+    settings: { greeting: true },
+    route: async (r) => {
+      await f.route(r);
+      if (!r.request().url().endsWith('/functions/v1/fenasoja-ai')) return;
+      const { step } = r.request().postDataJSON().command;
+      if (!['prepare', 'consume'].includes(step)) return;
+      const response = await r.fetch();
+      await new Promise((resolve) => setTimeout(resolve, 3100));
+      await r.fulfill({ response }).catch(() => {});
+      return true;
+    },
+  });
+  try {
+    await app.ready();
+    await cmd(app, 'Ver compromisso').waitFor({ timeout: 9800 });
+    await waitFor(() => f.calls.some((c) => c.step === 'audio'), 'no playback');
+    for (const step of ['prepare', 'consume', 'presented', 'audio'])
+      assert.equal(f.calls.filter((c) => c.step === step).length, 1);
+    assert.deepEqual(await app.page.evaluate(() => [qa.opens, qa.plays.length]), [0, 1]);
+    console.log('OK • 2 × 3100 ms, uma apresentação, uma locução e zero capturas');
+  } finally {
+    await app.context.close();
+  }
+}
 async function measure(browser, n) {
   const samples = [];
   const baseline = process.argv.includes('--baseline');
@@ -180,6 +210,7 @@ async function measure(browser, n) {
   const browser = await launch('chrome', ['--autoplay-policy=no-user-gesture-required']);
   try {
     if (process.argv[2] === '--measure') await measure(browser, Number(process.argv[3] || 10));
+    else if (process.argv[2] === '--slow') await slow(browser);
     else await journey(browser);
   } finally {
     await browser.close();

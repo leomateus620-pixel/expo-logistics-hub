@@ -70,6 +70,11 @@ export function transport(post: AssistantFetch, orgId: string | null, screen: ()
       signal: AbortSignal,
       turnId: string,
     ): Promise<Answer> {
+      // Consumption is never retried. A slow preparation must not eat into
+      // the time available for the already-authorized card to arrive.
+      let deadline = 22500;
+      if (command.kind === 'daily' && command.step === 'prepare') deadline = 8500;
+      if (command.kind === 'daily' && command.step === 'consume') deadline = 12500;
       return bounded(
         async (s) => {
           const response = await request(command, context, s, turnId);
@@ -78,7 +83,7 @@ export function transport(post: AssistantFetch, orgId: string | null, screen: ()
           return reply.data;
         },
         signal,
-        22500,
+        deadline,
       );
     },
     async mark(step: 'abandon' | 'presented' | 'audio' | 'interrupted', context: string) {
@@ -88,7 +93,7 @@ export function transport(post: AssistantFetch, orgId: string | null, screen: ()
           return response.status === 204;
         },
         new AbortController().signal,
-        4000,
+        10000,
       );
     },
     async check(context: string, signal: AbortSignal) {

@@ -34,7 +34,7 @@ Referência `3eaf0bec`. macOS Apple Silicon, Vite de desenvolvimento, Chromium 1
 | Recolher até o quadro seguinte | 3,4 | 16,0 | 8,0 | 13,6 |
 | Intervalo de quadro | 16,7 | 17,6 | 16,7 | 17,5 |
 
-O P95 de navegação inclui o pior carregamento de desenvolvimento e aumentou. A amostra pequena com outros processos concorrentes não isola a causa. As chamadas de reserva começam depois da liberação do Portal. A entrada JS da build manteve 105.845 bytes. O JS sob demanda da assistente passou de 76.805 para 92.717 bytes e o CSS de 27.472 para 33.031 bytes na compilação final. Não há novo motor de animação.
+O P95 de navegação inclui o pior carregamento de desenvolvimento e aumentou. A amostra pequena com outros processos concorrentes não isola a causa. As chamadas de reserva começam depois da liberação do Portal. A entrada JS da build manteve 105.845 bytes. O JS sob demanda da assistente passou de 76.805 para 92.680 bytes e o CSS de 27.472 para 33.031 bytes na compilação final. Não há novo motor de animação.
 
 O primeiro acesso com áudio de teste registrou preparo, consumo, apresentação, verificação local e início de áudio. A segunda entrada com voz habilitada fez só o preparo e nenhuma reprodução. Os [tempos de servidor e totais de RPC](DAILY-DB.md) usam Auth e PostgREST reais no laboratório. Os testes automatizados gastam zero créditos externos. Em uso, a abertura falada pede uma síntese sob demanda com o tamanho da introdução. O valor faturado da prova de 207 caracteres no estúdio não foi informado no resultado. A latência e o custo reais do provedor não são medidos pelo áudio de teste.
 
@@ -43,3 +43,9 @@ O primeiro acesso com áudio de teste registrou preparo, consumo, apresentação
 Com o [laboratório descartável](QA.md), execute `npm run test:fenasoja-ai` incluindo `AI_QA_BIN` e `AI_QA_LIBPQ` para o ensaio HTTP completo. Rode também `npm run typecheck`, `npm run build`, `npm test -- --maxWorkers=4` e `npm run lint`.
 
 Para a jornada, inicie `AI_QA_DAILY=1 node --import tsx scripts/fenasoja-ai/preview.mts` e, em outro terminal, rode `node scripts/fenasoja-ai/daily-browser.cjs`. O teste usa sessões diferentes no fuso de Tóquio. Ele verifica uma recepção, uma pergunta sobre amanhã, a segunda entrada silenciosa, o resumo manual e um novo compromisso aberto pelo ID após recuar os recibos sintéticos um dia. Reinicie o laboratório limpo para `node scripts/fenasoja-ai/daily-browser.cjs --measure 10`. A rota de simulação só existe no servidor de teste em loopback. Os roteiros `session-browser.cjs`, `voice-browser.cjs`, `browser-test.cjs` e `week-inventory.cjs` usam o preview padrão, sem a variável diária. Nenhum desses ensaios exige uma sessão de produção.
+
+### Resposta lenta após a autorização
+
+Em laboratório limpo, `node scripts/fenasoja-ai/daily-browser.cjs --slow` atrasa a entrega das respostas de preparo e consumo em 3,1 s cada. Com o prazo único de 5,5 s o cartão não apareceu. Com os prazos independentes de 8,5 s para preparar e 12,5 s para receber a autorização, o teste registrou um cartão, uma reprodução simulada e nenhuma captura de microfone. As confirmações têm até 10 s. Interação, perda de foco, reunião ou saída do Portal continuam interrompendo a oferta. O consumo não é repetido.
+
+Na primeira verificação no domínio oficial, antes desta correção, houve autorização sem confirmação de apresentação ou áudio. Os registros não distinguem a expiração do prazo de um cancelamento por interação ou perda de foco. O recibo foi preservado. A consulta manual em sessão autenticada na prévia permitiu ouvir a resposta e abrir o compromisso.

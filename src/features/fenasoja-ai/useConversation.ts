@@ -571,7 +571,6 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
         /* fail closed. The manual capsule stays available. */
       });
     });
-    const timeout = setTimeout(stop, 5500);
     window.addEventListener('pointerdown', stop, true);
     window.addEventListener('keydown', stop, true);
     window.addEventListener('wheel', stop, { passive: true });
@@ -580,7 +579,6 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
       ctrl.abort();
       cancelMeeting();
       cancelAnimationFrame(frame);
-      clearTimeout(timeout);
       window.removeEventListener('pointerdown', stop, true);
       window.removeEventListener('keydown', stop, true);
       window.removeEventListener('wheel', stop);
