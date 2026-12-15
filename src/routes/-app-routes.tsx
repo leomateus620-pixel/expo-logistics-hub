@@ -311,6 +311,12 @@ export function CommissionModuleRoutes() {
     );
   }
 
+  // During a client-side transition the wildcard route may still render once
+  // with the new pathname. Do not let map.view redirect the team to the map.
+  if (mapPortal && /^\/comissoes\/[^/]+\/equipe\/?$/.test(location.pathname)) {
+    return <CommissionVolunteerTeamRoute />;
+  }
+
   // Institutional agenda has a canonical destination even in specialized/legacy portals.
   if (officialUnit && /^\/comissoes\/[^/]+\/(?:agenda|documentos)(?:\/|$)/.test(location.pathname)) {
     const AgendaGuard = module.slug === 'gastronomia' ? GastroAccessGuard : ModuleAccessGuard;

@@ -9,6 +9,7 @@ import {
   GOOGLE_SCOPES,
   revokeToken,
 } from "../_shared/googleCalendarClient.ts";
+import { activeEventFilters, retryDueNow, retriedEventCount } from "./retry.ts";
 import { bytesFromDb, decryptToken } from "../_shared/googleTokenCrypto.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
@@ -246,19 +247,22 @@ Deno.serve(async (req) => {
       if (!connection || !["connected", "synchronizing"].includes(connection.status) || !connection.connection_generation) {
         return json({ error: "authorization_failed" }, { status: 409 });
       }
-      const { data: retried, error: retryError } = await db.from("google_sync_outbox").update({
-        status: "queued",
-        attempts: 0,
-        next_attempt_at: new Date().toISOString(),
-        last_error: null,
-      }).eq("user_id", user.id)
-        .eq("org_id", orgId)
-        .eq("connection_generation", connection.connection_generation)
-        .in("status", ["failed", "dead_letter"])
-        .select("id");
+      const scope = { user_id: user.id, org_id: orgId, connection_generation: connection.connection_generation };
+      const { data: active, error: activeError, count } = await db.from("google_sync_outbox")
+        .select("event_id, venue_event_id", { count: "exact" })
+        .match(scope)
+        .in("status", ["queued", "in_flight"]);
+      assertDb(activeError, "retry_lookup_failed");
+      if (count !== null && count > (active?.length ?? 0)) throw new Error("retry_lookup_incomplete");
+
+      const retry = db.from("google_sync_outbox").update(retryDueNow(new Date()))
+        .match(scope)
+        .in("status", ["failed", "dead_letter"]);
+      for (const filter of activeEventFilters(active ?? [])) retry.or(filter);
+      const { data: retried, error: retryError } = await retry.select("event_id, venue_event_id");
       assertDb(retryError, "retry_update_failed");
       if (retried?.length) await triggerGoogleSyncWorker().catch(() => undefined);
-      return json({ ok: true, retried: retried?.length ?? 0 });
+      return json({ ok: true, retried: retriedEventCount(retried ?? []) });
     }
 
     if (action === "disconnect") {
