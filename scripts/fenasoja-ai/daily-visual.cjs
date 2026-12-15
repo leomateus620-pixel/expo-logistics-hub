@@ -36,7 +36,7 @@ main small{font-size:14px;line-height:1.6}
 }
 ${fs.readFileSync(path.join(source, 'assistant.css'), 'utf8')}
 </style>
-<main><div class="brand"><img alt="" src="${image('src/assets/brand/fenasoja-symbol-144.webp')}">FenaSoja 2028</div>
+<main><div class="brand"><img alt="" src="${image('src/assets/brand/fenasoja-symbol-144.webp')}">Fenasoja 2028</div>
 <h1>O resumo<br>do Fabiano</h1>
 <p>15 de dezembro de 2026<br>Comercial da semana e Agenda de novembro</p>
 <small class="evidence">Dados fictícios · ${mobile ? 'Sem som · Movimento reduzido' : 'Voz sintética de teste · Kokoro pf_dora'}</small>
@@ -92,7 +92,7 @@ function Demo() {
  window.partialSample=()=>{setPartial(true); setMode('welcome')};
  const card={
    type:'daily',headline:'Bom dia, Fabiano!',
-   body:'Aqui é a FenaSoja AI. '+(partial?'Já dá para conferir o mês passado na Agenda.':'Separei o comercial e o fechamento da Agenda.'),
+   body:'Aqui é a Fenasoja AI. '+(partial?'Já dá para conferir o mês passado na Agenda.':'Separei o comercial e o fechamento da Agenda.'),
    voiceLabel:'Fenasoja AI · voz sintética',sections:partial?[month]:[stock,month],
  };
  const c={

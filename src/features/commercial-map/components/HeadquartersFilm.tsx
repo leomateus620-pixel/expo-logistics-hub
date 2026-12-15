@@ -69,7 +69,7 @@ export function HeadquartersFilm() {
   }}>
     <DialogTrigger asChild>
       <Button type="button" variant="outline" className="commercial-map-film-trigger"
-        aria-label="Assistir ao filme FenaSoja 2028">
+        aria-label="Assistir ao filme Fenasoja 2028">
         <Film aria-hidden="true" className="h-4 w-4 shrink-0" /><span>Assistir ao filme</span>
       </Button>
     </DialogTrigger>
@@ -78,13 +78,13 @@ export function HeadquartersFilm() {
       data-viewport-expanded={viewportExpanded || undefined} data-commercial-map-escape-priority="true"
       onEscapeKeyDown={(event) => { if (expanded) { event.preventDefault(); leaveFullscreen(); } }}>
       <DialogHeader className="headquarters-film__header space-y-1 pr-10 text-left">
-        <DialogTitle>FenaSoja 2028</DialogTitle>
-        <DialogDescription className="headquarters-film__description">O amanhecer no parque e o encontro da Comissão Central na Casa FenaSoja.</DialogDescription>
+        <DialogTitle>Fenasoja 2028</DialogTitle>
+        <DialogDescription className="headquarters-film__description">O amanhecer no parque e o encontro da Comissão Central na Casa Fenasoja.</DialogDescription>
       </DialogHeader>
       {open && !failed && <div className="headquarters-film__stage" ref={stage}>
         <div className="headquarters-film__picture">
           <video controls controlsList="nofullscreen" disablePictureInPicture playsInline autoPlay preload="metadata"
-            aria-label="Filme FenaSoja 2028, amanhecer no parque" src={`${FILM}.mp4`} poster={`${FILM}.webp`}
+            aria-label="Filme Fenasoja 2028, amanhecer no parque" src={`${FILM}.mp4`} poster={`${FILM}.webp`}
             onLoadedMetadata={syncClosingClock} onDurationChange={syncClosingClock} onTimeUpdate={syncClosingClock}
             onSeeking={syncClosingClock} onSeeked={syncClosingClock} onPlay={syncClosingClock}
             onPause={syncClosingClock} onEnded={syncClosingClock}

@@ -22,14 +22,14 @@ const invitation: Candidate = {
   theme: 'invite',
   section: {
     kind: 'invite',
-    title: 'A primeira FenaSoja',
+    title: 'A primeira Fenasoja',
     detail: 'Conheça a história da feira.',
     period: 'Acervo',
     source: 'Memória Fenasoja',
     scope: 'História da feira',
     action: 'Conhecer a história',
   },
-  reading: 'Conheça a história da primeira FenaSoja.',
+  reading: 'Conheça a história da primeira Fenasoja.',
 };
 type Mark = 'presented' | 'audio' | 'interrupted' | 'abandon';
 export async function markDaily(rt: Runtime, step: Mark) {

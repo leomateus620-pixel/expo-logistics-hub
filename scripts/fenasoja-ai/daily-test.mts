@@ -30,7 +30,7 @@ const personas = [
   [2, "cleo", "Cléo", /Tamo junto/],
   [11, "leonardo", "Léo", /Tem alguma novidade no sistema\?/],
   [1, "fernanda", "Fer", /café pro Léo/],
-  [4, "fabiano", "Fabiano", /Aqui é a FenaSoja AI/],
+  [4, "fabiano", "Fabiano", /Aqui é a Fenasoja AI/],
   [13, "djeison", "Djeison", /meu grande amigo/],
   [3, "roque", "Lugoch", /Restaurante e Arena/],
   [14, "cassio", "Cássio", /Soy Summit/],

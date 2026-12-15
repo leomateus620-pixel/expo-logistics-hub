@@ -86,7 +86,7 @@
   color: #fff8e9;
   text-align: center;
 }
-/* Three arcs pick up the field lines in the FenaSoja symbol. */
+/* Three arcs pick up the field lines in the Fenasoja symbol. */
 .headquarters-film__clock::before {
   --furrows: transparent 0 29%, rgb(249 205 117 / .25) 30% 31.5%, transparent 33% 52%,
     rgb(249 205 117 / .21) 53% 54.5%, transparent 56% 74%, rgb(249 205 117 / .17) 75% 76.5%, transparent 78%;

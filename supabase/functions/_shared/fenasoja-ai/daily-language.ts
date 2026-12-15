@@ -37,7 +37,7 @@ function subject(item: Candidate, second?: Candidate) {
   if (item.theme === 'summit') return 'Vamos conferir o Soy Summit?';
   if (item.theme === 'stock') return 'Vamos conferir a Soja Store?';
   if (item.section.kind === 'agenda') return 'Separei o próximo compromisso.';
-  return item.destination ? 'Quer conferir a programação?' : 'Quer conhecer uma curiosidade da FenaSoja?';
+  return item.destination ? 'Quer conferir a programação?' : 'Quer conhecer uma curiosidade da Fenasoja?';
 }
 export function dailyIntro(style: Style, [item, second]: Candidate[]) {
   const { time, persona, neutral, regional, first } = style;
@@ -79,8 +79,8 @@ export function dailyIntro(style: Style, [item, second]: Candidate[]) {
       case 'fabiano':
         if (style.soltis) {
           headline = 'E aí, cara!';
-          body = 'Sou tua versão aqui na FenaSoja AI. ' + body;
-        } else body = 'Aqui é a FenaSoja AI. ' + body;
+          body = 'Sou tua versão aqui na Fenasoja AI. ' + body;
+        } else body = 'Aqui é a Fenasoja AI. ' + body;
         break;
       case 'djeison':
         headline = salutation + ', Djeison, meu grande amigo!';

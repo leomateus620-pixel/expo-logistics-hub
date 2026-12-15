@@ -61,7 +61,7 @@
   .commercial-map-module__horizon { animation: commercial-map-dawn 2.4s cubic-bezier(.22,.68,.22,1) both; }
 }
 /* The horizon occupies only the gap between the identity and controls.
-   The two banks of planting rows frame the sun like the FenaSoja mark. */
+   The two banks of planting rows frame the sun like the Fenasoja mark. */
 .commercial-map-module__horizon {
   position: relative;
   align-self: stretch;
