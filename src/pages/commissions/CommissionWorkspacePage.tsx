@@ -295,8 +295,8 @@ export default function CommissionWorkspacePage({ module, entry }: CommissionWor
     [orgId, commissionId, commissionSlug, unit.name, byCanonicalId, peopleOptions, invalidate, cacheSavedEvent, identityError, permissions, canCreate, navigate, agendaPath],
   );
 
-  const handleAddDocument = useCallback(() => {
-    if (!mayManageDocuments) {
+  const chooseDocument = useCallback((event?: AgendaEventViewModel) => {
+    if (!mayManageDocuments || (event && !permissions.canEditEvent(event.id))) {
       toast({ title: 'Sem permissão', description: 'Somente responsáveis da frente podem publicar documentos.', variant: 'destructive' });
       return;
     }
@@ -307,8 +307,8 @@ export default function CommissionWorkspacePage({ module, entry }: CommissionWor
       const file = input.files?.[0];
       if (!file) return;
       try {
-        await upload(file);
-        toast({ title: 'Documento publicado', description: file.name });
+        await upload({ file, eventId: event?.id });
+        toast({ title: event ? 'Documento vinculado ao evento' : 'Documento publicado', description: event ? `${file.name} · ${event.title}` : file.name });
       } catch (error) {
         toast({
           title: 'Falha no envio',
@@ -318,7 +318,8 @@ export default function CommissionWorkspacePage({ module, entry }: CommissionWor
       }
     };
     input.click();
-  }, [mayManageDocuments, upload]);
+  }, [mayManageDocuments, permissions, upload]);
+  const handleAddDocument = () => chooseDocument();
 
   const handleOpenDocument = useCallback(
     async (documentModel: DocumentViewModel, download = false) => {
@@ -432,6 +433,7 @@ export default function CommissionWorkspacePage({ module, entry }: CommissionWor
                   onOpenDocument={(doc) => void handleOpenDocument(doc)}
                   onDownloadDocument={(doc) => void handleOpenDocument(doc, true)}
                   onOpenDocuments={() => navigate(documentsPath)}
+                  onAddEventDocument={mayManageDocuments ? chooseDocument : undefined}
                   canCreate={canCreate}
                   saving={saving}
                   canEditEvent={permissions.canEditEvent}

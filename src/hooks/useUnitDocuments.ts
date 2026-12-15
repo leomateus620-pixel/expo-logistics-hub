@@ -80,14 +80,14 @@ export function useUnitDocuments(
     enabled,
     staleTime: 30_000,
     queryFn: async (): Promise<UnitDocumentRecord[]> => {
-      const unitPromise = (supabase as any)
+      const unitPromise = supabase
         .from('cronograma_unidade_anexos')
         .select('*')
         .eq('commission_id', commissionId)
         .order('created_at', { ascending: false });
 
       const eventPromise = eventIds.length
-        ? (supabase as any)
+        ? supabase
             .from('cronograma_evento_anexos')
             .select('*')
             .in('event_id', eventIds)
@@ -98,7 +98,7 @@ export function useUnitDocuments(
       if (unitRes.error) throw unitRes.error;
       if (eventRes.error) throw eventRes.error;
 
-      const unitDocs: UnitDocumentRecord[] = (unitRes.data ?? []).map((row: any) => ({
+      const unitDocs: UnitDocumentRecord[] = (unitRes.data ?? []).map((row) => ({
         id: row.id,
         fileName: row.file_name,
         filePath: row.file_path,
@@ -111,7 +111,7 @@ export function useUnitDocuments(
         source: 'unidade',
       }));
 
-      const eventDocs: UnitDocumentRecord[] = (eventRes.data ?? []).map((row: any) => ({
+      const eventDocs: UnitDocumentRecord[] = (eventRes.data ?? []).map((row) => ({
         id: row.id,
         fileName: row.file_name,
         filePath: row.file_path,
@@ -138,11 +138,16 @@ export function useUnitDocuments(
   };
 
   const upload = useMutation({
-    mutationFn: async (file: File) => {
+    mutationFn: async ({ file, eventId }: { file: File; eventId?: string }) => {
       if (!commissionId || !orgId || !user) throw new Error('Sessão inválida');
       if (file.size > MAX_BYTES) throw new Error('Arquivo excede 20 MB');
-      const safeName = file.name.replace(/[^\w.\-]+/g, '_');
-      const path = `${orgId}/unidades/${commissionId}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}-${safeName}`;
+      const safeName = file.name.replace(/[^\w.-]+/g, '_');
+      // A missing or stale event must never turn into a general unit upload.
+      if (eventId !== undefined && (!eventId || !eventIds.includes(eventId))) {
+        throw new Error('Evento indisponível nesta comissão. Abra a reunião novamente.');
+      }
+      const folder = eventId ?? `unidades/${commissionId}`;
+      const path = `${orgId}/${folder}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}-${safeName}`;
 
       const { error: upErr } = await supabase.storage
         .from(BUCKET)
@@ -150,14 +155,13 @@ export function useUnitDocuments(
       if (upErr) throw upErr;
 
       const uploaderName =
-        (user.user_metadata as any)?.nome_exibicao ||
-        (user.user_metadata as any)?.full_name ||
+        user.user_metadata?.nome_exibicao ||
+        user.user_metadata?.full_name ||
         user.email ||
         null;
 
-      const { error } = await (supabase as any).from('cronograma_unidade_anexos').insert({
+      const document = {
         org_id: orgId,
-        commission_id: commissionId,
         uploaded_by: user.id,
         uploader_name: uploaderName,
         file_name: file.name,
@@ -165,14 +169,20 @@ export function useUnitDocuments(
         mime_type: file.type || 'application/octet-stream',
         size_bytes: file.size,
         kind: file.type.startsWith('image/') ? 'foto' : 'documento',
-      });
+      };
+      const { error } = eventId
+        ? await supabase.from('cronograma_evento_anexos').insert({ ...document, event_id: eventId })
+        : await supabase.from('cronograma_unidade_anexos').insert({ ...document, commission_id: commissionId });
 
       if (error) {
         await supabase.storage.from(BUCKET).remove([path]).catch(() => undefined);
         throw error;
       }
     },
-    onSuccess: invalidate,
+    onSuccess: (_, { eventId }) => {
+      invalidate();
+      if (eventId) queryClient.invalidateQueries({ queryKey: ['cronograma-anexos', eventId] });
+    },
   });
 
   const remove = useMutation({
@@ -180,7 +190,7 @@ export function useUnitDocuments(
       const record = byId.get(documentId);
       if (!record) throw new Error('Documento não encontrado');
       const table = record.source === 'evento' ? 'cronograma_evento_anexos' : 'cronograma_unidade_anexos';
-      const { error } = await (supabase as any).from(table).delete().eq('id', record.id);
+      const { error } = await supabase.from(table).delete().eq('id', record.id);
       if (error) throw error;
       await supabase.storage.from(BUCKET).remove([record.filePath]).catch(() => undefined);
     },

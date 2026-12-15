@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
+import '@/styles/agenda-meeting-intelligence.css';
 import { meetingContext, useMeetingEventPermissions } from '@/features/agenda-meeting-intelligence/hooks/useMeetingEventPermissions';
 import { EventMeetingEntry, EventMeetingHeading, useEventMeetingView } from '@/components/cronograma-eventos/meeting-intelligence/EventMeetingEntry';
 import { LazyAgendaMeetingWorkspace } from '@/components/cronograma-eventos/meeting-intelligence/LazyAgendaMeetingWorkspace';
@@ -19,7 +20,7 @@ export interface EventDetailProps {
   history?: EventHistoryEntry[];
   todayKey?: string;
   onEdit?: (event: AgendaEventViewModel) => void;
-  onOpenDocuments?: (event: AgendaEventViewModel) => void;
+  documentsFirst?: boolean;
   onOpenDocument?: (document: DocumentViewModel) => void;
   onDownloadDocument?: (document: DocumentViewModel) => void;
   onAddDocument?: (event: AgendaEventViewModel) => void;
@@ -27,7 +28,20 @@ export interface EventDetailProps {
 }
 
 /** Visual shell of the event detail. Used inside the side panel / full page. */
-export function EventDetail({ event, unitId, meetingEntry, documents = [], history = [], todayKey, onEdit, onOpenDocuments, onOpenDocument, onDownloadDocument, onAddDocument, onShare }: EventDetailProps) {
+export function EventDetail({ event, unitId, meetingEntry, documents = [], history = [], todayKey, onEdit, documentsFirst, onOpenDocument, onDownloadDocument, onAddDocument, onShare }: EventDetailProps) {
+  const documentsRef = useRef<HTMLElement>(null);
+  const showDocuments = () => {
+    const section = documentsRef.current;
+    if (!section) return;
+    section.focus({ preventScroll: true });
+    section.scrollIntoView?.({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  };
+  useEffect(() => {
+    if (!documentsFirst) return;
+    const frame = requestAnimationFrame(showDocuments);
+    return () => cancelAnimationFrame(frame);
+  }, [documentsFirst, event.id]);
+
   const duration = getEventDuration(event);
   const { weekday } = getDateParts(event.date);
   const people = event.people ?? [];
@@ -69,7 +83,7 @@ export function EventDetail({ event, unitId, meetingEntry, documents = [], histo
 
       <div className="ua-detail__actions">
         {onEdit && <WorkspaceButton size="sm" icon={Edit3} onClick={() => onEdit(event)}>Editar</WorkspaceButton>}
-        {onOpenDocuments && <WorkspaceButton size="sm" icon={FileText} onClick={() => onOpenDocuments(event)}>Documentos</WorkspaceButton>}
+        <WorkspaceButton size="sm" icon={FileText} onClick={showDocuments}>Documentos</WorkspaceButton>
         <WorkspaceButton size="sm" icon={History} onClick={() => document.getElementById(`ua-history-${event.id}`)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' })}>Histórico</WorkspaceButton>
         {onShare && <WorkspaceButton size="sm" icon={Share2} onClick={() => onShare(event)}>Compartilhar</WorkspaceButton>}
       </div>
@@ -131,11 +145,12 @@ export function EventDetail({ event, unitId, meetingEntry, documents = [], histo
         </p>
       </section>
 
-      <section className="ua-detail__section" aria-labelledby={`ua-detail-docs-${event.id}`}>
+      <section ref={documentsRef} tabIndex={-1} className="ua-detail__section ws-focus" style={{ scrollMarginTop: 12 }} aria-labelledby={`ua-detail-docs-${event.id}`}>
         <h3 id={`ua-detail-docs-${event.id}`} className="ua-detail__section-title ws-label" style={{ color: 'var(--text-muted)' }}>
           Documentos do evento
           {onAddDocument && <button type="button" className="ua-section__link ws-focus" onClick={() => onAddDocument(event)}>Adicionar</button>}
         </h3>
+        <p className="ws-meta">{event.title} · {event.date ? formatLongDate(event.date) : 'Data a definir'}</p>
         {documents.length === 0 ? (
           <AgendaEmptyState compact icon={FileText} title="Nenhum documento vinculado" detail="Atas, pautas e anexos deste evento aparecerão aqui." />
         ) : (
