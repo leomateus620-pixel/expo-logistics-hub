@@ -1,3 +1,4 @@
+import { PersonalAgendaHelp } from '@/components/commissions/PersonalAgendaHelp';
 import { memo } from 'react';
 import { ChevronDown, BellRing, Loader2, Smartphone } from 'lucide-react';
 import { toast } from 'sonner';
@@ -83,6 +84,8 @@ export const CronogramaPushStatusButton = memo(function CronogramaPushStatusButt
         {status !== 'idle' && status !== 'registered' && configured && (
           <p className="cronograma-command-popover__text">{STATUS_MESSAGES[status]}</p>
         )}
+
+        {personal && <PersonalAgendaHelp service="push" />}
 
         <div className="cronograma-command-popover__actions">
           <button

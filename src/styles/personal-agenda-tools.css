@@ -114,3 +114,48 @@
   outline: 2px solid oklch(var(--primary));
   outline-offset: 2px;
 }
+.personal-agenda-help {
+  border-block: 1px solid oklch(var(--border));
+  color: oklch(var(--foreground));
+  font:
+    400 14px/1.45 Inter,
+    sans-serif;
+}
+.personal-agenda-help summary {
+  cursor: pointer;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  min-height: 44px;
+  list-style: none;
+  font-weight: 650;
+}
+.personal-agenda-help summary::-webkit-details-marker {
+  display: none;
+}
+.personal-agenda-help summary::marker {
+  content: "";
+}
+.personal-agenda-help summary:focus-visible {
+  outline: 2px solid oklch(var(--primary));
+  outline-offset: 1px;
+  border-radius: 5px;
+}
+.personal-agenda-help summary svg {
+  flex: none;
+}
+.personal-agenda-help summary svg:last-child {
+  margin-left: auto;
+}
+.personal-agenda-help[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.personal-agenda-help ol {
+  padding: 0 0 12px 22px;
+  display: grid;
+  gap: 6px;
+  list-style: decimal;
+}
+.personal-agenda-help li::marker {
+  font-weight: 700;
+}

@@ -226,8 +226,32 @@ it("shows both controls with their actual actions and closes the old panel on ac
   const enable = await screen.findByRole("button", { name: "Ativar avisos" });
   await waitFor(() => expect(enable).toBeEnabled());
   fireEvent.click(enable);
-  expect(await screen.findByText("Avisos ativos neste aparelho")).toBeVisible();
+  expect(
+    await screen.findByText("Avisos ativos neste aparelho", {
+      selector: "p[aria-live]",
+    }),
+  ).toBeVisible();
   expect(f.save).toHaveBeenCalledWith(
     expect.objectContaining({ user_id: "bea" }),
   );
+});
+
+it("explains how to connect without starting OAuth or registering a device", async () => {
+  render(<PersonalAgendaTools />, { wrapper: wrapper() });
+  fireEvent.click(
+    await screen.findByRole("button", {
+      name: /Google Agenda: Conecte sua agenda/,
+    }),
+  );
+  const intro = await screen.findByText("Como conectar pela primeira vez");
+  expect(intro.closest("details")).not.toHaveAttribute("open");
+  fireEvent.click(intro);
+  expect(screen.getByText("Google Agenda conectado")).toBeVisible();
+  expect(
+    f.invoke.mock.calls.every(
+      ([, options]) => options.body.action === "status",
+    ),
+  ).toBe(true);
+  expect(f.save).not.toHaveBeenCalled();
+  expect(permission).not.toHaveBeenCalled();
 });

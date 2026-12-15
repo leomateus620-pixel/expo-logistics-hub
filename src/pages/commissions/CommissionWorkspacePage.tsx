@@ -1,3 +1,9 @@
+// Load styles from the route itself. Production builds can omit the re-export barrel.
+import '@/styles/commission-agenda.css';
+import '@/styles/commission-workspace-refinement.css';
+import '@/styles/commission-workspace-agenda.css';
+import '@/styles/commission-workspace-forms.css';
+
 import { VolunteerTeamById } from '@/features/volunteers/VolunteerTeam';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from '@/lib/app-router';
