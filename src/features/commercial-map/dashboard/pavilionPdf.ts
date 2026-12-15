@@ -140,6 +140,6 @@ export async function createPavilionPdf(snapshot: CommercialPavilionDashboardSna
   }
   const pages = doc.getNumberOfPages();
   for (let page = 1; page <= pages; page++) { doc.setPage(page); doc.setFontSize(8); doc.setTextColor(muted); doc.text(`${page} / ${pages}`, width - 12, height - 5, { align: 'right' }); }
-  doc.setProperties({ title: `FenaSoja 2028 - ${snapshot.definition.officialName}`, subject: 'Snapshot comercial autorizado', author: 'FenaSoja' });
+  doc.setProperties({ title: `Fenasoja 2028 - ${snapshot.definition.officialName}`, subject: 'Snapshot comercial autorizado', author: 'Fenasoja' });
   return doc;
 }

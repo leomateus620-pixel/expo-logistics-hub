@@ -4,12 +4,12 @@
 
 1. Revise [o protocolo](../../scripts/fenasoja-ai/daily-db.sql) e [as consultas autorizadas](../../scripts/fenasoja-ai/daily-sources.sql). Rode `node scripts/fenasoja-ai/daily-migration.mjs --check` para conferir os arquivos gerados e obter os dois hashes. Se editar as fontes de uma migração ainda pendente, gere os arquivos com o mesmo comando sem `--check`. Preserve todas as migrações aplicadas.
 2. Compare as pontas do GitHub e do projeto no Lovable, inclusive os arquivos SQL e o diário do Drizzle. Confira os históricos do banco com as consultas abaixo. A versão 0050 valida a presença e o conteúdo de 0048 e 0049 e da migração Supabase anterior da assistente. A [consulta de dependências](../../scripts/fenasoja-ai/daily-db-preflight.sql) inspeciona colunas, funções e permissões. Investigue qualquer linha retornada antes de aplicar.
-3. No projeto correto, solicite ao Lovable somente a aplicação de [0050](../../drizzle/migrations/0050_fenasoja_ai_daily.sql) pelo migrador Drizzle. A transação já executa [o SQL Supabase](../../supabase/migrations/20261215070000_fenasoja_ai_daily.sql), grava seu histórico, recarrega o esquema do PostgREST e permite ao Drizzle registrar a operação. Executar as duas cópias separadamente causaria duplicidade. Em caso de divergência, investigue o histórico antes de prosseguir.
-4. Consulte as duas linhas novas pelos números de versão e compare os hashes com a saída do gerador. Confira os privilégios e o esquema. Registre separadamente as validações do banco, da Edge e do cliente.
+3. O migrador Drizzle do Lovable aplicou [0050](../../drizzle/migrations/0050_fenasoja_ai_daily.sql) ao gerar a [verificação 0051](../../drizzle/migrations/0051_fenasoja_ai_daily_install.sql). Em outro ambiente, aplique a cadeia versionada em ordem. A 0051 confere os registros da 0050 e recarrega o esquema. A transação da 0050 já executa [o SQL Supabase](../../supabase/migrations/20261215070000_fenasoja_ai_daily.sql), grava seu histórico, recarrega o esquema do PostgREST e permite ao Drizzle registrar a operação. Executar as duas cópias separadamente causaria duplicidade. Em caso de divergência, investigue o histórico antes de prosseguir.
+4. Consulte os três registros novos pelos números de versão e compare os hashes com a saída do gerador. Confira os privilégios e o esquema. Registre separadamente as validações do banco, da Edge e do cliente.
 
 ```sql
 SELECT created_at, hash FROM drizzle.__drizzle_migrations
-WHERE created_at IN (1797149370282,1797179134548,1797316817032)
+WHERE created_at IN (1797149370282,1797179134548,1797316817032,1797319687518)
 ORDER BY created_at;
 
 SELECT version, name, encode(sha256(convert_to(array_to_string(statements,E'\n'),'UTF8')),'hex') AS hash

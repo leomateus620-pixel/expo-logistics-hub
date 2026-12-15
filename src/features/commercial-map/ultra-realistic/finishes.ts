@@ -150,7 +150,7 @@ const sample = /* glsl */`
   vec3 pbr = textureGrad(finishPbr,tap,gradientX,gradientY).rgb;
   vec3 contrast = clamp(tint/finishMean,.18,3.5);
   if (finishType == 5.) {
-    // The Casa FenaSoja model already contains a shaped pale ceramic profile.
+    // The Casa Fenasoja model already contains a shaped pale ceramic profile.
     // Preserve that colour instead of imprinting the source tile's red glaze.
     contrast = vec3(clamp(dot(contrast,vec3(.31,.59,.10)),.62,1.47));
     weight *= .38;

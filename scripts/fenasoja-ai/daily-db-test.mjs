@@ -31,12 +31,15 @@ const execute = async (sql) => {
 try {
   const root = "drizzle/migrations/";
   const journal = JSON.parse(readSql(root + "meta/_journal.json"));
-  const entries = journal.entries.slice(48, 51);
+  const entries = journal.entries.slice(48, 52);
   assert.equal(entries[2].tag, tag);
+  assert.equal(entries[3].tag, "0051_fenasoja_ai_daily_install");
+  assert.ok(entries[3].when > entries[2].when);
   assert.ok(entries[2].when > entries[1].when);
   const snapshot = (idx) =>
     JSON.parse(readSql(root + "meta/00" + idx + "_snapshot.json"));
   assert.equal(snapshot(50).prevId, snapshot(49).id);
+  assert.equal(snapshot(51).prevId, snapshot(50).id);
   for (const [path, value] of outputs) assert.equal(readSql(path), value);
   mkdirSync(join(temp, "meta"));
   writeFileSync(
@@ -374,7 +377,7 @@ try {
     { code: "PT401" },
   );
   console.log(
-    "OK • 0048 → 0050, dois históricos, 12 reservas, 8 consumos, RLS, troca de data, revogação, retenção e reversão.",
+    "OK • 0048 → 0051, dois históricos, 12 reservas, 8 consumos, RLS, troca de data, revogação, retenção e reversão.",
   );
 } finally {
   rmSync(temp, { recursive: true, force: true });
