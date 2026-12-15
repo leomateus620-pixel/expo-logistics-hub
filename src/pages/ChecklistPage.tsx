@@ -1,4 +1,5 @@
 import { useTasks } from '@/hooks/useTasks';
+import { useSearchParams } from '@/lib/app-router';
 import { useEvents } from '@/hooks/useEvents';
 import { useTransports } from '@/hooks/useTransports';
 import { useOrgMembers } from '@/hooks/useOrgMembers';
@@ -23,6 +24,8 @@ const priorityConfig: Record<string, { label: string; class: string }> = {
 };
 
 export default function ChecklistPage() {
+  const [search, setSearch] = useSearchParams();
+  const pendingOnly = search.get('pendentes') === '1';
   const { tasks, create, update, complete, uncomplete } = useTasks();
   const { events } = useEvents();
   const { transports } = useTransports();
@@ -129,6 +132,11 @@ export default function ChecklistPage() {
   };
 
   const handleClearFilters = () => {
+    if (pendingOnly) setSearch((current) => {
+      const next = new URLSearchParams(current);
+      next.delete('pendentes');
+      return next;
+    }, { replace: true });
     setFilterDate('');
     setFilterResponsavel('');
     setAppliedDate('');
@@ -269,14 +277,15 @@ export default function ChecklistPage() {
         <Button size="sm" className="h-8 text-xs" onClick={handleSearch}>
           <Search className="w-3.5 h-3.5 mr-1" /> Pesquisar
         </Button>
-        {(appliedDate || (appliedResponsavel && appliedResponsavel !== 'all')) && (
+        {pendingOnly && <Badge variant="secondary">Somente pendentes</Badge>}
+        {(pendingOnly || appliedDate || (appliedResponsavel && appliedResponsavel !== 'all')) && (
           <Button variant="ghost" size="sm" className="h-8 text-xs" onClick={handleClearFilters}>
             Limpar
           </Button>
         )}
       </div>
 
-      <Tabs defaultValue={today} className="space-y-4">
+      <Tabs defaultValue={pendingOnly ? 'all' : today} className="space-y-4">
         <TabsList>
           {dates.map((d) => <TabsTrigger key={d} value={d}>{getLabel(d)}</TabsTrigger>)}
           <TabsTrigger value="all">Todas</TabsTrigger>
@@ -315,7 +324,7 @@ export default function ChecklistPage() {
             : tasks.filter((t: any) => t.due_em?.startsWith(d));
           const filtered = applyFilters(baseTasks);
           const pending = filtered.filter((t: any) => t.status === 'pendente');
-          const done = filtered.filter((t: any) => t.status === 'concluida');
+          const done = pendingOnly ? [] : filtered.filter((t) => t.status === 'concluida');
 
           return (
             <TabsContent key={d} value={d}>

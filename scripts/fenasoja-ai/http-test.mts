@@ -42,7 +42,9 @@ try {
   const review = await ask('Até quatro e meia.', title.context);
   const kb = await ask('Quando foi a primeira Fenasoja?', undefined, 7);
   const president = await ask('Quem presidiu aquela edição?', kb.context, 7);
-  assert.match(hello.text, /Leonardo!/);
+  assert.equal(hello.voice, false);
+  assert.equal(hello.text, 'Como posso ajudar?');
+  assert.ok(!hello.ticket && !hello.card);
   assert.equal(today.card?.type === 'agenda' && today.card.total, 2);
   assert.equal(tomorrow.card?.type === 'agenda' && tomorrow.card.total, 1);
   assert.equal((await ask('Diz amanhãs.', today.context)).text, tomorrow.text);

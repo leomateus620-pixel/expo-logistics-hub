@@ -34,20 +34,16 @@ export const scopeSchema = z
 export type Scope = z.infer<typeof scopeSchema>;
 export type Unit = z.infer<typeof unit>;
 export type Domain =
-  | 'agenda'
-  | 'event'
-  | 'venue'
-  | 'commercial'
-  | 'finance'
-  | 'unit'
-  | 'history'
-  | 'help'
-  | 'menu'
-  | 'check';
+  'agenda' | 'event' | 'venue' | 'commercial' | 'finance' | 'unit' | 'history' | 'help' | 'menu' | 'check';
 export type Meter = 'voice' | 'speech' | 'turn' | 'interpret';
 export type Parameters = Record<string, unknown>;
 export type Rpc =
   | 'fenasoja_ai_scope'
+  | 'fenasoja_ai_daily'
+  | 'fenasoja_ai_daily_agenda'
+  | 'fenasoja_ai_daily_tasks'
+  | 'fenasoja_ai_daily_month'
+  | 'fenasoja_ai_daily_sales'
   | 'fenasoja_ai_audit'
   | 'fenasoja_ai_history'
   | 'fenasoja_ai_event'
@@ -81,7 +77,14 @@ export class Failure extends Error {
     super(reason);
   }
 }
-export type Flags = { enabled: boolean; voice: boolean; create: boolean; interpret: boolean };
+export type Flags = {
+  daily?: boolean;
+  soltis?: boolean;
+  enabled: boolean;
+  voice: boolean;
+  create: boolean;
+  interpret: boolean;
+};
 export type WindowQuery = {
   from: string;
   until: string;
@@ -189,7 +192,18 @@ export type Wizard = {
   pick?: { key: 'people' | 'units' | 'origin'; index: number; options: (Person & { label: string })[] };
   review?: { id: string; expires: string; payload: Parameters; draft: Draft };
 };
+export type DailyState = {
+  attempt?: string;
+  lease?: string;
+  at: string;
+  regional: boolean;
+  neutral: boolean;
+  prepared?: boolean;
+  fingerprint: string;
+  selected?: 0 | 1;
+};
 export type State = {
+  daily?: DailyState;
   view?: View;
   unit?: string;
   place?: string;
@@ -218,6 +232,7 @@ export type Result = Pick<
   domain: Domain;
   state?: State;
   external?: boolean;
+  approvedIntro?: string;
   resource?: string;
 };
 export function answer(

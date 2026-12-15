@@ -180,5 +180,7 @@ export async function speakAnswer(
         throw e;
     }
   }
+  if (!readPrivate && item.card?.type === 'daily' && item.card.voiceLabel === 'Voz sintética Soltis')
+    throw new RequestFault('unavailable');
   await local(readPrivate && item.localReading ? item.localReading : item.spokenText, speed, signal, started);
 }

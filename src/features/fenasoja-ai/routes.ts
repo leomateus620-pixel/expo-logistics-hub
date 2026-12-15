@@ -15,12 +15,20 @@ export function destinationPath(d: Destination): string | null {
       ? '/comissoes/financeiro-gerencial/dashboard?edicao=' + d.year
       : null;
   if (d.kind === 'agenda') {
+    if (d.month) {
+      if (d.event || d.unit || !/^\d{4}-(?:0[1-9]|1[0-2])$/.test(d.month)) return null;
+      return '/cronograma-eventos?view=completed&completedMonth=' + d.month;
+    }
     const route = d.unit ? catalog.units.find((u) => u.slug === d.unit)?.agenda : '/cronograma-eventos';
     return route ? route + param('event', d.event) : null;
   }
   if (d.kind === 'module') {
     const unit = catalog.units.find((u) => u.slug === d.slug);
     if (!unit) return null;
+    if (d.pending)
+      return d.slug === 'logistica' && d.menu === 'checklist' && d.year === 2028
+        ? '/comissoes/logistica/checklist?pendentes=1'
+        : null;
     if (d.menu === 'home') return unit.home;
     const local =
       (unit.workspace && ['equipe', 'documentos', 'tarefas'].includes(d.menu)) ||

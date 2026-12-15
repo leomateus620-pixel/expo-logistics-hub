@@ -140,6 +140,7 @@ export function buildCronogramaViewSearchParams(
   if (currentView !== nextView) {
     next.delete('timelineYear');
     next.delete('timelineMonth');
+    next.delete('completedMonth');
   }
   if (nextView === 'timeline') next.delete('view');
   else next.set('view', nextView);

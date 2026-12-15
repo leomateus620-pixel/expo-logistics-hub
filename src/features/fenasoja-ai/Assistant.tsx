@@ -1,7 +1,10 @@
 import { createPortal } from 'react-dom';
 import { useLocation } from '@/lib/app-router';
-import { subscribeWorkersLauncherPlacement, workersLauncherSlot } from '@/components/workersLauncherPlacement';
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
+import {
+  subscribeWorkersLauncherPlacement,
+  workersLauncherSlot,
+} from '@/components/workersLauncherPlacement';
+import { useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import {
   ArrowLeft,
   ArrowUp,
@@ -11,6 +14,7 @@ import {
   CircleStop,
   History,
   Keyboard,
+  Sunrise as SunriseIcon,
   LoaderCircle,
   Maximize2,
   MessageCircle,
@@ -31,6 +35,8 @@ import { type AssistantProps, useConversation, type Conversation } from './useCo
 import { Sunrise, Horizon } from './Orb';
 import { ActionButton, Tool } from './controls';
 import { Replies, ResultCard } from './Cards';
+import { DailyCard } from './Daily';
+import { useDailyMotion } from './useDailyMotion';
 import { ConsentPanel, EditPanel, HistoryPanel, PreferencesPanel } from './Panels';
 import './assistant.css';
 
@@ -52,44 +58,13 @@ function status(c: Conversation) {
   if (c.voice.playback === 'blocked' || c.muted || c.options.textOnly) return 'Modo texto';
   return 'Disponível';
 }
-function Greeting({ c }: { c: Conversation }) {
-  const text = c.reply?.text ?? c.problem;
-  const first = text?.match(/^([^!]{2,47}!|Opa, tudo bem\?)(?:\s|$)/);
-  return (
-    <>
-      <strong>{first?.[1] ?? 'Fenasoja AI'}</strong>
-      <span>{first ? text!.slice(first[0].length) : text || 'Tua assistente virtual'}</span>
-    </>
-  );
-}
 function Welcome({ c }: { c: Conversation }) {
-  const reading = c.voice.playback === 'speaking';
-  const voice = !c.meeting && !c.options.textOnly && c.reply?.voice !== false;
-  const blocked = voice && c.voice.playback === 'blocked';
+  if (c.reply?.card?.type === 'daily') return <DailyCard card={c.reply.card} c={c} />;
   return (
     <div className="fa-welcome-content">
-      <div className="fa-welcome-text">
-        <Greeting c={c} />
-      </div>
+      <strong>Fenasoja AI</strong>
+      <p>{c.problem || c.reply?.text || status(c)}</p>
       <Tool label="Recolher saudação" icon={ChevronDown} onClick={c.minimize} className="fa-retract" />
-      <div className="fa-actions">
-        {voice && (
-          <ActionButton icon={Mic} className="fa-primary" onClick={() => c.start()}>
-            Conversar por voz
-          </ActionButton>
-        )}
-        <ActionButton icon={Keyboard} onClick={c.type}>
-          Digitar
-        </ActionButton>
-        {reading ? (
-          <Tool label="Interromper fala" icon={CircleStop} onClick={c.interrupt} />
-        ) : blocked ? (
-          <ActionButton icon={Volume2} className="fa-plain" onClick={c.replay}>
-            Ativar voz
-          </ActionButton>
-        ) : null}
-      </div>
-      {c.meeting && <small>{c.voice.notice}</small>}
     </div>
   );
 }
@@ -257,8 +232,6 @@ function Chat({ c }: { c: Conversation }) {
     return () => motion.cancel();
   }, [c.revision]);
   const ready = !item && !c.problem && !c.busy && !c.veiled;
-  const same =
-    !!item && !item.card && !c.question && item.status === 'answered' && item.actions.includes('history');
   const showTranscript = c.voice.caption && c.voice.caption === item?.localReading;
   return (
     <>
@@ -308,6 +281,9 @@ function Chat({ c }: { c: Conversation }) {
             <h2>Por onde a gente começa?</h2>
             <p>Sou a Fenasoja AI, tua assistente virtual.</p>
             <div className="fa-actions">
+              <ActionButton icon={SunriseIcon} onClick={() => c.daily('summary')}>
+                Resumo de hoje
+              </ActionButton>
               <ActionButton icon={CalendarDays} onClick={() => c.send({ kind: 'action', action: 'today' })}>
                 Minha agenda hoje
               </ActionButton>
@@ -325,22 +301,20 @@ function Chat({ c }: { c: Conversation }) {
             </ActionButton>
           </div>
         )}
-        {item && !c.problem && (
-          <>
-            {same ? (
-              <div className="fa-intro">
-                <Greeting c={c} />
-              </div>
-            ) : (
+        {item &&
+          !c.problem &&
+          (item.card?.type === 'daily' ? (
+            <DailyCard key={item.card.sections.map((s) => s.kind).join('-')} card={item.card} c={c} />
+          ) : (
+            <>
               <p className={item.status === 'review' ? 'fa-reader' : 'fa-answer'}>{item.text}</p>
-            )}
-            {showTranscript && <p className="fa-answer">{c.voice.caption}</p>}
-            <fieldset className="fa-results" disabled={c.busy} key={item.turnId}>
-              <ResultCard item={item} c={c} />
-              <Replies item={item} c={c} />
-            </fieldset>
-          </>
-        )}
+              {showTranscript && <p className="fa-answer">{c.voice.caption}</p>}
+              <fieldset className="fa-results" disabled={c.busy} key={item.turnId}>
+                <ResultCard item={item} c={c} />
+                <Replies item={item} c={c} />
+              </fieldset>
+            </>
+          ))}
         {c.update && (
           <div className="fa-notice">
             {c.update}
@@ -358,10 +332,14 @@ function Chat({ c }: { c: Conversation }) {
 export default function Assistant(props: AssistantProps) {
   const c = useConversation(props);
   const path = useLocation().pathname.replace(/\/+$/, '');
-  const surface = path.endsWith('/mapa-comercial') ? 'map' : path === '/cronograma-eventos' ? 'agenda' : 'module';
+  const surface = path.endsWith('/mapa-comercial')
+    ? 'map'
+    : path === '/cronograma-eventos'
+      ? 'agenda'
+      : 'module';
   const slot = useSyncExternalStore(
     subscribeWorkersLauncherPlacement,
-    () => path === '/portal' ? null : workersLauncherSlot(surface),
+    () => (path === '/portal' ? null : workersLauncherSlot(surface)),
     () => null,
   );
   const headerButton = useRef<HTMLButtonElement>(null);
@@ -374,13 +352,17 @@ export default function Assistant(props: AssistantProps) {
   const element = useRef<HTMLElement>(null);
   const scroll = useRef<HTMLDivElement>(null);
   const previousMode = useRef(c.mode);
+  const focused = useRef(false);
+  useDailyMotion(element, c.mode, c.visible);
   useLayoutEffect(() => {
     const previous = previousMode.current;
     previousMode.current = c.mode;
     if (!c.visible || hello || previous === c.mode) return;
-    if (compact && previous === 'welcome') return;
+    if (compact && previous === 'welcome' && !focused.current) return;
     if (compact) {
-      (headerButton.current ?? element.current?.querySelector<HTMLElement>('.fa-launch'))?.focus({ preventScroll: true });
+      (headerButton.current ?? element.current?.querySelector<HTMLElement>('.fa-launch'))?.focus({
+        preventScroll: true,
+      });
       return;
     }
     const target =
@@ -393,11 +375,12 @@ export default function Assistant(props: AssistantProps) {
   }, [c.mode, c.visible, c.voice.active, chat, compact, hello]);
   useLayoutEffect(() => {
     if (scroll.current) scroll.current.scrollTop = 0;
-  }, [c.mode, c.revision]);
+    if (!hello) element.current?.style.removeProperty('--daily-scroll');
+  }, [c.mode, c.revision, hello]);
   useLayoutEffect(() => {
     const view = window.visualViewport,
       node = element.current;
-    if (!view || !node || !panel) return;
+    if (!view || !node || compact) return;
     const move = () => {
       node.style.setProperty('--view-h', view.height + 'px');
       node.style.setProperty(
@@ -414,22 +397,28 @@ export default function Assistant(props: AssistantProps) {
       view.removeEventListener('resize', move);
       view.removeEventListener('scroll', move);
     };
-  }, [panel, c.visible]);
-  useEffect(() => {
+  }, [compact, c.visible]);
+  useLayoutEffect(() => {
     function shortcut(e: KeyboardEvent) {
       if (!c.visible || e.defaultPrevented || e.repeat || e.isComposing) return;
-      if ((e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyJ') ||
-          (!e.altKey && !e.shiftKey && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
+      if (
+        (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyJ') ||
+        (!e.altKey && !e.shiftKey && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')
+      ) {
         e.preventDefault();
         if (panel) c.minimize();
         else c.open();
         return;
       }
-      if (e.key === 'Escape' && (panel || hello) && element.current?.contains(document.activeElement)) {
+      const ownsFocus = element.current?.contains(document.activeElement);
+      if (
+        e.key === 'Escape' &&
+        ((panel && ownsFocus) || (hello && (ownsFocus || document.activeElement === document.body)))
+      ) {
         e.preventDefault();
         e.stopPropagation();
         if (!chat && !hello) c.open();
-        else if (c.voice.playback === 'speaking') c.interrupt();
+        else if (c.voice.playback === 'speaking' || c.voice.playback === 'preparing') c.interrupt();
         else c.minimize();
       }
     }
@@ -437,25 +426,37 @@ export default function Assistant(props: AssistantProps) {
     return () => window.removeEventListener('keydown', shortcut, true);
   }, [c, hello, panel, chat]);
   if (!c.visible) return null;
-  const launcher = slot && createPortal(
-    <button
-      ref={headerButton}
-      type="button"
-      className="workers-launcher-button workers-launcher-button--docked"
-      aria-keyshortcuts="Control+k Meta+k Alt+j"
-      aria-expanded={panel}
-      aria-label={panel ? 'Minimizar Fenasoja IA' : 'Abrir Fenasoja IA'}
-      title="Fenasoja IA (Ctrl/⌘ + K)"
-      onClick={() => panel ? c.minimize() : c.open()}
-    >
-      <Sunrise levels={c.voice.levels} phase={c.phase} small />
-    </button>,
-    slot,
-  );
+  const launcher =
+    slot &&
+    createPortal(
+      <button
+        ref={headerButton}
+        type="button"
+        className="workers-launcher-button workers-launcher-button--docked"
+        aria-keyshortcuts="Control+k Meta+k Alt+j"
+        aria-expanded={panel}
+        aria-label={panel ? 'Minimizar Fenasoja IA' : 'Abrir Fenasoja IA'}
+        title="Fenasoja IA (Ctrl/⌘ + K)"
+        onClick={() => (panel ? c.minimize() : c.open())}
+      >
+        <Sunrise levels={c.voice.levels} phase={c.phase} small />
+      </button>,
+      slot,
+    );
   if (compact && launcher) return launcher;
 
   const enableVoice = !c.meeting && !c.options.textOnly && c.reply?.voice !== false;
-  const announce = c.problem || (c.pending !== 'idle' ? status(c) : c.reply?.text);
+  const daily = c.reply?.card?.type === 'daily' ? c.reply.card : undefined;
+  // One live announcement. Keep operational facts out of automatic speech and captions.
+  const announce =
+    c.problem ||
+    (c.pending !== 'idle'
+      ? status(c)
+      : daily
+        ? hello && enableVoice && c.options.greeting && !c.muted
+          ? 'Resumo de hoje disponível.'
+          : daily.headline + ' ' + daily.body
+        : c.reply?.text);
   return (
     <aside
       lang="pt-BR"
@@ -464,6 +465,13 @@ export default function Assistant(props: AssistantProps) {
       data-fenasoja-ai=""
       aria-label="Fenasoja AI"
       ref={element}
+      onFocusCapture={() => {
+        focused.current = true;
+      }}
+      onBlurCapture={(event) => {
+        focused.current =
+          event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget);
+      }}
       className="fa-shell"
       data-review={c.reply?.status === 'review' || undefined}
       data-mode={c.mode}

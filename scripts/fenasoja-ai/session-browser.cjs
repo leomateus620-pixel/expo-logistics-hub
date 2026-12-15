@@ -45,10 +45,10 @@ async function session(browser) {
   const { page, context, panel } = a;
   try {
     await a.ready();
-    await cmd(a, 'Ativar voz').waitFor({ timeout: 5000 });
+    await cmd(a, 'Ouvir').waitFor({ timeout: 5000 });
     assert.match(await panel.innerText(), /Leonardo/);
     assert.deepEqual(await page.evaluate(() => [qa.opens, qa.plays.length]), [0, 0]);
-    await cmd(a, 'Ativar voz').click();
+    await cmd(a, 'Ouvir').click();
     await waitFor(() => page.evaluate(() => qa.plays.length === 1), 'autoplay alternative');
     assert.equal(await page.evaluate(() => qa.opens), 0);
     await cmd(a, 'Conversar por voz').click();
@@ -60,14 +60,19 @@ async function session(browser) {
     await waitFor(() => page.evaluate(() => qa.plays.length === 2), 'agenda started');
     assert.equal(await account(page, 1, 900), true);
     await pause(380);
-    assert.equal(f.calls.filter((x) => x.kind === 'hello').length, 1);
+    assert.equal(f.calls.filter((x) => x.kind === 'daily' && x.step === 'consume').length, 1);
     assert.match(await panel.innerText(), /dois compromissos/);
     assert.equal(await account(page, 7, 923), true);
     await waitFor(async () => /Clara/.test(await panel.innerText({ timeout: 1800 })), 'account change');
     assert.equal(await page.evaluate(() => qa.active()), 0);
     assert.doesNotMatch(await panel.innerText(), /Leonardo|planejamento|compromissos|Fabiano|Jason/);
-    assert.equal(await panel.locator('[data-card]').count(), 0);
-    assert.equal(f.calls.filter((x) => x.kind === 'hello').length, 2);
+    // Only the new account's daily invitation may be visible after the switch.
+    assert.deepEqual(
+      await panel.locator('[data-card]').evaluateAll((cards) => cards.map((el) => el.dataset.card)),
+      ['daily'],
+    );
+    assert.match(await panel.innerText(), /Confira a programação da semana/);
+    assert.equal(f.calls.filter((x) => x.kind === 'daily' && x.step === 'consume').length, 2);
     assert.ok((await page.evaluate(() => qa.cancels.length)) >= 2);
     assert.equal(
       await page.evaluate(() =>
@@ -107,8 +112,7 @@ async function silentAndZoom(browser) {
     options: { deviceScaleFactor: 2, isMobile: true, hasTouch: true },
   });
   try {
-    await a.ready();
-    await cmd(a, 'Digitar').click();
+    await a.chat();
     await a.ask('Quanto já vendemos?');
     assert.match(await a.panel.innerText(), /restrito/);
     assert.equal(await a.page.evaluate(() => window.qa.opens + window.qa.plays.length), 0);

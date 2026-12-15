@@ -15,6 +15,7 @@ export interface Interpreter {
 type VoiceOptions = {
   apiKey: string;
   voiceId: string;
+  stability?: 0.5 | 0.52;
   fetcher?: typeof fetch;
 };
 export function eleven(options: VoiceOptions): Transcription & Synthesis {
@@ -51,7 +52,7 @@ export function eleven(options: VoiceOptions): Transcription & Synthesis {
           text,
           model_id: 'eleven_flash_v2_5',
           language_code: 'pt',
-          voice_settings: { stability: 0.52, similarity_boost: 0.75 },
+          voice_settings: { stability: options.stability ?? 0.52, similarity_boost: 0.75 },
         },
         signal,
       );

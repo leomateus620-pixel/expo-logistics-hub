@@ -1,14 +1,12 @@
 // Standalone loopback server for a disposable two-org test. Never imported by the app.
 import { createServer } from 'vite';
-import { resolve } from 'node:path';
-import react from '@vitejs/plugin-react';
 import { setup, bearer } from './harness.mts';
 import { id, org, other, who } from './seed.mjs';
 import { seedModules, seedInventoryVolume } from './module-seed.mjs';
 import { registry } from '../../supabase/functions/_shared/fenasoja-ai/registry.ts';
 import { createHandler } from '../../supabase/functions/_shared/fenasoja-ai/handler.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-const qa = await setup(registry);
+const qa = await setup(registry, true, true);
 const { db } = qa;
 const url = 'http://127.0.0.1:55137';
 const local = (elapsed: { db: number; tool: number }) =>
@@ -38,6 +36,11 @@ const local = (elapsed: { db: number; tool: number }) =>
     },
   });
 await seedModules(db);
+if (process.env.AI_QA_DAILY === '1') {
+  await db`insert into fenasoja_ai_private.daily_bindings(actor,org,persona,external) values
+    (${id(1)},${org},'fernanda',true),(${id(4)},${org},'fabiano',true)`;
+  await db`update org_members set nome_exibicao='Fernanda Exemplo' where user_id=${id(1)}`;
+}
 if (process.env.AI_QA_VOLUME === '1') await seedInventoryVolume(db);
 const encode = (data: unknown) => Buffer.from(JSON.stringify(data)).toString('base64url');
 const sessions = new Map<string, { actor: number; sid: number; user: Record<string, unknown> }>();
@@ -77,6 +80,19 @@ async function mock(req: IncomingMessage, res: ServerResponse) {
   };
   if (req.headers.host !== '127.0.0.1:55137' || (req.headers.origin && req.headers.origin !== url))
     return send(null, 403);
+  // Only the local browser lab may advance a synthetic presentation history.
+  if (process.env.AI_QA_DAILY === '1' && key.pathname === '/qa/next' && req.method === 'POST') {
+    await db.begin(async (tx) => {
+      // Move older rows first to keep the primary key unique during a sequence of simulated days.
+      const days =
+        await tx`select civil_day::text as day from fenasoja_ai_private.daily_deliveries where actor=${id(1)} and presented_at is not null order by civil_day`;
+      for (const { day } of days)
+        await tx`update fenasoja_ai_private.daily_deliveries set civil_day=civil_day-1 where actor=${id(1)} and civil_day=${day}::date`;
+      await tx`update fenasoja_ai_private.daily_debut set first_day=first_day-1 where actor=${id(1)}`;
+      await tx`update public.cronograma_eventos set title='Visita técnica ao parque',start_time='16:30',end_time='17:15' where title='Reunião de planejamento'`;
+    });
+    return send(true);
+  }
   if (key.pathname === '/qa/profile') {
     const actor = Number(key.searchParams.get('actor') ?? 1),
       sid = Number(key.searchParams.get('sid') ?? 900);
@@ -191,7 +207,8 @@ async function mock(req: IncomingMessage, res: ServerResponse) {
     );
   }
   if (name === 'agenda_meeting_event_permissions') return send({ can_operate: false, can_read: false });
-  if (name === 'ai_workers_can_access') return send(process.env.AI_QA_WORKERS === '1' && [4, 11, 13].includes(actor));
+  if (name === 'ai_workers_can_access')
+    return send(process.env.AI_QA_WORKERS === '1' && [4, 11, 13].includes(actor));
   if (!seen.has(name)) {
     seen.add(name);
     console.log('QA • outside journey', name);
@@ -201,21 +218,18 @@ async function mock(req: IncomingMessage, res: ServerResponse) {
 process.env.VITE_SUPABASE_URL = url;
 process.env.VITE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_offline_qa_only';
 const server = await createServer({
-  configFile: false,
-  envFile: false,
+  envDir: false,
   define: {
     'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(url),
     'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY': JSON.stringify(
       process.env.VITE_SUPABASE_PUBLISHABLE_KEY,
     ),
   },
-  optimizeDeps: { entries: ['index.html'] },
-  resolve: { alias: { '@': resolve('src') } },
   server: { port: 55137, strictPort: true, host: '127.0.0.1', hmr: false },
   plugins: [
-    react(),
     {
       name: 'local-only',
+      enforce: 'pre',
       configureServer(server) {
         server.middlewares.use((req, res, next) => {
           if (!/^\/(?:qa|rest|auth|functions|storage)\//.test(req.url ?? '')) return next();

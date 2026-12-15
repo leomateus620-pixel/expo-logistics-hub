@@ -111,7 +111,7 @@ function scopeName(q: Commercial) {
   );
 }
 type Pre = NonNullable<Runtime['scope']>['president'][number];
-async function rows(
+export async function rows(
   rt: Runtime,
   q: Commercial,
   mode: 'find' | 'price' | 'available' | 'inventory' | 'value' | 'map',

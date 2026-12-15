@@ -64,7 +64,10 @@ export async function authenticate(bearer: string, signal: AbortSignal): Promise
       return { count, rows: data };
     },
     async rpc(name, args) {
-      const { data, error } = await client.rpc(name, args).abortSignal(signal);
+      const bounded = name.startsWith('fenasoja_ai_daily_')
+        ? AbortSignal.any([signal, AbortSignal.timeout(900)])
+        : signal;
+      const { data, error } = await client.rpc(name, args).abortSignal(bounded);
       if (error) throw databaseFailure(error.code, error.message);
       return data;
     },
