@@ -12,7 +12,6 @@ const delivery = z.object({
   lease: z.string().uuid().nullable(),
   first: z.boolean(),
   persona: z.string().refine(isPersona).nullable(),
-  external: z.boolean(),
   lastPresented: z.string().datetime({ offset: true }).nullable(),
   recent: z.array(z.object({ theme: z.string(), variant: z.number().int().min(0).max(15) })).max(7),
 });
@@ -29,9 +28,9 @@ const invitation: Candidate = {
     scope: 'História da feira',
     action: 'Conhecer a história',
   },
-  reading: 'Conheça a história da primeira Fenasoja.',
+  summary: 'Conheça a história da primeira Fenasoja.',
 };
-type Mark = 'presented' | 'audio' | 'interrupted' | 'abandon';
+type Mark = 'presented' | 'abandon';
 export async function markDaily(rt: Runtime, step: Mark) {
   const d = rt.previous.state.daily;
   if (!d?.attempt || !d.lease || !!d.prepared !== (step === 'abandon')) throw new Failure('expired');
@@ -61,8 +60,7 @@ export async function dailyTurn(rt: Runtime): Promise<Result | undefined> {
   const step = c.kind === 'daily' ? c.step : undefined;
   const prior = rt.previous.state.daily;
   const start = step === 'prepare' || step === 'summary';
-  const checking =
-    c.kind === 'check' || c.kind === 'refresh' || (c.kind === 'action' && c.action === 'private');
+  const checking = c.kind === 'check' || c.kind === 'refresh';
   const question = c.kind === 'say' ? fold(c.text) : '';
   const follow =
     !!prior &&
@@ -112,14 +110,10 @@ export async function dailyTurn(rt: Runtime): Promise<Result | undefined> {
       time: original.time,
       regional: d.regional,
       neutral: d.neutral,
-      soltis: !!rt.flags.soltis && p.external,
     },
     items,
   );
-  // Only a pre-approved template can receive a provider ticket. Operational values
-  // are added separately, never by stripping a prefix from the full answer.
-  const permitted = !p.persona || p.external;
-  const fingerprint = await digest([p.persona, p.external, items, intro]);
+  const fingerprint = await digest([p.persona, items, intro]);
   if (!start && fingerprint !== d.fingerprint) return expired();
   const daily = { ...d, lease: p.lease ?? undefined, fingerprint, prepared: step === 'prepare' };
   if (step === 'prepare') {
@@ -135,7 +129,7 @@ export async function dailyTurn(rt: Runtime): Promise<Result | undefined> {
   }
   if (step === 'explain' || follow || (!start && d.selected !== undefined)) {
     const explanation = [
-      item.reading,
+      item.summary,
       item.explanation,
       item.section.source + ' · ' + item.section.scope + '.',
     ]
@@ -143,7 +137,6 @@ export async function dailyTurn(rt: Runtime): Promise<Result | undefined> {
       .join(' ');
     return answer('help', explanation, {
       source: item.section.source,
-      spokenText: 'A explicação está na tela.',
       state: { daily: { ...daily, selected: index }, view: item.view, unit: item.unit },
       actions: item.destination ? ['open'] : ['history'],
     });
@@ -152,16 +145,11 @@ export async function dailyTurn(rt: Runtime): Promise<Result | undefined> {
   const result = answer('help', intro.headline + ' ' + intro.body, {
     source: sections.map((s) => s.source).join(' · '),
     state: { daily, view: item.view, unit: item.unit },
-    actions: ['private'],
     card: {
       type: 'daily',
       ...intro,
       sections,
-      voiceLabel: rt.flags.soltis && permitted ? 'Voz sintética Soltis' : 'Fenasoja AI · voz sintética',
     },
-    spokenText: intro.spokenIntro,
-    localReading: items.map((i) => i.reading).join(' '),
-    approvedIntro: permitted ? intro.spokenIntro : undefined,
   });
   if (step === 'consume') {
     const ok = await rt.auth.rpc('fenasoja_ai_daily', {

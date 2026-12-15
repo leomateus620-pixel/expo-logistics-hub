@@ -13,7 +13,7 @@ import { add } from '../../supabase/functions/_shared/fenasoja-ai/language.ts';
 
 export const bearer = (actor: number, session = 900) => 'Bearer synthetic-only-user-' + actor + '-' + session;
 export async function setup(modules: Modules, withEvents = true, installDaily = false) {
-  const { db, cleanup } = await startDb({installDaily});
+  const { db, cleanup } = await startDb({ installDaily });
   try {
     await seed(db);
     const [{ today }] = await db.unsafe("select (now() at time zone 'America/Sao_Paulo')::date::text today");
@@ -70,7 +70,7 @@ export async function setup(modules: Modules, withEvents = true, installDaily = 
     });
     const service = {
       secret: randomUUID(),
-      flags: { enabled: true, voice: true, create: true, interpret: false },
+      flags: { enabled: true, create: true, interpret: false },
       modules,
       now: () => clock,
       async authenticate(header: string) {
@@ -95,7 +95,7 @@ export async function setup(modules: Modules, withEvents = true, installDaily = 
             'content-type': 'application/json',
             Authorization: bearer(actor, sid),
           },
-          body: JSON.stringify({ version: 1, turnId, orgId: organization, command, context }),
+          body: JSON.stringify({ version: 2, turnId, orgId: organization, command, context }),
         }),
       );
     const event = async (title: string, date: string, start: string, end: string, actor = 1, orgId = org) => {

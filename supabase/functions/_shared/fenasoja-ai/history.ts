@@ -1,11 +1,11 @@
 import { KB_EDITIONS } from '../workers/kb-editions.ts';
 import { kbCitations, searchKnowledgeBase } from '../workers/knowledge-base.ts';
 import { answer, unavailable, type Result, type Runtime, type View } from './domain.ts';
-import { spokenCalendar } from './language.ts';
+import { normalizeCalendar } from './language.ts';
 
 type History = Extract<View, { kind: 'history' }>;
 export function historyQuery(raw: string, prior?: View): History {
-  const s = spokenCalendar(raw);
+  const s = normalizeCalendar(raw);
   const first = KB_EDITIONS.find((e) => e.number === 1 && e.number_confirmed)?.year;
   const year = s.match(/\b(19\d\d|20\d\d)\b/)?.[1];
   const isFirst = /primeira|1[ªa°]|primeiro/.test(s);
@@ -63,7 +63,6 @@ export async function history(rt: Runtime, view: History): Promise<Result> {
     (what === 'foundation' ? ' A base não comprova uma data separada de constituição jurídica.' : '');
   return answer('history', text, {
     source: 'Base institucional · ' + row.kb_version,
-    external: true,
     state: { view: { ...view, year: row.edition_year ?? year } },
     actions: rt.scope?.agenda ? ['today'] : [],
     card: {

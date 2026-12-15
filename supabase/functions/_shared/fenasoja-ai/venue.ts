@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { dateLabel } from './contract.ts';
 import { answer, choices, denied, unavailable, type Result, type Runtime, type Venue } from './domain.ts';
-import { fold, parseTimes, resolveDay, speakRange } from './language.ts';
+import { fold, parseTimes, resolveDay, timeRange } from './language.ts';
 
 const slot = z.object({
   from: z.string(),
@@ -73,7 +73,7 @@ export async function readVenue(rt: Runtime, q: Venue, open: boolean): Promise<R
       state,
     );
   const ask = (text: string) =>
-    answer('venue', text, { source, state, status: 'clarify', actions: ['open'], external: true });
+    answer('venue', text, { source, state, status: 'clarify', actions: ['open'] });
   if (!q.date) return ask('Pra qual dia?');
   if (q.kind === 'availability') {
     if (q.ambiguous) return ask('De manhã, de tarde ou de noite?');
@@ -105,7 +105,7 @@ export async function readVenue(rt: Runtime, q: Venue, open: boolean): Promise<R
             ' nesse período.',
           { source, state, actions: ['open'], status: 'empty' },
         );
-  const hours = speakRange(main.from, main.to);
+  const hours = timeRange(main.from, main.to);
   let text: string;
   if (q.kind === 'availability') {
     const subject = q.space === 'arena' ? 'A Arena' : 'O Restaurante';

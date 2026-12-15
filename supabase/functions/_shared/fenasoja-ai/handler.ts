@@ -1,5 +1,5 @@
 import { readBoundedJson } from '../workers/provider.ts';
-import { requestSchema, responseSchema, tokenResponse, type RequestData } from './contract.ts';
+import { requestSchema, responseSchema, type RequestData } from './contract.ts';
 import {
   answer,
   denied,
@@ -19,16 +19,13 @@ import { route, type Modules } from './router.ts';
 import { bind, resultDigest } from './envelope.ts';
 import { markDaily } from './daily.ts';
 import { civil } from './language.ts';
-import type { Interpreter, Synthesis, Transcription } from './providers.ts';
+import type { Interpreter } from './providers.ts';
 
 export type Services = {
   authenticate: (bearer: string, signal: AbortSignal) => Promise<Session>;
   flags: Flags;
   secret: string;
-  voiceRevision?: string;
   modules: Modules;
-  transcription?: Transcription;
-  synthesis?: Synthesis;
   interpreter?: Interpreter;
   now?: () => Date;
 };
@@ -99,31 +96,40 @@ export function createHandler(services: Services) {
       return statusError('invalid');
     }
     const { command, turnId, orgId } = input;
-    const signal = AbortSignal.any([
-      req.signal,
-      AbortSignal.timeout(command.kind === 'speak' ? 46000 : 19500),
-    ]);
+    const signal = AbortSignal.any([req.signal, AbortSignal.timeout(19500)]);
     const now = services.now?.() ?? new Date();
     let runtime: Runtime | undefined;
     let audit: ((op: string, outcome: string, id?: string) => Promise<boolean>) | undefined;
-    const report = (r: Result, extras: Record<string, unknown> = {}) =>
-      json(
-        responseSchema.parse({
-          version: 1,
-          asOf: now.toISOString(),
-          turnId,
-          status: r.status,
-          text: r.text,
-          spokenText: r.spokenText,
-          source: r.source,
-          localReading: r.localReading,
-          card: r.card,
-          destination: r.destination,
-          actions: r.actions,
-          voice: services.flags.voice && command.kind !== 'hello',
-          ...extras,
-        }),
-      );
+    const report = (r: Result, context?: string) => {
+      const response = responseSchema.parse({
+        version: 2,
+        asOf: now.toISOString(),
+        turnId,
+        status: r.status,
+        text: r.text,
+        source: r.source,
+        card: r.card,
+        destination: r.destination,
+        actions: r.actions,
+        context,
+      });
+      if (input.version === 2) return json(response);
+      // Old tabs require these fields even with voice disabled. Never include
+      // a ticket or a second copy of the person's message in those fields.
+      const placeholder = 'Somente texto';
+      return json({
+        ...response,
+        version: 1,
+        voice: false,
+        spokenText: placeholder,
+        ...(response.card?.type === 'daily'
+          ? {
+              card: { ...response.card, spokenIntro: placeholder, voiceLabel: placeholder },
+              localReading: placeholder,
+            }
+          : {}),
+      });
+    };
     try {
       const auth = await services.authenticate(bearer, signal);
       const scope = await loadScope(auth, orgId);
@@ -157,42 +163,10 @@ export function createHandler(services: Services) {
       };
       if (command.kind === 'daily') {
         const { step } = command;
-        if (step === 'presented' || step === 'audio' || step === 'interrupted' || step === 'abandon') {
+        if (step === 'presented' || step === 'abandon') {
           await markDaily(runtime, step);
           return new Response(null, { status: 204, headers: cors });
         }
-      }
-      if (command.kind === 'listen' || command.kind === 'speak') {
-        if (!services.flags.voice) throw new Failure('unavailable');
-        if (command.kind === 'listen') {
-          if (!services.transcription) throw new Failure('unavailable');
-          if (input.context) await validateView(runtime, services.modules);
-          if (!(await meter('voice'))) throw new Failure('quota');
-          const token = await services.transcription.listen(signal);
-          await stillValid(runtime);
-          return json(tokenResponse.parse({ token, expiresIn: 180, turnId }));
-        }
-        if (!services.synthesis) throw new Failure('unavailable');
-        const speech = await envelope.open<{
-          turnId: string;
-          phrase: string;
-          context?: string;
-          revision?: string;
-        }>('speech', command.ticket);
-        if (
-          speech.revision !== services.voiceRevision ||
-          speech.turnId !== turnId ||
-          !speech.phrase ||
-          speech.context !== input.context
-        )
-          throw new Failure('expired');
-        if (!(await meter('speech'))) throw new Failure('quota');
-        await validateView(runtime, services.modules);
-        await stillValid(runtime);
-        const stream = await services.synthesis.speak(speech.phrase, signal);
-        return new Response(stream, {
-          headers: { ...cors, 'Content-Type': 'audio/pcm;rate=24000', 'X-Accel-Buffering': 'no' },
-        });
       }
       if (command.kind === 'check') {
         if (!input.context) throw new Failure('expired');
@@ -215,30 +189,20 @@ export function createHandler(services: Services) {
         state || result.actions.length
           ? await envelope.seal('context', { state: state ?? {}, actions: result.actions, turnId, checksum })
           : undefined;
-      const phrase =
-        result.card?.type === 'daily'
-          ? result.approvedIntro
-          : command.kind !== 'daily' && result.external
-            ? result.spokenText
-            : undefined;
-      const ticket =
-        phrase && services.synthesis && services.flags.voice && phrase.length <= 460
-          ? await envelope.seal('speech', { turnId, phrase, context, revision: services.voiceRevision })
-          : undefined;
-      return report(result, { context, ticket });
+      return report(result, context);
     } catch (e) {
       const reason = e instanceof Failure ? e.reason : 'network';
-      const silent = ['speak', 'listen', 'check'].includes(command.kind);
+      const checking = command.kind === 'check';
       try {
         await audit?.('turn', reason === 'denied' || reason === 'expired' ? reason : 'error');
       } catch {
         /* Do not expose database diagnostics. */
       }
-      if (!silent && reason === 'expired') return report(expired());
-      if (!silent && reason === 'denied' && runtime) return report(denied({ ...runtime, scope: null }));
-      if (!silent && reason === 'unavailable')
+      if (!checking && reason === 'expired') return report(expired());
+      if (!checking && reason === 'denied' && runtime) return report(denied({ ...runtime, scope: null }));
+      if (!checking && reason === 'unavailable')
         return report(answer('help', 'Essa consulta está indisponível agora.', { status: 'unavailable' }));
-      if (!silent && reason === 'network') return report(failed());
+      if (!checking && reason === 'network') return report(failed());
       return statusError(reason);
     }
   };

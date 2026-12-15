@@ -42,11 +42,11 @@ SELECT user_id,org_id,$3::text FROM public.org_members
 WHERE user_id=$1::uuid AND org_id=$2::uuid AND is_active;
 ```
 
-Confira uma única inserção para cada vínculo solicitado. A coluna `external` começa desativada. A liberação da frase pessoal para síntese exige revisão adicional. Mudar esse campo não concede acesso a módulos, edições, dados ou funções. A exclusão do vínculo revoga a personalização. A verificação de escopo e a impressão digital do vínculo invalidam tentativas pendentes e impedem revalidações com acesso desatualizado.
+Confira uma única inserção para cada vínculo solicitado. Mantenha o campo legado `external` em `false`. A aplicação atual não o usa para emitir permissões. Mudar esse campo não concede acesso a módulos, edições, dados ou funções. A exclusão do vínculo revoga a personalização. A verificação de escopo e a impressão digital do vínculo invalidam tentativas pendentes e impedem revalidações com acesso desatualizado.
 
 A chave de `daily_deliveries` é a combinação de usuário autenticado e data civil em São Paulo. Uma reserva vale 30 segundos, com hash da tentativa, identificador aleatório próprio, sessão, organização e impressão digital do escopo. A repetição válida mantém o prazo original. Somente um consumo pode registrar a autorização. A perda de resposta depois dessa transação preserva a exclusividade do dia. O resumo manual continua disponível após revalidação e não grava uma entrega.
 
-A confirmação após o primeiro quadro registra a estreia global em `daily_debut`. Os horários de autorização, apresentação, reprodução e interrupção ficam separados. O histórico exibido à Edge considera até sete dias de apresentação anteriores na mesma organização. Cada nova reserva vencedora remove até 64 registros fora da janela de 35 datas civis. Sem atividade, a limpeza aguarda uma nova reserva. A marca de estreia fica separada para evitar a repetição da apresentação após a limpeza. Os recibos não contêm o relatório, nomes, áudio ou texto da conversa.
+A confirmação após o primeiro quadro registra a estreia global em `daily_debut`. A entrega registra autorização e apresentação separadamente. Campos históricos de reprodução e interrupção não são preenchidos pela Edge. O histórico exibido à Edge considera até sete dias de apresentação anteriores na mesma organização. Cada nova reserva vencedora remove até 64 registros fora da janela de 35 datas civis. Sem atividade, a limpeza aguarda uma nova reserva. A marca de estreia fica separada para evitar a repetição da apresentação após a limpeza. Os recibos não contêm o relatório, nomes, áudio ou texto da conversa.
 
 ## Laboratório
 
@@ -64,7 +64,7 @@ O comando `node --import tsx scripts/fenasoja-ai/real-http.mts --measure-daily` 
 | Confirmação da apresentação | 28,2 | 45,8 |
 | Nova entrada silenciosa | 39,7 | 63,1 |
 
-Até receber o cartão, o cliente fez dois pedidos à Edge, que chamou 13 RPCs no PostgREST. A confirmação fez um pedido e duas RPCs. A reentrada fez um pedido e cinco RPCs. Cada pedido à Edge também verifica a identidade no Auth. A medição exclui login, montagem da interface, reprodução de voz e latência externa. As amostras e os dados artificiais limitam a extrapolação para produção.
+Até receber o cartão, o cliente fez dois pedidos à Edge, que chamou 13 RPCs no PostgREST. A confirmação fez um pedido e duas RPCs. A reentrada fez um pedido e cinco RPCs. Cada pedido à Edge também verifica a identidade no Auth. A medição exclui login, montagem da interface e latência externa. As amostras e os dados artificiais limitam a extrapolação para produção.
 
 ## Reversão
 

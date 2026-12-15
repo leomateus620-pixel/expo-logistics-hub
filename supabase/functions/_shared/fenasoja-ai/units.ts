@@ -13,7 +13,7 @@ import {
   type UnitQuery,
   type View,
 } from './domain.ts';
-import { spokenCalendar, money, resolveDay, speak } from './language.ts';
+import { normalizeCalendar, money, resolveDay } from './language.ts';
 import { dateLabel } from './contract.ts';
 
 type UnitView = Extract<View, { kind: 'unit' }>;
@@ -153,7 +153,7 @@ const operations: { slug: string; what: UnitQuery; title: string; menu: string; 
   },
 ];
 export function unitQuery(rt: Runtime, raw: string, open: boolean): View | Result | undefined {
-  const s = spokenCalendar(raw),
+  const s = normalizeCalendar(raw),
     state = rt.previous.state;
   const old = state.view?.kind === 'unit' ? state.view : undefined;
   const names = matchUnits(rt, s);
@@ -384,7 +384,7 @@ export async function readUnit(rt: Runtime, view: UnitView, open: boolean): Prom
         { label: 'Pessoas vinculadas', value: String(data.total) },
         ...(data.names ?? []).map((name, i) => ({ label: 'Integrante ' + (i + 1), value: name })),
       );
-      text = 'A lista de ' + u.name + ' está na tela. Quer que eu leia os nomes?';
+      text = 'A lista de ' + u.name + ' está no cartão.';
       privateData = true;
     } else {
       const logistic = slug === 'logistica';
@@ -492,23 +492,10 @@ export async function readUnit(rt: Runtime, view: UnitView, open: boolean): Prom
       status: 'empty',
       actions: ['open'],
     });
-  const localReading = privateData
-    ? speak(
-        title +
-          '. ' +
-          fields
-            .slice(0, 8)
-            .map((f) => f.label + ', ' + f.value)
-            .join('. ') +
-          '.',
-      )
-    : undefined;
   return answer('unit', text, {
     state,
     source,
-    actions: privateData ? ['open', 'private'] : ['open'],
-    localReading,
-    spokenText: privateData ? 'O resumo de ' + u.name + ' está na tela. Quer que eu leia?' : speak(text),
+    actions: ['open'],
     card: { type: 'summary', title, fields, private: privateData },
   });
 }

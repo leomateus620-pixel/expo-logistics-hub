@@ -17,8 +17,6 @@ import { preferences, storePreferences, type Preferences } from './preferences';
 import { useLogisticsCycle } from '@/contexts/LogisticsCycleProvider';
 import { screenFor, destinationPath } from './routes';
 import { useSurface } from './useSurface';
-import { useVoice } from './voice/useVoice';
-import type { Heard } from './voice/turns';
 import type { Orbit } from './Orb';
 
 export interface AssistantProps {
@@ -28,7 +26,7 @@ export interface AssistantProps {
   post: AssistantFetch;
   meeting: boolean;
 }
-export type Panel = 'compact' | 'welcome' | 'chat' | 'options' | 'history' | 'edit' | 'consent';
+export type Panel = 'compact' | 'welcome' | 'chat' | 'options' | 'history' | 'edit';
 type Pending = 'idle' | 'loading' | 'saving' | 'verifying' | 'thinking';
 type RecordItem = { label: string; context: string; asOf: string };
 type Sent = { proposalId: string; context: string; turnId: string };
@@ -36,9 +34,6 @@ type Task = {
   command: Command;
   context?: string;
   ask?: string;
-  replay?: boolean;
-  read?: boolean;
-  quiet?: boolean;
 };
 const scopeMessage = 'A consulta venceu ou o acesso mudou. Consulta de novo para conferir os dados atuais.';
 const isScope = (e: unknown) => e instanceof RequestFault && e.reason === 'scope';
@@ -79,8 +74,7 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
   );
   const screen = useSurface(pathname);
   const [options, setOptions] = useState(() => preferences(owner));
-  const [muted, setMuted] = useState(() => options.silent || options.textOnly);
-  const [privateRead, setPrivateRead] = useState(false);
+  const [preferenceNotice, setPreferenceNotice] = useState('');
   const [mode, setMode] = useState<Panel>('compact');
   const [line, setLine] = useState('');
   const [question, setQuestion] = useState('');
@@ -101,36 +95,12 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
   const offered = useRef(false);
   const reception = useRef<AbortController>(undefined);
   const automatic = useRef<Answer>(undefined);
-  const mark = useCallback(
-    (event: 'presented' | 'audio' | 'interrupted', item: Answer) => {
-      if (item.context) void api.mark(event, item.context).catch(() => false);
-    },
-    [api],
-  );
   const mounted = useRef(false);
   const inFront = useRef(active);
-  const sessionVoice = useRef(false);
-  const approved = useRef(false);
-  const pressToTalk = useRef(false);
 
   const generation = useRef(0);
 
   const cache = useRef(new Set<string>());
-  const voice = useVoice({
-    api,
-    options,
-    meeting,
-    visible: active,
-    current: () => latest.current,
-    playbackEvent: (event, item) => {
-      if (item === automatic.current) mark(event, item);
-    },
-    final: heard,
-    interrupted: () => {
-      if (!sending.current) stopWork();
-    },
-    expired: () => reset(scopeMessage),
-  });
   useLayoutEffect(() => {
     inFront.current = active;
   }, [active]);
@@ -144,41 +114,24 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
     request.current = undefined;
     setPending('idle');
   }
-  const { pause } = voice;
-  const reset = useCallback(
-    (message = '') => {
-      stopWork();
-      pause();
-      sending.current = undefined;
-      automatic.current = undefined;
-      sessionVoice.current = false;
-      approved.current = false;
-      pressToTalk.current = false;
-      change(undefined);
-      setProblem(message);
-      setQuestion('');
-      setLine('');
-      setVeiled(false);
-      lastTask.current = undefined;
-      setHistory([]);
-      setUpdate('');
-      setPrivateRead(false);
-      setMode((current) => (current === 'compact' ? current : 'chat'));
-    },
-    [pause],
-  );
+  const reset = useCallback((message = '') => {
+    stopWork();
+    sending.current = undefined;
+    automatic.current = undefined;
+    change(undefined);
+    setProblem(message);
+    setQuestion('');
+    setLine('');
+    setVeiled(false);
+    lastTask.current = undefined;
+    setHistory([]);
+    setUpdate('');
+    setMode((current) => (current === 'compact' ? current : 'chat'));
+  }, []);
   function modify(patch: Partial<Preferences>) {
     const next = { ...options, ...patch };
-    if (patch.textOnly || patch.silent) next.handsFree = false;
-    if (patch.textOnly || patch.silent) {
-      voice.pause();
-      setMuted(true);
-    }
-    if (patch.textOnly) setPrivateRead(false);
-    if ((patch.silent === false && !next.textOnly) || (patch.textOnly === false && !next.silent))
-      setMuted(false);
     setOptions(next);
-    if (!storePreferences(owner, next)) voice.setNotice('As preferências vão valer só nesta aba.');
+    setPreferenceNotice(storePreferences(owner, next) ? '' : 'As preferências vão valer só nesta aba.');
   }
   useLayoutEffect(() => {
     mounted.current = true;
@@ -210,7 +163,7 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
     setHistory((prev) => [record, ...prev.filter((r) => r.context !== record.context)].slice(0, 12));
   }
   async function run(task: Task) {
-    const { command, ask, replay, read, quiet } = task;
+    const { command, ask } = task;
     const confirm = command.kind === 'confirm',
       verify = command.kind === 'verify';
     if (sending.current && !verify) return;
@@ -229,9 +182,6 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
       return;
     if (verify && (!sending.current || request.current)) return;
     stopWork();
-    voice.releaseOutput();
-    voice.reset();
-    voice.setNotice('');
     const tx = generation.current;
     const ctrl = new AbortController();
     request.current = ctrl;
@@ -240,7 +190,7 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
     if (confirm) sending.current = { turnId: turn, context: context!, proposalId: command.proposalId };
     lastTask.current = verify || confirm ? undefined : { ...task, context };
     const opening = command.kind === 'daily' && command.step === 'open';
-    if (!opening && !replay && !(read && current?.card?.type === 'daily')) setMode('chat');
+    if (!opening) setMode('chat');
     if (ask !== undefined) setQuestion(ask);
     else if (command.kind !== 'confirm' && command.kind !== 'verify') setQuestion('');
     setLine('');
@@ -275,7 +225,6 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
         if (current?.card?.type === 'daily') change(undefined);
         const path = destinationPath(next.destination);
         if (!path) throw new RequestFault('contract');
-        voice.pause();
         setMode('compact');
         if (
           next.destination.kind === 'module' &&
@@ -292,28 +241,15 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
       if (stale()) return;
       if (sending.current) sending.current = undefined;
       if (next.status === 'created' && next.card?.type === 'receipt') void invalidate(next.card.eventId);
-      if (!next.voice) voice.pause();
       clearTimeout(loadingTimer);
       request.current = undefined;
       setPending('idle');
 
       change(next);
-      if (!replay && !read) remember(next);
+      remember(next);
       setVeiled(false);
       setRevision((r) => r + 1);
       lastTask.current = undefined;
-      const play =
-        !quiet &&
-        !document.hidden &&
-        inFront.current &&
-        next.voice &&
-        !options.textOnly &&
-        (replay || read || (!muted && (sessionVoice.current || voice.active)));
-      if (play)
-        await voice.speak(
-          next,
-          !!next.localReading && (read || (privateRead && next.card?.type !== 'daily')),
-        );
     } catch (e) {
       if (stale()) return;
       if (isScope(e)) {
@@ -351,15 +287,9 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
   function send(command: Command, ask?: string) {
     void go.current({ command, ask });
   }
-  function say(s: string, via: 'keyboard' | 'voice' = 'keyboard', clean = true) {
+  function say(s: string) {
     const text = s.trim();
-    if (!text || sending.current) return;
-    if (text.length > 700) {
-      voice.releaseMic();
-      setLine(text.slice(0, 700));
-      setProblem('A fala ficou longa. Revê a transcrição antes de enviar.');
-      return;
-    }
+    if (!text || sending.current || text.length > 700) return;
     const answer = latest.current;
     if (
       answer?.status === 'review' &&
@@ -367,43 +297,17 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
       answer.card.draft.proposalId &&
       confirms(text)
     ) {
-      if (!clean) {
-        voice.setNotice('Interrompi a fala. Para confirmar, diz “pode criar” mais uma vez.');
-        return;
-      }
-      send({ kind: 'confirm', via, phrase: text, proposalId: answer.card.draft.proposalId }, text);
-      return;
-    }
-    if (
-      answer?.localReading &&
-      /^(?:sim|pode ler|leia|le os valores|lê os valores|sim,? pode ler)[!.]?$/i.test(text)
-    ) {
-      if (!clean) {
-        voice.setNotice('Para ouvir dados privados, diz “pode ler” depois que eu terminar.');
-        return;
-      }
-      void go.current({ command: { kind: 'action', action: 'private' }, ask: text, read: true });
+      send(
+        { kind: 'confirm', via: 'keyboard', phrase: text, proposalId: answer.card.draft.proposalId },
+        text,
+      );
       return;
     }
     if (answer?.card?.type === 'receipt' && /^(?:sim|abre|pode abrir)[!.]?$/i.test(text)) {
       send({ kind: 'action', action: 'open' }, text);
       return;
     }
-    send({ kind: 'say', via, text }, text);
-  }
-  function heard(h: Heard) {
-    if (
-      !inFront.current ||
-      veiled ||
-      document.hidden ||
-      h.turn !== latest.current?.turnId ||
-      mode === 'edit' ||
-      mode === 'options' ||
-      mode === 'history' ||
-      line.trim()
-    )
-      return;
-    say(h.text, 'voice', h.clean);
+    send({ kind: 'say', via: 'keyboard', text }, text);
   }
   function verify() {
     const op = sending.current;
@@ -418,17 +322,14 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
   function open(panel: Panel = 'chat') {
     offered.current = true;
     reception.current?.abort();
-    if (panel === 'edit' || panel === 'history' || panel === 'options' || panel === 'consent') voice.pause();
     if (mode === 'compact' && latest.current?.context) setVeiled(true);
     setMode(panel);
   }
   const minimize = useCallback(() => {
-    if (voice.active) sessionVoice.current = true;
-    pause();
     if (!sending.current) stopWork();
     if (latest.current?.context) setVeiled(true);
     setMode('compact');
-  }, [voice.active, pause]);
+  }, []);
   function close() {
     if (sending.current) {
       minimize();
@@ -440,78 +341,14 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
       void api.send({ kind: 'cancel' }, item.context, ctrl.signal, crypto.randomUUID()).catch(() => {});
     }
     reset();
-    sessionVoice.current = false;
     setMode('compact');
   }
   function interrupt() {
-    voice.releaseOutput();
     if (!sending.current) stopWork();
   }
-  function toggleSound() {
-    if (muted) {
-      setMuted(false);
-      sessionVoice.current = true;
-      void voice.prime();
-    } else {
-      setMuted(true);
-      sessionVoice.current = false;
-      voice.releaseOutput();
-    }
-  }
-  function replay() {
-    const item = latest.current;
-    if (!item || !item.voice || veiled || meeting || sending.current) return;
-    if (item.card?.type === 'daily') {
-      void voice.prime();
-      setMuted(false);
-      void go.current({ command: { kind: 'daily', step: 'replay' }, replay: true });
-      return;
-    }
-    setMuted(false);
-    sessionVoice.current = true;
-    void voice.speak(item, privateRead && !!item.localReading, true);
-  }
-  function start(manual = pressToTalk.current) {
-    if (meeting || options.textOnly) return;
-    if (voice.active) {
-      voice.releaseMic();
-      return;
-    }
-    if (!approved.current && !options.handsFree) {
-      open('consent');
-      return;
-    }
-    approved.current = true;
-    sessionVoice.current = true;
-    open('chat');
-    setMuted(false);
-    void voice.listen(false, manual);
-  }
-  function consent(manual = false) {
-    approved.current = true;
-    pressToTalk.current = manual;
-    start(manual);
-  }
-  function type() {
-    sessionVoice.current = false;
-    voice.pause();
-    open('chat');
-  }
-  function dictate(text: string) {
-    voice.pause();
+  function editMessage(text: string) {
     setLine(text.slice(0, 700));
     open('chat');
-  }
-  function privateToggle() {
-    const next = !privateRead;
-    setPrivateRead(next);
-    if (!next) voice.releaseOutput();
-  }
-  function privateOnce() {
-    if (!reply?.localReading || meeting) return;
-    void voice.prime();
-    setMuted(false);
-    void go.current({ command: { kind: 'action', action: 'private' }, read: true });
   }
   // Eligibility belongs to a portal entry, not to a session or a timer at midnight.
   useLayoutEffect(() => {
@@ -585,10 +422,8 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
       window.removeEventListener('blur', stop);
     };
   }, [api, owner, session, visible, screen.focused, screen.portal, mode, meeting, options]);
-  const { speak } = voice;
   useEffect(() => {
     if (mode !== 'welcome' || !visible || meeting || !reply || reply !== automatic.current) return;
-    const startGeneration = generation.current;
     let second = 0;
     const first = requestAnimationFrame(() => {
       second = requestAnimationFrame(() => {
@@ -601,22 +436,14 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
           !firstFrame(reply.turnId)
         )
           return;
-        mark('presented', reply);
-        if (
-          startGeneration === generation.current &&
-          options.greeting &&
-          !muted &&
-          !options.textOnly &&
-          !options.silent
-        )
-          void speak(reply);
+        if (reply.context) void api.mark('presented', reply.context).catch(() => false);
       });
     });
     return () => {
       cancelAnimationFrame(first);
       cancelAnimationFrame(second);
     };
-  }, [mode, visible, reply, meeting, mark, options, muted, speak]);
+  }, [mode, visible, reply, meeting, api]);
   useEffect(() => {
     if (mode !== 'welcome' || !visible) return;
     const panel = document.querySelector('[data-fenasoja-ai]');
@@ -624,14 +451,7 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
     const hold = () => clearTimeout(timer);
     const arm = () => {
       hold();
-      if (
-        voice.playback === 'speaking' ||
-        voice.playback === 'preparing' ||
-        voice.active ||
-        pending !== 'idle' ||
-        panel?.matches(':focus-within,:hover')
-      )
-        return;
+      if (pending !== 'idle' || panel?.matches(':focus-within,:hover')) return;
       // A complex report stays available until dismissed or work resumes.
       if (reply?.card?.type === 'daily' && reply.card.sections.length > 1) return;
       timer = setTimeout(minimize, 32000);
@@ -656,7 +476,7 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
       document.removeEventListener('focusin', outside, true);
       document.removeEventListener('wheel', outside);
     };
-  }, [mode, visible, voice.active, voice.playback, pending, reply, minimize]);
+  }, [mode, visible, pending, reply, minimize]);
   useLayoutEffect(() => {
     if (!visible) {
       if (!sending.current) stopWork();
@@ -665,7 +485,6 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
     }
   }, [visible, mode]);
   // A hidden tab, refresh or late answer never restores a card without a fresh check.
-  const speaking = voice.playback === 'speaking';
   useEffect(() => {
     if (!active || !reply?.context || sending.current) return;
     const ctrl = new AbortController();
@@ -685,7 +504,7 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
       }
     }
     if (veiled) void check();
-    const timer = setInterval(check, speaking || voice.active ? 2500 : 20000);
+    const timer = setInterval(check, 20000);
     const recheck = () => {
       if (!document.hidden && latest.current?.card && !sending.current && !request.current) {
         setVeiled(true);
@@ -709,7 +528,7 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
       unsubscribe();
       window.removeEventListener('focus', recheck);
     };
-  }, [reply?.context, active, api, queryClient, speaking, voice.active, veiled, revision, reset]);
+  }, [reply?.context, active, api, queryClient, veiled, revision, reset]);
   useEffect(() => {
     if (!active || !sending.current || pending !== 'idle') return;
     const onOnline = () => verify();
@@ -729,23 +548,18 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
     );
     return () => clearTimeout(timer);
   }, [reply, reset]);
-  const phase: Orbit = meeting
-    ? 'muted'
-    : speaking
-      ? 'speaking'
-      : pending === 'thinking'
-        ? 'thinking'
-        : pending !== 'idle' || voice.capture === 'connecting' || voice.playback === 'preparing'
-          ? 'loading'
-          : voice.capture === 'listening' && (!voice.manual || voice.holding)
-            ? 'listening'
-            : problem || ['denied', 'error', 'unavailable', 'expired'].includes(reply?.status ?? '')
-              ? 'muted'
-              : reply?.status === 'review'
-                ? 'decision'
-                : reply?.status === 'created'
-                  ? 'done'
-                  : 'idle';
+  const phase: Orbit =
+    pending === 'thinking'
+      ? 'thinking'
+      : pending !== 'idle'
+        ? 'loading'
+        : problem || ['denied', 'error', 'unavailable', 'expired'].includes(reply?.status ?? '')
+          ? 'unavailable'
+          : reply?.status === 'review'
+            ? 'decision'
+            : reply?.status === 'created'
+              ? 'done'
+              : 'idle';
   const shown = veiled ? undefined : reply;
   const busy = pending !== 'idle' || !!sending.current;
   return {
@@ -753,10 +567,7 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
     mode,
     options,
     modify,
-    muted,
-    privateRead,
-    privateToggle,
-    privateOnce,
+    preferenceNotice,
     question,
     line,
     setLine,
@@ -771,20 +582,13 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
     visible,
     veiled,
     revision,
-    voice,
-    minimizedVoice: sessionVoice.current,
     meeting,
     disabled,
     open,
     minimize,
     close,
     interrupt,
-    toggleSound,
-    replay,
-    start,
-    consent,
-    type,
-    dictate,
+    editMessage,
     say,
     send,
     daily,

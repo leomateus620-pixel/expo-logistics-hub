@@ -53,7 +53,6 @@ function help(rt: Runtime, topic: 'help' | 'news' | 'link' | 'hello' = 'help'): 
   return answer('help', text, {
     status: topic === 'news' ? 'unavailable' : 'answered',
     actions,
-    external: true,
     state: { view: { kind: 'help', topic } },
   });
 }
@@ -61,7 +60,6 @@ function blocked(rt: Runtime) {
   return answer('help', 'Essa ação não está disponível pela assistente. Posso mostrar os menus liberados.', {
     status: 'denied',
     actions: rt.scope ? ['menu'] : ['history'],
-    external: true,
   });
 }
 async function menu(rt: Runtime, modules: Modules): Promise<Result> {
@@ -124,13 +122,12 @@ export async function route(rt: Runtime, modules: Modules): Promise<Result> {
   const c = rt.input.command,
     state = rt.previous.state,
     prior = state.view;
-  // Legacy clients still render their v1 shell. Never spend a daily lease or start a second voice.
+  // Legacy clients still render their v1 shell. Never spend a daily lease.
   if (c.kind === 'hello') return answer('help', 'Como posso ajudar?', { actions: ['menu', 'history'] });
   if (c.kind === 'daily' || state.daily) {
     const result = await dailyTurn(rt);
     if (result) return result;
   }
-  if (c.kind === 'listen' || c.kind === 'speak') return expired();
   if (c.kind === 'check' || c.kind === 'refresh') {
     if (state.receipt) return openReceipt(rt, false);
     if (state.wizard) return eventTurn(rt);
@@ -216,12 +213,10 @@ export async function route(rt: Runtime, modules: Modules): Promise<Result> {
     const metric = action;
     return run(rt, modules, { kind: 'commercial', query: { ...prior.query, metric } });
   }
-  if (action === 'private' && prior) return run(rt, modules, prior);
   if (action || c.kind !== 'say') return expired();
   if (confirms(s))
     return answer('help', 'Não tem uma criação aguardando confirmação.', {
       status: 'clarify',
-      external: true,
     });
   if (/\b(novidades|mudou no sistema|ultimo acesso|atualizacoes do sistema)\b/.test(s))
     return help(rt, 'news');
@@ -243,11 +238,9 @@ export async function route(rt: Runtime, modules: Modules): Promise<Result> {
   )
     return history(rt, historyQuery(raw, prior));
   if (!rt.scope) return help(rt, 'link');
-  // Only normalize a standalone voice follow-up. Never correct dates in a write by guessing.
+  // Only normalize a standalone follow-up. Never correct dates in a write by guessing.
   const agendaInput =
-    prior?.kind === 'agenda' &&
-    c.via === 'voice' &&
-    /^(?:(?:e|diz|mostra) )?(?:depois de )?amanhas?[?.!]*$/.test(s)
+    prior?.kind === 'agenda' && /^(?:(?:e|diz|mostra) )?(?:depois de )?amanhas?[?.!]*$/.test(s)
       ? s.replace(/^(?:diz|mostra) /, '').replace(/amanhas\b/, 'amanha')
       : raw;
   const follow = continuation.test(fold(agendaInput)) && prior?.kind === 'agenda';
@@ -274,6 +267,5 @@ export async function route(rt: Runtime, modules: Modules): Promise<Result> {
   return answer('help', 'Não consegui identificar essa consulta. Quer ver as opções disponíveis?', {
     status: 'clarify',
     actions: ['menu'],
-    external: true,
   });
 }

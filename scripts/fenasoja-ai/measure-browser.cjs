@@ -35,7 +35,7 @@ async function run(browser, enabled, width, idx) {
     await r.fulfill({ path: file });
     return true;
   };
-  const voice = (page) =>
+  const init = (page) =>
     page.addInitScript(() => {
       const times = (window.qaTimed = {});
       function tick() {
@@ -51,12 +51,12 @@ async function run(browser, enabled, width, idx) {
     width,
     height: 825,
     route,
-    voice,
+    init,
     options: width < 500 ? { isMobile: true, hasTouch: true } : {},
   });
   try {
     await page.waitForFunction(() => window.qaTimed.hub > 0, null, { timeout: 8500 });
-    if (enabled) await panel.locator('text=Opa, Leonardo!').first().waitFor({ timeout: 5000 });
+    if (enabled) await panel.waitFor({ timeout: 5000 });
     else {
       await page.waitForTimeout(270);
       assert.equal(await panel.count(), 0);
@@ -87,7 +87,7 @@ async function run(browser, enabled, width, idx) {
       fcp: performance.getEntriesByName('first-contentful-paint')[0]?.startTime,
     }));
     assert.equal(scriptCount.voice, 0);
-    assert.equal(scriptCount.hello, +enabled);
+    assert.equal(scriptCount.hello, 0);
     assert.equal(scriptCount.assistant, +enabled);
     assert.deepEqual(errors, []);
     const row = { width, enabled, idx, perf, cpu, ...scriptCount };

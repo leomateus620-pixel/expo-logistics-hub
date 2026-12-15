@@ -1,7 +1,6 @@
 import {
   requestSchema,
   responseSchema,
-  tokenResponse,
   type Answer,
   type RequestData,
   type Command,
@@ -45,7 +44,7 @@ export function transport(post: AssistantFetch, orgId: string | null, screen: ()
     signal: AbortSignal,
     turnId: string,
   ) => {
-    const body = requestSchema.safeParse({ version: 1, orgId, command, turnId, context, screen: screen() });
+    const body = requestSchema.safeParse({ version: 2, orgId, command, turnId, context, screen: screen() });
     if (!body.success) throw new RequestFault('contract');
     const response = await post(body.data, signal);
     if (signal.aborted) {
@@ -86,7 +85,7 @@ export function transport(post: AssistantFetch, orgId: string | null, screen: ()
         deadline,
       );
     },
-    async mark(step: 'abandon' | 'presented' | 'audio' | 'interrupted', context: string) {
+    async mark(step: 'abandon' | 'presented', context: string) {
       return bounded(
         async (signal) => {
           const response = await request({ kind: 'daily', step }, context, signal, crypto.randomUUID());
@@ -105,31 +104,6 @@ export function transport(post: AssistantFetch, orgId: string | null, screen: ()
         signal,
         11000,
       );
-    },
-    async listen(context: string | undefined, signal: AbortSignal) {
-      return bounded(
-        async (s) => {
-          const turnId = crypto.randomUUID();
-          const response = await request({ kind: 'listen' }, context, s, turnId);
-          const token = tokenResponse.safeParse(await response.json());
-          if (!token.success || token.data.turnId !== turnId) throw new RequestFault('contract');
-          return token.data;
-        },
-        signal,
-        10000,
-      );
-    },
-    async speak(answer: Answer, signal: AbortSignal) {
-      if (!answer.ticket) throw new RequestFault('unavailable');
-      const response = await request(
-        { kind: 'speak', ticket: answer.ticket },
-        answer.context,
-        signal,
-        answer.turnId,
-      );
-      if (!response.body || !/^audio\/pcm;\s*rate=24000$/i.test(response.headers.get('content-type') ?? ''))
-        throw new RequestFault('contract');
-      return response.body;
     },
   };
 }

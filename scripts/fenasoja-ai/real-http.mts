@@ -157,7 +157,11 @@ async function login(actor: number) {
   await db`update financial_access_roster set user_id=${user} where user_id=${id(actor)}`;
   await db`update qa_gastro set user_id=${user} where user_id=${id(actor)}`;
   const second = actor === 1 || actor === 7 ? await sign('/token?grant_type=password') : undefined;
-  return { user, token: session.access_token as string, otherLogin: second?.access_token as string | undefined };
+  return {
+    user,
+    token: session.access_token as string,
+    otherLogin: second?.access_token as string | undefined,
+  };
 }
 try {
   await seed(db);
@@ -227,11 +231,11 @@ try {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
       body: JSON.stringify({
-        version: 1,
+        version: 2,
         orgId,
         turnId: randomUUID(),
         context,
-        command: typeof command === 'string' ? { kind: 'say', via: 'voice', text: command } : command,
+        command: typeof command === 'string' ? { kind: 'say', via: 'keyboard', text: command } : command,
       }),
     });
     assert.match(r.headers.get('cache-control') ?? '', /no-store/);
@@ -255,9 +259,9 @@ try {
     return result;
   };
   const hello = await ask(one.token, { kind: 'hello' });
-  assert.equal(hello.voice, false);
+  assert.ok(!('voice' in hello));
   assert.equal(hello.text, 'Como posso ajudar?');
-  assert.ok(!hello.ticket && !hello.card);
+  assert.ok(!hello.card);
   assert.equal((await db`SELECT 1 FROM fenasoja_ai_private.daily_deliveries`).length, 0);
   assert.ok(volunteer.otherLogin);
   await verifyDelivery(volunteer.token, volunteer.otherLogin, one.token);
@@ -352,7 +356,7 @@ try {
   const review = await ask(one.token, 'Até quatro e meia.', title.context);
   assert.ok(review.status === 'review' && review.card?.type === 'draft' && review.card.draft.proposalId);
   const proposalId = review.card.draft.proposalId;
-  const confirm: Command = { kind: 'confirm', proposalId, via: 'voice', phrase: 'Pode criar.' };
+  const confirm: Command = { kind: 'confirm', proposalId, via: 'keyboard', phrase: 'Pode criar.' };
   assert.equal((await ask(volunteer.token, confirm, review.context)).status, 'expired');
   const [a, b] = await Promise.all([
     ask(one.token, confirm, review.context),
@@ -382,8 +386,8 @@ try {
   );
   const full = await ask(admin.token, 'Quanto já vendemos?'),
     scoped = await ask(president.token, 'Quanto já vendemos?');
-  assert.match(full.spokenText, /interna.*4 de 15/);
-  assert.match(scoped.spokenText, /presidência.*Expo Rural.*4 de 10/);
+  assert.match(full.text, /interna.*4 de 15/);
+  assert.match(scoped.text, /presidência.*Expo Rural.*4 de 10/);
   assert.doesNotMatch(JSON.stringify(scoped), /R\$|reais/);
   assert.equal((await ask(president.token, 'Valor em reais das vendas')).status, 'denied');
   assert.equal((await ask(map.token, 'Quanto já vendemos?')).status, 'denied');
@@ -392,7 +396,7 @@ try {
   assert.equal((await ask(admin.token, money)).status, 'denied');
   const authorized = await ask(finance.token, money);
   assert.match(JSON.stringify(authorized.card), /395,25/);
-  assert.doesNotMatch(authorized.spokenText, /395|reais|centavos/);
+  assert.doesNotMatch(authorized.text, /395|reais|centavos/);
   await db`update financial_access_roster set active=false where user_id=${finance.user}`;
   assert.equal((await send(finance.token, { kind: 'check' }, authorized.context)).status, 409);
   const logisticsQuestion = 'Próximos deslocamentos da Logística',
@@ -403,13 +407,17 @@ try {
   assert.equal((await ask(logistics.token, logisticsQuestion)).card?.type, 'summary');
   assert.equal((await ask(gastro.token, 'Bebidas da Gastronomia')).card?.type, 'summary');
   if (process.argv.includes('--measure-daily')) {
-    await measureDailyEdge(send, async (n) => {
-      const { user, token } = await login(5000 + n);
-      await db`INSERT INTO org_members(org_id,user_id,role,nome_exibicao) VALUES (${org},${user},'leitura','Ana Exemplo')`;
-      await db`INSERT INTO user_capabilities VALUES (${org},${user},'cronograma_eventos_access')`;
-      await db`INSERT INTO cronograma_location_watchers VALUES (${org},${user},'casa_fenasoja')`;
-      return token;
-    }, () => calls);
+    await measureDailyEdge(
+      send,
+      async (n) => {
+        const { user, token } = await login(5000 + n);
+        await db`INSERT INTO org_members(org_id,user_id,role,nome_exibicao) VALUES (${org},${user},'leitura','Ana Exemplo')`;
+        await db`INSERT INTO user_capabilities VALUES (${org},${user},'cronograma_eventos_access')`;
+        await db`INSERT INTO cronograma_location_watchers VALUES (${org},${user},'casa_fenasoja')`;
+        return token;
+      },
+      () => calls,
+    );
   }
   await db`update auth.sessions set created_at=now()-interval '721 hours' where user_id=${one.user}`;
   const expired = await send(one.token, { kind: 'check' }, receipt.context);

@@ -13,21 +13,15 @@ import {
   ChevronDown,
   CircleStop,
   History,
-  Keyboard,
   Sunrise as SunriseIcon,
   LoaderCircle,
   Maximize2,
   MessageCircle,
-  Mic,
-  MicOff,
   Minimize2,
-  Play,
   Minus,
   RefreshCcw,
   Settings2,
   ShieldAlert,
-  Volume2,
-  VolumeX,
   X,
 } from 'lucide-react';
 import symbol from '@/assets/brand/fenasoja-symbol-144.webp';
@@ -37,25 +31,21 @@ import { ActionButton, Tool } from './controls';
 import { Replies, ResultCard } from './Cards';
 import { DailyCard } from './Daily';
 import { useDailyMotion } from './useDailyMotion';
-import { ConsentPanel, EditPanel, HistoryPanel, PreferencesPanel } from './Panels';
+import { EditPanel, HistoryPanel, PreferencesPanel } from './Panels';
 import './assistant.css';
 
 function status(c: Conversation) {
   if (c.pending === 'verifying') return 'Conferindo se o evento foi salvo';
   if (c.pending === 'saving') return 'Salvando na Agenda';
-  if (c.voice.playback === 'speaking') return 'Falando';
-  if (c.voice.capture === 'connecting') return 'Conectando o microfone';
   if (c.veiled && !c.uncertain) return 'Conferindo teu acesso';
   if (c.pending === 'thinking') return 'Entendendo';
   if (c.pending === 'loading')
     return /agenda|amanhã|hoje|meu dia/i.test(c.question) ? 'Consultando tua agenda' : 'Consultando';
-  if (c.voice.capture === 'listening' && (!c.voice.manual || c.voice.holding)) return 'Te ouvindo';
   if (c.reply?.status === 'review') return 'Aguardando confirmação';
   if (c.reply?.status === 'created') return 'Concluído';
   if (c.reply?.status === 'denied') return 'Acesso restrito';
   if (c.reply?.status === 'unavailable') return 'Consulta indisponível';
   if (c.problem) return 'Preciso conferir';
-  if (c.voice.playback === 'blocked' || c.muted || c.options.textOnly) return 'Modo texto';
   return 'Disponível';
 }
 function Welcome({ c }: { c: Conversation }) {
@@ -70,12 +60,7 @@ function Welcome({ c }: { c: Conversation }) {
 }
 function Composer({ c }: { c: Conversation }) {
   const input = useRef<HTMLTextAreaElement>(null);
-  const mic = c.voice.active;
-  const push = mic && c.voice.manual && c.voice.capture === 'listening';
-  const audio = !c.options.textOnly && c.reply?.voice !== false;
-  const talking = c.voice.playback === 'speaking' || c.voice.playback === 'preparing';
-  const stop = !c.uncertain && (talking || c.pending !== 'idle');
-  const blocked = audio && c.voice.playback === 'blocked';
+  const stop = !c.uncertain && c.pending !== 'idle';
   const enabled = !!c.line.trim() && !c.uncertain && !c.veiled;
   const type = () => {
     if (!enabled) return;
@@ -94,40 +79,6 @@ function Composer({ c }: { c: Conversation }) {
   }, [c.line]);
   return (
     <footer className="fa-footer">
-      {c.voice.partial && !c.veiled && (
-        <button
-          type="button"
-          className="fa-dictation"
-          aria-label="Corrigir transcrição"
-          onClick={() => {
-            c.dictate(c.voice.partial);
-            input.current?.focus();
-          }}
-        >
-          <Keyboard aria-hidden size={15} />
-          <span>{c.voice.partial}</span>
-        </button>
-      )}
-      {c.voice.notice && <small className="fa-notice">{c.voice.notice}</small>}
-      {mic && (
-        <div className="fa-listening">
-          <span>
-            {c.voice.capture === 'connecting'
-              ? 'Conectando…'
-              : push && !c.voice.holding
-                ? 'Segura para falar'
-                : 'Microfone ligado'}
-          </span>
-          <button type="button" onClick={c.voice.releaseMic}>
-            Parar escuta
-          </button>
-        </div>
-      )}
-      {blocked && c.reply && !c.meeting && (
-        <ActionButton className="fa-plain" icon={Volume2} onClick={c.replay}>
-          Ativar voz
-        </ActionButton>
-      )}
       <form className="fa-composer" onSubmit={send}>
         <div className="fa-input">
           <textarea
@@ -138,14 +89,7 @@ function Composer({ c }: { c: Conversation }) {
             maxLength={700}
             disabled={c.uncertain}
             value={c.line}
-            onFocus={() => {
-              if (mic && c.line) c.voice.releaseMic();
-            }}
-            onChange={(e) => {
-              if (mic) c.voice.releaseMic();
-              if (talking) c.interrupt();
-              c.setLine(e.currentTarget.value);
-            }}
+            onChange={(e) => c.setLine(e.currentTarget.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                 e.preventDefault();
@@ -154,12 +98,7 @@ function Composer({ c }: { c: Conversation }) {
             }}
           />
           {stop && !enabled ? (
-            <Tool
-              label={talking ? 'Interromper fala' : 'Interromper consulta'}
-              className="fa-stop"
-              icon={CircleStop}
-              onClick={c.interrupt}
-            />
+            <Tool label="Interromper consulta" className="fa-stop" icon={CircleStop} onClick={c.interrupt} />
           ) : (
             <Tool
               type="submit"
@@ -170,49 +109,6 @@ function Composer({ c }: { c: Conversation }) {
             />
           )}
         </div>
-        {audio && push ? (
-          <Tool
-            icon={Mic}
-            active={c.voice.holding}
-            label="Segurar para falar"
-            disabled={c.meeting || c.uncertain}
-            className="fa-mic fa-hold"
-            onPointerDown={(e) => {
-              if (e.isPrimary && e.button === 0) {
-                e.currentTarget.setPointerCapture(e.pointerId);
-                c.voice.hold(true);
-              }
-            }}
-            onPointerUp={() => c.voice.hold(false)}
-            onPointerCancel={() => c.voice.hold(false)}
-            onLostPointerCapture={() => c.voice.hold(false)}
-            onContextMenu={(e) => e.preventDefault()}
-            onBlur={() => c.voice.hold(false)}
-            onKeyDown={(e) => {
-              if (e.key === ' ' || e.key === 'Enter') {
-                e.preventDefault();
-                if (!e.repeat) c.voice.hold(true);
-              }
-            }}
-            onKeyUp={(e) => {
-              if (e.key === ' ' || e.key === 'Enter') {
-                e.preventDefault();
-                c.voice.hold(false);
-              }
-            }}
-          />
-        ) : (
-          audio && (
-            <Tool
-              icon={mic ? MicOff : Mic}
-              active={mic}
-              label={mic ? 'Desligar microfone' : 'Conversar por voz'}
-              disabled={c.meeting || c.uncertain}
-              className="fa-mic"
-              onClick={() => c.start()}
-            />
-          )
-        )}
       </form>
     </footer>
   );
@@ -232,7 +128,6 @@ function Chat({ c }: { c: Conversation }) {
     return () => motion.cancel();
   }, [c.revision]);
   const ready = !item && !c.problem && !c.busy && !c.veiled;
-  const showTranscript = c.voice.caption && c.voice.caption === item?.localReading;
   return (
     <>
       <div className="fa-stage" data-short={short || undefined}>
@@ -240,7 +135,7 @@ function Chat({ c }: { c: Conversation }) {
         <div className="fa-state">
           {c.phase === 'loading' || c.phase === 'thinking' ? (
             <LoaderCircle aria-hidden size={15} />
-          ) : c.phase === 'muted' ? (
+          ) : c.phase === 'unavailable' ? (
             <ShieldAlert aria-hidden size={15} />
           ) : c.phase === 'done' ? (
             <Check aria-hidden size={15} />
@@ -248,20 +143,6 @@ function Chat({ c }: { c: Conversation }) {
             <i />
           )}
           {status(c)}
-          {item &&
-            !c.meeting &&
-            !c.options.textOnly &&
-            item.voice &&
-            !c.busy &&
-            !c.problem &&
-            c.voice.playback !== 'blocked' && (
-              <Tool
-                className="fa-replay"
-                label={c.voice.playback === 'speaking' ? 'Interromper resposta' : 'Ouvir resposta'}
-                icon={c.voice.playback === 'speaking' ? CircleStop : Play}
-                onClick={c.voice.playback === 'speaking' ? c.interrupt : c.replay}
-              />
-            )}
         </div>
       </div>
       <div className="fa-response" data-short={short || undefined} ref={root}>
@@ -271,7 +152,7 @@ function Chat({ c }: { c: Conversation }) {
             className="fa-prompt"
             title="Editar mensagem"
             aria-label={'Editar mensagem enviada. ' + c.question}
-            onClick={() => c.dictate(c.question)}
+            onClick={() => c.editMessage(c.question)}
           >
             {c.question}
           </button>
@@ -308,7 +189,6 @@ function Chat({ c }: { c: Conversation }) {
           ) : (
             <>
               <p className={item.status === 'review' ? 'fa-reader' : 'fa-answer'}>{item.text}</p>
-              {showTranscript && <p className="fa-answer">{c.voice.caption}</p>}
               <fieldset className="fa-results" disabled={c.busy} key={item.turnId}>
                 <ResultCard item={item} c={c} />
                 <Replies item={item} c={c} />
@@ -365,14 +245,13 @@ export default function Assistant(props: AssistantProps) {
       });
       return;
     }
-    const target =
-      chat && !c.voice.active
-        ? '.fa-composer textarea'
-        : c.mode === 'edit'
-          ? '.fa-edit input'
-          : '.fa-header button';
+    const target = chat
+      ? '.fa-composer textarea'
+      : c.mode === 'edit'
+        ? '.fa-edit input'
+        : '.fa-header button';
     element.current?.querySelector<HTMLElement>(target)?.focus({ preventScroll: true });
-  }, [c.mode, c.visible, c.voice.active, chat, compact, hello]);
+  }, [c.mode, c.visible, chat, compact, hello]);
   useLayoutEffect(() => {
     if (scroll.current) scroll.current.scrollTop = 0;
     if (!hello) element.current?.style.removeProperty('--daily-scroll');
@@ -418,7 +297,6 @@ export default function Assistant(props: AssistantProps) {
         e.preventDefault();
         e.stopPropagation();
         if (!chat && !hello) c.open();
-        else if (c.voice.playback === 'speaking' || c.voice.playback === 'preparing') c.interrupt();
         else c.minimize();
       }
     }
@@ -439,24 +317,13 @@ export default function Assistant(props: AssistantProps) {
         title="Fenasoja IA (Ctrl/⌘ + K)"
         onClick={() => (panel ? c.minimize() : c.open())}
       >
-        <Sunrise levels={c.voice.levels} phase={c.phase} small />
+        <Sunrise phase={c.phase} small />
       </button>,
       slot,
     );
   if (compact && launcher) return launcher;
 
-  const enableVoice = !c.meeting && !c.options.textOnly && c.reply?.voice !== false;
-  const daily = c.reply?.card?.type === 'daily' ? c.reply.card : undefined;
-  // One live announcement. Keep operational facts out of automatic speech and captions.
-  const announce =
-    c.problem ||
-    (c.pending !== 'idle'
-      ? status(c)
-      : daily
-        ? hello && enableVoice && c.options.greeting && !c.muted
-          ? 'Resumo de hoje disponível.'
-          : daily.headline + ' ' + daily.body
-        : c.reply?.text);
+  const announce = c.problem || (c.pending !== 'idle' ? status(c) : c.reply?.text);
   return (
     <aside
       lang="pt-BR"
@@ -488,7 +355,7 @@ export default function Assistant(props: AssistantProps) {
       </div>
       {(chat || compact || hello) && (
         <div className="fa-orb" aria-hidden="true">
-          <Sunrise levels={c.voice.levels} phase={c.phase} small={small} />
+          <Sunrise phase={c.phase} small={small} />
         </div>
       )}
       {compact ? (
@@ -497,10 +364,10 @@ export default function Assistant(props: AssistantProps) {
           aria-keyshortcuts="Control+k Meta+k Alt+j"
           aria-expanded="false"
           className="fa-launch"
-          aria-label={'Abrir Fenasoja AI' + (c.minimizedVoice ? ' e retomar a voz' : '')}
+          aria-label="Abrir Fenasoja AI"
           onClick={() => c.open()}
         >
-          <span>Fenasoja AI{c.minimizedVoice && <small>Retomar voz</small>}</span>
+          <span>Fenasoja AI</span>
         </button>
       ) : hello ? (
         <Welcome c={c} />
@@ -524,16 +391,8 @@ export default function Assistant(props: AssistantProps) {
                   onClick={() => c.open('history')}
                 />
               )}
-              {chat && enableVoice && (
-                <Tool
-                  label={c.muted ? 'Ativar som' : 'Silenciar assistente'}
-                  active={c.muted}
-                  icon={c.muted ? VolumeX : Volume2}
-                  onClick={c.toggleSound}
-                />
-              )}
               {chat && (
-                <Tool icon={Settings2} label="Preferências de voz" onClick={() => c.open('options')} />
+                <Tool icon={Settings2} label="Preferências de linguagem" onClick={() => c.open('options')} />
               )}
               {chat && (
                 <Tool
@@ -566,8 +425,6 @@ export default function Assistant(props: AssistantProps) {
               <PreferencesPanel c={c} />
             ) : c.mode === 'history' ? (
               <HistoryPanel c={c} />
-            ) : c.mode === 'consent' ? (
-              <ConsentPanel c={c} />
             ) : c.reply?.card?.type === 'draft' ? (
               <EditPanel c={c} draft={c.reply.card.draft} />
             ) : null}

@@ -28,7 +28,7 @@ async function runtime(actor: number): Promise<Runtime> {
     ),
     flags: qa.service.flags,
     input: {
-      version: 1,
+      version: 2,
       orgId: org,
       turnId: id(2090),
       command: { kind: "check" },
@@ -235,7 +235,7 @@ try {
     kind: "agenda",
     month: from.slice(0, 7),
   });
-  assert.match(closing.reading, /Comissão Central/);
+  assert.match(closing.summary, /Comissão Central/);
   await assert.rejects(
     rpc(4)("fenasoja_ai_daily_sales", { _org: other }),
     denied,

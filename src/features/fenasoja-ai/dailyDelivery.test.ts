@@ -16,14 +16,12 @@ function attempt(post: AssistantFetch, active = () => true, signal = new AbortCo
 }
 function prepared(turnId: string) {
   return Response.json({
-    version: 1,
+    version: 2,
     asOf: new Date().toISOString(),
     turnId,
     status: 'answered',
-    voice: false,
     source: 'Fenasoja AI',
     text: 'Resumo preparado.',
-    spokenText: 'Resumo preparado.',
     actions: [],
     context: 'x'.repeat(96),
   });

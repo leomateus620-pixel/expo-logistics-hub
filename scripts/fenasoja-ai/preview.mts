@@ -29,16 +29,11 @@ const local = (elapsed: { db: number; tool: number }) =>
       };
     },
     now: () => new Date(),
-    transcription: {
-      async listen() {
-        return 'synthetic-audio-disabled-outside-qa';
-      },
-    },
   });
 await seedModules(db);
 if (process.env.AI_QA_DAILY === '1') {
   await db`insert into fenasoja_ai_private.daily_bindings(actor,org,persona,external) values
-    (${id(1)},${org},'fernanda',true),(${id(4)},${org},'fabiano',true)`;
+    (${id(1)},${org},'fernanda',false),(${id(4)},${org},'fabiano',false)`;
   await db`update org_members set nome_exibicao='Fernanda Exemplo' where user_id=${id(1)}`;
 }
 if (process.env.AI_QA_VOLUME === '1') await seedInventoryVolume(db);

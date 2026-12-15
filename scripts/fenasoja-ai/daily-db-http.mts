@@ -95,7 +95,7 @@ export async function verifyDailyEdge(
   assert.equal(pair.filter((r) => r.status === "answered").length, 1);
   assert.equal(pair.filter((r) => r.status === "empty").length, 1);
   for (const r of pair) {
-    assert.ok(!r.ticket && !r.card);
+    assert.ok(!("ticket" in r) && !r.card);
     assert.doesNotMatch(r.text, /café|Compromisso QA/);
   }
   const index = pair.findIndex((r) => r.status === "answered");
@@ -114,9 +114,9 @@ export async function verifyDailyEdge(
   assert.equal(attempts.filter((r) => r.status === "expired").length, 1);
   const greeting = attempts.find((r) => r.status === "answered");
   assert.ok(greeting?.card?.type === "daily" && greeting.context);
-  assert.ok(greeting.card.coffee && !greeting.ticket);
+  assert.ok(greeting.card.coffee && !("ticket" in greeting));
   assert.match(greeting.card.headline, /Fer!/);
-  assert.doesNotMatch(greeting.spokenText, /Compromisso QA/);
+  assert.doesNotMatch(greeting.text, /Compromisso QA/);
   const section = greeting.card.sections[0];
   assert.equal(section.kind, "agenda");
   assert.match(section.title, /^Compromisso QA/);
@@ -175,7 +175,7 @@ export async function measureDailyEdge(
         result.card?.type === "daily" &&
         result.card.sections[0].kind === "agenda",
     );
-    assert.ok(!result.ticket);
+    assert.ok(!("ticket" in result));
     const ack = await send(
       token,
       { kind: "daily", step: "presented" },

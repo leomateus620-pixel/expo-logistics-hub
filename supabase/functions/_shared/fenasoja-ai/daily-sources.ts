@@ -17,7 +17,7 @@ export type Candidate = {
   destination?: Destination;
   view?: View;
   unit?: string;
-  reading: string;
+  summary: string;
   explanation?: string;
 };
 type Profile = {
@@ -74,7 +74,7 @@ function invitation(unit: Unit): Candidate | undefined {
             ? "Abrir Logística"
             : "Abrir agenda",
     },
-    reading: unit.name + ". " + detail,
+    summary: unit.name + ". " + detail,
   };
 }
 const venueInvite: Candidate = {
@@ -91,7 +91,7 @@ const venueInvite: Candidate = {
     period: "Agenda",
     action: "Ver programação",
   },
-  reading: "Confira a programação do Restaurante e Arena.",
+  summary: "Confira a programação do Restaurante e Arena.",
 };
 const agendaInvite: Candidate = {
   priority: 9,
@@ -106,7 +106,7 @@ const agendaInvite: Candidate = {
     period: "Hoje",
     action: "Abrir agenda",
   },
-  reading: "Confira a programação da semana na Agenda Fenasoja.",
+  summary: "Confira a programação da semana na Agenda Fenasoja.",
 };
 
 function rank(c: Candidate, p: Profile) {
