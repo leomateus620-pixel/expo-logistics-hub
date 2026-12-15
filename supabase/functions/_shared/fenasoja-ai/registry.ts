@@ -5,7 +5,7 @@ import { readCommercial } from './commercial.ts';
 import { readFinance, financeQuery } from './finance.ts';
 import { readVenue, venueQuery } from './venue.ts';
 import { readUnit, unitQuery } from './units.ts';
-import { spokenCalendar } from './language.ts';
+import { normalizeCalendar } from './language.ts';
 
 const finance =
   /\b(financeiro|financeira|fluxo de caixa|entrada de caixa|orcamento|previsto|comprometido|receitas?|recebido|despesas?|despesa paga|saldo de caixa)\b/;
@@ -17,7 +17,7 @@ function isFollow(s: string) {
 }
 export const registry: Modules = {
   async match(rt, raw, open) {
-    const s = spokenCalendar(raw),
+    const s = normalizeCalendar(raw),
       previous = rt.previous.state.view;
     const follow = isFollow(s);
     if (venue.test(s) || (previous?.kind === 'venue' && follow))
@@ -68,7 +68,7 @@ export const registry: Modules = {
         return denied(rt);
       return answer(
         'commercial',
-        'Ouvi mais de um número. Qual espaço tu quer ver? Diz um número e a quadra ou o pavilhão.',
+        'Encontrei mais de um número. Informe o número do espaço e a quadra ou o pavilhão.',
         {
           status: 'clarify',
         },

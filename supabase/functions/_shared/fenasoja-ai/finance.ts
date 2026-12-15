@@ -9,7 +9,7 @@ import {
   type Runtime,
   type View,
 } from './domain.ts';
-import { money, resolveDay, speak } from './language.ts';
+import { money, resolveDay } from './language.ts';
 import { dateLabel } from './contract.ts';
 
 type Finance = Extract<View, { kind: 'finance' }>;
@@ -107,10 +107,8 @@ export async function readFinance(rt: Runtime, view: Finance, open: boolean): Pr
   const period = view.day ? dateLabel(view.day) : dateLabel(data.start) + ' a ' + dateLabel(data.end);
   return answer('finance', discrete, {
     source: 'Financeiro Gerencial · ' + period,
-    actions: ['open', 'private'],
-    external: true,
+    actions: ['open'],
     state,
-    localReading: speak(title + '. ' + fields.map((f) => f.label + ', ' + f.value).join('. ') + '.'),
     card: { type: 'summary', title, fields, private: true },
   });
 }

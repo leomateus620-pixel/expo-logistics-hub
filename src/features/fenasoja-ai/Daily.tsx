@@ -8,13 +8,10 @@ import {
   CircleHelp,
   CircleStop,
   ClipboardCheck,
-  Headphones,
   Landmark,
   MessageCircle,
-  Mic,
   PackageSearch,
   RefreshCcw,
-  Volume2,
 } from 'lucide-react';
 import type { Card, DailySection } from './transport';
 import type { Conversation } from './useConversation';
@@ -241,18 +238,7 @@ function Highlights({
 export function DailyCard({ card, c }: Props) {
   const [selected, setSelected] = useState(0);
   const welcome = c.mode === 'welcome';
-  const audio = !!c.reply?.voice && !c.options.textOnly && !c.meeting;
-  const talking = c.voice.playback === 'speaking' || c.voice.playback === 'preparing';
-  const local = !!c.voice.caption && c.voice.caption === c.reply?.localReading;
   const checking = welcome && c.busy;
-  const label =
-    audio && c.voice.playback === 'speaking'
-      ? local
-        ? 'Voz local · pt-BR'
-        : card.voiceLabel
-      : checking
-        ? 'Conferindo acesso…'
-        : 'Fenasoja AI';
   return (
     <div className="fa-daily" data-card="daily">
       {welcome && (
@@ -268,7 +254,7 @@ export function DailyCard({ card, c }: Props) {
         }}
       >
         <header>
-          {(welcome || c.voice.playback === 'speaking') && <small>{label}</small>}
+          {welcome && <small>{checking ? 'Conferindo acesso…' : 'Fenasoja AI'}</small>}
           <h2>{card.headline}</h2>
         </header>
         <p className="fa-invitation">
@@ -290,54 +276,22 @@ export function DailyCard({ card, c }: Props) {
         ) : (
           <Highlights card={card} c={c} selected={selected} setSelected={setSelected} />
         )}
-        {local && (
-          <p className="fa-notice" aria-live="off">
-            {c.voice.caption}
-          </p>
-        )}
-        {welcome && c.voice.notice && <small>{c.voice.notice}</small>}
       </div>
-      <div className="fa-daily-tools">
-        {welcome && (
-          <>
-            <ActionButton
-              icon={MessageCircle}
-              className="fa-plain"
-              disabled={c.busy}
-              onClick={() => (selected > 0 ? c.daily('explain', selected) : c.type())}
-            >
-              Conversar
-            </ActionButton>
-            {audio && (
-              <Tool label="Conversar por voz" icon={Mic} disabled={c.busy} onClick={() => c.start()} />
-            )}
-            {checking || talking ? (
-              <Tool
-                label={checking ? 'Interromper consulta' : 'Interromper fala'}
-                icon={CircleStop}
-                className="fa-stop"
-                onClick={c.interrupt}
-              />
-            ) : (
-              audio && (
-                <ActionButton icon={Volume2} className="fa-plain" onClick={c.replay}>
-                  Ouvir
-                </ActionButton>
-              )
-            )}
-          </>
-        )}
-        {audio && c.reply?.localReading && (
+      {welcome && (
+        <div className="fa-daily-tools">
           <ActionButton
-            icon={Headphones}
+            icon={MessageCircle}
             className="fa-plain"
-            onClick={c.privateOnce}
-            disabled={c.busy || local}
+            disabled={c.busy}
+            onClick={() => (selected > 0 ? c.daily('explain', selected) : c.open())}
           >
-            Ouvir resumo
+            Conversar
           </ActionButton>
-        )}
-      </div>
+          {checking && (
+            <Tool label="Interromper consulta" icon={CircleStop} className="fa-stop" onClick={c.interrupt} />
+          )}
+        </div>
+      )}
     </div>
   );
 }

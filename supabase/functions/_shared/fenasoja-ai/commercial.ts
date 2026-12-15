@@ -15,7 +15,7 @@ import {
 } from './domain.ts';
 import { dateLabel, percent, type Action } from './contract.ts';
 import { segmentName } from './commercial-language.ts';
-import { fold, money, speak } from './language.ts';
+import { fold, money } from './language.ts';
 
 const uuid = z.string().uuid();
 const count = z.number().int().nonnegative().safe();
@@ -226,11 +226,9 @@ async function daily(rt: Runtime, q: Commercial): Promise<Result> {
         { source, state, status: 'unavailable', actions: ['open'] },
       );
     return answer('commercial', discrete, {
-      external: true,
-      localReading: speak('Baixas de parcelas em ' + date + ', ' + money(d.paid) + ', com taxas cobertas.'),
       source,
       state,
-      actions: ['open', 'private'],
+      actions: ['open'],
       card: {
         type: 'summary',
         title: 'Parcelas baixadas · ' + date,
@@ -408,11 +406,9 @@ function summarize(q: Commercial, data: Row[], president?: Pre): Result {
           : 'Potencial na renovação';
     const value = money(toCents(q.metric === 'confirmed' ? stats.soldValue : stats.totalKnownValue));
     return answer('commercial', discrete, {
-      localReading: speak(title + '. ' + label + ', ' + value + ', sem taxas adicionais de pedido.'),
-      external: true,
       state,
       source,
-      actions: ['private', 'open', 'count'],
+      actions: ['open', 'count'],
       card: {
         type: 'summary',
         title,
@@ -516,17 +512,14 @@ function individual(q: Commercial, item: Row, pre?: Pre): Result {
     (q.metric === 'price' && !hasPrice
       ? ' O preço não está disponível nessa consulta.'
       : hasPrice
-        ? ' O preço está na tela. Quer que eu leia?'
+        ? ' O preço está no cartão.'
         : '');
   const state = withView({ ...q, lot: item.id, metric: q.metric === 'price' ? 'price' : 'lot' });
   return answer('commercial', text, {
     source,
     state,
     resource: item.id,
-    actions: hasPrice ? ['open', 'private'] : ['open'],
-    localReading: hasPrice
-      ? speak(title + '. ' + fields.map((f) => f.label + ', ' + f.value).join('. '))
-      : undefined,
+    actions: ['open'],
     card: { type: 'lot', title, id: item.id, status: item.status, fields },
   });
 }

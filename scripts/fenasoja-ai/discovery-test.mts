@@ -63,7 +63,7 @@ try {
     const team = await ask('Equipe de ' + u.name);
     assert.equal(team.card?.type, 'summary');
     assert.ok(team.card.fields.some((f) => f.value === 'Pessoa QA ' + i));
-    assert.doesNotMatch(team.spokenText, /Pessoa QA/);
+    assert.doesNotMatch(team.text, /Pessoa QA/);
     const teamRoute = pathFor(await ask({ kind: 'action', action: 'open' }, team.context));
     assert.ok(
       u.workspace || u.slug === 'logistica'

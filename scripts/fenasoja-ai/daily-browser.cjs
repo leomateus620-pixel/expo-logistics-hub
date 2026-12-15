@@ -1,12 +1,12 @@
 // Run on the disposable AI_QA_DAILY=1 preview. No external requests or personal data.
 const { launch, open, base, folder } = require('./browser.cjs');
-const { setup, cmd, waitFor } = require('./voice-browser.cjs');
+const { setup, cmd, waitFor, assertText } = require('./text-browser.cjs');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 
 async function journey(browser) {
-  const visit = async (label, width, sid, voiceOn) => {
+  const visit = async (label, width, sid, legacyGreeting) => {
     const f = setup(1);
     const options = { timezoneId: 'Asia/Tokyo', recordVideo: { dir: folder, size: { width, height: 820 } } };
     const app = await open(browser, {
@@ -14,7 +14,7 @@ async function journey(browser) {
       width,
       height: 820,
       sid,
-      settings: { greeting: voiceOn, handsFree: true },
+      settings: { greeting: legacyGreeting, handsFree: true, textOnly: false, silent: false },
       options,
     });
     const finish = async () => {
@@ -25,21 +25,18 @@ async function journey(browser) {
     await app.ready();
     const { page, panel } = app;
     assert.deepEqual(app.errors, []);
-    assert.equal(await page.evaluate(() => window.qa.opens), 0);
     assert.equal(
       await panel.evaluate(
         (p) => p.scrollWidth <= p.offsetWidth && document.body.scrollWidth <= window.innerWidth,
       ),
       true,
     );
-    const plays = () => page.evaluate(() => window.qa.plays.length);
     console.log(
       label,
       f.calls.map((c) => c.step || c.kind),
     );
     if (label === 'segundo-acesso') {
       assert.equal(await panel.getAttribute('data-mode'), 'compact');
-      assert.equal(await plays(), 0);
       await app.snap(label, true);
       await panel.locator('.fa-launch').click();
       await cmd(app, 'Resumo de hoje').click();
@@ -53,15 +50,10 @@ async function journey(browser) {
       if (label === 'primeiro-acesso') {
         assert.match(text, /Fer!/);
         assert.match(text, /café/);
-        await waitFor(() => plays().then((n) => n === 1), 'fala única');
-        assert.doesNotMatch(
-          await page.evaluate(() => window.qa.plays[0].text),
-          /planejamento|15:00|Casa Fenasoja/,
-        );
         await app.snap(label, true);
         await app.snap(label + '-card');
+        await assertText(app, f);
         await cmd(app, 'Conversar').click();
-        assert.equal(await page.evaluate(() => window.speechSynthesis.speaking), false);
         await app.ask('E amanhã?');
         await panel.locator('[data-card=agenda]').waitFor({ timeout: 4000 });
         assert.match(await panel.innerText(), /coordenação/i);
@@ -69,7 +61,6 @@ async function journey(browser) {
       } else {
         assert.doesNotMatch(text, /café/);
         assert.match(text, /Visita técnica ao parque/);
-        assert.equal(await plays(), 0);
         await app.snap(label, true);
         await app.snap(label + '-card');
         await cmd(app, 'Ver compromisso').click();
@@ -79,6 +70,7 @@ async function journey(browser) {
         await page.screenshot({ path: path.join(folder, 'compromisso.png') });
       }
     }
+    await assertText(app, f);
     await finish();
   };
   await visit('primeiro-acesso', 1280, 906, true);
@@ -108,11 +100,11 @@ async function slow(browser) {
   try {
     await app.ready();
     await cmd(app, 'Ver compromisso').waitFor({ timeout: 9800 });
-    await waitFor(() => f.calls.some((c) => c.step === 'audio'), 'no playback');
-    for (const step of ['prepare', 'consume', 'presented', 'audio'])
+    await waitFor(() => f.calls.some((c) => c.step === 'presented'), 'no presentation');
+    for (const step of ['prepare', 'consume', 'presented'])
       assert.equal(f.calls.filter((c) => c.step === step).length, 1);
-    assert.deepEqual(await app.page.evaluate(() => [qa.opens, qa.plays.length]), [0, 1]);
-    console.log('OK • 2 × 3100 ms, uma apresentação, uma locução e zero capturas');
+    await assertText(app, f);
+    console.log('OK • 2 × 3100 ms, uma apresentação, nenhum áudio e zero capturas');
   } finally {
     await app.context.close();
   }
@@ -126,8 +118,8 @@ async function measure(browser, n) {
       ...f,
       settings: { greeting: true },
       sid: 920 + i,
-      voice: async (page) => {
-        await f.voice(page);
+      init: async (page) => {
+        await f.init(page);
         await page.addInitScript(() => {
           const m = (window.timing = { frames: [] });
           let last;
@@ -158,16 +150,14 @@ async function measure(browser, n) {
     try {
       await a.ready();
       await a.page
-        .waitForFunction(
-          () => window.timing.useful && window.qa.plays.length && window.timing.frames.length === 30,
-          undefined,
-          { timeout: 5500 },
-        )
+        .waitForFunction(() => window.timing.useful && window.timing.frames.length === 30, undefined, {
+          timeout: 5500,
+        })
         .catch(async (e) => {
           console.log(
             i,
             f.calls.map((c) => c.step || c.kind),
-            await a.page.evaluate(() => [timing.useful, qa.plays.length, timing.frames.length]),
+            await a.page.evaluate(() => [timing.useful, timing.frames.length]),
             await a.panel.getAttribute('data-mode'),
           );
           throw e;
@@ -182,7 +172,6 @@ async function measure(browser, n) {
             resolve({
               ready: m.ready,
               useful: m.useful - m.ready,
-              audio: window.qa.plays[0].at - m.ready,
               input: performance.now() - start,
               frames: m.frames,
             }),
@@ -207,7 +196,7 @@ async function measure(browser, n) {
   );
 }
 (async () => {
-  const browser = await launch('chrome', ['--autoplay-policy=no-user-gesture-required']);
+  const browser = await launch();
   try {
     if (process.argv[2] === '--measure') await measure(browser, Number(process.argv[3] || 10));
     else if (process.argv[2] === '--slow') await slow(browser);

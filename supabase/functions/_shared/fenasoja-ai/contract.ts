@@ -21,24 +21,12 @@ export const actions = z.enum([
   'potential',
   'history',
   'menu',
-  'private',
   'retry',
 ]);
 const dailyCommand = z
   .object({
     kind: z.literal('daily'),
-    step: z.enum([
-      'prepare',
-      'consume',
-      'abandon',
-      'presented',
-      'audio',
-      'interrupted',
-      'summary',
-      'open',
-      'explain',
-      'replay',
-    ]),
+    step: z.enum(['prepare', 'consume', 'abandon', 'presented', 'summary', 'open', 'explain']),
     index: z.union([z.literal(0), z.literal(1)]).optional(),
     regional: z.boolean().optional(),
     neutral: z.boolean().optional(),
@@ -60,7 +48,7 @@ const confirmation = z
   .object({
     kind: z.literal('confirm'),
     proposalId: uuid,
-    via: z.enum(['tap', 'keyboard', 'voice']),
+    via: z.enum(['tap', 'keyboard']),
     phrase: z.string().max(48),
   })
   .strict();
@@ -73,7 +61,7 @@ export const commandSchema = z.discriminatedUnion('kind', [
     .object({
       kind: z.literal('say'),
       text: z.string().trim().min(1).max(700),
-      via: z.enum(['keyboard', 'voice']),
+      via: z.literal('keyboard'),
     })
     .strict(),
   z.object({ kind: z.literal('action'), action: actions, id: uuid.optional() }).strict(),
@@ -84,12 +72,10 @@ export const commandSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('cancel') }).strict(),
   z.object({ kind: z.literal('refresh') }).strict(),
   z.object({ kind: z.literal('check') }).strict(),
-  z.object({ kind: z.literal('listen') }).strict(),
-  z.object({ kind: z.literal('speak'), ticket: proof }).strict(),
 ]);
 export const requestSchema = z
   .object({
-    version: z.literal(1),
+    version: z.union([z.literal(1), z.literal(2)]),
     turnId: uuid,
     orgId: uuid.nullable(),
     context: proof.optional(),
@@ -199,9 +185,7 @@ const cards = z.discriminatedUnion('type', [
       type: z.literal('daily'),
       headline: label,
       body: label,
-      spokenIntro: z.string().min(1).max(460),
       coffee: z.literal(true).optional(),
-      voiceLabel: label,
       sections: z.array(dailySection).min(1).max(2),
     })
     .strict(),
@@ -333,7 +317,7 @@ export const destinationSchema = z.discriminatedUnion('kind', [
 ]);
 export const responseSchema = z
   .object({
-    version: z.literal(1),
+    version: z.literal(2),
     turnId: uuid,
     status: z.enum([
       'answered',
@@ -348,25 +332,18 @@ export const responseSchema = z
       'error',
     ]),
     text: z.string().min(1).max(2400),
-    spokenText: z.string().min(1).max(2400),
-    localReading: z.string().max(2400).optional(),
     source: label,
     asOf: z.string().datetime(),
     context: proof.optional(),
-    ticket: proof.optional(),
     actions: z.array(actions).max(12),
     card: cards.optional(),
     destination: destinationSchema.optional(),
-    voice: z.boolean().optional(),
   })
   .strict()
   .superRefine((r, c) => {
     const bad = (message: string) => c.addIssue({ code: z.ZodIssueCode.custom, message });
     const card = r.card;
-    if (
-      card?.type === 'daily' &&
-      (!r.context || r.spokenText !== card.spokenIntro || r.destination || !r.localReading)
-    )
+    if (card?.type === 'daily' && (!r.context || r.destination || r.text !== card.headline + ' ' + card.body))
       bad('Recepção incompleta');
     if (card?.type === 'inventory') {
       if (
@@ -398,16 +375,9 @@ export const responseSchema = z
     if ((r.status === 'review') !== !!(card?.type === 'draft' && card.draft.proposalId && card.draft.expires))
       bad('Revisão incompleta');
     if ((r.status === 'created') !== (card?.type === 'receipt')) bad('Comprovante inválido');
-    if (['denied', 'expired', 'error'].includes(r.status) && (card || r.destination || r.localReading))
+    if (['denied', 'expired', 'error'].includes(r.status) && (card || r.destination))
       bad('Resposta deve ser discreta');
   });
-export const tokenResponse = z
-  .object({
-    token: z.string().min(8).max(5000),
-    expiresIn: z.number().int().positive().max(300),
-    turnId: uuid,
-  })
-  .strict();
 export type RequestData = z.infer<typeof requestSchema>;
 export type Command = z.infer<typeof commandSchema>;
 export type Answer = z.infer<typeof responseSchema>;

@@ -177,7 +177,7 @@ export function applyFragment(
   if (date) {
     w.date = date;
     delete w.unclearDate;
-  } else if (c.via === 'voice' && /\buma manha\b/.test(s) && !w.date) w.unclearDate = true;
+  } else if (/\buma manha\b/.test(s) && !w.date) w.unclearDate = true;
   const time = parseTimes(
     raw,
     w,
@@ -188,7 +188,6 @@ export function applyFragment(
         : previous === 'start'
           ? 'start'
           : undefined,
-    c.via === 'voice',
   );
   if (time.invalid) {
     w.wait = 'start';

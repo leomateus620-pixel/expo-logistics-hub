@@ -1,6 +1,6 @@
 # Leituras da recepção diária
 
-A Edge usa o JWT do visitante. `fenasoja_ai_scope` verifica a sessão e o vínculo ativo na organização. A regra privada de estreia só orienta a ordem dos assuntos e o texto. O cartão, a abertura do destino, a explicação e a leitura local passam por nova consulta. Uma mudança no resultado invalida o cartão anterior.
+A Edge usa o JWT do visitante. `fenasoja_ai_scope` verifica a sessão e o vínculo ativo na organização. A regra privada de estreia só orienta a ordem dos assuntos e o texto. O cartão, a abertura do destino, e a explicação passam por nova consulta. Uma mudança no resultado invalida o cartão anterior.
 
 ## Matriz de acesso e destino
 
@@ -18,7 +18,7 @@ A Edge usa o JWT do visitante. `fenasoja_ai_scope` verifica a sessão e o víncu
 | Mês encerrado | `scope.agenda` e conjunto inteiro de eventos e vínculos visíveis por RLS | Abre a Agenda em concluídos, filtrada por `completedMonth`. Limpar mês restaura o arquivo geral |
 | História | Consulta institucional já existente, com fontes e estado editorial aceitos | Abre a resposta da base |
 
-As [RPCs de leitura](../../scripts/fenasoja-ai/daily-sources.sql) têm caminho de busca fixo e execução restrita a autenticados. A única leitura nova com direitos do proprietário agrega movimentos comerciais. Ela verifica usuário, organização, projeto, capacidades e acesso à análise antes de ler as relações privadas. Aceita só a organização e devolve contagens, referência de projeto e período. A síntese externa recebe apenas a introdução autorizada, sem conteúdo operacional.
+As [RPCs de leitura](../../scripts/fenasoja-ai/daily-sources.sql) têm caminho de busca fixo e execução restrita a autenticados. A única leitura nova com direitos do proprietário agrega movimentos comerciais. Ela verifica usuário, organização, projeto, capacidades e acesso à análise antes de ler as relações privadas. Aceita só a organização e devolve contagens, referência de projeto e período.
 
 ## Como interpretar os números
 
@@ -36,7 +36,7 @@ O cadastro de fornecedores da Soja Store trata quantidade mínima de compra. Nã
 
 Com PostgreSQL descartável e o ambiente de [QA](./QA.md) configurado, execute os testes abaixo. O primeiro roteiro usa dados sintéticos, incluindo 67 eventos, empate, mudança de horário, revogação de acesso, uma venda de cinco lotes, cessão e estorno.
 
-O segundo passa pelo manipulador HTTP da Edge, RLS, assinatura de contexto e um sintetizador simulado. Cobre as dez personalizações nos quatro horários de fronteira, homônimo, tom neutro, aparelhos concorrentes, revogação de voz e troca de permissão. Para testar sete dias por pessoa, o roteiro recua as datas dos recibos e dos registros de atividade no banco descartável. O servidor continua calculando a data civil. Ao final, verifica que uma solicitação de criação de evento só grava após confirmação pelo fluxo de revisão.
+O segundo passa pelo manipulador HTTP da Edge, RLS e assinatura de contexto. Cobre as dez personalizações nos quatro horários de fronteira, homônimo, tom neutro, aparelhos concorrentes, troca de permissão e ausência de campos de voz. Para testar sete dias por pessoa, o roteiro recua as datas dos recibos e dos registros de atividade no banco descartável. O servidor continua calculando a data civil. Ao final, verifica que uma solicitação de criação de evento só grava após confirmação pelo fluxo de revisão.
 
 ```sh
 AI_QA_SOCKET=/tmp/fena-ai node --import tsx scripts/fenasoja-ai/daily-sources-test.mts

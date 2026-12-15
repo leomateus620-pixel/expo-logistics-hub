@@ -1,10 +1,5 @@
 import { memo, useEffect, useRef } from 'react';
-export type Orbit =
-  'idle' | 'listening' | 'thinking' | 'loading' | 'speaking' | 'decision' | 'done' | 'muted';
-export interface Levels {
-  input: number;
-  output: number;
-}
+export type Orbit = 'idle' | 'thinking' | 'loading' | 'decision' | 'done' | 'unavailable';
 type Paint = CanvasRenderingContext2D;
 const tau = Math.PI * 2;
 const stops = (gradient: CanvasGradient, colors: [number, string][]) => {
@@ -64,14 +59,10 @@ const leaf = (
   c.lineWidth = 1.3;
   c.stroke();
 };
-function paint(c: Paint, phase: Orbit, t: number, power: number, small: boolean) {
-  const audible = phase === 'speaking';
-  const listen = phase === 'listening';
-  const k = power * (audible || listen ? 1 : 0);
-  const shift = listen || audible || phase === 'thinking' ? Math.sin(t * 2.15) * (2.3 + 5 * k) : 0;
+function paint(c: Paint, phase: Orbit, t: number, small: boolean) {
+  const shift = phase === 'thinking' ? Math.sin(t * 2.15) * 2.3 : 0;
   const progress = phase === 'thinking' ? (1 - Math.cos(t * 2.9)) * 0.5 : 0;
-  const crest = listen ? 8 * k : phase === 'done' ? 4 * Math.sin(Math.min(1, t / 0.48) * Math.PI) : 0;
-  const sun = audible ? 16 * k : 0;
+  const crest = phase === 'done' ? 4 * Math.sin(Math.min(1, t / 0.48) * Math.PI) : 0;
   const sky = stops(c.createRadialGradient(108, 140, 5, 110, 140, 141), [
     [0, '#fffde6'],
     [0.18, '#fff1a9'],
@@ -82,7 +73,7 @@ function paint(c: Paint, phase: Orbit, t: number, power: number, small: boolean)
     [1, '#12627e'],
   ]);
   const sunX = 113 + shift * 0.32,
-    sunY = 112 - sun * 0.32;
+    sunY = 112;
   c.clearRect(0, 0, 240, 240);
   c.save();
   c.beginPath();
@@ -104,7 +95,7 @@ function paint(c: Paint, phase: Orbit, t: number, power: number, small: boolean)
     [0.7, '#2299bd10'],
     [1, '#13556300'],
   ]);
-  glow(sunX, sunY, 85 + sun, [
+  glow(sunX, sunY, 85, [
     [0, '#fffef6'],
     [0.38, '#fff8c1f2'],
     [0.54, '#ffcb56ad'],
@@ -130,7 +121,7 @@ function paint(c: Paint, phase: Orbit, t: number, power: number, small: boolean)
     [1, '#ffc441'],
   ]);
   c.beginPath();
-  c.arc(sunX, sunY, 30 + sun * 0.35, 0, tau);
+  c.arc(sunX, sunY, 30, 0, tau);
   c.fill();
   const low = stops(c.createLinearGradient(0, 85, 203, 186), [
     [0, '#20a898'],
@@ -227,9 +218,7 @@ function paint(c: Paint, phase: Orbit, t: number, power: number, small: boolean)
   c.strokeStyle = '#e5ffffbe';
   c.lineWidth = 1.15;
   c.stroke();
-  // A narrow reflection travels along the lower leaf as the player starts.
-  // Only the output meter changes its intensity, never the microphone.
-  const light = audible ? Math.min(1, t / 0.68) : 0.42;
+  const light = 0.42;
   const band = stops(c.createLinearGradient(12, 0, 228, 0), [
     [0, '#ffc56100'],
     [light * 0.76, '#ffbd4840'],
@@ -238,9 +227,9 @@ function paint(c: Paint, phase: Orbit, t: number, power: number, small: boolean)
   ]);
   c.beginPath();
   c.moveTo(5, 180);
-  c.bezierCurveTo(76, 210, 173, 171 - sun, 236, 139);
+  c.bezierCurveTo(76, 210, 173, 171, 236, 139);
   c.strokeStyle = band;
-  c.lineWidth = (small ? 3.3 : 1.4) + sun * 0.16;
+  c.lineWidth = small ? 3.3 : 1.4;
   c.stroke();
   if (phase === 'loading') {
     const angle = (1 - Math.pow(1 - Math.min(t / 1.35, 1), 2)) * tau - 1.2;
@@ -254,15 +243,7 @@ function paint(c: Paint, phase: Orbit, t: number, power: number, small: boolean)
   c.restore();
 }
 
-export const Sunrise = memo(function Sunrise({
-  phase,
-  levels,
-  small,
-}: {
-  phase: Orbit;
-  levels: Levels;
-  small: boolean;
-}) {
+export const Sunrise = memo(function Sunrise({ phase, small }: { phase: Orbit; small: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const node = canvas.current;
@@ -274,25 +255,17 @@ export const Sunrise = memo(function Sunrise({
     ctx.setTransform(pixels / 240, 0, 0, pixels / 240, 0, 0);
     const start = performance.now();
     let raf = 0,
-      last = -50,
-      energy = 0;
+      last = -50;
     const frame = (now: number) => {
       if (document.hidden) return;
       const t = (now - start) / 1000;
       const draw =
         !motion.matches &&
-        (phase === 'speaking' ||
-          phase === 'listening' ||
-          phase === 'thinking' ||
-          (phase === 'loading' && t < 1.35) ||
-          (phase === 'done' && t < 0.5));
+        (phase === 'thinking' || (phase === 'loading' && t < 1.35) || (phase === 'done' && t < 0.5));
       if (draw) raf = requestAnimationFrame(frame);
       if (draw && now - last < 30) return;
       last = now;
-      const sample = phase === 'listening' ? levels.input : levels.output;
-      const target = motion.matches ? 0 : Math.max(0, Math.min(1, sample));
-      energy += (target - energy) * (target > energy ? 0.55 : 0.14);
-      paint(ctx, phase, motion.matches ? 0 : t, energy, small);
+      paint(ctx, phase, motion.matches ? 0 : t, small);
     };
     function renew() {
       cancelAnimationFrame(raf);
@@ -307,7 +280,7 @@ export const Sunrise = memo(function Sunrise({
       motion.removeEventListener?.('change', renew);
       document.removeEventListener('visibilitychange', renew);
     };
-  }, [levels, phase, small]);
+  }, [phase, small]);
   return <canvas ref={canvas} className="fa-sunrise" aria-hidden="true" width={240} height={240} />;
 });
 

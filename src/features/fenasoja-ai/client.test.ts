@@ -3,7 +3,6 @@ import { isInternalScreen } from './host';
 import { destinationPath, screenFor } from './routes';
 import { firstFrame } from './dailyDelivery';
 import { preferences, storePreferences } from './preferences';
-import { Segments, incomplete, joinSegments, looksLikeEcho } from './voice/turns';
 import { transport } from './transport';
 import {
   confirms,
@@ -14,13 +13,11 @@ import {
 import {
   add,
   firstName,
-  greeting,
   civil,
   parseTimes,
-  speak,
-  speakRange,
+  timeRange,
   resolveDay,
-  spokenLot,
+  normalizeLot,
   money,
 } from '../../../supabase/functions/_shared/fenasoja-ai/language';
 import catalog from '../../../supabase/functions/_shared/fenasoja-ai/catalog.json';
@@ -59,10 +56,10 @@ describe('Fenasoja AI • sessão e destinos', () => {
     expect(screenFor('/portal', '?edicao=2030&org_id=outro&role=admin')).toBeUndefined();
   });
   it('mantém preferências por conta e organização, sem transcript', async () => {
-    storePreferences('a.1', { ...preferences('a.1'), silent: true });
-    expect(preferences('a.1').silent).toBe(true);
-    expect(preferences('a.2').silent).toBe(false);
-    expect(preferences('b.1').silent).toBe(false);
+    storePreferences('a.1', { ...preferences('a.1'), neutral: true });
+    expect(preferences('a.1').neutral).toBe(true);
+    expect(preferences('a.2').neutral).toBe(false);
+    expect(preferences('b.1').neutral).toBe(false);
     const id = crypto.randomUUID();
     expect(firstFrame(id)).toBe(true);
     expect(firstFrame(id)).toBe(false);
@@ -76,9 +73,7 @@ describe('Fenasoja AI • sessão e destinos', () => {
     expect(firstName('admin')).toEqual('');
     expect(firstName('Administrador')).toEqual('');
     expect(firstName('Operadora Comercial')).toEqual('');
-    expect(greeting('Marina', false, false, new Date(), false)).not.toContain('agenda');
     expect(firstName('fulano@example.com')).toEqual('');
-    expect(greeting(null, false, false, new Date())).toMatch(/^Opa, tudo bem\?/);
   });
   it('separa coautoria explícita de convites sem criar responsáveis implícitos', () => {
     const links = [
@@ -91,7 +86,7 @@ describe('Fenasoja AI • sessão e destinos', () => {
     expect(grouped.guests.map((p) => p.label)).toEqual(['José']);
   });
 });
-describe('Fenasoja AI • voz e datas civis', () => {
+describe('Fenasoja AI • linguagem e datas civis', () => {
   it('interpreta períodos e datas sem inferir o ano errado', () => {
     const day = '2026-12-31';
     expect(civil(new Date('2027-01-01T02:59:59.999Z'))).toEqual({ date: day, time: '23:59' });
@@ -101,7 +96,7 @@ describe('Fenasoja AI • voz e datas civis', () => {
     expect(resolveDay('31/02/2027', day)).toBe('');
     expect(resolveDay('primeiro de janeiro', day)).toBe(add(day, 1));
     expect(parseTimes('das três às quatro').ambiguous).toBe(true);
-    expect(parseTimes('amanhã das 3h às 4h', {}, undefined, true).ambiguous).toBe(true);
+    expect(parseTimes('amanhã das 3h às 4h').start).toBe('03:00');
     expect(parseTimes('das quinze e quarenta e cinco às dezesseis e vinte e cinco')).toMatchObject({
       start: '15:45',
       end: '16:25',
@@ -111,81 +106,48 @@ describe('Fenasoja AI • voz e datas civis', () => {
     expect(parseTimes('até quatro e meia', { start: '15:30', end: '16:00' }, 'end').end).toBe('16:30');
   });
   it('fala a transição entre turnos, meio-dia e meia-noite', () => {
-    expect(speakRange('15:30', '16:30')).toBe('das três e meia às quatro e meia da tarde');
-    expect(speakRange('17:00', '18:00')).toBe('das cinco da tarde às seis da noite');
-    expect(speakRange('12:00', '13:00')).toBe('do meio-dia à uma da tarde');
-    expect(speakRange('00:00', '01:00')).toBe('da meia-noite à uma da madrugada');
-    expect(speakRange('11:00', '12:30')).toBe('das onze da manhã ao meio-dia e meia');
+    expect(timeRange('15:30', '16:30')).toBe('das três e meia às quatro e meia da tarde');
+    expect(timeRange('17:00', '18:00')).toBe('das cinco da tarde às seis da noite');
+    expect(timeRange('12:00', '13:00')).toBe('do meio-dia à uma da tarde');
+    expect(timeRange('00:00', '01:00')).toBe('da meia-noite à uma da madrugada');
+    expect(timeRange('11:00', '12:30')).toBe('das onze da manhã ao meio-dia e meia');
   });
   it('lê números sem mudar a unidade nem a precisão', () => {
-    expect(spokenLot('lote cento e quatro do Pavilhão treze')).toBe('lote 104 do pavilhao 13');
-    expect(speak('P13 · 15h30 · 7,5%')).toBe(
-      'Pavilhão treze · três e meia da tarde · sete vírgula cinco por cento',
-    );
+    expect(normalizeLot('lote cento e quatro do Pavilhão treze')).toBe('lote 104 do pavilhao 13');
     expect(percent(4, 15)).toBe('26,7%');
     expect(() => percent(0, 0)).toThrow();
-    expect(speak(money(123401))).toContain('1.234 reais e um centavo');
+    expect(money(123401)).toContain('1.234,01');
     expect(money(Number.MAX_SAFE_INTEGER)).toMatch(/,91$/);
   });
-  it('espera pausas, não consulta parciais e descarta finais duplicados', () => {
-    vi.useFakeTimers();
-    const send = vi.fn();
-    const parts = new Segments(() => ({ turn: 'a', clean: true, said: '' }), vi.fn(), send);
-    expect(incomplete('amanhã das quinze…')).toBe(true);
-    expect(joinSegments('amanhã das quinze', 'das quinze às dezesseis')).toBe(
-      'amanhã das quinze às dezesseis',
+  it('ignora preferências antigas de áudio e preserva só a linguagem', () => {
+    localStorage.setItem(
+      'fenasoja-ai:v1:a.1',
+      JSON.stringify({ greeting: true, handsFree: true, speed: 1, regional: true, textOnly: false }),
     );
-    parts.start();
-    parts.read('amanhã', false);
-    vi.advanceTimersByTime(800);
-    parts.read('amanhã das quinze', true);
-    vi.advanceTimersByTime(1700);
-    expect(send).not.toHaveBeenCalled();
-    parts.read('às dezesseis', true);
-    vi.advanceTimersByTime(420);
-    parts.read('às dezesseis', true);
-    parts.reset();
-    vi.advanceTimersByTime(2500);
-    expect(send.mock.calls).toEqual([[{ text: 'amanhã das quinze às dezesseis', turn: 'a', clean: true }]]);
+    expect(preferences('a.1')).toEqual({ regional: true, neutral: false });
   });
-  it('bloqueia eco, comandos antigos e uma confirmação sem detecção local', () => {
-    vi.useFakeTimers();
-    let turn = 'a',
-      clean = false;
-    const send = vi.fn(),
-      said = 'Ficou a revisão final. Posso criar?';
-    const parts = new Segments(() => ({ turn, clean, said }), vi.fn(), send);
-    expect(looksLikeEcho('posso criar', said)).toBe(true);
-    parts.start();
-    parts.read('Posso criar?', true);
-    vi.advanceTimersByTime(500);
-    clean = true;
-    parts.start();
-    parts.read('Pode criar', true);
-    turn = 'b';
-    vi.advanceTimersByTime(500);
-    expect(send).not.toHaveBeenCalled();
-    parts.read('Confirmo.', true);
-    vi.advanceTimersByTime(500);
-    expect(send.mock.calls[0][0].clean).toBe(false);
+  it('aceita apenas confirmação escrita inequívoca', () => {
     expect(confirms('Sim, mas troca pra sexta')).toBe(false);
     expect(confirms('Pode criar.')).toBe(true);
   });
 });
 describe('Fenasoja AI • contrato e autorização', () => {
-  const envelope = { version: 1, turnId: crypto.randomUUID(), orgId: null };
+  const envelope = { version: 2, turnId: crypto.randomUUID(), orgId: null };
   const response = {
-    version: 1,
+    version: 2,
     turnId: envelope.turnId,
     status: 'answered',
     text: 'ok',
-    spokenText: 'ok',
     source: 'Agenda',
     actions: [],
     asOf: new Date().toISOString(),
   };
   it('rejeita campos de privilégio, conteúdo de voz livre e comandos arbitrários', () => {
     for (const command of [
+      { kind: 'listen' },
+      { kind: 'speak', ticket: 'x'.repeat(60) },
+      { kind: 'daily', step: 'replay' },
+      { kind: 'say', text: 'oi', via: 'voice' },
       { kind: 'execute', rpc: 'x' },
       { kind: 'confirm', partial: true },
       { kind: 'speak', text: 'texto livre' },

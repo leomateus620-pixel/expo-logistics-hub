@@ -1,5 +1,5 @@
 // The meeting keeps the same lock name across tabs and old deployments.
-// Never preempt a meeting. Only the assistant listens to the release request.
+// Never preempt a meeting. A meeting also dismisses the daily card on other tabs.
 const captureLock = 'fenasoja-agenda-meeting-capture';
 const meetingRequest = 'fenasoja:meeting-request';
 const noticeChannel = 'fenasoja-microphone-v1';
@@ -47,24 +47,21 @@ async function tryLock(): Promise<Release | null> {
 export function supportsExclusiveCapture() {
   return typeof navigator !== 'undefined' && !!navigator.locks?.request;
 }
-export async function takeMicrophone(owner: 'meeting' | 'assistant'): Promise<Release | null> {
-  const meeting = owner === 'meeting';
-  if (meeting) notifyAssistant();
-  // Preserve legacy meeting recording on browsers without exclusive capture.
-  const legacy = meeting ? () => {} : null;
-  if (!supportsExclusiveCapture()) return legacy;
+export async function takeMicrophone(_owner: 'meeting'): Promise<Release | null> {
+  notifyAssistant();
+  // Preserve recording on browsers without exclusive capture.
+  const fallback = () => {};
+  if (!supportsExclusiveCapture()) return fallback;
   try {
     let result = await tryLock();
-    if (meeting && !result) {
-      for (const ms of [45, 90, 160]) {
-        await new Promise((resolve) => setTimeout(resolve, ms));
-        result = await tryLock();
-        if (result) break;
-      }
+    for (const ms of [45, 90, 160]) {
+      if (result) break;
+      await new Promise((resolve) => setTimeout(resolve, ms));
+      result = await tryLock();
     }
     return result;
   } catch {
-    return legacy;
+    return fallback;
   }
 }
 export async function otherCaptureActive() {

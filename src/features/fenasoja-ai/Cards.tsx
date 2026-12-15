@@ -20,7 +20,6 @@ import {
   TriangleAlert,
   UserRound,
   UsersRound,
-  Volume2,
   X,
   ChartNoAxesCombined,
   Ruler,
@@ -532,7 +531,6 @@ const controls: Record<Action, [string, LucideIcon]> = {
   potential: ['Valor comercial', ChartNoAxesCombined],
   history: ['História da feira', Landmark],
   menu: ['Abrir um menu', LayoutGrid],
-  private: ['Ler em voz alta', Volume2],
   retry: ['Consultar novamente', RefreshCcw],
 };
 export function Replies({ item, c }: Props) {
@@ -579,7 +577,6 @@ export function Replies({ item, c }: Props) {
   return (
     <div className="fa-actions">
       {item.actions.map((action) => {
-        if (action === 'private' && (c.meeting || c.options.textOnly || !item.voice)) return null;
         const [name, Icon] = controls[action];
         const label =
           action === 'open' && context ? context : action === 'today' && !card ? 'Minha agenda hoje' : name;
@@ -588,7 +585,7 @@ export function Replies({ item, c }: Props) {
             key={action}
             icon={Icon}
             className={action === 'open' && card?.type === 'receipt' ? 'fa-primary' : ''}
-            onClick={() => (action === 'private' ? c.privateOnce() : c.send({ kind: 'action', action }))}
+            onClick={() => c.send({ kind: 'action', action })}
           >
             {label}
           </ActionButton>

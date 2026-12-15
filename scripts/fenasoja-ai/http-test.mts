@@ -5,7 +5,7 @@ import { responseSchema, type Command } from '../../supabase/functions/_shared/f
 import { registry } from '../../supabase/functions/_shared/fenasoja-ai/registry.ts';
 const qa = await setup(registry);
 const { db, send } = qa;
-const say = (text: string): Command => ({ kind: 'say', via: 'voice', text });
+const say = (text: string): Command => ({ kind: 'say', via: 'keyboard', text });
 async function ask(
   c: Command | string,
   context?: string,
@@ -27,7 +27,7 @@ try {
   const week = await ask(weekText, hello.context);
   assert.ok(week.card?.type === 'agenda' && week.card.weekStart);
   assert.equal(new Date(week.card.weekStart + 'T12:00Z').getUTCDay(), 1);
-  assert.equal(week.ticket, undefined);
+  assert.ok(!('ticket' in week));
   assert.equal((await send({ kind: 'check' }, week.context)).status, 204);
   assert.equal((await send({ kind: 'check' }, week.context, 2, other)).status, 409);
   const weekAgain = await ask('E na semana que vem?', week.context);
@@ -42,16 +42,16 @@ try {
   const review = await ask('Até quatro e meia.', title.context);
   const kb = await ask('Quando foi a primeira Fenasoja?', undefined, 7);
   const president = await ask('Quem presidiu aquela edição?', kb.context, 7);
-  assert.equal(hello.voice, false);
+  assert.ok(!('voice' in hello));
   assert.equal(hello.text, 'Como posso ajudar?');
-  assert.ok(!hello.ticket && !hello.card);
+  assert.ok(!hello.card);
   assert.equal(today.card?.type === 'agenda' && today.card.total, 2);
   assert.equal(tomorrow.card?.type === 'agenda' && tomorrow.card.total, 1);
   assert.equal((await ask('Diz amanhãs.', today.context)).text, tomorrow.text);
   assert.match(draft.text, /título/);
   assert.match(title.text, /Mantém o fim/);
   assert.equal(review.status, 'review');
-  assert.match(review.spokenText, /sem aviso geral.*acompanhantes do local.*Google Agenda/);
+  assert.match(review.text, /sem aviso geral.*acompanhantes do local.*Google Agenda/);
   assert.ok(review.card?.type === 'draft');
   for (const effect of ['acompanhantes do local', 'integração ativa'])
     assert.ok(review.card.draft.effects.some((line) => line.includes(effect)));
@@ -72,7 +72,7 @@ try {
   const confirm: Command = {
     kind: 'confirm',
     proposalId: view.draft.proposalId,
-    via: 'voice',
+    via: 'keyboard',
     phrase: 'Pode criar.',
   };
   assert.equal((await ask(confirm, review.context, 1, other)).status, 'expired');
@@ -85,9 +85,9 @@ try {
   );
   for (const invalid of [
     { kind: 'confirm', via: 'partial', phrase: 'Sim', proposalId: confirm.proposalId },
-    { kind: 'confirm', via: 'voice', phrase: 'Sim', proposalId: confirm.proposalId, sql: 'invalid' },
+    { kind: 'confirm', via: 'keyboard', phrase: 'Sim', proposalId: confirm.proposalId, sql: 'invalid' },
     { kind: 'action', action: 'change_price' },
-    { kind: 'say', text: 'oi', via: 'voice', userId: id(2) },
+    { kind: 'say', text: 'oi', via: 'keyboard', userId: id(2) },
     { kind: 'run', rpc: 'confirm_sale_order_items' },
   ]) {
     assert.equal((await send(invalid, review.context)).status, 400);
@@ -106,19 +106,21 @@ try {
   assert.equal(await count(), 4);
   const opened = await ask({ kind: 'action', action: 'open' }, a.context);
   assert.deepEqual(opened.destination, { kind: 'agenda', event: a.card.eventId });
-  const heard = await ask(
+  const ambiguous = await ask(
     'Então marca uma manhã, das 3 às 4 da tarde, ali mesmo, com o Fabiano Soltz e o Jason Andrei como responsáveis. Vincula a Comissão Central.',
     tomorrow.context,
   );
-  assert.match(heard.text, /Fabiano Soltes.*grafia/);
-  assert.ok(heard.card?.type === 'draft' && !heard.card.draft.proposalId && !heard.ticket);
-  const otherPerson = await ask('Correto.', heard.context);
+  assert.match(ambiguous.text, /Fabiano Soltes.*grafia/);
+  assert.ok(ambiguous.card?.type === 'draft' && !ambiguous.card.draft.proposalId);
+  const otherPerson = await ask('Correto.', ambiguous.context);
   assert.match(otherPerson.text, /Jason Drey.*grafia/);
-  assert.ok(otherPerson.card?.type === 'draft' && !otherPerson.card.draft.proposalId && !otherPerson.ticket);
-  const asr = await ask('Correto.', otherPerson.context);
-  assert.match(asr.text, /qual dia/);
-  assert.ok(asr.card?.type === 'draft' && !asr.card.draft.proposalId && !asr.card.draft.date);
-  const clarified = await ask('Amanhã.', asr.context);
+  assert.ok(otherPerson.card?.type === 'draft' && !otherPerson.card.draft.proposalId);
+  const datePrompt = await ask('Correto.', otherPerson.context);
+  assert.match(datePrompt.text, /qual dia/);
+  assert.ok(
+    datePrompt.card?.type === 'draft' && !datePrompt.card.draft.proposalId && !datePrompt.card.draft.date,
+  );
+  const clarified = await ask('Amanhã.', datePrompt.context);
   assert.match(clarified.text, /título/);
   const corrected = await ask('Alinhamento de Infraestrutura, ah, começa às 3h30.', clarified.context);
   assert.match(corrected.text, /uma hora inteira/);

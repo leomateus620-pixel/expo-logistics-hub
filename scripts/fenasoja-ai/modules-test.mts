@@ -28,8 +28,8 @@ try {
   const sales = 'Quanto já vendemos?';
   const internal = await ask(4, sales),
     president = await ask(9, sales);
-  assert.match(internal.spokenText, /interna.*4 de 15/);
-  assert.match(president.spokenText, /presidência.*Expo Rural.*4 de 10/);
+  assert.match(internal.text, /interna.*4 de 15/);
+  assert.match(president.text, /presidência.*Expo Rural.*4 de 10/);
   assert.equal(internal.card?.type, 'progress');
   assert.equal(president.card?.type, 'progress');
   assert.deepEqual(
@@ -51,7 +51,7 @@ try {
   );
   const sectorList = await ask(9, 'Quais são os lotes vendidos?', president.context);
   assert.ok(sectorList.card?.type === 'inventory');
-  assert.match(sectorList.spokenText, /presidência.*Expo Rural.*4 lotes/);
+  assert.match(sectorList.text, /presidência.*Expo Rural.*4 lotes/);
   assert.equal(sectorList.card.commercial, 10);
   assert.doesNotMatch(JSON.stringify(sectorList.card), /R\$|1\.050|Lote 76|Lote 77|Lote 82/);
   const sectorFree = await ask(9, { kind: 'action', action: 'availableCount' }, sectorList.context);
@@ -64,10 +64,10 @@ try {
   assert.equal(free.card.total, 9);
   assert.equal(free.card.food, 1);
   assert.equal(free.card.modules, 4);
-  assert.match(free.spokenText, /4 lotes, 4 módulos e 1 ponto de alimentação disponíveis.*9 espaços/);
+  assert.match(free.text, /4 lotes, 4 módulos e 1 ponto de alimentação disponíveis.*9 espaços/);
   const hallFree = await ask(4, 'Quantos módulos estão disponíveis no Pavilhão 8?');
   assert.ok(hallFree.card?.type === 'inventory' && hallFree.card.modules === 4 && hallFree.card.food === 0);
-  assert.match(hallFree.spokenText, /4 módulos disponíveis/);
+  assert.match(hallFree.text, /4 módulos disponíveis/);
   assert.ok(free.card.groups.every((g) => !g.names));
   assert.deepEqual((await ask(4, { kind: 'action', action: 'soldList' }, free.context)).card, fullList.card);
   const current = calls.length;
@@ -116,7 +116,7 @@ try {
     assert.match(JSON.stringify((await ask(actor, 'Qual a metragem desse lote?', l.context)).card), /200 m²/);
     const price = await ask(actor, 'Qual o preço do lote 72 da quadra R?');
     assert.match(JSON.stringify(price.card), /950,00/);
-    assert.doesNotMatch(price.spokenText, /950|novecentos/);
+    assert.doesNotMatch(price.text, /950|novecentos/);
   }
   assert.equal((await ask(15, 'Quais espaços estão disponíveis no Pavilhão 8?')).status, 'denied');
   const sold = await ask(4, 'Quantos por cento dos lotes foram vendidos na Expo Rural?');
@@ -158,8 +158,10 @@ try {
   const money = 'Qual o saldo do Financeiro de 2028?';
   const bank = await ask(11, money);
   assert.match(JSON.stringify(bank.card), /395,25/);
-  assert.match(bank.localReading!, /reais/);
-  assert.doesNotMatch(bank.spokenText, /[0-9]|reais/);
+  assert.ok(bank.card?.type === 'summary' && bank.card.private);
+  assert.match(JSON.stringify(bank.card.fields), /R\$/);
+  assert.ok(!('localReading' in bank));
+  assert.doesNotMatch(bank.text, /[0-9]|reais/);
   assert.equal((await ask(4, money)).status, 'denied');
   assert.equal((await ask(11, 'E em 2026?', bank.context)).status, 'answered');
   assert.equal((await ask(11, 'E o Financeiro?')).status, 'clarify');

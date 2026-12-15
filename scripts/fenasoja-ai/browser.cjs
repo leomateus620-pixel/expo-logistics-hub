@@ -19,12 +19,11 @@ async function open(
     height = 835,
     motion = 'reduce',
     options = {},
-    socket,
     theme = 'light',
     settings = {},
     ctx,
     route,
-    voice,
+    init,
   } = {},
 ) {
   const session = await (await fetch(base + '/qa/profile?actor=' + actor + '&sid=' + sid)).json();
@@ -41,16 +40,7 @@ async function open(
       ...options,
     }));
   if (!ctx) {
-    await context.routeWebSocket(/.*/, (ws) => {
-      const destination = new URL(ws.url());
-      if (
-        socket &&
-        destination.origin === 'wss://api.elevenlabs.io' &&
-        destination.pathname === '/v1/speech-to-text/realtime'
-      )
-        return socket(ws);
-      return ws.close();
-    });
+    await context.routeWebSocket(/.*/, (ws) => ws.close());
     await context.route('**/*', async (r) => {
       const path = r.request().url();
       if (!path.startsWith(base + '/') && !/^(blob|data):/.test(path)) return r.abort();
@@ -73,7 +63,7 @@ async function open(
     if (r.status() >= 400 && r.url().startsWith(base + '/'))
       console.log('HTTP', r.status(), r.url().split('?')[0].slice(-72));
   });
-  if (voice) await voice(page);
+  if (init) await init(page);
   await page.goto(base + '/portal', { waitUntil: 'domcontentloaded' });
   if (theme === 'dark') await page.evaluate(() => document.documentElement.classList.add('dark'));
   const panel = page.locator('[data-fenasoja-ai]');

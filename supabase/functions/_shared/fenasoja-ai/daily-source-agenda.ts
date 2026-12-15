@@ -7,7 +7,7 @@ import {
   type Unit,
   type WindowQuery,
 } from "./domain.ts";
-import { add, speak, validDate } from "./language.ts";
+import { add, validDate } from "./language.ts";
 import type { Candidate } from "./daily-sources.ts";
 
 export const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
@@ -139,9 +139,8 @@ function appointment(
           ? "Ver encontro"
           : "Ver compromisso",
     },
-    reading: speak(
+    summary:
       [u?.name, event.title, period, detail].filter(Boolean).join(". ") + ".",
-    ),
   };
 }
 
@@ -206,17 +205,16 @@ export async function checklist(
       " · " +
       row.items.join(", ") +
       ".",
-    reading: speak(
+    summary:
       "No checklist de Logística, " +
-        row.pending +
-        " de " +
-        row.total +
-        (row.pending === 1 ? " item pendente. " : " itens pendentes. ") +
-        row.title +
-        ". " +
-        detail +
-        ".",
-    ),
+      row.pending +
+      " de " +
+      row.total +
+      (row.pending === 1 ? " item pendente. " : " itens pendentes. ") +
+      row.title +
+      ". " +
+      detail +
+      ".",
   };
 }
 
@@ -264,6 +262,6 @@ export async function reservation(
       scope: "Programação",
       action: "Ver programação",
     },
-    reading: speak(title + ". Reserva confirmada. " + period + "."),
+    summary: title + ". Reserva confirmada. " + period + ".",
   };
 }

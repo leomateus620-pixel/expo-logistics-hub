@@ -55,7 +55,7 @@ export async function closing(rt: Runtime): Promise<Candidate | undefined> {
         ? "Comissão principal"
         : "Participações por comissão";
   const title = total === 1 ? "evento concluído" : "eventos concluídos";
-  const reading =
+  const summary =
     "Na agenda visível, em " + period + ", " + total + " " + title + ". ";
   const leaderText = !leaders.length
     ? ""
@@ -86,7 +86,7 @@ export async function closing(rt: Runtime): Promise<Candidate | undefined> {
       ranking,
       leaders,
     },
-    reading: (reading + leaderText).trim(),
+    summary: (summary + leaderText).trim(),
     explanation:
       "Conto cada evento concluído uma vez, pela data de início. " +
       (leaders.length === 0
@@ -210,7 +210,7 @@ export async function commercial(
       negotiating: stats.byStatus.IN_NEGOTIATION.lotCount,
       week,
     },
-    reading:
+    summary:
       scope +
       ". " +
       label +

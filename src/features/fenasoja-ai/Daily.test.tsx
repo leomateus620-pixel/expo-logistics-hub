@@ -56,10 +56,7 @@ function assistant(
   sections: DailySection[] = [agenda],
   options: {
     mode?: Conversation['mode'];
-    playback?: Conversation['voice']['playback'];
     meeting?: boolean;
-    textOnly?: boolean;
-    voice?: boolean;
     empty?: boolean;
     coffee?: true;
     veiled?: boolean;
@@ -71,8 +68,6 @@ function assistant(
     type: 'daily',
     headline: 'Léo, bom dia!',
     body: 'Vamos conferir o que vem pela frente?',
-    spokenIntro: 'Bom dia!',
-    voiceLabel: 'Fenasoja AI · voz sintética',
     sections,
     coffee: options.coffee,
   };
@@ -83,9 +78,8 @@ function assistant(
         : {
             card,
             turnId: 'opening',
-            voice: options.voice ?? true,
+            text: card.headline + ' ' + card.body,
             asOf: '2026-12-15T11:47:00Z',
-            localReading: 'Leitura operacional.',
           },
     screen: { map: false },
     mode: options.mode ?? 'welcome',
@@ -94,18 +88,15 @@ function assistant(
     problem: options.problem,
     retry: vi.fn(),
     visible: true,
-    options: { ...preferences('qa'), textOnly: options.textOnly },
+    options: preferences('qa'),
+    history: [],
     line: '',
-    voice: { playback: options.playback || 'quiet', capture: 'off' },
     meeting: options.meeting,
     veiled: options.veiled,
     minimize: vi.fn(),
-    privateOnce: vi.fn(),
     interrupt: vi.fn(),
     daily: vi.fn(),
-    start: vi.fn(),
-    type: vi.fn(),
-    replay: vi.fn(),
+    open: vi.fn(),
   };
   vi.mocked(useConversation).mockReturnValue(c as unknown as Conversation);
   const view = render(
@@ -128,7 +119,6 @@ describe('Primeira conversa do dia', () => {
     expect(screen.getByRole('status')).not.toHaveTextContent(agenda.title);
     expect(document.querySelector('.fa-steam')).toBeInTheDocument();
     expect(screen.getByText('08:47')).toBeInTheDocument();
-    expect(c.start).not.toHaveBeenCalled();
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(c.minimize).toHaveBeenCalledOnce();
   });
@@ -141,12 +131,11 @@ describe('Primeira conversa do dia', () => {
       ['open', 0],
       ['explain', 0],
     ]);
-    expect(c.type).toHaveBeenCalledOnce();
+    expect(c.open).toHaveBeenCalledOnce();
     expect(screen.queryByRole('link')).toBeNull();
-    expect(c.start).not.toHaveBeenCalled();
   });
   it('mostra a revalidação antes de navegar e deixa cancelar mesmo sem voz', () => {
-    const { c } = assistant([agenda], { busy: true, textOnly: true });
+    const { c } = assistant([agenda], { busy: true });
     expect(screen.getByText('Conferindo acesso…')).toBeVisible();
     expect(screen.getByRole('button', { name: 'Ver compromisso' })).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: 'Interromper consulta' }));
@@ -158,31 +147,21 @@ describe('Primeira conversa do dia', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
     expect(c.retry).toHaveBeenCalledOnce();
   });
-  it('separa reprodução da saudação e leitura do resumo quando o navegador bloqueia', () => {
-    const { c } = assistant([agenda], { playback: 'blocked' });
-    expect(screen.queryByText(/sintética/)).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Ouvir' }));
-    expect(c.replay).toHaveBeenCalledOnce();
-    expect(c.privateOnce).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Ouvir resumo' }));
-    expect(c.privateOnce).toHaveBeenCalledOnce();
-  });
-  it.each(['preparing', 'speaking'] as const)(
-    'permite interrupção em %s e identifica a voz só ao falar',
-    (playback) => {
-      const { c } = assistant([agenda], { playback });
-      expect(!!screen.queryByText(/sintética/)).toBe(playback === 'speaking');
-      fireEvent.keyDown(window, { key: 'Escape' });
-      expect(c.interrupt).toHaveBeenCalledOnce();
-      expect(c.minimize).not.toHaveBeenCalled();
-    },
-  );
-  it.each([{ meeting: true }, { textOnly: true }, { voice: false }])(
-    'preserva o dado e o destino sem áudio (%o)',
-    (options) => {
-      assistant([agenda], options);
-      expect(screen.getByRole('button', { name: 'Ver compromisso' })).toBeVisible();
-      expect(screen.queryByRole('button', { name: /Ouvir|voz/ })).toBeNull();
+  it.each(['welcome', 'chat', 'history', 'options'] as const)(
+    'mantém %s sem nenhum controle de som ou microfone',
+    (mode) => {
+      assistant([agenda], { mode });
+      expect(
+        screen.queryByRole('button', { name: /ouvir|voz|falar|microfone|leitura|ler em voz|som|silenciar/i }),
+      ).toBeNull();
+      expect(document.querySelector('audio, video')).toBeNull();
+      if (mode === 'chat') expect(screen.getByRole('textbox')).toBeEnabled();
+      if (mode === 'options') {
+        expect(screen.getAllByRole('switch').map((b) => b.getAttribute('aria-label'))).toEqual([
+          'Tom neutro',
+          'Tom regional',
+        ]);
+      }
     },
   );
   it('separa estoque e movimentos, mostra os dois totais e permite navegar pelo teclado', async () => {

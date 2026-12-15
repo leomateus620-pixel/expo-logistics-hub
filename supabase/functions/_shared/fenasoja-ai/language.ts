@@ -33,7 +33,7 @@ const weekdays = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 's
 const months =
   'janeiro fevereiro marco abril maio junho julho agosto setembro outubro novembro dezembro'.split(' ');
 export function resolveDay(raw: string, today: string): string | undefined {
-  const s = spokenCalendar(raw);
+  const s = normalizeCalendar(raw);
   const iso = s.match(/\b(\d{4}-\d\d-\d\d)\b/);
   if (iso) return validDate(iso[1]) ? iso[1] : '';
   const dm = s.match(/\b(\d{1,2})[/.](\d{1,2})(?:[/.](\d{2,4}))?\b/);
@@ -95,7 +95,7 @@ cardinal.set('catorze', 14);
 const low = [...cardinal.keys()].sort((a, b) => b.length - a.length).join('|');
 const yearWords = new RegExp('\\b(dois mil|mil novecentos)(?: e)? (' + low + ')\\b', 'g');
 const dateWords = new RegExp('\\b(primeiro|' + low + ')(?= de (?:' + months.join('|') + ')\\b)', 'g');
-export function spokenCalendar(raw: string) {
+export function normalizeCalendar(raw: string) {
   return fold(raw)
     .replace(yearWords, (_, base: string, n: string) =>
       String((base === 'dois mil' ? 2000 : 1900) + cardinal.get(n)!),
@@ -124,14 +124,14 @@ const lotWords = new RegExp(
     '))\\b',
   'g',
 );
-export function spokenLot(raw: string) {
-  return spokenCalendar(raw).replace(
+export function normalizeLot(raw: string) {
+  return normalizeCalendar(raw).replace(
     lotWords,
     (_, prefix, h, rest, n) =>
       prefix + String((h ? (h === 'cem' ? 1 : high.indexOf(h)) * 100 : 0) + (cardinal.get(rest ?? n) ?? 0)),
   );
 }
-export function speakTime(time: string, withPeriod = true) {
+export function timeInWords(time: string, withPeriod = true) {
   const [h, m] = time.split(':').map(Number);
   const when = h === 0 ? 'meia-noite' : h === 12 ? 'meio-dia' : under100(h % 12, true);
   return (
@@ -148,38 +148,16 @@ export function speakTime(time: string, withPeriod = true) {
             : ' da noite')
   );
 }
-// Não trate 17h–18h como “cinco às seis da noite”. A locução depende de cada hora.
+// Não trate 17h–18h como “cinco às seis da noite”. O período depende de cada hora.
 export function atHour(time: string, withPeriod = true) {
   const hour = Number(time.slice(0, 2));
-  return (hour === 12 ? 'ao ' : [0, 1, 13].includes(hour) ? 'à ' : 'às ') + speakTime(time, withPeriod);
+  return (hour === 12 ? 'ao ' : [0, 1, 13].includes(hour) ? 'à ' : 'às ') + timeInWords(time, withPeriod);
 }
-export function speakRange(start: string, end: string) {
+export function timeRange(start: string, end: string) {
   const h = Number(start.slice(0, 2));
   const first = h === 12 ? 'do ' : [0, 1, 13].includes(h) ? 'da ' : 'das ';
-  const period = (time: string) => speakTime(time).slice(speakTime(time, false).length);
-  return first + speakTime(start, period(start) !== period(end)) + ' ' + atHour(end);
-}
-export function speak(text: string) {
-  return text
-    .replace(/\bP(\d{1,2})\b/g, (_, n) => 'Pavilhão ' + under100(+n))
-    .replace(/\b([01]?\d|2[0-3])(?:h([0-5]\d)?|:([0-5]\d))\b/g, (_, h, m, minute) =>
-      speakTime(pad(+h) + ':' + (m ?? minute ?? '00')),
-    )
-    .replace(
-      /(\d+)(?:,(\d+))?%/g,
-      (_, n, d) =>
-        (+n < 100 ? under100(+n) : n) +
-        (d ? ' vírgula ' + [...d].map((x) => under100(+x)).join(' ') : '') +
-        ' por cento',
-    )
-    .replaceAll('m²', 'metros quadrados')
-    .replace(
-      /\bR\$\s*([\d.]+),(\d\d)/g,
-      (_, reais, cents) =>
-        reais +
-        (reais === '1' ? ' real' : ' reais') +
-        (+cents ? ' e ' + under100(+cents) + (+cents === 1 ? ' centavo' : ' centavos') : ''),
-    );
+  const period = (time: string) => timeInWords(time).slice(timeInWords(time, false).length);
+  return first + timeInWords(start, period(start) !== period(end)) + ' ' + atHour(end);
 }
 export const money = (cents: number) => {
   if (!Number.isSafeInteger(cents)) throw Error('Valor inválido');
@@ -202,40 +180,6 @@ export function firstName(name: string | null) {
     : first[0].toLocaleUpperCase('pt-BR') +
         (first === first.toUpperCase() ? first.slice(1).toLocaleLowerCase('pt-BR') : first.slice(1));
 }
-export function greeting(
-  name: string | null,
-  regional: boolean,
-  returning: boolean,
-  now: Date,
-  agenda = true,
-) {
-  const person = firstName(name);
-  const who = person ? ', ' + person : '';
-  if (!person) return 'Opa, tudo bem? Eu sou a Fenasoja AI, tua assistente virtual. Por onde a gente começa?';
-  if (regional)
-    return (
-      'Buenas' +
-      who +
-      '! Já saiu o mate por aí? Eu sou a Fenasoja AI, tua assistente virtual. Como posso ajudar?'
-    );
-  const invitation = agenda
-    ? 'ver tua agenda ou abrir algum menu?'
-    : 'abrir um menu ou conhecer a história da feira?';
-  const h = +civil(now).time.slice(0, 2);
-  if (returning)
-    return (
-      (h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') +
-      who +
-      '! Como é que tá por aí? Quer ' +
-      invitation
-    );
-  return (
-    'Opa' +
-    who +
-    '! Tudo bem por aí? Eu sou a Fenasoja AI, tua assistente virtual. Quer ' +
-    (agenda ? 'dar uma olhada na tua agenda ou abrir algum menu?' : invitation)
-  );
-}
 const asNum = (x: string) => cardinal.get(x) ?? Number(x);
 const words = low;
 const clock =
@@ -245,12 +189,7 @@ const clock =
   words +
   ')?)?(?:\\s*(?:da|de) (tarde|noite|manha|madrugada))?';
 export type Times = { start?: string; end?: string; ambiguous?: boolean; invalid?: boolean };
-export function parseTimes(
-  raw: string,
-  previous: Times = {},
-  awaiting?: 'start' | 'end' | 'period',
-  spoken = false,
-): Times {
+export function parseTimes(raw: string, previous: Times = {}, awaiting?: 'start' | 'end' | 'period'): Times {
   const s = fold(raw)
     .replace(/…|\.\.\./g, ' ')
     .replace(/\s+/g, ' ')
@@ -300,8 +239,7 @@ export function parseTimes(
     const prev = previous[target] ?? previous.start ?? out.start;
     if (h < 12 && !midnight && h > 0) {
       if (shift === 'tarde' || shift === 'noite' || (!shift && prev && +prev.slice(0, 2) >= 12)) h += 12;
-      else if (!shift && !prev && (spoken || !/\d(?:h|:)/.test(m[0])) && !/^0\d/.test(hour))
-        out.ambiguous = true;
+      else if (!shift && !prev && !/\d(?:h|:)/.test(m[0]) && !/^0\d/.test(hour)) out.ambiguous = true;
     } else if (h === 12 && shift === 'madrugada') h = 0;
     out[target] = pad(h) + ':' + pad(mins);
   }

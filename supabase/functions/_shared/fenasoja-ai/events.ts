@@ -18,7 +18,7 @@ import {
 } from './domain.ts';
 import { applyFragment, locationCodeForText, cancelPhrase } from './draft.ts';
 import { atPlace, placeLabel } from './agenda.ts';
-import { firstName, fold, atHour, speakRange, validDate } from './language.ts';
+import { firstName, fold, atHour, timeRange, validDate } from './language.ts';
 import { resolveOfficialMembers, officialMemberLabel } from './memberIdentity.ts';
 
 const official = z.object({
@@ -146,25 +146,11 @@ function snapshot(w: Wizard): Draft {
     warnings: [],
   };
 }
-const dateHeard = 'Ouvi “uma manhã”. Pra qual dia tu quer marcar?';
-const publicPrompts = new Set([
-  dateHeard,
-  'Certo. Que título tu quer dar pra reunião?',
-  'É de manhã, de tarde ou de noite?',
-  'A que horas começa? Preciso de um horário futuro.',
-  'Onde vai ser a reunião?',
-  'Até que horas? O fim precisa ser depois do início, no mesmo dia.',
-  'Qual dessas unidades tu quer vincular?',
-  'Em qual agenda de origem tu quer criar?',
-  'Encontrei mais de uma opção. Qual delas é?',
-  'Não consegui confirmar a comissão. Qual é o nome dela?',
-]);
+const dateQuestion = 'Para qual dia tu quer marcar?';
 function ask(w: Wizard, question: string, field?: Wizard['wait'], options: string[] = []): Result {
   if (field) w.wait = field;
   return answer('event', question, {
     status: 'clarify',
-    // Only fixed questions, without values supplied by a person, may use remote speech.
-    external: publicPrompts.has(question),
     source,
     state: { wizard: w, unit: w.origin, place: w.place },
     card: { type: 'draft', draft: snapshot(w), choices: options },
@@ -194,7 +180,7 @@ function pick(
     options.map((o) => o.label),
   );
 }
-// An approximate transcription can suggest options, never choose an identity.
+// An approximate match can suggest options, never choose an identity.
 export function closeName(a: string, b: string) {
   const words = canonical(a).split(' '),
     other = canonical(b).split(' ');
@@ -363,7 +349,7 @@ function summary(w: Wizard) {
     ', ' +
     dateLabel(d.date!) +
     ', ' +
-    speakRange(d.start!, d.end!) +
+    timeRange(d.start!, d.end!) +
     ', ' +
     atPlace(d.place!) +
     '.' +
@@ -384,7 +370,7 @@ async function prepare(rt: Runtime, w: Wizard): Promise<Result> {
   const issue = await identify(rt, w);
   if (issue) return issue;
   delete w.repair;
-  if (w.unclearDate) return ask(w, dateHeard, 'date');
+  if (w.unclearDate) return ask(w, dateQuestion, 'date');
   if (w.needsPeriod) return ask(w, 'É de manhã, de tarde ou de noite?', 'period');
   if (!w.title) return ask(w, 'Certo. Que título tu quer dar pra reunião?', 'title');
   if (!w.date || !validDate(w.date) || w.date < rt.today || w.date > '2028-12-31' || w.date < '2026-01-01')
@@ -474,7 +460,6 @@ export async function eventTurn(rt: Runtime): Promise<Result> {
     return answer('event', 'Tudo bem, descartei o rascunho.', {
       status: 'cancelled',
       source,
-      external: true,
     });
   }
   try {

@@ -1,4 +1,4 @@
-import { fold, resolveDay, spokenLot } from './language.ts';
+import { fold, resolveDay, normalizeLot } from './language.ts';
 import { catalog, type Runtime, type Commercial } from './domain.ts';
 const segments = [
   ['exporural', /\bexpo\s*rural\b/],
@@ -9,10 +9,10 @@ const segments = [
 export const segmentName = (id: string) =>
   id === 'exporural' ? 'Expo Rural' : catalog.units.find((u) => u.map === id)?.name;
 export const segmentFor = (text: string) => segments.find(([, pattern]) => pattern.test(fold(text)))?.[0];
-// Multiple spoken references must never resolve to the first price or detail.
+// Multiple references must never resolve to the first price or detail.
 // “70 e 2” may be one misformatted number or two distinct lots.
 export function multipleReferences(raw: string) {
-  const s = spokenLot(raw);
+  const s = normalizeLot(raw);
   const spaces =
     /\b(?:lotes?|modulos?|estandes?|stands?|boxes?|box|espacos?|parcelas?)\s+(?:numero\s+|n[º.o°]?\s*)?\d+[a-z]?\b/g;
   const halls = /\b(?:pavilh(?:ao|oes) *|p)\d{1,2}\b/g;
@@ -31,7 +31,7 @@ export function multipleReferences(raw: string) {
   return /\bquadras? [a-z]{1,2} (?:e|ou) (?:a |quadra )?[a-z]\b/.test(s);
 }
 export function commercialQuery(rt: Runtime, raw: string, open: boolean): Commercial | undefined {
-  const s = spokenLot(raw),
+  const s = normalizeLot(raw),
     previous = rt.previous.state.view;
   const old = previous?.kind === 'commercial' ? previous.query : undefined;
   const direct = segmentFor(raw);

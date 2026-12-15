@@ -23,7 +23,6 @@ type Style = {
   time: string;
   neutral: boolean;
   regional: boolean;
-  soltis: boolean;
   recent: { variant: number }[];
 };
 function subject(item: Candidate, second?: Candidate) {
@@ -77,10 +76,7 @@ export function dailyIntro(style: Style, [item, second]: Candidate[]) {
         coffee = true;
         break;
       case 'fabiano':
-        if (style.soltis) {
-          headline = 'E aí, cara!';
-          body = 'Sou tua versão aqui na Fenasoja AI. ' + body;
-        } else body = 'Aqui é a Fenasoja AI. ' + body;
+        body = 'Aqui é a Fenasoja AI. ' + body;
         break;
       case 'djeison':
         headline = salutation + ', Djeison, meu grande amigo!';
@@ -115,6 +111,5 @@ export function dailyIntro(style: Style, [item, second]: Candidate[]) {
     headline = openings[variant];
     if (variant === 4 && item.theme !== 'agenda') headline = salutation + v + '! Um destaque pra hoje.';
   } else if (regional && !neutral && !persona) headline = hello + ' Tudo certo por aí?';
-  const spokenIntro = headline + ' ' + body;
-  return { headline, body, coffee: coffee ? (true as const) : undefined, spokenIntro, variant };
+  return { headline, body, coffee: coffee ? (true as const) : undefined, variant };
 }

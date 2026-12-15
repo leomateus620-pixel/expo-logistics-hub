@@ -15,14 +15,6 @@ const qa = await setup(registry, true, true);
 const { db, send, today, tomorrow } = qa;
 const service: Services = qa.service;
 service.flags.daily = true;
-service.voiceRevision = "synthetic-default";
-const phrases: string[] = [];
-service.synthesis = {
-  async speak(phrase) {
-    phrases.push(phrase);
-    return new Response(new Uint8Array(4)).body!;
-  },
-};
 const at = (time: string) =>
   qa.clock(new Date(today + "T" + time + ":00-03:00"));
 const personas = [
@@ -56,7 +48,7 @@ async function ask(
 type Answer = Awaited<ReturnType<typeof ask>>;
 async function ack(
   actor: number,
-  step: "presented" | "audio" | "interrupted" | "abandon",
+  step: "presented" | "abandon",
   reply: Answer,
   sid = 900,
 ) {
@@ -71,29 +63,21 @@ async function ack(
   assert.equal(r.status, 204);
 }
 function content(r: Answer) {
-  assert.ok(r.card?.type === "daily" && r.context && r.localReading, r.status);
-  assert.equal(r.spokenText, r.card.spokenIntro);
+  assert.ok(r.card?.type === "daily" && r.context, r.status);
+  assert.equal(r.text, r.card.headline + " " + r.card.body);
+  assert.doesNotMatch(
+    JSON.stringify(r),
+    /"voice"|"ticket"|"spokenText"|"localReading"|"spokenIntro"|"voiceLabel"/,
+  );
   assert.ok(
     r.card.sections.every((s) => s.source && s.scope && s.action && s.period),
   );
-  assert.doesNotMatch(r.card.spokenIntro, /\d|R\$|DADO-PROIBIDO|sigiloso/i);
+  assert.doesNotMatch(r.text, /\d|R\$|DADO-PROIBIDO|sigiloso/i);
   return r.card;
-}
-function audio(actor: number, reply: Answer) {
-  assert.ok(reply.ticket && reply.context);
-  return send(
-    { kind: "speak", ticket: reply.ticket },
-    reply.context,
-    actor,
-    org,
-    reply.turnId,
-  );
 }
 async function launch(actor: number, neutral = false) {
   const lease = await ask(actor, { ...prepare, neutral });
-  assert.ok(
-    lease.context && !lease.localReading && !lease.ticket && !lease.card,
-  );
+  assert.ok(lease.context && !lease.card);
   const reply = await ask(actor, consume, lease.context);
   content(reply);
   await ack(actor, "presented", reply);
@@ -152,7 +136,7 @@ try {
     Number((await db`SELECT count(*) n FROM cronograma_eventos`)[0].n);
   const initial = await total();
   const hello = await ask(1, { kind: "hello" });
-  assert.ok(!hello.ticket && !hello.card && !hello.voice);
+  assert.ok(!hello.card);
   assert.ok(!qa.calls.includes("fenasoja_ai_daily"));
   for (const [hour, salutation, part] of [
     ["11:59", "Bom dia", "um dia excelente e maravilhoso"],
@@ -174,26 +158,24 @@ try {
             name +
             (persona === "djeison" ? ", meu grande amigo!" : "!");
       assert.equal(card.headline, headline);
-      assert.match(card.spokenIntro, greeting);
+      assert.match(reply.text, greeting);
       assert.equal(!!card.coffee, persona === "fernanda");
-      assert.equal(card.voiceLabel, "Fenasoja AI · voz sintética");
       if (persona === "zelia") assert.ok(card.body.includes(part));
       if (persona === "fabiano")
         assert.deepEqual(
           card.sections.map((s) => s.kind),
           ["progress", "month"],
         );
-      assert.ok(reply.ticket);
     }
   }
   const twin = content(await launch(12));
   assert.match(twin.headline, /Fernanda/);
   assert.ok(!twin.coffee);
-  assert.doesNotMatch(twin.spokenIntro, /café|Léo/);
+  assert.doesNotMatch(twin.headline + twin.body, /café|Léo/);
   await restart();
   const neutral = content(await launch(1, true));
   assert.ok(!neutral.coffee);
-  assert.doesNotMatch(neutral.spokenIntro, /café|Léo/);
+  assert.doesNotMatch(neutral.headline + neutral.body, /café|Léo/);
   await restart();
   at("10:00");
   const openings = new Map<number, Set<string>>();
@@ -214,7 +196,7 @@ try {
       openings.set(actor, seen);
       if (day)
         assert.doesNotMatch(
-          card.spokenIntro,
+          reply.text,
           /café|versão|novidade|meu grande amigo|maravilhos/,
         );
       if (actor === 4) reports.push(card.sections[0].kind);
@@ -228,14 +210,6 @@ try {
         });
         if (day === 0) {
           await ack(1, "presented", reply);
-          const sound = await audio(1, reply);
-          assert.equal(
-            sound.headers.get("Content-Type"),
-            "audio/pcm;rate=24000",
-          );
-          assert.equal(phrases.at(-1), card.spokenIntro);
-          await ack(1, "audio", reply);
-          await ack(1, "interrupted", reply);
           const explain = await ask(
             1,
             { kind: "daily", step: "explain" },
@@ -250,12 +224,7 @@ try {
             next.card?.type === "agenda" &&
               next.card.events.some((e) => e.title === "Compromisso sigiloso"),
           );
-          const reading = await ask(
-            1,
-            { kind: "action", action: "private" },
-            reply.context,
-          );
-          assert.match(reading.localReading!, /sigiloso/);
+          assert.match(explain.text, /sigiloso/);
           assert.equal(
             (
               await send(
@@ -281,7 +250,7 @@ try {
         const start = qa.calls.length;
         const silent = await ask(1, prepare, undefined, 902);
         assert.equal(silent.status, "empty");
-        assert.ok(!silent.card && !silent.ticket);
+        assert.ok(!silent.card);
         assert.ok(!qa.calls.slice(start).includes("fenasoja_ai_daily_agenda"));
       }
       if (actor === 8 && day === 0) {
@@ -335,45 +304,27 @@ try {
   assert.equal((await ask(8, consume, fresh.context)).status, "expired");
 
   await restart();
-  service.flags.soltis = true;
-  service.voiceRevision = "synthetic-approved";
   await db`UPDATE fenasoja_ai_private.daily_bindings SET external=false WHERE actor=${id(4)}`;
   const privateF = await launch(4);
   assert.match(content(privateF).headline, /Fabiano/);
-  assert.ok(!privateF.ticket);
   await restart();
   await db`UPDATE fenasoja_ai_private.daily_bindings SET external=true WHERE actor=${id(4)}`;
   const full = await launch(4);
-  assert.equal(content(full).voiceLabel, "Voz sintética Soltis");
-  assert.match(content(full).spokenIntro, /Sou tua versão/);
+  assert.doesNotMatch(full.text, /Sou tua versão/);
   assert.deepEqual((await ask(4, open, full.context)).destination?.kind, "map");
   assert.equal(
     (await ask(4, { ...open, index: 1 }, full.context)).destination?.kind,
     "agenda",
   );
-  assert.equal((await audio(4, full)).status, 200);
-  assert.equal(phrases.at(-1), content(full).spokenIntro);
-  assert.doesNotMatch(
-    phrases.join(" "),
-    /\d|R\$|sigiloso|contrato|espaços|Comissão Central/,
-  );
-  const spoken = phrases.length;
-  service.flags.soltis = false;
-  service.voiceRevision = "synthetic-default";
-  assert.equal((await audio(4, full)).status, 409);
-  assert.equal(phrases.length, spoken);
   const generic = await ask(4, summary);
   await db`UPDATE fenasoja_ai_private.daily_bindings SET actor=${id(16)} WHERE actor=${id(4)}`;
   assert.equal((await send({ kind: "check" }, generic.context, 4)).status, 409);
-  assert.equal((await audio(4, generic)).status, 409);
   const partial = await launch(16);
   assert.equal(content(partial).sections.length, 1);
   assert.equal(content(partial).sections[0].kind, "progress");
-  assert.doesNotMatch(content(partial).spokenIntro, /Agenda|semana|mês/);
+  assert.doesNotMatch(partial.text, /Agenda|semana|mês/);
   await db`DELETE FROM user_capabilities WHERE user_id=${id(16)} AND capability='map.analytics.view'`;
   assert.equal((await ask(16, open, partial.context)).status, "expired");
-  assert.equal((await audio(16, partial)).status, 409);
-  assert.equal(phrases.length, spoken);
   assert.equal(content(await ask(16, summary)).sections[0].kind, "invite");
   assert.equal(await total(), initial);
 
@@ -415,7 +366,13 @@ try {
     (await ask(1, say("O que eu tenho hoje?"))).card?.type,
     "agenda",
   );
-  assert.equal(attempts.filter((r) => r.ticket).length, 1);
+  assert.ok(attempts.every((r) => !("ticket" in r)));
+  assert.equal(
+    (
+      await db`select 1 from fenasoja_ai_private.audit where operation in ('voice', 'speech')`
+    ).length,
+    0,
+  );
   for (const [actor, persona] of personas) {
     assert.equal(
       openings.get(actor)?.size,
@@ -424,7 +381,7 @@ try {
     );
   }
   console.log(
-    "OK daily HTTP: 10 personas, 4 periods, 7 days, homonym, second device, contention, authorized voice, changes, destination, follow-up and confirmation",
+    "OK daily HTTP: 10 personas, 4 periods, 7 days, homonym, second device, contention, text only, changes, destination, follow-up and confirmation",
   );
 } finally {
   await qa.cleanup();

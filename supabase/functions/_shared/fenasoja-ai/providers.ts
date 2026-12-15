@@ -1,83 +1,9 @@
 import { z } from 'zod';
-import { createLovableProvider, readBoundedJson } from '../workers/provider.ts';
-import { Failure } from './domain.ts';
+import { createLovableProvider } from '../workers/provider.ts';
 import { fold } from './language.ts';
 
-export interface Transcription {
-  listen: (signal: AbortSignal) => Promise<string>;
-}
-export interface Synthesis {
-  speak: (approvedText: string, signal: AbortSignal) => Promise<ReadableStream<Uint8Array>>;
-}
 export interface Interpreter {
   suggest: (phrase: string) => Promise<'agenda' | 'help' | 'history' | 'unknown'>;
-}
-type VoiceOptions = {
-  apiKey: string;
-  voiceId: string;
-  stability?: 0.5 | 0.52;
-  fetcher?: typeof fetch;
-};
-export function eleven(options: VoiceOptions): Transcription & Synthesis {
-  // The ElevenLabs connector stores a provider key in the project. It is not a gateway token.
-  const base = 'https://api.elevenlabs.io/v1/';
-  async function post(path: string, data: unknown, signal: AbortSignal) {
-    if (!options.apiKey) throw new Failure('unavailable');
-    const credentials = { 'xi-api-key': options.apiKey };
-    const r = await (options.fetcher ?? fetch)(base + path, {
-      method: 'POST',
-      redirect: 'error',
-      cache: 'no-store',
-      headers: { 'Content-Type': 'application/json', ...credentials },
-      body: data ? JSON.stringify(data) : undefined,
-      signal,
-    });
-    if (!r.ok) {
-      await r.body?.cancel();
-      throw new Failure(r.status === 429 || r.status === 402 ? 'quota' : 'unavailable');
-    }
-    return r;
-  }
-  return {
-    async listen(signal) {
-      const r = await post('single-use-token/realtime_scribe?max_session_duration_seconds=180', null, signal);
-      return z.object({ token: z.string().min(8).max(5000) }).parse(await readBoundedJson(r, 6000)).token;
-    },
-    async speak(text, signal) {
-      if (text.length > 460 || !text.trim() || !/^[a-zA-Z0-9]{16,50}$/.test(options.voiceId))
-        throw new Failure('invalid');
-      const r = await post(
-        'text-to-speech/' + options.voiceId + '/stream?output_format=pcm_24000',
-        {
-          text,
-          model_id: 'eleven_flash_v2_5',
-          language_code: 'pt',
-          voice_settings: { stability: options.stability ?? 0.52, similarity_boost: 0.75 },
-        },
-        signal,
-      );
-      if (
-        !r.body ||
-        !/^(audio\/(pcm|x-pcm|mpeg)|application\/octet-stream)\b/i.test(r.headers.get('content-type') ?? '')
-      ) {
-        await r.body?.cancel();
-        throw new Failure('unavailable');
-      }
-      let bytes = 0;
-      return r.body.pipeThrough(
-        new TransformStream<Uint8Array, Uint8Array>({
-          transform(chunk, controller) {
-            bytes += chunk.byteLength;
-            if (bytes > 24000 * 2 * 45) {
-              controller.error(new Error('speech limit'));
-              return;
-            }
-            controller.enqueue(chunk);
-          },
-        }),
-      );
-    },
-  };
 }
 const suggestion = z
   .object({ intent: z.enum(['agenda', 'help', 'history', 'unknown']), period: z.enum(['today', 'unknown']) })

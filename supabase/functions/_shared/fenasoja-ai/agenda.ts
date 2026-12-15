@@ -250,11 +250,10 @@ export async function readAgenda(rt: Runtime, q: WindowQuery, open = false, even
         : q.filter === 'added'
           ? 'Não encontrei cadastros ou vínculos novos no período.'
           : 'Não encontrei compromisso teu nesse período.',
-      { source, state, status: 'empty', actions, card, external: !u },
+      { source, state, status: 'empty', actions, card },
     );
   }
   let text = '';
-  let reading: string | undefined;
   if (q.filter === 'added') {
     text =
       'Encontrei ' +
@@ -275,9 +274,8 @@ export async function readAgenda(rt: Runtime, q: WindowQuery, open = false, even
         state,
       );
     text = focus.people.length
-      ? 'Os responsáveis estão no cartão. Quer que eu leia os nomes?'
+      ? 'Confira os responsáveis no cartão.'
       : 'Não encontrei responsáveis vinculados ao evento.';
-    reading = focus.people.length ? focus.people.slice(0, 10).join(', ') + '.' : undefined;
   } else if (q.next && next) {
     text =
       prefix +
@@ -319,5 +317,5 @@ export async function readAgenda(rt: Runtime, q: WindowQuery, open = false, even
     else if (focus && !focus.start) text += ' O horário não foi definido.';
     if (total > rows.length) text += ' Mostro os ' + rows.length + ' primeiros no cartão.';
   }
-  return answer('agenda', text, { state, actions, source, card, localReading: reading, resource: chosen });
+  return answer('agenda', text, { state, actions, source, card, resource: chosen });
 }

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { Answer, Action, Draft, Command, RequestData } from './contract.ts';
-import { fold, speak } from './language.ts';
+import { fold } from './language.ts';
 import catalog from './catalog.json' with { type: 'json' };
 
 const uuid = z.string().uuid();
@@ -35,7 +35,7 @@ export type Scope = z.infer<typeof scopeSchema>;
 export type Unit = z.infer<typeof unit>;
 export type Domain =
   'agenda' | 'event' | 'venue' | 'commercial' | 'finance' | 'unit' | 'history' | 'help' | 'menu' | 'check';
-export type Meter = 'voice' | 'speech' | 'turn' | 'interpret';
+export type Meter = 'turn' | 'interpret';
 export type Parameters = Record<string, unknown>;
 export type Rpc =
   | 'fenasoja_ai_scope'
@@ -79,9 +79,7 @@ export class Failure extends Error {
 }
 export type Flags = {
   daily?: boolean;
-  soltis?: boolean;
   enabled: boolean;
-  voice: boolean;
   create: boolean;
   interpret: boolean;
 };
@@ -225,14 +223,9 @@ export type Runtime = {
   meter: (operation: Meter) => Promise<boolean>;
   suggest?: (phrase: string) => Promise<'agenda' | 'help' | 'history' | 'unknown'>;
 };
-export type Result = Pick<
-  Answer,
-  'status' | 'text' | 'spokenText' | 'source' | 'actions' | 'localReading' | 'destination' | 'card'
-> & {
+export type Result = Pick<Answer, 'status' | 'text' | 'source' | 'actions' | 'destination' | 'card'> & {
   domain: Domain;
   state?: State;
-  external?: boolean;
-  approvedIntro?: string;
   resource?: string;
 };
 export function answer(
@@ -244,7 +237,6 @@ export function answer(
     domain,
     status: 'answered',
     text,
-    spokenText: speak(text),
     actions: [],
     source: 'Fenasoja AI',
     ...opts,
@@ -256,7 +248,7 @@ export function denied(rt: Runtime): Result {
     rt.scope?.agenda
       ? 'Esse menu é restrito pro teu perfil. Quer ver o que tu tem na agenda?'
       : 'Esse menu é restrito pro teu perfil. Posso te contar a história da Fenasoja.',
-    { status: 'denied', actions: rt.scope?.agenda ? ['today'] : ['history'], external: true },
+    { status: 'denied', actions: rt.scope?.agenda ? ['today'] : ['history'] },
   );
 }
 export function unavailable(domain: Domain, actions: Action[] = [], state?: State): Result {
@@ -265,20 +257,18 @@ export function unavailable(domain: Domain, actions: Action[] = [], state?: Stat
     actions.includes('open')
       ? 'Ainda não consegui confirmar esse dado. Quer abrir o menu?'
       : 'Ainda não consegui confirmar esse dado.',
-    { status: 'unavailable', actions, state, external: true },
+    { status: 'unavailable', actions, state },
   );
 }
 export const expired = () =>
   answer('help', 'Essa consulta venceu ou o acesso mudou. Consulta de novo pra conferir os dados atuais.', {
     status: 'expired',
-    external: true,
   });
 export const failed = () =>
   answer('help', 'Não consegui conferir isso agora. Quer tentar de novo?', {
     status: 'error',
-    external: true,
   });
-export const discrete = 'O resumo está na tela. Quer que eu leia os valores?';
+export const discrete = 'Confira o resumo no cartão.';
 export const canonical = (s: string) =>
   fold(s)
     .replace(/[^a-z0-9]+/g, ' ')

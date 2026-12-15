@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import { weekStart, weekLabel, projectWeek } from '../_shared/fenasoja-ai/week.ts';
 import { authenticate } from './session.ts';
 import { createHandler, type Services } from '../_shared/fenasoja-ai/handler.ts';
-import { eleven, interpreter } from '../_shared/fenasoja-ai/providers.ts';
-import { voiceProfile } from '../_shared/fenasoja-ai/voice-profile.ts';
+import { interpreter } from '../_shared/fenasoja-ai/providers.ts';
 import { registry } from '../_shared/fenasoja-ai/registry.ts';
 import { responseSchema } from '../_shared/fenasoja-ai/contract.ts';
 import { Failure, type Session } from '../_shared/fenasoja-ai/domain.ts';
@@ -65,7 +64,6 @@ function apiFixture() {
   let live: typeof scope | null = scope;
   const calls: string[] = [];
   const metrics: unknown[] = [];
-  const updates: string[] = [];
   const api: Session = {
     actor,
     sessionId: sid,
@@ -85,27 +83,10 @@ function apiFixture() {
     modules: registry,
     secret: crypto.randomUUID(),
     now: () => clock,
-    flags: { enabled: true, voice: true, create: true, interpret: true },
+    flags: { enabled: true, create: true, interpret: true },
     interpreter: {
       async suggest() {
         throw new Error('Private input reached interpreter');
-      },
-    },
-    transcription: {
-      async listen() {
-        return 'one-time-test-token';
-      },
-    },
-    synthesis: {
-      async speak(phrase) {
-        updates.push(phrase);
-        return new ReadableStream({
-          start(c) {
-            c.enqueue(new Uint8Array([0, 1]));
-            c.enqueue(new Uint8Array([2, 3]));
-            c.close();
-          },
-        });
       },
     },
   };
@@ -115,12 +96,13 @@ function apiFixture() {
     context?: string,
     turnId: string = crypto.randomUUID(),
     auth: string | null = mockJwt(actor),
+    version = 2,
   ) =>
     run(
       new Request('http://localhost/fenasoja-ai', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(auth ? { Authorization: auth } : {}) },
-        body: JSON.stringify({ version: 1, command, orgId, context, turnId }),
+        body: JSON.stringify({ version, command, orgId, context, turnId }),
       }),
     );
   return {
@@ -129,13 +111,12 @@ function apiFixture() {
     metrics,
     service,
     send,
-    updates,
     scope: (s: typeof scope | null) => {
       live = s;
     },
   };
 }
-const say = (text: string) => ({ kind: 'say', text, via: 'voice' });
+const say = (text: string) => ({ kind: 'say', text, via: 'keyboard' });
 Deno.test('Autenticação efetiva e PostgREST usam o mesmo JWT com chave publicável', async () => {
   const saved = globalThis.fetch;
   const env = ['SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY'];
@@ -191,33 +172,40 @@ Deno.test(
     assert.equal((await f.send({ kind: 'hello' })).status, 503);
   },
 );
-Deno.test('A síntese só reproduz a frase do servidor na identidade, sessão e turno originais', async () => {
+Deno.test(
+  'Recusa todos os caminhos de áudio, inclusive em abas antigas, antes de qualquer consulta',
+  async () => {
+    const f = apiFixture();
+    for (const version of [1, 2]) {
+      for (const command of [
+        { kind: 'listen' },
+        { kind: 'speak', ticket: 'x'.repeat(180) },
+        { kind: 'action', action: 'private' },
+        { kind: 'say', text: 'Hoje', via: 'voice' },
+        { kind: 'confirm', via: 'voice', phrase: 'Sim', proposalId: crypto.randomUUID() },
+        ...['audio', 'interrupted', 'replay'].map((step) => ({ kind: 'daily', step })),
+      ]) {
+        const response = await f.send(command, undefined, undefined, undefined, version);
+        assert.equal(response.status, 400);
+        assert.match(response.headers.get('content-type')!, /^application\/json/);
+        assert.deepEqual(await response.json(), { error: 'invalid' });
+      }
+    }
+    assert.deepEqual(f.calls, []);
+  },
+);
+Deno.test('Aba antiga recebe texto sem permissão de fala e a conversa atual só usa JSON', async () => {
   const f = apiFixture();
-  const legacy = responseSchema.parse(await (await f.send({ kind: 'hello' })).json());
+  const legacy = await (await f.send({ kind: 'hello' }, undefined, undefined, undefined, 1)).json();
   assert.equal(legacy.voice, false);
   assert.equal(legacy.ticket, undefined);
   assert.equal(f.calls.includes('fenasoja_ai_daily'), false);
-  const hello = responseSchema.parse(await (await f.send(say('ajuda'))).json());
-  assert.ok(hello.ticket);
-  const command = { kind: 'speak', ticket: hello.ticket };
-  assert.equal((await f.send(command, hello.context)).status, 409);
-  assert.equal((await f.send(command, undefined, hello.turnId)).status, 409);
-  assert.equal((await f.send(command, hello.context + 'x', hello.turnId)).status, 409);
-  const ok = await f.send(command, hello.context, hello.turnId);
-  assert.equal(ok.status, 200);
-  assert.match(ok.headers.get('content-type')!, /^audio\/pcm/);
-  assert.match(ok.headers.get('cache-control')!, /no-store/);
-  assert.deepEqual([...new Uint8Array(await ok.arrayBuffer())], [0, 1, 2, 3]);
-  assert.deepEqual(f.updates, [hello.spokenText]);
-  const token = await (await f.send({ kind: 'listen' })).json();
-  assert.deepEqual(Object.keys(token).sort(), ['expiresIn', 'token', 'turnId']);
-  assert.equal(token.expiresIn, 180);
-  f.service.now = () => new Date(+clock + 46000);
-  assert.equal((await f.send(command, hello.context, hello.turnId)).status, 409);
-  f.service.flags.voice = false;
-  assert.equal((await f.send({ kind: 'listen' })).status, 503);
-  assert.equal(f.updates.length, 1);
-  assert.doesNotMatch(JSON.stringify(f.metrics), /Leonardo|one-time-test-token/);
+  const current = await f.send(say('ajuda'));
+  assert.match(current.headers.get('cache-control')!, /no-store/);
+  const result = responseSchema.parse(await current.json());
+  assert.equal(result.version, 2);
+  assert.ok(result.text);
+  assert.doesNotMatch(JSON.stringify(result), /"voice"|"ticket"|"spokenText"|"localReading"/);
 });
 Deno.test(
   'Um título é conteúdo inerte, sem acesso a síntese externa, interpretação ou auditoria',
@@ -226,8 +214,6 @@ Deno.test(
     const item = responseSchema.parse(await (await f.send(say('Como tá meu dia?'))).json());
     assert.equal(item.card?.type, 'agenda');
     assert.equal(item.card.events[0].title, title);
-    assert.equal(item.ticket, undefined);
-    assert.deepEqual(f.updates, []);
     assert.doesNotMatch(JSON.stringify(f.metrics), /PRIVADO|transmitir|confidencial|meu dia/);
     assert.deepEqual([...new Set(f.calls)].sort(), [
       'fenasoja_ai_agenda',
@@ -235,12 +221,7 @@ Deno.test(
       'fenasoja_ai_scope',
     ]);
     f.scope(null);
-    for (const command of [
-      { kind: 'listen' },
-      { kind: 'check' },
-      { kind: 'refresh' },
-      { kind: 'action', action: 'open' },
-    ]) {
+    for (const command of [{ kind: 'check' }, { kind: 'refresh' }, { kind: 'action', action: 'open' }]) {
       const response = await f.send(command, item.context);
       assert.ok([200, 409].includes(response.status));
       assert.doesNotMatch(await response.text(), /PRIVADO|transmitir|confidencial|one-time-test-token/);
@@ -278,59 +259,7 @@ Deno.test('Falha de serviço, acesso negado e quota não equivalem a uma agenda 
   f.scope({ ...scope, agenda: false });
   assert.equal((await (await f.send(say('Minha agenda hoje'))).json()).status, 'denied');
   f.api.rpc = async (n, a) => (n === 'fenasoja_ai_audit' ? false : rpc(n, a));
-  assert.equal((await f.send({ kind: 'listen' })).status, 429);
   assert.equal((await f.send(say('Hoje'))).status, 429);
-});
-Deno.test('Só a ElevenLabs recebe a chave e os parâmetros de voz aprovados e limita os bytes', async () => {
-  const paths: string[] = [];
-  const provider = eleven({
-    apiKey: 'connection-fixture',
-    voiceId: 'voicefixturevoice001',
-    fetcher: async (url, init) => {
-      const endpoint = new URL(String(url));
-      assert.equal(endpoint.origin, 'https://api.elevenlabs.io');
-      assert.equal(init?.redirect, 'error');
-      assert.equal(init?.cache, 'no-store');
-      const h = new Headers(init?.headers);
-      assert.equal(h.get('xi-api-key'), 'connection-fixture');
-      assert.equal(h.get('authorization'), null);
-      assert.equal(h.get('X-Connection-Api-Key'), null);
-      paths.push(endpoint.pathname);
-      if (endpoint.pathname.includes('single-use-token')) {
-        assert.equal(endpoint.searchParams.get('max_session_duration_seconds'), '180');
-        assert.equal(init?.body, undefined);
-        return Response.json({ token: 'short-lived-test-only', secret: 'ignored' });
-      }
-      const body = JSON.parse(String(init?.body));
-      assert.deepEqual(Object.keys(body).sort(), ['language_code', 'model_id', 'text', 'voice_settings']);
-      assert.equal(body.text, 'Opa!');
-      assert.equal(body.language_code, 'pt');
-      return new Response(new Uint8Array([1, 2]), { headers: { 'Content-Type': 'audio/pcm' } });
-    },
-  });
-  const signal = new AbortController().signal;
-  assert.equal(await provider.listen(signal), 'short-lived-test-only');
-  assert.equal((await new Response(await provider.speak('Opa!', signal)).arrayBuffer()).byteLength, 2);
-  assert.deepEqual(paths, [
-    '/v1/single-use-token/realtime_scribe',
-    '/v1/text-to-speech/voicefixturevoice001/stream',
-  ]);
-  await assert.rejects(provider.speak('x'.repeat(461), signal), Failure);
-  for (const status of [429, 502]) {
-    const down = eleven({
-      apiKey: 'test',
-      voiceId: 'voicefixturevoice001',
-      fetcher: async () => new Response('never display this', { status }),
-    });
-    await assert.rejects(down.listen(signal), { reason: status === 429 ? 'quota' : 'unavailable' });
-  }
-  const oversized = eleven({
-    apiKey: 'test',
-    voiceId: 'voicefixturevoice001',
-    fetcher: async () =>
-      new Response(new Uint8Array(24000 * 90 + 1), { headers: { 'content-type': 'audio/pcm' } }),
-  });
-  await assert.rejects(new Response(await oversized.speak('Oi', signal)).arrayBuffer(), /speech limit/);
 });
 Deno.test(
   'O classificador nunca recebe diretório, títulos ou números e não executa uma ferramenta sugerida',
@@ -426,85 +355,58 @@ Deno.test('Semana civil • segunda a domingo, fim exclusivo e virada de ano', (
   assert.throws(() => projectWeek({ count: 2, rows: [rows[0], rows[0]] }, q));
 });
 
-Deno.test('Só o perfil aprovado e ouvido em pt-BR substitui a voz institucional', () => {
-  const base = 'baselineVoiceUnitTest';
-  const chosen = 'chosenVoiceInUnitTest';
-  const settings: Record<string, string> = {
-    FENASOJA_AI_VOICE_ID: base,
-    FENASOJA_AI_VOICE_PROFILE: 'soltis',
-    FENASOJA_AI_CUSTOM_VOICE_ID: chosen,
+Deno.test('A recepção é só escrita mesmo com permissão antiga e um compromisso privado', async () => {
+  const f = apiFixture();
+  const lease = crypto.randomUUID();
+  const original = f.api.rpc;
+  f.api.rpc = async (name, args) => {
+    if (name === 'fenasoja_ai_daily')
+      return {
+        ok: true,
+        lease,
+        persona: 'fernanda',
+        external: true,
+        first: true,
+        date: '2026-12-13',
+        recent: [],
+        lastPresented: null,
+      };
+    if (name === 'fenasoja_ai_daily_agenda')
+      return [
+        {
+          id: orgId,
+          unit: null,
+          date: '2026-12-14',
+          start: '09:30',
+          title,
+          place: 'Local sigiloso',
+          commissions: [],
+          change: null,
+        },
+      ];
+    return original(name, args);
   };
-  const profile = () => voiceProfile((key) => settings[key] ?? '');
-  assert.equal(profile().voiceId, base);
-  settings.FENASOJA_AI_VOICE_CONSENT = 'approved';
-  assert.equal(profile().voiceId, base);
-  settings.FENASOJA_AI_VOICE_PT_BR_VERIFIED_ID = chosen;
-  assert.equal(profile().voiceId, chosen);
-  assert.equal(profile().soltis, true);
-  settings.FENASOJA_AI_VOICE_PROFILE = 'institutional';
-  assert.equal(profile().soltis, false);
-  assert.equal(profile().stability, 0.5);
-  settings.FENASOJA_AI_CUSTOM_VOICE_ID = 'anotherValidVoiceInTest';
-  assert.equal(profile().voiceId, base);
-  settings.FENASOJA_AI_CUSTOM_VOICE_ID = chosen;
-  settings.FENASOJA_AI_VOICE_CONSENT = 'revoked';
-  assert.equal(profile().stability, 0.52);
-  assert.equal(profile().voiceId, base);
+  const daily = async (step: string, context?: string) =>
+    responseSchema.parse(await (await f.send({ kind: 'daily', step }, context)).json());
+  const reserve = await daily('prepare');
+  assert.ok(!('ticket' in reserve));
+  const card = await daily('consume', reserve.context);
+  assert.ok(card.card?.type === 'daily' && card.card.coffee);
+  assert.match(card.card.body, /café/);
+  assert.equal(card.card.sections[0].title, title);
+  assert.doesNotMatch(
+    JSON.stringify(card),
+    /"voice"|"ticket"|"spokenText"|"localReading"|"spokenIntro"|"voiceLabel"/,
+  );
+  assert.doesNotMatch(JSON.stringify(f.metrics), /sigiloso|09:30/);
+  const stale = await (
+    await f.send({ kind: 'daily', step: 'summary' }, undefined, undefined, undefined, 1)
+  ).json();
+  assert.equal(stale.voice, false);
+  assert.equal(stale.card.type, 'daily');
+  assert.equal(stale.card.spokenIntro, stale.spokenText);
+  assert.doesNotMatch(stale.localReading, /sigiloso|09:30|café/);
+  f.service.flags.daily = false;
+  assert.equal((await daily('prepare')).status, 'expired');
+  assert.equal((await f.send(say('ajuda'))).status, 200);
 });
-
-Deno.test(
-  'O provedor recebe apenas a introdução aprovada. Revogação invalida a fala antes da síntese',
-  async () => {
-    const f = apiFixture();
-    const lease = crypto.randomUUID();
-    const original = f.api.rpc;
-    f.api.rpc = async (name, args) => {
-      if (name === 'fenasoja_ai_daily')
-        return {
-          ok: true,
-          lease,
-          persona: 'fernanda',
-          external: true,
-          first: true,
-          date: '2026-12-13',
-          recent: [],
-          lastPresented: null,
-        };
-      if (name === 'fenasoja_ai_daily_agenda')
-        return [
-          {
-            id: orgId,
-            unit: null,
-            date: '2026-12-14',
-            start: '09:30',
-            title,
-            place: 'Local sigiloso',
-            commissions: [],
-            change: null,
-          },
-        ];
-      return original(name, args);
-    };
-    const daily = async (step: string, context?: string) =>
-      responseSchema.parse(await (await f.send({ kind: 'daily', step }, context)).json());
-    const reserve = await daily('prepare');
-    assert.equal(reserve.ticket, undefined);
-    const card = await daily('consume', reserve.context);
-    assert.ok(card.card?.type === 'daily' && card.card.coffee && card.ticket);
-    assert.ok(card.localReading?.includes(title));
-    const request = { kind: 'speak', ticket: card.ticket };
-    const spoken = await f.send(request, card.context, card.turnId);
-    assert.equal(spoken.status, 200);
-    await spoken.arrayBuffer();
-    assert.deepEqual(f.updates, [card.card.spokenIntro]);
-    assert.match(f.updates[0], /café/);
-    assert.ok(!f.updates[0].includes(title));
-    assert.doesNotMatch(JSON.stringify([f.metrics, f.updates]), /sigiloso|09:30/);
-    f.service.voiceRevision = 'revoked';
-    assert.equal((await f.send(request, card.context, card.turnId)).status, 409);
-    assert.equal(f.updates.length, 1);
-    f.service.flags.daily = false;
-    assert.equal((await daily('prepare')).status, 'expired');
-    assert.equal((await f.send(say('ajuda'))).status, 200);
-  },
-);

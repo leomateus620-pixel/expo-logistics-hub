@@ -177,7 +177,6 @@
   display: none;
 }
 .fa-shell .fa-primary,
-.fa-shell .fa-mic,
 .fa-shell .fa-send:not(:disabled) {
   background: var(--fa-accent);
   color: var(--fa-on-accent);
@@ -194,7 +193,6 @@
   color: var(--fa-accent);
 }
 .fa-shell .fa-primary:hover:not(:disabled),
-.fa-shell .fa-mic:hover:not(:disabled),
 .fa-shell .fa-send:hover:not(:disabled) {
   background: color-mix(in oklch, var(--fa-accent) 90%, black);
   color: var(--fa-on-accent);
@@ -496,9 +494,6 @@
   flex: none;
 }
 .fa-daily-tools {
-  flex-wrap: wrap;
-  column-gap: 2px;
-  row-gap: 0;
   color: var(--fa-accent);
   margin-block: 5px 0;
   justify-content: space-between;
@@ -506,25 +501,6 @@
 .fa-shell[data-mode='welcome'] .fa-daily-tools {
   padding: 0 calc(var(--fa-inset) - 5px) 7px;
   flex-shrink: 0;
-}
-.fa-daily-tools:empty {
-  display: none;
-}
-.fa-shell .fa-daily-tools .fa-action {
-  min-width: 44px;
-  padding-inline: 5px;
-}
-@media (max-width: 390px) {
-  .fa-shell .fa-daily-tools .fa-action {
-    gap: 4px;
-    padding-inline: 3px;
-  }
-}
-@media (max-width: 355px) {
-  .fa-shell .fa-daily-tools .fa-action:first-child svg,
-  .fa-shell .fa-daily-tools .fa-action:nth-child(3) svg {
-    display: none;
-  }
 }
 @media (max-height: 380px) {
   .fa-shell[data-mode='welcome'] .fa-daily-tools {
@@ -785,28 +761,11 @@
   background: var(--fa-accent);
   border-radius: 50%;
 }
-.fa-shell[data-phase='speaking'] .fa-state i {
-  background: var(--fa-gold);
-  box-shadow: 0 0 0 3px #f2b84725;
-}
-.fa-shell[data-phase='listening'] .fa-state i {
-  background: var(--fa-aqua);
-}
 .fa-shell:is([data-phase='loading'], [data-phase='thinking']) .fa-state svg {
   animation: fa-spin 1.2s linear infinite;
 }
 .fa-state {
   position: relative;
-}
-.fa-shell .fa-replay {
-  position: absolute;
-  left: calc(100% + 3px);
-  top: calc(50% - 22px);
-  color: var(--fa-accent);
-}
-.fa-replay svg {
-  width: 15px;
-  height: 15px;
 }
 .fa-response {
   padding: 8px 24px 24px;
@@ -1444,9 +1403,7 @@
   background: linear-gradient(transparent, var(--fa-paper));
 }
 .fa-shell .fa-composer,
-.fa-input,
-.fa-listening,
-.fa-dictation {
+.fa-input {
   display: flex;
   align-items: center;
 }
@@ -1487,30 +1444,10 @@
 .fa-send {
   align-self: flex-end;
 }
-.fa-shell .fa-mic {
-  width: 54px;
-  height: 54px;
-}
-.fa-mic svg {
-  width: 23px;
-  height: 23px;
-}
-.fa-hold {
-  touch-action: none;
-  -webkit-touch-callout: none;
-  user-select: none;
-}
-.fa-shell .fa-hold[aria-pressed='true'] {
-  background: var(--fa-ink);
-  color: var(--fa-paper);
-}
 .fa-shell .fa-edit input,
 .fa-shell .fa-input textarea {
   text-transform: none;
   letter-spacing: normal;
-}
-.fa-mic[aria-pressed='true'] {
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--fa-aqua) 26%, transparent);
 }
 .fa-shell .fa-stop {
   background: var(--fa-soft);
@@ -1520,40 +1457,6 @@
   width: 24px;
   height: 24px;
 }
-.fa-shell .fa-dictation {
-  width: 100%;
-  min-height: 44px;
-  padding: 8px 12px;
-  gap: 6px;
-  margin-bottom: 8px;
-  border-radius: 12px;
-  text-align: left;
-  background: var(--fa-soft);
-  font-size: 13px;
-}
-.fa-dictation span {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-}
-.fa-listening {
-  justify-content: space-between;
-  font-size: 12px;
-  color: var(--fa-accent);
-  padding-inline: 7px;
-  font-weight: 560;
-}
-.fa-listening span::before {
-  display: inline-block;
-  content: '';
-  margin-right: 8px;
-  border-radius: 50%;
-  background: var(--fa-aqua);
-  height: 8px;
-  width: 8px;
-}
-.fa-listening button,
 .fa-notice button {
   min-height: 44px;
   text-decoration: underline;
@@ -1569,7 +1472,6 @@
   margin-block: -5px 5px;
 }
 /* Settings, history and the optional form are pages of the same conversation. */
-.fa-consent,
 .fa-options,
 .fa-history,
 .fa-edit {
@@ -1584,15 +1486,11 @@
 .fa-response h2 {
   justify-content: center;
 }
-.fa-history p,
-.fa-consent p {
+.fa-history p {
   margin: 12px auto;
   line-height: 1.55;
   color: var(--fa-muted);
   font-size: 14px;
-}
-.fa-consent .fa-actions {
-  margin-top: 21px;
 }
 .fa-history button {
   gap: 15px;
@@ -1652,20 +1550,6 @@
 }
 .fa-toggle input:checked::after {
   transform: translateX(18px);
-}
-.fa-speed {
-  display: block;
-  padding: 14px 0;
-  font-size: 14px;
-}
-.fa-speed span {
-  display: flex;
-  justify-content: space-between;
-}
-.fa-speed input {
-  width: 100%;
-  accent-color: var(--fa-accent);
-  min-height: 44px;
 }
 .fa-edit {
   display: grid;
@@ -1820,7 +1704,6 @@
   .fa-shell .fa-card {
     padding: 14px 12px 9px;
   }
-  .fa-consent,
   .fa-options,
   .fa-history,
   .fa-edit {
@@ -1873,9 +1756,6 @@
   .fa-shell[data-panel] .fa-footer {
     padding-bottom: 9px;
     padding-top: 4px;
-  }
-  .fa-shell .fa-dictation {
-    max-height: 46px;
   }
   .fa-shell .fa-notice {
     max-height: 50px;
@@ -1935,9 +1815,6 @@
 }
 .fa-scroll {
   scroll-padding: 12px 0 85px;
-}
-.fa-shell .fa-tool.fa-replay {
-  border-radius: 100%;
 }
 @media (max-width: 395px) {
   .fa-shell .fa-decision {

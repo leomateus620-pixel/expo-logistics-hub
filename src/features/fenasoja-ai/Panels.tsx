@@ -4,9 +4,7 @@ import {
   Check,
   CalendarCheck2,
   History,
-  Keyboard,
   LockKeyhole,
-  Mic,
   Plus,
   SlidersHorizontal,
   Sunrise,
@@ -22,29 +20,6 @@ import type { Draft } from './transport';
 export function PreferencesPanel({ c }: { c: Conversation }) {
   const { options: o, modify } = c;
   const rows: [string, string, boolean, (next: boolean) => void, boolean?][] = [
-    ['Entrar em silêncio', 'Receber a saudação só na tela.', o.silent, (silent) => modify({ silent })],
-    ['Somente texto', 'Desliga a leitura e o microfone.', o.textOnly, (textOnly) => modify({ textOnly })],
-    [
-      'Saudação falada',
-      'Ouvir a assistente ao chegar no Portal.',
-      o.greeting,
-      (greeting) => modify({ greeting }),
-      o.silent || o.textOnly,
-    ],
-    [
-      'Conversa automática',
-      'Ao tocar em “Conversar por voz”, inicia a escuta sem repetir a confirmação. O áudio vai para a ElevenLabs.',
-      o.handsFree,
-      (handsFree) => modify({ handsFree }),
-      o.silent || o.textOnly,
-    ],
-    [
-      'Leitura de dados privados',
-      'Os valores e nomes são lidos no dispositivo só nesta sessão.',
-      c.privateRead,
-      c.privateToggle,
-      o.textOnly,
-    ],
     [
       'Tom neutro',
       'Receber uma saudação cordial, sem brincadeiras.',
@@ -53,7 +28,7 @@ export function PreferencesPanel({ c }: { c: Conversation }) {
     ],
     [
       'Tom regional',
-      'Um pouco mais de sotaque e expressões gaúchas na saudação.',
+      'Usar expressões gaúchas na saudação.',
       o.regional,
       (regional) => modify({ regional }),
       o.neutral,
@@ -63,7 +38,7 @@ export function PreferencesPanel({ c }: { c: Conversation }) {
     <div className="fa-options">
       <h2>
         <SlidersHorizontal aria-hidden size={20} />
-        Preferências
+        Preferências de linguagem
       </h2>
       {rows.map(([title, help, checked, change, disabled]) => (
         <label className="fa-toggle" key={title}>
@@ -81,53 +56,7 @@ export function PreferencesPanel({ c }: { c: Conversation }) {
           />
         </label>
       ))}
-      <label className="fa-speed">
-        <span>
-          Velocidade da fala <output>{o.speed.toLocaleString('pt-BR')}×</output>
-        </span>
-        <input
-          type="range"
-          min={0.75}
-          max={1.35}
-          step={0.05}
-          value={o.speed}
-          disabled={o.textOnly}
-          onChange={(e) => modify({ speed: e.currentTarget.valueAsNumber })}
-        />
-      </label>
-      <small>
-        Estas preferências ficam neste navegador. A conversa e o áudio não são salvos no histórico do Portal.
-      </small>
-    </div>
-  );
-}
-export function ConsentPanel({ c }: { c: Conversation }) {
-  return (
-    <div className="fa-consent">
-      <h2>
-        <Mic size={21} aria-hidden />
-        Conversar por voz
-      </h2>
-      <p>
-        Enquanto o microfone estiver ligado, a ElevenLabs recebe tua fala para transcrição. Evita dizer senhas
-        ou informações confidenciais.
-      </p>
-      <p>
-        A Fenasoja AI envia a frase final quando tu termina de falar. Para corrigir, toca na transcrição
-        enquanto ela aparece.
-      </p>
-      <p>Minimizar a assistente pausa a escuta. Tu também pode desligar o microfone a qualquer momento.</p>
-      <div className="fa-actions">
-        <ActionButton icon={Mic} className="fa-primary" disabled={c.meeting} onClick={() => c.consent()}>
-          Ativar microfone
-        </ActionButton>
-        <ActionButton icon={Keyboard} onClick={c.type}>
-          Digitar
-        </ActionButton>
-      </div>
-      <ActionButton className="fa-plain" icon={Mic} disabled={c.meeting} onClick={() => c.consent(true)}>
-        Segurar para falar
-      </ActionButton>
+      <small role="status">{c.preferenceNotice || 'Estas preferências ficam neste navegador.'}</small>
     </div>
   );
 }
