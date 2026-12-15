@@ -184,6 +184,9 @@ export async function callCalendarJson<T = unknown>(
   const response = await callCalendar(accessToken, path, init);
   const text = await response.text();
   if (!response.ok) {
+    if (response.status === 403 && /rateLimitExceeded|userRateLimitExceeded|quotaExceeded/i.test(text)) {
+      throw new Error("google_api:429:rate_limited");
+    }
     throw new Error(`google_api:${response.status}:${safeProviderError(response.status)}`);
   }
   if (!text) return {} as T;
@@ -368,8 +371,11 @@ export async function deleteGoogleEvent(
     `/calendars/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(googleEventId)}`,
     { method: "DELETE" },
   );
-  await response.text();
+  const text = await response.text();
   if (!response.ok && response.status !== 404 && response.status !== 410) {
+    if (response.status === 403 && /rateLimitExceeded|userRateLimitExceeded|quotaExceeded/i.test(text)) {
+      throw new Error("google_api:429:rate_limited");
+    }
     throw new Error(`google_api:${response.status}:delete_failed`);
   }
 }
