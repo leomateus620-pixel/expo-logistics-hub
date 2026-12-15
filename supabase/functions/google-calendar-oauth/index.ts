@@ -161,7 +161,7 @@ Deno.serve(async (req) => {
         .maybeSingle();
 
       const { data: syncPreference } = await db.from("google_calendar_sync_preferences")
-        .select("sync_scope")
+        .select("sync_scope, sync_agenda")
         .eq("user_id", user.id).eq("org_id", orgId)
         .maybeSingle();
 
@@ -191,6 +191,7 @@ Deno.serve(async (req) => {
         secondary_calendar_id: existing?.secondary_calendar_id ?? null,
         scopes_granted: [...GOOGLE_SCOPES],
         sync_scope: syncPreference?.sync_scope === "mine" ? "mine" : "all",
+        sync_agenda: syncPreference?.sync_agenda !== false,
       }, { onConflict: "user_id" });
       assertDb(startingError, "connection_start_update_failed");
 

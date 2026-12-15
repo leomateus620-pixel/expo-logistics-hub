@@ -165,7 +165,7 @@ async function completeTask(supabase: ReturnType<typeof db>, task: SyncTask) {
 
 async function processTask(supabase: ReturnType<typeof db>, task: SyncTask) {
   const { data: connection, error: connectionError } = await supabase.from("google_calendar_connections")
-    .select("user_id, org_id, status, secondary_calendar_id, connection_generation, oauth_provider")
+    .select("user_id, org_id, status, secondary_calendar_id, connection_generation, oauth_provider, sync_agenda")
     .eq("user_id", task.user_id).eq("org_id", task.org_id).maybeSingle();
   if (connectionError) throw new Error("connection_lookup_failed");
 
@@ -206,12 +206,12 @@ async function processTask(supabase: ReturnType<typeof db>, task: SyncTask) {
   const existing = mapping as EventMapping | null;
 
   try {
-    if (task.operation === "delete") {
+    if (task.operation === "delete" || connection.sync_agenda === false) {
       const mappedId = existing?.google_calendar_id === calendarId && !existing.deleted_at
         ? existing.google_event_id : null;
       await deleteAllRemoteCopies(accessToken, calendarId, task.event_id, mappedId);
       await markMappingDeleted(supabase, existing);
-      await completeTask(supabase, task);
+      await completeTask(supabase, task.operation === "delete" ? task : { ...task, operation: "delete" });
       return;
     }
 

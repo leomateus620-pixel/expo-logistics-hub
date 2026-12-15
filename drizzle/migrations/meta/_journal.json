@@ -365,6 +365,13 @@
       "when": 1797319687518,
       "tag": "0051_fenasoja_ai_daily_install",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1797340785468,
+      "tag": "0052_google_calendar_sync_agenda_flag",
+      "breakpoints": true
     }
   ]
 }

@@ -7044,6 +7044,7 @@ export type Database = {
           scopes_granted: string[]
           secondary_calendar_id: string | null
           status: string
+          sync_agenda: boolean
           sync_scope: string
           token_expires_at: string | null
           updated_at: string
@@ -7075,6 +7076,7 @@ export type Database = {
           scopes_granted?: string[]
           secondary_calendar_id?: string | null
           status?: string
+          sync_agenda?: boolean
           sync_scope?: string
           token_expires_at?: string | null
           updated_at?: string
@@ -7105,6 +7107,7 @@ export type Database = {
           scopes_granted?: string[]
           secondary_calendar_id?: string | null
           status?: string
+          sync_agenda?: boolean
           sync_scope?: string
           token_expires_at?: string | null
           updated_at?: string
@@ -7251,6 +7254,7 @@ export type Database = {
           created_at: string
           id: string
           org_id: string
+          sync_agenda: boolean
           sync_scope: string
           updated_at: string
           user_id: string
@@ -7260,6 +7264,7 @@ export type Database = {
           created_at?: string
           id?: string
           org_id: string
+          sync_agenda?: boolean
           sync_scope?: string
           updated_at?: string
           user_id: string
@@ -7268,6 +7273,7 @@ export type Database = {
           created_at?: string
           id?: string
           org_id?: string
+          sync_agenda?: boolean
           sync_scope?: string
           updated_at?: string
           user_id?: string

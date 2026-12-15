@@ -147,14 +147,21 @@ async function prepareInitialBackfill(
   generation: string,
 ): Promise<number> {
   const { data: connectionRow } = await db.from("google_calendar_connections")
-    .select("sync_scope")
+    .select("sync_scope, sync_agenda")
+    .eq("user_id", userId).eq("org_id", orgId)
+    .maybeSingle();
+  const { data: syncPreference } = await db.from("google_calendar_sync_preferences")
+    .select("sync_agenda")
     .eq("user_id", userId).eq("org_id", orgId)
     .maybeSingle();
   const mineScope = connectionRow?.sync_scope === "mine";
+  const syncAgendaEnabled = connectionRow?.sync_agenda !== false && syncPreference?.sync_agenda !== false;
 
-  const fullAccess = mineScope ? false : await hasFullAccess(db, userId, orgId);
+  const fullAccess = !syncAgendaEnabled || mineScope ? false : await hasFullAccess(db, userId, orgId);
   let candidateEventIds: string[] = [];
-  if (mineScope) {
+  if (!syncAgendaEnabled) {
+    candidateEventIds = [];
+  } else if (mineScope) {
     const { data: createdRows, error: createdError } = await db.from("cronograma_eventos")
       .select("id").eq("org_id", orgId).eq("created_by_user_id", userId).not("start_date", "is", null);
     if (createdError) throw new Error("backfill_events_query_failed");
@@ -204,6 +211,7 @@ async function prepareInitialBackfill(
 
   await db.from("google_sync_outbox").update({ status: "cancelled" })
     .eq("user_id", userId).eq("org_id", orgId)
+    .is("venue_event_id", null)
     .in("status", ["queued", "failed", "in_flight", "dead_letter", "reconnect_required"]);
 
   await db.from("google_calendar_connections").update({
@@ -222,7 +230,12 @@ async function prepareInitialBackfill(
       _initial_backfill: true,
     });
   }
-  diagnostic("backfill_queued", { user: shortUserId(userId), orgId, total: eventIds.length, access: mineScope ? "mine" : fullAccess ? "full" : "commission" });
+  diagnostic("backfill_queued", {
+    user: shortUserId(userId),
+    orgId,
+    total: eventIds.length,
+    access: !syncAgendaEnabled ? "disabled" : mineScope ? "mine" : fullAccess ? "full" : "commission",
+  });
   return eventIds.length;
 }
 
