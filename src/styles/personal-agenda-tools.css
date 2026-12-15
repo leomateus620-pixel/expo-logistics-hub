@@ -1,0 +1,116 @@
+.personal-agenda {
+  display: grid;
+  gap: 4px;
+  padding: 4px 0 12px;
+  border-bottom: 1px solid rgb(255 255 255 / 14%);
+  margin-bottom: 6px;
+}
+.personal-agenda > p {
+  padding: 0 10px 4px;
+  color: rgb(255 255 255 / 74%);
+  font:
+    700 10px/1.45 Inter,
+    sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.personal-agenda .cronograma-command-chip {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 9px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 6%);
+  color: white;
+  font:
+    600 13px/1.35 Inter,
+    sans-serif;
+  text-align: left;
+  transform: none;
+}
+.personal-agenda .cronograma-command-chip:is(:hover, [data-state="open"]) {
+  background: rgb(255 255 255 / 13%);
+  border-color: oklch(var(--brand-gold-400) / 0.58);
+}
+.personal-agenda .cronograma-command-chip:focus-visible {
+  outline: 2px solid oklch(var(--brand-gold-400));
+  outline-offset: 2px;
+}
+.personal-agenda .cronograma-command-chip__glyph {
+  background: white;
+  color: oklch(var(--brand-navy-900));
+  flex: none;
+}
+.personal-agenda .cronograma-command-signal {
+  position: static;
+  margin-left: auto;
+  flex: none;
+}
+.personal-agenda [data-signal="offline"] .cronograma-command-signal {
+  background: #b4c3d5;
+  box-shadow: none;
+}
+.personal-agenda__chevron {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.personal-agenda [data-state="open"] .personal-agenda__chevron {
+  transform: rotate(180deg);
+}
+.personal-agenda[data-collapsed] :is(p, .personal-agenda__label) {
+  display: none;
+}
+.personal-agenda[data-collapsed] .cronograma-command-chip {
+  justify-content: center;
+  padding: 4px 2px;
+  gap: 2px;
+}
+.personal-agenda[data-collapsed] .cronograma-command-signal {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+}
+.personal-agenda__panel.cronograma-command-popover {
+  z-index: 90;
+  width: min(22rem, calc(100vw - 24px));
+  max-height: var(--radix-popover-content-available-height);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 16px;
+  padding: 18px;
+  gap: 12px;
+}
+.personal-agenda__panel .cronograma-command-popover__title,
+.personal-agenda__panel .cronograma-command-popover__state {
+  color: oklch(var(--foreground));
+}
+.personal-agenda__panel .cronograma-command-popover__text,
+.personal-agenda__panel .cronograma-command-popover__eyebrow {
+  color: oklch(var(--muted-foreground));
+}
+.personal-agenda__panel .cronograma-command-popover__text {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.personal-agenda__panel
+  :is(.cronograma-command-popover__cta, .cronograma-command-popover__ghost) {
+  min-height: 44px;
+  font-size: 0.875rem;
+  padding: 8px 12px;
+}
+.personal-agenda__panel .cronograma-command-popover__cta {
+  color: oklch(var(--primary-foreground));
+  background: oklch(var(--primary));
+}
+.personal-agenda__panel .cronograma-command-popover__ghost {
+  color: oklch(var(--foreground));
+  border: 1px solid oklch(var(--border));
+}
+.personal-agenda__panel :is(a, button):focus-visible {
+  outline: 2px solid oklch(var(--primary));
+  outline-offset: 2px;
+}

@@ -124,12 +124,12 @@ const IN_PROGRESS_STATUSES: GoogleCalendarBackendStatus[] = [
 const isKnownErrorCode = (value: unknown): value is GoogleCalendarErrorCode =>
   typeof value === 'string' && value in SAFE_ERROR_COPY;
 
-async function getValidatedAccessToken() {
+async function getValidatedAccessToken(expectedUser: string | null) {
   const { data: sessionData } = await supabase.auth.getSession();
   const token = sessionData.session?.access_token;
-  if (!token) throw new GoogleCalendarFlowError('session_expired');
+  if (!token || !expectedUser || sessionData.session?.user.id !== expectedUser) throw new GoogleCalendarFlowError('session_expired');
   const { data: userData, error } = await supabase.auth.getUser();
-  if (error || !userData.user) throw new GoogleCalendarFlowError('session_expired');
+  if (error || userData.user?.id !== expectedUser) throw new GoogleCalendarFlowError('session_expired');
   return token;
 }
 
@@ -146,8 +146,8 @@ async function readFunctionErrorCode(error: unknown): Promise<GoogleCalendarErro
   return 'request_failed';
 }
 
-async function invoke<T>(action: string, body: Record<string, unknown> = {}): Promise<T> {
-  const accessToken = await getValidatedAccessToken();
+async function invoke<T>(userId: string | null, action: string, body: Record<string, unknown> = {}): Promise<T> {
+  const accessToken = await getValidatedAccessToken(userId);
   const { data, error } = await supabase.functions.invoke('google-calendar-oauth', {
     body: { action, ...body },
     headers: { Authorization: `Bearer ${accessToken}` },
@@ -223,8 +223,9 @@ export function useGoogleCalendarConnection() {
 
   const status = useQuery({
     queryKey,
-    queryFn: () => invoke<GoogleStatusResponse>('status', { orgId }),
+    queryFn: () => invoke<GoogleStatusResponse>(userId, 'status', { orgId }),
     enabled: Boolean(userId && orgId),
+    meta: { persist: false },
     retry: (failureCount, error) =>
       !(error instanceof GoogleCalendarFlowError && error.code === 'session_expired') && failureCount < 1,
     refetchInterval: (query) => {
@@ -238,7 +239,7 @@ export function useGoogleCalendarConnection() {
 
   const waitForBackendConfirmation = useCallback(async (activeOrgId: string, attempts = 60) => {
     for (let attempt = 0; attempt < attempts; attempt += 1) {
-      const result = await invoke<GoogleStatusResponse>('status', { orgId: activeOrgId });
+      const result = await invoke<GoogleStatusResponse>(userId, 'status', { orgId: activeOrgId });
       const connection = result.connection;
       if (
         connection
@@ -263,7 +264,7 @@ export function useGoogleCalendarConnection() {
       await delay(attempt < 10 ? 800 : 1500);
     }
     throw new GoogleCalendarFlowError('authorization_not_confirmed');
-  }, []);
+  }, [userId]);
 
   const connect = useMutation({
     mutationFn: async (preOpenedPopup?: Window | null) => {
@@ -280,7 +281,7 @@ export function useGoogleCalendarConnection() {
           const oauth = await invoke<{
             authorization_url?: string;
             attempt_id?: string;
-          }>('start', { orgId });
+          }>(userId, 'start', { orgId });
           if (!oauth.authorization_url || !oauth.attempt_id) {
             throw new GoogleCalendarFlowError('oauth_url_missing');
           }
@@ -311,7 +312,7 @@ export function useGoogleCalendarConnection() {
           const attemptId = activeAttemptRef.current;
           const code = error instanceof GoogleCalendarFlowError ? error.code : 'request_failed';
           if (attemptId && code === 'authorization_cancelled') {
-            await invoke('cancel', { attemptId }).catch(() => undefined);
+            await invoke(userId, 'cancel', { attemptId }).catch(() => undefined);
           }
           throw error;
         } finally {
@@ -358,10 +359,10 @@ export function useGoogleCalendarConnection() {
     popupRef.current?.close();
     popupRef.current = null;
     const attemptId = activeAttemptRef.current;
-    if (attemptId) void invoke('cancel', { attemptId }).catch(() => undefined);
+    if (attemptId) void invoke(userId, 'cancel', { attemptId }).catch(() => undefined);
     setFlowPhase('cancelled');
     setFlowErrorCode('authorization_cancelled');
-  }, []);
+  }, [userId]);
 
   const refreshStatus = useCallback(() => {
     if (refreshPromiseRef.current) return refreshPromiseRef.current;
@@ -377,7 +378,7 @@ export function useGoogleCalendarConnection() {
   const retry = useMutation({
     mutationFn: () => {
       if (!orgId) throw new GoogleCalendarFlowError('no_active_organization');
-      return invoke<{ ok: boolean; retried: number }>('retry', { orgId });
+      return invoke<{ ok: boolean; retried: number }>(userId, 'retry', { orgId });
     },
     onSuccess: (result) => {
       toast({
@@ -398,7 +399,7 @@ export function useGoogleCalendarConnection() {
   const disconnect = useMutation({
     mutationFn: () => {
       if (!orgId) throw new GoogleCalendarFlowError('no_active_organization');
-      return invoke<{ ok: boolean }>('disconnect', { orgId });
+      return invoke<{ ok: boolean }>(userId, 'disconnect', { orgId });
     },
     onSuccess: () => {
       setFlowPhase('disconnected_success');

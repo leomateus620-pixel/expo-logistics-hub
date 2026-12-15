@@ -10,7 +10,7 @@ const STATUS_MESSAGES: Record<string, string> = {
   unsupported: 'Este navegador não suporta avisos no celular.',
   'open-in-new-tab': 'Abra o sistema em uma aba própria (ou pelo app instalado) para ativar os avisos.',
   denied: 'Os avisos foram bloqueados. Libere as notificações nas configurações do navegador.',
-  error: 'Não foi possível ativar os avisos agora.',
+  error: 'Não foi possível confirmar os avisos. Tente novamente.',
 };
 
 export default function PushNotificationsSection() {
@@ -26,8 +26,8 @@ export default function PushNotificationsSection() {
   };
 
   const handleDisable = async () => {
-    await disable();
-    toast.success('Avisos desativados neste aparelho.');
+    if (await disable()) toast.success('Avisos desativados neste aparelho.');
+    else toast.error('Não foi possível desativar os avisos. Tente novamente.');
   };
 
   return (

@@ -16,28 +16,30 @@ export default function PushPermissionPrompt() {
   const { user } = useAuth();
   const { enable, busy, hasDevice, configured } = usePushRegistration();
   const [visible, setVisible] = useState(false);
+  const dismissalKey = `${DISMISS_KEY}:${user?.id}`;
 
   useEffect(() => {
+    setVisible(false);
     if (!user?.id || !configured || hasDevice) return;
     if (typeof window === 'undefined' || !('Notification' in window)) return;
     if (window.top !== window.self) return; // pré-visualização em quadro: o navegador ignora o pedido
     if (Notification.permission !== 'default') return;
-    if (localStorage.getItem(DISMISS_KEY)) return;
+    if (localStorage.getItem(dismissalKey)) return;
 
     const timer = window.setTimeout(() => setVisible(true), 4000);
     return () => window.clearTimeout(timer);
-  }, [user?.id, configured, hasDevice]);
+  }, [user?.id, configured, hasDevice, dismissalKey]);
 
-  if (!visible) return null;
+  if (!visible || !user || hasDevice) return null;
 
   const dismiss = () => {
-    localStorage.setItem(DISMISS_KEY, '1');
+    localStorage.setItem(dismissalKey, '1');
     setVisible(false);
   };
 
   const accept = async () => {
     const result = await enable();
-    localStorage.setItem(DISMISS_KEY, '1');
+    localStorage.setItem(dismissalKey, '1');
     setVisible(false);
     if (result === 'registered') toast.success('Avisos ativados neste aparelho.');
     else toast.error('Não foi possível ativar os avisos. Tente em Configurações.');

@@ -1,3 +1,5 @@
+import { PersonalAgendaTools } from '@/components/commissions/PersonalAgendaTools';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { useEffect } from 'react';
 import { Link, NavLink, useLocation, useMatch } from '@/lib/app-router';
 import { ChevronLeft, Ellipsis, LogOut, Menu } from 'lucide-react';
@@ -19,6 +21,7 @@ interface WorkspaceSidebarProps {
 
 /** Exclusive workspace navigation. The sidebar used by operational/map modules is untouched. */
 export default function CommissionWorkspaceSidebar({ module, menuItems, mobileOpen, onMobileOpen, onMobileClose }: WorkspaceSidebarProps) {
+  const isMobile = useIsMobile();
   const { signOut } = useAuth();
   const location = useLocation();
   const workspace = useMatch('/comissoes/:moduleSlug/*');
@@ -69,13 +72,14 @@ export default function CommissionWorkspaceSidebar({ module, menuItems, mobileOp
     return () => viewport.removeEventListener('change', closeOnDesktop);
   }, [onMobileClose]);
 
-  const contents = (
+  const contents = (mobile: boolean) => (
     <>
       <div className="cw-sidebar__brand">
         <FenasojaBrand compact tone="dark" />
         <p>Comissões e assessorias</p>
       </div>
       <nav className="cw-sidebar__nav" aria-label="Seções da frente">
+        {isMobile === mobile && <PersonalAgendaTools />}
         {[...groups].map(([group, groupItems]) => group ? (
           <div key={group} className="cw-sidebar__group" role="group" aria-label={group}>
             <p aria-hidden="true">{group}</p>
@@ -96,7 +100,7 @@ export default function CommissionWorkspaceSidebar({ module, menuItems, mobileOp
 
   return (
     <>
-      <aside className={cn('cw-sidebar cw-sidebar--desktop', grouped && 'cw-sidebar--grouped')}>{contents}</aside>
+      <aside className={cn('cw-sidebar cw-sidebar--desktop', grouped && 'cw-sidebar--grouped')}>{contents(false)}</aside>
       <Sheet open={mobileOpen} onOpenChange={(open) => open ? onMobileOpen() : onMobileClose()}>
         {grouped ? (
           <nav className="cw-soja-quick-nav" aria-label="Atalhos da Soja Store">
@@ -118,7 +122,7 @@ export default function CommissionWorkspaceSidebar({ module, menuItems, mobileOp
         <SheetContent side="left" className={cn('cw-sidebar cw-sidebar--mobile', grouped && 'cw-sidebar--grouped')} overlayClassName="cw-sidebar-overlay" closeLabel="Fechar menu">
           <SheetTitle className="sr-only">Navegação da frente</SheetTitle>
           <SheetDescription className="cw-sidebar__context">{module.name}</SheetDescription>
-          {contents}
+          {contents(true)}
         </SheetContent>
       </Sheet>
     </>

@@ -1,5 +1,5 @@
 import { memo, useMemo, useState } from 'react';
-import { ExternalLink, Loader2, RefreshCw, Unlink } from 'lucide-react';
+import { ChevronDown, ExternalLink, Loader2, RefreshCw, Unlink } from 'lucide-react';
 import googleCalendarIcon from '@/assets/google-calendar.svg';
 import {
   AlertDialog,
@@ -22,7 +22,7 @@ const GOOGLE_CALENDAR_URL = 'https://calendar.google.com/calendar/u/0/r';
 const GOOGLE_OAUTH_POPUP_FEATURES = 'width=540,height=720,resizable=yes,scrollbars=yes';
 
 /** Compact Google Calendar status control living inside the executive command bar. */
-export const CronogramaGoogleStatusButton = memo(function CronogramaGoogleStatusButton() {
+export const CronogramaGoogleStatusButton = memo(function CronogramaGoogleStatusButton({ personal = false }: { personal?: boolean }) {
   const {
     connection,
     pending,
@@ -105,12 +105,14 @@ export const CronogramaGoogleStatusButton = memo(function CronogramaGoogleStatus
             <span className="cronograma-command-chip__glyph" aria-hidden="true">
               <img src={googleCalendarIcon} alt="" width="18" height="18" />
             </span>
-            <span className="lg:hidden">Google Agenda</span>
+            <span className={personal ? 'personal-agenda__label' : 'lg:hidden'}>Google Agenda</span>
             <span className="cronograma-command-signal" aria-hidden="true" />
+            {personal && <ChevronDown className="personal-agenda__chevron" aria-hidden="true" />}
           </button>
         </PopoverTrigger>
 
-        <PopoverContent align="end" sideOffset={10} className="cronograma-command-popover">
+        <PopoverContent align={personal ? 'start' : 'end'} sideOffset={8} collisionPadding={12}
+          className={personal ? 'cronograma-command-popover personal-agenda__panel' : 'cronograma-command-popover'}>
           <header className="cronograma-command-popover__head">
             <img src={googleCalendarIcon} alt="" width="22" height="22" aria-hidden="true" />
             <div className="min-w-0">
@@ -125,7 +127,11 @@ export const CronogramaGoogleStatusButton = memo(function CronogramaGoogleStatus
           </p>
 
           {state.description && (
-            <p className="cronograma-command-popover__text">{state.description}</p>
+            <p className="cronograma-command-popover__text">
+              {personal && state.id === 'disconnected'
+                ? 'Escolha sua conta Google e autorize o acesso. A agenda FENASOJA reúne os eventos vinculados a você, em todas as suas comissões.'
+                : state.description}
+            </p>
           )}
 
           <div className="cronograma-command-popover__actions">
