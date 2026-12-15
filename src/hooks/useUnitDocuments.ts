@@ -72,7 +72,7 @@ export function useUnitDocuments(
   const eventTitles = options.eventTitles ?? {};
   const eventIds = Object.keys(eventTitles);
   const eventKey = eventIds.join('|');
-  const enabled = Boolean(commissionId && orgId);
+  const enabled = Boolean(commissionId && orgId && user);
 
   const listQuery = useQuery({
     queryKey: ['unit-documents', orgId, user?.id, commissionId, eventKey],
@@ -80,6 +80,7 @@ export function useUnitDocuments(
     enabled,
     staleTime: 30_000,
     queryFn: async (): Promise<UnitDocumentRecord[]> => {
+      if (!commissionId || !orgId || !user) return [];
       const unitPromise = supabase
         .from('cronograma_unidade_anexos')
         .select('*')
