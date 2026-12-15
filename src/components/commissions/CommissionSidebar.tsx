@@ -1,3 +1,4 @@
+import { PersonalAgendaTools } from '@/components/commissions/PersonalAgendaTools';
 import { WorkersLauncherSlot } from '@/components/WorkersLauncherSlot';
 import { useEffect, useRef } from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -155,7 +156,7 @@ export default function CommissionSidebar({ module, menuItems, mobileOpen, onMob
     );
   }
 
-  const nav = (
+  const nav = (mobile: boolean) => (
     <aside
       className="commission-sidebar flex h-full w-[288px] flex-col overflow-hidden border-r border-sidebar-border bg-sidebar text-sidebar-foreground"
       data-commission={module.slug}
@@ -197,6 +198,7 @@ export default function CommissionSidebar({ module, menuItems, mobileOpen, onMob
       </div>
 
       <nav className="premium-sidebar-scrollbar flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label={`Menu ${module.name}`}>
+        {isMobile === mobile && <PersonalAgendaTools />}
         {module.slug === 'gastronomia' ? <>
           {items.filter(item => item.path === 'dashboard').map(renderItem)}
           {gastroMenuGroups.map(group => {
@@ -261,7 +263,7 @@ export default function CommissionSidebar({ module, menuItems, mobileOpen, onMob
         <Menu className="h-5 w-5" aria-hidden="true" />
       </button>
 
-      <div className="fixed inset-y-0 left-0 z-40 hidden md:block">{nav}</div>
+      <div className="fixed inset-y-0 left-0 z-40 hidden md:block">{nav(false)}</div>
 
       {mobileOpen && (
         <div
@@ -279,7 +281,7 @@ export default function CommissionSidebar({ module, menuItems, mobileOpen, onMob
           aria-label={`Navegação da comissão ${module.name}`}
           className="fixed inset-y-0 left-0 z-50 md:hidden"
         >
-          {nav}
+          {nav(true)}
         </div>
       )}
     </>

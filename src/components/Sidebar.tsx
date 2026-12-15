@@ -1,3 +1,6 @@
+import { getCommissionModule } from '@/modules/commissions/commissionRegistry';
+import { useModuleAccess } from '@/hooks/useModuleAccess';
+import { PersonalAgendaTools } from '@/components/commissions/PersonalAgendaTools';
 import { NavLink as RouterNavLink } from '@/lib/app-router';
 import {
   LayoutDashboard, Car, Zap, MapPin, CalendarDays, CheckSquare, Users, Hotel, Bike,
@@ -18,6 +21,11 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useLogisticsCycle } from '@/contexts/LogisticsCycleProvider';
 
 /* ── Menu groups with required capability ── */
+const institutional = [
+  { to: '/comissoes/logistica/agenda', icon: CalendarDays, label: 'Agenda institucional', cap: 'logistica_access' },
+  { to: '/comissoes/logistica-hotelaria-e-turismo/equipe', icon: Users, label: 'Equipe de voluntários', cap: 'logistica_access' },
+];
+
 const operacao = [
   { to: '/', icon: LayoutDashboard, label: 'Dashboard', cap: 'full_access' },
   { to: '/transports', icon: MapPin, label: 'Transportes', cap: 'full_access' },
@@ -45,6 +53,7 @@ const sistema = [
 ];
 
 const allGroups = [
+  { title: 'Comissão', links: institutional },
   { title: 'Operação', links: operacao },
   { title: 'Recursos', links: recursos },
   { title: 'Sistema', links: sistema },
@@ -73,6 +82,7 @@ function SidebarBadge({ count }: { count: number }) {
 
 export default function Sidebar({ collapsed, onToggle, isMobile, mobileOpen, onMobileClose }: SidebarProps) {
   const { signOut } = useAuth();
+  const { canAccess: canOpenLogistics } = useModuleAccess(getCommissionModule('logistica'));
   const { hasFullAccess, capSet, isLoading: capsLoading } = useCapabilities();
   const { transports } = useTransports();
   const { events } = useEvents();
@@ -87,10 +97,12 @@ export default function Sidebar({ collapsed, onToggle, isMobile, mobileOpen, onM
     return allGroups
       .map(group => ({
         ...group,
-        links: group.links.filter(link => hasFullAccess || capSet.has(link.cap)),
+        links: group.links.filter(link => link.cap === 'logistica_access'
+          ? canOpenLogistics
+          : hasFullAccess || capSet.has(link.cap)),
       }))
       .filter(group => group.links.length > 0);
-  }, [hasFullAccess, capSet, capsLoading]);
+  }, [hasFullAccess, capSet, capsLoading, canOpenLogistics]);
 
   const badges = useMemo(() => {
     const activeTransports = (transports as StatusRecord[]).filter((t) => t.status === 'em_andamento').length;
@@ -128,6 +140,7 @@ export default function Sidebar({ collapsed, onToggle, isMobile, mobileOpen, onM
   /* ── Shared nav renderer ── */
   const renderNav = (mobile: boolean) => (
     <nav className="flex-1 px-2 pt-1 overflow-y-auto" role="navigation" aria-label="Menu principal">
+      <PersonalAgendaTools collapsed={collapsed} />
       {capsLoading && (
         <div className="space-y-2 p-3">
           {Array.from({ length: 6 }).map((_, i) => (
@@ -153,6 +166,8 @@ export default function Sidebar({ collapsed, onToggle, isMobile, mobileOpen, onM
                 to={to}
                 end={to === '/'}
                 onClick={mobile ? onMobileClose : undefined}
+                title={collapsed ? label : undefined}
+                aria-label={collapsed ? label : undefined}
                 className={({ isActive }) =>
                   cn(
                     'sidebar-nav-item premium-nav-link relative flex items-center gap-3 rounded-lg text-sm font-medium transition-all duration-200 focus-ring',
