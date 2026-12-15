@@ -15113,6 +15113,27 @@ export type Database = {
         Args: { _day: string; _kind: string; _org: string }
         Returns: Json
       }
+      fenasoja_ai_daily: {
+        Args: {
+          _attempt?: string
+          _lease?: string
+          _mode: string
+          _org: string
+          _theme?: string
+          _variant?: number
+        }
+        Returns: Json
+      }
+      fenasoja_ai_daily_agenda: {
+        Args: { _org: string; _since: string }
+        Returns: Json
+      }
+      fenasoja_ai_daily_month: { Args: { _org: string }; Returns: Json }
+      fenasoja_ai_daily_sales: { Args: { _org: string }; Returns: Json }
+      fenasoja_ai_daily_tasks: {
+        Args: { _commission: string; _org: string }
+        Returns: Json
+      }
       fenasoja_ai_event: {
         Args: {
           _input: Json
