@@ -3,6 +3,7 @@ import { weekStart, weekLabel, projectWeek } from '../_shared/fenasoja-ai/week.t
 import { authenticate } from './session.ts';
 import { createHandler, type Services } from '../_shared/fenasoja-ai/handler.ts';
 import { eleven, interpreter } from '../_shared/fenasoja-ai/providers.ts';
+import { voiceProfile } from '../_shared/fenasoja-ai/voice-profile.ts';
 import { registry } from '../_shared/fenasoja-ai/registry.ts';
 import { responseSchema } from '../_shared/fenasoja-ai/contract.ts';
 import { Failure, type Session } from '../_shared/fenasoja-ai/domain.ts';
@@ -192,8 +193,12 @@ Deno.test(
 );
 Deno.test('A síntese só reproduz a frase do servidor na identidade, sessão e turno originais', async () => {
   const f = apiFixture();
-  const hello = responseSchema.parse(await (await f.send({ kind: 'hello' })).json());
-  assert.match(hello.spokenText, /Leonardo!/);
+  const legacy = responseSchema.parse(await (await f.send({ kind: 'hello' })).json());
+  assert.equal(legacy.voice, false);
+  assert.equal(legacy.ticket, undefined);
+  assert.equal(f.calls.includes('fenasoja_ai_daily'), false);
+  const hello = responseSchema.parse(await (await f.send(say('ajuda'))).json());
+  assert.ok(hello.ticket);
   const command = { kind: 'speak', ticket: hello.ticket };
   assert.equal((await f.send(command, hello.context)).status, 409);
   assert.equal((await f.send(command, undefined, hello.turnId)).status, 409);
@@ -420,3 +425,86 @@ Deno.test('Semana civil • segunda a domingo, fim exclusivo e virada de ano', (
   assert.throws(() => projectWeek({ count: rows.length + 1, rows }, q));
   assert.throws(() => projectWeek({ count: 2, rows: [rows[0], rows[0]] }, q));
 });
+
+Deno.test('Só o perfil aprovado e ouvido em pt-BR substitui a voz institucional', () => {
+  const base = 'baselineVoiceUnitTest';
+  const chosen = 'chosenVoiceInUnitTest';
+  const settings: Record<string, string> = {
+    FENASOJA_AI_VOICE_ID: base,
+    FENASOJA_AI_VOICE_PROFILE: 'soltis',
+    FENASOJA_AI_CUSTOM_VOICE_ID: chosen,
+  };
+  const profile = () => voiceProfile((key) => settings[key] ?? '');
+  assert.equal(profile().voiceId, base);
+  settings.FENASOJA_AI_VOICE_CONSENT = 'approved';
+  assert.equal(profile().voiceId, base);
+  settings.FENASOJA_AI_VOICE_PT_BR_VERIFIED_ID = chosen;
+  assert.equal(profile().voiceId, chosen);
+  assert.equal(profile().soltis, true);
+  settings.FENASOJA_AI_VOICE_PROFILE = 'institutional';
+  assert.equal(profile().soltis, false);
+  assert.equal(profile().stability, 0.5);
+  settings.FENASOJA_AI_CUSTOM_VOICE_ID = 'anotherValidVoiceInTest';
+  assert.equal(profile().voiceId, base);
+  settings.FENASOJA_AI_CUSTOM_VOICE_ID = chosen;
+  settings.FENASOJA_AI_VOICE_CONSENT = 'revoked';
+  assert.equal(profile().stability, 0.52);
+  assert.equal(profile().voiceId, base);
+});
+
+Deno.test(
+  'O provedor recebe apenas a introdução aprovada. Revogação invalida a fala antes da síntese',
+  async () => {
+    const f = apiFixture();
+    const lease = crypto.randomUUID();
+    const original = f.api.rpc;
+    f.api.rpc = async (name, args) => {
+      if (name === 'fenasoja_ai_daily')
+        return {
+          ok: true,
+          lease,
+          persona: 'fernanda',
+          external: true,
+          first: true,
+          date: '2026-12-13',
+          recent: [],
+          lastPresented: null,
+        };
+      if (name === 'fenasoja_ai_daily_agenda')
+        return [
+          {
+            id: orgId,
+            unit: null,
+            date: '2026-12-14',
+            start: '09:30',
+            title,
+            place: 'Local sigiloso',
+            commissions: [],
+            change: null,
+          },
+        ];
+      return original(name, args);
+    };
+    const daily = async (step: string, context?: string) =>
+      responseSchema.parse(await (await f.send({ kind: 'daily', step }, context)).json());
+    const reserve = await daily('prepare');
+    assert.equal(reserve.ticket, undefined);
+    const card = await daily('consume', reserve.context);
+    assert.ok(card.card?.type === 'daily' && card.card.coffee && card.ticket);
+    assert.ok(card.localReading?.includes(title));
+    const request = { kind: 'speak', ticket: card.ticket };
+    const spoken = await f.send(request, card.context, card.turnId);
+    assert.equal(spoken.status, 200);
+    await spoken.arrayBuffer();
+    assert.deepEqual(f.updates, [card.card.spokenIntro]);
+    assert.match(f.updates[0], /café/);
+    assert.ok(!f.updates[0].includes(title));
+    assert.doesNotMatch(JSON.stringify([f.metrics, f.updates]), /sigiloso|09:30/);
+    f.service.voiceRevision = 'revoked';
+    assert.equal((await f.send(request, card.context, card.turnId)).status, 409);
+    assert.equal(f.updates.length, 1);
+    f.service.flags.daily = false;
+    assert.equal((await daily('prepare')).status, 'expired');
+    assert.equal((await f.send(say('ajuda'))).status, 200);
+  },
+);

@@ -6,6 +6,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import assert from 'node:assert/strict';
 import { startDb } from './local-db.mjs';
+import { measureDailyEdge, verifyDelivery, verifyDailyEdge } from './daily-db-http.mts';
 import { seedModules } from './module-seed.mjs';
 import { weekStart } from '../../supabase/functions/_shared/fenasoja-ai/week.ts';
 import { id, org, other, seed } from './seed.mjs';
@@ -49,6 +50,7 @@ const uri = (name: string) =>
   '?port=55493&sslmode=disable' +
   (socket ? '&host=' + encodeURIComponent(socket) : '');
 const { db, cleanup, database } = await startDb({
+  installDaily: true,
   installAuth: async (name: string) => {
     const result = spawnSync(bin + '/auth', ['migrate'], {
       cwd: bin,
@@ -154,7 +156,8 @@ async function login(actor: number) {
   await db`update app_private.president_map_assignments set user_id=${user} where user_id=${id(actor)}`;
   await db`update financial_access_roster set user_id=${user} where user_id=${id(actor)}`;
   await db`update qa_gastro set user_id=${user} where user_id=${id(actor)}`;
-  return { user, token: session.access_token as string };
+  const second = actor === 1 || actor === 7 ? await sign('/token?grant_type=password') : undefined;
+  return { user, token: session.access_token as string, otherLogin: second?.access_token as string | undefined };
 }
 try {
   await seed(db);
@@ -172,7 +175,7 @@ try {
     shop = await login(10),
     gastro = await login(13),
     map = await login(12);
-  console.log('Dez JWTs de contas locais obtidos');
+  console.log('Dez contas locais autenticadas');
   await new Promise<void>((ok, fail) => gateway.once('error', fail).listen(55313, host, ok));
   await start(
     bin + '/postgrest',
@@ -213,6 +216,7 @@ try {
       ...base,
       SUPABASE_URL: loop(55313),
       SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_qa_local_only',
+      FENASOJA_AI_DAILY: 'true',
       FENASOJA_AI_SIGNING_KEY: randomBytes(40).toString('hex'),
     },
     55314,
@@ -251,7 +255,12 @@ try {
     return result;
   };
   const hello = await ask(one.token, { kind: 'hello' });
-  assert.match(hello.text, /Leonardo!/);
+  assert.equal(hello.voice, false);
+  assert.equal(hello.text, 'Como posso ajudar?');
+  assert.ok(!hello.ticket && !hello.card);
+  assert.equal((await db`SELECT 1 FROM fenasoja_ai_private.daily_deliveries`).length, 0);
+  assert.ok(volunteer.otherLogin);
+  await verifyDelivery(volunteer.token, volunteer.otherLogin, one.token);
   assert.equal((await send('', { kind: 'hello' })).status, 401);
   assert.equal((await send(one.token.slice(0, -6) + 'XXXXXX', { kind: 'hello' })).status, 401);
   const [{ today, tomorrow }] =
@@ -292,6 +301,13 @@ try {
     assert.ok(r.ok, 'Cadastro oficial ' + r.status);
     await r.body?.cancel();
   }
+  assert.ok(one.otherLogin);
+  await db`INSERT INTO fenasoja_ai_private.daily_bindings(actor,org,persona) VALUES (${one.user},${org},'fernanda')`;
+  const daily = await verifyDailyEdge(send, one.token, one.otherLogin);
+  const [event] = await db`SELECT id FROM cronograma_eventos WHERE title=${daily.title} AND org_id=${org}`;
+  assert.equal(event.id, daily.event);
+  await db`DELETE FROM fenasoja_ai_private.daily_bindings WHERE actor=${one.user}`;
+  assert.equal((await send(daily.token, { kind: 'check' }, daily.context)).status, 409);
   const day = await ask(one.token, 'O que eu tenho hoje?', hello.context);
   assert.ok(day.card?.type === 'agenda' && day.card.total === 2);
   assert.equal((await send(volunteer.token, { kind: 'check' }, day.context)).status, 409);
@@ -386,6 +402,15 @@ try {
   assert.equal((await ask(shop.token, stockQuestion)).card?.type, 'summary');
   assert.equal((await ask(logistics.token, logisticsQuestion)).card?.type, 'summary');
   assert.equal((await ask(gastro.token, 'Bebidas da Gastronomia')).card?.type, 'summary');
+  if (process.argv.includes('--measure-daily')) {
+    await measureDailyEdge(send, async (n) => {
+      const { user, token } = await login(5000 + n);
+      await db`INSERT INTO org_members(org_id,user_id,role,nome_exibicao) VALUES (${org},${user},'leitura','Ana Exemplo')`;
+      await db`INSERT INTO user_capabilities VALUES (${org},${user},'cronograma_eventos_access')`;
+      await db`INSERT INTO cronograma_location_watchers VALUES (${org},${user},'casa_fenasoja')`;
+      return token;
+    }, () => calls);
+  }
   await db`update auth.sessions set created_at=now()-interval '721 hours' where user_id=${one.user}`;
   const expired = await send(one.token, { kind: 'check' }, receipt.context);
   assert.equal(expired.status, 401);

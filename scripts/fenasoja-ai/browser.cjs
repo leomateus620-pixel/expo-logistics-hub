@@ -108,7 +108,7 @@ async function open(
   };
   const chat = async () => {
     await ready();
-    let btn = panel.getByRole('button', { name: 'Digitar', exact: true });
+    let btn = panel.getByRole('button', { name: 'Conversar', exact: true });
     if (await btn.isVisible()) await btn.click();
     else await panel.locator('.fa-launch').click();
   };

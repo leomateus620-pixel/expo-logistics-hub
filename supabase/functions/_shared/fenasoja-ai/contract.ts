@@ -24,6 +24,26 @@ export const actions = z.enum([
   'private',
   'retry',
 ]);
+const dailyCommand = z
+  .object({
+    kind: z.literal('daily'),
+    step: z.enum([
+      'prepare',
+      'consume',
+      'abandon',
+      'presented',
+      'audio',
+      'interrupted',
+      'summary',
+      'open',
+      'explain',
+      'replay',
+    ]),
+    index: z.union([z.literal(0), z.literal(1)]).optional(),
+    regional: z.boolean().optional(),
+    neutral: z.boolean().optional(),
+  })
+  .strict();
 const edit = z
   .object({
     title: z.string().trim().min(3).max(160),
@@ -45,6 +65,7 @@ const confirmation = z
   })
   .strict();
 export const commandSchema = z.discriminatedUnion('kind', [
+  dailyCommand,
   z
     .object({ kind: z.literal('hello'), regional: z.boolean().optional(), returning: z.boolean().optional() })
     .strict(),
@@ -116,7 +137,74 @@ const draft = z
   })
   .strict();
 const fields = z.array(z.object({ label, value: label }).strict()).max(28);
+const section = z.object({
+  title: label,
+  detail: z.string().min(1).max(600),
+  source: label,
+  period: label,
+  scope: label,
+  action: label,
+});
+const count = total.int();
+const dailySection = z
+  .discriminatedUnion('kind', [
+    section.extend({ kind: z.literal('agenda'), date: day, start: time.optional() }).strict(),
+    section.extend({ kind: z.literal('change'), date: day, start: time.optional() }).strict(),
+    section.extend({ kind: z.literal('checklist'), pending: count, total: count.positive() }).strict(),
+    section.extend({ kind: z.literal('stock'), total: count }).strict(),
+    section
+      .extend({
+        kind: z.literal('progress'),
+        total: count.positive(),
+        sold: count,
+        open: count,
+        available: count,
+        negotiating: count,
+        week: z
+          .object({
+            sales: count,
+            spaces: count,
+            opened: count,
+            previous: count,
+            contracts: count.optional(),
+          })
+          .strict()
+          .optional(),
+      })
+      .strict(),
+    section
+      .extend({
+        kind: z.literal('month'),
+        total: count,
+        leaders: z.array(z.object({ name: label, count: count.positive() }).strict()).max(100),
+        ranking: z.enum(['principal', 'participations']),
+      })
+      .strict(),
+    section.extend({ kind: z.literal('invite') }).strict(),
+  ])
+  .superRefine((s, c) => {
+    if (
+      (s.kind === 'checklist' && s.pending > s.total) ||
+      (s.kind === 'progress' &&
+        (s.sold + s.open + s.available + s.negotiating > s.total ||
+          (s.week && s.week.sales > s.week.spaces))) ||
+      (s.kind === 'month' && s.leaders.some((l) => l.count > s.total || l.count !== s.leaders[0].count))
+    )
+      c.addIssue({ code: z.ZodIssueCode.custom, message: 'Resumo inconsistente' });
+  });
+export type DailySection = z.infer<typeof dailySection>;
 const cards = z.discriminatedUnion('type', [
+  z
+    .object({
+      type: z.literal('daily'),
+      headline: label,
+      body: label,
+      spokenIntro: z.string().min(1).max(460),
+      coffee: z.literal(true).optional(),
+      voiceLabel: label,
+      sections: z.array(dailySection).min(1).max(2),
+    })
+    .strict(),
   z
     .object({
       type: z.literal('agenda'),
@@ -211,13 +299,24 @@ const cards = z.discriminatedUnion('type', [
 ]);
 export const destinationSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('portal') }).strict(),
-  z.object({ kind: z.literal('agenda'), event: uuid.optional(), unit: slug.optional() }).strict(),
+  z
+    .object({
+      kind: z.literal('agenda'),
+      event: uuid.optional(),
+      unit: slug.optional(),
+      month: z
+        .string()
+        .regex(/^\d{4}-(?:0[1-9]|1[0-2])$/)
+        .optional(),
+    })
+    .strict(),
   z.object({ kind: z.literal('venue') }).strict(),
   z
     .object({
       kind: z.literal('module'),
       slug,
       menu: slug,
+      pending: z.literal(true).optional(),
       year: z.union([z.literal(2026), z.literal(2028)]).optional(),
     })
     .strict(),
@@ -264,6 +363,11 @@ export const responseSchema = z
   .superRefine((r, c) => {
     const bad = (message: string) => c.addIssue({ code: z.ZodIssueCode.custom, message });
     const card = r.card;
+    if (
+      card?.type === 'daily' &&
+      (!r.context || r.spokenText !== card.spokenIntro || r.destination || !r.localReading)
+    )
+      bad('Recepção incompleta');
     if (card?.type === 'inventory') {
       if (
         card.total > card.commercial ||

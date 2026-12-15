@@ -173,7 +173,7 @@ async function live(browser) {
   const twin = await open(browser, { ctx: context, voice: f.voice });
   await twin.ready();
   await pause(700);
-  assert.equal(f.calls.filter((x) => x.kind === 'hello').length, 1);
+  assert.equal(f.calls.filter((x) => x.kind === 'daily' && x.step === 'consume').length, 1);
   assert.equal(await twin.panel.getAttribute('data-mode'), 'compact');
   assert.equal(await twin.page.evaluate(() => window.qa.opens), 0);
   await twin.page.close();

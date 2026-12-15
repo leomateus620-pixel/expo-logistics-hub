@@ -1,13 +1,6 @@
 import { memo, useEffect, useRef } from 'react';
 export type Orbit =
-  | 'idle'
-  | 'listening'
-  | 'thinking'
-  | 'loading'
-  | 'speaking'
-  | 'decision'
-  | 'done'
-  | 'muted';
+  'idle' | 'listening' | 'thinking' | 'loading' | 'speaking' | 'decision' | 'done' | 'muted';
 export interface Levels {
   input: number;
   output: number;
@@ -233,6 +226,21 @@ function paint(c: Paint, phase: Orbit, t: number, power: number, small: boolean)
   c.arc(120, 120, 115, Math.PI * 1.08, Math.PI * 1.59);
   c.strokeStyle = '#e5ffffbe';
   c.lineWidth = 1.15;
+  c.stroke();
+  // A narrow reflection travels along the lower leaf as the player starts.
+  // Only the output meter changes its intensity, never the microphone.
+  const light = audible ? Math.min(1, t / 0.68) : 0.42;
+  const band = stops(c.createLinearGradient(12, 0, 228, 0), [
+    [0, '#ffc56100'],
+    [light * 0.76, '#ffbd4840'],
+    [light * 0.76 + 0.12, '#fff1a4'],
+    [1, '#ffc56100'],
+  ]);
+  c.beginPath();
+  c.moveTo(5, 180);
+  c.bezierCurveTo(76, 210, 173, 171 - sun, 236, 139);
+  c.strokeStyle = band;
+  c.lineWidth = (small ? 3.3 : 1.4) + sun * 0.16;
   c.stroke();
   if (phase === 'loading') {
     const angle = (1 - Math.pow(1 - Math.min(t / 1.35, 1), 2)) * tau - 1.2;

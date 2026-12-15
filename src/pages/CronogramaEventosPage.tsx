@@ -202,11 +202,17 @@ export default function CronogramaEventosPage() {
     }, { replace: true });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const requestedTimelineYear = isCronogramaCycleYear(searchParams.get('timelineYear'))
-    ? Number(searchParams.get('timelineYear')) as CronogramaCycleYear
+  // A direct link to a closing is a filter, independent of scroll history.
+  const closing = searchParams.get('completedMonth');
+  const completedMonth = activeView === 'completed' && isCycleMonthKey(closing) ? closing : null;
+  const missingClosing = Boolean(completedMonth && (cronograma.isSeedFallback || cronograma.listRefreshFailed));
+  const timelineYear = completedMonth?.slice(0, 4) ?? searchParams.get('timelineYear');
+  const timelineMonth = completedMonth ?? searchParams.get('timelineMonth');
+  const requestedTimelineYear = isCronogramaCycleYear(timelineYear)
+    ? Number(timelineYear) as CronogramaCycleYear
     : null;
-  const requestedTimelineMonth = isCycleMonthKey(searchParams.get('timelineMonth'))
-    ? searchParams.get('timelineMonth')
+  const requestedTimelineMonth = isCycleMonthKey(timelineMonth)
+    ? timelineMonth
     : null;
   const deepLinkEvent = searchParams.get('event');
   const deepLinkSubevent = searchParams.get('subevent');
@@ -245,6 +251,11 @@ export default function CronogramaEventosPage() {
     return visible;
   }, [events, harvestJobs]);
   const eventsForView = useMemo(() => {
+    // The general archive also includes past dates. A closing counts only
+    // explicit completions, once in the month of the exact start date.
+    if (completedMonth) return missingClosing ? [] : eventBuckets.completed.filter(
+      (event) => event.status === 'completed' && event.date?.slice(0, 7) === completedMonth,
+    );
     if (filters.scopeEventIds?.length) return events;
     if (activeView === 'timeline' && Object.keys(timelineJobs).length) {
       return partitionCronogramaEvents(mergeHarvestCompletionSnapshots(events, timelineJobs), todayKey).timeline;
@@ -252,7 +263,7 @@ export default function CronogramaEventosPage() {
     if (activeView === 'timeline') return eventBuckets.timeline;
     if (activeView === 'completed') return eventBuckets.completed;
     return events;
-  }, [activeView, eventBuckets, events, filters.scopeEventIds, timelineJobs, todayKey]);
+  }, [activeView, completedMonth, missingClosing, eventBuckets, events, filters.scopeEventIds, timelineJobs, todayKey]);
   const workspaceIdentity = searchParams.get('workspace');
   const workspaceEvent = useMemo(() => (
     workspaceIdentity
@@ -386,10 +397,19 @@ export default function CronogramaEventosPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [weekScopeRequested, weeklySummaryReady, weeklyScopeSignature, setSearchParams]);
 
+  const clearClosing = useCallback(() => {
+    if (!completedMonth) return;
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current);
+      next.delete('completedMonth');
+      return next;
+    }, { replace: true });
+  }, [completedMonth, setSearchParams]);
   const clearFilters = useCallback(() => {
+    clearClosing();
     headerSearch?.setQuery('');
     setFilters(emptyFilters);
-  }, [headerSearch]);
+  }, [clearClosing, headerSearch]);
 
   const applyFilters = useCallback((next: CronogramaFilters) => {
     if (headerSearch && next.query !== headerSearch.query) headerSearch.setQuery(next.query);
@@ -406,6 +426,7 @@ export default function CronogramaEventosPage() {
 
 
   const returnToFullCycle = useCallback(() => {
+    clearClosing();
     setFilters((current) => ({
       ...current,
       year: 'all',
@@ -416,7 +437,7 @@ export default function CronogramaEventosPage() {
       scopeEventIds: undefined,
       scopeLabel: undefined,
     }));
-  }, []);
+  }, [clearClosing]);
   const handleDashboardDrilldown = useCallback((drilldown: DashboardDrilldown) => {
     setFilters({
       ...emptyFilters,
@@ -446,17 +467,19 @@ export default function CronogramaEventosPage() {
     // "link direto" e substitui o mês atual.
     if (reason === 'observer') return;
     setSearchParams((current) => {
+      if (completedMonth && !['year-select', 'period-control', 'today'].includes(reason ?? '')) return current;
       const currentYear = current.get('timelineYear');
       const currentMonth = current.get('timelineMonth');
-      if (currentYear === String(year) && currentMonth === month) return current;
+      if (!completedMonth && currentYear === String(year) && currentMonth === month) return current;
 
       const next = new URLSearchParams(current);
+      next.delete('completedMonth');
       next.set('timelineYear', String(year));
       if (month) next.set('timelineMonth', month);
       else next.delete('timelineMonth');
       return next;
     }, { replace });
-  }, [setSearchParams]);
+  }, [completedMonth, setSearchParams]);
 
   const openEvent = useCallback((
     event: CronogramaEvent,
@@ -916,15 +939,27 @@ export default function CronogramaEventosPage() {
   const preferredCalendarYear = filters.year === 'all' ? undefined : filters.year;
   const operationalContent = (
     <>
+      {completedMonth && (
+        <div className="cronograma-agenda-scope">
+          <span>Concluídos com início em {new Intl.DateTimeFormat('pt-BR', {
+            month: 'long', year: 'numeric', timeZone: 'UTC',
+          }).format(new Date(completedMonth + '-01T12:00Z'))}</span>
+          <Button type="button" variant="outline" className="min-h-11" onClick={clearClosing}>
+            Limpar mês
+          </Button>
+        </div>
+      )}
       {agendaMode === 'volunteers' && (
         <div className="cronograma-agenda-scope" role="status">
           <span> Sala dos Voluntários</span>
           <small>Eventos do local, com os filtros atuais.</small>
         </div>
       )}
-      <p className="sr-only" aria-live="polite">
-        {filteredEvents.length} de {eventsForView.length} eventos exibidos na visão atual.
-      </p>
+      {!missingClosing && (
+        <p className="sr-only" aria-live="polite">
+          Exibindo {filteredEvents.length} de {eventsForView.length} {eventsForView.length === 1 ? 'evento' : 'eventos'}.
+        </p>
+      )}
 
       {(cronograma.isSeedFallback || cronograma.listRefreshFailed || cronograma.pendingRelationshipCount > 0) && !cronograma.isLoading && (
         <div className="cronograma-sync-alert" role={cronograma.isSeedFallback ? 'alert' : 'status'}>
@@ -1035,7 +1070,7 @@ export default function CronogramaEventosPage() {
             )
           )}
 
-          {activeView === 'completed' && (
+          {activeView === 'completed' && !missingClosing && (
             contentIsMobilePresentation ? (
               <MobileCronogramaTimeline
                 events={filteredEvents}

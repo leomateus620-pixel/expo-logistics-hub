@@ -15,7 +15,7 @@ export function migration(prefix) {
   if (files.length !== 1) throw Error(prefix);
   return readSql(migrations + files[0]);
 }
-export async function startDb({ installAssistant = true, installAuth } = {}) {
+export async function startDb({ installAssistant = true, installDaily = false, installAuth } = {}) {
   const database = 'ai_qa_' + randomUUID().replaceAll('-', '');
   const host = process.env.AI_QA_SOCKET || '127.0.0.1';
   if (!['127.0.0.1', '/tmp/fena-ai'].includes(host)) throw Error('QA local apenas');
@@ -118,6 +118,12 @@ export async function startDb({ installAssistant = true, installAuth } = {}) {
       ['Loja', installedFunction('20261112120000', 'soja_store_access')],
       ['Estoque', installedFunction('20261112120600', 'soja_store_stock')],
       ...(installAssistant ? [['Fenasoja AI', migration('20261213063000')]] : []),
+      ...(installDaily
+        ? [
+            ['Fontes da recepção', readSql('scripts/fenasoja-ai/daily-sources-fixture.sql')],
+            ['Recepção diária', migration('20261215070000')],
+          ]
+        : []),
     ];
     for (const [label, fixture] of files) {
       let sql = fixture;

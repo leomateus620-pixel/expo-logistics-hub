@@ -17,7 +17,8 @@ import {
   type State,
   type View,
 } from './domain.ts';
-import { add, fold, greeting } from './language.ts';
+import { dailyTurn } from './daily.ts';
+import { add, fold } from './language.ts';
 
 export type ReadView = Extract<View, { kind: 'finance' | 'unit' | 'commercial' | 'venue' }>;
 export interface Modules {
@@ -123,13 +124,11 @@ export async function route(rt: Runtime, modules: Modules): Promise<Result> {
   const c = rt.input.command,
     state = rt.previous.state,
     prior = state.view;
-  if (c.kind === 'hello') {
-    const result = help(rt, 'hello');
-    if (rt.scope) {
-      const text = greeting(rt.scope.name, !!c.regional, !!c.returning, rt.now, rt.scope.agenda);
-      return { ...result, text, spokenText: text, external: true };
-    }
-    return result;
+  // Legacy clients still render their v1 shell. Never spend a daily lease or start a second voice.
+  if (c.kind === 'hello') return answer('help', 'Como posso ajudar?', { actions: ['menu', 'history'] });
+  if (c.kind === 'daily' || state.daily) {
+    const result = await dailyTurn(rt);
+    if (result) return result;
   }
   if (c.kind === 'listen' || c.kind === 'speak') return expired();
   if (c.kind === 'check' || c.kind === 'refresh') {

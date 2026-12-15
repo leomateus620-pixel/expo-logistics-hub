@@ -17,6 +17,7 @@ import {
 } from './domain.ts';
 import { route, type Modules } from './router.ts';
 import { bind, resultDigest } from './envelope.ts';
+import { markDaily } from './daily.ts';
 import { civil } from './language.ts';
 import type { Interpreter, Synthesis, Transcription } from './providers.ts';
 
@@ -24,6 +25,7 @@ export type Services = {
   authenticate: (bearer: string, signal: AbortSignal) => Promise<Session>;
   flags: Flags;
   secret: string;
+  voiceRevision?: string;
   modules: Modules;
   transcription?: Transcription;
   synthesis?: Synthesis;
@@ -118,7 +120,7 @@ export function createHandler(services: Services) {
           card: r.card,
           destination: r.destination,
           actions: r.actions,
-          voice: services.flags.voice,
+          voice: services.flags.voice && command.kind !== 'hello',
           ...extras,
         }),
       );
@@ -153,6 +155,13 @@ export function createHandler(services: Services) {
         meter,
         suggest: services.interpreter?.suggest,
       };
+      if (command.kind === 'daily') {
+        const { step } = command;
+        if (step === 'presented' || step === 'audio' || step === 'interrupted' || step === 'abandon') {
+          await markDaily(runtime, step);
+          return new Response(null, { status: 204, headers: cors });
+        }
+      }
       if (command.kind === 'listen' || command.kind === 'speak') {
         if (!services.flags.voice) throw new Failure('unavailable');
         if (command.kind === 'listen') {
@@ -164,11 +173,18 @@ export function createHandler(services: Services) {
           return json(tokenResponse.parse({ token, expiresIn: 180, turnId }));
         }
         if (!services.synthesis) throw new Failure('unavailable');
-        const speech = await envelope.open<{ turnId: string; phrase: string; context?: string }>(
-          'speech',
-          command.ticket,
-        );
-        if (speech.turnId !== turnId || !speech.phrase || speech.context !== input.context)
+        const speech = await envelope.open<{
+          turnId: string;
+          phrase: string;
+          context?: string;
+          revision?: string;
+        }>('speech', command.ticket);
+        if (
+          speech.revision !== services.voiceRevision ||
+          speech.turnId !== turnId ||
+          !speech.phrase ||
+          speech.context !== input.context
+        )
           throw new Failure('expired');
         if (!(await meter('speech'))) throw new Failure('quota');
         await validateView(runtime, services.modules);
@@ -190,16 +206,24 @@ export function createHandler(services: Services) {
       if (!(await audit(result.domain, result.status, result.resource))) throw new Failure('quota');
       const { state } = result;
       const checksum =
-        (state?.view && state.view.kind !== 'help') || state?.wizard?.review
+        (state?.view && state.view.kind !== 'help') ||
+        state?.wizard?.review ||
+        (state?.daily && !state.daily.prepared)
           ? await resultDigest(result)
           : undefined;
       const context =
         state || result.actions.length
           ? await envelope.seal('context', { state: state ?? {}, actions: result.actions, turnId, checksum })
           : undefined;
+      const phrase =
+        result.card?.type === 'daily'
+          ? result.approvedIntro
+          : command.kind !== 'daily' && result.external
+            ? result.spokenText
+            : undefined;
       const ticket =
-        result.external && services.synthesis && services.flags.voice && result.spokenText.length <= 460
-          ? await envelope.seal('speech', { turnId, phrase: result.spokenText, context })
+        phrase && services.synthesis && services.flags.voice && phrase.length <= 460
+          ? await envelope.seal('speech', { turnId, phrase, context, revision: services.voiceRevision })
           : undefined;
       return report(result, { context, ticket });
     } catch (e) {

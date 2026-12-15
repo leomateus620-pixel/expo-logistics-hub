@@ -11,7 +11,9 @@ import {
   type AssistantFetch,
   type Command,
 } from './transport';
-import { oncePerSession, preferences, storePreferences, type Preferences } from './preferences';
+import { firstFrame, offerDaily } from './dailyDelivery';
+import { onMeetingRequested } from '@/lib/microphone';
+import { preferences, storePreferences, type Preferences } from './preferences';
 import { useLogisticsCycle } from '@/contexts/LogisticsCycleProvider';
 import { screenFor, destinationPath } from './routes';
 import { useSurface } from './useSurface';
@@ -34,7 +36,7 @@ type Task = {
   command: Command;
   context?: string;
   ask?: string;
-  hello?: boolean;
+  replay?: boolean;
   read?: boolean;
   quiet?: boolean;
 };
@@ -96,15 +98,22 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
   const latest = useRef<Answer>(undefined);
   const request = useRef<AbortController>(undefined);
   const lastTask = useRef<Task>(undefined);
-  const lastUsed = useRef(false);
+  const offered = useRef(false);
+  const reception = useRef<AbortController>(undefined);
+  const automatic = useRef<Answer>(undefined);
+  const mark = useCallback(
+    (event: 'presented' | 'audio' | 'interrupted', item: Answer) => {
+      if (item.context) void api.mark(event, item.context).catch(() => false);
+    },
+    [api],
+  );
   const mounted = useRef(false);
   const inFront = useRef(active);
   const sessionVoice = useRef(false);
   const approved = useRef(false);
   const pressToTalk = useRef(false);
-  const interacted = useRef(false);
+
   const generation = useRef(0);
-  const initialized = useRef(false);
 
   const cache = useRef(new Set<string>());
   const voice = useVoice({
@@ -113,6 +122,9 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
     meeting,
     visible: active,
     current: () => latest.current,
+    playbackEvent: (event, item) => {
+      if (item === automatic.current) mark(event, item);
+    },
     final: heard,
     interrupted: () => {
       if (!sending.current) stopWork();
@@ -138,6 +150,7 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
       stopWork();
       pause();
       sending.current = undefined;
+      automatic.current = undefined;
       sessionVoice.current = false;
       approved.current = false;
       pressToTalk.current = false;
@@ -172,6 +185,7 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
     return () => {
       mounted.current = false;
       request.current?.abort();
+      reception.current?.abort();
     };
   }, []);
   const go = useRef<(task: Task) => Promise<void>>(async () => {});
@@ -196,13 +210,15 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
     setHistory((prev) => [record, ...prev.filter((r) => r.context !== record.context)].slice(0, 12));
   }
   async function run(task: Task) {
-    const { command, ask, hello, read, quiet } = task;
+    const { command, ask, replay, read, quiet } = task;
     const confirm = command.kind === 'confirm',
       verify = command.kind === 'verify';
     if (sending.current && !verify) return;
-    if (!hello) interacted.current = true;
+    offered.current = true;
+    reception.current?.abort();
     const current = latest.current;
-    const context = task.context ?? (hello ? undefined : current?.context);
+    const context =
+      task.context ?? (command.kind === 'daily' && command.step === 'summary' ? undefined : current?.context);
     if (
       confirm &&
       (!context ||
@@ -222,11 +238,12 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
     const stale = () => !mounted.current || tx !== generation.current || ctrl.signal.aborted;
     const turn = crypto.randomUUID();
     if (confirm) sending.current = { turnId: turn, context: context!, proposalId: command.proposalId };
-    lastTask.current = hello || verify || confirm ? undefined : { ...task, context };
-    if (!hello) setMode('chat');
+    lastTask.current = verify || confirm ? undefined : { ...task, context };
+    const opening = command.kind === 'daily' && command.step === 'open';
+    if (!opening && !replay && !(read && current?.card?.type === 'daily')) setMode('chat');
     if (ask !== undefined) setQuestion(ask);
     else if (command.kind !== 'confirm' && command.kind !== 'verify') setQuestion('');
-    if (!hello) setLine('');
+    setLine('');
     setProblem('');
     setUpdate('');
     setPending(verify ? 'verifying' : confirm ? 'saving' : command.kind === 'say' ? 'thinking' : 'loading');
@@ -255,6 +272,7 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
       }
       if (next.status === 'error') throw new RequestFault('network');
       if (next.destination) {
+        if (current?.card?.type === 'daily') change(undefined);
         const path = destinationPath(next.destination);
         if (!path) throw new RequestFault('contract');
         voice.pause();
@@ -268,6 +286,7 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
         navigate(path);
         return;
       }
+      if (opening) setMode('chat');
       // Never display an unverified protected frame, even if the network reordered calls.
       if (next.card && next.context) await api.check(next.context, ctrl.signal);
       if (stale()) return;
@@ -277,9 +296,9 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
       clearTimeout(loadingTimer);
       request.current = undefined;
       setPending('idle');
-      if (hello && interacted.current) return;
+
       change(next);
-      remember(next);
+      if (!replay && !read) remember(next);
       setVeiled(false);
       setRevision((r) => r + 1);
       lastTask.current = undefined;
@@ -289,21 +308,12 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
         inFront.current &&
         next.voice &&
         !options.textOnly &&
-        (read ||
-          (!muted && (hello ? options.greeting && !options.silent : sessionVoice.current || voice.active)));
-      if (play) await voice.speak(next, !!next.localReading && (read || privateRead));
-      if (
-        !stale() &&
-        hello &&
-        options.handsFree &&
-        !options.silent &&
-        !options.textOnly &&
-        !interacted.current &&
-        inFront.current
-      ) {
-        setMode('chat');
-        void voice.listen(true);
-      }
+        (replay || read || (!muted && (sessionVoice.current || voice.active)));
+      if (play)
+        await voice.speak(
+          next,
+          !!next.localReading && (read || (privateRead && next.card?.type !== 'daily')),
+        );
     } catch (e) {
       if (stale()) return;
       if (isScope(e)) {
@@ -320,11 +330,7 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
         setVeiled(true);
         return;
       }
-      if (hello) {
-        change(undefined);
-        setProblem(networkMessage);
-        return;
-      }
+      if (opening) setMode('chat');
       setProblem(
         e instanceof RequestFault && e.reason === 'quota'
           ? 'Atingi o limite de consultas. Tenta novamente mais tarde.'
@@ -337,6 +343,10 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
         setPending('idle');
       }
     }
+  }
+  function daily(step: 'summary' | 'open' | 'explain', index?: number) {
+    if (index !== undefined && index !== 0 && index !== 1) return;
+    send({ kind: 'daily', step, index, regional: options.regional, neutral: options.neutral });
   }
   function send(command: Command, ask?: string) {
     void go.current({ command, ask });
@@ -406,8 +416,8 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
     else if (!latest.current) send({ kind: 'action', action: 'menu' });
   }
   function open(panel: Panel = 'chat') {
-    lastUsed.current = true;
-    if (panel !== 'welcome') interacted.current = true;
+    offered.current = true;
+    reception.current?.abort();
     if (panel === 'edit' || panel === 'history' || panel === 'options' || panel === 'consent') voice.pause();
     if (mode === 'compact' && latest.current?.context) setVeiled(true);
     setMode(panel);
@@ -451,7 +461,12 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
   function replay() {
     const item = latest.current;
     if (!item || !item.voice || veiled || meeting || sending.current) return;
-    if (mode === 'welcome') interacted.current = true;
+    if (item.card?.type === 'daily') {
+      void voice.prime();
+      setMuted(false);
+      void go.current({ command: { kind: 'daily', step: 'replay' }, replay: true });
+      return;
+    }
     setMuted(false);
     sessionVoice.current = true;
     void voice.speak(item, privateRead && !!item.localReading, true);
@@ -498,7 +513,14 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
     setMuted(false);
     void go.current({ command: { kind: 'action', action: 'private' }, read: true });
   }
-  // The portal's existing hero controls release. Allow dialogs to acquire focus before claiming audio.
+  // Eligibility belongs to a portal entry, not to a session or a timer at midnight.
+  useLayoutEffect(() => {
+    if (!screen.portal) {
+      offered.current = false;
+      reception.current?.abort();
+    }
+    if (mode === 'welcome' && (!screen.portal || meeting || !screen.focused)) minimize();
+  }, [screen.portal, screen.focused, mode, meeting, minimize]);
   useEffect(() => {
     if (
       !session ||
@@ -506,45 +528,137 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
       !visible ||
       !screen.focused ||
       mode !== 'compact' ||
-      lastUsed.current ||
-      initialized.current
+      offered.current ||
+      meeting ||
+      sending.current ||
+      request.current ||
+      latest.current?.card?.type === 'draft'
     )
       return;
-    let cancelled = false;
-    const timer = setTimeout(() => {
-      void oncePerSession(
+    const ctrl = new AbortController();
+    reception.current = ctrl;
+    const stop = () => {
+      offered.current = true;
+      ctrl.abort();
+    };
+    const cancelMeeting = onMeetingRequested(stop);
+    const frame = requestAnimationFrame(() => {
+      if (ctrl.signal.aborted) return;
+      offered.current = true;
+      void offerDaily(
         owner,
-        session,
-        () => !cancelled && document.hasFocus() && !lastUsed.current,
-        (returning) => {
-          initialized.current = true;
+        api,
+        options,
+        ctrl.signal,
+        () =>
+          mounted.current &&
+          !inFront.current &&
+          !request.current &&
+          !sending.current &&
+          route.current.pathname.replace(/\/+$/, '') === '/portal',
+        (item) => {
+          automatic.current = item;
+          change(item);
+          setVeiled(false);
+          setLine('');
+          setQuestion('');
+          setProblem('');
+          setUpdate('');
+          lastTask.current = undefined;
           setMode('welcome');
-          void go.current({ hello: true, command: { kind: 'hello', regional: options.regional, returning } });
         },
-      );
-    }, 310);
+      ).catch(() => {
+        /* fail closed. The manual capsule stays available. */
+      });
+    });
+    const timeout = setTimeout(stop, 5500);
+    window.addEventListener('pointerdown', stop, true);
+    window.addEventListener('keydown', stop, true);
+    window.addEventListener('wheel', stop, { passive: true });
+    window.addEventListener('blur', stop);
     return () => {
-      cancelled = true;
-      clearTimeout(timer);
+      ctrl.abort();
+      cancelMeeting();
+      cancelAnimationFrame(frame);
+      clearTimeout(timeout);
+      window.removeEventListener('pointerdown', stop, true);
+      window.removeEventListener('keydown', stop, true);
+      window.removeEventListener('wheel', stop);
+      window.removeEventListener('blur', stop);
     };
-  }, [visible, session, screen.focused, screen.portal, owner, mode, options.regional]);
+  }, [api, owner, session, visible, screen.focused, screen.portal, mode, meeting, options]);
+  const { speak } = voice;
   useEffect(() => {
-    if (mode !== 'welcome' || !visible || voice.playback === 'speaking' || voice.active) return;
-    const closeOnWork = (event: Event) => {
-      const el = event.target;
-      if (el instanceof Element && !el.closest('[data-fenasoja-ai]')) minimize();
-    };
-    const timer = setTimeout(minimize, 16000);
-    document.addEventListener('pointerdown', closeOnWork, true);
-    document.addEventListener('focusin', closeOnWork, true);
-    document.addEventListener('wheel', closeOnWork, { passive: true });
+    if (mode !== 'welcome' || !visible || meeting || !reply || reply !== automatic.current) return;
+    const startGeneration = generation.current;
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => {
+        if (
+          document.hidden ||
+          !document.hasFocus() ||
+          !inFront.current ||
+          latest.current !== reply ||
+          !document.querySelector('[data-fenasoja-ai][data-mode="welcome"]') ||
+          !firstFrame(reply.turnId)
+        )
+          return;
+        mark('presented', reply);
+        if (
+          startGeneration === generation.current &&
+          options.greeting &&
+          !muted &&
+          !options.textOnly &&
+          !options.silent
+        )
+          void speak(reply);
+      });
+    });
     return () => {
-      clearTimeout(timer);
-      document.removeEventListener('pointerdown', closeOnWork, true);
-      document.removeEventListener('focusin', closeOnWork, true);
-      document.removeEventListener('wheel', closeOnWork);
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
     };
-  }, [mode, visible, voice.active, voice.playback, minimize]);
+  }, [mode, visible, reply, meeting, mark, options, muted, speak]);
+  useEffect(() => {
+    if (mode !== 'welcome' || !visible) return;
+    const panel = document.querySelector('[data-fenasoja-ai]');
+    let timer: ReturnType<typeof setTimeout>;
+    const hold = () => clearTimeout(timer);
+    const arm = () => {
+      hold();
+      if (
+        voice.playback === 'speaking' ||
+        voice.playback === 'preparing' ||
+        voice.active ||
+        pending !== 'idle' ||
+        panel?.matches(':focus-within,:hover')
+      )
+        return;
+      // A complex report stays available until dismissed or work resumes.
+      if (reply?.card?.type === 'daily' && reply.card.sections.length > 1) return;
+      timer = setTimeout(minimize, 32000);
+    };
+    const outside = (e: Event) => {
+      if (e.target instanceof Node && !panel?.contains(e.target)) minimize();
+      else hold();
+    };
+    arm();
+    panel?.addEventListener('pointerenter', hold);
+    panel?.addEventListener('pointerleave', arm);
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('focusin', outside, true);
+    document.addEventListener('wheel', outside, { passive: true });
+    const release = onMeetingRequested(minimize);
+    return () => {
+      release();
+      hold();
+      panel?.removeEventListener('pointerenter', hold);
+      panel?.removeEventListener('pointerleave', arm);
+      document.removeEventListener('pointerdown', outside, true);
+      document.removeEventListener('focusin', outside, true);
+      document.removeEventListener('wheel', outside);
+    };
+  }, [mode, visible, voice.active, voice.playback, pending, reply, minimize]);
   useLayoutEffect(() => {
     if (!visible) {
       if (!sending.current) stopWork();
@@ -675,6 +789,7 @@ export function useConversation({ owner, session, org, post, meeting }: Assistan
     dictate,
     say,
     send,
+    daily,
     retry,
     verify,
     readAgain: (record: RecordItem) => {

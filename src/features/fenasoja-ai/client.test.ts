@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isInternalScreen } from './host';
 import { destinationPath, screenFor } from './routes';
-import { oncePerSession, preferences, storePreferences } from './preferences';
+import { firstFrame } from './dailyDelivery';
+import { preferences, storePreferences } from './preferences';
 import { Segments, incomplete, joinSegments, looksLikeEcho } from './voice/turns';
 import { transport } from './transport';
 import {
@@ -62,15 +63,11 @@ describe('Fenasoja AI • sessão e destinos', () => {
     expect(preferences('a.1').silent).toBe(true);
     expect(preferences('a.2').silent).toBe(false);
     expect(preferences('b.1').silent).toBe(false);
-    vi.spyOn(document, 'hasFocus').mockReturnValue(true);
-    const show = vi.fn();
-    await Promise.all([1, 2].map(() => oncePerSession('a.1', 'sid', () => true, show)));
-    await oncePerSession('a.1', 'sid', () => true, show);
-    expect(show).toHaveBeenCalledTimes(1);
-    await oncePerSession('a.1', 'new', () => false, show);
-    expect(show).toHaveBeenCalledTimes(1);
-    await oncePerSession('a.1', 'new', () => true, show);
-    expect(show.mock.calls).toEqual([[false], [true]]);
+    const id = crypto.randomUUID();
+    expect(firstFrame(id)).toBe(true);
+    expect(firstFrame(id)).toBe(false);
+    expect(firstFrame(crypto.randomUUID())).toBe(true);
+    expect(JSON.stringify(localStorage)).not.toContain(id);
   });
   it('preserva nomes verificáveis e ignora e-mail e identificadores', () => {
     expect(firstName('Leonardo Matheus Stroschein')).toEqual('Leonardo');

@@ -9,6 +9,7 @@ import {
   Mic,
   Plus,
   SlidersHorizontal,
+  Sunrise,
   UserRound,
   UsersRound,
   X,
@@ -32,7 +33,7 @@ export function PreferencesPanel({ c }: { c: Conversation }) {
     ],
     [
       'Conversa automática',
-      'Ativa o microfone ao entrar, só com a permissão já concedida. O áudio vai para a ElevenLabs.',
+      'Ao tocar em “Conversar por voz”, inicia a escuta sem repetir a confirmação. O áudio vai para a ElevenLabs.',
       o.handsFree,
       (handsFree) => modify({ handsFree }),
       o.silent || o.textOnly,
@@ -45,10 +46,17 @@ export function PreferencesPanel({ c }: { c: Conversation }) {
       o.textOnly,
     ],
     [
+      'Tom neutro',
+      'Receber uma saudação cordial, sem brincadeiras.',
+      o.neutral,
+      (neutral) => modify({ neutral }),
+    ],
+    [
       'Tom regional',
       'Um pouco mais de sotaque e expressões gaúchas na saudação.',
       o.regional,
       (regional) => modify({ regional }),
+      o.neutral,
     ],
   ];
   return (
@@ -134,6 +142,9 @@ export function HistoryPanel({ c }: { c: Conversation }) {
         <LockKeyhole size={16} aria-hidden />
         As consultas ficam na memória desta sessão. Ao escolher uma, vou conferir o acesso de novo.
       </p>
+      <ActionButton icon={Sunrise} onClick={() => c.daily('summary')}>
+        Resumo de hoje
+      </ActionButton>
       {c.history.length ? (
         <ul>
           {c.history.map((x, i) => (

@@ -10,6 +10,7 @@ export type {
   Answer,
   Action,
   Card,
+  DailySection,
   Command,
   Destination,
   Draft,
@@ -78,6 +79,16 @@ export function transport(post: AssistantFetch, orgId: string | null, screen: ()
         },
         signal,
         22500,
+      );
+    },
+    async mark(step: 'abandon' | 'presented' | 'audio' | 'interrupted', context: string) {
+      return bounded(
+        async (signal) => {
+          const response = await request({ kind: 'daily', step }, context, signal, crypto.randomUUID());
+          return response.status === 204;
+        },
+        new AbortController().signal,
+        4000,
       );
     },
     async check(context: string, signal: AbortSignal) {

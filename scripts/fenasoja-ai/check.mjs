@@ -17,12 +17,14 @@ function ts(file, ...args) {
   run(node, '--import', tsx, dir + file, ...args);
 }
 ts('catalog.ts', '--check');
-for (const file of ['migration', 'dashboard']) run(node, dir + file + '.mjs', '--check');
+for (const file of ['migration', 'daily-migration', 'dashboard']) run(node, dir + file + '.mjs', '--check');
 run(node, 'node_modules/vitest/vitest.mjs', 'run', 'src/features/fenasoja-ai');
 run('deno', 'check', ...deno, edge + 'index.ts');
 run('deno', 'test', '--allow-env', ...deno, edge + 'handler_test.ts');
 if (!process.argv.includes('--without-postgres')) {
-  for (const file of ['migration-test', 'db-test']) run(node, dir + file + '.mjs');
-  for (const file of ['http', 'modules', 'discovery', 'corpus']) ts(file + '-test.mts');
+  for (const file of ['migration-test', 'db-test', 'daily-db-test'])
+    run(node, dir + file + '.mjs');
+  for (const file of ['http', 'daily', 'daily-sources', 'modules', 'discovery', 'corpus'])
+    ts(file + '-test.mts');
   if (process.env.AI_QA_BIN) ts('real-http.mts');
 }

@@ -12,8 +12,8 @@ import type { Modules } from '../../supabase/functions/_shared/fenasoja-ai/route
 import { add } from '../../supabase/functions/_shared/fenasoja-ai/language.ts';
 
 export const bearer = (actor: number, session = 900) => 'Bearer synthetic-only-user-' + actor + '-' + session;
-export async function setup(modules: Modules, withEvents = true) {
-  const { db, cleanup } = await startDb();
+export async function setup(modules: Modules, withEvents = true, installDaily = false) {
+  const { db, cleanup } = await startDb({installDaily});
   try {
     await seed(db);
     const [{ today }] = await db.unsafe("select (now() at time zone 'America/Sao_Paulo')::date::text today");

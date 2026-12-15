@@ -13,6 +13,7 @@ interface Params {
   current: () => Answer | undefined;
   final: (message: Heard) => void;
   interrupted: () => void;
+  playbackEvent: (event: 'audio' | 'interrupted', item: Answer) => void;
   expired: () => void;
 }
 const meetingNotice = 'A gravação da reunião está usando o microfone.';
@@ -136,6 +137,17 @@ export function useVoice(params: Params) {
       const target = privateReading && item.localReading ? item.localReading : item.spokenText;
       setNotice('');
       setPlayback('preparing');
+      const interrupted = () => latest.current.playbackEvent('interrupted', item);
+      signal.addEventListener('abort', interrupted, { once: true });
+      const deadline =
+        item.card?.type === 'daily' && !privateReading
+          ? setTimeout(() => {
+              if (output.current === controller) {
+                releaseOutput();
+                setPlayback('blocked');
+              }
+            }, 5000)
+          : undefined;
       const timeout = setTimeout(() => {
         if (output.current === controller) {
           releaseOutput();
@@ -165,10 +177,12 @@ export function useVoice(params: Params) {
           refresh && Date.now() - Date.parse(item.asOf) > 40000 ? { ...item, ticket: undefined } : item;
         await speakAnswer(api, replay, privateReading, options.speed, levels, player, signal, () => {
           if (signal.aborted) return;
+          clearTimeout(deadline);
           spoken.current = { text: target, end: Infinity };
           input.current?.playback(true);
           setHolding(false);
           setCaption(target);
+          latest.current.playbackEvent('audio', item);
           setPlayback('speaking');
         });
       } catch (e) {
@@ -186,6 +200,8 @@ export function useVoice(params: Params) {
               : 'Não consegui reproduzir o áudio agora.',
         );
       } finally {
+        clearTimeout(deadline);
+        signal.removeEventListener('abort', interrupted);
         clearTimeout(timeout);
         if (output.current === controller) {
           output.current = undefined;
