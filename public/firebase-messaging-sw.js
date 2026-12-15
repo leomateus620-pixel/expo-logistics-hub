@@ -5,3 +5,9 @@ importScripts('https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging-com
 
 firebase.initializeApp(Object.fromEntries(new URL(self.location).searchParams));
 firebase.messaging();
+
+// Este worker só trata mensagens. Uma aba aberta com o antigo /sw.js
+// não deve manter o serviço de notificações aguardando a janela fechar.
+self.addEventListener('install', (event) => {
+  event.waitUntil(self.skipWaiting());
+});

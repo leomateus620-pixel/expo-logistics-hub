@@ -12,6 +12,7 @@ import {
 } from "@tanstack/react-router";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "@/lib/lovable-error-reporting";
+import { hasPushWorker } from "@/lib/pushWorker";
 import {
   isPublicAreaPath,
   isPublicMapHost,
@@ -159,7 +160,8 @@ async function nukeCachesAndReload() {
     }
     if ("serviceWorker" in navigator) {
       const registrations = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(registrations.map((registration) => registration.unregister()));
+      await Promise.all(registrations.filter((registration) => !hasPushWorker(registration))
+        .map((registration) => registration.unregister()));
     }
   } catch {
     /* best effort */
