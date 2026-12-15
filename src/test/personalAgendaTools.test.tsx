@@ -12,6 +12,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { type ReactNode } from "react";
 import { PersonalAgendaTools } from "@/components/commissions/PersonalAgendaTools";
 import { usePushRegistration } from "@/hooks/usePushRegistration";
+import { hasPushWorker } from "@/lib/pushWorker";
 
 const f = vi.hoisted(() => ({
   user: "ana",
@@ -84,7 +85,10 @@ function wrapper() {
   );
 }
 const browser = {
-  active: { scriptURL: "https://example.test/firebase-messaging-sw.js?x=1" },
+  active: {
+    scriptURL: "https://example.test/firebase-messaging-sw.js?x=1",
+    state: "activated",
+  },
   pushManager: { getSubscription: async () => ({}) },
 };
 const permission = vi.fn();
@@ -112,8 +116,79 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   Reflect.deleteProperty(navigator, "serviceWorker");
+});
+const legacy = { scriptURL: "https://example.test/sw.js", state: "activated" };
+function pendingWorker() {
+  const pending = Object.assign(new EventTarget(), {
+    scriptURL: browser.active.scriptURL,
+    state: "installed",
+  });
+  const registration = {
+    ...browser,
+    active: legacy,
+    waiting: pending,
+    update: vi.fn(async () => {}),
+  };
+  vi.spyOn(navigator.serviceWorker, "getRegistration").mockResolvedValue(
+    registration as unknown as ServiceWorkerRegistration,
+  );
+  return { pending, registration };
+}
+it("recovers a previously subscribed browser with an old worker and retains the status after reload", async () => {
+  const { pending, registration } = pendingWorker();
+  f.query.mockResolvedValue({ data: [{ id: "desktop", fcm_token: "local" }] });
+  expect(
+    hasPushWorker(registration as unknown as ServiceWorkerRegistration),
+  ).toBe(true);
+  const view = renderHook(usePushRegistration, { wrapper: wrapper() });
+  await waitFor(() => expect(registration.update).toHaveBeenCalledOnce());
+  expect(view.result.current.hasDevice).toBe(false);
+  expect(f.token).not.toHaveBeenCalled();
+  registration.active = pending;
+  pending.state = "activated";
+  pending.dispatchEvent(new Event("statechange"));
+  await waitFor(() => expect(view.result.current.hasDevice).toBe(true));
+  view.unmount();
+  const reload = renderHook(usePushRegistration, { wrapper: wrapper() });
+  await waitFor(() => expect(reload.result.current.hasDevice).toBe(true));
+  expect(registration.update).toHaveBeenCalledOnce();
+  expect(permission).not.toHaveBeenCalled();
+  expect(f.save).not.toHaveBeenCalled();
+});
+it("does not activate a browser without an existing subscription on page load", async () => {
+  const { registration } = pendingWorker();
+  registration.pushManager = {
+    getSubscription: vi.fn().mockResolvedValue(null),
+  };
+  const view = renderHook(usePushRegistration, { wrapper: wrapper() });
+  await waitFor(() => expect(view.result.current.busy).toBe(false));
+  expect(view.result.current.hasDevice).toBe(false);
+  expect(registration.update).not.toHaveBeenCalled();
+  expect(permission).not.toHaveBeenCalled();
+  expect(f.token).not.toHaveBeenCalled();
+});
+it("does not confirm or save a token if the worker fails during activation", async () => {
+  const { pending, registration } = pendingWorker();
+  registration.pushManager = {
+    getSubscription: vi.fn().mockResolvedValue(null),
+  };
+  vi.spyOn(navigator.serviceWorker, "register").mockResolvedValue(
+    registration as unknown as ServiceWorkerRegistration,
+  );
+  const view = renderHook(usePushRegistration, { wrapper: wrapper() });
+  await waitFor(() => expect(view.result.current.busy).toBe(false));
+  await act(async () => {
+    const result = view.result.current.enable();
+    await vi.waitFor(() => expect(registration.update).toHaveBeenCalledOnce());
+    pending.state = "redundant";
+    pending.dispatchEvent(new Event("statechange"));
+    expect(await result).toBe("error");
+  });
+  expect(view.result.current.hasDevice).toBe(false);
+  expect(f.save).not.toHaveBeenCalled();
 });
 it("does not treat a different browser as active and shares state after explicit registration", async () => {
   const view = renderHook(

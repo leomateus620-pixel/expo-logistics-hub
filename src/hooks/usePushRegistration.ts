@@ -7,6 +7,11 @@ import {
   isSupported,
 } from "firebase/messaging";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  ensurePushWorker,
+  hasPushWorker,
+  pushWorkerPath,
+} from "@/lib/pushWorker";
 import { useAuth } from "./useAuth";
 import { useCurrentOrg } from "./useCurrentOrg";
 
@@ -63,8 +68,6 @@ function messaging() {
   );
 }
 
-const workerPath = "/firebase-messaging-sw.js";
-
 // Inspect only an existing subscription. A page visit must never request permission.
 async function findDevice(userId: string, orgId: string, signal: AbortSignal) {
   if (
@@ -77,11 +80,13 @@ async function findDevice(userId: string, orgId: string, signal: AbortSignal) {
 
   const registration = await navigator.serviceWorker.getRegistration("/");
   if (
-    !registration?.active ||
-    new URL(registration.active.scriptURL).pathname !== workerPath ||
+    !registration ||
+    !hasPushWorker(registration) ||
     !(await registration.pushManager.getSubscription())
   )
     return null;
+  await ensurePushWorker(registration);
+  if (signal.aborted || Notification.permission !== "granted") return null;
   const token = await getToken(messaging(), {
     vapidKey,
     serviceWorkerRegistration: registration,
@@ -102,8 +107,9 @@ async function findDevice(userId: string, orgId: string, signal: AbortSignal) {
 async function registerDevice(userId: string, orgId: string) {
   const query = new URLSearchParams(firebaseConfig).toString();
   const registration = await navigator.serviceWorker.register(
-    `${workerPath}?${query}`,
+    `${pushWorkerPath}?${query}`,
   );
+  await ensurePushWorker(registration);
   const client = messaging();
   const subscribe = async () => {
     const token = await getToken(client, {
