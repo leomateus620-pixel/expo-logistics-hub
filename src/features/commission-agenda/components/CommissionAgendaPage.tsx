@@ -56,6 +56,7 @@ export interface CommissionAgendaPageProps extends AgendaCallbacks {
   peopleOptions?: PersonSummary[];
   unitOptions?: UnitSummary[];
   /** Presentation-only resolvers for the detail panel. */
+  onAddEventDocument?: (event: AgendaEventViewModel) => void;
   getEventDocuments?: (eventId: string) => DocumentViewModel[];
   getEventHistory?: (eventId: string) => EventHistoryEntry[];
   onSubmitEvent?: (draft: AgendaEventDraft, editing: AgendaEventViewModel | null) => boolean | Promise<boolean>;
@@ -86,6 +87,7 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
   peopleOptions,
   unitOptions,
   getEventDocuments,
+  onAddEventDocument,
   getEventHistory,
   onSubmitEvent,
   canCreate = true,
@@ -115,6 +117,7 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
   const [filters, setFilters] = useState<AgendaFilterState>(() => ({ ...createDefaultFilters(currentYear), ...initialFilters }));
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const [showEventDocuments, setShowEventDocuments] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<AgendaEventViewModel | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
@@ -160,7 +163,8 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
     setFilters((current) => ({ ...createDefaultFilters(currentYear), view: current.view }));
   };
 
-  const openEvent = (event: AgendaEventViewModel) => {
+  const openEvent = (event: AgendaEventViewModel, documentsFirst = false) => {
+    setShowEventDocuments(documentsFirst);
     setSelectedEvent(event);
     setDetailOpen(true);
     onOpenEvent?.(event);
@@ -178,7 +182,7 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
     setFormOpen(true);
     onEditEvent?.(event);
   };
-  const openDocuments = (event?: AgendaEventViewModel) => onOpenDocuments?.(event);
+  const openDocuments = (event?: AgendaEventViewModel) => event ? openEvent(event, true) : onOpenDocuments?.();
   const submitEvent = async (draft: AgendaEventDraft) => {
     const saved = await onSubmitEvent?.(draft, editingEvent);
     if (saved !== true) return false;
@@ -341,10 +345,10 @@ export const CommissionAgendaPage = forwardRef<CommissionAgendaPageHandle, Commi
         documents={selectedEvent ? getEventDocuments?.(selectedEvent.id) ?? documents.filter((document) => document.eventId === selectedEvent.id) : []}
         history={selectedEvent ? getEventHistory?.(selectedEvent.id) ?? [] : []}
         onEdit={selectedEvent && canEditEvent(selectedEvent.id) ? openEdit : undefined}
-        onOpenDocuments={openDocuments}
+        documentsFirst={showEventDocuments}
         onOpenDocument={onOpenDocument}
         onDownloadDocument={onDownloadDocument}
-        onAddDocument={onAddDocument ? () => onAddDocument() : undefined}
+        onAddDocument={selectedEvent && canEditEvent(selectedEvent.id) ? onAddEventDocument : undefined}
       />
 
       <EventFormSheet

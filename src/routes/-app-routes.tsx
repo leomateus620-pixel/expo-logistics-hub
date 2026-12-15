@@ -238,7 +238,7 @@ export function LogisticaModuleRoutes() {
   const logistica = getCommissionModule('logistica');
   const location = useLocation();
   const institutional = resolveOfficialUnit('logistica');
-  if (logistica && institutional && /\/agenda(?:\/|$)/.test(location.pathname)) {
+  if (logistica && institutional && /^\/comissoes\/[^/]+\/(?:agenda|documentos)(?:\/|$)/.test(location.pathname)) {
     return <AuthGuard><OrgGuard><ModuleAccessGuard module={logistica}><Suspended>
       <CommissionWorkspacePage module={logistica} entry={institutional.entry} />
     </Suspended></ModuleAccessGuard></OrgGuard></AuthGuard>;
@@ -312,7 +312,7 @@ export function CommissionModuleRoutes() {
   }
 
   // Institutional agenda has a canonical destination even in specialized/legacy portals.
-  if (officialUnit && /\/agenda(?:\/|$)/.test(location.pathname)) {
+  if (officialUnit && /^\/comissoes\/[^/]+\/(?:agenda|documentos)(?:\/|$)/.test(location.pathname)) {
     const AgendaGuard = module.slug === 'gastronomia' ? GastroAccessGuard : ModuleAccessGuard;
     return <AuthGuard><OrgGuard><AgendaGuard module={module}><Suspended>
       <CommissionWorkspacePage module={module} entry={officialUnit.entry} />
