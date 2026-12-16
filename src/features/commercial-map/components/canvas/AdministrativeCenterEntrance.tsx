@@ -1,4 +1,7 @@
 import { memo, useEffect, useLayoutEffect, useMemo } from 'react';
+import { useThree } from "@react-three/fiber";
+import { commercialRainRuntime } from "../../utils/rainRuntime";
+import { installCanopyLight } from "./duskRoof";
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { CommercialPavilionMaterials } from './CommercialPavilion';
@@ -228,7 +231,16 @@ export const AdministrativeCenterEntrance = memo(function AdministrativeCenterEn
   const texture = useMemo(() => createEntranceSignTexture(layout), [layout]);
   const hedgeMaterial = useMemo(() => new THREE.MeshStandardMaterial({ color: '#3f592f', roughness: 1 }), []);
   const lawnMaterial = useMemo(() => applyInteriorGroundMaterial(new THREE.MeshStandardMaterial({ color: '#687a49', roughness: 1, metalness: 0 })), []);
-  const roofMaterial = useMemo(() => new THREE.MeshStandardMaterial({ color: '#a6a9a0', roughness: .7, metalness: .16 }), []);
+  const atmosphere = useThree((state) => commercialRainRuntime(state.scene));
+  const roofMaterial = useMemo(() => {
+    const roof = new THREE.MeshStandardMaterial({
+      color: "#a6a9a0",
+      roughness: 0.7,
+      metalness: 0.16,
+    });
+    installCanopyLight(roof, atmosphere);
+    return roof;
+  }, [atmosphere]);
   const signMaterial = useMemo(() => new THREE.MeshStandardMaterial({ color: '#ffffff', map: texture, roughness: .85 }), [texture]);
   const batchMaterials = { structure: materials.metal, roof: roofMaterial, platform: materials.platform, glass: materials.glass, hedge: hedgeMaterial };
   useLayoutEffect(() => {

@@ -1,3 +1,5 @@
+import { duskHorizon } from "../components/canvas/duskSky";
+
 // A single depth buffer. Keep the exact perspective mapping throughout the
 // interactive park. Redistribute only the unused tail, in front of the sky.
 const vertex = /* glsl */`
@@ -53,6 +55,11 @@ ${cloudLight}
 uniform vec3 ultraHorizon;
 uniform vec3 ultraClockHorizon;
 uniform vec3 ultraNightHorizon;
+${duskHorizon}
+vec3 clockHaze(vec3 ray) {
+  vec3 morning = mix(ultraHorizon, ultraClockHorizon, ultraTwilight.x);
+  return mix(morning,duskHaze(ray),ultraTwilight.x*ultraTwilight.y);
+}
 varying vec3 at;
 varying vec3 facing;
 vec3 atmosphere(vec3 base, float ambient, vec3 emission, float polish, vec3 n) {
@@ -62,7 +69,7 @@ vec3 atmosphere(vec3 base, float ambient, vec3 emission, float polish, vec3 n) {
   ray = normalize(ray);
   float direct = max(0.,dot(n,ultraSun));
   float glow = pow(max(dot(ray,ultraSun),0.),6.);
-  vec3 sky = mix(ultraHorizon,ultraClockHorizon,ultraTwilight.x);
+  vec3 sky = clockHaze(ray);
   sky = mix(sky,vec3(.42,.49,.54),ultraRain*.88);
   sky = mix(sky,ultraNightHorizon,ultraNight);
   float reflectance = pow(max(0., dot(reflect(ray,n),ultraSun)),24.);
@@ -78,7 +85,8 @@ vec3 atmosphere(vec3 base, float ambient, vec3 emission, float polish, vec3 n) {
     // Keep rain, night, terrain occlusion and the distant guard band.
     if (optics.z>0.) haze *= mix(.157,.68,ultraRain);
   #endif
-  vec3 scatter = sky + ultraColor*glow*(.09+.3*ultraTwilight.x)*(1.-ultraNight);
+  vec3 scatter = sky + ultraColor*glow*(.09+.3*ultraTwilight.x)*(1.-ultraNight)
+    *(1.-ultraTwilight.x*ultraTwilight.y);
   // The last 2 km are a guard band outside the contracted disk.
   float guard = smoothstep(70000.,72000.,length(at.xz)/.15);
   return mix(radiance,scatter,1.-(1.-guard)*exp(-haze*vec3(.86,1.,1.18)));
@@ -242,7 +250,7 @@ void main() {
     vec3 ray = normalize(at-cameraPosition);
     float grazing = pow(1.-abs(ray.y),5.);
     float glint = pow(max(0.,dot(reflect(ray,vec3(0.,1.,0.)),ultraSun)),48.);
-    vec3 reflection = mix(ultraHorizon,ultraClockHorizon,ultraTwilight.x);
+    vec3 reflection = clockHaze(ray);
     reflection = mix(reflection,vec3(.37,.46,.53),ultraRain);
     vec3 river = mix(vec3(.022,.14,.18),reflection*vec3(.55,.83,.95),.37+.38*grazing);
     river += ultraColor * (.3*glint*cloudLight(at));
@@ -338,7 +346,10 @@ float panel(vec2 p, vec2 halfSize, vec2 pixel) {
 }
 void main() {
   #ifdef CLOSE_DISTRICT
-    vec3 normalAt = normalize(cross(dFdx(at),dFdy(at)));
+    // A subpixel triangle can collapse to a line at grazing angles.
+    // A single undefined normal poisons the HDR bloom mip chain.
+    vec3 area = cross(dFdx(at),dFdy(at));
+    vec3 normalAt = dot(area,area)>1e-20 ? normalize(area) : vec3(0.,1.,0.);
   #else
     vec3 normalAt = normalize(facing);
   #endif

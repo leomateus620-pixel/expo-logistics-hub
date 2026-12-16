@@ -1,4 +1,5 @@
 import { Data3DTexture, LinearFilter, Mesh, RedFormat, RepeatWrapping, ShaderMaterial } from 'three';
+import { daylightClouds } from "../components/canvas/clockClouds";
 import { pilotRandom } from '../utils/vegetationPilot';
 import type { RegionalLight } from './regionalLight';
 
@@ -45,9 +46,7 @@ const density = /* glsl */`
 // The sky, its clock and the morning/evening compositor are owned by the park.
 // Share their live uniforms. The scene never gains another sky or render pass.
 export function layeredSky(original: ShaderMaterial, light: RegionalLight) {
-  const cloudStart = original.fragmentShader.indexOf('vec2 cloudUv = direction.xz');
-  const end = original.fragmentShader.indexOf('vec3 lowerHorizon',cloudStart);
-  if (cloudStart < 0 || end < cloudStart) return null;
+  if (!original.fragmentShader.includes(daylightClouds)) return null;
   const volume = noiseVolume();
   const clouds = /* glsl */`
     // Ray/stratum intersection in the same metre frame as cloudLight.
@@ -134,8 +133,10 @@ export function layeredSky(original: ShaderMaterial, light: RegionalLight) {
     toneMapped: original.toneMapped, transparent: original.transparent, defines: { ...original.defines },
     uniforms: { ...original.uniforms, turbulence:{value:volume}, ultraCloudStrength: light.uniforms.ultraCloudStrength },
     vertexShader: original.vertexShader,
-    fragmentShader: 'uniform float ultraCloudStrength;\n'
-      + density + original.fragmentShader.slice(0,cloudStart) + clouds + original.fragmentShader.slice(end),
+    fragmentShader:
+      "uniform float ultraCloudStrength;\n" +
+      density +
+      original.fragmentShader.replace(daylightClouds, clouds),
   });
   material.addEventListener('dispose',()=>volume.dispose());
   return material;

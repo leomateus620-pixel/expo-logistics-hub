@@ -1,4 +1,9 @@
-import { clockCloudProjection, clockCloudScattering } from './clockClouds';
+import { duskHorizon, duskProjection, duskSky } from "./duskSky";
+import {
+  clockCloudProjection,
+  clockCloudScattering,
+  daylightClouds,
+} from "./clockClouds";
 import { useNightMotion } from './useNightMotion';
 import { useMapFeatures } from '../../preferences/mapPreferences';
 import { blendLightColor, blendLightLevel, fitClockShadow, setSolarDirection } from './parkTwilight';
@@ -233,6 +238,8 @@ function createSky(
   material.uniforms.cloudNoise = { value: groundNoiseForMaterial(material) };
   material.uniforms.cloudFieldMap = { value: material.uniforms.cloudNoise.value };
   material.uniforms.cloudFieldWeight = { value: 0 };
+  material.uniforms.duskField = { value: material.uniforms.cloudNoise.value };
+  material.uniforms.duskDetail = { value: 0 };
   material.uniforms.authoredCloudCool = { value: new THREE.Color(palette.cloud) };
   material.uniforms.authoredCloudShade = { value: new THREE.Color(palette.cloudShade) };
   material.uniforms.authoredCloudWarm = { value: new THREE.Color(sunrise.colors.warmCloud) };
@@ -275,6 +282,9 @@ function createSky(
       uniform vec3 authoredCloudWarm;
       uniform float authoredCloudOpacity;
       uniform vec3 authoredGroundFar;
+      ${duskHorizon}
+      ${duskProjection}
+      ${duskSky}
       uniform float nightBlend;
       uniform float rainBlend;
       uniform vec3 nightZenith;
@@ -338,20 +348,7 @@ function createSky(
       // Increase blue separation there, without tinting the fog or the terrain.
       composedSky = mix(composedSky, finalSunriseUpper, 0.68 * skyRelief * (1.0 - smoothstep(0.22, 0.54, altitude)));
       float cloudBand = smoothstep(0.012, 0.097, altitude);
-      vec2 cloudUv = direction.xz / (max(0.0, altitude) + 0.18) * 0.012;
-      vec2 solarDirection = normalize(vSunDirection.xz + vec2(0.0001));
-      float body = texture2D(cloudNoise, cloudUv).r;
-      float fringe = texture2D(cloudNoise, cloudUv * 3.7 + 0.24).r;
-      float wisps = texture2D(cloudNoise, cloudUv * 12.3).r;
-      float cloudField = body * 0.62 + fringe * 0.26 + wisps * 0.12;
-      float cloudDensity = smoothstep(0.57, 0.75, cloudField)
-        * cloudBand * min(0.94, authoredCloudOpacity * (1.3 + sunriseProgress * 1.4));
-      float sunward = texture2D(cloudNoise, cloudUv + solarDirection * 0.0009).r;
-      float rim = clamp(0.38 + 2.15 * (body - sunward) + 0.27 * fringe, 0.0, 1.0);
-      float solarAlignment = pow(max(dot(direction, vSunDirection), 0.0), 5.0);
-      vec3 cloudColor = mix(authoredCloudShade * 0.74, authoredCloudCool * 1.45, rim);
-      cloudColor = mix(cloudColor, authoredCloudWarm, (1.0 - sunriseProgress) * solarAlignment * 0.72);
-      composedSky = mix(composedSky, cloudColor, cloudDensity);
+      ${daylightClouds}
       vec3 lowerHorizon = mix(
         authoredGroundFar,
         authoredSky,
@@ -360,31 +357,34 @@ function createSky(
       float belowHorizon = 1.0 - smoothstep(-0.075, 0.008, altitude);
       composedSky = mix(composedSky, lowerHorizon, belowHorizon);
       if (twilight.x > 0.0) {
-        // Grazing light is directional, including the band behind the clouds.
-        // Use the same world-locked noise samples as daylight. No new sampler.
+        // Preserve the original dawn projection. Cross-fade two world-fixed skies.
         float evening = twilight.y;
-        float azimuthLight = max(dot(direction.xz, solarDirection), 0.0);
-        float facing = pow(azimuthLight, 3.0);
-        float proximity = max(dot(direction, vSunDirection), 0.0);
-        float aureole = exp(-max(0.0, 1.0 - proximity) * 385.0);
-        float high = smoothstep(0.075, 0.345, altitude);
-        vec3 blue = mix(clock_upper, clock_zenith, high);
-        float mist = 1.0 - smoothstep(0.0, 0.185, altitude);
-        float belt = 1.0 - smoothstep(0.024, mix(0.21, 0.28, evening), altitude);
-        vec3 twilightSky = mix(blue, clock_horizonCool, mist * 0.74);
-        vec3 warmBand = clock_horizon * mix(vec3(1.55, .82, .25), vec3(1.20, .83, .66), evening);
-        twilightSky = mix(twilightSky, warmBand, belt * (0.1 + 0.9 * facing));
-        twilightSky = mix(twilightSky, warmBand * 1.8, aureole * .79);
-        twilightSky += warmBand * (.7 * aureole * aureole + solarAlignment * mist * .14);
-        twilightSky = mix(twilightSky, clock_horizonCool, .38 * (1. - smoothstep(0., .016, altitude)));
-        // Soft, bright fallback also covers low bandwidth and decode failure.
-        float layers = mix(cloudField, .43 * body + .39 * fringe + .18 * wisps, evening);
-        float coverage = smoothstep(.46, .75, layers) * cloudBand * twilight.z;
-        vec3 veilColor = mix(clock_upper + .4, clock_cloudEdge, facing);
-        vec3 analyticClouds = mix(twilightSky, twilightSky * .72 + veilColor * (.28 + .31 * rim), coverage);
-        ${clockCloudScattering}
-        twilightSky = mix(twilightSky, mix(authoredGroundFar, twilightSky,
-          smoothstep(-.14, .012, altitude)), belowHorizon);
+        vec3 twilightSky = vec3(0.);
+        if (evening < 1.) {
+          float azimuthLight = max(dot(direction.xz, solarDirection), 0.0);
+          float facing = pow(azimuthLight, 3.0);
+          float proximity = max(dot(direction, vSunDirection), 0.0);
+          float aureole = exp(-max(0.0, 1.0 - proximity) * 385.0);
+          float high = smoothstep(0.075, 0.345, altitude);
+          vec3 blue = mix(clock_upper, clock_zenith, high);
+          float mist = 1.0 - smoothstep(0.0, 0.185, altitude);
+          float belt = 1.0 - smoothstep(0.024, mix(0.21, 0.28, evening), altitude);
+          twilightSky = mix(blue, clock_horizonCool, mist * 0.74);
+          vec3 warmBand = clock_horizon * mix(vec3(1.55, .82, .25), vec3(1.20, .83, .66), evening);
+          twilightSky = mix(twilightSky, warmBand, belt * (0.1 + 0.9 * facing));
+          twilightSky = mix(twilightSky, warmBand * 1.8, aureole * .79);
+          twilightSky += warmBand * (.7 * aureole * aureole + solarAlignment * mist * .14);
+          twilightSky = mix(twilightSky, clock_horizonCool, .38 * (1. - smoothstep(0., .016, altitude)));
+          // Soft, bright fallback also covers low bandwidth and decode failure.
+          float layers = mix(cloudField, .43 * body + .39 * fringe + .18 * wisps, evening);
+          float coverage = smoothstep(.46, .75, layers) * cloudBand * twilight.z;
+          vec3 veilColor = mix(clock_upper + .4, clock_cloudEdge, facing);
+          vec3 analyticClouds = mix(twilightSky, twilightSky * .72 + veilColor * (.28 + .31 * rim), coverage);
+          ${clockCloudScattering}
+          twilightSky = mix(twilightSky, mix(authoredGroundFar, twilightSky,
+            smoothstep(-.14, .012, altitude)), belowHorizon);
+        }
+        if (evening > 0.) twilightSky = mix(twilightSky, parkDusk(direction), evening);
         composedSky = mix(composedSky, twilightSky, twilight.x);
       }
       if (nightBlend > 0.0005) {
@@ -412,7 +412,8 @@ function createSky(
       gl_FragColor = vec4(max(composedSky + dither / 720.0, vec3(0.0)), 1.0);`,
     );
   // Mode changes uniforms only; both palettes intentionally share one program.
-  material.customProgramCacheKey = () => 'commercial-map-camera-safe-sunrise-sky-v10-clouds';
+  material.customProgramCacheKey = () =>
+    "commercial-map-camera-safe-sunrise-sky-v12-santa-rosa";
   material.needsUpdate = true;
   return sky;
 }
@@ -442,6 +443,9 @@ function createCelestialSun(
       uClockScale: { value: 1 },
       cloudFieldMap: sky.material.uniforms.cloudFieldMap,
       cloudFieldWeight: sky.material.uniforms.cloudFieldWeight,
+      twilight: sky.material.uniforms.twilight,
+      duskField: sky.material.uniforms.duskField,
+      duskDetail: sky.material.uniforms.duskDetail,
       uSkyAnchor: { value: sky.position },
       uSunCore: { value: new THREE.Color(sunrise.colors.sunCore) },
       uSunEdge: { value: new THREE.Color(sunrise.colors.sunEdge) },
@@ -466,6 +470,9 @@ function createCelestialSun(
       uniform float uRainBlend;
       uniform float uDiscRadiusRatio;
       ${clockCloudProjection}
+      ${duskHorizon}
+      ${duskProjection}
+      uniform vec3 twilight;
       varying vec3 vSkyRay;
       uniform float uClockScale;
       uniform vec3 uSunCore;
@@ -478,9 +485,20 @@ function createCelestialSun(
         float radius = length(vSunUv) / uClockScale;
         if (radius > 1.0) discard;
         float reveal = smoothstep(0.025, 0.16, uSunriseProgress) * (1.0 - uNightBlend) * (1.0 - smoothstep(.0, .83, uRainBlend));
-        if (cloudFieldWeight > 0.) {
+        // At sunset the source is behind the bank. Extinguish the disc,
+        // corona and rays together, including if the optical map is missing.
+        float dusk = twilight.x * twilight.y;
+        if (dusk >= .8) discard;
+        reveal *= 1. - smoothstep(0., .8, dusk);
+        if (dusk > 0. && duskDetail > 0.) {
+          vec3 ray = normalize(vSkyRay);
+          vec2 uv = duskUV(ray,degrees(asin(clamp(ray.y,-1.,1.))));
+          float depth = texture2D(duskField,uv).r;
+          reveal *= mix(1.,duskTransmission(depth),duskDetail*dusk*duskSupport(uv,0.));
+        }
+        if (cloudFieldWeight > 0. && twilight.y < 1.) {
           float depth = opticalDepth(cloudCoordinates(normalize(vSkyRay)));
-          reveal *= mix(1., exp(-3.4 * depth), cloudFieldWeight);
+          reveal *= mix(1., exp(-3.4 * depth), cloudFieldWeight * (1. - twilight.y));
         }
         float disc = 1.0 - smoothstep(
           uDiscRadiusRatio * 0.84,
@@ -1316,6 +1334,7 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
   // renderer cache in both appearances. Opening, the public park and area
   // links keep their existing network path.
   const clouds = useWarmParkTexture('clouds', lightStep !== 'opening');
+  const duskField = useWarmParkTexture("dusk", active && look === "dusk");
   const grass = useWarmParkTexture('grass', active && warmDaylight);
   const woodland = useWarmParkTexture('woodland', active && warmDaylight);
   const cover = useWarmParkTexture('cover', active && warmDaylight);
@@ -1525,6 +1544,11 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
     sky.material.uniforms.cloudFieldMap.value = clouds;
     invalidate();
   }, [clouds, invalidate, sky]);
+  useLayoutEffect(() => {
+    if (!duskField) return;
+    sky.material.uniforms.duskField.value = duskField;
+    invalidate();
+  }, [duskField, invalidate, sky]);
   const ambientRef = useRef<THREE.AmbientLight>(null);
   const hemisphereRef = useRef<THREE.HemisphereLight>(null);
   const outerGroundRef = useRef<THREE.Mesh>(null);
@@ -1709,9 +1733,29 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
     const previousDetail = detail.value;
     detail.value = motion.reduced || timeline.current.nightBlend === 1
       ? fieldTarget : Math.min(fieldTarget, previousDetail + Math.min(delta, .05) * 5);
-    const frameChanged = progress !== timeline.current.lastAppliedProgress
-      || liveState.sunriseSequence !== timeline.current.sequence
-      || clockChanged || nightChanged || rainChanged || previousDetail !== detail.value;
+    const skyUniforms = sky.material.uniforms;
+    const duskDetail = skyUniforms.duskDetail;
+    const previousDuskDetail = duskDetail.value;
+    const duskReady =
+      skyUniforms.duskField.value !== skyUniforms.cloudNoise.value;
+    // Keep the decoded field while leaving dusk. Only a late upload needs
+    // its own fade. The clock already interpolates between complete skies.
+    const duskTarget = Number(duskReady && blend.dusk > 0);
+    duskDetail.value =
+      motion.reduced || nightBlend === 1
+        ? duskTarget
+        : Math.min(duskTarget, previousDuskDetail + Math.min(delta, 0.05) * 4);
+    rain.dusk.value = hydrologicalModeActive
+      ? 0
+      : blend.dusk * (1 - nightBlend) * (1 - 0.64 * rainBlend);
+    const frameChanged =
+      previousDuskDetail !== duskDetail.value ||
+      progress !== timeline.current.lastAppliedProgress ||
+      liveState.sunriseSequence !== timeline.current.sequence ||
+      clockChanged ||
+      nightChanged ||
+      rainChanged ||
+      previousDetail !== detail.value;
     const cameraSignature = commercialMapDiagnosticsEnabled
       ? [
           ...camera.matrixWorld.elements,
@@ -1720,8 +1764,16 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
       : '';
     const diagnosticsStale = commercialMapDiagnosticsEnabled
       && cameraSignature !== timeline.current.lastCameraSignature;
-    if (detail.value !== fieldTarget || (isRunning && !hasSunrisePlaybackFinished(playback.current) && !nightMode)
-      || (!nightMode && lightBlendPending(blend)) || !nightSettled || !rainSettled) {
+    if (
+      duskDetail.value !== duskTarget ||
+      detail.value !== fieldTarget ||
+      (isRunning &&
+        !hasSunrisePlaybackFinished(playback.current) &&
+        !nightMode) ||
+      (!nightMode && lightBlendPending(blend)) ||
+      !nightSettled ||
+      !rainSettled
+    ) {
       requestCommercialMapAnimationFrame(gl, invalidate, COMMERCIAL_MAP_ANIMATION.environment);
     }
     if (isRunning && hasSunrisePlaybackFinished(playback.current)) liveState.completeSunrise(liveState.sunriseSequence);
@@ -1785,7 +1837,10 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
       celestialSun.material.uniforms.uRainBlend.value = rainBlend;
       sky.material.uniforms.nightBlend.value = nightBlend;
       sky.material.uniforms.rainBlend.value = rainBlend;
-      sunLight.shadow.radius = resolveShadowRadiusTexels(frame.shadowRadius + rainBlend * 1.5, sunLight.shadow.mapSize.x);
+      sunLight.shadow.radius = resolveShadowRadiusTexels(
+        frame.shadowRadius + rainBlend * 1.5 + evening * 2,
+        sunLight.shadow.mapSize.x,
+      );
       sunTarget.updateMatrixWorld();
       sunLight.updateMatrixWorld();
       if (ambientRef.current) {
