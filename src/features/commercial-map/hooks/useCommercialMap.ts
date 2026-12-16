@@ -20,7 +20,6 @@ import {
   fetchLotBuyerSummary,
   fetchLotActivity,
   fetchLotSaleHistory,
-  fetchLotContractVersions,
   fetchLotContractHistory,
   mergeCommercialLots,
   publishCommercialMap,
@@ -62,8 +61,8 @@ import { applyPackageComponentStatus } from '../utils/commercialPackage';
 
 const MAP_ERROR_MESSAGES: Record<string, string> = {
   MAP_PERMISSION_DENIED: 'Você não possui permissão para concluir esta operação.',
-  SALE_CHANGED: 'A venda deste ponto mudou. Atualize a ficha antes de tentar novamente.',
-  SALE_NOT_SIGNED: 'Confirme a assinatura da venda antes de editar o contrato do ponto.',
+  SALE_CHANGED: 'A venda deste espaço mudou. Atualize a ficha antes de tentar novamente.',
+  SALE_NOT_SIGNED: 'Confirme a assinatura da venda antes de editar o contrato do espaço.',
   CONTRACT_CHANGED: 'O contrato foi atualizado por outra pessoa. Atualize a ficha antes de tentar novamente.',
   CONTRACT_OBJECT_NOT_FOUND: 'O armazenamento não confirmou o arquivo. Tente novamente.',
   GEOMETRY_VERSION_CONFLICT: 'A geometria foi alterada por outra pessoa. Recarregue o mapa antes de tentar novamente.',
@@ -524,14 +523,5 @@ export function useLotSaleHistory(lotId: string | null, enabled = true) {
     queryFn: () => fetchLotSaleHistory(lotId as string),
     enabled: Boolean(lotId && enabled && !lotId.startsWith('reference:')),
     staleTime: 30_000,
-  });
-}
-
-export function useLotContractVersions(lotId: string | null, enabled: boolean) {
-  return useQuery({
-    queryKey: ['commercial-map', 'contracts', lotId],
-    queryFn: () => fetchLotContractVersions(lotId!),
-    enabled: Boolean(lotId && enabled && !lotId.startsWith('reference:')),
-    staleTime: 4 * 60_000,
   });
 }

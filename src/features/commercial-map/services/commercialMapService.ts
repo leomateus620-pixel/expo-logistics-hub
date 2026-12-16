@@ -10,7 +10,6 @@ import type {
   CommercialLot,
   CommercialMapData,
   CommercialMapQueryScope,
-  LotContractVersion,
   MapActivity,
   MapCalibration,
   MapEntity,
@@ -1370,31 +1369,6 @@ export async function getContractSignedUrl(storagePath: string, download?: strin
     download ? { download } : undefined);
   if (error) throw error;
   return data.signedUrl;
-}
-
-export async function fetchLotContractVersions(lotId: string): Promise<LotContractVersion[]> {
-  const { data, error } = await db
-    .from('lot_contracts')
-    .select('contract_number, lot_contract_versions(*)')
-    .eq('lot_id', lotId)
-    .eq('is_active', true)
-    .maybeSingle();
-  if (error) throw error;
-  const versions = data?.lot_contract_versions ?? [];
-  return Promise.all(versions.map(async (version: {
-    id: string; version: number; storage_path: string; original_name: string; mime_type: string;
-    file_size: number; uploaded_at: string; superseded_at: string | null;
-  }) => ({
-    id: version.id,
-    contractNumber: data.contract_number,
-    version: version.version,
-    originalName: version.original_name,
-    mimeType: version.mime_type,
-    fileSize: Number(version.file_size),
-    uploadedAt: version.uploaded_at,
-    supersededAt: version.superseded_at,
-    signedUrl: await getContractSignedUrl(version.storage_path),
-  })));
 }
 
 export async function fetchLotActivity(lotId: string): Promise<MapActivity[]> {

@@ -372,6 +372,13 @@
       "when": 1797340785468,
       "tag": "0052_google_calendar_sync_agenda_flag",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1797449811655,
+      "tag": "0053_commercial_contract_resale",
+      "breakpoints": true
     }
   ]
 }

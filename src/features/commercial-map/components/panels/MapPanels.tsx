@@ -11,7 +11,6 @@ import {
   Combine,
   DoorOpen,
   FileLock2,
-  FileText,
   History,
   Info,
   Layers3,
@@ -37,7 +36,9 @@ import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { CLASSIFICATION_LABELS, COMMERCIAL_PHASES, STATUS_CONFIG } from '../../constants';
-import { useLotActivity, useLotContractHistory, useLotContractVersions, useLotSaleHistory, useMapMutations } from '../../hooks/useCommercialMap';
+import { SpaceContracts } from './SpaceContracts';
+import { dispatchSalesLotClick } from '../../sales/salesInteraction';
+import { useLotActivity, useLotContractHistory, useLotSaleHistory, useMapMutations } from '../../hooks/useCommercialMap';
 import { ParkQualitySelector } from './UltraQuality';
 import { PARK_APPEARANCES, type ParkAppearance } from '../../state/parkAppearance';
 import { useCommercialMapStore } from '../../state/useCommercialMapStore';
@@ -401,7 +402,7 @@ function DefaultEntityDetailsPanel({ entity, lot, entities, lots, permissions, o
   };
   const activity = useLotActivity(lot?.id ?? null);
   const saleHistory = useLotSaleHistory(lot?.id ?? null, lot?.status === 'SOLD' || lot?.status === 'SALE_OPEN');
-  const contracts = useLotContractVersions(lot?.id ?? null, permissions.canManageContracts && !packagePrincipal);
+
   const areaMapUnits = polygonAreaMapUnits(entity.geometry);
   const status = lot ? STATUS_CONFIG[toCommercialPhase(lot.status)] : null;
   const metadata = normalizeMapEntityMetadata(entity, lot);
@@ -576,23 +577,8 @@ function DefaultEntityDetailsPanel({ entity, lot, entities, lots, permissions, o
                   </div>
                   {packagePrincipal && permissions.canManageContracts && (lot.status === 'SOLD' || lot.status === 'SALE_OPEN')
                     && <PackageContractFiles lotId={lot.id} />}
-                  {!packagePrincipal && permissions.canManageContracts && (lot.status === 'SOLD' || Boolean(contracts.data?.length)) && (
-                    <section className="commercial-map-contract-action" aria-label="Contrato da venda">
-                      <div className="commercial-map-contract-action__heading">
-                        <FileLock2 aria-hidden="true" />
-                        <span><strong>{contracts.data?.length ? 'Contrato anexado ✓' : 'Contrato da venda'}</strong>{!contracts.data?.length && <small>Adicione o documento referente à comercialização deste espaço.</small>}</span>
-                      </div>
-                      {contracts.isLoading && <p>Carregando documentos autorizados…</p>}
-                      {contracts.isError && <p>Não foi possível gerar o acesso temporário aos documentos.</p>}
-                      {contracts.data?.filter((contract) => !contract.supersededAt).map((contract) => (
-                        <a href={contract.signedUrl} target="_blank" rel="noreferrer" key={contract.id}>
-                          <FileText />
-                          <span><strong>{contract.originalName}</strong><small>Visualizar · Versão {contract.version}</small></span>
-                        </a>
-                      ))}
-                      <Button variant="outline" onClick={() => setWorkflow('contract')}><FileLock2 className="h-4 w-4" />{contracts.data?.length ? 'Substituir contrato' : '+ Anexar contrato'}</Button>
-                    </section>
-                  )}
+                  {!packagePrincipal && permissions.canManageContracts && <SpaceContracts key={lot.id} lot={lot}
+                    location={lotIdentity?.full ?? lot.displayName ?? lot.publicIdentifier} />}
                 </>
               ) : (
                 <div className="commercial-map-non-sellable">
@@ -618,7 +604,7 @@ function DefaultEntityDetailsPanel({ entity, lot, entities, lots, permissions, o
                   salesModeActive ? (
                     <Button
                       variant={salesSelection.some((item) => item.lotId === lot.id) ? 'secondary' : 'default'}
-                       onClick={() => toggleSalesLot(toSalesEntry(lot, null, entity, entities.find(parent => parent.id === entity.parentEntityId)))}
+                       onClick={() => dispatchSalesLotClick(lot, null, entity, entities.find(parent => parent.id === entity.parentEntityId))}
                     >
                       <ShoppingCart className="h-4 w-4" />
                       {salesSelection.some((item) => item.lotId === lot.id) ? 'Na venda' : 'Adicionar à venda'}

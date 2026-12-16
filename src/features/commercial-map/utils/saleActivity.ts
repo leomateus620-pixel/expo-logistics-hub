@@ -43,7 +43,7 @@ export function describeLotActivity(item: ActivityLike): { title: string; detail
     case 'LOT_SALE_CONFIRMED':
       return { title: 'Contrato assinado confirmado', details: ['Situação: Vendido', ...(item.reason ? [] : [])] };
     case 'LOT_SALE_CANCELLED':
-      return { title: 'Venda em aberto cancelada', details: ['Voltou a Disponível', ...(item.reason ? [`Motivo: ${item.reason}`] : [])] };
+      return { title: b.status === 'SOLD' || b.contract_state === 'SIGNED' ? 'Venda confirmada cancelada' : b.status === 'SALE_OPEN' ? 'Venda em aberto cancelada' : 'Venda cancelada', details: ['Voltou a Disponível', ...(item.reason ? [`Motivo: ${item.reason}`] : [])] };
     case 'CONTRACT_UPLOADED':
     case 'ORDER_CONTRACT_UPLOADED':
       return { title: 'Contrato anexado', details: typeof a.version === 'number' ? [`Versão ${a.version}`] : [] };
@@ -56,6 +56,7 @@ export function describeLotActivity(item: ActivityLike): { title: string; detail
       ] };
     case 'CONTRACT_METADATA_UPDATED':
     case 'ORDER_CONTRACT_METADATA_UPDATED':
+      if (a.is_active === false) return { title: 'Contrato arquivado', details: ['Disponível para consulta no histórico'] };
       return { title: 'Dados do contrato alterados', details: 'contract_number' in b && 'contract_number' in a
         ? [`Número do contrato: ${contractNumber(b)} → ${contractNumber(a)}`] : [] };
     default:

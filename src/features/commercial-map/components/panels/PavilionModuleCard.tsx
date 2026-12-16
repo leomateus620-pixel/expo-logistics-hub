@@ -2,8 +2,6 @@ import { memo, useLayoutEffect, useMemo, useState } from 'react';
 import {
   CalendarClock,
   CheckCircle2,
-  FileLock2,
-  FileText,
   Handshake,
   RefreshCw,
   ShoppingBag,
@@ -13,7 +11,8 @@ import { useSalesStore } from '../../sales/useSalesSelection';
 import { Button } from '@/components/ui/button';
 import { STATUS_CONFIG } from '../../constants';
 import { toCommercialPhase } from '../../types';
-import { useLotContractVersions, useLotSaleHistory } from '../../hooks/useCommercialMap';
+import { SpaceContracts } from './SpaceContracts';
+import { useLotSaleHistory } from '../../hooks/useCommercialMap';
 import { useCommercialMapStore } from '../../state/useCommercialMapStore';
 import type {
   CommercialLot,
@@ -113,10 +112,6 @@ export const PavilionModuleCard = memo(function PavilionModuleCard({
   const canReserve = Boolean(persisted && lot && permissions.canManageSales && ['AVAILABLE', 'IN_NEGOTIATION'].includes(lot.status));
   const canNegotiate = Boolean(persisted && lot && permissions.canManageSales && ['AVAILABLE', 'RESERVED'].includes(lot.status));
   const canSell = Boolean(persisted && lot && permissions.canManageSales && ['AVAILABLE', 'RESERVED', 'IN_NEGOTIATION'].includes(lot.status));
-  const contracts = useLotContractVersions(
-    persisted ? lot?.id ?? null : null,
-    persisted && permissions.canManageContracts,
-  );
   const saleHistory = useLotSaleHistory(persisted ? lot?.id ?? null : null, lot?.status === 'SOLD' || lot?.status === 'SALE_OPEN');
 
   useLayoutEffect(() => {
@@ -246,36 +241,8 @@ export const PavilionModuleCard = memo(function PavilionModuleCard({
         <LotSaleHistoryCard sale={saleHistory.data} loading={saleHistory.isLoading} currentIdentity={lot ? resolveLotIdentity(lot, record?.entity, pavilion) : null} />
         {persisted && lot ? <ModuleActivity lotId={lot.id} /> : null}
 
-        {persisted && permissions.canManageContracts && lot && (lot.status === 'SOLD' || Boolean(contracts.data?.length)) && (
-          <section
-            className="commercial-pavilion-module-contracts"
-            aria-label="Contrato da venda"
-          >
-            <div className="commercial-pavilion-module-contracts__heading">
-              <FileLock2 aria-hidden="true" />
-              <span><strong>{contracts.data?.length ? 'Contrato anexado ✓' : 'Contrato da venda'}</strong>{!contracts.data?.length && <small>Adicione o documento referente à comercialização deste espaço.</small>}</span>
-            </div>
-            {contracts.isLoading && <p>Carregando documentos autorizados…</p>}
-            {contracts.isError && <p>Não foi possível gerar o acesso temporário aos documentos.</p>}
-            {contracts.data?.filter((contractVersion) => !contractVersion.supersededAt).map((contractVersion) => (
-              <a
-                href={contractVersion.signedUrl}
-                target="_blank"
-                rel="noreferrer"
-                key={contractVersion.id}
-              >
-                <FileText aria-hidden="true" />
-                <span>
-                  <b>{contractVersion.originalName}</b>
-                  <small>Visualizar · Versão {contractVersion.version}</small>
-                </span>
-              </a>
-            ))}
-            <Button size="sm" variant="outline" onClick={() => setWorkflow('contract')}>
-              <FileLock2 />{contracts.data?.length ? 'Substituir contrato' : '+ Anexar contrato'}
-            </Button>
-          </section>
-        )}
+        {persisted && permissions.canManageContracts && lot && <SpaceContracts key={lot.id} lot={lot}
+          pavilion location={resolveLotIdentity(lot, record?.entity, pavilion).full} />}
 
         {cell.source?.discrepancy && (
           <p className="commercial-pavilion-module-note">

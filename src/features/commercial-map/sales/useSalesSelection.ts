@@ -8,6 +8,8 @@ interface SalesState {
   selection: SalesSelectionEntry[];
   /** Conjunto vendável decidido pelo servidor (view commercial_sale_eligibility). */
   eligibleLotIds: ReadonlySet<string> | null;
+  ineligibleReasons: ReadonlyMap<string, string>;
+  eligibilityFailed: boolean;
   checkoutOpen: boolean;
   openSalesMode: () => void;
   closeSalesMode: () => void;
@@ -17,7 +19,7 @@ interface SalesState {
   addLot: (entry: SalesSelectionEntry) => void;
   removeLot: (lotId: string) => void;
   clearSelection: () => void;
-  setEligibleLotIds: (ids: ReadonlySet<string> | null) => void;
+  setEligibleLotIds: (ids: ReadonlySet<string> | null, reasons: ReadonlyMap<string, string>, failed: boolean) => void;
   setCheckoutOpen: (open: boolean) => void;
   isSelected: (lotId: string) => boolean;
 }
@@ -27,6 +29,8 @@ export const useSalesStore = create<SalesState>((set, get) => ({
   stage: 'RENOVACAO',
   selection: [],
   eligibleLotIds: null,
+  ineligibleReasons: new Map(),
+  eligibilityFailed: false,
   checkoutOpen: false,
   openSalesMode: () => set({ salesModeActive: true }),
   closeSalesMode: () => set({ salesModeActive: false, selection: [], checkoutOpen: false }),
@@ -45,7 +49,7 @@ export const useSalesStore = create<SalesState>((set, get) => ({
   )),
   removeLot: (lotId) => set((state) => ({ selection: state.selection.filter((item) => item.lotId !== lotId) })),
   clearSelection: () => set({ selection: [] }),
-  setEligibleLotIds: (eligibleLotIds) => set({ eligibleLotIds }),
+  setEligibleLotIds: (eligibleLotIds, ineligibleReasons, eligibilityFailed) => set({ eligibleLotIds, ineligibleReasons, eligibilityFailed }),
   setCheckoutOpen: (checkoutOpen) => set({ checkoutOpen }),
   isSelected: (lotId) => get().selection.some((item) => item.lotId === lotId),
 }));
