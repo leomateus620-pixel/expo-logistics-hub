@@ -2114,8 +2114,11 @@ export type Database = {
           updated_at: string
           updated_by: string | null
           commercial_signed_food_point_sale: string | null
+          contract_signed_space_sale: string | null
         }
-        ComputedFields: "commercial_signed_food_point_sale"
+        ComputedFields:
+          | "commercial_signed_food_point_sale"
+          | "contract_signed_space_sale"
         Insert: {
           accessibility_notes?: string | null
           archived_at?: string | null
@@ -14869,6 +14872,15 @@ export type Database = {
           p_document: Omit<
             Database["public"]["Tables"]["lot_contracts"]["Row"],
             Database["public"]["Tables"]["lot_contracts"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
+      contract_signed_space_sale: {
+        Args: {
+          p_lot: Omit<
+            Database["public"]["Tables"]["commercial_lots"]["Row"],
+            Database["public"]["Tables"]["commercial_lots"]["ComputedFields"]
           >
         }
         Returns: string

@@ -379,6 +379,13 @@
       "when": 1797449811655,
       "tag": "0053_commercial_contract_resale",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1797450789810,
+      "tag": "0054_commercial_contract_resale_install",
+      "breakpoints": true
     }
   ]
 }
