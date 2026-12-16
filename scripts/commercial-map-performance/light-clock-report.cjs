@@ -253,7 +253,192 @@ function flows() {
   };
   save('fluxos', result);
 }
+// Local QA. Compare the same cameras in the control, alignment-only and full
+// builds. The colour study operates on raw frames, before any board resizing.
+function exposureSet(dir) {
+  const records = ['a', 'b', 'c'].map(id => source(dir + '/abertura-' + id, 'cold.json'));
+  const times = records.map(({ marks, times, resources, errors }) => {
+    assert.deepEqual(errors, []);
+    assert(times.valid);
+    assert(!resources.some(([url]) => url.includes('park-dusk-')));
+    return {
+      draw: marks['first-draw'],
+      interactive: marks['first-interactive'],
+      usable: times.loaderClosed,
+      transferred: resources.reduce((n, row) => row[2] <= times.loaderClosed ? n + row[4] : n, 0),
+      total: resources.reduce((n, row) => n + row[4], 0),
+    };
+  });
+  return Object.fromEntries(Object.keys(times[0]).map(key => [key, summary(times.map(t => t[key]))]));
+}
+
+function clockStudy(dir, profile) {
+  const { version, frames, errors, assets, opening } = source(dir + '/ciclos-' + profile);
+  const start = frames[0];
+  const dusk = frames.filter(f => f.name === 'dusk');
+  const cold = dusk[0].change;
+  assert.equal(dusk.length, 20);
+  assert.equal(frames.length, 81);
+  assert.deepEqual(errors, []);
+  assert.deepEqual(opening, { clouds: 0, dusk: 0 });
+  for (const f of frames.slice(1)) {
+    for (const key of ['buffer', 'contexts', 'dpr', 'position', 'target', 'exposure', 'programs'])
+      assert.deepEqual(f[key], start[key], key);
+    assert.equal(f.change.links, 0);
+    assert.equal(f.losses, 0);
+    assert.equal(f.health, 'ready');
+    assert(f.change.stable);
+  }
+  for (const f of dusk) {
+    assert.equal(f.textures, dusk[0].textures);
+    // Night draws the remaining lamp receivers for the first time in
+    // cycle one. Subsequent frames must keep the warmed geometry count.
+    if (f !== dusk[0]) assert.equal(f.geometries, frames[4].geometries);
+  }
+  return {
+    version, device: start.gpu, buffer: start.buffer, dpr: start.dpr, programs: start.programs,
+    textures: [start.textures, dusk[0].textures, dusk.at(-1).textures],
+    geometries: [start.geometries, dusk[0].geometries, dusk.at(-1).geometries],
+    draws: [start.calls, dusk[0].calls, dusk.at(-1).calls],
+    opening, assets, steps: frames.length - 1, newLinks: frames.at(-1).links - start.links,
+    firstFrameMs: round(cold.first), firstChangeMs: round(cold.elapsed),
+    fieldReadyMs: cold.fieldReady === undefined ? null : round(cold.fieldReady),
+    warmMs: summary(dusk.slice(1).map(f => f.change.elapsed)),
+    intervalMs: summary(dusk.flatMap(f => f.change.intervals)),
+    allIntervalMs: summary(frames.slice(1).flatMap(f => f.change.intervals)),
+    heapMiB: [dusk.slice(0, 5), dusk.slice(-5)].map(group => summary(group.map(f => f.heap / 1048576))),
+  };
+}
+
+async function duskStudy() {
+  const colour = source('.', 'cores.json');
+  const results = { reference: colour.reference, versions: {}, pairs: {}, timing: {} };
+  const current = source('final/ultra');
+  const keys = ['world', 'lens', 'position', 'target', 'zoom', 'offset', 'fov', 'aspect', 'viewport', 'rect',
+    'buffer', 'dpr', 'tier', 'exposure', 'output', 'night', 'rain', 'twilight', 'near', 'far'];
+  for (const quality of ['detail', 'fluidity', 'ultra']) {
+    const match = source('controle/' + quality);
+    const cameras = results.pairs[quality] = {};
+    for (const dir of ['controle', 'alinhado', 'final']) {
+      const folder = dir + '/' + quality;
+      const study = source(folder);
+      assert.deepEqual(study.errors, []);
+      assert.deepEqual(study.atOpening.resources, []);
+      assert.equal(study.quality, match.quality);
+      assert.equal(study.appearance, match.appearance);
+      assert.deepEqual(study.dawn.source, match.dawn.source);
+      for (const frame of study.frames) {
+        const original = match.frames.find(f => f.name === frame.name);
+        assert(frame.alignment < 1e-5);
+        assert.equal(frame.dusk, 1);
+        for (const key of keys) {
+          const context = folder + '/' + frame.name + ' ' + key;
+          // The dynamic far distance can round by one ULP at park scale.
+          // Both actual matrices, including the depth terms, must be exact.
+          if (key === 'far') assert(Math.abs(frame.far - original.far) <= Number.EPSILON * original.far, context);
+          else assert.deepEqual(frame[key], original[key], context);
+        }
+        if (dir === 'final') cameras[frame.name] = Object.fromEntries(keys.map(k => [k, frame[k]]));
+      }
+      if (quality !== 'ultra') continue;
+      const { source: sun, propagation, opening, B12, C1, apex, pole, events, resources, twilight,
+        weight, density, texture, field, rain, intensity } = study.frames[0];
+      results.versions[dir] = {
+        sun, propagation, opening, B12, C1, apex, pole, events, resources, rain, twilight,
+        weight, density, texture, field, intensity,
+        opposite: study.frames.find(f => f.name === 'oposto').camera,
+        colours: colour.renders[folder],
+      };
+    }
+  }
+  const { A } = results.versions.final.colours;
+  const target = colour.reference.A.bands;
+  function error({ bands, median }) {
+    assert(bands.x !== null && bands.y.every(y => y !== null));
+    return { median, xPct: round(Math.abs(bands.x - target.x) * 100 / 1152, 3),
+      yPct: round(Math.max(...bands.y.map((y,i) => Math.abs(y - target.y[i]))) * 100 / 1536, 3) };
+  }
+  results.error = { sky: error(A.sky), frame: error(A.frame) };
+  for (const { median, xPct, yPct } of Object.values(results.error)) {
+    assert(median <= 5 && xPct <= 5 && yPct <= 3);
+  }
+  for (const dir of ['controle', 'final']) {
+    const collected = source(dir + '/gc').collected;
+    assert.deepEqual(collected.map(item => item.cycle), [1, 5, 10, 15, 20]);
+    results.timing[dir] = {
+      opening: exposureSet(dir),
+      detail: clockStudy(dir, 'medidos'),
+      fluidity: clockStudy(dir, 'fluidity'),
+      ultra: clockStudy(dir, 'ultra'),
+      afterCollection: collected.map(({ cycle, usedSize, nodes, jsEventListeners }) => ({
+        cycle, heapMiB: round(usedSize / 1048576, 3), nodes, jsEventListeners,
+      })),
+    };
+  }
+  const { width, height } = current.channels;
+  results.field = { ...current.channels, estimatedMipmappedMiB: round(width * height * 4 * 4 / 3 / 1048576) };
+  results.wrap = await diff('final/panorama/az-0', 'final/panorama/az-360',
+    { left: 0, top: 0, width: 1280, height: 350 });
+  assert(results.wrap.mae < 0.1);
+  results.angles = colour.angles;
+  assert(results.angles['az-359-az-0'].meanAbsRGB < 2);
+  results.movies = {};
+  for (const name of ['percurso', 'giro']) {
+    const movie = source('final/filme', name + '.json');
+    const { size, fps, count, inspection, samples } = movie;
+    assert.equal(inspection.decoded, count);
+    const first = samples[0].world, last = samples.at(-1).world;
+    const closure = Math.max(...first.map((value, i) => Math.abs(value - last[i])));
+    assert(closure < 1e-10 && inspection.maxBlack < .03);
+    results.movies[name] = { size, fps, count, inspection, closure };
+  }
+  results.baseline = { dawn: current.dawn.source, browser: current.browser, device: current.frames[0].gpu };
+  results.idle = source('final/idle').parked;
+  results.background = source('final/idle').background;
+  assert.deepEqual(results.background.map(t => t.hidden), [true, false]);
+  assert.equal(results.background[0].frames, results.background[1].frames);
+  results.regressions = {};
+  for (const light of ['opening', 'day', 'dawn', 'night']) {
+    const file = '/idle/nascente-' + light;
+    const pixels = await diff('controle' + file, 'final' + file);
+    results.regressions[light] = pixels;
+    assert(pixels.mae < 0.1);
+  }
+  results.profiles = {};
+  for (const name of ['detail', 'fluidity', 'auto', 'ultra', 'classic-detail', 'classic-fluidity',
+    'classic-ultra-realistic', 'fallback', 'fallback-ultra', 'p3']) {
+    const { frames, errors, quality, appearance } = source('final/' + name);
+    assert.deepEqual(errors, []);
+    const { weight, output, drawingBuffer, displayP3, dpr, buffer } = frames[0];
+    assert.equal(weight, name.startsWith('fallback') ? 0 : 1);
+    const { sky, frame } = colour.renders['final/' + name].A;
+    results.profiles[name] = {
+      quality, appearance, weight, output, drawingBuffer, displayP3, dpr, buffer,
+      sky: error(sky), frame: error(frame),
+    };
+  }
+  results.p3 = await diff('final/detail/A-sky', 'final/p3/A-sky', { left: 0, top: 0, width: 1152, height: 1536 });
+  results.flows = {};
+  for (const name of ['detail', 'ultra']) {
+    const weather = source('final/clima-' + name, 'weather.json');
+    const touch = source('final/gesto-' + name, 'touch.json');
+    assert.deepEqual(weather.errors, []);
+    assert.deepEqual(touch.errors, []);
+    assert(!weather.failure && !touch.failure);
+    results.flows[name] = {
+      weather: weather.captures.length, lot: touch.lot.title,
+      food: touch.food.map(p => p.label), touch: touch.inputs, maxMotion: touch.maxMotion,
+    };
+  }
+  const journey = source('final/journey');
+  assert.deepEqual(journey.errors, []);
+  results.flows.journey = { status: journey.status, interiors: journey.interiors };
+  save('entardecer', results);
+  console.log(results.error, results.wrap);
+}
+
 (async () => {
+  if (process.argv[4] === '--dusk') return duskStudy();
   if (!process.env.CLOCK_TIMING_ONLY) await visual();
   if (fs.existsSync(path.join(root, 'continuity', 'desktop.json'))) flows();
   if (!process.env.CLOCK_VISUAL_ONLY && fs.existsSync(path.join(root, 'pairs'))) timing();

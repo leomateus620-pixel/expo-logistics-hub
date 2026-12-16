@@ -165,7 +165,7 @@ async function lot(page,table,folder,touch) {
 }
 
 async function gesture(page,touch) {
-  const {x,y,width,height}=await page.locator('canvas[data-engine]').first().boundingBox();
+  const {x,y,width,height}=await page.locator('canvas[data-commercial-map-ready]').first().boundingBox();
   const cx=x+width*.8,cy=y+height*.54;
   await page.evaluate(()=>{
     const {camera,gl,scene}=window.reviewRoot(),p=camera.matrixWorld.clone();
@@ -266,4 +266,4 @@ async function main() {
   for(const size of sizes)await scenario(port,inventory,path.join(out,size),...size.split('x').map(Number),profile);
 }
 if(require.main===module) main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={ready,search,inspectPavilion,lot,project,rings,dismiss};
+module.exports={ready,search,inspectPavilion,lot,project,rings,dismiss,gesture};

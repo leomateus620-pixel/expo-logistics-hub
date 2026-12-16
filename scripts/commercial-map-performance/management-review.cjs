@@ -121,7 +121,7 @@ async function run() {
     }
     await ready();
     if (warm) {
-      await page.waitForFunction(() => document.querySelector('canvas')?.dataset.commercialMapHydration === 'complete');
+      await page.waitForFunction(() => document.querySelector('canvas[data-commercial-map-ready]')?.dataset.commercialMapHydration === 'complete');
       report.beforeReload = await page.evaluate(() => ({
         closed: window.reviewTimes.loaderClosed, hydrated: performance.getEntriesByName('commercial-map:secondary-hydration-complete').at(-1)?.startTime,
         mapCanvases: document.querySelectorAll('.commercial-map-canvas canvas').length,
@@ -200,7 +200,7 @@ async function run() {
     await card.getByText(/1\.000,00/).first().waitFor();
     report.priceFrame = await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve(performance.now()))));
     await card.getByRole('button', { name: /Fechar/ }).last().click();
-    await page.waitForFunction(() => document.querySelector('canvas')?.dataset.commercialMapHydration === 'complete', null, { timeout: 90000 });
+    await page.waitForFunction(() => document.querySelector('canvas[data-commercial-map-ready]')?.dataset.commercialMapHydration === 'complete', null, { timeout: 90000 });
     const state = () => page.evaluate(() => {
       const { gl, camera, controls } = window.reviewRoot(), d = gl.domElement.dataset;
       return { position: camera.position.toArray(), target: controls.target.toArray(), fov: camera.fov,

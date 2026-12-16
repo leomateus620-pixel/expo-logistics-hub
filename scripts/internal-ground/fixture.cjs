@@ -120,7 +120,7 @@ exports.install = async (context, tables = {}, { network = false } = {}) => {
   await context.addInitScript(
     ({ authKey, session, org, userId }) => {
       if (!["127.0.0.1", "localhost"].includes(location.hostname)) return;
-      localStorage.setItem("fenasoja:push-prompt-dismissed", "1");
+      localStorage.setItem("fenasoja:push-prompt-dismissed:" + userId, "1");
       localStorage.setItem(authKey, JSON.stringify(session));
       localStorage.setItem("fenasoja_org_id", org);
       localStorage.setItem("fenasoja-last-user-id", userId);
