@@ -106,6 +106,10 @@ measure_clock() {
 measure_clock 4811 controle
 measure_clock 4826 final
 
+# Se a cadência do navegador mudar, repita o controle sem substituir a
+# medição inicial. Primeiro colha 120 intervalos em uma aba vazia.
+CLOCK_CYCLES=20 CLOCK_EMPTY_PROBE=1 review_clock 4811 controle-energia ciclos-medidos cost detail
+
 review_idle() {
   local profile
   profile=$(mktemp -d "$QA/chrome.XXXXXXXX")

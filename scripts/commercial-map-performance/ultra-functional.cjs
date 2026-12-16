@@ -137,6 +137,7 @@ async function lot(page,table,folder,touch) {
   const [x,y]=pixels[0];
   const el=await page.evaluate(([x,y])=>{
     const {gl}=window.reviewRoot();
+    window.clicked=window.sheetAt=0;
     gl.domElement.addEventListener('pointerdown',()=>{ window.clicked=performance.now(); },{once:true});
     const obs=new MutationObserver(()=>{
       if(!window.clicked||!/Lote 0?1.*Quadra D/i.test(document.querySelector('.commercial-map-details-panel h2')?.textContent??''))return;

@@ -93,6 +93,23 @@ async function run() {
   });
   const fixture = await install(ctx, tables, { network: true });
   try {
+    // Record browser pacing before loading any of the scene, so a power
+    // management change cannot be mistaken for a shader regression.
+    if (mode === 'cost' && process.env.CLOCK_EMPTY_PROBE === '1') {
+      const empty = await ctx.newPage();
+      report.emptyFrameIntervals = await empty.evaluate(() => new Promise((resolve) => {
+        const intervals = [];
+        let last;
+        function sample(now) {
+          if (last !== undefined) intervals.push(now - last);
+          last = now;
+          if (intervals.length < 120) requestAnimationFrame(sample);
+          else resolve(intervals);
+        }
+        requestAnimationFrame(sample);
+      }));
+      await empty.close();
+    }
     await ctx.addInitScript((cost) => {
       const roots = [],
         observer = (window.__THREE_DEVTOOLS__ = new EventTarget());

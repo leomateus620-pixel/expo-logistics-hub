@@ -375,6 +375,12 @@ async function duskStudy() {
       })),
     };
   }
+  if (fs.existsSync(path.join(root, 'controle-energia/ciclos-medidos/review.json'))) {
+    const { emptyFrameIntervals } = source('controle-energia/ciclos-medidos');
+    assert.equal(emptyFrameIntervals.length, 120);
+    results.emptyPage = summary(emptyFrameIntervals);
+    results.repeatControl = clockStudy('controle-energia', 'medidos');
+  }
   const { width, height } = current.channels;
   results.field = { ...current.channels, estimatedMipmappedMiB: round(width * height * 4 * 4 / 3 / 1048576) };
   results.wrap = await diff('final/panorama/az-0', 'final/panorama/az-360',
@@ -419,14 +425,27 @@ async function duskStudy() {
   }
   results.p3 = await diff('final/detail/A-sky', 'final/p3/A-sky', { left: 0, top: 0, width: 1152, height: 1536 });
   results.flows = {};
+  for (const test of ['check', 'off', 'mobile', 'webkit']) {
+    const { version, frames, errors, rapidClicks, opening, duskRequests } = source('final/' + test);
+    assert.deepEqual(errors, []);
+    assert.equal(duskRequests, 1);
+    assert.deepEqual(opening, { clouds: 0, dusk: 0 });
+    assert(frames.some(frame => frame.name.endsWith('dusk')));
+    results.flows[test] = {
+      version, rapidClicks, opening, duskRequests,
+      frames: frames.map(({ name, buffer, light }) => ({ name, buffer, light })),
+    };
+  }
   for (const name of ['detail', 'ultra']) {
     const weather = source('final/clima-' + name, 'weather.json');
     const touch = source('final/gesto-' + name, 'touch.json');
     assert.deepEqual(weather.errors, []);
     assert.deepEqual(touch.errors, []);
+    assert.equal(touch.lotDuring.title, touch.lot.title);
     assert(!weather.failure && !touch.failure);
     results.flows[name] = {
       weather: weather.captures.length, lot: touch.lot.title,
+      lotDuring: touch.lotDuring.title,
       food: touch.food.map(p => p.label), touch: touch.inputs, maxMotion: touch.maxMotion,
     };
   }

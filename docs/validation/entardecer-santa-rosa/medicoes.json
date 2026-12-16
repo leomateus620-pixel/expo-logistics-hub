@@ -3237,6 +3237,682 @@
       }
     }
   },
+  "timing": {
+    "controle": {
+      "opening": {
+        "draw": {
+          "n": 3,
+          "p25": 2089.6,
+          "median": 2106.5,
+          "p75": 2110.05,
+          "p90": 2112.18,
+          "p95": 2112.89
+        },
+        "interactive": {
+          "n": 3,
+          "p25": 2119.65,
+          "median": 2136.4,
+          "p75": 2139.7,
+          "p90": 2141.68,
+          "p95": 2142.34
+        },
+        "usable": {
+          "n": 3,
+          "p25": 2126.35,
+          "median": 2143.1,
+          "p75": 2146.35,
+          "p90": 2148.3,
+          "p95": 2148.95
+        },
+        "transferred": {
+          "n": 3,
+          "p25": 2733545,
+          "median": 2733545,
+          "p75": 2733545,
+          "p90": 2733545,
+          "p95": 2733545
+        },
+        "total": {
+          "n": 3,
+          "p25": 3909738,
+          "median": 3909738,
+          "p75": 3909738,
+          "p90": 3909738,
+          "p95": 3909738
+        }
+      },
+      "detail": {
+        "version": "159.0.8154.59",
+        "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "buffer": [
+          1366,
+          699
+        ],
+        "dpr": 1,
+        "programs": 285,
+        "textures": [
+          145,
+          146,
+          146
+        ],
+        "geometries": [
+          630,
+          630,
+          636
+        ],
+        "draws": [
+          517,
+          517,
+          517
+        ],
+        "opening": {
+          "clouds": 0,
+          "dusk": 0
+        },
+        "assets": [
+          {
+            "file": "/maps/materials/park-cloud-density-v1.webp",
+            "duration": 0.8000000002793968,
+            "bytes": 67650,
+            "transferred": 67950
+          }
+        ],
+        "steps": 80,
+        "newLinks": 0,
+        "firstFrameMs": 29.2,
+        "firstChangeMs": 664.2,
+        "fieldReadyMs": null,
+        "warmMs": {
+          "n": 19,
+          "p25": 667.5,
+          "median": 668.1,
+          "p75": 668.5,
+          "p90": 669.24,
+          "p95": 669.49
+        },
+        "intervalMs": {
+          "n": 758,
+          "p25": 16.6,
+          "median": 16.7,
+          "p75": 16.7,
+          "p90": 16.7,
+          "p95": 16.7
+        },
+        "allIntervalMs": {
+          "n": 2881,
+          "p25": 16.6,
+          "median": 16.7,
+          "p75": 16.7,
+          "p90": 16.7,
+          "p95": 16.7
+        },
+        "heapMiB": [
+          {
+            "n": 5,
+            "p25": 162.741,
+            "median": 167.146,
+            "p75": 168.789,
+            "p90": 171.572,
+            "p95": 172.5
+          },
+          {
+            "n": 5,
+            "p25": 179.74,
+            "median": 183.807,
+            "p75": 185.963,
+            "p90": 188.249,
+            "p95": 189.011
+          }
+        ]
+      },
+      "fluidity": {
+        "version": "159.0.8154.59",
+        "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "buffer": [
+          1366,
+          699
+        ],
+        "dpr": 1,
+        "programs": 276,
+        "textures": [
+          115,
+          116,
+          116
+        ],
+        "geometries": [
+          629,
+          629,
+          635
+        ],
+        "draws": [
+          498,
+          839,
+          839
+        ],
+        "opening": {
+          "clouds": 0,
+          "dusk": 0
+        },
+        "assets": [
+          {
+            "file": "/maps/materials/park-cloud-density-v1.webp",
+            "duration": 0.7999999998137355,
+            "bytes": 67650,
+            "transferred": 67950
+          }
+        ],
+        "steps": 80,
+        "newLinks": 0,
+        "firstFrameMs": 32.6,
+        "firstChangeMs": 653.2,
+        "fieldReadyMs": null,
+        "warmMs": {
+          "n": 19,
+          "p25": 648.45,
+          "median": 648.9,
+          "p75": 649.2,
+          "p90": 650,
+          "p95": 650.47
+        },
+        "intervalMs": {
+          "n": 740,
+          "p25": 16.6,
+          "median": 16.7,
+          "p75": 16.7,
+          "p90": 16.7,
+          "p95": 16.8
+        },
+        "allIntervalMs": {
+          "n": 2772,
+          "p25": 16.6,
+          "median": 16.7,
+          "p75": 16.7,
+          "p90": 16.7,
+          "p95": 16.8
+        },
+        "heapMiB": [
+          {
+            "n": 5,
+            "p25": 141.899,
+            "median": 142.318,
+            "p75": 142.707,
+            "p90": 142.865,
+            "p95": 142.918
+          },
+          {
+            "n": 5,
+            "p25": 159.635,
+            "median": 161.641,
+            "p75": 163.165,
+            "p90": 175.213,
+            "p95": 179.229
+          }
+        ]
+      },
+      "ultra": {
+        "version": "159.0.8154.59",
+        "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "buffer": [
+          1366,
+          699
+        ],
+        "dpr": 1,
+        "programs": 323,
+        "textures": [
+          168,
+          169,
+          169
+        ],
+        "geometries": [
+          799,
+          799,
+          810
+        ],
+        "draws": [
+          973,
+          973,
+          973
+        ],
+        "opening": {
+          "clouds": 0,
+          "dusk": 0
+        },
+        "assets": [
+          {
+            "file": "/maps/materials/park-cloud-density-v1.webp",
+            "duration": 0.6000000005587935,
+            "bytes": 67650,
+            "transferred": 67950
+          }
+        ],
+        "steps": 80,
+        "newLinks": 0,
+        "firstFrameMs": 16,
+        "firstChangeMs": 682.2,
+        "fieldReadyMs": null,
+        "warmMs": {
+          "n": 19,
+          "p25": 682.45,
+          "median": 682.7,
+          "p75": 682.9,
+          "p90": 683.2,
+          "p95": 683.34
+        },
+        "intervalMs": {
+          "n": 800,
+          "p25": 16.6,
+          "median": 16.7,
+          "p75": 16.7,
+          "p90": 16.7,
+          "p95": 16.7
+        },
+        "allIntervalMs": {
+          "n": 3010,
+          "p25": 16.6,
+          "median": 16.7,
+          "p75": 16.7,
+          "p90": 16.7,
+          "p95": 16.7
+        },
+        "heapMiB": [
+          {
+            "n": 5,
+            "p25": 235.298,
+            "median": 242.284,
+            "p75": 247.095,
+            "p90": 248.95,
+            "p95": 249.568
+          },
+          {
+            "n": 5,
+            "p25": 270.178,
+            "median": 273.348,
+            "p75": 275.231,
+            "p90": 275.535,
+            "p95": 275.636
+          }
+        ]
+      },
+      "afterCollection": [
+        {
+          "cycle": 1,
+          "heapMiB": 66.534,
+          "nodes": 907,
+          "jsEventListeners": 660
+        },
+        {
+          "cycle": 5,
+          "heapMiB": 67.39,
+          "nodes": 907,
+          "jsEventListeners": 660
+        },
+        {
+          "cycle": 10,
+          "heapMiB": 67.122,
+          "nodes": 907,
+          "jsEventListeners": 660
+        },
+        {
+          "cycle": 15,
+          "heapMiB": 67.315,
+          "nodes": 907,
+          "jsEventListeners": 660
+        },
+        {
+          "cycle": 20,
+          "heapMiB": 67.87,
+          "nodes": 907,
+          "jsEventListeners": 660
+        }
+      ]
+    },
+    "final": {
+      "opening": {
+        "draw": {
+          "n": 3,
+          "p25": 2166.5,
+          "median": 2175.3,
+          "p75": 2185.85,
+          "p90": 2192.18,
+          "p95": 2194.29
+        },
+        "interactive": {
+          "n": 3,
+          "p25": 2228.45,
+          "median": 2238,
+          "p75": 2245.55,
+          "p90": 2250.08,
+          "p95": 2251.59
+        },
+        "usable": {
+          "n": 3,
+          "p25": 2235.55,
+          "median": 2245,
+          "p75": 2252.5,
+          "p90": 2257,
+          "p95": 2258.5
+        },
+        "transferred": {
+          "n": 3,
+          "p25": 2736828,
+          "median": 2736828,
+          "p75": 2736828,
+          "p90": 2736828,
+          "p95": 2736828
+        },
+        "total": {
+          "n": 3,
+          "p25": 3913471,
+          "median": 3913471,
+          "p75": 3913471,
+          "p90": 3913471,
+          "p95": 3913471
+        }
+      },
+      "detail": {
+        "version": "159.0.8154.59",
+        "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "buffer": [
+          1366,
+          699
+        ],
+        "dpr": 1,
+        "programs": 293,
+        "textures": [
+          145,
+          147,
+          147
+        ],
+        "geometries": [
+          630,
+          633,
+          636
+        ],
+        "draws": [
+          517,
+          520,
+          520
+        ],
+        "opening": {
+          "clouds": 0,
+          "dusk": 0
+        },
+        "assets": [
+          {
+            "file": "/maps/materials/park-cloud-density-v1.webp",
+            "duration": 0.7000000011175871,
+            "bytes": 67650,
+            "transferred": 67950
+          },
+          {
+            "file": "/maps/materials/park-dusk-v1.webp",
+            "duration": 1.200000001117587,
+            "bytes": 552380,
+            "transferred": 552680
+          }
+        ],
+        "steps": 80,
+        "newLinks": 0,
+        "firstFrameMs": 65,
+        "firstChangeMs": 670.3,
+        "fieldReadyMs": 431.5,
+        "warmMs": {
+          "n": 19,
+          "p25": 690.35,
+          "median": 691.8,
+          "p75": 692.45,
+          "p90": 692.82,
+          "p95": 693.43
+        },
+        "intervalMs": {
+          "n": 379,
+          "p25": 33.3,
+          "median": 33.3,
+          "p75": 33.4,
+          "p90": 33.4,
+          "p95": 33.4
+        },
+        "allIntervalMs": {
+          "n": 1391,
+          "p25": 33.3,
+          "median": 33.3,
+          "p75": 33.4,
+          "p90": 33.4,
+          "p95": 33.4
+        },
+        "heapMiB": [
+          {
+            "n": 5,
+            "p25": 162.315,
+            "median": 164.288,
+            "p75": 167.629,
+            "p90": 172.881,
+            "p95": 174.632
+          },
+          {
+            "n": 5,
+            "p25": 173.949,
+            "median": 181.158,
+            "p75": 189.389,
+            "p90": 189.629,
+            "p95": 189.709
+          }
+        ]
+      },
+      "fluidity": {
+        "version": "159.0.8154.59",
+        "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "buffer": [
+          1366,
+          699
+        ],
+        "dpr": 1,
+        "programs": 284,
+        "textures": [
+          115,
+          117,
+          117
+        ],
+        "geometries": [
+          629,
+          632,
+          635
+        ],
+        "draws": [
+          839,
+          842,
+          842
+        ],
+        "opening": {
+          "clouds": 0,
+          "dusk": 0
+        },
+        "assets": [
+          {
+            "file": "/maps/materials/park-cloud-density-v1.webp",
+            "duration": 0.8000000007450581,
+            "bytes": 67650,
+            "transferred": 67950
+          },
+          {
+            "file": "/maps/materials/park-dusk-v1.webp",
+            "duration": 2.099999999627471,
+            "bytes": 552380,
+            "transferred": 552680
+          }
+        ],
+        "steps": 80,
+        "newLinks": 0,
+        "firstFrameMs": 63.1,
+        "firstChangeMs": 668.9,
+        "fieldReadyMs": 429.5,
+        "warmMs": {
+          "n": 19,
+          "p25": 666.7,
+          "median": 667.2,
+          "p75": 667.8,
+          "p90": 668.24,
+          "p95": 668.47
+        },
+        "intervalMs": {
+          "n": 360,
+          "p25": 33.3,
+          "median": 33.3,
+          "p75": 33.4,
+          "p90": 33.4,
+          "p95": 33.4
+        },
+        "allIntervalMs": {
+          "n": 1347,
+          "p25": 33.3,
+          "median": 33.3,
+          "p75": 33.4,
+          "p90": 33.4,
+          "p95": 33.4
+        },
+        "heapMiB": [
+          {
+            "n": 5,
+            "p25": 147.816,
+            "median": 161.584,
+            "p75": 165.044,
+            "p90": 166.669,
+            "p95": 167.211
+          },
+          {
+            "n": 5,
+            "p25": 173.958,
+            "median": 177.251,
+            "p75": 179.771,
+            "p90": 180.808,
+            "p95": 181.153
+          }
+        ]
+      },
+      "ultra": {
+        "version": "159.0.8154.59",
+        "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "buffer": [
+          1366,
+          699
+        ],
+        "dpr": 1,
+        "programs": 331,
+        "textures": [
+          168,
+          170,
+          170
+        ],
+        "geometries": [
+          799,
+          802,
+          810
+        ],
+        "draws": [
+          973,
+          976,
+          976
+        ],
+        "opening": {
+          "clouds": 0,
+          "dusk": 0
+        },
+        "assets": [
+          {
+            "file": "/maps/materials/park-cloud-density-v1.webp",
+            "duration": 0.8999999985098839,
+            "bytes": 67650,
+            "transferred": 67950
+          },
+          {
+            "file": "/maps/materials/park-dusk-v1.webp",
+            "duration": 1.3999999985098839,
+            "bytes": 552380,
+            "transferred": 552680
+          }
+        ],
+        "steps": 80,
+        "newLinks": 0,
+        "firstFrameMs": 34.2,
+        "firstChangeMs": 699.5,
+        "fieldReadyMs": 399.6,
+        "warmMs": {
+          "n": 19,
+          "p25": 697.75,
+          "median": 698.7,
+          "p75": 699.1,
+          "p90": 699.96,
+          "p95": 700.2
+        },
+        "intervalMs": {
+          "n": 400,
+          "p25": 33.3,
+          "median": 33.3,
+          "p75": 33.4,
+          "p90": 33.4,
+          "p95": 33.4
+        },
+        "allIntervalMs": {
+          "n": 1505,
+          "p25": 33.3,
+          "median": 33.3,
+          "p75": 33.4,
+          "p90": 33.4,
+          "p95": 33.4
+        },
+        "heapMiB": [
+          {
+            "n": 5,
+            "p25": 232.007,
+            "median": 239.251,
+            "p75": 239.455,
+            "p90": 242.884,
+            "p95": 244.027
+          },
+          {
+            "n": 5,
+            "p25": 243.799,
+            "median": 250.615,
+            "p75": 254.864,
+            "p90": 258.51,
+            "p95": 259.726
+          }
+        ]
+      },
+      "afterCollection": [
+        {
+          "cycle": 1,
+          "heapMiB": 66.648,
+          "nodes": 907,
+          "jsEventListeners": 660
+        },
+        {
+          "cycle": 5,
+          "heapMiB": 67.238,
+          "nodes": 907,
+          "jsEventListeners": 660
+        },
+        {
+          "cycle": 10,
+          "heapMiB": 67.488,
+          "nodes": 907,
+          "jsEventListeners": 660
+        },
+        {
+          "cycle": 15,
+          "heapMiB": 67.688,
+          "nodes": 907,
+          "jsEventListeners": 660
+        },
+        {
+          "cycle": 20,
+          "heapMiB": 67.782,
+          "nodes": 907,
+          "jsEventListeners": 660
+        }
+      ]
+    }
+  },
   "error": {
     "sky": {
       "median": 0.504,
@@ -3248,6 +3924,98 @@
       "xPct": 2.17,
       "yPct": 0.26
     }
+  },
+  "emptyPage": {
+    "n": 120,
+    "p25": 33.3,
+    "median": 33.3,
+    "p75": 33.4,
+    "p90": 33.4,
+    "p95": 33.4
+  },
+  "repeatControl": {
+    "version": "159.0.8154.59",
+    "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "buffer": [
+      1366,
+      699
+    ],
+    "dpr": 1,
+    "programs": 285,
+    "textures": [
+      145,
+      146,
+      146
+    ],
+    "geometries": [
+      630,
+      630,
+      636
+    ],
+    "draws": [
+      517,
+      517,
+      517
+    ],
+    "opening": {
+      "clouds": 0,
+      "dusk": 0
+    },
+    "assets": [
+      {
+        "file": "/maps/materials/park-cloud-density-v1.webp",
+        "duration": 0.900000000372529,
+        "bytes": 67650,
+        "transferred": 67950
+      }
+    ],
+    "steps": 80,
+    "newLinks": 0,
+    "firstFrameMs": 61.5,
+    "firstChangeMs": 669.2,
+    "fieldReadyMs": null,
+    "warmMs": {
+      "n": 19,
+      "p25": 690.35,
+      "median": 691.5,
+      "p75": 692.7,
+      "p90": 695.82,
+      "p95": 698.33
+    },
+    "intervalMs": {
+      "n": 377,
+      "p25": 33.3,
+      "median": 33.3,
+      "p75": 33.4,
+      "p90": 33.4,
+      "p95": 33.4
+    },
+    "allIntervalMs": {
+      "n": 1397,
+      "p25": 33.3,
+      "median": 33.3,
+      "p75": 33.4,
+      "p90": 33.4,
+      "p95": 33.4
+    },
+    "heapMiB": [
+      {
+        "n": 5,
+        "p25": 152.975,
+        "median": 164.634,
+        "p75": 168.376,
+        "p90": 173.043,
+        "p95": 174.599
+      },
+      {
+        "n": 5,
+        "p25": 173.627,
+        "median": 176.504,
+        "p75": 182.601,
+        "p90": 183.644,
+        "p95": 183.992
+      }
+    ]
   },
   "field": {
     "width": 1536,
@@ -3323,6 +4091,126 @@
     },
     "browser": "159.0.8154.59",
     "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+  },
+  "idle": [
+    {
+      "target": "opening",
+      "view": "brasilia",
+      "markers": 5,
+      "ms": 1256,
+      "sceneFrames": 20,
+      "passes": 400
+    },
+    {
+      "target": "opening",
+      "view": "nascente",
+      "markers": 0,
+      "ms": 1255,
+      "sceneFrames": 1,
+      "passes": 20
+    },
+    {
+      "target": "dawn",
+      "view": "brasilia",
+      "markers": 5,
+      "ms": 1255,
+      "sceneFrames": 19,
+      "passes": 380
+    },
+    {
+      "target": "dawn",
+      "view": "nascente",
+      "markers": 0,
+      "ms": 1254,
+      "sceneFrames": 0,
+      "passes": 0
+    },
+    {
+      "target": "day",
+      "view": "brasilia",
+      "markers": 5,
+      "ms": 1259,
+      "sceneFrames": 20,
+      "passes": 400
+    },
+    {
+      "target": "day",
+      "view": "nascente",
+      "markers": 0,
+      "ms": 1254,
+      "sceneFrames": 1,
+      "passes": 20
+    },
+    {
+      "target": "dusk",
+      "view": "brasilia",
+      "markers": 5,
+      "ms": 1265,
+      "sceneFrames": 19,
+      "passes": 380
+    },
+    {
+      "target": "dusk",
+      "view": "nascente",
+      "markers": 0,
+      "ms": 1255,
+      "sceneFrames": 0,
+      "passes": 0
+    },
+    {
+      "target": "night",
+      "view": "brasilia",
+      "markers": 5,
+      "ms": 1254,
+      "sceneFrames": 19,
+      "passes": 380
+    },
+    {
+      "target": "night",
+      "view": "nascente",
+      "markers": 0,
+      "ms": 1256,
+      "sceneFrames": 0,
+      "passes": 0
+    }
+  ],
+  "background": [
+    {
+      "hidden": true,
+      "frames": 262,
+      "at": 37209.60000000149
+    },
+    {
+      "hidden": false,
+      "frames": 262,
+      "at": 38527.60000000149
+    }
+  ],
+  "regressions": {
+    "opening": {
+      "identicalPercent": 100,
+      "above3Percent": 0,
+      "mae": 0,
+      "max": 0
+    },
+    "day": {
+      "identicalPercent": 100,
+      "above3Percent": 0,
+      "mae": 0,
+      "max": 0
+    },
+    "dawn": {
+      "identicalPercent": 100,
+      "above3Percent": 0,
+      "mae": 0,
+      "max": 0
+    },
+    "night": {
+      "identicalPercent": 100,
+      "above3Percent": 0,
+      "mae": 0,
+      "max": 0
+    }
   },
   "profiles": {
     "detail": {
@@ -3561,5 +4449,459 @@
     "above3Percent": 0,
     "mae": 0,
     "max": 0
+  },
+  "flows": {
+    "check": {
+      "version": "159.0.8154.59",
+      "rapidClicks": 5,
+      "opening": {
+        "clouds": 0,
+        "dusk": 0
+      },
+      "duskRequests": 1,
+      "frames": [
+        {
+          "name": "dawn",
+          "buffer": [
+            1366,
+            699
+          ],
+          "light": "dawn"
+        },
+        {
+          "name": "dusk",
+          "buffer": [
+            1366,
+            699
+          ],
+          "light": "dusk"
+        },
+        {
+          "name": "night",
+          "buffer": [
+            1366,
+            699
+          ],
+          "light": "night"
+        },
+        {
+          "name": "rapid",
+          "buffer": [
+            1366,
+            699
+          ],
+          "light": "day"
+        }
+      ]
+    },
+    "off": {
+      "version": "159.0.8154.59",
+      "rapidClicks": 5,
+      "opening": {
+        "clouds": 0,
+        "dusk": 0
+      },
+      "duskRequests": 1,
+      "frames": [
+        {
+          "name": "dawn",
+          "buffer": [
+            390,
+            748
+          ],
+          "light": "dawn"
+        },
+        {
+          "name": "dusk",
+          "buffer": [
+            390,
+            748
+          ],
+          "light": "dusk"
+        },
+        {
+          "name": "rapid",
+          "buffer": [
+            390,
+            748
+          ],
+          "light": "dusk"
+        }
+      ]
+    },
+    "mobile": {
+      "version": "159.0.8154.59",
+      "opening": {
+        "clouds": 0,
+        "dusk": 0
+      },
+      "duskRequests": 1,
+      "frames": [
+        {
+          "name": "brasilia-day",
+          "buffer": [
+            390,
+            748
+          ],
+          "light": "day"
+        },
+        {
+          "name": "nascente-day",
+          "buffer": [
+            390,
+            748
+          ],
+          "light": "day"
+        },
+        {
+          "name": "poente-day",
+          "buffer": [
+            390,
+            748
+          ],
+          "light": "day"
+        },
+        {
+          "name": "brasilia-dawn",
+          "buffer": [
+            390,
+            748
+          ],
+          "light": "dawn"
+        },
+        {
+          "name": "nascente-dawn",
+          "buffer": [
+            390,
+            748
+          ],
+          "light": "dawn"
+        },
+        {
+          "name": "poente-dawn",
+          "buffer": [
+            390,
+            748
+          ],
+          "light": "dawn"
+        },
+        {
+          "name": "geral-return",
+          "buffer": [
+            390,
+            748
+          ],
+          "light": "day"
+        },
+        {
+          "name": "brasilia-return",
+          "buffer": [
+            390,
+            748
+          ],
+          "light": "day"
+        },
+        {
+          "name": "brasilia-dusk",
+          "buffer": [
+            390,
+            748
+          ],
+          "light": "dusk"
+        },
+        {
+          "name": "nascente-dusk",
+          "buffer": [
+            390,
+            748
+          ],
+          "light": "dusk"
+        },
+        {
+          "name": "poente-dusk",
+          "buffer": [
+            390,
+            748
+          ],
+          "light": "dusk"
+        },
+        {
+          "name": "brasilia-night",
+          "buffer": [
+            390,
+            748
+          ],
+          "light": "night"
+        },
+        {
+          "name": "nascente-night",
+          "buffer": [
+            390,
+            748
+          ],
+          "light": "night"
+        },
+        {
+          "name": "poente-night",
+          "buffer": [
+            390,
+            748
+          ],
+          "light": "night"
+        }
+      ]
+    },
+    "webkit": {
+      "version": "26.5",
+      "rapidClicks": 5,
+      "opening": {
+        "clouds": 0,
+        "dusk": 0
+      },
+      "duskRequests": 1,
+      "frames": [
+        {
+          "name": "dawn",
+          "buffer": [
+            390,
+            747
+          ],
+          "light": "dawn"
+        },
+        {
+          "name": "dusk",
+          "buffer": [
+            390,
+            747
+          ],
+          "light": "dusk"
+        },
+        {
+          "name": "night",
+          "buffer": [
+            390,
+            747
+          ],
+          "light": "night"
+        },
+        {
+          "name": "rapid",
+          "buffer": [
+            390,
+            747
+          ],
+          "light": "day"
+        }
+      ]
+    },
+    "detail": {
+      "weather": 27,
+      "lot": "Lote 01 · Quadra D · Indústria, Comércio e Serviços",
+      "lotDuring": "Lote 01 · Quadra D · Indústria, Comércio e Serviços",
+      "food": [
+        "Pipo/Maçã/Crepes/Alg",
+        "Lanches/Bebidas",
+        "Sorvete"
+      ],
+      "touch": [
+        {
+          "type": "touch",
+          "dusk": 0.025664531599837163,
+          "detail": 0,
+          "dpr": 1
+        },
+        {
+          "type": "touch",
+          "dusk": 1,
+          "detail": 1,
+          "dpr": 1
+        },
+        {
+          "type": "touch",
+          "dusk": 0.177597873142037,
+          "detail": 0.7303999999985099,
+          "dpr": 1
+        },
+        {
+          "type": "touch",
+          "dusk": 0.15164321921311033,
+          "detail": 0.6687999999970198,
+          "dpr": 1
+        },
+        {
+          "type": "touch",
+          "dusk": 1,
+          "detail": 1,
+          "dpr": 1
+        },
+        {
+          "type": "touch",
+          "dusk": 1,
+          "detail": 1,
+          "dpr": 1
+        }
+      ],
+      "maxMotion": 3.502637757160633e-7
+    },
+    "ultra": {
+      "weather": 27,
+      "lot": "Lote 01 · Quadra D · Indústria, Comércio e Serviços",
+      "lotDuring": "Lote 01 · Quadra D · Indústria, Comércio e Serviços",
+      "food": [
+        "Pipo/Maçã/Crepes/Alg",
+        "Lanches/Bebidas",
+        "Sorvete"
+      ],
+      "touch": [
+        {
+          "type": "touch",
+          "dusk": 0.027762232005058934,
+          "detail": 0,
+          "dpr": 1
+        },
+        {
+          "type": "touch",
+          "dusk": 1,
+          "detail": 1,
+          "dpr": 1
+        },
+        {
+          "type": "touch",
+          "dusk": 0.17794461917168272,
+          "detail": 0.7311999999955296,
+          "dpr": 1
+        },
+        {
+          "type": "touch",
+          "dusk": 0.1501734082581517,
+          "detail": 0.6651999999955297,
+          "dpr": 1
+        },
+        {
+          "type": "touch",
+          "dusk": 1,
+          "detail": 1,
+          "dpr": 1
+        },
+        {
+          "type": "touch",
+          "dusk": 1,
+          "detail": 1,
+          "dpr": 1
+        }
+      ],
+      "maxMotion": 3.3405910981711247e-7
+    },
+    "journey": {
+      "status": [
+        {
+          "code": "Q-D-01",
+          "name": "Disponível",
+          "target": "dawn",
+          "title": "Lote 01 · Quadra D · Indústria, Comércio e Serviços"
+        },
+        {
+          "code": "Q-D-01",
+          "name": "Disponível",
+          "target": "day",
+          "title": "Lote 01 · Quadra D · Indústria, Comércio e Serviços"
+        },
+        {
+          "code": "Q-D-01",
+          "name": "Disponível",
+          "target": "dusk",
+          "title": "Lote 01 · Quadra D · Indústria, Comércio e Serviços"
+        },
+        {
+          "code": "Q-D-02",
+          "name": "Vendido",
+          "target": "dawn",
+          "title": "Lote 02 · Quadra D · Indústria, Comércio e Serviços"
+        },
+        {
+          "code": "Q-D-02",
+          "name": "Vendido",
+          "target": "day",
+          "title": "Lote 02 · Quadra D · Indústria, Comércio e Serviços"
+        },
+        {
+          "code": "Q-D-02",
+          "name": "Vendido",
+          "target": "dusk",
+          "title": "Lote 02 · Quadra D · Indústria, Comércio e Serviços"
+        },
+        {
+          "code": "Q-D-04",
+          "name": "Espaço cedido",
+          "target": "dawn",
+          "title": "Lote 04 · Quadra D · Indústria, Comércio e Serviços"
+        },
+        {
+          "code": "Q-D-04",
+          "name": "Espaço cedido",
+          "target": "day",
+          "title": "Lote 04 · Quadra D · Indústria, Comércio e Serviços"
+        },
+        {
+          "code": "Q-D-04",
+          "name": "Espaço cedido",
+          "target": "dusk",
+          "title": "Lote 04 · Quadra D · Indústria, Comércio e Serviços"
+        },
+        {
+          "code": "Q-D-07",
+          "name": "Venda em aberto",
+          "target": "dawn",
+          "title": "Lote 07 · Quadra D · Indústria, Comércio e Serviços"
+        },
+        {
+          "code": "Q-D-07",
+          "name": "Venda em aberto",
+          "target": "day",
+          "title": "Lote 07 · Quadra D · Indústria, Comércio e Serviços"
+        },
+        {
+          "code": "Q-D-07",
+          "name": "Venda em aberto",
+          "target": "dusk",
+          "title": "Lote 07 · Quadra D · Indústria, Comércio e Serviços"
+        },
+        {
+          "code": "Q-D-11",
+          "name": "Bloqueado",
+          "target": "dawn",
+          "title": "Lote 11 · Quadra D · Indústria, Comércio e Serviços"
+        },
+        {
+          "code": "Q-D-11",
+          "name": "Bloqueado",
+          "target": "day",
+          "title": "Lote 11 · Quadra D · Indústria, Comércio e Serviços"
+        },
+        {
+          "code": "Q-D-11",
+          "name": "Bloqueado",
+          "target": "dusk",
+          "title": "Lote 11 · Quadra D · Indústria, Comércio e Serviços"
+        }
+      ],
+      "interiors": [
+        {
+          "code": "B1",
+          "target": 0,
+          "position": 0
+        },
+        {
+          "code": "B6",
+          "target": 0,
+          "position": 0
+        },
+        {
+          "code": "B5",
+          "target": 0,
+          "position": 0
+        }
+      ]
+    }
   }
 }

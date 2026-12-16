@@ -121,3 +121,48 @@ No recorte coral 275 × 305, a referência convertida tem 56,263% de vermelho em
 ## Verificação
 
 O [roteiro de reprodução](./REPRODUZIR.md) permite repetir as poses, a comparação por ângulo, os ensaios de custo e a navegação sem acessar dados comerciais reais. A mudança é visual, sem alteração de plantas, vínculos, preços, permissões, vendas ou políticas de rotas públicas.
+
+### Custo no navegador
+
+Chrome 159.0.8154.59 com ANGLE Metal no Apple M5, execução local com massa de teste. Na tabela principal, Detalhe, janela 1366 × 768, canvas 1366 × 699 e DPR 1. Medianas de três inicializações frias de cada versão. O volume até fechar o carregador varia com a ordem de conclusão das requisições. A soma da sessão inclui as cargas em segundo plano.
+
+| Medida | Controle inicial | Final |
+| --- | ---: | ---: |
+| Primeiro desenho | 2.106,5 ms | 2.175,3 ms |
+| Primeiro quadro interativo | 2.136,4 ms | 2.238,0 ms |
+| Fim do carregador | 2.143,1 ms | 2.245,0 ms |
+| Bytes transferidos até fechar o carregador | 2.733.545 | 2.736.828 |
+| Bytes transferidos na abertura completa | 3.909.738 | 3.913.471 |
+| Requisições para o novo campo na abertura | 0 | 0 |
+| Primeira entrada em Entardecer | 664,2 ms | 670,3 ms |
+| Outras 19 entradas, mediana | 668,1 ms | 691,8 ms |
+| Intervalo entre quadros P50 / P95 | 16,7 / 16,7 ms | 33,3 / 33,4 ms |
+| Programas na abertura | 285 | 293 |
+| Chamadas de desenho no Entardecer, ciclo 20 | 517 | 520 |
+| Texturas no Entardecer, ciclo 20 | 146 | 147 |
+| Geometrias no Entardecer, ciclo 20 | 636 | 636 |
+
+A cadência do Chrome passou de 60 para 30 Hz entre as séries, com o Mac em bateria baixa. Os intervalos medem a distância entre quadros visíveis na transição. O custo exclusivo da GPU e o efeito isolado da mudança da cadência nos 101,6 ms adicionais até a interação permanecem desconhecidos. A transferência inicial cresceu 3.733 bytes. O único pedido do novo campo veio ao entrar em Entardecer, com 552.380 bytes de conteúdo e 552.680 transferidos. O detalhe atingiu peso 1 aos 431,5 ms dessa troca em Detalhe.
+
+**Repetição no mesmo ritmo do navegador.** Medi 120 intervalos de animação em uma página vazia e depois mais 20 ciclos de Detalhe em `a47e8981`. A aba vazia, o controle repetido e a candidata registraram o mesmo P50 de 33,3 ms e P95 de 33,4 ms. A primeira troca do controle repetido levou 669,2 ms e a mediana das outras 19 foi de 691,5 ms. Na candidata foram 670,3 e 691,8 ms. A comparação indica que a queda de cadência também ocorre sem o shader. Ela não determina a margem disponível na GPU a 60 Hz. Os dois controles constam do relatório.
+
+| Perfil final | Troca fria | Troca aquecida P50 | Quadro P50 / P95 | Desenhos em Entardecer | Texturas em Entardecer |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Fluidez | 668,9 ms | 667,2 ms | 33,3 / 33,4 ms | 842 | 117 |
+| Detalhe | 670,3 ms | 691,8 ms | 33,3 / 33,4 ms | 520 | 147 |
+| Ultra Realista | 699,5 ms | 698,7 ms | 33,3 / 33,4 ms | 976 | 170 |
+
+- Em 20 ciclos por perfil, 80 mudanças de luz, permaneceram constantes câmera, DPR, tamanho do buffer, exposição, contexto e quantidade de programas. Nenhuma nova ligação de programa ao clicar. Após a primeira visita à Noite estabilizaram também as geometrias. Em cada perfil o custo visual adicional em Entardecer foi de três desenhos e uma textura em relação ao mesmo estado do controle.
+- Em sessão separada de Detalhe, após coleta forçada nos ciclos 1, 5, 10, 15 e 20, o heap de JS foi de 66,65 a 67,78 MiB. No controle passou de 66,53 a 67,87 MiB. Na candidata permaneceram 907 nós e 660 escutas de eventos. A pequena alta no heap não veio acompanhada de crescimento progressivo dos recursos de renderização. O custo de 7 MiB do campo é estimado separadamente.
+- Sem marcadores animados, o Entardecer em repouso gerou zero quadros em 1.255 ms. Na vista com cinco marcadores houve 19 em 1.265 ms. O contador ficou em 262 ao ocultar e ao reabrir a aba após 1.318 ms.
+
+### Regressões e navegação
+
+- Na pose `nascente`, os PNGs de abertura, Padrão, Amanhecer e Noite coincidiram pixel a pixel com os do controle. As combinações de aparência clássica e natural, Fluidez, Detalhe, Automático e Ultra estão discriminadas nos dados. O recorte 0° / 360° fechou sem diferença. Entre 359° e 0°, depois de reprojetar o trecho comum, o erro absoluto médio foi de 0,391 código por canal.
+- O percurso tem 1.095 quadros, 1080 × 1440 a 30 fps. O giro tem 617 quadros, 1600 × 900 a 30 fps. Ambos foram gerados navegando na cena, com passos de câmera determinísticos. A taxa de codificação do filme é independente da taxa de execução medida no navegador.
+- O roteiro conferiu cinco casos de situação comercial em três condições de luz. O retorno dos interiores B1, B6 e B5 teve erro zero de alvo e posição. Cinco cliques rápidos, movimento reduzido, controles por toque e o comportamento público fixo têm ensaios separados.
+- O roteiro de clima percorreu 27 situações em Detalhe e 27 em Ultra, incluindo chuva, hidrologia e retorno ao Entardecer. Na atração J prevaleceu a luz local. Ao sair, o mapa retornou à escolha anterior.
+- Em ambos os perfis, o teste de toque abriu Q-D-01 com a transição a 17,8% e também após sua conclusão. Abriu o primeiro ponto de alimentação com a mistura perto de 15% e mais dois com 100%. Ao reter a resposta do campo óptico, foi possível arrastar a câmera já na fase analítica. Ao liberar a resposta, o peso do detalhe subiu progressivamente com exposição, direção e DPR constantes. Nenhuma escrita comercial foi feita.
+- Chrome e WebKit 26.5 rodaram no Mac. O retrato móvel e os gestos são emulados. O Chrome com perfil Display P3 forçado produziu os mesmos bytes sRGB no céu de A. A reprodução em telefone e a fidelidade de painel P3 calibrado permanecem sem medição física.
+- O build de produção sem instrumentação passou pelo roteiro no Metal, com um único canvas e sem perda de contexto. O primeiro ensaio em SwiftShader com animação excedeu o tempo de espera. O ensaio diagnóstico por software com movimento reduzido em 1024 × 640, aguardando a hidratação secundária, confirmou peso 1, ausência de erros, uma requisição no mapa interno e zero na rota pública. Esse ensaio levou minutos e ficou fora das tabelas de desempenho.
+- `npm run build`, `npm run typecheck`, `npm test -- --maxWorkers=3 --testTimeout=60000` (1.066 testes em 132 arquivos), `node scripts/spatial-cleanup/generate.cjs --check` e `git diff --check` passaram. O build ainda avisa sobre tamanho de chunks. A análise de TypeScript com a regra de formatação do Prettier desativada apontou cinco avisos existentes de React, sem erros.

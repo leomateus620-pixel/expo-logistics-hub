@@ -113,6 +113,17 @@ async function main() {
     await page.screenshot({ path: path.join(out, 'detalhe.png') });
     await pose(page, ['I', [7.85, 14, 14.1], [7.85, 0.1, 13.76]]);
     result.lot = await lot(page, tables, out, true);
+    assert.equal(await page.evaluate(() => window.inputs.at(-1).dusk), 1);
+    const during = path.join(out, 'during');
+    fs.mkdirSync(during, { recursive: true });
+    await clickThrough('night', 'dawn', 'day');
+    await step('dusk');
+    await page.waitForFunction(() => sky.twilight.value.y === 1 && sky.twilight.value.x > 0.065);
+    result.lotDuring = await lot(page, tables, during, true);
+    assert.equal(result.lotDuring.title, result.lot.title);
+    const weight = await page.evaluate(() => window.inputs.at(-1).dusk);
+    assert(weight > 0 && weight < 1);
+    await settle('dusk');
     await clickThrough('night', 'dawn', 'day');
     result.food = await food(page, tables, out, true, async (i) => {
       if (!i) {
@@ -121,7 +132,7 @@ async function main() {
       } else await settle('dusk');
     });
     result.inputs = await page.evaluate(() => window.inputs);
-    assert(result.inputs.length >= 5);
+    assert(result.inputs.length >= 6);
     assert(result.inputs.every((e) => e.type === 'touch'));
     const points = result.inputs.slice(-3);
     assert(points[0].dusk > 0 && points[0].dusk < 1);
