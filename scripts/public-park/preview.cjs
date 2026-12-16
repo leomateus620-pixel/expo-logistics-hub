@@ -110,6 +110,8 @@ http
       return res.end(bytes);
     }
     let file = path.resolve(root, '.' + decodeURIComponent(url.pathname));
+    if (url.pathname === '/parque-completo' && fs.existsSync(path.join(root, 'parque-completo.html')))
+      file = path.join(root, 'parque-completo.html');
     if (!file.startsWith(path.resolve(root) + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory())
       file = path.join(root, 'index.html');
     const ext = path.extname(file);

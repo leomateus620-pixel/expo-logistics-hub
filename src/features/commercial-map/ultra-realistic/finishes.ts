@@ -4,6 +4,7 @@ import {
 } from 'three';
 import { pavilionColorScale, PAVILION_SURFACE_TILE_SIZE } from '../components/canvas/pavilions/PavilionArchitectureMaterials';
 import { PARK_SURFACE_PROGRAM_CACHE_KEY } from '../components/canvas/parkSurfaceMaterial';
+import { duskRoof } from "../components/canvas/duskRoof";
 import { paintAtGrade } from './avenue';
 import { closeMouth } from './junction';
 import { joinStreets, seatCurb } from './approaches';
@@ -101,6 +102,7 @@ const vertex = /* glsl */`
 `;
 const declarations = /* glsl */`
 ${cloudLight}
+${duskRoof}
 ${sunVisibility}
 uniform sampler2D finishColor;
 uniform sampler2D finishPbr;
@@ -146,6 +148,7 @@ const sample = /* glsl */`
   gradientX *= guard;
   gradientY *= guard;
   float weather = ultraRain;
+  float evening = ultraTwilight.x * ultraTwilight.y * (1.-ultraNight) * (1.-.64*weather);
   vec3 tint = textureGrad(finishColor,tap,gradientX,gradientY).rgb;
   vec3 pbr = textureGrad(finishPbr,tap,gradientX,gradientY).rgb;
   vec3 contrast = clamp(tint/finishMean,.18,3.5);
@@ -382,6 +385,22 @@ const sample = /* glsl */`
     diffuseColor.rgb *= 1.-.083*amplitude*(1.-cos(6.2831853*channel));
     metalnessFactor = max(metalnessFactor,.28);
     roughnessFactor = min(roughnessFactor,.54+.07*patches-.2*wet);
+    if (evening > 0. && topFace) {
+      // World-space derivatives of an oblique metal sheet fluctuate by a
+      // fraction of a degree. At survey coordinates this is several ribs.
+      // Anchor the broad reflection to the unperturbed plane instead.
+      vec3 plane = normalize(nonPerturbedNormal * mat3(viewMatrix));
+      vec3 across = length(plane.xz) > .015 ? normalize(vec3(plane.z,0.,-plane.x)) : vec3(1.,0.,0.);
+      float pitch = dot(atM,across)*10.;
+      float full = 1.-smoothstep(.10,.49,fwidth(pitch));
+      float roll = sin(6.2831853*pitch)*full;
+      vec3 sheetN = mat3(viewMatrix) * normalize(plane + across*(roll*.12));
+      float profile = (1.+roll*.52) * (.91+.18*patches);
+      totalEmissiveRadiance += evening * profile * duskReflection(sheetN,vViewPosition);
+    }
+  }
+  if (evening > 0. && topFace && finishType == 5.) {
+    totalEmissiveRadiance += evening * .31 * duskReflection(normal,vViewPosition);
   }
   if (finishType == 9.) {
     // A clear sky lobe over the retained interior and existing recessed reveal.
@@ -397,6 +416,9 @@ const sample = /* glsl */`
     float sky = smoothstep(-.105,.29,dir.y);
     float cloud = texture2D(ultraClouds,dir.xz*.043+dir.y*.036).r;
     vec3 daylight = mix(vec3(.265,.368,.478),vec3(.73,.77,.76),smoothstep(.46,.74,cloud));
+    float facingDusk = pow(max(0.,dot(dir,ultraSun)),6.);
+    vec3 twilight = mix(vec3(.18,.16,.24),vec3(.84,.29,.135),facingDusk);
+    daylight = mix(daylight,twilight*(.78+.39*cloud),evening);
     vec3 reflection = mix(vec3(.092,.079,.067),daylight,sky);
     reflection = mix(reflection,vec3(.025,.052,.036)*(1.+.73*edge),leaves);
     float foot = smoothstep(.0,.15,abs(dir.y));
@@ -433,6 +455,10 @@ const sample = /* glsl */`
       ao *= (1.-.32*shade-.31*mulch)*(1.-.19*wet);
     }
   #endif
+  if (evening > 0. && topFace && (finishType == 0. || finishType == 15.)) {
+    // Diffuse indirect light only. Specular puddles still require rain.
+    diffuseColor.rgb *= mix(vec3(1.),vec3(1.42,1.01,.78),evening);
+  }
   diffuseColor.rgb *= ao*cloudLight(finishPosition);
   }
   #include <lights_physical_fragment>
@@ -509,7 +535,12 @@ function finish(source: Material, kind: number | undefined, highway: boolean, te
   }
   const externalGround = source.name === 'CommercialMapOuterGroundMaterial';
   const variant = kind !== undefined && material instanceof MeshStandardMaterial;
-  const family = key + '|ultra-park-v2|' + Number(variant) + Number(highway) + Number(externalGround);
+  const family =
+    key +
+    "|ultra-park-v4|" +
+    Number(variant) +
+    Number(highway) +
+    Number(externalGround);
   const constant = programKind(groups,material,family,layout,kind);
   material.customProgramCacheKey = () => family + '|' + (constant() ?? '*');
   material.onBeforeCompile = (shader, renderer) => {

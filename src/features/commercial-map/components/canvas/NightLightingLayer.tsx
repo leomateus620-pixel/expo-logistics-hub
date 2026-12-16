@@ -12,6 +12,7 @@ import {
   type ElectricalSceneLayout,
 } from '../../utils/electricalInfrastructure';
 import { buildNightLampFixtures, NIGHT_LIGHTING_CONFIG } from '../../utils/nightLighting';
+import { commercialRainRuntime } from "../../utils/rainRuntime";
 import { useCommercialMapStore } from '../../state/useCommercialMapStore';
 import {
   headquartersNightReceiver,
@@ -167,6 +168,50 @@ function createPoolMaterial(
   });
 }
 
+function createLampHead(dusk: THREE.IUniform<number>) {
+  const config = NIGHT_LIGHTING_CONFIG;
+  const head = new THREE.MeshStandardMaterial({
+    name: "CommercialMapNightLampHead",
+    color: "#dfe4de",
+    emissive: config.colors.led,
+    emissiveIntensity: 0,
+    roughness: 0.34,
+    metalness: 0.12,
+    transparent: true,
+    opacity: 0,
+    toneMapped: false,
+  });
+  // Only the underside of the casing is luminous at dusk. A filtered rim
+  // keeps distant points legible without turning a row of poles into bars.
+  const halfSize = new THREE.Vector3(...config.headSize).multiplyScalar(0.5);
+  head.customProgramCacheKey = () => "park-led-underside-v1";
+  head.onBeforeCompile = (shader) => {
+    shader.uniforms.ledDusk = dusk;
+    shader.uniforms.ledExtent = { value: halfSize };
+    shader.vertexShader =
+      "varying vec3 vLed; uniform vec3 ledExtent;\n" +
+      shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\nvLed = position / ledExtent;",
+      );
+    shader.fragmentShader =
+      "varying vec3 vLed; uniform float ledDusk;\n" +
+      shader.fragmentShader.replace(
+        "#include <emissivemap_fragment>",
+        `
+        #include <emissivemap_fragment>
+        if (ledDusk > 0.) {
+          float width = min(1., fwidth(vLed.y));
+          float underside = 1. - smoothstep(-.53-width,.07+width,vLed.y);
+          float lens = underside*(1.-smoothstep(.55,1.12,abs(vLed.x)));
+          diffuseColor.rgb *= 1.-.89*ledDusk;
+          totalEmissiveRadiance *= mix(1., .025 + lens, ledDusk);
+        }`,
+      );
+  };
+  return head;
+}
+
 function NightLightingInstances({
   nodes,
   connections,
@@ -193,12 +238,14 @@ function NightLightingInstances({
   const hqMultiplyRef = useRef<THREE.InstancedMesh>(null);
   const hqScreenRef = useRef<THREE.InstancedMesh>(null);
   const invalidate = useThree((state) => state.invalidate);
+  const atmosphere = useThree((state) => commercialRainRuntime(state.scene));
   const nightModeActive = useCommercialMapStore((state) => state.nightModeActive);
   const motion = useNightMotion(nightModeActive);
   const runtime = useRef({
     reveal: nightModeActive ? 1 : 0,
     presence: polesVisible ? 1 : 0,
     applied: -1,
+    dusk: 0,
     lastPathGain: -1,
   });
   const config = NIGHT_LIGHTING_CONFIG;
@@ -253,17 +300,7 @@ function NightLightingInstances({
         transparent: true,
         opacity: 0,
       }),
-      head: new THREE.MeshStandardMaterial({
-        name: 'CommercialMapNightLampHead',
-        color: '#dfe4de',
-        emissive: config.colors.led,
-        emissiveIntensity: 0,
-        roughness: 0.34,
-        metalness: 0.12,
-        transparent: true,
-        opacity: 0,
-        toneMapped: false,
-      }),
+      head: createLampHead(atmosphere.dusk),
       glow: new THREE.ShaderMaterial({
         name: 'CommercialMapNightLampGlow',
         uniforms: {
@@ -302,7 +339,7 @@ function NightLightingInstances({
         blendDst: THREE.OneFactor,
       }),
     }),
-    [config],
+    [config, atmosphere],
   );
   const hqMaterials = useMemo(() => {
     const copy = (source: THREE.ShaderMaterial) => {
@@ -432,26 +469,45 @@ function NightLightingInstances({
     state.reveal = revealSettled ? revealTarget : nextReveal;
     state.presence = presenceSettled ? presenceTarget : nextPresence;
     const reveal = state.reveal * state.presence;
+    // Use the same fixtures at blue hour. Only the LED and its small halo
+    // are lit. Ground pools and the night reveal still belong to Night.
+    const dusk = atmosphere.dusk.value * state.presence * (1 - state.reveal);
     const navigating = useCommercialMapStore.getState().cameraNavigating;
     const pathGain = navigating ? 1 : 0;
-    const changed = reveal !== state.applied || pathGain !== state.lastPathGain;
+    const changed =
+      reveal !== state.applied ||
+      dusk !== state.dusk ||
+      pathGain !== state.lastPathGain;
     if (changed) {
       state.applied = reveal;
+      state.dusk = dusk;
       state.lastPathGain = pathGain;
-      group.visible = reveal > REVEAL_EPSILON;
+      group.visible = reveal + dusk > REVEAL_EPSILON;
+      for (const pool of [
+        poolMultiplyRef,
+        poolScreenRef,
+        hqMultiplyRef,
+        hqScreenRef,
+      ]) {
+        if (pool.current) pool.current.visible = reveal > REVEAL_EPSILON;
+      }
       const eased = reveal * reveal * (3 - 2 * reveal);
-      materials.arm.opacity = Math.min(1, eased * 1.6);
-      materials.head.opacity = Math.min(1, eased * 1.6);
-      materials.head.emissiveIntensity = config.headEmissivePeak * eased;
+      materials.arm.opacity = Math.min(1, eased * 1.6 + dusk);
+      materials.head.opacity = Math.min(1, eased * 1.6 + dusk);
+      materials.head.emissiveIntensity =
+        config.headEmissivePeak * eased + 1.65 * dusk;
       materials.poolMultiply.uniforms.uReveal.value = reveal;
       materials.poolMultiply.uniforms.uGain.value =
         config.poolMultiplyGain * (navigating ? DIRECT_PATH_MULTIPLY_GAIN : 1);
       materials.poolScreen.uniforms.uReveal.value = reveal;
       materials.poolScreen.uniforms.uGain.value =
         config.poolScreenGain * (navigating ? DIRECT_PATH_SCREEN_GAIN : 1);
-      materials.glow.uniforms.uReveal.value = reveal;
+      materials.glow.uniforms.uReveal.value = reveal + dusk;
+      materials.glow.uniforms.uSize.value = config.glowSize * (1 - 0.46 * dusk);
       materials.glow.uniforms.uGain.value =
-        config.glowGain * (navigating ? DIRECT_PATH_GLOW_GAIN : 1);
+        config.glowGain *
+        (1 - 0.62 * dusk) *
+        (navigating ? DIRECT_PATH_GLOW_GAIN : 1);
     }
     if (!revealSettled || !presenceSettled) invalidate();
   });
@@ -461,7 +517,11 @@ function NightLightingInstances({
     <group
       ref={groupRef}
       name="camada-iluminacao-noturna"
-      visible={runtime.current.reveal * runtime.current.presence > REVEAL_EPSILON}
+      visible={
+        runtime.current.reveal * runtime.current.presence +
+          runtime.current.dusk >
+        REVEAL_EPSILON
+      }
     >
       <instancedMesh
         ref={armRef}

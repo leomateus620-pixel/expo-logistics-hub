@@ -31,6 +31,7 @@ const shadowFragment = /* glsl */ `
   uniform float b12KeyTexel;
   uniform float b12KeyNight;
   uniform float b12KeyRain;
+  uniform float b12KeyDusk;
   uniform float b12KeyStrength;
 
   float b12CompareKeyDepth(vec2 uv, float receiver) {
@@ -53,7 +54,7 @@ const shadowFragment = /* glsl */ `
 `;
 
 const directKey = /* glsl */ `
-  float b12Daylight = (1.0 - b12KeyNight) * (1.0 - b12KeyRain) * b12KeyStrength;
+  float b12Daylight = (1.0 - b12KeyNight) * (1.0 - b12KeyRain) * (1.0 - b12KeyDusk) * b12KeyStrength;
   if (b12Daylight > 0.001) {
     // Keep the park's ambient/reflection environment and transition away from
     // its competing direct key only on these surfaces.
@@ -93,6 +94,7 @@ function createKeyLight(
     b12KeyTexel: { value: 1 / projection.resolution },
     b12KeyNight: atmosphere.night,
     b12KeyRain: atmosphere.blend,
+    b12KeyDusk: atmosphere.dusk,
   };
 
   return {
@@ -112,7 +114,8 @@ function createKeyLight(
           .replace("#include <lights_fragment_begin>", "#include <lights_fragment_begin>\n" + directKey)
           .replace("#include <aomap_fragment>", "#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, 0.82, b12Daylight);");
       };
-      material.customProgramCacheKey = () => previousKey + ":b12-local-key-r170-v2";
+      material.customProgramCacheKey = () =>
+        previousKey + ":b12-local-key-r170-v3";
       material.needsUpdate = true;
     },
     place(world: THREE.Matrix4) {

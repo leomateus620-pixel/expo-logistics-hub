@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { CommercialRainRuntime } from "../../../utils/rainRuntime";
+import type { createEntranceLight } from "./entranceLight";
 import { loadRefinedLighting } from "./refinedLighting";
 
 export const REFINED_HEADQUARTERS_URL = "/maps/headquarters-b12/refined.gltf";
@@ -34,6 +35,7 @@ async function fetchLocalResource(url: string, signal: AbortSignal) {
 export async function loadRefinedHeadquarters(
   signal: AbortSignal,
   atmosphere: CommercialRainRuntime,
+  entrance: ReturnType<typeof createEntranceLight>,
 ): Promise<RefinedHeadquartersAsset> {
   const base = new URL("./", new URL(REFINED_HEADQUARTERS_URL, window.location.href)).href;
   const [document, { GLTFLoader }, { MeshoptDecoder }] = await Promise.all([
@@ -112,6 +114,7 @@ export async function loadRefinedHeadquarters(
       const standard = material as THREE.MeshStandardMaterial;
       if (standard.isMeshStandardMaterial) {
         lighting?.apply(standard);
+        entrance.apply(surface, standard);
         baseColors.set(standard, standard.color.clone());
         if (surface === "warmInterior")
           warmInteriors.set(standard, standard.emissiveIntensity);

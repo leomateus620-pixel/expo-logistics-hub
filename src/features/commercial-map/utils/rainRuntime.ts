@@ -5,13 +5,14 @@ export interface CommercialRainRuntime {
   /** Stable objects also used directly by rain ShaderMaterial uniforms. */
   blend: { value: number };
   night: { value: number };
+  dusk: { value: number };
 }
 const runtimes = new WeakMap<Scene, CommercialRainRuntime>();
 
 export function commercialRainRuntime(scene: Scene): CommercialRainRuntime {
   let runtime = runtimes.get(scene);
   if (!runtime) {
-    runtime = { blend: { value: 0 }, night: { value: 0 } };
+    runtime = { blend: { value: 0 }, night: { value: 0 }, dusk: { value: 0 } };
     runtimes.set(scene, runtime);
   }
   return runtime;

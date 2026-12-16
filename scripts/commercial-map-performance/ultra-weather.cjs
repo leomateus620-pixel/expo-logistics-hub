@@ -58,6 +58,28 @@ async function main() {
     await page.waitForTimeout(1100);
     await step('dusk');
     await capture('dusk',['C-b3','G-campo']);
+    const checkEvening = (wet) => {
+      const sample = report.captures.at(-1);
+      assert.equal(sample.light, 'dusk');
+      assert.equal(sample.twilight[0] * sample.twilight[1], 1);
+      assert.equal(sample.night, 0);
+      assert.equal(sample.rain, Number(wet));
+    };
+    checkEvening(false);
+    await control('rain-mode').click();
+    await page.waitForTimeout(1600);
+    await capture('dusk-rain',['C-b3','G-campo']);
+    checkEvening(true);
+    await control('rain-mode').click();
+    await page.waitForTimeout(1300);
+    await control('hydrological-network').click();
+    await page.waitForTimeout(1300);
+    await capture('hydro',['G-campo']);
+    assert.equal(await light.getAttribute('aria-disabled'),'true');
+    await control('hydrological-network').click();
+    await page.waitForTimeout(1300);
+    await capture('dusk-return',['C-b3','G-campo']);
+    checkEvening(false);
     await step('night');
     await capture('night',samples);
     assert((await snapshot(page)).night>.95);

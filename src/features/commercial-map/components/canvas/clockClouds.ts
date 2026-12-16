@@ -1,3 +1,22 @@
+// The optional Ultra material substitutes this block only. Keep the common
+// horizon, clock, rain and night composition outside the replaceable body.
+export const daylightClouds = /* glsl */ `
+      vec2 cloudUv = direction.xz / (max(0.0, altitude) + 0.18) * 0.012;
+      vec2 solarDirection = normalize(vSunDirection.xz + vec2(0.0001));
+      float body = texture2D(cloudNoise, cloudUv).r;
+      float fringe = texture2D(cloudNoise, cloudUv * 3.7 + 0.24).r;
+      float wisps = texture2D(cloudNoise, cloudUv * 12.3).r;
+      float cloudField = body * 0.62 + fringe * 0.26 + wisps * 0.12;
+      float cloudDensity = smoothstep(0.57, 0.75, cloudField)
+        * cloudBand * min(0.94, authoredCloudOpacity * (1.3 + sunriseProgress * 1.4));
+      float sunward = texture2D(cloudNoise, cloudUv + solarDirection * 0.0009).r;
+      float rim = clamp(0.38 + 2.15 * (body - sunward) + 0.27 * fringe, 0.0, 1.0);
+      float solarAlignment = pow(max(dot(direction, vSunDirection), 0.0), 5.0);
+      vec3 cloudColor = mix(authoredCloudShade * 0.74, authoredCloudCool * 1.45, rim);
+      cloudColor = mix(cloudColor, authoredCloudWarm, (1.0 - sunriseProgress) * solarAlignment * 0.72);
+      composedSky = mix(composedSky, cloudColor, cloudDensity);
+`;
+
 /** A monochrome optical field, never a coloured background. The angular
  * projection is also used by the solar disc. The seam and zenith fade to
  * zero, so neither a turn nor a change of bearing can drag the clouds.

@@ -90,7 +90,7 @@ async function enter(page) {
   const choice = panel.getByRole('combobox', {name:'Qualidade'});
   assert.equal(await choice.inputValue(), 'detail');
   await choice.selectOption('ultra-realistic');
-  await page.waitForFunction(() => document.querySelector('canvas')?.dataset.ultraState === 'active', null, { timeout: 60000 });
+  await page.waitForFunction(() => window.reviewRoot()?.gl.domElement.dataset.ultraState === 'active', null, { timeout: 60000 });
   await panel.getByRole('button',{name:'Fechar painel'}).click();
   await page.waitForTimeout(500);
 }
@@ -104,7 +104,11 @@ async function setup(port, inventory, options={}) {
   if (prepareTables) prepareTables(tables);
   const browser = process.env.ENGINE === 'webkit'
     ? await webkit.launch({ headless:true })
-    : await chromium.launch({ channel:'chrome', headless:true });
+    : await chromium.launch({
+        channel: 'chrome',
+        headless: true,
+        args: process.env.MAP_EMULATE_P3 === '1' ? ['--force-color-profile=display-p3-d65'] : [],
+      });
   const viewport = options.viewport || {width:1366, height:768};
   const ctx = await browser.newContext({ viewport, deviceScaleFactor:1, serviceWorkers:'block', ...contextOptions });
   if (instrument) await ctx.addInitScript(instrument);
@@ -124,7 +128,7 @@ async function setup(port, inventory, options={}) {
   async function close() { await browser.close(); fixture.close(); }
   try {
     await page.goto('http://127.0.0.1:' + port + '/mapa-comercial', {waitUntil:'domcontentloaded'});
-    await page.waitForFunction(() => window.reviewRoot() && document.querySelector('canvas')?.dataset.commercialMapHydration === 'complete'
+    await page.waitForFunction(() => window.reviewRoot() && document.querySelector('canvas[data-commercial-map-ready]')?.dataset.commercialMapHydration === 'complete'
       && !document.querySelector('[data-map-boot]'), null, {timeout:90000});
     const collapse = page.getByRole('button',{name:'Recolher painel do mapa',exact:true}).first();
     if (await collapse.isVisible()) await collapse.click();

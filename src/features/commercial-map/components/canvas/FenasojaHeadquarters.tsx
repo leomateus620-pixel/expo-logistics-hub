@@ -23,6 +23,7 @@ import {
   type Surface,
   type V3,
 } from "./headquarters/geometry";
+import { createEntranceLight } from "./headquarters/entranceLight";
 import { makeHeadquartersMaterials } from "./headquarters/materials";
 import { useCommercialMapStore } from "../../state/useCommercialMapStore";
 import { readPreparedHeadquartersGeometry } from "./headquarters/headquartersPreparationResource";
@@ -119,6 +120,9 @@ export function FenasojaHeadquarters({
       invalidate,
       gl.capabilities.getMaxAnisotropy(),
     ));
+    const entrance = createEntranceLight(atmosphere);
+    for (const [surface, material] of Object.entries(palette.materials))
+      entrance.apply(surface, material);
     const textures = new Set<THREE.Texture>();
     for (const material of Object.values(palette.materials))
       for (const value of Object.values(material))
@@ -159,6 +163,7 @@ export function FenasojaHeadquarters({
     return {
       ...geometry,
       ...palette,
+      entrance,
       contact,
       statistics,
       dispose: () => {
@@ -166,7 +171,7 @@ export function FenasojaHeadquarters({
         palette.dispose();
       },
     };
-  }, [gl, invalidate, prepared]);
+  }, [gl, invalidate, prepared, atmosphere]);
   const group = useRef<THREE.Group>(null);
   const appearance = useRef({ night, toneDown });
   const refined = useRef<{
@@ -196,34 +201,42 @@ export function FenasojaHeadquarters({
     const root = group.current;
     if (!root) return;
     root.getWorldPosition(state.origin);
+    resources.entrance.place(root.matrixWorld);
     const distance = camera.position.distanceTo(state.origin);
     const local = refined.current;
     if (!neutral && distance < refinedEnterDistance && local.metadata.status === "idle") {
       const controller = new AbortController();
       local.controller = controller;
       local.metadata.status = "loading";
-      void loadRefinedHeadquarters(controller.signal, atmosphere).then((asset) => {
-        if (controller.signal.aborted || group.current !== root) {
-          asset.dispose();
-          return;
-        }
-        asset.applyToneDown(appearance.current.toneDown);
-        asset.applyNight(appearance.current.night);
-        asset.root.visible = false;
-        root.add(asset.root);
-        local.asset = asset;
-        local.controller = null;
-        local.metadata.status = "ready";
-        local.metadata.lighting = asset.lighting;
-        state.needsApply = true;
-        invalidate();
-      }, () => {
-        if (controller.signal.aborted) return;
-        controller.abort();
-        local.controller = null;
-        local.metadata.status = "failed";
-        invalidate();
-      });
+      void loadRefinedHeadquarters(
+        controller.signal,
+        atmosphere,
+        resources.entrance,
+      ).then(
+        (asset) => {
+          if (controller.signal.aborted || group.current !== root) {
+            asset.dispose();
+            return;
+          }
+          asset.applyToneDown(appearance.current.toneDown);
+          asset.applyNight(appearance.current.night);
+          asset.root.visible = false;
+          root.add(asset.root);
+          local.asset = asset;
+          local.controller = null;
+          local.metadata.status = "ready";
+          local.metadata.lighting = asset.lighting;
+          state.needsApply = true;
+          invalidate();
+        },
+        () => {
+          if (controller.signal.aborted) return;
+          controller.abort();
+          local.controller = null;
+          local.metadata.status = "failed";
+          invalidate();
+        },
+      );
     }
     // After the one lazy load, hysteresis only changes visibility and counts.
     const wasRefined = local.metadata.source === "higgsfield";

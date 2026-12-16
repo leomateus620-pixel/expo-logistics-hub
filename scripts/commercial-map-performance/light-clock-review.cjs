@@ -9,6 +9,10 @@ assert(
     out &&
     [
       'shots',
+      'photo',
+      'photo-fallback',
+      'panorama',
+      'flight',
       'mobile',
       'webkit',
       'video',
@@ -55,7 +59,10 @@ const poses = {
 const selectable = '[data-commercial-map-control="light-clock"]:visible';
 const tables = JSON.parse(fs.readFileSync(inventory));
 tables.commercial_map_user_preferences = [
-  { quality, appearance, rain_enabled: true, night_enabled: mode !== 'off', hydrology_enabled: true },
+  {
+    quality: quality === 'ultra-realistic' ? 'detail' : quality,
+    appearance, rain_enabled: true, night_enabled: mode !== 'off', hydrology_enabled: true,
+  },
 ];
 if (mode === 'journey')
   tables.commercial_lots.find((l) => l.public_identifier === 'Q-D-04').cession_id =
@@ -64,10 +71,19 @@ fs.mkdirSync(out, { recursive: true });
 const report = { mode, quality, appearance, poses, frames: [], errors: [] };
 const write = () => fs.writeFileSync(out + '/review.json', JSON.stringify(report, null, 2) + '\n');
 async function run() {
+  if (['photo', 'photo-fallback', 'panorama', 'flight'].includes(mode)) {
+    return require('./dusk-review.cjs').review({ port, inventory, out, mode, quality, appearance, poente: poses.poente });
+  }
   const engine = mode === 'webkit' ? webkit : chromium;
-  const browser = await engine.launch(engine === webkit ? {} : { channel: 'chrome' });
+  // Playwright's standard context forces document.visible even on a second
+  // tab. For a background test, use a disposable loopback Chrome profile.
+  const backgroundPort = mode === 'idle' && process.env.MAP_IDLE_CDP;
+  if (backgroundPort) assert(/^\d+$/.test(backgroundPort));
+  const browser = backgroundPort
+    ? await chromium.connectOverCDP('http://127.0.0.1:' + backgroundPort, { noDefaults: true })
+    : await engine.launch(engine === webkit ? {} : { channel: 'chrome' });
   report.version = browser.version();
-  const ctx = await browser.newContext({
+  const ctx = backgroundPort ? browser.contexts()[0] : await browser.newContext({
     viewport: mobile ? { width: 390, height: 844 } : { width: 1366, height: 768 },
     deviceScaleFactor: 1,
     serviceWorkers: 'block',
@@ -77,6 +93,23 @@ async function run() {
   });
   const fixture = await install(ctx, tables, { network: true });
   try {
+    // Record browser pacing before loading any of the scene, so a power
+    // management change cannot be mistaken for a shader regression.
+    if (mode === 'cost' && process.env.CLOCK_EMPTY_PROBE === '1') {
+      const empty = await ctx.newPage();
+      report.emptyFrameIntervals = await empty.evaluate(() => new Promise((resolve) => {
+        const intervals = [];
+        let last;
+        function sample(now) {
+          if (last !== undefined) intervals.push(now - last);
+          last = now;
+          if (intervals.length < 120) requestAnimationFrame(sample);
+          else resolve(intervals);
+        }
+        requestAnimationFrame(sample);
+      }));
+      await empty.close();
+    }
     await ctx.addInitScript((cost) => {
       const roots = [],
         observer = (window.__THREE_DEVTOOLS__ = new EventTarget());
@@ -85,6 +118,7 @@ async function run() {
       });
       window.park = () =>
         roots.map((r) => r.deref()?.__r3f?.root?.getState()).find((r) => r?.controls && r.gl.domElement.isConnected);
+      performance.setResourceTimingBufferSize(3000);
       window.links = 0;
       window.contexts = 0;
       if (cost) {
@@ -148,6 +182,12 @@ async function run() {
           density: sky.cloudFieldWeight?.value,
           twilight: sky.twilight?.value.toArray(),
           lamps: scene.getObjectByName('camada-iluminacao-noturna')?.visible,
+          led: scene.getObjectByName('luminarias-led-noturnas')?.material.emissiveIntensity,
+          pools: scene.getObjectByName('pocas-de-luz-noturnas-irradiancia')?.visible,
+          ultra: gl.domElement.dataset.ultraState,
+          field: sky.duskField?.value.name,
+          detail: sky.duskDetail?.value,
+          heap: performance.memory?.usedJSHeapSize,
           shadow: sun.shadow.mapSize.x,
           frame: info.render.frame,
           light: document.querySelector('[data-light]')?.dataset.light,
@@ -155,9 +195,14 @@ async function run() {
       };
     }, cost);
     const page = await ctx.newPage();
+    if (backgroundPort) {
+      await page.setViewportSize({ width: 1366, height: 768 });
+      await page.bringToFront();
+    }
     report.requests = 0;
     page.on('request', (r) => {
       if (r.url().includes('park-cloud-density')) report.requests++;
+      if (r.url().includes('park-dusk-')) report.duskRequests = (report.duskRequests ?? 0) + 1;
     });
     if (mode === 'fallback')
       await page.route('**/park-cloud-density-*.webp', (route) =>
@@ -185,9 +230,15 @@ async function run() {
         () => JSON.parse(park().gl.domElement.dataset.commercialMapSunriseDiagnostics).progress === 1,
       );
     await page.waitForTimeout(750);
+    if (quality === 'ultra-realistic') {
+      await page.evaluate(() => { window.reviewRoot = window.park; });
+      await require('./ultra-views.cjs').enter(page);
+    }
     const clock = page.locator(base ? '[data-commercial-map-control="night-mode"]:visible' : selectable);
     if (!base) assert.equal(await clock.count(), 1);
     assert.equal(report.requests, 0);
+    assert.equal(report.duskRequests ?? 0, 0);
+    report.opening = { clouds:report.requests, dusk:report.duskRequests ?? 0 };
     const shot = async (name) => {
       const now = await page.evaluate(() => sample());
       if (mode === 'fallback') assert.equal(now.density, 0);
@@ -335,6 +386,30 @@ async function run() {
             sceneFrames: total - count,
             passes: last - frame,
           });
+          if (target === 'dusk' && view === 'nascente') {
+            if (markers === 0) assert.equal(total - count, 0);
+          }
+          if (backgroundPort && target === 'dusk' && view === 'nascente') {
+            await page.evaluate(() => {
+              window.visibilityLog = [];
+              document.addEventListener('visibilitychange', () => {
+                visibilityLog.push({ hidden: document.hidden, frames: window.submissions, at: performance.now() });
+              });
+            });
+            const other = await ctx.newPage();
+            try {
+              await other.bringToFront();
+              await page.waitForTimeout(1300);
+            } finally {
+              await page.bringToFront();
+              await other.close();
+            }
+            await page.waitForFunction(() => !document.hidden);
+            report.background = await page.evaluate(() => window.visibilityLog);
+            assert.deepEqual(report.background.map(e => e.hidden), [true, false]);
+            assert.equal(report.background[1].frames, report.background[0].frames);
+            assert(report.background[1].at - report.background[0].at > 1000);
+          }
           await shot(view + '-' + target);
         }
       }
@@ -344,6 +419,7 @@ async function run() {
       await page.evaluate(() => {
         const { gl, scene, camera } = park(),
           s = scene.getObjectByName('CommercialMapAuthoritativeSunLight');
+        window.clockUniforms = scene.getObjectByName('CommercialMapPhysicalSunriseSky').material.uniforms;
         window.warmed = new Set(gl.info.programs);
         window.extra = () =>
           gl.info.programs
@@ -381,7 +457,12 @@ async function run() {
           scene.environment === env &&
           sky === scene.getObjectByName(sky.name);
       });
-      for (const target of base ? ['night', 'day'] : ['dawn', 'day', 'dusk', 'night', 'dawn', 'day', 'dusk', 'night']) {
+      // A separate run can force collections outside the measured transition.
+      // Do not mix these intrusive probes into the ordinary timing series.
+      const heapProbe = process.env.CLOCK_GC === '1' ? await ctx.newCDPSession(page) : null;
+      const cycles = Number(process.env.CLOCK_CYCLES ?? 2);
+      assert(Number.isInteger(cycles) && cycles > 0);
+      for (const target of base ? ['night', 'day'] : Array(cycles).fill(['dawn', 'day', 'dusk', 'night']).flat()) {
         await clock.evaluate((el) =>
           el.addEventListener(
             'click',
@@ -396,6 +477,8 @@ async function run() {
               function sample(now) {
                 if (frame !== gl.info.render.frame) {
                   frames.push(gl.info.render.calls);
+                  if (!window.probe.fieldReady && window.clockUniforms?.duskDetail?.value === 1)
+                    window.probe.fieldReady = performance.now() - start;
                   if (last !== start) intervals.push(now - last);
                   else window.probe.first = performance.now() - start;
                   last = now;
@@ -419,6 +502,7 @@ async function run() {
             elapsed: p.elapsed,
             links: window.links - p.links,
             first: p.first,
+            fieldReady: p.fieldReady,
             frames: p.frames.slice(0, p.samples),
             intervals: p.intervals.slice(0, Math.max(0, p.samples - 1)),
             tail: p.intervals.slice(Math.max(0, p.samples - 1)),
@@ -430,9 +514,17 @@ async function run() {
         }
         await shot(target);
         report.frames.at(-1).change = change;
+        const cycle = (report.frames.length - 1) / 4;
+        if (heapProbe && target === 'night' && (cycle === 1 || cycle === cycles || cycle % 5 === 0)) {
+          await heapProbe.send('HeapProfiler.collectGarbage');
+          const memory = await heapProbe.send('Runtime.getHeapUsage');
+          const dom = await heapProbe.send('Memory.getDOMCounters');
+          (report.collected ??= []).push({ cycle, ...memory, ...dom });
+        }
         if (report.frames.length <= 5) await page.waitForTimeout(920);
         write();
       }
+      await heapProbe?.detach();
     } else if (mode === 'journey') {
       page.setDefaultTimeout(9000);
       const ctl = (key) => page.locator('[data-commercial-map-control="' + key + '"]:visible');
@@ -593,7 +685,27 @@ async function run() {
       await shot('rapid');
       assert.equal(await clock.getAttribute('data-light'), expected);
     }
+    report.assets = await page.evaluate(() => performance.getEntriesByType('resource')
+      .filter(r=>/park-(cloud|dusk)/.test(r.name)).map(r=>({file:new URL(r.name).pathname,
+        duration:r.duration,bytes:r.encodedBodySize,transferred:r.transferSize})));
     if (!base) assert.equal(report.requests, 1);
+    if (cost && !base) {
+      const start = report.frames[0];
+      for (const f of report.frames.slice(1)) {
+        assert.deepEqual(f.position,start.position);
+        assert.deepEqual(f.target,start.target);
+        assert.equal(f.contexts,start.contexts);
+        assert.deepEqual(f.buffer,start.buffer);
+        assert.equal(f.dpr,start.dpr);
+        if (quality === 'ultra-realistic') assert.equal(f.ultra, 'active');
+        if (f.name === 'dusk' && f.detail !== undefined) {
+          assert.equal(f.detail,1);
+          assert.equal(f.pools,false);
+          assert(f.led>0 && f.led<3.2);
+        }
+      }
+      assert.equal(report.duskRequests ?? 0,Number(start.detail !== undefined));
+    }
     assert.deepEqual(report.errors, []);
     assert.deepEqual(fixture.mutations, []);
   } catch (error) {

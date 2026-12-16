@@ -35,7 +35,7 @@ function demo(t) {
   ceded.cession={id:id(99),beneficiary:'Demonstração',purpose:'Uso institucional',marker:'CEDED'};
 }
 
-async function food(page,tables,out,touch) {
+async function food(page,tables,out,touch,beforeTap) {
   await pose(page,['E',[-27,7,-5.1],[-39.2,0,-5.1]]);
   await page.waitForFunction(()=>window.reviewRoot().scene.getObjectByName('gastronomy-structure-markers')
     ?.userData.visibleIds?.length===3,null,{timeout:7500});
@@ -59,6 +59,7 @@ async function food(page,tables,out,touch) {
     assert(info.ids.includes(entity.id));
     assert.equal(info.hit,'CANVAS');
     if(i===0)await page.screenshot({path:path.join(out,'E-pontos.png')});
+    if(beforeTap)await beforeTap(i);
     if(touch)await page.touchscreen.tap(info.x,info.y);
     else await page.mouse.click(info.x,info.y);
     await panel.waitFor({timeout:5000});
@@ -160,4 +161,4 @@ async function run() {
   }
 }
 if(require.main===module)run().catch(e=>{console.error(e);process.exitCode=1;});
-module.exports={demo};
+module.exports={demo,food};
