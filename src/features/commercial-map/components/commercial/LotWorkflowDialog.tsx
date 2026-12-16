@@ -151,8 +151,9 @@ export function LotWorkflowDialog({ lot, workflow, onClose, contractTarget, loca
             {workflow === 'contract' ? (
               <>
                 {contractTarget && <dl className="sm:col-span-2 grid gap-1 rounded-lg bg-muted p-3 text-sm">
+                  {locationLabel ? <div><dt className="inline font-semibold">Espaço </dt><dd className="inline">{locationLabel}</dd></div> : <>
                   <div><dt className="inline font-semibold">Estrutura </dt><dd className="inline">{contractTarget.structureName}</dd></div>
-                  <div><dt className="inline font-semibold">Ponto </dt><dd className="inline">{lot.displayName} · {lot.publicIdentifier}</dd></div>
+                  <div><dt className="inline font-semibold">Ponto </dt><dd className="inline">{lot.displayName} · {lot.publicIdentifier}</dd></div></>}
                   <div><dt className="inline font-semibold">Venda </dt><dd className="inline">{contractReference}</dd></div>
                   {contractTarget.document?.scope === 'ORDER_ITEMS' && <div>
                     <dt className="inline font-semibold">Abrangência </dt>

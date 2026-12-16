@@ -1834,3 +1834,20 @@ body:has(.commercial-map-shell:not(.is-commission-scope) .commercial-map-dock.is
   bottom: auto;
   left: max(12px, env(safe-area-inset-left));
 }
+
+.space-contract-history { min-width: 0; color: #284a38; }
+.space-contract-history > summary, .space-contract-file {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; padding: 9px 8px;
+  background: #fff; border-radius: 8px; color: #244735; cursor: pointer; text-align: left;
+  font-size: 12px; font-weight: 650; line-height: 1.45;
+}
+.space-contract-history > summary { list-style: none; }
+.space-contract-history > summary::-webkit-details-marker { display: none; }
+.space-contract-history > summary svg:last-child { margin-left: auto; }
+.space-contract-history[open] > summary svg:last-child { transform: rotate(180deg); }
+.space-contract-history > summary:focus-visible, .space-contract-file:focus-visible { outline: 2px solid #176145; outline-offset: 2px; }
+.space-contract-history .space-contract-file { margin-top: 5px; }
+.space-contract-file:hover, .space-contract-history > summary:hover { background: #eaf3e9; }
+.space-contract-file svg { flex: none; }
+.space-contract-file span { min-width: 0; overflow-wrap: anywhere; }
+.space-contract-file small { display: block; color: #506557; font-size: 11px; font-weight: 500; }

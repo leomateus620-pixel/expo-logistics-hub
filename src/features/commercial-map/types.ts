@@ -271,18 +271,6 @@ export interface MapActivity {
   createdAt: string;
 }
 
-export interface LotContractVersion {
-  id: string;
-  contractNumber: string | null;
-  version: number;
-  originalName: string;
-  mimeType: string;
-  fileSize: number;
-  uploadedAt: string;
-  supersededAt: string | null;
-  signedUrl: string;
-}
-
 export interface CommercialMapData {
   source: MapSource;
   sourceMessage: string | null;

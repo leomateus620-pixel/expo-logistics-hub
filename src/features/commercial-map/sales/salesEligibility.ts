@@ -19,6 +19,7 @@ export async function fetchSaleEligibility(projectId: string): Promise<SaleEligi
       .from('commercial_sale_eligibility')
       .select('lot_id,is_sellable,ineligible_reason,status_origin')
       .eq('project_id', projectId)
+      .order('lot_id', { ascending: true })
       .range(from, from + pageSize - 1);
     if (error) throw error;
     const page = data ?? [];
@@ -50,8 +51,12 @@ export function useSalesEligibility(projectId: string | null, enabled: boolean) 
   const eligible = useMemo(() => (query.data ? buildEligibleLotIds(query.data) : null), [query.data]);
 
   useEffect(() => {
-    setEligibleLotIds(eligible);
-  }, [eligible, setEligibleLotIds]);
+    const reasons = new Map<string, string>();
+    for (const row of query.data ?? []) {
+      if (!row.isSellable && row.ineligibleReason) reasons.set(row.lotId, row.ineligibleReason);
+    }
+    setEligibleLotIds(enabled && !query.isError ? eligible : null, reasons, query.isError);
+  }, [enabled, eligible, query.data, query.isError, setEligibleLotIds]);
 
   return { eligible, loading: query.isLoading, error: query.isError };
 }
