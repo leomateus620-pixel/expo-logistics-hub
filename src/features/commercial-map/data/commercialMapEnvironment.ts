@@ -27,6 +27,11 @@ export interface CommercialMapSunriseFrame {
   shadowRadius: number;
 }
 
+// Shared art-directed daylight. Local bearing is clockwise from -Z.
+// Both the public park and management use this destination, independent of
+// whether the visitor watches the initial reveal.
+export const PARK_DAYLIGHT = { elevation: 50, azimuth: 34 } as const;
+
 /** Presentation-only atmosphere for the shared Commercial Map canvas. */
 export const COMMERCIAL_MAP_ENVIRONMENT_CONFIG = {
   revision: '2026.8-premium-sunrise.2-camera-safe',
@@ -41,9 +46,7 @@ export const COMMERCIAL_MAP_ENVIRONMENT_CONFIG = {
     horizonDirection: [0, 0, -1] as const,
     horizonLabel: 'topo/traseira da planta oficial (-Z)',
     startElevationDegrees: -0.6,
-    // A 24-degree key keeps the warm aerial-reference character while avoiding
-    // kilometre-long shadows, acne and crushed north-facing facades.
-    endElevationDegrees: 24,
+    endElevationDegrees: PARK_DAYLIGHT.elevation,
     apparentDiscDiameterDegrees: 1.62,
     coronaDiameterDegrees: 7.2,
     // The visual sun lives on a far-clamped celestial sphere. Keeping its
@@ -126,10 +129,9 @@ export const COMMERCIAL_MAP_ENVIRONMENT_CONFIG = {
     minimumDistance: 96,
     shadowCoverageRatio: 0.68,
     // 0.15 map units/metre. Constant bias stays tiny so shadows kiss the
-    // ground (no peter-pan). Normal bias of 0.02 units ≈ 13 cm kills 24°
-    // acne on roofs and lots without lifting pavilion/tree contact.
+    // ground. The low-angle clock adds an offset near the horizon.
     shadowBias: -0.0001,
-    shadowNormalBias: 0.02,
+    shadowNormalBias: 0.014,
   },
   fill: {
     direction: [0.54, 0.34, -0.45] as const,
@@ -139,7 +141,7 @@ export const COMMERCIAL_MAP_ENVIRONMENT_CONFIG = {
   },
   ambient: {
     // Less flat ambient, more sky/ground hemisphere: north-facing facades keep
-    // reading as volume under the 24° key instead of a uniform grey fill.
+    // reading as volume under the daytime key instead of a uniform grey fill.
     intensity: 0.33,
     hydrologicalIntensity: 0.5,
     hemisphereIntensity: 1.14,
@@ -254,7 +256,7 @@ function rangeProgress(value: number, start: number, end: number) {
 
 export function commercialMapSunriseDirection(
   elevationDegrees: number = COMMERCIAL_MAP_ENVIRONMENT_CONFIG.sunrise.endElevationDegrees,
-  azimuthMapDegrees: number = COMMERCIAL_MAP_ENVIRONMENT_CONFIG.sunrise.azimuthMapDegrees,
+  azimuthMapDegrees: number = PARK_DAYLIGHT.azimuth,
 ) {
   const elevation = elevationDegrees * Math.PI / 180;
   const azimuth = azimuthMapDegrees * Math.PI / 180;
@@ -308,7 +310,8 @@ export function resolveCommercialMapSunriseFrame(
     progress: normalizedProgress,
     easedProgress,
     elevationDegrees,
-    direction: commercialMapSunriseDirection(elevationDegrees),
+    direction: commercialMapSunriseDirection(elevationDegrees,
+      config.sunrise.azimuthMapDegrees + (PARK_DAYLIGHT.azimuth - config.sunrise.azimuthMapDegrees) * easedProgress),
     sunlightIntensity: finalSunlight * daylight,
     fillIntensity: finalFill * (0.62 + daylight * 0.38),
     ambientIntensity: finalAmbient * (0.76 + colorTransition * 0.24),
@@ -410,8 +413,8 @@ function shadowFrustumForDirection(
  * Fits the directional shadow camera to the PARK box only. The regional
  * highways add hundreds of world units to the camera/fog extent, and letting
  * them into the shadow frustum spreads a 2048² map so thin that pavilions and
- * trees lose their shadows. The box is evaluated for the low sunrise start and
- * the ~24° daylight end so the animated light never clips the park.
+ * trees lose their shadows. The turning light reaches its maximum span
+ * between the endpoints, particularly for wide asymmetric sites.
  */
 export function resolveCommercialMapShadowFrustum(
   parkExtent: Pick<CommercialMapEnvironmentExtent, 'centerX' | 'centerZ' | 'width' | 'depth' | 'maxHeight'>,
@@ -423,20 +426,15 @@ export function resolveCommercialMapShadowFrustum(
   // this; the floor protects against a scene whose extent reports no height.
   const maxHeight = Math.max(6, Number.isFinite(parkExtent.maxHeight) ? parkExtent.maxHeight ?? 0 : 0);
   const safeMargin = Math.min(1.5, Math.max(1, Number.isFinite(margin) ? margin : 1.08));
-  const sunrise = COMMERCIAL_MAP_ENVIRONMENT_CONFIG.sunrise;
-  const elevations = [
-    Math.max(0.5, sunrise.startElevationDegrees),
-    sunrise.endElevationDegrees,
-  ];
   let spanRight = 0;
   let spanUp = 0;
   let spanDepth = 0;
-  for (const elevation of elevations) {
+  for (let step = 0; step <= 16; step++) {
     const fit = shadowFrustumForDirection(
       halfWidth,
       halfDepth,
       maxHeight,
-      commercialMapSunriseDirection(elevation),
+      resolveCommercialMapSunriseFrame(step / 16).direction,
     );
     spanRight = Math.max(spanRight, fit.spanRight);
     spanUp = Math.max(spanUp, fit.spanUp);

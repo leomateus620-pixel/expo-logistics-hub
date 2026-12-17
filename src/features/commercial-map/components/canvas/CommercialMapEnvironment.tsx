@@ -41,6 +41,7 @@ import { publishContinuousGround } from '../../utils/continuousGroundMaterial';
 import {
   COMMERCIAL_MAP_ENVIRONMENT_CONFIG,
   COMMERCIAL_MAP_NIGHT_ATMOSPHERE,
+  commercialMapSunriseDirection,
   resolveCommercialMapEnvironmentLayout,
   resolveCommercialMapShadowFrustum,
   resolveCommercialMapSunriseFrame,
@@ -117,11 +118,11 @@ const CLASSIC_DAYLIGHT = {
   upper: new THREE.Color(SUNRISE_COLORS.finalUpper),
 };
 const NATURAL_DAYLIGHT = {
-  sun: new THREE.Color('#ffe6be'),
+  sun: new THREE.Color('#fff1d9'),
   horizon: new THREE.Color('#adc7ce'),
   upper: new THREE.Color('#4d97ce'),
-  skyFill: new THREE.Color('#cbdde8'),
-  groundFill: new THREE.Color('#788169'),
+  skyFill: new THREE.Color('#c2dcf5'),
+  groundFill: new THREE.Color('#918576'),
 };
 
 type EnvironmentPalette = typeof COMMERCIAL_MAP_ENVIRONMENT_CONFIG.palettes.normal
@@ -644,24 +645,24 @@ export function useCommercialMapAtmosphereResources({
       full: createReflectionTexture(
         COMMERCIAL_MAP_ENVIRONMENT_CONFIG.reflections.fullTextureWidth,
         COMMERCIAL_MAP_ENVIRONMENT_CONFIG.palettes.normal,
-        new THREE.Vector3(...resolveCommercialMapSunriseFrame(1, 'normal').direction),
+        new THREE.Vector3(...commercialMapSunriseDirection(undefined, 0)),
       ),
       reduced: createReflectionTexture(
         COMMERCIAL_MAP_ENVIRONMENT_CONFIG.reflections.reducedTextureWidth,
         COMMERCIAL_MAP_ENVIRONMENT_CONFIG.palettes.normal,
-        new THREE.Vector3(...resolveCommercialMapSunriseFrame(1, 'normal').direction),
+        new THREE.Vector3(...commercialMapSunriseDirection(undefined, 0)),
       ),
     },
     hydrological: {
       full: createReflectionTexture(
         COMMERCIAL_MAP_ENVIRONMENT_CONFIG.reflections.fullTextureWidth,
         COMMERCIAL_MAP_ENVIRONMENT_CONFIG.palettes.hydrological,
-        new THREE.Vector3(...resolveCommercialMapSunriseFrame(1, 'hydrological').direction),
+        new THREE.Vector3(...commercialMapSunriseDirection(undefined, 0)),
       ),
       reduced: createReflectionTexture(
         COMMERCIAL_MAP_ENVIRONMENT_CONFIG.reflections.reducedTextureWidth,
         COMMERCIAL_MAP_ENVIRONMENT_CONFIG.palettes.hydrological,
-        new THREE.Vector3(...resolveCommercialMapSunriseFrame(1, 'hydrological').direction),
+        new THREE.Vector3(...commercialMapSunriseDirection(undefined, 0)),
       ),
     },
   }), []);
@@ -1827,7 +1828,7 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
       sunLight.color.lerpColors(CLASSIC_DAYLIGHT.sun, NATURAL_DAYLIGHT.sun, warm);
       const clear = daylight * (1 - rainBlend);
       blendLightColor(sunLight.color, 'sun', morning * clear, evening * clear);
-      const solar = blendLightLevel(frame.sunlightIntensity * (1 - warm * .08), 'sunlight', morning, evening);
+      const solar = blendLightLevel(frame.sunlightIntensity * (1 + warm * .12), 'sunlight', morning, evening);
       fitClockShadow(sunLight, frameDirection, shadowExtent, shadowFrustum, twilight);
       updateSolarShadow(sunLight, gl, solar * daylight * (1 - rainBlend * (.7 + .22 * twilight)),
         previousSunX !== sunLight.position.x || previousSunY !== sunLight.position.y || previousSunZ !== sunLight.position.z);
@@ -1852,7 +1853,7 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
         ambientRef.current.color.lerpColors(dayColors.ambient, nightColors.ambient, nightBlend);
         blendLightColor(ambientRef.current.color, 'ambient', morning * clear, evening * clear);
         ambientRef.current.color.lerp(rainColors.ambient, rainBlend * .2 * daylight);
-        ambientRef.current.intensity *= (1 + rainBlend * .08) * (1 - warm * .12);
+        ambientRef.current.intensity *= (1 + rainBlend * .08) * (1 - warm * .28);
         ambientRef.current.intensity = blendLightLevel(ambientRef.current.intensity, 'ambientIntensity',
           morning * clear, evening * clear);
       }
@@ -1876,7 +1877,7 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
         hemisphereRef.current.groundColor.lerp(NATURAL_DAYLIGHT.groundFill, warm);
         blendLightColor(hemisphereRef.current.color, 'skyFill', morning * clear, evening * clear);
         blendLightColor(hemisphereRef.current.groundColor, 'groundFill', morning * clear, evening * clear);
-        hemisphereRef.current.intensity = blendLightLevel(hemisphereRef.current.intensity, 'hemisphereIntensity',
+        hemisphereRef.current.intensity = blendLightLevel(hemisphereRef.current.intensity * (1 - warm * .12), 'hemisphereIntensity',
           morning * clear, evening * clear);
         hemisphereRef.current.color.lerp(rainColors.ambient, rainBlend * .25 * daylight);
         hemisphereRef.current.groundColor.lerp(rainColors.ground, rainBlend * .12 * daylight);
@@ -1898,14 +1899,14 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
       fog.near = THREE.MathUtils.lerp(fog.near, layout.naturalFogNear, warm);
       fog.far = THREE.MathUtils.lerp(fog.far, layout.naturalFogFar, warm);
       scene.environmentIntensity = THREE.MathUtils.lerp(
-        blendLightLevel(frame.environmentIntensity, 'environmentIntensity', morning, evening),
+        blendLightLevel(frame.environmentIntensity * (1 - warm * .15), 'environmentIntensity', morning, evening),
         night.environmentIntensity,
         nightBlend,
       ) * (1 - rainBlend * .2);
       // Three r170 negates this Euler for the PMREM lookup. Rotate the existing
       // daylight lobe into the new bearing, then undo it for interiors/night.
       if (scene.environment === reflectionTexture) {
-        const rotation = twilight > 0 ? clear : 0;
+        const rotation = clear;
         scene.environmentRotation.set(
           (Math.asin(frameDirection.y) - THREE.MathUtils.degToRad(COMMERCIAL_MAP_ENVIRONMENT_CONFIG.sunrise.endElevationDegrees)) * rotation,
           Math.atan2(-frameDirection.x, -frameDirection.z) * rotation, 0,
