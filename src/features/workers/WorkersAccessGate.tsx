@@ -1,5 +1,4 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { Link } from '@/lib/app-router';
 import { Loader2, Lock, ShieldCheck } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -23,21 +22,8 @@ export function writeUnlock(userId: string, now = Date.now()) {
 }
 export function clearUnlock() { sessionStorage.removeItem(UNLOCK_KEY); }
 
-/** Admins, CCPF e Comissão Central — decided in the database, never in the browser. */
-export function useWorkersEligibility() {
-  const { user } = useAuth(); const { orgId } = useCurrentOrg();
-  const query = useQuery({
-    queryKey: ['workers-eligibility', user?.id, orgId],
-    enabled: Boolean(user?.id && orgId),
-    staleTime: 5 * 60 * 1000,
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc('ai_workers_can_access', { _org_id: orgId! });
-      if (error) throw error;
-      return data === true;
-    },
-  });
-  return { eligible: query.data === true, isLoading: query.isLoading };
-}
+export { useWorkersEligibility } from './useWorkersEligibility';
+import { useWorkersEligibility } from './useWorkersEligibility';
 
 export function useWorkersUnlock() {
   const { user } = useAuth();
