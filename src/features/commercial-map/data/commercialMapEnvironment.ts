@@ -131,7 +131,7 @@ export const COMMERCIAL_MAP_ENVIRONMENT_CONFIG = {
     // 0.15 map units/metre. Constant bias stays tiny so shadows kiss the
     // ground. The low-angle clock adds an offset near the horizon.
     shadowBias: -0.0001,
-    shadowNormalBias: 0.014,
+    shadowNormalBias: 0.022,
   },
   fill: {
     direction: [0.54, 0.34, -0.45] as const,
@@ -322,7 +322,7 @@ export function resolveCommercialMapSunriseFrame(
     rayStrength: rayReveal * (1 - raySettle * 0.34),
     // Texel radius for a 2048² PCF map (the renderer scales it per map size).
     // The low sun starts soft and settles to a crisp architectural edge.
-    shadowRadius: 3 - daylight * 1.25,
+    shadowRadius: 3 - daylight * 1.85,
   };
 }
 

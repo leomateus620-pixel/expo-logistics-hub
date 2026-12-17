@@ -101,7 +101,9 @@ export function fitClockShadow(
     near = Math.max(0.5, Math.min(near, base.distance - padded));
     far = Math.max(far, base.distance + padded);
   }
-  light.shadow.normalBias = COMMERCIAL_MAP_ENVIRONMENT_CONFIG.solar.shadowNormalBias + 0.012 * twilight;
+  if (!camera.view?.enabled) {
+    light.shadow.normalBias = COMMERCIAL_MAP_ENVIRONMENT_CONFIG.solar.shadowNormalBias + 0.004 * twilight;
+  }
   if (camera.right === width && camera.top === height && camera.near === near && camera.far === far) return;
   camera.left = -width;
   camera.right = width;

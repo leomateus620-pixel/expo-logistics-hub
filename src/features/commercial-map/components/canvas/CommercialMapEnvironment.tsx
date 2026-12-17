@@ -7,6 +7,7 @@ import {
 import { useNightMotion } from './useNightMotion';
 import { useMapFeatures } from '../../preferences/mapPreferences';
 import { blendLightColor, blendLightLevel, fitClockShadow, setSolarDirection } from './parkTwilight';
+import { syncDaylightShadowWindow } from './daylightShadowWindow';
 import { advanceLightBlend, createLightBlend, lightBlendPending, advanceSunrisePlayback, hasSunrisePlaybackFinished, updateSolarShadow } from '../../utils/lightingTransition';
 import { commercialMapDiagnosticsEnabled } from '../../utils/performanceDiagnostics';
 import { COMMERCIAL_MAP_CANONICAL_CONTENT, resolveCommercialMapExecutionPolicy, resolveCommercialMapPostProcessingExecutionBudget } from '../../utils/executionPolicy';
@@ -1778,6 +1779,15 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
       requestCommercialMapAnimationFrame(gl, invalidate, COMMERCIAL_MAP_ANIMATION.environment);
     }
     if (isRunning && hasSunrisePlaybackFinished(playback.current)) liveState.completeSunrise(liveState.sunriseSequence);
+    // A camera-only frame may need a new depth crop even if the clock is
+    // idle. Do not wake the atmosphere, regenerate reflections or resize DPR.
+    const dayAtStreet = gl.shadowMap.enabled && !hydrologicalModeActive && progress === 1
+      && !nightBlend && blend.dawn === 0 && blend.dusk === 0;
+    if (syncDaylightShadowWindow(sunLight, shadowFrustum, shadowExtent,
+      daylightFrame.direction, dayAtStreet ? camera.position : undefined)) {
+      sunLight.shadow.needsUpdate = true;
+      gl.shadowMap.needsUpdate = true;
+    }
     if (!frameChanged && !diagnosticsStale) return;
 
     const frame = progress === 1 ? daylightFrame : resolveCommercialMapSunriseFrame(progress, mode);
