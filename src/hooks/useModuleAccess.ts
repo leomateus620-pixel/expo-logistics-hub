@@ -5,6 +5,9 @@ import { resolveOfficialUnit } from '@/modules/commissions/officialCommissionCat
 import type { CommissionModule } from '@/modules/commissions/commissionRegistry';
 import { useFinancialModuleAccess } from './useFinancialModuleAccess';
 
+/** Permissão explícita de consulta a todas as comissões e assessorias (somente leitura). */
+export const CROSS_COMMISSION_READ_CAPABILITY = 'commissions_read_access';
+
 interface ModuleAccessContext {
   capSet: ReadonlySet<string>;
   hasFullAccess: boolean;
@@ -36,12 +39,15 @@ export function resolveModuleAccess(
   // Sensitive modules (Financeiro Gerencial) require an explicit financial grant:
   // generic full access / gestor role is not enough.
   const hasSensitiveAccess = financialAccess === true;
+  // Consulta transversal: abre comissões e assessorias sem vínculo com a frente.
+  // Não vale para a área administrativa nem para módulos sensíveis, e não concede escrita.
+  const hasCrossReadAccess = Boolean(module && !module.sensitive && capSet.has(CROSS_COMMISSION_READ_CAPABILITY));
 
   const canAccess = adminArea
     ? hasAdminAccess
     : module?.sensitive
       ? hasSensitiveAccess
-      : hasAdminAccess || hasSpecificCapability || hasLegacyLogisticsAccess || hasMembershipAccess;
+      : hasAdminAccess || hasSpecificCapability || hasLegacyLogisticsAccess || hasMembershipAccess || hasCrossReadAccess;
 
   return { canAccess, hasAdminAccess };
 

@@ -386,6 +386,13 @@
       "when": 1797450789810,
       "tag": "0054_commercial_contract_resale_install",
       "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1797514626628,
+      "tag": "0055_user_capabilities_audit",
+      "breakpoints": true
     }
   ]
 }
