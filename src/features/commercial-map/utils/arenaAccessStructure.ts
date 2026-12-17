@@ -70,6 +70,7 @@ export interface ArenaAccessLayout {
     segmentCount: number;
     boxCount: number;
     shadowCasterBatches: number;
+    railTriangles: number;
     triangles: number;
   };
 }
@@ -249,7 +250,7 @@ export function createArenaAccessLayout(
       'RAILING',
       [rearX + 0.04, platformTopY + height, railMinZ],
       [rearX + 0.04, platformTopY + height, railMaxZ],
-      0.016,
+      0.009,
     ));
   });
   const railPostCount = reducedGraphics ? 3 : 5;
@@ -260,7 +261,7 @@ export function createArenaAccessLayout(
       'RAILING',
       [rearX + 0.04, platformTopY, z],
       [rearX + 0.04, platformTopY + railingHeight, z],
-      0.018,
+      0.01,
     ));
   }
 
@@ -275,21 +276,21 @@ export function createArenaAccessLayout(
         'BIKE_RACK',
         [x, platformTopY, z - rackWidth / 2],
         [x, platformTopY + rackHeight, z - rackWidth / 2],
-        0.018,
+        0.0075,
       ),
       segment(
         `arena-access:bike:${rackIndex}:b`,
         'BIKE_RACK',
         [x, platformTopY + rackHeight, z - rackWidth / 2],
         [x, platformTopY + rackHeight, z + rackWidth / 2],
-        0.018,
+        0.0075,
       ),
       segment(
         `arena-access:bike:${rackIndex}:c`,
         'BIKE_RACK',
         [x, platformTopY + rackHeight, z + rackWidth / 2],
         [x, platformTopY, z + rackWidth / 2],
-        0.018,
+        0.0075,
       ),
     );
   });
@@ -383,6 +384,12 @@ export function createArenaAccessLayout(
 
   const latticeCount = segments.filter(s => s.role === 'V_SUPPORT').length + boxes.filter(b => b.role === 'COLUMN').length;
   const extraMembers = arenaLatticeDiagonals(reducedGraphics) + 2;
+  const { sides, bends } = arenaTubeProfile(reducedGraphics);
+  const rails = segments.filter(s => s.role === 'RAILING').length;
+  const racks = segments.filter(s => s.role === 'BIKE_RACK').length / 3;
+  // Each capped cylinder costs four triangles per side. A cycle stand
+  // has one bent tube plus a low crossbar and two feet.
+  const railTriangles = sides * (4 * rails + racks * (2 * bends + 12));
   return {
     id: ARENA_ACCESS_STRUCTURE_ID,
     width,
@@ -413,9 +420,10 @@ export function createArenaAccessLayout(
     segments,
     boxes,
     diagnostics: {
-      primaryDrawCalls: 4,
+      primaryDrawCalls: 5,
+      railTriangles,
       // The two collision slabs are already drawn by MiranteComplexGrounds.
-      triangles: (segments.length + boxes.filter(b => b.role !== 'PLATFORM' && b.role !== 'CONNECTOR').length
+      triangles: railTriangles + (segments.length - rails - 3 * racks + boxes.filter(b => b.role !== 'PLATFORM' && b.role !== 'CONNECTOR').length
         + latticeCount * extraMembers) * 12,
       segmentCount: segments.length,
       boxCount: boxes.length,
@@ -424,6 +432,10 @@ export function createArenaAccessLayout(
   };
 }
 
+
+export function arenaTubeProfile(reduced: boolean) {
+  return reduced ? { sides: 6, bends: 12 } : { sides: 8, bends: 20 };
+}
 
 /** Two chords and a continuous zigzag per post, shared by both faces. */
 export function arenaLatticeDiagonals(reduced: boolean) {

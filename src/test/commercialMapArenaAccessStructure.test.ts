@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { createArenaRails } from "@/features/commercial-map/components/canvas/arenaRails";
 import { OFFICIAL_REFERENCE_ENTITIES } from "@/features/commercial-map/data/officialReference2026";
 import {
   ARENA_FRONT_LAYOUT,
@@ -220,6 +221,18 @@ describe("conexão coberta entre Mirante e escadaria da Arena", () => {
         ARENA_TERRAIN_TOP_ELEVATION,
         reducedGraphics,
       );
+      const rails = createArenaRails(layout, reducedGraphics);
+      try {
+        expect(rails.index!.count / 3).toBe(layout.diagnostics.railTriangles);
+        expect(rails.groups).toHaveLength(0);
+        expect(rails.boundingBox!.min.y).toBeCloseTo(layout.platform.topY, 6);
+        expect(rails.boundingBox!.max.x).toBeLessThan(layout.width / 2);
+        expect(rails.boundingBox!.max.z).toBeLessThan(layout.depth / 2);
+        expect(rails.boundingBox!.min.z).toBeGreaterThan(-layout.depth / 2);
+        expect(rails.attributes.normal.array.every(Number.isFinite)).toBe(true);
+      } finally {
+        rails.dispose();
+      }
       expect(layout.diagnostics.triangles).toBeLessThanOrEqual(
         ARENA_ACCESS_RENDER_BUDGET.maxTriangles,
       );

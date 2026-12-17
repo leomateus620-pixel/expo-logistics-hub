@@ -13,6 +13,7 @@ import {
 } from '../../utils/arenaAccessStructure';
 import { disposeInstancedMesh } from '../../utils/instancedMeshDisposal';
 
+import { createArenaRails } from './arenaRails';
 import { arenaSurface } from './arenaSurface';
 
 const NO_RAYCAST = () => undefined;
@@ -155,10 +156,13 @@ export const ArenaAccessStructure = memo(function ArenaAccessStructure({
   const geometry = useMemo(() => new THREE.BoxGeometry(1, 1, 1), []);
   const lattice = useMemo(() => createArenaLattice(reducedGraphics), [reducedGraphics]);
   useEffect(() => () => lattice.dispose(), [lattice]);
+  const rails = useMemo(() => createArenaRails(layout, reducedGraphics), [layout, reducedGraphics]);
+  useEffect(() => () => rails.dispose(), [rails]);
   const normalizedOpacity = THREE.MathUtils.clamp(opacity, 0, 1);
   const materials = useMemo(() => ({
     roof: arenaSurface(opacityMaterial('#b8b8b1', .84, .06, normalizedOpacity), 'sheet', reducedGraphics),
     light: arenaSurface(opacityMaterial('#e6e2d6', .86, .02, normalizedOpacity), 'fascia', reducedGraphics),
+    rails: opacityMaterial('#8b9294', .47, .42, normalizedOpacity),
     steel: opacityMaterial('#353c3f', 0.56, 0.12, normalizedOpacity),
   }), [normalizedOpacity, reducedGraphics]);
 
@@ -178,7 +182,7 @@ export const ArenaAccessStructure = memo(function ArenaAccessStructure({
             start: [x, y - height / 2, z], end: [x, y + height / 2, z]}),
         })),
       ],
-      steel: layout.segments.filter(s => s.role !== 'V_SUPPORT').map((item) => ({ matrix: beamMatrix(item) })),
+      steel: layout.segments.filter(s => s.role === 'ROOF_TRUSS' || s.role === 'LONGITUDINAL_TRUSS').map((item) => ({ matrix: beamMatrix(item) })),
     };
   }, [layout]);
 
@@ -215,6 +219,15 @@ export const ArenaAccessStructure = memo(function ArenaAccessStructure({
         geometry={geometry}
         castShadow={castShadow}
         receiveShadow
+      />
+      <mesh
+        name="guarda-corpo-e-bicicletarios-conexao-arena"
+        geometry={rails}
+        material={materials.rails}
+        receiveShadow
+        raycast={NO_RAYCAST}
+        userData={ARENA_ACCESS_REFERENCE}
+        dispose={null}
       />
       <InstancedBoxes
         name="trelicas-conexao-arena"
