@@ -1143,6 +1143,7 @@ export const ArenaFrontInfrastructure = memo(function ArenaFrontInfrastructure({
       )}
       {(showArenaStructures || showArenaAccess) && (
         <MiranteComplexGrounds
+          reducedGraphics={reducedGraphics}
           opacity={Math.max(
             showArenaStructures ? arenaStructuresOpacity : 0,
             showArenaAccess ? arenaAccessOpacity : 0,

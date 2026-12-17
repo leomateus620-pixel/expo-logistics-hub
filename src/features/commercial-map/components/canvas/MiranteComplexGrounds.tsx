@@ -1,4 +1,4 @@
-import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { memo, useEffect, useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import {
@@ -7,6 +7,8 @@ import {
 } from '../../data/miranteComplexReconstruction';
 import { PARK_ENVIRONMENT_FEATURES } from '../../data/parkEnvironment';
 import { disposeInstancedMesh } from '../../utils/instancedMeshDisposal';
+
+import { arenaSurface } from './arenaSurface';
 
 const NO_RAYCAST = () => undefined;
 
@@ -68,12 +70,15 @@ function InstancedGround({
     mesh.instanceMatrix.needsUpdate = true;
     mesh.computeBoundingBox();
     mesh.computeBoundingSphere();
-  }, [items]);
-  useEffect(() => () => disposeInstancedMesh(ref.current), []);
+  }, [geometry, items, material]);
+  const setMesh = useCallback((mesh: THREE.InstancedMesh | null) => {
+    if (ref.current && ref.current !== mesh) disposeInstancedMesh(ref.current);
+    ref.current = mesh;
+  }, []);
   if (!items.length) return null;
   return (
     <instancedMesh
-      ref={ref}
+      ref={setMesh}
       name={name}
       args={[geometry, material, items.length]}
       count={items.length}
@@ -103,18 +108,19 @@ function slab(
  * e faixa tátil amarela lidos nas fotos 7, 9 e 10.
  */
 export const MiranteComplexGrounds = memo(function MiranteComplexGrounds({
-  opacity,
+  opacity, reducedGraphics,
 }: {
   opacity: number;
+  reducedGraphics: boolean;
 }) {
   const { gl, invalidate } = useThree();
   const geometry = useMemo(() => new THREE.BoxGeometry(1, 1, 1), []);
   const normalizedOpacity = THREE.MathUtils.clamp(opacity, 0, 1);
   const materials = useMemo(() => ({
-    concrete: opacityMaterial('#b7b3a8', 0.97, normalizedOpacity),
+    concrete: arenaSurface(opacityMaterial('#b7b3a8', .97, normalizedOpacity), 'terrace', reducedGraphics),
     curb: opacityMaterial('#f2f0e8', 0.88, normalizedOpacity),
-    tactile: opacityMaterial('#d4a82c', 0.9, normalizedOpacity),
-  }), [normalizedOpacity]);
+    tactile: arenaSurface(opacityMaterial('#d4a82c', .9, normalizedOpacity), 'tactile', reducedGraphics),
+  }), [normalizedOpacity, reducedGraphics]);
 
   const surfaces = useMemo(() => {
     const sidewalk = miranteComplexSourceBoundsToLocal(MIRANTE_COMPLEX.sidewalk.sourceBounds);
@@ -213,10 +219,10 @@ export const MiranteComplexGrounds = memo(function MiranteComplexGrounds({
     gl.shadowMap.needsUpdate = true;
     invalidate();
   }, [gl, invalidate, opacity]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
   useEffect(() => () => {
-    geometry.dispose();
     Object.values(materials).forEach((material) => material.dispose());
-  }, [geometry, materials]);
+  }, [materials]);
 
   return (
     <group name="passeio-e-patio-conjunto-mirante" userData={SIDEWALK_USER_DATA} dispose={null}>

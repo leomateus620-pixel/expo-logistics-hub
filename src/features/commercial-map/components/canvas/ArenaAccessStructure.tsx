@@ -1,4 +1,4 @@
-import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -12,6 +12,8 @@ import {
   type ArenaAccessSegment,
 } from '../../utils/arenaAccessStructure';
 import { disposeInstancedMesh } from '../../utils/instancedMeshDisposal';
+
+import { arenaSurface } from './arenaSurface';
 
 const NO_RAYCAST = () => undefined;
 const UNIT_X = new THREE.Vector3(1, 0, 0);
@@ -44,9 +46,11 @@ function beamMatrix(item: ArenaAccessSegment) {
 
 // X follows the member, Y spans the opening and Z points across the
 // passage. Sharing this mesh keeps the V legs open without a draw per bar.
-export function createArenaLattice(reduced: boolean) {
+function createArenaLattice(reduced: boolean) {
   const parts: THREE.BoxGeometry[] = [];
   const count = arenaLatticeDiagonals(reduced);
+  // Seat both chords on the same base plate.
+  parts.push(new THREE.BoxGeometry(.036, 1.18, .8).translate(-.482, 0, 0));
   for (const side of [-1, 1]) {
     parts.push(new THREE.BoxGeometry(1, .17, .36).translate(0, side * .415, 0));
   }
@@ -94,12 +98,15 @@ function InstancedBoxes({
     mesh.instanceMatrix.needsUpdate = true;
     mesh.computeBoundingBox();
     mesh.computeBoundingSphere();
-  }, [items]);
-  useEffect(() => () => disposeInstancedMesh(ref.current), []);
+  }, [geometry, items, material]);
+  const setMesh = useCallback((next: THREE.InstancedMesh | null) => {
+    if (ref.current && ref.current !== next) disposeInstancedMesh(ref.current);
+    ref.current = next;
+  }, []);
   if (!items.length) return null;
   return (
     <instancedMesh
-      ref={ref}
+      ref={setMesh}
       name={name}
       args={[geometry, material, items.length]}
       count={items.length}
@@ -150,18 +157,18 @@ export const ArenaAccessStructure = memo(function ArenaAccessStructure({
   useEffect(() => () => lattice.dispose(), [lattice]);
   const normalizedOpacity = THREE.MathUtils.clamp(opacity, 0, 1);
   const materials = useMemo(() => ({
-    concrete: opacityMaterial('#aaa79e', 0.96, 0, normalizedOpacity),
-    roof: opacityMaterial('#b8b8b1', 0.84, 0.06, normalizedOpacity),
-    light: opacityMaterial('#e6e2d6', 0.86, 0.02, normalizedOpacity),
+    roof: arenaSurface(opacityMaterial('#b8b8b1', .84, .06, normalizedOpacity), 'sheet', reducedGraphics),
+    light: arenaSurface(opacityMaterial('#e6e2d6', .86, .02, normalizedOpacity), 'fascia', reducedGraphics),
     steel: opacityMaterial('#353c3f', 0.56, 0.12, normalizedOpacity),
-  }), [normalizedOpacity]);
+  }), [normalizedOpacity, reducedGraphics]);
 
   const transforms = useMemo(() => {
     const forBoxes = (roles: readonly ArenaAccessBox['role'][]) => layout.boxes
       .filter((item) => roles.includes(item.role))
       .map((item) => ({ matrix: boxMatrix(item) }));
     return {
-      concrete: forBoxes(['PLATFORM', 'CONNECTOR']),
+      // MiranteComplexGrounds covers the whole terrace, including this
+      // footprint. PLATFORM and CONNECTOR still inform pedestrian collision.
       roof: forBoxes(['ROOF']),
       light: forBoxes(['FASCIA', 'SIDE_WALL']),
       supports: [
@@ -193,13 +200,6 @@ export const ArenaAccessStructure = memo(function ArenaAccessStructure({
       userData={ARENA_ACCESS_REFERENCE}
       dispose={null}
     >
-      <InstancedBoxes
-        name="plataforma-conexao-arena"
-        items={transforms.concrete}
-        material={materials.concrete}
-        geometry={geometry}
-        receiveShadow
-      />
       <InstancedBoxes
         name="cobertura-corrugada-conexao-arena"
         items={transforms.roof}

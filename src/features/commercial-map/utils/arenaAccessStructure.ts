@@ -354,7 +354,7 @@ export function createArenaAccessLayout(
   ];
 
   const latticeCount = segments.filter(s => s.role === 'V_SUPPORT').length + boxes.filter(b => b.role === 'COLUMN').length;
-  const extraMembers = arenaLatticeDiagonals(reducedGraphics) + 1;
+  const extraMembers = arenaLatticeDiagonals(reducedGraphics) + 2;
   return {
     id: ARENA_ACCESS_STRUCTURE_ID,
     width,
@@ -385,8 +385,10 @@ export function createArenaAccessLayout(
     segments,
     boxes,
     diagnostics: {
-      primaryDrawCalls: 5,
-      triangles: (segments.length + boxes.length + latticeCount * extraMembers) * 12,
+      primaryDrawCalls: 4,
+      // The two collision slabs are already drawn by MiranteComplexGrounds.
+      triangles: (segments.length + boxes.filter(b => b.role !== 'PLATFORM' && b.role !== 'CONNECTOR').length
+        + latticeCount * extraMembers) * 12,
       segmentCount: segments.length,
       boxCount: boxes.length,
       shadowCasterBatches: reducedGraphics ? 0 : 3,
