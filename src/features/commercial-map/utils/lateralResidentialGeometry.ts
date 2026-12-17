@@ -1,3 +1,4 @@
+import { exposedWalls, nearestBay, reserve, type WallAxis, type WallSide } from './residentialFacade';
 import {
   LATERAL_DISTRICT_BLOCKS,
   LATERAL_DISTRICT_METERS_TO_WORLD,
@@ -202,21 +203,6 @@ function addHouse(cell: ResidentialRenderCell, parcel: DistrictParcel) {
   }
 
   authoringVolumes = false;
-  // Attach fittings to an actually emitted wall at their floor and horizontal
-  // extent. The upper modern volume is narrower than its ground floor; using
-  // the overall house rectangle would leave those panes suspended in space.
-  const zFacade = (x: number, width: number, base: number, height: number, side: -1 | 1) => {
-    const walls = volumes.filter((volume) => x - width / 2 >= volume.x - volume.width / 2 - .001
-      && x + width / 2 <= volume.x + volume.width / 2 + .001
-      && base >= volume.base - .001 && base + height <= volume.base + volume.height + .001);
-    return walls.length ? side * Math.max(...walls.map((volume) => side * volume.z + volume.depth / 2)) : null;
-  };
-  const xFacade = (z: number, depth: number, base: number, height: number, side: -1 | 1 = -1) => {
-    const walls = volumes.filter((volume) => z - depth / 2 >= volume.z - volume.depth / 2 - .001
-      && z + depth / 2 <= volume.z + volume.depth / 2 + .001
-      && base >= volume.base - .001 && base + height <= volume.base + volume.height + .001);
-    return walls.length ? side * Math.max(...walls.map((volume) => side * volume.x + volume.width / 2)) : null;
-  };
   // Ground threshold, sheltered entrance and restrained facade articulation.
   box('plinth', 0, 0, w + 0.28, d + 0.28, 0.16, 0.02, '#aba597');
   const sharedAccess = LATERAL_RESIDENTIAL_SHARED_ACCESS.find((access) => access.parcelId === id);
@@ -231,27 +217,25 @@ function addHouse(cell: ResidentialRenderCell, parcel: DistrictParcel) {
   const drivewayCoordinate = sharedStart
     ? sharedStart[frontAxis === 'x' ? 1 : 0] - center[frontAxis === 'x' ? 1 : 0]
     : frontAxis === 'x' ? -d * .16 : -w * .18;
-  const facadeAt = (coordinate: number, width: number, height: number) => frontAxis === 'x'
-    ? xFacade(coordinate, width, ground, height, frontSign)
-    : zFacade(coordinate, width, ground, height, frontSign);
   const frontPosition = (coordinate: number, face: number, offset = 0): [number, number] => frontAxis === 'x'
     ? [face + frontSign * offset, coordinate] : [coordinate, face + frontSign * offset];
   const frontBox = (name: string, coordinate: number, face: number, width: number, depth: number, height: number, base: number, color: string, offset = 0) => {
     const [x, z] = frontPosition(coordinate, face, offset);
     box(name, x, z, frontAxis === 'x' ? depth : width, frontAxis === 'x' ? width : depth, height, base, color, 'detail');
   };
-  const garageWidth = Math.min(3.2, tangentDimension * .26);
-  const garageCoordinate = sharedAccess ? drivewayCoordinate
-    : [drivewayCoordinate, -tangentDimension * .3, tangentDimension * .15, tangentDimension * .3, 0]
-      .find((coordinate) => facadeAt(coordinate, garageWidth, 2.12) !== null) ?? drivewayCoordinate;
-  const garageFace = sharedAccess ? null : facadeAt(garageCoordinate, garageWidth, 2.12);
-  const doorWidth = Math.min(1.2, w * .1);
-  const doorCoordinates = garageFace === null ? [drivewayCoordinate, 0]
-    : [garageCoordinate + (garageWidth + doorWidth) / 2 + .48, garageCoordinate - (garageWidth + doorWidth) / 2 - .48,
-      ...[-.35, -.15, .05, .25, .4].map((ratio) => tangentDimension * ratio)]
-      .filter((coordinate) => Math.abs(coordinate - garageCoordinate) >= (garageWidth + doorWidth) / 2 + .15);
-  const doorCoordinate = doorCoordinates.find((coordinate) => facadeAt(coordinate, doorWidth, 2.08) !== null);
-  const doorFace = doorCoordinate === undefined ? null : facadeAt(doorCoordinate, doorWidth, 2.08);
+  let street = exposedWalls(volumes, frontAxis, frontSign, ground, ground + 2.12);
+  const garageWidth = Math.max(2.45, Math.min(3.2, tangentDimension * .26));
+  const doorWidth = Math.max(.9, Math.min(1.1, w * .1));
+  const garage = sharedAccess ? undefined : nearestBay(street, drivewayCoordinate, garageWidth, .16);
+  if (garage) {
+    const half = garageWidth / 2 + .15;
+    street = reserve(street, garage.center - half, garage.center + half);
+  }
+  const door = nearestBay(street, garage ? garage.center + (garageWidth + doorWidth) / 2 + .72 : drivewayCoordinate, doorWidth, .16);
+  const doorCoordinate = door?.center;
+  const doorFace = door?.face ?? null;
+  const garageCoordinate = garage?.center ?? drivewayCoordinate;
+  const garageFace = garage?.face ?? null;
   const origin = lateralDistrictPointToWorld(center), direction = lateralDistrictPointToWorld([center[0] + 1, center[1]]);
   const heading = Math.atan2(direction[1] - origin[1], direction[0] - origin[0]) + angle;
   const rigidPointToDistrict = (x: number, z: number) => lateralDistrictWorldPointToLocal([
@@ -260,8 +244,9 @@ function addHouse(cell: ResidentialRenderCell, parcel: DistrictParcel) {
   ]);
   if (doorFace !== null && doorCoordinate !== undefined) {
     frontBox('entry-door', doorCoordinate, doorFace, doorWidth, .09, 2.08, ground, '#564b3c', .046);
-    const porchWidth = Math.min(2.25, tangentDimension * .24);
-    const porchHeight = Math.min(2.8, h * .83);
+    const porchSpan = street.find(span => span.face === doorFace && span.start <= doorCoordinate && span.end >= doorCoordinate);
+    const porchWidth = porchSpan ? Math.min(2.25, 2 * (porchSpan.end - doorCoordinate), 2 * (doorCoordinate - porchSpan.start)) : 0;
+    const porchHeight = Math.min(2.72, h * .76);
     let porchDepth = 1.25;
     const fitsParcel = (depth: number) => [-1, 1].every((side) => [0, depth].every((offset) => {
       const p = frontPosition(doorCoordinate + side * porchWidth / 2, doorFace, offset);
@@ -270,42 +255,67 @@ function addHouse(cell: ResidentialRenderCell, parcel: DistrictParcel) {
         && t >= parcel.bounds[1] + .12 && t <= parcel.bounds[3] - .12;
     }));
     while (porchDepth >= .5 && !fitsParcel(porchDepth)) porchDepth -= .15;
-    if (porchDepth >= .5) {
+    if (porchDepth >= .5 && porchWidth >= doorWidth + .5) {
       frontBox('entry-canopy', doorCoordinate, doorFace, porchWidth, porchDepth, .16, porchHeight, '#b8ab91', porchDepth / 2);
       for (const side of [-1, 1]) frontBox(`porch-column-${side}`, doorCoordinate + side * (porchWidth / 2 - .13), doorFace,
         .16, .16, porchHeight - ground, ground, '#c2b9a5', porchDepth - .13);
     }
   }
-  if (garageFace !== null) frontBox('garage-shutter', garageCoordinate, garageFace, garageWidth, .1, 2.12, ground, '#8b8d85', .051);
+  if (garage) {
+    const { center: u, face } = garage;
+    frontBox('garage-shutter', u, face, garageWidth, .1, 2.12, ground, '#787f7b', .051);
+    for (const side of [-1, 1]) {
+      frontBox(`garage-jamb-${side}`, u + side * (garageWidth / 2 + .055), face, .11, .17, 2.12, ground, TRIM, .086);
+    }
+    frontBox('garage-lintel', u, face, garageWidth + .22, .2, .14, ground + 2.12, TRIM, .101);
+    frontBox('garage-divider', u, face, .04, .028, 2.11, ground, '#515954', .116);
+    for (let j = 1; j < 6; j++) {
+      frontBox(`garage-lap-${j}`, u, face, garageWidth, .015, .022, ground + j * 2.12 / 6, '#636962', .109);
+    }
+  }
   const approachFace = garageFace ?? doorFace;
   const approachCoordinate = garageFace === null ? doorCoordinate : garageCoordinate;
   const approach = approachFace === null || approachCoordinate === undefined ? null
     : rigidPointToDistrict(...frontPosition(approachCoordinate, approachFace, .1));
 
-  // Windows are thin opaque tinted panes, avoiding transparent sorting at zoom.
-  const floors = house.storeys;
-  for (let floor = 0; floor < floors; floor += 1) {
-    const floorBase = ground + floor * h / floors;
-    for (let window = 0; window < 3; window += 1) {
-      const wx = -w * 0.37 + window * w * 0.19;
-      const width = Math.min(1.55, w * .125);
-      const facade = zFacade(wx, width, floorBase + .95, 1.3, -1);
-      if (facade !== null) {
-        box(`front-window-${floor}-${window}`, wx, facade - .036, width, .07, 1.3, floorBase + .95, '#527079', 'glass');
-        box(`front-sill-${floor}-${window}`, wx, facade - .08, Math.min(1.75, w * .145), .22, .09, floorBase + .89, TRIM, 'detail');
+  // Place secondary openings only after the full entrance and porch are reserved.
+  // Align heads and sills by floor, including the set-back upper storey.
+  const windows = (axis: WallAxis, side: WallSide, label: string, floor: number, limit: number) => {
+    const base = ground + floor * h / house.storeys + .92;
+    const height = 1.25;
+    let free = exposedWalls(volumes, axis, side, base - .08, base + height + .06);
+    if (!floor && axis === frontAxis && side === frontSign) {
+      if (garage) free = reserve(free, garage.center - garageWidth / 2 - .15, garage.center + garageWidth / 2 + .15);
+      if (door) free = reserve(free, door.center - 1.14, door.center + 1.14);
+    }
+    const pane = (name: string, u: number, face: number, offset: number, width: number, depth: number, y: number, sizeY: number, color: string, glass = false) => {
+      const surface = face + side * offset;
+      const alongX = axis === 'z';
+      box(name, alongX ? u : surface, alongX ? surface : u, alongX ? width : depth, alongX ? depth : width,
+        sizeY, y, color, glass ? 'glass' : 'detail');
+    };
+    let index = 0;
+    for (const {start, end, face} of free.sort((a, b) => (b.end - b.start) - (a.end - a.start))) {
+      const count = Math.min(limit - index, Math.floor((end - start) / 1.65));
+      if (!count) continue;
+      const step = (end - start) / count;
+      const width = Math.min(1.66, step * .69);
+      for (let n = 0; n < count; n++, index++) {
+        const u = start + (n + .5) * step;
+        const key = `${floor}-${index}`;
+        pane(`${label}-window-${key}`, u, face, .036, width, .07, base, height, '#45616a', true);
+        pane(`${label}-sill-${key}`, u, face, .095, width + .18, .19, base - .08, .08, TRIM);
+        pane(`${label}-mullion-${key}`, u, face, .092, .052, .04, base, height, TRIM);
+        pane(`${label}-head-${key}`, u, face, .072, width + .12, .144, base + height, .06, TRIM);
+        for (const sign of [-1, 1]) pane(`${label}-jamb-${key}-${sign}`, u + sign * (width / 2 + .03), face, .065, .06, .13, base, height, TRIM);
       }
     }
-    for (let side = 0; side < 2; side += 1) {
-      const z = -d * .24 + side * d * .4;
-      const depth = Math.min(2.2, d * .24);
-      const facade = xFacade(z, depth, floorBase + .95, 1.35);
-      if (facade !== null) box(`side-window-${floor}-${side}`, facade - .041, z, .08, depth, 1.35, floorBase + .95, '#4f6a70', 'glass');
-    }
-    for (let pane = 0; pane < 2; pane++) {
-      const x = -w * (.38 - pane * .16), width = Math.min(1.5, w * .12);
-      const facade = zFacade(x, width, floorBase + .95, 1.3, 1);
-      if (facade !== null) box(`garden-window-${floor}-${pane}`, x, facade + .041, width, .08, 1.3, floorBase + .95, '#587a80', 'glass');
-    }
+  };
+  for (let floor = 0; floor < house.storeys; floor++) {
+    windows('z', -1, 'front', floor, 3);
+    windows('x', -1, 'side', floor, 2);
+    windows('z', 1, 'garden', floor, 2);
+    if (frontAxis === 'x' && frontSign === 1) windows('x', 1, 'street', floor, 2);
   }
   if (house.solar) {
     const support = roofs.reduce((highest, candidate) => candidate.base + candidate.rise > highest.base + highest.rise ? candidate : highest);
@@ -331,7 +341,7 @@ function addHouse(cell: ResidentialRenderCell, parcel: DistrictParcel) {
       for (const sx of [-1.4, 1.4]) for (const sz of [-0.9, 0.9]) instance(cell, 'detail', `${id}-pergola-post-${sx}-${sz}`, [pergolaCenter[0] + sx, pergolaCenter[1] + sz], 1.3, [0.13, 2.6, 0.13], '#77634d');
     }
   }
-  return approach;
+  return approach && { point: approach, width: garageWidth };
 }
 
 /**
@@ -393,7 +403,9 @@ function addParcel(cell: ResidentialRenderCell, parcel: DistrictParcel) {
   if (parcel.use === 'vacant') {
     surface(cell, `${id}-bare-soil`, rectangle([center[0] - w * 0.1, center[1] + d * 0.07], w * 0.5, d * 0.48, 0.09), 0.035, '#a39676');
   }
-  const approach = parcel.house ? addHouse(cell, parcel) : null;
+  const entrance = parcel.house ? addHouse(cell, parcel) : null;
+  const approach = entrance?.point;
+  const drivewayWidth = entrance?.width ?? 3;
 
   // Back and side walls are low enough to keep roofs and gardens readable.
   const wallHeight = parcel.use === 'institutional' ? 0.72 : 1.4 + seed * 0.36;
@@ -401,14 +413,14 @@ function addParcel(cell: ResidentialRenderCell, parcel: DistrictParcel) {
   compoundWall(cell, `${id}-wall-east`, [minS, maxT], [maxS, maxT], wallHeight, wallTint);
   const entryT = approach?.[1] ?? (parcel.house ? Math.max(minT + 2, parcel.house.center[1] - parcel.house.size[1] * .16) : minT + d / 2);
   if (parcel.frontage === 'south') {
-    compoundWall(cell, `${id}-wall-south-a`, [minS, minT], [minS, entryT - 1.7], wallHeight, wallTint);
-    compoundWall(cell, `${id}-wall-south-b`, [minS, entryT + 1.7], [minS, maxT], wallHeight, wallTint);
+    compoundWall(cell, `${id}-wall-south-a`, [minS, minT], [minS, entryT - drivewayWidth / 2 - .22], wallHeight, wallTint);
+    compoundWall(cell, `${id}-wall-south-b`, [minS, entryT + drivewayWidth / 2 + .22], [minS, maxT], wallHeight, wallTint);
   } else compoundWall(cell, `${id}-wall-south`, [minS, minT], [minS, maxT], wallHeight, wallTint);
   // Only one owner emits the shared north partition; street-front walls have a
   // garage/footpath opening rather than sealing a house into a solid rectangle.
   if (parcel.frontage === 'avenue') {
     const entryS = approach?.[0] ?? minS + w * .365;
-    const halfOpening = Math.min(3.2, w * .25) / 2 + .22;
+    const halfOpening = drivewayWidth / 2 + .22;
     compoundWall(cell, `${id}-front-wall-a`, [minS, minT], [entryS - halfOpening, minT], .86, wallTint);
     compoundWall(cell, `${id}-front-wall-b`, [entryS + halfOpening, minT], [maxS, minT], .86, wallTint);
   }
@@ -427,12 +439,12 @@ function addParcel(cell: ResidentialRenderCell, parcel: DistrictParcel) {
     } else if (parcel.frontage === 'avenue') {
       const end = approach?.[1] ?? house.center[1] - house.size[1] / 2;
       const length = Math.max(0.7, end - minT);
-      surface(cell, `${id}-driveway`, rectangle([nearS, minT + length / 2], Math.min(3.2, w * 0.25), length), 0.065, '#beb6a4');
+      surface(cell, `${id}-driveway`, rectangle([nearS, minT + length / 2], drivewayWidth, length), 0.065, '#beb6a4');
     } else {
       const direction = parcel.frontage === 'south' ? -1 : 1;
       const edgeS = direction < 0 ? minS : maxS;
       const end = approach?.[0] ?? house.center[0] + direction * house.size[0] / 2;
-      surface(cell, `${id}-driveway`, rectangle([(edgeS + end) / 2, approach?.[1] ?? Math.max(minT + 2, house.center[1] - house.size[1] * .16)], Math.max(.8, Math.abs(end - edgeS)), 3), .065, '#c5beae');
+      surface(cell, `${id}-driveway`, rectangle([(edgeS + end) / 2, approach?.[1] ?? Math.max(minT + 2, house.center[1] - house.size[1] * .16)], Math.max(.8, Math.abs(end - edgeS)), drivewayWidth), .065, '#c5beae');
     }
   }
   if (parcel.pool) {
@@ -522,6 +534,12 @@ export function buildLateralResidentialRenderPlan(blocks: readonly DistrictBlock
 
 export function auditLateralResidentialRenderPlan(cells = buildLateralResidentialRenderPlan()) {
   const instances = cells.flatMap((cell) => Object.values(cell.batches).flat());
+  const seen = new Set<string>();
+  const duplicateInstanceIds: string[] = [];
+  for (const {id} of instances) {
+    if (seen.has(id)) duplicateInstanceIds.push(id);
+    else seen.add(id);
+  }
   const count = (kind: ResidentialBatchKind) => cells.reduce((sum, cell) => sum + cell.batches[kind].length, 0);
   return {
     blockCount: cells.length,
@@ -538,7 +556,7 @@ export function auditLateralResidentialRenderPlan(cells = buildLateralResidentia
     maximumDrawCalls: cells.reduce((sum, cell) => sum + Object.values(cell.batches).filter((batch) => batch.length).length + 1, 0),
     nonFiniteTransforms: instances.filter((item) => [...item.position, ...item.scale, ...item.rotation].some((value) => !Number.isFinite(value))).map((item) => item.id),
     nonPositiveScales: instances.filter((item) => item.scale.some((value) => value <= 0)).map((item) => item.id),
-    duplicateInstanceIds: instances.filter((item, index) => instances.findIndex((candidate) => candidate.id === item.id) !== index).map((item) => item.id),
+    duplicateInstanceIds,
     typologies: [...new Set(LATERAL_DISTRICT_BLOCKS.flatMap((block) => block.parcels.flatMap((parcel) => parcel.house ? [parcel.house.typology] : [])))],
   };
 }
