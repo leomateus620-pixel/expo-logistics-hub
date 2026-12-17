@@ -1,0 +1,50 @@
+id,uso,tipologia,fonte_da_parcela,piscina_modelada,acesso,largura_portão_m,deslocamento_do_portão_m,janelas,portas,pares_do_kit,obstruções_finais
+Q1-carsul,commercial,hip-villa,visible,,garagem,3.12,0.0,6,1,3,0
+Q1-clareira,vacant,,visible,,livre,,,0,0,0,0
+Q1-galpao,commercial,long-shed,inferred,,garagem,3.2,0.0,7,1,1,0
+Q2-casa-fundos,residential,flat-modern,visible,rounded,passagem compartilhada,,,6,1,0,0
+Q2-casa-linear,residential,flat-modern,visible,rectangular,garagem,2.45,0.0,17,1,0,0
+Q2-chale-ocre,residential,gable,visible,,garagem,2.6,0.61,8,1,1,0
+Q2-esquina-campeira,residential,hip-villa,visible,,garagem,2.86,0.0,7,1,1,0
+Q2-esquina-musicanto,residential,hip-villa,visible,kidney,garagem,2.6,0.61,8,1,1,0
+Q2-telhado-claro,residential,courtyard,visible,rounded,garagem,3.2,0.84,7,1,2,0
+Q2-valmax,commercial,long-shed,visible,,garagem,3.12,0.0,7,1,3,0
+Q2-vazio-centro,vacant,,visible,,livre,,,0,0,0,0
+Q2-vazio-leste,vacant,,visible,,livre,,,0,0,0,0
+Q2-villa-cinza,residential,hip-villa,visible,rectangular,garagem,3.12,0.7,9,1,1,0
+Q2-villa-nordeste,residential,split-level,visible,rectangular,garagem,2.86,0.0,18,1,0,0
+Q3-casa-branca-estreita,residential,flat-modern,visible,rectangular,passagem compartilhada,,,8,1,0,0
+Q3-casa-ceramica-norte,residential,gable,visible,,garagem,2.45,0.62,8,1,1,0
+Q3-casa-jardim-central,residential,gable,visible,kidney,garagem,2.6,0.0,6,1,1,0
+Q3-casa-noroeste,residential,split-level,visible,rectangular,garagem,3.2,0.0,17,1,0,0
+Q3-casa-sudoeste,residential,gable,visible,rectangular,garagem,3.2,0.0,7,1,1,0
+Q3-villa-cinza-campo,residential,hip-villa,visible,rounded,garagem,3.2,0.0,14,1,1,0
+Q3-villa-cinza-sul,residential,hip-villa,visible,rectangular,garagem,3.12,0.0,7,1,1,0
+Q3-villa-grande-musicanto,residential,courtyard,visible,kidney,garagem,3.2,0.0,14,1,1,0
+Q3-villa-madeira,residential,gable,visible,kidney,garagem,2.45,0.62,8,1,1,0
+Q3-villa-ocre,residential,courtyard,visible,rounded,garagem,2.86,14.446,18,1,1,0
+Q3-villa-vinho,residential,hip-villa,visible,rectangular,garagem,2.45,0.62,8,1,1,0
+Q4-casa-clara-fenasoja,residential,split-level,visible,rectangular,garagem,3.12,0.0,18,1,0,0
+Q4-casa-vinho-central,residential,gable,visible,rectangular,passagem compartilhada,,,6,1,0,0
+Q4-casa-vinho-sul,residential,hip-villa,visible,,garagem,2.45,0.0,6,1,1,0
+Q4-cobertura-longa,residential,long-shed,inferred,,garagem,2.6,0.0,7,1,1,0
+Q4-esquina-fenasoja,residential,flat-modern,visible,,garagem,2.86,0.0,5,1,3,0
+Q4-grande-jardim-norte,residential,courtyard,visible,,garagem,3.2,9.065,18,1,1,0
+Q4-metal-central,residential,gable,inferred,,passagem compartilhada,,,9,1,0,0
+Q4-metal-sul,residential,gable,visible,,garagem,2.45,0.0,6,1,1,0
+Q4-moderna-piscina-raia,residential,flat-modern,visible,rectangular,garagem,2.6,0.0,13,1,3,0
+Q4-villa-leste-piscina,residential,hip-villa,visible,rectangular,garagem,2.6,0.0,6,1,1,0
+Q4-villa-preta,residential,hip-villa,visible,kidney,garagem,2.86,0.0,6,1,3,0
+Q4-villa-sudoeste,residential,courtyard,visible,rounded,garagem,3.2,0.0,7,1,1,0
+Q5-casa-anexa-escura,residential,hip-villa,inferred,rectangular,garagem,2.45,0.0,5,1,1,0
+Q5-casa-faixa-moderna,residential,flat-modern,visible,rectangular,garagem,2.45,0.0,13,1,0,0
+Q5-casa-faixa-oeste,residential,flat-modern,visible,rounded,garagem,2.45,0.0,12,1,0,0
+Q5-casa-patio-areia,residential,courtyard,inferred,,passagem compartilhada,,,14,1,0,0
+Q5-chale-terracota,residential,gable,inferred,kidney,passagem compartilhada,,,6,1,0,0
+Q5-moderna-benvenuto,residential,flat-modern,inferred,rounded,garagem,3.2,0.0,14,1,1,0
+Q5-sobrado-vinho,residential,split-level,inferred,,passagem compartilhada,,,14,1,0,0
+Q5-villa-ceramica-composta,residential,courtyard,visible,,garagem,3.2,0.0,14,1,1,0
+Q5-villa-faixa-campo,residential,flat-modern,visible,rectangular,garagem,2.45,0.125,12,1,0,0
+Q5-villa-faixa-cinza,residential,hip-villa,visible,rounded,garagem,2.45,0.0,6,1,1,0
+Q5-villa-grafite-jardim,residential,hip-villa,inferred,rectangular,passagem compartilhada,,,7,1,0,0
+Q5-villa-prata-campo,residential,hip-villa,inferred,rectangular,passagem compartilhada,,,6,1,0,0
