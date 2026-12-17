@@ -17,6 +17,9 @@ function demo(t) {
   const sample=t.commercial_lots.find(l=>l.public_identifier==='Q-D-01');
   const price=t.commercial_lot_pricing_2028.find(p=>p.lot_id===sample.id);
   t.map_segments.push({id:id(10),slug:'gastronomia'});
+  // Only these three synthetic IDs have an explicit server decision in this
+  // fixture. As on the real map, an AVAILABLE status alone is insufficient.
+  t.commercial_sale_eligibility = [];
   for(const [i,[label,z]] of foodPoints.entries()) {
     const code='GAST-J-0'+(i+1);
     const point={...park,id:id(20+i),segment_id:id(10),parent_entity_id:park.id,
@@ -27,6 +30,7 @@ function demo(t) {
       description:null,public_identifier:code,commercial_unit:'FOOD_POINT',
       block:null,lot_number:null,unit_quantity:1,food_type:label,display_order:i+1,official_area_sqm:null};
     t.commercial_lots.push(lot);
+    t.commercial_sale_eligibility.push({ lot_id:lot.id, is_sellable:true, ineligible_reason:null, status_origin:'fixture' });
     t.commercial_lot_pricing_2028.push({...price,lot_id:lot.id,entity_id:point.id,public_identifier:code,official_area_sqm:null});
     assert(!t.map_entity_geometries.some(g=>g.entity_id===point.id));
   }
@@ -35,7 +39,30 @@ function demo(t) {
   ceded.cession={id:id(99),beneficiary:'Demonstração',purpose:'Uso institucional',marker:'CEDED'};
 }
 
-async function food(page,tables,out,touch,beforeTap) {
+// Toggle the draft checkbox only. Do not add to a cart or submit a sale.
+async function verifyFoodSelection(panel, chosen, touch) {
+  const check = chosen.locator('..').getByRole('checkbox');
+  const selected = panel.locator('input:checked');
+  const add = panel.getByRole('button',{name:'Adicionar à venda',exact:true});
+  assert.equal(await selected.count(),0);
+  assert(await add.isDisabled());
+  assert(await check.isEnabled());
+  const toggle = () => touch ? check.tap() : check.click();
+  await toggle();
+  assert(await check.isChecked());
+  assert.equal(await selected.count(),1);
+  assert(await add.isEnabled());
+  const subtotal = await panel.locator('footer strong').innerText();
+  assert(/[1-9]/.test(subtotal));
+  await toggle();
+  assert.equal(await selected.count(),0);
+  assert(await add.isDisabled());
+  return subtotal;
+}
+
+async function food(page,tables,out,touch,beforeTap,sales=false) {
+  const target = sales ? path.join(out,'sales') : out;
+  fs.mkdirSync(target,{recursive:true});
   await pose(page,['E',[-27,7,-5.1],[-39.2,0,-5.1]]);
   await page.waitForFunction(()=>window.reviewRoot().scene.getObjectByName('gastronomy-structure-markers')
     ?.userData.visibleIds?.length===3,null,{timeout:7500});
@@ -58,7 +85,7 @@ async function food(page,tables,out,touch,beforeTap) {
     },entity.id);
     assert(info.ids.includes(entity.id));
     assert.equal(info.hit,'CANVAS');
-    if(i===0)await page.screenshot({path:path.join(out,'E-pontos.png')});
+    if(i===0)await page.screenshot({path:path.join(target,'E-pontos.png')});
     if(beforeTap)await beforeTap(i);
     if(touch)await page.touchscreen.tap(info.x,info.y);
     else await page.mouse.click(info.x,info.y);
@@ -68,10 +95,12 @@ async function food(page,tables,out,touch,beforeTap) {
     assert.equal(await chosen.getAttribute('aria-expanded'),'true');
     assert.equal(await panel.locator('.gastronomy-panel__point-button[aria-expanded=true]').count(),1);
     assert((await chosen.textContent()).includes(label));
-    results.push({point:entity.public_identifier,label,position:entity.metadata.gastronomyMarkerPosition,
+    if (!sales) assert.equal(await panel.getByRole('checkbox').count(),0);
+    const subtotal = sales ? await verifyFoodSelection(panel,chosen,touch) : undefined;
+    results.push({point:entity.public_identifier,label,subtotal,position:entity.metadata.gastronomyMarkerPosition,
       parent:tables.map_entities.find(e=>e.id===entity.parent_entity_id).public_identifier,click:[info.x,info.y]});
     assert.equal(entity.metadata.gastronomyMarkerPosition[2],z);
-    await page.screenshot({path:path.join(out,'E-'+entity.public_identifier+'.png')});
+    await page.screenshot({path:path.join(target,'E-'+entity.public_identifier+'.png')});
     await dismiss(page);
     await panel.waitFor({state:'hidden',timeout:3000});
     await page.waitForTimeout(380);
@@ -79,11 +108,11 @@ async function food(page,tables,out,touch,beforeTap) {
   return results;
 }
 
-async function statuses(page,tables,out,cases) {
+async function statuses(page,tables,out,cases,suffix='') {
   const plan=rings(tables);
   const result=[];
   await pose(page,['I',[7.85,14,14.1],[7.85,.1,13.76]]);
-  await page.screenshot({path:path.join(out,'I-status.png')});
+  await page.screenshot({path:path.join(out,'I-status'+suffix+'.png')});
   for(const [n,status] of cases) {
     const code='Q-D-'+n;
     const record=tables.commercial_lots.find(l=>l.public_identifier===code);
@@ -99,7 +128,7 @@ async function statuses(page,tables,out,cases) {
     assert.match(actual,status);
     if(record.cession)assert((await panel.innerText()).includes(record.cession.beneficiary));
     result.push({code,heading,status:actual,info,point:[x,y],id:record.id,entity:record.entity_id});
-    await page.screenshot({path:path.join(out,'I-'+code+'.png')});
+    await page.screenshot({path:path.join(out,'I-'+code+suffix+'.png')});
     await dismiss(page);
     await panel.waitFor({state:'hidden',timeout:3000});
     await page.waitForTimeout(280);
@@ -122,6 +151,17 @@ async function run() {
     if(!process.env.NO_FOOD) {
       result.food=await food(page,tables,out,touch);
       console.log('food',result.food.map(p=>p.label).join(', '));
+      if (process.env.MAP_REVIEW_SALES === '1') {
+        const sales = page.getByRole('button',{name:'Vendas',exact:true});
+        for (const on of [true, false]) {
+          if (touch) await sales.tap(); else await sales.click();
+          assert.equal(await sales.getAttribute('aria-pressed'),String(on));
+          await ready(page);
+          if (on) result.explicitSelection = await food(page,tables,out,touch,null,true);
+        }
+        assert.equal(JSON.stringify(tables),original);
+        assert.deepEqual(result.explicitSelection.map(p=>p.point),result.food.map(p=>p.point));
+      }
     }
     if(!touch) {
       result.statuses=await statuses(page,tables,out,[
@@ -139,7 +179,7 @@ async function run() {
         && !document.querySelector('[data-map-boot]'),null,{timeout:90000});
       await ready(page);
       if(profile==='ultra')await enter(page);
-      result.changed=(await statuses(page,tables,out,[['01',/aberto|andamento/i]]))[0];
+      result.changed=(await statuses(page,tables,out,[['01',/aberto|andamento/i]],'-revisao'))[0];
       assert.equal(result.changed.id,result.statuses[0].id);
       assert.equal(result.changed.entity,result.statuses[0].entity);
       row.status=prior;

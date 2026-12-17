@@ -12,6 +12,8 @@ const tables = JSON.parse(fs.readFileSync(inventory));
 // Read-only synthetic account. Leave the adaptive controller in charge of
 // resolving Fluidez and Detalhe, including the actual framebuffer and tier.
 const preference = process.env.MAP_REVIEW_QUALITY;
+const selectionProbe = process.env.MAP_REVIEW_SELECTION === '1';
+if(selectionProbe) assert(preference && !process.env.MAP_REVIEW_PORTAL);
 if (preference) {
   assert(['auto', 'fluidity', 'detail'].includes(preference));
   tables.commercial_map_user_preferences = [{
@@ -117,7 +119,7 @@ async function run() {
       await page.waitForURL('**/mapa-comercial');
       report.portal.longTasksBeforeClick = await page.evaluate(() => window.portalLongTasks?.filter(([start]) => start < window.reviewTimes.portalClick));
     } else {
-      await page.goto(origin + (preference ? '/mapa-comercial' : '/mapa-comercial?qualityQa=HIGH'), { waitUntil: 'commit' });
+      await page.goto(origin + (selectionProbe ? '/mapa-comercial?externalLotPresentationQa=1' : preference ? '/mapa-comercial' : '/mapa-comercial?qualityQa=HIGH'), { waitUntil: 'commit' });
     }
     await ready();
     if (warm) {
@@ -185,16 +187,39 @@ async function run() {
     const ring = tables.map_entity_geometries.find(g => g.entity_id === entity.id).geometry.coordinates[0];
     const corners = ring.slice(0, -1);
     const center = [0, 1].map(i => corners.reduce((n, p) => n + p[i], 0) / corners.length);
-    const point = await page.evaluate(center => {
-      const { camera, gl } = window.reviewRoot();
+    const point = await page.evaluate(({center, entityId, selectionProbe}) => {
+      const { camera, gl, scene } = window.reviewRoot();
       const v = camera.position.clone().set(center[0], .16, center[1]).project(camera);
       const r = gl.domElement.getBoundingClientRect();
       gl.domElement.addEventListener('pointerdown', () => { window.reviewTimes.click = performance.now(); }, { once: true });
+      if (selectionProbe) {
+        // Read the real surface (the frame only exists for sold or open lots).
+        // The temporary lift is .035 on hover and .055 on selection.
+        let surface;
+        scene.traverseVisible(node => {
+          if (node.userData.externalLotPresentationBatch?.[entityId] !== undefined) surface = node;
+        });
+        if (!surface) throw Error('Missing diagnostic mapping for Q-D-01');
+        const id = surface.userData.externalLotPresentationBatch[entityId];
+        const matrix = surface.matrix.clone();
+        const previous = surface.onAfterRender;
+        gl.domElement.addEventListener('click', () => {
+          window.reviewTimes.nativeClick = performance.now();
+          surface.onAfterRender = function(...args) {
+            previous.apply(this, args);
+            surface.getMatrixAt(id, matrix);
+            if (args[2] !== camera || Math.abs(matrix.elements[13]-.055) > .00001) return;
+            window.reviewTimes.selectedFrame = performance.now();
+            surface.onAfterRender = previous;
+          };
+        }, { once: true, capture: true });
+      }
       return [r.left + (v.x + 1) * r.width / 2, r.top + (1 - v.y) * r.height / 2];
-    }, center);
+    }, {center, entityId:entity.id, selectionProbe});
     await page.mouse.click(...point);
     const card = page.locator('.commercial-map-details-panel:visible');
     await page.waitForFunction(() => !!window.reviewTimes.sheetFrame);
+    if (selectionProbe) await page.waitForFunction(() => window.reviewTimes.selectedFrame, null, { timeout: 5000 });
     report.selected = await card.locator('h2').first().innerText();
     assert.match(report.selected, /Lote 0?1.*Quadra D/i);
     await card.getByText(/1\.000,00/).first().waitFor();
