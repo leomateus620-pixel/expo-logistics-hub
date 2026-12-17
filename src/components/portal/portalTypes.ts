@@ -5,6 +5,4 @@ export interface PortalAccessPresentation {
   label: string;
   detail?: string;
   target?: string;
-  /** Frente apenas listada: o cartão aparece, mas não abre. */
-  viewOnly?: boolean;
 }

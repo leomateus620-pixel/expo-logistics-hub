@@ -10,6 +10,7 @@ import {
   type CommissionModule,
 } from '@/modules/commissions/commissionRegistry';
 import { getOfficialUnitGroups } from '@/modules/commissions/officialCommissionCatalog';
+import { PUBLIC_PARK_URL } from '@/features/commercial-map/public/publicMapHost';
 
 export type PortalEntryId =
   | 'agenda-fenasoja'
@@ -78,6 +79,19 @@ export const commercialMapDestination: PortalDestination = {
   route: '/mapa-comercial',
   storageSlug: 'mapa-comercial',
 };
+
+/** Permissão só de apresentação: mostra no portal o atalho para o mapa público. Não libera dado algum. */
+export const PUBLIC_MAP_SHORTCUT_CAPABILITY = 'public_map_shortcut';
+
+export const publicMapShortcut = {
+  title: 'Mapa da Fenasoja',
+  description: 'Mapa público do parque, no endereço oficial.',
+  url: PUBLIC_PARK_URL,
+} as const;
+
+export function canShowPublicMapShortcut(capSet: ReadonlySet<string>) {
+  return capSet.has(PUBLIC_MAP_SHORTCUT_CAPABILITY);
+}
 
 const financeModule = getCommissionModule('financeiro-gerencial');
 

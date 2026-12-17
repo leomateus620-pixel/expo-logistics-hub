@@ -5,9 +5,6 @@ import { resolveOfficialUnit } from '@/modules/commissions/officialCommissionCat
 import type { CommissionModule } from '@/modules/commissions/commissionRegistry';
 import { useFinancialModuleAccess } from './useFinancialModuleAccess';
 
-/** Permissão explícita para listar todas as comissões e assessorias no portal, sem entrar nelas. */
-export const CROSS_COMMISSION_READ_CAPABILITY = 'commissions_read_access';
-
 interface ModuleAccessContext {
   capSet: ReadonlySet<string>;
   hasFullAccess: boolean;
@@ -46,11 +43,8 @@ export function resolveModuleAccess(
       ? hasSensitiveAccess
       : hasAdminAccess || hasSpecificCapability || hasLegacyLogisticsAccess || hasMembershipAccess;
 
-  // Listagem transversal: o cartão da frente aparece no portal, mas a entrada continua
-  // exigindo acesso real. Nunca vale para a área administrativa.
-  const canList = canAccess || Boolean(module && !adminArea && capSet.has(CROSS_COMMISSION_READ_CAPABILITY));
+  return { canAccess, hasAdminAccess };
 
-  return { canAccess, hasAdminAccess, canList };
 }
 
 export function useModuleAccess(module?: CommissionModule, adminArea = false) {

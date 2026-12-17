@@ -12,7 +12,7 @@ import {
   useState,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { Building2, LogOut, MapPinned, Pause, Play, X } from 'lucide-react';
+import { Building2, ExternalLink, Globe2, LogOut, MapPinned, Pause, Play, X } from 'lucide-react';
 import { MapPreferencesDialog } from '@/features/commercial-map/preferences/MapPreferencesDialog';
 import CommissionCard from '@/components/commissions/CommissionCard';
 import { FenasojaSoyField } from '@/components/brand/FenasojaSoyField';
@@ -47,11 +47,13 @@ import {
 import {
   agendaFenasojaDestination,
   agendaVenueDestination,
+  canShowPublicMapShortcut,
   commercialMapDestination,
   financePortalModule,
   getCommissionDestination,
   getPortalCommissionGroups,
   portalPrimaryEntries,
+  publicMapShortcut,
   type PortalDestination,
   type PortalEntryId,
 } from '@/modules/portal/portalRegistry';
@@ -95,15 +97,6 @@ function deniedAccess(detail: string): PortalAccessPresentation {
     state: 'denied',
     label: 'Sem permissão',
     detail,
-  };
-}
-
-function viewOnlyAccess(): PortalAccessPresentation {
-  return {
-    state: 'denied',
-    label: 'Somente visualização',
-    detail: 'Esta frente aparece para consulta, mas o seu perfil não entra no módulo.',
-    viewOnly: true,
   };
 }
 
@@ -182,12 +175,6 @@ export default function CommissionPortalPage() {
   };
 
   const resolveCommissionAccess = (module: CommissionModule): PortalAccessPresentation => {
-    const access = resolveCommissionEntry(module);
-    // Listagem transversal: a frente aparece bloqueada, sem destino.
-    return access.state === 'denied' && resolveModuleAccess(module, false, moduleAccessContext).canList ? viewOnlyAccess() : access;
-  };
-
-  const resolveCommissionEntry = (module: CommissionModule): PortalAccessPresentation => {
     if (authLoading) return loadingAccess();
     if (accessLoading) return loadingAccess();
     if (!hasOrg) return deniedAccess('Vínculo com a organização necessário.');
@@ -229,17 +216,14 @@ export default function CommissionPortalPage() {
     authorized: !accessLoading && !presidentChecking && president.isSuccess && !presidentScopes.length
       && Boolean(user && orgId && hasOrg) && fullMapAccess.state === 'allowed',
     paused: ecosystemOpen });
+  const showPublicMapShortcut = !accessLoading && hasOrg && canShowPublicMapShortcut(capSet);
   const financeAccess = resolveCommissionAccess(financePortalModule);
   const adminAccess = resolveAdminAccess();
   const filteredGroups = commissionGroups.map((group) => ({
     ...group,
-    items: group.items.filter(({ module }) => {
-      const access = resolveCommissionAccess(module);
-      return access.state === 'allowed' || access.viewOnly === true;
-    }),
+    items: group.items.filter(({ module }) => resolveCommissionAccess(module).state === 'allowed'),
   })).filter((group) => group.items.length);
-  const shownModuleSlugs = new Set(filteredGroups.flatMap((group) => group.items
-    .filter(({ module }) => resolveCommissionAccess(module).state === 'allowed').map(({ module }) => module.slug)));
+  const shownModuleSlugs = new Set(filteredGroups.flatMap((group) => group.items.map(({ module }) => module.slug)));
   const sectorMaps = hasOrg && mapAccess.state !== 'allowed' ? COMMISSION_MAP_PORTALS.filter((portal) => {
     const module = resolveCommissionRouteModule(portal.slug);
     return !!module && !shownModuleSlugs.has(portal.slug) && hasCapability(portal.capability)
@@ -481,7 +465,7 @@ export default function CommissionPortalPage() {
 
         <FenasojaPortalHero onIntroReleased={releaseHistory} introSuppressed={ecosystemOpen}
           canOpenCountdown={agendaFenasojaAccess.state === 'allowed'} />
-        {!modulesLoading && !directory.error && !visibleEntries.length && !sectorMaps.length && !presidentScopes.length && <p className="rounded-lg bg-black/50 p-4 text-white">
+        {!modulesLoading && !directory.error && !visibleEntries.length && !sectorMaps.length && !presidentScopes.length && !showPublicMapShortcut && <p className="rounded-lg bg-black/50 p-4 text-white">
           {hasOrg ? 'Sua conta ainda não tem módulos disponíveis neste portal.' : 'Nenhum acesso foi liberado para sua conta na organização.'}
         </p>}
         {sectorMaps.length > 0 && <nav className="mb-4 flex flex-wrap gap-2" aria-label="Mapas comerciais por setor">
@@ -490,6 +474,15 @@ export default function CommissionPortalPage() {
             className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/30 bg-black/40 px-4 text-sm text-white focus-visible:outline focus-visible:outline-2">
             <MapPinned className="size-4" aria-hidden="true" /> Mapa · {portal.name}
           </Link>)}
+        </nav>}
+        {showPublicMapShortcut && <nav className="mb-4 flex flex-wrap gap-2" aria-label="Mapa público da Fenasoja">
+          <a href={publicMapShortcut.url} target="_blank" rel="noopener noreferrer" data-testid="portal-public-map-shortcut"
+            title={publicMapShortcut.description}
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#F2C94C]/60 bg-black/40 px-4 text-sm font-medium text-white focus-visible:outline focus-visible:outline-2">
+            <Globe2 className="size-4 text-[#F2C94C]" aria-hidden="true" /> {publicMapShortcut.title}
+            <ExternalLink className="size-3.5 opacity-70" aria-hidden="true" />
+            <span className="sr-only">(abre em nova aba)</span>
+          </a>
         </nav>}
         {modulesLoading && !visibleEntries.length && <p role="status" className="mb-4 rounded-lg bg-black/50 p-4 text-white">Carregando os módulos disponíveis…</p>}
         {hasOrg && (financialAccess.isError || gastronomyAccess.isError || president.isError || Boolean(directory.error)) && <p role="status" className="mb-4 rounded-lg bg-black/50 p-4 text-white">
