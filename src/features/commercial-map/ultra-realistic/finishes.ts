@@ -150,14 +150,17 @@ const sample = /* glsl */`
   gradientY *= guard;
   float weather = ultraRain;
   float evening = ultraTwilight.x * ultraTwilight.y * (1.-ultraNight) * (1.-.64*weather);
-  vec3 tint = textureGrad(finishColor,tap,gradientX,gradientY).rgb;
-  vec3 pbr = textureGrad(finishPbr,tap,gradientX,gradientY).rgb;
-  vec3 contrast = clamp(tint/finishMean,.18,3.5);
-  if (finishType == 5.) {
-    // The Casa Fenasoja model already contains a shaped pale ceramic profile.
-    // Preserve that colour instead of imprinting the source tile's red glaze.
-    contrast = vec3(clamp(dot(contrast,vec3(.31,.59,.10)),.62,1.47));
-    weight *= axis.y < .001 ? 0. : .38;
+  // Skip atlas fetches for glass and for unresolved or distant texels.
+  // The gradients above must remain outside the non-uniform branch.
+  if (finishType == 5.) weight *= axis.y < .001 ? 0. : .38;
+  vec3 pbr = vec3(.5, .5, roughnessFactor);
+  vec3 contrast = vec3(1.);
+  if (weight > 0.) {
+    vec3 tint = textureGrad(finishColor,tap,gradientX,gradientY).rgb;
+    pbr = textureGrad(finishPbr,tap,gradientX,gradientY).rgb;
+    contrast = clamp(tint/finishMean,.18,3.5);
+    // Preserve the pale ceramic on the Casa FenaSoja roof.
+    if (finishType == 5.) contrast = vec3(clamp(dot(contrast,vec3(.31,.59,.10)),.62,1.47));
   }
   diffuseColor.rgb *= mix(vec3(1.),contrast,weight);
   float grain = texture2D(ultraClouds,atM.xz*.00115 + atM.y*.003).r;
@@ -533,7 +536,7 @@ function finish(source: Material, kind: number | undefined, highway: boolean, te
   const variant = kind !== undefined && material instanceof MeshStandardMaterial;
   const family =
     key +
-    "|ultra-park-v4|" +
+    "|ultra-park-v5|" +
     Number(variant) +
     Number(highway) +
     Number(externalGround);

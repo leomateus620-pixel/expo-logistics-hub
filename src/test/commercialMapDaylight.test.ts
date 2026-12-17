@@ -152,3 +152,25 @@ describe("daylight street detail", () => {
     expect(camera.view?.enabled).toBe(false);
   });
 });
+
+it("keeps the park PCF fallback at the edge of the Ultra sunlight patch", async () => {
+  const { sunLighting, sunVisibility } =
+    await import("@/features/commercial-map/ultra-realistic/nearShadow");
+  const { ShaderChunk } = await import("three");
+  const lookup = /getShadow\( directionalShadowMap\[ i \][^;]+?\)/;
+  const original = ShaderChunk.lights_fragment_begin.match(lookup)?.[0];
+  expect(original).toBeTruthy();
+  // Fail on a changed Three shader chunk instead of silently losing a pass.
+  expect(sunLighting).toContain("if (directLight.visible && receiveShadow)");
+  expect(sunLighting).toContain(
+    "if (localSun.x >= 1.) directLight.color *= localSun.y;",
+  );
+  expect(sunLighting).toContain(
+    "else directLight.color *= mix(" + original + ",localSun.y,localSun.x);",
+  );
+  expect(sunLighting.match(/getShadow\( directionalShadowMap/g)).toHaveLength(
+    1,
+  );
+  expect(sunVisibility).toContain("if (localWeight<=0.) return vec2(0.);");
+  expect(sunVisibility).toContain("return vec2(weight,visibility*.25);");
+});
