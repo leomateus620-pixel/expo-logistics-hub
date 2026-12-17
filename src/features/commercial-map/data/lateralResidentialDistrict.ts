@@ -236,7 +236,7 @@ export const LATERAL_DISTRICT_BLOCKS: readonly DistrictBlock[] = [
   { id: 'Q4', name: 'Rua 10 de Agosto — Rua Fenasoja', polygon: rectangle([250, 11, 318, 101]), parcels: Q4,
     referenceSummary: { occupiedEstimate: [11, 13], poolsVisible: 6, notes: 'Doze conjuntos volumétricos adotados; grande jardim norte/leste preservado; a cobertura longa pode ser anexo da propriedade vizinha. Seis piscinas visíveis.' } },
   { id: 'Q5', name: 'Faixa residencial da Rua Fenasoja', polygon: rectangle([329, 11, 392, 101]), parcels: Q5,
-    referenceSummary: { occupiedEstimate: [5, 6], poolsVisible: 5, notes: 'Seis residências de referência e seis inferidas na faixa até a divisa com a RBS TV.' } },
+    referenceSummary: { occupiedEstimate: [5, 6], poolsVisible: 5, notes: 'Cinco residências de referência e sete inferidas até a RBS TV. Nove piscinas no modelo, cinco visíveis no levantamento.' } },
 ];
 
 /** Avenue already belongs to ParkAccessInfrastructure; only new branch streets live here. */

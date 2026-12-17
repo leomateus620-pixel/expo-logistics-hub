@@ -1,3 +1,4 @@
+import {createArchitecturalPane, createPlantingGeometry} from './architecturalDetails';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { LATERAL_DISTRICT_METERS_TO_WORLD } from '../data/lateralResidentialDistrict';
@@ -29,23 +30,27 @@ export function createResidentialRoof(hip: boolean) {
 function installRoofFinish(material: THREE.MeshStandardMaterial) {
   material.customProgramCacheKey = () => 'district-roof-metres-v2';
   material.onBeforeCompile = shader => {
-    const varyings = 'varying vec3 roofFace;\n';
+    const varyings = 'varying vec3 roofFace; varying vec2 gablePoint;\n';
     shader.vertexShader = varyings + shader.vertexShader.replace('#include <uv_vertex>', `
       #include <uv_vertex>
-      vec3 extent = vec3(1.);
+      {
+      vec3 roofExtent = vec3(1.);
       #ifdef USE_INSTANCING
-        extent = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz),
+        roofExtent = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz),
                       length(instanceMatrix[2].xyz)) / ${LATERAL_DISTRICT_METERS_TO_WORLD};
       #endif
       bool endFace = abs(normal.x) > .5;
       bool gable = abs(normal.y) < .001;
-      float run = endFace ? (gable ? 0. : .26 * extent.x) : extent.z * .5;
-      vec2 metres = uv * vec2(endFace ? extent.z : extent.x, length(vec2(run, extent.y)));
+      float run = endFace ? (gable ? 0. : .26 * roofExtent.x) : roofExtent.z * .5;
+      vec2 metres = uv * vec2(endFace ? roofExtent.z : roofExtent.x, length(vec2(run, roofExtent.y)));
       roofFace = vec3(metres, gable ? 1. : 0.);
+      gablePoint = vec2((uv.x-.5)*roofExtent.z, (1.-uv.y)*roofExtent.y);
+      }
     `);
     shader.fragmentShader = varyings + shader.fragmentShader.replace('#include <color_fragment>', `
       #include <color_fragment>
       // Nominal 25 cm pan and 34 cm exposure. Derivatives precede fract.
+      {
       vec2 course = roofFace.xy / vec2(.25,.34);
       vec2 footprint = fwidth(course);
       vec2 weight = 1. - smoothstep(vec2(.16),vec2(.58),footprint);
@@ -55,7 +60,53 @@ function installRoofFinish(material: THREE.MeshStandardMaterial) {
       float groove = 1.-smoothstep(.02,.085+footprint.x,min(p.x,1.-p.x));
       diffuseColor.rgb *= 1.-.26*lap + weight.x*(.086*roll-.23*groove);
       // A plastered end wall does not inherit the rows of the adjacent slope.
-      if (roofFace.z > .5) diffuseColor.rgb = vec3(.64,.595,.48) * (.86+.14*smoothstep(0.,.22,roofFace.y));
+      vec2 edge = fwidth(gablePoint);
+      if (roofFace.z > .5) {
+        diffuseColor.rgb = vec3(.64,.595,.48) * (.86+.14*smoothstep(0.,.22,roofFace.y));
+        // Small slatted vent at the base of sufficiently tall end walls.
+        vec2 d = abs(gablePoint-vec2(0.,.34));
+        vec2 vent = 1.-smoothstep(vec2(.34,.126),vec2(.36,.146)+edge,d);
+        float slats = cos(gablePoint.y * 125.664) * (1.-smoothstep(.009,.029,edge.y));
+        float mask = vent.x * vent.y * smoothstep(.65,.8,roofFace.y+gablePoint.y);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.13,.062,.031) * (1.+.4*slats),mask);
+      }
+      }
+    `);
+  };
+}
+
+// Local coordinates keep the grain attached to the plaster when a block
+// turns along the avenue. Reserve the lowest 20 cm for splash protection.
+// No colour is baked in for a particular sun direction.
+function installWallFinish(material: THREE.MeshStandardMaterial) {
+  material.customProgramCacheKey = () => 'district-elevation-v1';
+  material.onBeforeCompile = shader => {
+    const varyings = 'varying vec4 wallFace;\n';
+    shader.vertexShader = varyings + shader.vertexShader.replace('#include <uv_vertex>', `
+      #include <uv_vertex>
+      {
+        vec3 sizeM = vec3(1.);
+        #ifdef USE_INSTANCING
+          sizeM = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz),
+                       length(instanceMatrix[2].xyz)) / ${LATERAL_DISTRICT_METERS_TO_WORLD};
+        #endif
+        vec3 p = (position + .5) * sizeM;
+        wallFace = vec4(abs(normal.x) > .5 ? p.z : p.x, p.y, sizeM.y-p.y, 1.-abs(normal.y));
+      }
+    `);
+    shader.fragmentShader = varyings + shader.fragmentShader.replace('#include <color_fragment>', `
+      #include <color_fragment>
+      {
+        vec2 grid = wallFace.xy * 36.;
+        float fade = 1.-smoothstep(.28,1.,max(fwidth(grid.x),fwidth(grid.y)));
+        vec3 h = fract(floor(grid.xyx)*.1031);
+        h += dot(h,h.yzx+33.33);
+        float grit = fract((h.x+h.y)*h.z)-.5;
+        float foot = 1.-smoothstep(.01,.45,wallFace.y);
+        float soffit = 1.-smoothstep(0.,.34,wallFace.z);
+        float fullHeight = smoothstep(.75,1.25,wallFace.y+wallFace.z);
+        diffuseColor.rgb *= 1.+wallFace.w*(.115*fade*grit - fullHeight*(.31*foot+.16*soffit));
+      }
     `);
   };
 }
@@ -96,13 +147,15 @@ export function createResidentialPalm(detailed: boolean) {
       const radius = length * u;
       const width = Math.sin(Math.PI * u) * (detailed ? .037 : .063) * side;
       return [Math.cos(angle) * radius - Math.sin(angle) * width,
-        .17 + Math.sin(u * Math.PI * .94) * (.2 + leaf % 3 * .025) - u * u * .31,
+        .17 * Math.min(1, 5 * u) + Math.sin(u * Math.PI * .94) * (.2 + leaf % 3 * .025) - u * u * .31,
         Math.sin(angle) * radius + Math.cos(angle) * width];
     };
     for (let n = 0; n < segments; n++) {
       const u = n / segments, v = (n + 1) / segments;
-      triangle(point(u, -1), point(v, -1), point(v, 1));
-      triangle(point(u, -1), point(v, 1), point(u, 1));
+      // Both sides coincide at the stem and at the tip. Keep one
+      // triangle at each end instead of submitting degenerate pairs.
+      if (n + 1 < segments) triangle(point(u, -1), point(v, -1), point(v, 1));
+      if (n > 0) triangle(point(u, -1), point(v, 1), point(u, 1));
       if (detailed && n > 0) {
         for (const side of [-1, 1]) {
           const center = point(u);
@@ -119,25 +172,13 @@ export function createResidentialPalm(detailed: boolean) {
   return geometry;
 }
 
-function crownGeometry() {
-  const parts = [[0, .02, 0, .38], [-.21, -.03, .03, .27], [.2, -.05, -.09, .29], [.03, .18, .09, .27]]
-    .map(([x, y, z, radius]) => {
-      const geometry = new THREE.IcosahedronGeometry(radius, 1);
-      geometry.translate(x, y, z);
-      return geometry;
-    });
-  const merged = mergeGeometries(parts)!;
-  parts.forEach((geometry) => geometry?.dispose());
-  return merged;
-}
-
 export function createResidentialSharedAssets(vegetationEnabled = true) {
   const box = new THREE.BoxGeometry(1, 1, 1);
   const plane = new THREE.PlaneGeometry(1, 1); plane.rotateX(-Math.PI / 2);
   const geometries: Record<ResidentialBatchKind, THREE.BufferGeometry | null> = {
     masonry: box, hipRoof: createResidentialRoof(true), gableRoof: createResidentialRoof(false), flatRoof: box,
-    trunk: new THREE.CylinderGeometry(.5, .6, 1, 7), canopy: vegetationEnabled ? crownGeometry() : null, palm: vegetationEnabled ? createResidentialPalm(true) : null,
-    detail: box, glass: box, solar: box, poolRect: poolGeometry(false, false),
+    trunk: new THREE.CylinderGeometry(.5, .6, 1, 7), canopy: vegetationEnabled ? createPlantingGeometry('crown') : null, palm: vegetationEnabled ? createResidentialPalm(true) : null,
+    detail: box, glass: createArchitecturalPane(), solar: box, poolRect: poolGeometry(false, false),
     poolRounded: poolGeometry(true, false), poolKidney: poolGeometry(false, true), lamp: box, lightPool: plane,
   };
   const farPalm = vegetationEnabled ? createResidentialPalm(false) : null;
@@ -154,9 +195,13 @@ export function createResidentialSharedAssets(vegetationEnabled = true) {
       material.customProgramCacheKey = () => 'district-pool-water-v1';
     }
     if (kind === 'hipRoof' || kind === 'gableRoof') installRoofFinish(material);
+    if (kind === 'masonry') installWallFinish(material);
+    if (kind === 'canopy') material.vertexColors = true;
     if (kind === 'glass') {
-      material.roughness = .28;
-      material.metalness = .08;
+      material.vertexColors = true;
+      material.roughness = .19;
+      material.metalness = .16;
+      material.envMapIntensity = 1.28;
     }
     if (kind === 'solar') {
       material.onBeforeCompile = shader => {
