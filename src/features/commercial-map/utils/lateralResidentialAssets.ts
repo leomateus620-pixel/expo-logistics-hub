@@ -1,3 +1,4 @@
+import { installRecessedGlass } from './recessedGlass';
 import {createArchitecturalPane, createPlantingGeometry} from './architecturalDetails';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -198,6 +199,7 @@ export function createResidentialSharedAssets(vegetationEnabled = true) {
     if (kind === 'masonry') installWallFinish(material);
     if (kind === 'canopy') material.vertexColors = true;
     if (kind === 'glass') {
+      installRecessedGlass(material);
       material.vertexColors = true;
       material.roughness = .19;
       material.metalness = .16;

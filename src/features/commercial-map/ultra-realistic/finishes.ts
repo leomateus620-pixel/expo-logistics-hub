@@ -1,3 +1,4 @@
+import { REVEAL_PROGRAM_SUFFIX } from '../utils/recessedGlass';
 import {
   Color, CylinderGeometry, Group, IcosahedronGeometry, InstancedMesh, Matrix3, Mesh, MeshStandardMaterial, PlaneGeometry, Vector2, Vector3, Vector4,
   type BufferGeometry, Material, type Scene,
@@ -525,6 +526,9 @@ function finish(source: Material, kind: number | undefined, highway: boolean, te
   const pavilion = !!source.userData.pavilionMetricUV;
   const shared = kind !== undefined && material instanceof MeshStandardMaterial && !woodland && (
     key === Material.prototype.onBeforeCompile.toString() || key.endsWith('|' + PARK_SURFACE_PROGRAM_CACHE_KEY)
+    // The atlas already shades the frame using finishEdges. Replace only
+    // the stock-material reveal, retaining unrelated upstream shaders.
+    || (kind === 9 && key === Material.prototype.onBeforeCompile.toString() + REVEAL_PROGRAM_SUFFIX)
     || key === BARK_PROGRAM_CACHE_KEY || pavilion
   );
   const projection = !pavilion ? 0 : key.endsWith('|roof') ? 2 : 1;

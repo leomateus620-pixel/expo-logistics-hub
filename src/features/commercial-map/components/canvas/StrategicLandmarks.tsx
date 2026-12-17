@@ -1,3 +1,4 @@
+import { installRecessedGlass } from '../../utils/recessedGlass';
 import { createArchitecturalPane } from '../../utils/architecturalDetails';
 import { italianVeranda } from '../../utils/italianVeranda';
 import { usePublicScenePolicy } from './PublicScenePolicyContext';
@@ -714,6 +715,7 @@ function useLandmarkMaterials(
     }
     if (kind === 'fenasoja-restaurant' || kind === 'polish-pavilion'
         || kind === 'german-pavilion' || kind === 'italian-pavilion') {
+      installRecessedGlass(result.glass);
       result.glass.vertexColors = true;
       result.glass.roughness = 0.23;
       result.glass.envMapIntensity = 1.28;

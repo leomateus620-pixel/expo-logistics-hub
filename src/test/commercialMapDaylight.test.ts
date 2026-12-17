@@ -174,3 +174,42 @@ it("keeps the park PCF fallback at the edge of the Ultra sunlight patch", async 
   expect(sunVisibility).toContain("if (localWeight<=0.) return vec2(0.);");
   expect(sunVisibility).toContain("return vec2(weight,visibility*.25);");
 });
+
+it("shades the inside edge of an instanced residential pane once, keeping the shared program key", async () => {
+  const { Material, MeshStandardMaterial, ShaderLib } = await import("three");
+  const { installRecessedGlass, REVEAL_PROGRAM_SUFFIX } =
+    await import("@/features/commercial-map/utils/recessedGlass");
+  const { createResidentialSharedAssets } =
+    await import("@/features/commercial-map/utils/lateralResidentialAssets");
+  const assets = createResidentialSharedAssets(false);
+  try {
+    const pane = assets.materials.glass;
+    if (!(pane instanceof MeshStandardMaterial))
+      throw new Error("Expected a physical pane");
+    const key = pane.customProgramCacheKey();
+    expect(key).toBe(
+      Material.prototype.onBeforeCompile.toString() + REVEAL_PROGRAM_SUFFIX,
+    );
+    const version = pane.version;
+    installRecessedGlass(pane);
+    expect(pane.version).toBe(version);
+    expect(pane.customProgramCacheKey()).toBe(key);
+    const source = { ...ShaderLib.standard } as Parameters<
+      typeof pane.onBeforeCompile
+    >[0];
+    pane.onBeforeCompile(
+      source,
+      {} as Parameters<typeof pane.onBeforeCompile>[1],
+    );
+    expect(source.vertexShader).toContain("length(instanceMatrix[1].xyz)");
+    expect(
+      source.fragmentShader.match(/varying vec4 vPaneDistance;/g),
+    ).toHaveLength(1);
+    expect(source.fragmentShader).toContain(
+      "reflectedLight.indirectSpecular *=",
+    );
+    expect(source.fragmentShader).toContain("#include <aomap_fragment>");
+  } finally {
+    assets.dispose();
+  }
+});
