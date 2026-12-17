@@ -172,6 +172,7 @@ export function createPilotFoliageMaterial(
   return material;
 }
 
+export const BARK_PROGRAM_CACHE_KEY = "pilot-bark-r170-v2";
 export function createPilotBarkMaterial() {
   const material = new THREE.MeshStandardMaterial({
     name: "pilot-bark",
@@ -196,13 +197,15 @@ export function createPilotBarkMaterial() {
       `#include <color_fragment>
       float barkDistance = length(vViewPosition);
       float barkDetail = 1.-smoothstep(8.,30.,barkDistance);
-      float barkRidge = sin(vPilotBark.x*331.+sin(vPilotBark.y*11.)*0.7+vPilotBark.z*283.);
-      float barkFurrow = smoothstep(0.35,0.86,barkRidge);
-      float barkGrain = sin(vPilotBark.x*773.+vPilotBark.y*189.+vPilotBark.z*937.);
-      diffuseColor.rgb *= mix(1.,0.92+barkFurrow*0.13+barkGrain*0.035,barkDetail);
+      // Attenuate each band before its phase changes by pi in one pixel.
+      float barkPhase = dot(vPilotBark.xz, vec2(71., 53.)) + 1.4*sin(vPilotBark.y*14.+vPilotBark.z*8.);
+      float barkFine = dot(vPilotBark, vec3(267., 89., 337.));
+      float barkFurrow = (smoothstep(.1,.93,sin(barkPhase))-.32)*(1.-smoothstep(.75,3.,fwidth(barkPhase)));
+      float barkGrain = sin(barkFine)*(1.-smoothstep(1.,3.,fwidth(barkFine)));
+      diffuseColor.rgb *= mix(1.,0.96+barkFurrow*0.25+barkGrain*0.065,barkDetail);
       diffuseColor.rgb *= 0.72+0.28*smoothstep(0.,0.36,vPilotBark.y);`,
     );
   };
-  material.customProgramCacheKey = () => "pilot-bark-r170-v1";
+  material.customProgramCacheKey = () => BARK_PROGRAM_CACHE_KEY;
   return material;
 }

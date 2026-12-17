@@ -1,9 +1,12 @@
+import { applyPavingFinish, PAVING_PROGRAM_KEY } from '../utils/residentialFrontageFinish';
+import { REVEAL_PROGRAM_SUFFIX } from '../utils/recessedGlass';
 import {
   Color, CylinderGeometry, Group, IcosahedronGeometry, InstancedMesh, Matrix3, Mesh, MeshStandardMaterial, PlaneGeometry, Vector2, Vector3, Vector4,
   type BufferGeometry, Material, type Scene,
 } from 'three';
 import { pavilionColorScale, PAVILION_SURFACE_TILE_SIZE } from '../components/canvas/pavilions/PavilionArchitectureMaterials';
 import { PARK_SURFACE_PROGRAM_CACHE_KEY } from '../components/canvas/parkSurfaceMaterial';
+import { BARK_PROGRAM_CACHE_KEY } from '../components/canvas/vegetationPilotMaterial';
 import { duskRoof } from "../components/canvas/duskRoof";
 import { paintAtGrade } from './avenue';
 import { closeMouth } from './junction';
@@ -149,14 +152,17 @@ const sample = /* glsl */`
   gradientY *= guard;
   float weather = ultraRain;
   float evening = ultraTwilight.x * ultraTwilight.y * (1.-ultraNight) * (1.-.64*weather);
-  vec3 tint = textureGrad(finishColor,tap,gradientX,gradientY).rgb;
-  vec3 pbr = textureGrad(finishPbr,tap,gradientX,gradientY).rgb;
-  vec3 contrast = clamp(tint/finishMean,.18,3.5);
-  if (finishType == 5.) {
-    // The Casa Fenasoja model already contains a shaped pale ceramic profile.
-    // Preserve that colour instead of imprinting the source tile's red glaze.
-    contrast = vec3(clamp(dot(contrast,vec3(.31,.59,.10)),.62,1.47));
-    weight *= .38;
+  // Skip atlas fetches for glass and for unresolved or distant texels.
+  // The gradients above must remain outside the non-uniform branch.
+  if (finishType == 5.) weight *= axis.y < .001 ? 0. : .38;
+  vec3 pbr = vec3(.5, .5, roughnessFactor);
+  vec3 contrast = vec3(1.);
+  if (weight > 0.) {
+    vec3 tint = textureGrad(finishColor,tap,gradientX,gradientY).rgb;
+    pbr = textureGrad(finishPbr,tap,gradientX,gradientY).rgb;
+    contrast = clamp(tint/finishMean,.18,3.5);
+    // Preserve the pale ceramic on the Casa FenaSoja roof.
+    if (finishType == 5.) contrast = vec3(clamp(dot(contrast,vec3(.31,.59,.10)),.62,1.47));
   }
   diffuseColor.rgb *= mix(vec3(1.),contrast,weight);
   float grain = texture2D(ultraClouds,atM.xz*.00115 + atM.y*.003).r;
@@ -519,25 +525,25 @@ function finish(source: Material, kind: number | undefined, highway: boolean, te
   // supplies normals, roughness, grain and contact once, instead of stacking
   // them over the profile's old procedural grain or the low-res bump map.
   const pavilion = !!source.userData.pavilionMetricUV;
-  const ceramic = /^district-surface-(hipRoof|gableRoof)-v1$/.test(key);
+  // Only residential ground carries the local driveway coordinates.
+  const paths = kind === 18 && key.startsWith(PAVING_PROGRAM_KEY);
   const shared = kind !== undefined && material instanceof MeshStandardMaterial && !woodland && (
-    key === Material.prototype.onBeforeCompile.toString() || key.endsWith('|' + PARK_SURFACE_PROGRAM_CACHE_KEY)
-    || key === 'pilot-bark-r170-v1' || pavilion || ceramic
+    paths || key === Material.prototype.onBeforeCompile.toString() || key.endsWith('|' + PARK_SURFACE_PROGRAM_CACHE_KEY)
+    // The atlas already shades the frame using finishEdges. Replace only
+    // the stock-material reveal, retaining unrelated upstream shaders.
+    || (kind === 9 && key === Material.prototype.onBeforeCompile.toString() + REVEAL_PROGRAM_SUFFIX)
+    || key === BARK_PROGRAM_CACHE_KEY || pavilion
   );
   const projection = !pavilion ? 0 : key.endsWith('|roof') ? 2 : 1;
   if (shared) {
     material.map = material.normalMap = material.roughnessMap = material.bumpMap = null;
-    if (ceramic) {
-      delete material.defines!.USE_UV;
-      material.defines!.STANDARD = '';
-    }
-    key = 'physical-atlas';
+    key = paths ? 'physical-atlas|' + PAVING_PROGRAM_KEY : 'physical-atlas';
   }
   const externalGround = source.name === 'CommercialMapOuterGroundMaterial';
   const variant = kind !== undefined && material instanceof MeshStandardMaterial;
   const family =
     key +
-    "|ultra-park-v4|" +
+    "|ultra-park-v5|" +
     Number(variant) +
     Number(highway) +
     Number(externalGround);
@@ -545,6 +551,7 @@ function finish(source: Material, kind: number | undefined, highway: boolean, te
   material.customProgramCacheKey = () => family + '|' + (constant() ?? '*');
   material.onBeforeCompile = (shader, renderer) => {
     if (shared && source instanceof MeshStandardMaterial) {
+      if (paths) applyPavingFinish(shader);
       shader.uniforms.paint = { get value() { return source.map; } };
       shader.uniforms.painted = { get value() { return source.map !== null; } };
       shader.uniforms.paintUV = { get value() {
@@ -554,7 +561,6 @@ function finish(source: Material, kind: number | undefined, highway: boolean, te
       } };
       shader.uniforms.sheetScale = { get value() { return pavilionColorScale(source)/PAVILION_SURFACE_TILE_SIZE; } };
       shader.uniforms.projectionAxis = { value: projection };
-      shader.uniforms.ceramic = { value: ceramic };
       shader.vertexShader = 'uniform mat3 paintUV; uniform float sheetScale, projectionAxis; varying vec2 paintAt;\n' +
         shader.vertexShader.replace('#include <uv_vertex>', `
           #include <uv_vertex>
@@ -570,20 +576,13 @@ function finish(source: Material, kind: number | undefined, highway: boolean, te
               ? (projectionAxis > 1.5 ? p.zx : p.xz)
               : (axis.x > axis.z ? p.zy : p.xy)) * sheetScale;
           }`);
-      shader.fragmentShader = 'uniform bool painted, ceramic; uniform sampler2D paint; varying vec2 paintAt;\n' +
+      shader.fragmentShader = 'uniform bool painted; uniform sampler2D paint; varying vec2 paintAt;\n' +
         shader.fragmentShader.replace('#include <map_fragment>', `
           if (painted) {
             vec4 base = texture2D(paint,paintAt);
             // The original painted brick has subpixel joints with accumulated
             // rounding. Keep its hue and rebuild the mortar in real metres.
             diffuseColor *= finishType==7. ? mix(vec4(.822,.822,.822,1.),base,.115) : base;
-          }
-          if (ceramic) {
-            vec2 cell = paintAt * vec2(24.,18.);
-            vec2 grid = fract(cell);
-            float width = max(fwidth(cell.x), fwidth(cell.y));
-            float lap = 1.-smoothstep(.025,.075+width,min(grid.x,grid.y));
-            diffuseColor.rgb *= 1.-.2*lap*(1.-smoothstep(.1,.54,width));
           }`);
     } else upstream.call(source, shader, renderer);
     const varyings = 'varying vec3 finishPosition; varying float finishLintel; varying vec4 finishEdges;\n';
@@ -602,12 +601,6 @@ function finish(source: Material, kind: number | undefined, highway: boolean, te
       );
     }
     if (!variant || kind === undefined) return;
-    if (shader.uniforms.b12KeyStrength) {
-      // Keep the photographed direction as weak fill, subordinate to the
-      // live sun. Its precomputed projection is valid only in daylight.
-      shader.fragmentShader = shader.fragmentShader.replace(
-        '* b12KeyStrength;', '* b12KeyStrength * .32 * (1.-ultraTwilight.x);');
-    }
     const tile = kind === 17 ? 1 : kind === 16 ? 4 : kind === 12 ? 6
       : kind===13 || kind===14 || kind===10 ? 4 : kind >= 8 ? 0 : kind;
     const [period, r, g, b, intensity] = samples[tile];

@@ -1,0 +1,51 @@
+id,família,forma,cobertura,implantações,identificadores
+H01,house,rectangle,gable,0,
+H02,house,rectangle,gable,2,neighbourhood-house-1767 neighbourhood-house-1772
+H03,house,L,hip,3,neighbourhood-house-26 neighbourhood-house-1762 neighbourhood-house-1771
+H04,house,rectangle,hip,1,neighbourhood-house-1444
+H05,house,T,gable,1,neighbourhood-house-1764
+H06,house,stepped,gable,2,neighbourhood-house-30 neighbourhood-house-816
+H07,house,U,hip,0,
+H08,house,twin,mono,1,neighbourhood-house-1763
+H09,house,stepped,flat,3,neighbourhood-house-815 neighbourhood-house-819 neighbourhood-house-1449
+H10,house,rectangle,gable,4,neighbourhood-house-29 neighbourhood-house-812 neighbourhood-house-1073 neighbourhood-house-1855
+H11,house,L,gable,0,
+H12,house,twin,hip,0,
+H13,house,rectangle,gable,0,
+H14,house,L,hip,0,
+H15,house,stepped,flat,1,neighbourhood-house-1069
+H16,house,rectangle,hip,0,
+H17,house,twin,gable,1,neighbourhood-house-1768
+H18,house,T,flat,0,
+H19,house,rectangle,mono,0,
+H20,house,U,gable,0,
+R01,rural,rectangle,hip,0,
+R02,rural,rectangle,gable,0,
+R03,rural,L,gable,1,roadside-house-20
+R04,rural,T,hip,1,roadside-house-23
+R05,rural,twin,gable,1,roadside-house-22
+R06,rural,stepped,mono,0,
+R07,rural,stepped,gable,0,
+R08,rural,rectangle,mono,0,
+G01,shed,rectangle,gable,0,
+G02,shed,rectangle,saw,0,
+G03,shed,rectangle,barrel,0,
+G04,shed,stepped,gable,0,
+G05,shed,L,gable,0,
+G06,shed,twin,gable,0,
+G07,shed,rectangle,mono,0,
+G08,shed,T,saw,0,
+B01,building,rectangle,hip,0,
+B02,building,stepped,flat,0,
+B03,building,L,flat,0,
+B04,building,twin,gable,0,
+B05,building,T,flat,0,
+B06,building,U,hip,0,
+C01,support,rectangle,flat,0,
+C02,support,twin,gable,0,
+C03,support,L,hip,0,
+C04,support,rectangle,gable,0,
+C05,support,stepped,mono,0,
+C06,support,U,flat,0,
+C07,support,T,hip,0,
+C08,support,rectangle,saw,0,

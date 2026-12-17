@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import {
@@ -180,7 +180,7 @@ export function FenasojaHeadquarters({
     metadata: {
       source: "native" | "higgsfield";
       status: "idle" | "loading" | "ready" | "failed";
-      lighting: "higgsfield-key" | "park";
+      lighting: "park";
       url: string;
     };
   }>({
@@ -190,7 +190,6 @@ export function FenasojaHeadquarters({
       source: "native", status: "idle", lighting: "park", url: REFINED_HEADQUARTERS_URL,
     },
   });
-  const getVisitorKeyReceiver = useCallback(() => refined.current.asset?.applyVisitorKey, []);
   const lod = useRef({
     tier: -1,
     origin: new THREE.Vector3(),
@@ -210,7 +209,6 @@ export function FenasojaHeadquarters({
       local.metadata.status = "loading";
       void loadRefinedHeadquarters(
         controller.signal,
-        atmosphere,
         resources.entrance,
       ).then(
         (asset) => {
@@ -225,7 +223,6 @@ export function FenasojaHeadquarters({
           local.asset = asset;
           local.controller = null;
           local.metadata.status = "ready";
-          local.metadata.lighting = asset.lighting;
           state.needsApply = true;
           invalidate();
         },
@@ -244,7 +241,6 @@ export function FenasojaHeadquarters({
       local.asset && !neutral &&
       distance < (wasRefined ? refinedExitDistance : refinedEnterDistance),
     );
-    if (showRefined) local.asset?.placeLighting(root.matrixWorld);
     let tier = state.tier;
     if (distance < 5.8) tier = 2;
     else if (distance > 7.1 && distance < 16) tier = 1;
@@ -279,6 +275,7 @@ export function FenasojaHeadquarters({
   });
   useLayoutEffect(() => {
     const local = refined.current;
+    const state = lod.current;
     return () => {
       local.controller?.abort();
       local.asset?.dispose();
@@ -287,7 +284,7 @@ export function FenasojaHeadquarters({
       local.metadata.source = "native";
       local.metadata.status = "idle";
       local.metadata.lighting = "park";
-      lod.current.needsApply = true;
+      state.needsApply = true;
     };
   }, []);
   // React may reapply visibility props after filters/night/selection change.
@@ -331,7 +328,6 @@ export function FenasojaHeadquarters({
           <HeadquartersVisitors
             scope="frontage"
             reducedGraphics={reducedGraphics}
-            getKeyReceiver={getVisitorKeyReceiver}
           />
         </group>
       )}

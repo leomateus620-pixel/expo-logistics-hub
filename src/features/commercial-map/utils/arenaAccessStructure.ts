@@ -13,7 +13,7 @@ export type ArenaAccessSideWallEnd = 'north' | 'south';
 
 export interface ArenaAccessSegment {
   id: string;
-  role: 'V_SUPPORT' | 'V_BRACE' | 'ROOF_TRUSS' | 'LONGITUDINAL_TRUSS' | 'RAILING' | 'BIKE_RACK';
+  role: 'V_SUPPORT' | 'ROOF_TRUSS' | 'LONGITUDINAL_TRUSS' | 'RAILING' | 'BIKE_RACK';
   start: ArenaAccessVector3;
   end: ArenaAccessVector3;
   thickness: number;
@@ -70,6 +70,8 @@ export interface ArenaAccessLayout {
     segmentCount: number;
     boxCount: number;
     shadowCasterBatches: number;
+    railTriangles: number;
+    triangles: number;
   };
 }
 
@@ -86,6 +88,7 @@ export const ARENA_ACCESS_REFERENCE = Object.freeze({
     'broad light fascia and shallow corrugated roof at sidewalk level',
     'open black steel V supports, roof trusses and a solid north end wall',
     'continuous concrete platform, east railing and hoop bike racks',
+    'F17/F18/F21: raised street return at the north wall and a folded fascia around the south corner',
   ]),
   createsMapEntity: false,
   selectable: false,
@@ -147,7 +150,7 @@ export function createArenaAccessLayout(
   const roofHalfSpan = width / 2 + 0.08;
   const roofDepth = depth + 0.12;
   const roofThickness = 0.028;
-  const fasciaHeight = clamp(width * 0.07, 0.09, 0.12);
+  const fasciaHeight = clamp(width * 0.095, 0.135, 0.17);
   const bayInset = 0.1;
   const usableDepth = depth - bayInset * 2;
   const bayBoundaries = Array.from(
@@ -156,8 +159,8 @@ export function createArenaAccessLayout(
   );
   const frontX = -width / 2 + 0.12;
   const rearX = width / 2 - 0.12;
-  const supportThickness = reducedGraphics ? 0.055 : 0.042;
-  const trussThickness = reducedGraphics ? 0.032 : 0.024;
+  const supportThickness = 0.068;
+  const trussThickness = reducedGraphics ? 0.021 : 0.014;
   const segments: ArenaAccessSegment[] = [];
 
   [frontX, rearX].forEach((x, faceIndex) => {
@@ -182,26 +185,6 @@ export function createArenaAccessLayout(
           supportThickness,
         ),
       );
-      if (!reducedGraphics) {
-        const inset = Math.min(0.05, (endZ - startZ) * 0.12);
-        const lift = supportThickness * 0.7;
-        segments.push(
-          segment(
-            `arena-access:v-brace:${faceIndex}:${bay}:a`,
-            'V_BRACE',
-            [x, platformTopY + lift, apexZ - inset],
-            [x, upperY - lift, startZ + inset],
-            supportThickness * 0.46,
-          ),
-          segment(
-            `arena-access:v-brace:${faceIndex}:${bay}:b`,
-            'V_BRACE',
-            [x, platformTopY + lift, apexZ + inset],
-            [x, upperY - lift, endZ - inset],
-            supportThickness * 0.46,
-          ),
-        );
-      }
     }
   });
 
@@ -240,7 +223,7 @@ export function createArenaAccessLayout(
   }
 
   bayBoundaries.forEach((z, index) => {
-    const trussY = roofEaveY - 0.045;
+    const trussY = roofEaveY - fasciaHeight * .84;
     segments.push(
       segment(`arena-access:roof:${index}:lower`, 'ROOF_TRUSS', [frontX, trussY, z], [rearX, trussY, z], trussThickness),
       segment(`arena-access:roof:${index}:a`, 'ROOF_TRUSS', [frontX, trussY, z], [0, roofEaveY + roofRise - 0.03, z], trussThickness),
@@ -248,7 +231,16 @@ export function createArenaAccessLayout(
     );
   });
 
-  const railingHeight = 0.11;
+  if (!reducedGraphics) {
+    // Continuous purlins beneath the sheets, seated on each triangle (F18–19).
+    for (let index = -3; index <= 3; index++) {
+      const x = roofHalfSpan * index / 4;
+      const y = roofEaveY + roofRise * (1 - Math.abs(index) / 4) - roofThickness;
+      segments.push(segment(`arena-access:purlin:${index}`, 'LONGITUDINAL_TRUSS',
+        [x,y,-depth / 2], [x,y,depth / 2], trussThickness));
+    }
+  }
+  const railingHeight = 0.15;
   const railMinZ = -depth / 2 + (sideWallEnd === 'north' ? 0.22 : 0.08);
   const railMaxZ = depth / 2 - (sideWallEnd === 'south' ? 0.22 : 0.08);
   [0.42, 1].forEach((ratio, index) => {
@@ -258,7 +250,7 @@ export function createArenaAccessLayout(
       'RAILING',
       [rearX + 0.04, platformTopY + height, railMinZ],
       [rearX + 0.04, platformTopY + height, railMaxZ],
-      0.016,
+      0.009,
     ));
   });
   const railPostCount = reducedGraphics ? 3 : 5;
@@ -269,7 +261,7 @@ export function createArenaAccessLayout(
       'RAILING',
       [rearX + 0.04, platformTopY, z],
       [rearX + 0.04, platformTopY + railingHeight, z],
-      0.018,
+      0.01,
     ));
   }
 
@@ -284,26 +276,25 @@ export function createArenaAccessLayout(
         'BIKE_RACK',
         [x, platformTopY, z - rackWidth / 2],
         [x, platformTopY + rackHeight, z - rackWidth / 2],
-        0.018,
+        0.0075,
       ),
       segment(
         `arena-access:bike:${rackIndex}:b`,
         'BIKE_RACK',
         [x, platformTopY + rackHeight, z - rackWidth / 2],
         [x, platformTopY + rackHeight, z + rackWidth / 2],
-        0.018,
+        0.0075,
       ),
       segment(
         `arena-access:bike:${rackIndex}:c`,
         'BIKE_RACK',
         [x, platformTopY + rackHeight, z + rackWidth / 2],
         [x, platformTopY, z + rackWidth / 2],
-        0.018,
+        0.0075,
       ),
     );
   });
 
-  const roofCenterY = (roofEaveY + roofEaveY + roofRise) / 2;
   const roofSlopeLength = Math.hypot(roofHalfSpan, roofRise);
   const roofAngle = Math.atan2(roofRise, roofHalfSpan);
   const wallThickness = 0.09;
@@ -311,6 +302,25 @@ export function createArenaAccessLayout(
   const wallZ = sideWallEnd === 'north'
     ? -depth / 2 + wallThickness / 2
     : depth / 2 - wallThickness / 2;
+  // F17 / F21 show the end panel facing the street, above the eave.
+  // One bay is an estimate. Keep its outer face flush with the existing
+  // fascia, clear of the tactile strip, and return it into the end wall.
+  const wallSign = sideWallEnd === 'north' ? -1 : 1;
+  const returnDepth = bayInset + usableDepth / bayCount;
+  const returnHeight = roofClearance + fasciaHeight * 2.28;
+  const overhang = roofHalfSpan - width / 2;
+  const streetDepth = roofDepth - returnDepth - (roofDepth - depth) / 2;
+  // F17. Terminate the sheet *inside* the folded fascia on all three
+  // exposed edges. With the full envelope the corrugated edge would show
+  // through both the long faces and the top of the sloping end panels.
+  const wrap = .06;
+  const sheetRun = roofHalfSpan - wrap / 2;
+  const sheetInset = .029;
+  const sheetCenterY = roofEaveY + roofRise * (1 - sheetRun / (2 * roofHalfSpan));
+  // The diagonal ends of the panels have to be housed inside the wrap
+  // along their entire thickness, including the lower inside corner.
+  const endRun = roofHalfSpan - .039;
+  const endY = roofEaveY + roofRise * (1 - endRun / (2 * roofHalfSpan)) - fasciaHeight / 2 + .03;
   const columnSize = 0.055;
   const columnHeight = roofEaveY - platformTopY + 0.02;
   const boxes: ArenaAccessBox[] = [
@@ -326,30 +336,46 @@ export function createArenaAccessLayout(
     },
     {
       id: 'arena-access:roof:west', role: 'ROOF',
-      position: [-roofHalfSpan / 2, roofCenterY, 0],
-      scale: [roofSlopeLength, roofThickness, roofDepth],
+      position: [-sheetRun / 2, sheetCenterY, wallSign * sheetInset / 2],
+      scale: [sheetRun / Math.cos(roofAngle), roofThickness, roofDepth - sheetInset],
       rotation: [0, 0, roofAngle],
     },
     {
       id: 'arena-access:roof:east', role: 'ROOF',
-      position: [roofHalfSpan / 2, roofCenterY, 0],
-      scale: [roofSlopeLength, roofThickness, roofDepth],
+      position: [sheetRun / 2, sheetCenterY, wallSign * sheetInset / 2],
+      scale: [sheetRun / Math.cos(roofAngle), roofThickness, roofDepth - sheetInset],
       rotation: [0, 0, -roofAngle],
     },
     {
       id: 'arena-access:fascia:road', role: 'FASCIA',
-      position: [-roofHalfSpan + 0.03, roofEaveY - fasciaHeight / 2 + 0.03, 0],
-      scale: [0.06, fasciaHeight, roofDepth],
+      position: [-roofHalfSpan + wrap / 2, roofEaveY - fasciaHeight / 2 + 0.03, -wallSign * (roofDepth - streetDepth) / 2],
+      scale: [wrap, fasciaHeight, streetDepth],
     },
     {
       id: 'arena-access:fascia:arena', role: 'FASCIA',
-      position: [roofHalfSpan - 0.03, roofEaveY - fasciaHeight / 2 + 0.03, 0],
-      scale: [0.06, fasciaHeight, roofDepth],
+      position: [roofHalfSpan - wrap / 2, roofEaveY - fasciaHeight / 2 + 0.03, 0],
+      scale: [wrap, fasciaHeight, roofDepth],
     },
     {
       id: `arena-access:side-wall:${sideWallEnd}`, role: 'SIDE_WALL',
       position: [0, platformTopY + sideWallHeight / 2, wallZ],
       scale: [width, sideWallHeight, wallThickness],
+    },
+    {
+      id: 'arena-access:street-return', role: 'SIDE_WALL',
+      position: [-roofHalfSpan + overhang / 2, platformTopY + returnHeight / 2, wallSign * (depth - returnDepth) / 2],
+      scale: [overhang, returnHeight, returnDepth],
+    },
+    ...[-1, 1].map((side): ArenaAccessBox => ({
+      id: `arena-access:fascia:end:${side}`, role: 'FASCIA',
+      position: [side * endRun / 2, endY, -wallSign * (roofDepth / 2 - sheetInset)],
+      scale: [endRun / Math.cos(roofAngle), fasciaHeight, .05],
+      rotation: [0, 0, -side * roofAngle],
+    })),
+    {
+      id: 'arena-access:fascia:ridge', role: 'FASCIA',
+      position: [0, roofEaveY + roofRise - fasciaHeight / 2 + .03, -wallSign * (roofDepth / 2 - .012)],
+      scale: [.04, fasciaHeight + .006, .024],
     },
     {
       id: 'arena-access:column:road-south', role: 'COLUMN',
@@ -363,6 +389,14 @@ export function createArenaAccessLayout(
     },
   ];
 
+  const latticeCount = segments.filter(s => s.role === 'V_SUPPORT').length + boxes.filter(b => b.role === 'COLUMN').length;
+  const extraMembers = arenaLatticeDiagonals(reducedGraphics) + 2;
+  const { sides, bends } = arenaTubeProfile(reducedGraphics);
+  const rails = segments.filter(s => s.role === 'RAILING').length;
+  const racks = segments.filter(s => s.role === 'BIKE_RACK').length / 3;
+  // Each capped cylinder costs four triangles per side. A cycle stand
+  // has one bent tube plus a low crossbar and two feet.
+  const railTriangles = sides * (4 * rails + racks * (2 * bends + 12));
   return {
     id: ARENA_ACCESS_STRUCTURE_ID,
     width,
@@ -393,10 +427,24 @@ export function createArenaAccessLayout(
     segments,
     boxes,
     diagnostics: {
-      primaryDrawCalls: 7,
+      primaryDrawCalls: 5,
+      railTriangles,
+      // The two collision slabs are already drawn by MiranteComplexGrounds.
+      triangles: railTriangles + (segments.length - rails - 3 * racks + boxes.filter(b => b.role !== 'PLATFORM' && b.role !== 'CONNECTOR').length
+        + latticeCount * extraMembers) * 12,
       segmentCount: segments.length,
       boxCount: boxes.length,
       shadowCasterBatches: reducedGraphics ? 0 : 3,
     },
   };
+}
+
+
+export function arenaTubeProfile(reduced: boolean) {
+  return reduced ? { sides: 6, bends: 12 } : { sides: 8, bends: 20 };
+}
+
+/** Two chords and a continuous zigzag per post, shared by both faces. */
+export function arenaLatticeDiagonals(reduced: boolean) {
+  return reduced ? 6 : 12;
 }

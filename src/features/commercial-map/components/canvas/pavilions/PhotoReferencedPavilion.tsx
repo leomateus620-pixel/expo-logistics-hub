@@ -7,8 +7,8 @@ import {
   createPavilionArchitectureLayout,
   type PavilionArchitectureInstance,
   type PavilionArchitectureMaterial,
-  type PavilionArchitectureTriangle,
 } from '../../../utils/pavilionArchitectureLayout';
+import { pavilionSurfaceBatches } from './pavilionSurfaceBatches';
 import { PavilionGroundInterfaces } from './PavilionGroundInterfaces';
 import { useThree } from '@react-three/fiber';
 import { useParkAppearance } from '../../../state/parkAppearance';
@@ -48,17 +48,6 @@ function ArchitectureInstances({ geometry, material, items, castShadow, finish }
     castShadow={castShadow} receiveShadow raycast={NO_RAYCAST} dispose={null} />;
 }
 
-function triangleGeometry(triangles: PavilionArchitectureTriangle[]) {
-  const geometry = new THREE.BufferGeometry();
-  const points = triangles.flatMap(triangle => triangle.vertices);
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(points.flat(), 3));
-  // Metric XY coordinates keep the facade siding scale independent of triangle size.
-  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(points.flatMap(point => [point[0], point[1]]), 2));
-  geometry.computeVertexNormals();
-  geometry.computeBoundingSphere();
-  return geometry;
-}
-
 /** Static architectural shell, reused by the real exterior renderer and QA. */
 export const PhotoReferencedPavilion = memo(function PhotoReferencedPavilion({ layout, materials, showDetail, cutaway, foundationDepth = 0 }: {
   layout: CommercialPavilionLayout;
@@ -71,12 +60,22 @@ export const PhotoReferencedPavilion = memo(function PhotoReferencedPavilion({ l
   const warm = useParkAppearance() === 'warm-natural';
   const metal = useWarmParkTexture('metal', warm && showDetail && !cutaway);
   const invalidate = useThree(state => state.invalidate);
+  const shadows = useThree(state => state.gl.shadowMap);
+  const lattice = layout.publicIdentifier === 'B4' || layout.publicIdentifier === 'B5';
+  // The external pass caches depth. A detailed truss can enter or leave
+  // without a change to the light, the viewport or the shadow window.
+  useLayoutEffect(() => {
+    if (!lattice) return;
+    shadows.needsUpdate = true;
+    invalidate();
+    return () => { shadows.needsUpdate = true; };
+  }, [lattice, cutaway, showDetail, shadows, invalidate]);
   useEffect(() => {
     if (!warm || cutaway) return;
     const { roof, wall, glass } = materials;
     const releases = [
       retainPavilionFinish(roof, {
-        bumpScale: .0034, roughness: .51, metalness: .33,
+        bumpScale: .0021, roughness: .61, metalness: .07,
         ...(metal && roof.map ? { map: metal, tileMetres: 1.6 } : {}),
       }),
       retainPavilionFinish(wall, { bumpScale: .0012, roughness: .94 }),
@@ -89,21 +88,18 @@ export const PhotoReferencedPavilion = memo(function PhotoReferencedPavilion({ l
     };
   }, [warm, cutaway, materials, metal, invalidate]);
   const unitBoxGeometry = useMemo(() => new THREE.BoxGeometry(1, 1, 1), []);
-  const triangles = useMemo(() => {
-    const groups = new Map<PavilionArchitectureMaterial, PavilionArchitectureTriangle[]>();
-    architecture?.triangles.forEach(triangle => groups.set(triangle.material, [...(groups.get(triangle.material) ?? []), triangle]));
-    return [...groups].map(([key, values]) => ({ key, geometry: triangleGeometry(values) }));
-  }, [architecture]);
+  const batches = useMemo(() => architecture && pavilionSurfaceBatches(architecture, unitBoxGeometry),
+    [architecture, unitBoxGeometry]);
   useEffect(() => () => unitBoxGeometry.dispose(), [unitBoxGeometry]);
-  useEffect(() => () => triangles.forEach(item => item.geometry.dispose()), [triangles]);
-  if (!architecture) return null;
+  useEffect(() => () => batches?.surfaces.forEach(item => item.geometry.dispose()), [batches]);
+  if (!batches) return null;
   const materialFor = (key: PavilionArchitectureMaterial) => (materials as unknown as Record<string, typeof materials.wall | undefined>)[key] ?? materials.wall;
   return <group name={`architecture-2026:${layout.publicIdentifier}`} dispose={null}>
     {!cutaway && <>
-      {(Object.entries(architecture.batches) as [PavilionArchitectureMaterial, PavilionArchitectureInstance[]][]).map(([key, items]) => (
-        <ArchitectureInstances key={key} finish={key} geometry={unitBoxGeometry} material={materialFor(key)} items={items} castShadow={SHADOW_MATERIALS.has(key)} />
+      {(Object.entries(batches.boxes) as [PavilionArchitectureMaterial, PavilionArchitectureInstance[]][]).map(([key, items]) => (
+        <ArchitectureInstances key={key} finish={key} geometry={unitBoxGeometry} material={materialFor(key)} items={items} castShadow={SHADOW_MATERIALS.has(key) || (lattice && key === 'metal')} />
       ))}
-      {triangles.map(item => <mesh key={item.key} name={`pavilion-finish:${item.key}`} geometry={item.geometry} material={materialFor(item.key)}
+      {batches.surfaces.map(item => <mesh key={item.key} name={`pavilion-finish:${item.key}`} geometry={item.geometry} material={materialFor(item.key)}
         castShadow receiveShadow raycast={NO_RAYCAST} dispose={null} />)}
     </>}
     <PavilionGroundInterfaces layout={layout} materials={materials} cutaway={cutaway} />

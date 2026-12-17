@@ -9,7 +9,6 @@ import { disposeInstancedMesh } from '../utils/instancedMeshDisposal';
 import type { RegionalLight } from './regionalLight';
 import { ignore } from './region';
 import { streetReturns, verge } from './approaches';
-import { windowTrim } from './windows';
 import { pavementReturns } from './thresholds';
 import { entranceTrim } from './administration';
 import { junctionEdge } from './junction';
@@ -253,8 +252,12 @@ export function architecture(scene: Scene, light: RegionalLight,
     group.add(mesh);
     return mesh;
   }
-  const windows = windowTrim(scene);
-  group.add(windows.group);
+  // The district owns the frames at every quality. Reuse its count for
+  // diagnostics without cloning every glass instance, including balustrades.
+  let windows = 0;
+  scene.getObjectByName('lateral-residential-district')?.traverse(node => {
+    windows += node.userData.windowCount ?? 0;
+  });
   const shoulder = verge();
   shoulder.material = lawn(shoulder.material);
   const approach = junctionEdge();
@@ -272,11 +275,10 @@ export function architecture(scene: Scene, light: RegionalLight,
   const batches = [batch(steel,false,true), batch(pipes,true,true), batch(curb,false,false),gateBatch];
   let source = scene.getObjectByName('park-access-architecture-opaque');
   return {
-    group, grade, windows: windows.windows,
+    group, grade, windows,
     count: steel.length + pipes.length + curb.length + gateParts.length,
     update() {
       const rain = light.uniforms.ultraRain.value;
-      windows.update(rain);
       if (source && !source.parent) source = scene.getObjectByName('park-access-architecture-opaque');
       gateBatch.visible = Boolean(source?.visible && source.parent?.visible);
       gateBatch.material.roughness = batches[0].material.roughness = batches[1].material.roughness = .47 - .23 * rain;
@@ -284,7 +286,6 @@ export function architecture(scene: Scene, light: RegionalLight,
     },
     dispose() {
       grade(false);
-      windows.dispose();
       group.removeFromParent();
       shoulder.geometry.dispose();
       shoulder.material.dispose();

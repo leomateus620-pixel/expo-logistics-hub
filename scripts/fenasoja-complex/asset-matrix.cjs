@@ -37,12 +37,6 @@ for (const ref of [...(localModel.buffers || []), ...(localModel.images || [])])
   const content = fs.readFileSync(path.join(path.dirname(modelFile), filename));
   expectedNetwork.set(uri.pathname, { hash: checksum(content), size: content.length });
 }
-if (requireLighting) {
-  for (const filename of ["lighting.json", "b12-key-depth.png"]) {
-    const content = fs.readFileSync(path.join(path.dirname(modelFile), filename));
-    expectedNetwork.set(new URL(filename, urlBase).pathname, { hash: checksum(content), size: content.length });
-  }
-}
 if (requireVisitors) {
   for (const pathname of Object.values(expectedIdentities).map(avatarUrl)) {
     const content = fs.readFileSync(path.join(process.cwd(), "public", pathname));
@@ -306,9 +300,9 @@ async function inspectCase(page, { key, id }, environment, previousFrames) {
     const named = visibleIdentities(expectedIdentities);
     return { view: id, key, environment, path: health.path, frameDelta, modeReached, flags, ready, sameRenderer, sample, assetActive,
       lighting: lighting(), crowd, named, passed: modeReached && ready && frameDelta >= 3 && sameRenderer && sample
-        && assetActive && (!requireLighting || lighting() === "higgsfield-key")
+        && assetActive && (!requireLighting || lighting() === "park")
         && (!requireVisitors || (crowd?.status === "ready" && crowd.active
-          && crowd.lighting === "higgsfield-key" && crowd.count === 4
+          && crowd.lighting === "park" && crowd.count === 4
           && Object.values(named).every(actor => actor.matches))) };
   }, { key, id, environment, previousFrames, provenanceMarker, requireLighting, requireVisitors, expectedIdentities });
 }
@@ -344,9 +338,9 @@ async function runProfile(browser, profile) {
     await boot(page, profile);
     await applyView(page, views[0], profile);
     await page.waitForFunction(({ marker, requireLighting, requireVisitors, expectedIdentities }) => window.b12Matrix?.provenance() === marker
-      && (!requireLighting || window.b12Matrix.lighting() === "higgsfield-key")
+      && (!requireLighting || window.b12Matrix.lighting() === "park")
       && (!requireVisitors || (window.b12Matrix.visitorStatus()?.status === "ready"
-        && window.b12Matrix.visitorStatus()?.active && window.b12Matrix.visitorStatus()?.lighting === "higgsfield-key"
+        && window.b12Matrix.visitorStatus()?.active && window.b12Matrix.visitorStatus()?.lighting === "park"
         && Object.values(window.b12Matrix.visibleIdentities(expectedIdentities)).every(actor => actor.matches))),
     { marker: provenanceMarker, requireLighting, requireVisitors, expectedIdentities }, { timeout: 20000 });
     verifyLoadRequests = false;

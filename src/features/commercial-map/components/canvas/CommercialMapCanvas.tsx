@@ -573,6 +573,9 @@ const OPEN_GROUND_NORMAL_SCALE = new THREE.Vector2(0.22, 0.22);
 // texel radius. R3F re-applies this object on every configure(), which is why
 // it is not set imperatively in onCreated.
 const COMMERCIAL_MAP_SHADOW_MAP_CONFIG = Object.freeze({ type: THREE.PCFShadowMap });
+// The public park has a static sun. Filter between texels on capable
+// desktops, without allocating a shadow atlas on phones or area links.
+const STATIC_PARK_SHADOWS = Object.freeze({ type: THREE.PCFSoftShadowMap });
 
 function entityExteriorHeight(entity: MapEntity, pavilion5ExteriorLift = 0) {
   if (entity.publicIdentifier === 'B8') {
@@ -6547,6 +6550,7 @@ export const CommercialMapCanvas = memo(function CommercialMapCanvas(props: Comm
   }
 
   const parkRenderer = props.publicScenePolicy?.mode === 'public-park';
+  const parkShadows = parkRenderer && initialQualityState.tier === 'HIGH' && initialViewport.current.width >= 900;
   useLayoutEffect(() => () => {
     const state = canvasState.current?.();
     if (parkRenderer && state) releasePublicParkRenderer(state.scene, state.gl);
@@ -6580,7 +6584,7 @@ export const CommercialMapCanvas = memo(function CommercialMapCanvas(props: Comm
       frameloop={presentationVisible ? 'demand' : 'never'}
       camera={initialRenderConfig.current.camera}
       dpr={canvasState.current?.().viewport.dpr ?? initialPixelRatio}
-      shadows={props.publicScenePolicy ? false : COMMERCIAL_MAP_SHADOW_MAP_CONFIG}
+      shadows={props.publicScenePolicy ? parkShadows && STATIC_PARK_SHADOWS : COMMERCIAL_MAP_SHADOW_MAP_CONFIG}
       gl={createRenderer}
         onCreated={({ gl, scene, camera, get }) => {
           canvasState.current = get;

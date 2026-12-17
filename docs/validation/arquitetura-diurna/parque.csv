@@ -1,0 +1,106 @@
+id,nome,camada,tratamento,componente_ou_fonte,referência,câmera
+A1,Portão 1 — entrada de veículos de visitantes e expositores,GATE,acesso cadastrado,ParkAccessInfrastructure,A03 · implantação,sitio-A1
+A2,Portão 2 — entrada e saída de visitantes,GATE,acesso cadastrado,ParkAccessInfrastructure,A03 · implantação,sitio-A2
+A3,Portão 3 — entrada de veículos de expositores e visitantes,GATE,acesso cadastrado,ParkAccessInfrastructure,A03 · implantação,sitio-A3
+A4,Portão 4 — entrada e saída de visitantes,GATE,acesso cadastrado,StrategicLandmarks,A03 · implantação,sitio-A4
+A5,Portão 5 — saída de veículos de expositores e visitantes,GATE,acesso cadastrado,RearParkEnvironmentLayer,A03 · implantação,sitio-A5
+A6,Portão 6 — entrada e saída de veículos de visitantes e expositores,GATE,acesso cadastrado,CommercialMapCanvas,A03 · implantação,sitio-A6
+A7,Portão 7 — entrada de visitantes e expositores,GATE,acesso cadastrado,visitorGateArchitecture,A03 · implantação,sitio-A7
+A8,Portão 8 — entrada de visitantes e expositores,GATE,acesso cadastrado,visitorGateArchitecture,A03 · implantação,sitio-A8
+A9,Portão 9 — saída de visitantes e expositores,GATE,acesso cadastrado,visitorGateArchitecture,A03 · implantação,sitio-A9
+A10,Portão 10 — entrada e saída de visitantes,GATE,acesso cadastrado,CommercialMapCanvas,A03 · implantação,sitio-A10
+A11,Portão 11 — entrada e saída de visitantes e expositores,GATE,acesso cadastrado,visitorGateArchitecture,A03 · implantação,sitio-A11
+B1,"Pavilhão 1 — Indústria, Comércio e Serviços",PAVILION,modelo especializado,PhotoReferencedPavilion,F01,C-frente-b1
+B2,Pavilhão 14 — Artesanato e Comércio,PAVILION,modelo especializado,CommercialPavilion,A03 · implantação,P14
+B3,"Pavilhão 12 — Indústria, Comércio e Serviços",PAVILION,modelo especializado,PhotoReferencedPavilion,F09–10,C-frente-b3
+B4,"Pavilhão 8 — Indústria, Comércio e Serviços",PAVILION,modelo especializado,PhotoReferencedPavilion,F07–08,C-frente-b4
+B5,Pavilhão 13 — Indústria e Comércio,PAVILION,modelo especializado,PhotoReferencedPavilion,F11,C-frente-b5
+B6,Pavilhão 3 — Indústria e Comércio,PAVILION,modelo especializado,PhotoReferencedPavilion,F02–03,C-frente-b6
+B7,Pavilhão 4 — Cozinha da Soja,PAVILION,modelo especializado,StrategicLandmarks,A03 · implantação,sitio-B7
+B8,Pavilhão 5: Floriculturas,PAVILION,modelo especializado,PhotoReferencedPavilion,F04–06,P5-porta
+B9,"Pavilhões 6, 10 e 11 — Pecuária",PAVILION,modelo especializado,StrategicLandmarks,F16,pecuaria
+B10,Pavilhão 7 — Agricultura Familiar / Agroindústrias,PAVILION,modelo especializado,CommercialPavilion,A03 · implantação,P7
+B11,Centro administrativo / auditório,ADMINISTRATION,modelo especializado,AdministrativeCenterEntrance,A03 · implantação,C-frente-b11
+B12,Sede Fenasoja / Comissão Central,ADMINISTRATION,modelo especializado,FenasojaHeadquarters,A03 · implantação,C-casa
+B13,Palco Cultural Lactalis,EVENT_VENUE,modelo especializado,StrategicLandmarks,A03 · implantação,sitio-B13
+B14,Módulo Fenasoja 60 anos — Prefeitura / Câmara de Vereadores e TV's,BUILDING,temporário retirado da cena,officialExterior2026,cadastro,
+B15,Imprensa,SERVICE,temporário retirado da cena,officialExterior2026,cadastro,
+B16,Fenasoja Store / Informações,SERVICE,temporário retirado da cena,officialExterior2026,cadastro,
+B17,Polícia Civil / Sala Lilás,SECURITY,temporário retirado da cena,officialExterior2026,cadastro,
+B18,Parque Infantil Sojinha,ATTRACTION,temporário retirado da cena,officialExterior2026,cadastro,
+B19,Brigada Militar,SECURITY,ala do conjunto B6,BrigadaMilitaryWing,A03 · implantação,sitio-B19
+B20,Praça das Nações,ATTRACTION,modelo especializado,NationsDistrict,A01,praca
+B21,19º RC MEC,BUILDING,temporário retirado da cena,officialExterior2026,cadastro,
+B22,Pavilhão Terceira Idade,PAVILION,modelo especializado,StrategicLandmarks,A03 · implantação,sitio-B22
+B23,Ambulatório,EMERGENCY,temporário retirado da cena,officialExterior2026,cadastro,
+B24,Corpo de Bombeiros,EMERGENCY,temporário retirado da cena,officialExterior2026,cadastro,
+B25,Comissão de Logística,SERVICE,temporário retirado da cena,officialExterior2026,cadastro,
+B26,Comissão de Gastronomia,FOOD_AREA,temporário retirado da cena,officialExterior2026,cadastro,
+B27,Ketten Bebidas,FOOD_AREA,temporário retirado da cena,officialExterior2026,cadastro,
+B28,Espaço do Cooperativismo,BUILDING,modelo especializado,StrategicLandmarks,F24,sitio-B28
+B29,Casa Rotária,BUILDING,modelo especializado,StrategicLandmarks,A01,sitio-B29
+B30,Monumento do Voluntariado,LANDMARK,temporário retirado da cena,officialExterior2026,cadastro,
+B31,Polícia Penal,SECURITY,temporário retirado da cena,officialExterior2026,cadastro,
+B32,Expo BM,SECURITY,temporário retirado da cena,officialExterior2026,cadastro,
+B33,ACISAP,BUILDING,temporário retirado da cena,officialExterior2026,cadastro,
+B34,Tomelero,BUILDING,temporário retirado da cena,officialExterior2026,cadastro,
+B37,Comissão Exporural,ADMINISTRATION,sobreposição preservada em S-24,CommercialMapCanvas,A03 · implantação,sitio-B37
+B38,Área de Lazer,ATTRACTION,sobreposição preservada em S-25,CommercialMapCanvas,A03 · implantação,sitio-B38
+B39,Caminhos da Soja — Emater / Ascar,ATTRACTION,temporário retirado da cena,officialExterior2026,cadastro,
+B40,Espaço Institucional — Emater / Ascar,BUILDING,temporário retirado da cena,officialExterior2026,cadastro,
+B41,Sala de Reuniões Fenasoja,ADMINISTRATION,representação de base,CommercialMapCanvas,A03 · implantação,sitio-B41
+B42-01,Módulo de Informações,SERVICE,representação de base,CommercialMapCanvas,A03 · implantação,sitio-B42-01
+B42-02,Módulo de Informações,SERVICE,temporário retirado da cena,officialExterior2026,cadastro,
+C1,Centro de Eventos Fenasoja,EVENT_VENUE,modelo especializado,FenasojaEventCenter,F12–13,C1
+C2,Restaurante Central,RESTAURANT,modelo especializado,StrategicLandmarks + RestaurantFrontageLayer,F25–29 · passeio,arvoredo
+C3,Pizzaria,RESTAURANT,edifício integrado a C2,StrategicLandmarks,A03 · implantação,sitio-C3
+C4,Churrascaria Exporural,RESTAURANT,modelo especializado,StrategicLandmarks,A03 · implantação,sitio-C4
+C5,Casa da Etnia Polonesa,BUILDING,modelo especializado,StrategicLandmarks,A01,polonia
+C6,Casa da Etnia Italiana,BUILDING,modelo especializado,StrategicLandmarks,A01,italia
+C7,Casa da Etnia Afro,BUILDING,modelo especializado,StrategicLandmarks,A01,afro
+C8,Casa da Etnia Alemã,BUILDING,modelo especializado,StrategicLandmarks,A01,alemanha
+D1,Alameda Gastronômica,FOOD_AREA,modelo especializado,StrategicLandmarks,F23,alameda
+D2,Via Expressa,ATTRACTION,modelo especializado,ViaExpressa,A03 · implantação,sitio-D2
+D3,Espaço Mirante,ATTRACTION,modelo especializado,StrategicLandmarks,A03 · implantação,mirante
+D4,Tenda da Pecuária,LIVESTOCK_AREA,modelo especializado,StrategicLandmarks,A03 · implantação,sitio-D4
+D5,Núcleo dos Criadores de Cavalos Crioulos,LIVESTOCK_AREA,modelo especializado,StrategicLandmarks,A03 · implantação,sitio-D5
+F,Arena Sicredi - Icatu,EVENT_VENUE,modelo especializado,SicrediArena,A03 · implantação,sitio-F
+G,Árvore Lunar,LANDMARK,modelo especializado,StrategicLandmarks,A03 · implantação,sitio-G
+J,Parque de Diversões,ATTRACTION,modelo especializado,StrategicLandmarks,A03 · implantação,E-buenos-aires
+E-01,Sanitários,RESTROOM,temporário retirado da cena,officialExterior2026,cadastro,
+E-02,Sanitários,RESTROOM,temporário retirado da cena,officialExterior2026,cadastro,
+E-03,Sanitários,RESTROOM,temporário retirado da cena,officialExterior2026,cadastro,
+E-04,Sanitários,RESTROOM,temporário retirado da cena,officialExterior2026,cadastro,
+E-05,Sanitários,RESTROOM,temporário retirado da cena,officialExterior2026,cadastro,
+E-06,Sanitários,RESTROOM,temporário retirado da cena,officialExterior2026,cadastro,
+E-07,Sanitários — Cozinha da Soja,RESTROOM,modelo especializado,SoyGateInfrastructure,A03 · implantação,sitio-E-07
+E-08,Sanitários,RESTROOM,temporário retirado da cena,officialExterior2026,cadastro,
+E-09,Sanitários,RESTROOM,temporário retirado da cena,officialExterior2026,cadastro,
+E-10,Sanitários,RESTROOM,temporário retirado da cena,officialExterior2026,cadastro,
+E-11,Sanitários,RESTROOM,temporário retirado da cena,officialExterior2026,cadastro,
+E-12,Sanitários,RESTROOM,temporário retirado da cena,officialExterior2026,cadastro,
+E-13,Sanitários,RESTROOM,temporário retirado da cena,officialExterior2026,cadastro,
+E-14,Sanitários,RESTROOM,temporário retirado da cena,officialExterior2026,cadastro,
+E-15,Sanitários,RESTROOM,temporário retirado da cena,officialExterior2026,cadastro,
+E-16,Sanitários,RESTROOM,temporário retirado da cena,officialExterior2026,cadastro,
+E-17,Sanitários,RESTROOM,temporário retirado da cena,officialExterior2026,cadastro,
+E-18,Sanitários,RESTROOM,temporário retirado da cena,officialExterior2026,cadastro,
+E-19,Sanitários,RESTROOM,temporário retirado da cena,officialExterior2026,cadastro,
+E-20,Sanitários,RESTROOM,temporário retirado da cena,officialExterior2026,cadastro,
+E-21,Sanitários,RESTROOM,temporário retirado da cena,officialExterior2026,cadastro,
+E-22,Sanitários,RESTROOM,temporário retirado da cena,officialExterior2026,cadastro,
+E-23,Sanitários,RESTROOM,temporário retirado da cena,officialExterior2026,cadastro,
+E-24,Sanitários,RESTROOM,temporário retirado da cena,officialExterior2026,cadastro,
+E-25,Sanitários,RESTROOM,temporário retirado da cena,officialExterior2026,cadastro,
+E-26,Sanitários,RESTROOM,temporário retirado da cena,officialExterior2026,cadastro,
+RES-A9,Reservatórios — Portão 9,SERVICE,modelo especializado,SoyGateInfrastructure,A03 · implantação,sitio-RES-A9
+PISTA-CAMPEIRA,Pista Campeira,LIVESTOCK_AREA,modelo especializado,StrategicLandmarks,A03 · implantação,sitio-PISTA-CAMPEIRA
+PAVILHAO-09,Pavilhão 09,PAVILION,modelo especializado,StrategicLandmarks,A03 · implantação,sitio-PAVILHAO-09
+AREA-MOTORHOME,Área para Motor Home / Trailer para Expositores,PARKING,área de implantação,CommercialMapCanvas,A03 · implantação,sitio-AREA-MOTORHOME
+TEST-DRIVE,Área de estacionamento de veículos test drive,PARKING,área de implantação,CommercialMapCanvas,F14–15 · sede vizinha,costeiros
+EST-EXP-VIS,Estacionamento de expositores e visitantes,PARKING,área de implantação,CommercialMapCanvas,A03 · implantação,sitio-EST-EXP-VIS
+EST-VIS,Estacionamento de visitantes,PARKING,área de implantação,CommercialMapCanvas,A03 · implantação,sitio-EST-VIS
+PORTICO-NACOES,Pórtico das Nações,LANDMARK,modelo especializado,StrategicLandmarks,A03 · implantação,sitio-PORTICO-NACOES
+ESPACO-ETNIA-RUSSA,Espaço destinado à Etnia Russa,ATTRACTION,espaço reservado,CommercialMapCanvas,A03 · implantação,sitio-ESPACO-ETNIA-RUSSA
+ESPACO-ETNIA-ARABE,Espaço destinado à Etnia Árabe,ATTRACTION,espaço reservado,CommercialMapCanvas,A03 · implantação,sitio-ESPACO-ETNIA-ARABE
+ESPACO-ETNIA-PORTUGUESA,Espaço destinado à Etnia Portuguesa,ATTRACTION,espaço reservado,CommercialMapCanvas,A03 · implantação,sitio-ESPACO-ETNIA-PORTUGUESA

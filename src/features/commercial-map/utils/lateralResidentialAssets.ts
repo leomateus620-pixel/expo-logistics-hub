@@ -1,5 +1,9 @@
+import { installWallFinish, setPavingCoordinates } from './residentialFrontageFinish';
+import { installRecessedGlass } from './recessedGlass';
+import {createArchitecturalPane, createPlantingGeometry} from './architecturalDetails';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { LATERAL_DISTRICT_METERS_TO_WORLD } from '../data/lateralResidentialDistrict';
 import type { ResidentialBatchKind, ResidentialSurface } from './lateralResidentialGeometry';
 
 /** Unit meshes shared by every property; all upward surfaces use +Y winding. */
@@ -11,9 +15,84 @@ export function createResidentialRoof(hip: boolean) {
   const geometry = new THREE.BufferGeometry();
   const points = faces.flatMap((face) => face.flatMap((index) => vertices[index]));
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
-  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(faces.flatMap((face) => face.flatMap((index) => [vertices[index][0] + .5, vertices[index][2] + .5])), 2));
+  // Split UVs at the hips. End triangles run along Z, including the vertical
+  // gables, and the four inclined planes use distance from the ridge.
+  const uvs = faces.flatMap((face, index) => face.flatMap(vertex => {
+    const [x, y, z] = vertices[vertex];
+    return [(index === 2 || index === 5 ? z : x) + .5, 1 - y];
+  }));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geometry.setAttribute('hipped', new THREE.Uint8BufferAttribute(new Uint8Array(points.length / 3).fill(Number(hip)), 1));
   geometry.computeVertexNormals();
   return geometry;
+}
+
+// One program for both roof batches. UV.x follows the eave. UV.y includes
+// the rise, so the pitch does not compress the tile course. The Ultra atlas
+// wraps this same hook and adds the fine normal and roughness response.
+function installRoofFinish(material: THREE.MeshStandardMaterial) {
+  material.customProgramCacheKey = () => 'district-roof-metres-v3';
+  material.onBeforeCompile = shader => {
+    const varyings = 'varying vec3 roofFace; varying vec2 gablePoint; varying vec2 toHip;\n';
+    shader.vertexShader = 'attribute float hipped;\n' + varyings + shader.vertexShader.replace('#include <uv_vertex>', `
+      #include <uv_vertex>
+      {
+      vec3 roofExtent = vec3(1.);
+      #ifdef USE_INSTANCING
+        roofExtent = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz),
+                      length(instanceMatrix[2].xyz)) / ${LATERAL_DISTRICT_METERS_TO_WORLD};
+      #endif
+      bool endFace = abs(normal.x) > .5;
+      bool gable = abs(normal.y) < .001;
+      float run = endFace ? (gable ? 0. : .26 * roofExtent.x) : roofExtent.z * .5;
+      vec2 extent = vec2(endFace ? roofExtent.z : roofExtent.x, length(vec2(run, roofExtent.y)));
+      vec2 metres = uv * extent;
+      // Distance in the plane to each hip, positive inside the slope.
+      // Interpolate both signed distances, then choose the near edge in the fragment.
+      float taper = endFace ? .5 : .26;
+      float halfSpan = (.5 - taper * (1.-uv.y)) * extent.x;
+      float u = (uv.x-.5) * extent.x;
+      toHip = hipped > .5 ? (halfSpan + vec2(u,-u)) *
+        (extent.y / length(vec2(taper*extent.x,extent.y))) : vec2(100.);
+      roofFace = vec3(metres, gable ? 1. : 0.);
+      gablePoint = vec2((uv.x-.5)*roofExtent.z, (1.-uv.y)*roofExtent.y);
+      }
+    `);
+    shader.fragmentShader = varyings + shader.fragmentShader.replace('#include <color_fragment>', `
+      #include <color_fragment>
+      // Nominal 25 cm pan and 34 cm exposure. Derivatives precede fract.
+      {
+      vec2 course = roofFace.xy / vec2(.25,.34);
+      vec2 footprint = fwidth(course);
+      vec2 weight = 1. - smoothstep(vec2(.16),vec2(.58),footprint);
+      vec2 p = fract(course);
+      float lap = (1.-smoothstep(.015,.095+footprint.y,p.y))*weight.y;
+      float roll = cos(p.x * 6.2831853);
+      float groove = 1.-smoothstep(.02,.085+footprint.x,min(p.x,1.-p.x));
+      // The curved ridge cap covers the ends of both tile courses. Fade
+      // the entire 22 cm cap before it becomes a line of aliased pixels.
+      float ridge = min(roofFace.y,min(toHip.x,toHip.y));
+      float aa = fwidth(ridge);
+      float visible = 1.-smoothstep(.038,.146,aa);
+      float cover = (1.-smoothstep(.096,.112+aa,ridge))*visible;
+      float lip = (1.-smoothstep(.003,.023+aa,abs(ridge-.117)))*visible;
+      float curved = 1.13 - .23*smoothstep(.012,.112,ridge);
+      float tiles = 1.-.26*lap + weight.x*(.086*roll-.23*groove);
+      diffuseColor.rgb *= mix(tiles,curved,cover) - .21*lip;
+      // A plastered end wall does not inherit the rows of the adjacent slope.
+      vec2 edge = fwidth(gablePoint);
+      if (roofFace.z > .5) {
+        diffuseColor.rgb = vec3(.64,.595,.48) * (.86+.14*smoothstep(0.,.22,roofFace.y));
+        // Small slatted vent at the base of sufficiently tall end walls.
+        vec2 d = abs(gablePoint-vec2(0.,.34));
+        vec2 vent = 1.-smoothstep(vec2(.34,.126),vec2(.36,.146)+edge,d);
+        float slats = cos(gablePoint.y * 125.664) * (1.-smoothstep(.009,.029,edge.y));
+        float mask = vent.x * vent.y * smoothstep(.65,.8,roofFace.y+gablePoint.y);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.13,.062,.031) * (1.+.4*slats),mask);
+      }
+      }
+    `);
+  };
 }
 
 function poolGeometry(rounded: boolean, kidney: boolean) {
@@ -52,13 +131,15 @@ export function createResidentialPalm(detailed: boolean) {
       const radius = length * u;
       const width = Math.sin(Math.PI * u) * (detailed ? .037 : .063) * side;
       return [Math.cos(angle) * radius - Math.sin(angle) * width,
-        .17 + Math.sin(u * Math.PI * .94) * (.2 + leaf % 3 * .025) - u * u * .31,
+        .17 * Math.min(1, 5 * u) + Math.sin(u * Math.PI * .94) * (.2 + leaf % 3 * .025) - u * u * .31,
         Math.sin(angle) * radius + Math.cos(angle) * width];
     };
     for (let n = 0; n < segments; n++) {
       const u = n / segments, v = (n + 1) / segments;
-      triangle(point(u, -1), point(v, -1), point(v, 1));
-      triangle(point(u, -1), point(v, 1), point(u, 1));
+      // Both sides coincide at the stem and at the tip. Keep one
+      // triangle at each end instead of submitting degenerate pairs.
+      if (n + 1 < segments) triangle(point(u, -1), point(v, -1), point(v, 1));
+      if (n > 0) triangle(point(u, -1), point(v, 1), point(u, 1));
       if (detailed && n > 0) {
         for (const side of [-1, 1]) {
           const center = point(u);
@@ -75,25 +156,13 @@ export function createResidentialPalm(detailed: boolean) {
   return geometry;
 }
 
-function crownGeometry() {
-  const parts = [[0, .02, 0, .38], [-.21, -.03, .03, .27], [.2, -.05, -.09, .29], [.03, .18, .09, .27]]
-    .map(([x, y, z, radius]) => {
-      const geometry = new THREE.IcosahedronGeometry(radius, 1);
-      geometry.translate(x, y, z);
-      return geometry;
-    });
-  const merged = mergeGeometries(parts)!;
-  parts.forEach((geometry) => geometry?.dispose());
-  return merged;
-}
-
 export function createResidentialSharedAssets(vegetationEnabled = true) {
   const box = new THREE.BoxGeometry(1, 1, 1);
   const plane = new THREE.PlaneGeometry(1, 1); plane.rotateX(-Math.PI / 2);
   const geometries: Record<ResidentialBatchKind, THREE.BufferGeometry | null> = {
     masonry: box, hipRoof: createResidentialRoof(true), gableRoof: createResidentialRoof(false), flatRoof: box,
-    trunk: new THREE.CylinderGeometry(.5, .6, 1, 7), canopy: vegetationEnabled ? crownGeometry() : null, palm: vegetationEnabled ? createResidentialPalm(true) : null,
-    detail: box, glass: box, solar: box, poolRect: poolGeometry(false, false),
+    trunk: new THREE.CylinderGeometry(.5, .6, 1, 7), canopy: vegetationEnabled ? createPlantingGeometry('crown') : null, palm: vegetationEnabled ? createResidentialPalm(true) : null,
+    detail: box, glass: createArchitecturalPane(), solar: box, poolRect: poolGeometry(false, false),
     poolRounded: poolGeometry(true, false), poolKidney: poolGeometry(false, true), lamp: box, lightPool: plane,
   };
   const farPalm = vegetationEnabled ? createResidentialPalm(false) : null;
@@ -109,16 +178,27 @@ export function createResidentialSharedAssets(vegetationEnabled = true) {
       };
       material.customProgramCacheKey = () => 'district-pool-water-v1';
     }
-    if (kind === 'solar' || kind === 'hipRoof' || kind === 'gableRoof') {
-      material.onBeforeCompile = (shader) => {
+    if (kind === 'hipRoof' || kind === 'gableRoof') installRoofFinish(material);
+    if (kind === 'masonry') installWallFinish(material);
+    if (kind === 'canopy') material.vertexColors = true;
+    if (kind === 'glass') {
+      installRecessedGlass(material);
+      material.vertexColors = true;
+      material.roughness = .19;
+      material.metalness = .16;
+      material.envMapIntensity = 1.28;
+    }
+    if (kind === 'solar') {
+      material.onBeforeCompile = shader => {
         shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-          vec2 grid = fract(vUv * vec2(${kind === 'solar' ? '8.0, 12.0' : '24.0, 18.0'}));
-          float aa = max(fwidth(grid.x), fwidth(grid.y));
-          float seam = smoothstep(0.025, 0.075 + aa, min(grid.x, grid.y));
-          diffuseColor.rgb *= mix(${kind === 'solar' ? '1.3, 0.85' : '0.80, 1.0'}, seam);`);
+          vec2 cell = vUv * vec2(8., 12.);
+          vec2 grid = fract(cell);
+          float aa = max(fwidth(cell.x), fwidth(cell.y));
+          float seam = smoothstep(.025, .075 + aa, min(grid.x, grid.y));
+          diffuseColor.rgb *= mix(mix(1.3, .85, seam), .89, smoothstep(.12,.6,aa));`);
       };
       material.defines = { USE_UV: '' };
-      material.customProgramCacheKey = () => `district-surface-${kind}-v1`;
+      material.customProgramCacheKey = () => 'district-surface-solar-v2';
     }
     return [kind, material];
   })) as Record<ResidentialBatchKind, THREE.Material>;
@@ -140,6 +220,7 @@ export function createResidentialGround(surfaces: readonly ResidentialSurface[])
     const shape = new THREE.Shape(surface.polygon.map(([x, z]) => new THREE.Vector2(x, -z)));
     const geometry = new THREE.ShapeGeometry(shape); geometry.rotateX(-Math.PI / 2);
     geometry.translate(0, surface.elevation, 0);
+    setPavingCoordinates(geometry, surface);
     const color = new THREE.Color(surface.color);
     const colors = new Float32Array(geometry.attributes.position.count * 3);
     for (let i = 0; i < colors.length; i += 3) { colors[i] = color.r; colors[i + 1] = color.g; colors[i + 2] = color.b; }

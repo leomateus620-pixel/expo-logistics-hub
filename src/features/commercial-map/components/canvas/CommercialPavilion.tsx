@@ -15,6 +15,7 @@ import { CommercialPavilionModuleLayer } from './CommercialPavilionModuleLayer';
 import type { CommercialPavilionModuleVisualState } from '../../utils/pavilionModuleCommercial';
 import { resolvePavilionArchitecture2026 } from '../../data/pavilionArchitecture2026';
 import { PhotoReferencedPavilion } from './pavilions/PhotoReferencedPavilion';
+import { pavilionEntranceSlab, pavilionEntranceTrim, pavilionPlanSign } from '../../utils/pavilionEntranceTrim';
 import { pavilionArchitectureSignPose } from '../../utils/pavilionArchitectureLayout';
 
 const NO_RAYCAST = () => undefined;
@@ -519,17 +520,21 @@ function rearWallSegments(
 }
 
 function PavilionShell({
+  entranceTrim,
   layout,
   materials,
   showDetail,
   cutaway,
 }: {
+  entranceTrim: ReturnType<typeof pavilionEntranceTrim> | null;
   layout: CommercialPavilionLayout;
   materials: CommercialPavilionMaterials;
   showDetail: boolean;
   cutaway: boolean;
 }) {
   const { slab, shell, facade, structure } = layout.exterior;
+  const floor = useMemo(() => entranceTrim ? pavilionEntranceSlab(layout) : null, [layout, entranceTrim]);
+  useEffect(() => () => floor?.dispose(), [floor]);
   const wallThickness = Math.max(0.08, structure.columnSize * 0.64);
   const envelope = useMemo<InstanceTransform[]>(() => {
     if (!cutaway) {
@@ -613,6 +618,8 @@ function PavilionShell({
     facade.rearEntrances,
     facade.rightEntrances,
   ]);
+  const doorPanels = useMemo(() => entranceTrim && showDetail
+    ? doors.concat(entranceTrim.metal) : doors, [doors, entranceTrim, showDetail]);
   const frontColumns = useMemo<InstanceTransform[]>(() => {
     if (cutaway) return [];
     const columns = [
@@ -620,11 +627,12 @@ function PavilionShell({
       ...facade.dividerXs,
       shell.width / 2 - structure.columnSize / 2,
     ];
-    return columns.map((x) => ({
+    const posts = columns.map<InstanceTransform>((x) => ({
       position: [x, structure.columnCenterY, facade.frontZ + 0.045],
       scale: [structure.columnSize, structure.columnHeight, structure.columnSize],
     }));
-  }, [cutaway, facade.dividerXs, facade.frontZ, shell.width, structure]);
+    return posts.concat(entranceTrim?.trim ?? []);
+  }, [cutaway, entranceTrim, facade.dividerXs, facade.frontZ, shell.width, structure]);
   const sideColumns = useMemo<InstanceTransform[]>(() => {
     if (!showDetail || cutaway) return [];
     const zValues = structure.columnZs.filter((_, index) => index > 0 && index < structure.columnZs.length - 1);
@@ -646,22 +654,11 @@ function PavilionShell({
     showDetail,
     structure,
   ]);
-  const canopies = useMemo<InstanceTransform[]>(() => cutaway ? [] : facade.entrances.map((entrance) => ({
-    position: [
-      entrance.centerX,
-      entrance.centerY + entrance.height / 2 + 0.08,
-      facade.frontZ + (layout.publicIdentifier === 'B1' ? 0.28 : 0.2),
-    ],
-    scale: [
-      entrance.width * (layout.publicIdentifier === 'B1' ? 1.22 : 1.08),
-      0.1,
-      layout.publicIdentifier === 'B1' ? 0.62 : 0.42,
-    ],
-  })), [cutaway, facade.frontZ, facade.entrances, layout.publicIdentifier]);
-
   return (
     <>
-      <mesh
+      {floor ? (
+        <mesh geometry={floor} material={materials.platform} raycast={NO_RAYCAST} receiveShadow castShadow dispose={null} />
+      ) : <mesh
         position={[0, slab.centerY, 0]}
         material={materials.platform}
         raycast={NO_RAYCAST}
@@ -669,12 +666,12 @@ function PavilionShell({
         castShadow
       >
         <boxGeometry args={[slab.width, slab.height, slab.depth]} />
-      </mesh>
+      </mesh>}
       <PavilionInstances material={materials.wall} items={envelope} castShadow receiveShadow />
-      <PavilionInstances material={materials.dark} items={doors} receiveShadow />
+      <PavilionInstances material={entranceTrim ? materials.metal : materials.dark} items={doorPanels} castShadow={Boolean(entranceTrim)} receiveShadow />
       <PavilionInstances material={materials.trim} items={frontColumns} castShadow receiveShadow />
       <PavilionInstances material={materials.trim} items={sideColumns} castShadow receiveShadow />
-      <PavilionInstances material={materials.accent} items={canopies} castShadow receiveShadow />
+      {entranceTrim && <PavilionInstances material={materials.accent} items={entranceTrim.canopies} castShadow receiveShadow />}
       {!cutaway && facade.centralMass && (
         <mesh
           position={[facade.centralMass.centerX, facade.centralMass.centerY, facade.centralMass.centerZ]}
@@ -701,7 +698,7 @@ function PavilionDetail({
   layout: CommercialPavilionLayout;
   materials: CommercialPavilionMaterials;
 }) {
-  const { facade, shell } = layout.exterior;
+  const { shell } = layout.exterior;
   const louvers = useMemo<InstanceTransform[]>(() => {
     const count = layout.publicIdentifier === 'B4' ? 7 : layout.publicIdentifier === 'B3' ? 8 : 5;
     return Array.from({ length: count }, (_, index) => ({
@@ -713,23 +710,7 @@ function PavilionDetail({
       scale: [Math.max(0.12, shell.width * 0.045), 0.04, 0.035] as Vector3Tuple,
     }));
   }, [layout.publicIdentifier, shell]);
-  const bollards = useMemo<InstanceTransform[]>(() => facade.entrances.flatMap((entrance) => ([
-    {
-      position: [entrance.centerX - entrance.width * 0.42, 0.2, facade.frontZ + 0.35] as Vector3Tuple,
-      scale: [0.07, 0.38, 0.07] as Vector3Tuple,
-    },
-    {
-      position: [entrance.centerX + entrance.width * 0.42, 0.2, facade.frontZ + 0.35] as Vector3Tuple,
-      scale: [0.07, 0.38, 0.07] as Vector3Tuple,
-    },
-  ])), [facade]);
-
-  return (
-    <>
-      <PavilionInstances material={materials.dark} items={louvers} />
-      <PavilionInstances material={materials.metal} items={bollards} castShadow />
-    </>
-  );
+  return <PavilionInstances material={materials.dark} items={louvers} />;
 }
 
 export const CommercialPavilion = memo(function CommercialPavilion({
@@ -775,7 +756,7 @@ export const CommercialPavilion = memo(function CommercialPavilion({
     materials.roof.map = textures.zinc;
     materials.roof.bumpMap = textures.zinc;
     materials.roof.bumpScale = 0.008;
-    // Weathered galvanised sheet: a touch more sheen so ridges catch the 24°
+    // Weathered galvanised sheet: a touch more sheen so ridges catch the oblique
     // key and roofs stop reading as flat paint. Colours are untouched.
     materials.roof.roughness = 0.58;
     materials.roof.metalness = 0.26;
@@ -794,21 +775,22 @@ export const CommercialPavilion = memo(function CommercialPavilion({
     };
   }, [architecture, materials, textures]);
 
+  const entranceTrim = useMemo(
+    () => layout && !architecture && !showFocusDetail ? pavilionEntranceTrim(layout) : null,
+    [layout, architecture, showFocusDetail],
+  );
   if (!definition || !layout) return null;
   const identityWidth = THREE.MathUtils.clamp(
     definition.pavilionNumber === 14 ? layout.width * 0.24 : layout.exterior.facade.entrances[0].width * 0.86,
     0.92,
     2.55,
   );
-  const identityX = definition.pavilionNumber === 13 ? -layout.width * 0.22 : 0;
-  const identityY = definition.pavilionNumber === 14
-    ? Math.min(layout.height * 0.72, layout.exterior.facade.centralMass?.height ?? layout.height * 0.72)
-    : Math.min(layout.exterior.roof.eaveY - 0.18, layout.height * 0.73);
   const architecturalSign = architecture ? pavilionArchitectureSignPose(layout) : null;
 
   return (
     <group position={[0, showFocusDetail ? 0 : exteriorLift, 0]} dispose={null}>
       {(!architecture || showFocusDetail) && <PavilionShell
+          entranceTrim={entranceTrim}
           layout={layout}
           materials={materials}
           showDetail={showDetail}
@@ -835,11 +817,7 @@ export const CommercialPavilion = memo(function CommercialPavilion({
           rotation={architecturalSign?.rotation}
           supportDepth={architecturalSign?.supportDepth}
           supportAnchorY={architecturalSign?.supportAnchorY}
-          position={architecturalSign?.position ?? [
-            identityX,
-            identityY,
-            layout.exterior.facade.frontZ + 0.125 + (layout.exterior.facade.centralMass?.depth ?? 0) * 0.48,
-          ]}
+          position={architecturalSign?.position ?? pavilionPlanSign(layout, identityWidth, entranceTrim?.top)}
         />
       )}
     </group>

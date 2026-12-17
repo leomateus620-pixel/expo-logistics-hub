@@ -1,0 +1,6 @@
+take,actualSun,elevation,azimuth,theoryM,rasterM,pixelM,pixels,directionErrorDeg,peakDeltaG,shadowSize
+base-dia,true,24,0,6.73811,6.73352,0.01486,3622,0,87,2048
+candidate-dia,true,50,34,2.5173,2.4902,0.01486,1678,0.00055,153,2048
+candidate-50-0,false,50,0,2.5173,2.51266,0.01486,1358,0,153,2048
+candidate-60-34,false,60,34,1.73205,1.71937,0.01486,1154,0.00338,162,2048
+candidate-50--146,false,50,-146,2.5173,2.50004,0.01486,1648,0.04642,153,2048

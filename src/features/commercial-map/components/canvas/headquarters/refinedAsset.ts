@@ -1,7 +1,5 @@
 import * as THREE from "three";
-import type { CommercialRainRuntime } from "../../../utils/rainRuntime";
 import type { createEntranceLight } from "./entranceLight";
-import { loadRefinedLighting } from "./refinedLighting";
 
 export const REFINED_HEADQUARTERS_URL = "/maps/headquarters-b12/refined.gltf";
 
@@ -12,9 +10,6 @@ const interiorNightFactor = 0.25 / 0.08;
 
 export interface RefinedHeadquartersAsset {
   root: THREE.Group;
-  lighting: "higgsfield-key" | "park";
-  applyVisitorKey?: (material: THREE.MeshStandardMaterial) => void;
-  placeLighting(world: THREE.Matrix4): void;
   applyTier(tier: number, showDetail: boolean): void;
   applyToneDown(value: number): void;
   applyNight(night: boolean): void;
@@ -34,7 +29,6 @@ async function fetchLocalResource(url: string, signal: AbortSignal) {
 
 export async function loadRefinedHeadquarters(
   signal: AbortSignal,
-  atmosphere: CommercialRainRuntime,
   entrance: ReturnType<typeof createEntranceLight>,
 ): Promise<RefinedHeadquartersAsset> {
   const base = new URL("./", new URL(REFINED_HEADQUARTERS_URL, window.location.href)).href;
@@ -60,20 +54,13 @@ export async function loadRefinedHeadquarters(
   const manager = new THREE.LoadingManager();
   manager.setURLModifier((url) => blobs.get(new URL(url, base).href) ?? url);
   let root: THREE.Group;
-  let lighting: Awaited<ReturnType<typeof loadRefinedLighting>> = null;
+  // The former fixed key had its own direction and depth map. Use the
+  // scene sun for the same shadow direction on both sides of this LOD.
   try {
-    const [gltf, key] = await Promise.allSettled([
-      new GLTFLoader(manager)
-        .setMeshoptDecoder(MeshoptDecoder)
-        .parseAsync(JSON.stringify(document), base),
-      loadRefinedLighting(base, signal, atmosphere),
-    ]);
-    lighting = key.status === "fulfilled" ? key.value : null;
-    if (gltf.status === "rejected") {
-      lighting?.dispose();
-      throw gltf.reason;
-    }
-    root = gltf.value.scene;
+    const gltf = await new GLTFLoader(manager)
+      .setMeshoptDecoder(MeshoptDecoder)
+      .parseAsync(JSON.stringify(document), base);
+    root = gltf.scene;
   } finally {
     for (const blob of blobs.values()) URL.revokeObjectURL(blob);
   }
@@ -113,7 +100,6 @@ export async function loadRefinedHeadquarters(
         if ((value as THREE.Texture | undefined)?.isTexture) textures.add(value as THREE.Texture);
       const standard = material as THREE.MeshStandardMaterial;
       if (standard.isMeshStandardMaterial) {
-        lighting?.apply(standard);
         entrance.apply(surface, standard);
         baseColors.set(standard, standard.color.clone());
         if (surface === "warmInterior")
@@ -125,7 +111,6 @@ export async function loadRefinedHeadquarters(
 
   const dispose = () => {
     root.removeFromParent();
-    lighting?.dispose();
     for (const mesh of meshes)
       if ((mesh as THREE.InstancedMesh).isInstancedMesh)
         (mesh as THREE.InstancedMesh).dispose();
@@ -148,11 +133,6 @@ export async function loadRefinedHeadquarters(
 
   return {
     root,
-    lighting: lighting ? "higgsfield-key" : "park",
-    applyVisitorKey: lighting
-      ? (material) => lighting.apply(material, 0.78)
-      : undefined,
-    placeLighting: (world) => lighting?.place(world),
     applyTier: (tier, showDetail) => {
       for (const mesh of meshes)
         mesh.visible = mesh.userData.detailTier <= tier &&

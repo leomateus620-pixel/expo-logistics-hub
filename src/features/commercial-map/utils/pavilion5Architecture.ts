@@ -27,8 +27,9 @@ export function pavilion5ExteriorSection(layout: CommercialPavilionLayout, heigh
     wallHalfX, wallHalfZ, eaveY, sheet, roofHalfX, roofHalfZ, soffitAt,
     ridgeY: soffitAt(0) + sheet,
     fascia: {
-      x: -shell.width * .073,
-      width: shell.width * .40,
+      // F05–06. The right edge falls just after the first louvre pair.
+      x: -shell.width * .047,
+      width: shell.width * .43,
       front: Math.min(layout.depth / 2, wallHalfZ + overhang * 1.12),
       rear: wallHalfZ - height * .19,
       bottom: height * .67,
@@ -104,10 +105,25 @@ export function createPavilion5ArchitectureLayout(
   const topZ = fascia.front, rearZ = fascia.rear;
   const fasciaDepth = topZ - rearZ;
   const fasciaZ = (topZ + rearZ) / 2;
-  box('cladding', [fascia.x, (fascia.top + fascia.bottom) / 2, fasciaZ],
-    [fascia.width, fascia.top - fascia.bottom, fasciaDepth]);
-  box('trim', [fascia.x, fascia.bottom + sheet * .22, fasciaZ],
-    [fascia.width, sheet * .45, fasciaDepth]);
+  // F04–06: folded sheet over the entry only. The return stops at
+  // the sloping roof instead of a solid block extending through the eave.
+  const gauge = sheet * .48;
+  const panelHeight = fascia.top - fascia.bottom;
+  box('cladding', [fascia.x, (fascia.top + fascia.bottom) / 2, topZ - gauge / 2],
+    [fascia.width, panelHeight, gauge]);
+  for (const side of [-1, 1]) {
+    const edge = fascia.x + side * (fascia.width - gauge) / 2;
+    const bottom = soffitAt(rearZ) + sheet;
+    box('cladding', [edge, (fascia.top + bottom) / 2, fasciaZ - gauge / 2],
+      [gauge, fascia.top - bottom, fasciaDepth - gauge]);
+    const depth = topZ - wallHalfZ - gauge;
+    box('cladding', [edge, (bottom + fascia.bottom) / 2, wallHalfZ + depth / 2],
+      [gauge, bottom - fascia.bottom, depth]);
+  }
+  box('trim', [fascia.x, fascia.bottom + gauge / 2, topZ - gauge * 1.55],
+    [fascia.width - 2 * gauge, gauge, gauge * 1.1]);
+  box('cladding', [fascia.x, fascia.top + gauge / 2, fasciaZ],
+    [fascia.width, gauge, fasciaDepth]);
 
   const front: Face = { axis: 'z', direction: 1, edge: wallHalfZ, span: shell.width };
   const right: Face = { axis: 'x', direction: 1, edge: wallHalfX, span: shell.depth };
@@ -121,7 +137,13 @@ export function createPavilion5ArchitectureLayout(
   });
   const facadeOpenings = [
     ...profile.gates.map(opening => gate(opening.x * shell.width, opening.width * shell.width, opening.height * wallHeight)),
-    ...[-.43, -.355, -.255, -.155, -.093, .117, .198, .303, .384, .455].map(ratio => window(ratio * shell.width, shell.width * .054)),
+    // F04–06. Paired louvres to the right, with a graphite pier between
+    // bays. A tree hides part of the left side. Keep those five openings.
+    ...[-.43, -.355, -.255, -.152, -.10].map(ratio => window(ratio * shell.width, shell.width * .04)),
+    ...[.10, .205, .31, .415].flatMap(ratio => [
+      window(ratio * shell.width, shell.width * .04),
+      window((ratio + .047) * shell.width, shell.width * .04),
+    ]),
   ];
   const sideDoor = gate(-shell.depth * .076, height * .26, wallHeight * .74);
   const rightOpenings = [
@@ -154,7 +176,7 @@ export function createPavilion5ArchitectureLayout(
       for (const x of [x0, x1]) faceBox(face, 'metal', x, opening.y, -.002, stile, opening.height + stile, sheet);
       for (const y of [y0, y1]) faceBox(face, 'metal', opening.x, y, -.002, opening.width, stile, sheet);
       if (isWindow) {
-        const slats = detail ? 4 : 2;
+        const slats = detail ? 6 : 3;
         for (const x of [-.34, .34]) faceBox(face, 'metal', opening.x + opening.width * x, opening.y, -.004, stile * .78, opening.height, sheet * .78);
         for (let index = 0; index < slats; index++) faceBox(face, 'metal', opening.x,
           y0 + opening.height * (index + .5) / slats, -.009, opening.width * .66, opening.height * .73 / slats, sheet * .62, .32);
@@ -173,7 +195,7 @@ export function createPavilion5ArchitectureLayout(
       faceBox(face, 'trim', u, (masonryFoot + eaveY) / 2, pier * .31, pier, wallHeight, pier * .98);
     }
   };
-  elevation(front, facadeOpenings, [-.485, -.304, -.201, -.064, .066, .243, .344, .492]);
+  elevation(front, facadeOpenings, [-.485, -.304, -.201, -.066, .066, .176, .281, .386, .491]);
   elevation(right, rightOpenings, [-.48, -.218, .024, .247, .48]);
   elevation(rear, [], [-.485, -.177, .177, .485]);
   elevation(left, [], [-.48, -.18, .18, .48]);

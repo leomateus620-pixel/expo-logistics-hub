@@ -1,3 +1,6 @@
+import { installRecessedGlass } from '../../utils/recessedGlass';
+import { createArchitecturalPane } from '../../utils/architecturalDetails';
+import { italianVeranda } from '../../utils/italianVeranda';
 import { usePublicScenePolicy } from './PublicScenePolicyContext';
 import { useParkAppearance } from '../../state/parkAppearance';
 import { COMMERCIAL_MAP_CANONICAL_CONTENT } from '../../utils/executionPolicy';
@@ -103,6 +106,7 @@ const NO_RAYCAST = () => undefined;
 const MAP_BACKGROUND_COLOR = new THREE.Color('#dfe8de');
 const SELECTION_COLOR = '#f7d56a';
 const UNIT_BOX = new THREE.BoxGeometry(1, 1, 1);
+const UNIT_PANE = createArchitecturalPane();
 const UNIT_CYLINDER = new THREE.CylinderGeometry(0.5, 0.5, 1, 10);
 const UNIT_CONE = new THREE.ConeGeometry(0.5, 1, 16);
 const UNIT_SHRUB = new THREE.IcosahedronGeometry(0.5, 1);
@@ -708,6 +712,13 @@ function useLandmarkMaterials(
       result.white.metalness = 0.1;
       result.metal.roughness = 0.42;
       result.metal.metalness = 0.48;
+    }
+    if (kind === 'fenasoja-restaurant' || kind === 'polish-pavilion'
+        || kind === 'german-pavilion' || kind === 'italian-pavilion') {
+      installRecessedGlass(result.glass);
+      result.glass.vertexColors = true;
+      result.glass.roughness = 0.23;
+      result.glass.envMapIntensity = 1.28;
     }
     if (kind === 'fenasoja-restaurant') {
       // Painted masonry walls, ribbed grey sheet roof and a smooth concrete plinth.
@@ -1689,7 +1700,7 @@ function GermanPavilion({
       ]} />
       <mesh geometry={UNIT_BOX} material={materials.accent} position={[0, 0.15, frontZ + porchDepth * 0.52]} scale={[width * 0.94, 0.12, porchDepth]} receiveShadow raycast={NO_RAYCAST} dispose={null} />
       <mesh geometry={UNIT_BOX} material={materials.roof} position={[0, wallHeight * 0.69, frontZ + porchDepth * 0.43]} rotation={[0.12, 0, 0]} scale={[width * 0.97, 0.07, porchDepth * 1.12]} castShadow raycast={NO_RAYCAST} dispose={null} />
-      <ScaledInstances material={materials.glass} items={windows} />
+      <ScaledInstances geometry={UNIT_PANE} receiveShadow material={materials.glass} items={windows} />
       <ScaledInstances material={materials.trim} items={frames} />
       <ScaledInstances material={materials.trim} items={porchColumns} />
       {showDetail && (
@@ -1809,7 +1820,7 @@ function PolishPavilion({
         { position: [-bodyWidth * 0.25, foundationHeight + wallHeight + roofRise * 0.52 + 0.08, 0], scale: [roofLength, 0.09, bodyDepth + depth * 0.13], rotation: [0, 0, roofPitch] },
         { position: [bodyWidth * 0.25, foundationHeight + wallHeight + roofRise * 0.52 + 0.08, 0], scale: [roofLength, 0.09, bodyDepth + depth * 0.13], rotation: [0, 0, -roofPitch] },
       ]} />
-      <ScaledInstances material={materials.glass} items={windows} />
+      <ScaledInstances geometry={UNIT_PANE} receiveShadow material={materials.glass} items={windows} />
       <ScaledInstances material={SHARED_POLISH_RED_MATERIAL} items={shutters} />
       <mesh geometry={UNIT_BOX} material={materials.dark} position={[0, foundationHeight + wallHeight * 0.42, frontZ + porchDepth * 0.72]} scale={[porchWidth * 0.2, wallHeight * 0.62, 0.045]} raycast={NO_RAYCAST} dispose={null} />
       <mesh geometry={UNIT_BOX} material={materials.accent} position={[0, foundationHeight + 0.045, frontZ + porchDepth * 0.55]} scale={[porchWidth * 1.15, 0.09, porchDepth]} receiveShadow raycast={NO_RAYCAST} dispose={null} />
@@ -1895,14 +1906,7 @@ function ItalianPavilion({
     position: [ratio * bodyWidth, stoneHeight + upperHeight * 0.52 + 0.08, frontZ + 0.04] as Vector3Tuple,
     scale: [bodyWidth * 0.14, upperHeight * 0.48, 0.034] as Vector3Tuple,
   }));
-  const verandaColumns = [0.04, 0.22, 0.4].map((ratio) => ({
-    position: [ratio * bodyWidth, stoneHeight + upperHeight * 0.48 + 0.08, frontZ + verandaDepth * 0.72] as Vector3Tuple,
-    scale: [0.045, upperHeight * 0.96, 0.045] as Vector3Tuple,
-  }));
-  const stairItems = Array.from({ length: 6 }, (_, index) => ({
-    position: [bodyWidth * 0.34, 0.045 + index * stoneHeight * 0.12, frontZ + verandaDepth * (1.12 - index * 0.105)] as Vector3Tuple,
-    scale: [bodyWidth * 0.27, 0.075, verandaDepth * (0.44 + index * 0.08)] as Vector3Tuple,
-  }));
+  const veranda = italianVeranda(bodyWidth, frontZ, verandaDepth, stoneHeight, upperHeight);
 
   useEffect(() => () => {
     mainRoof.dispose();
@@ -1918,22 +1922,14 @@ function ItalianPavilion({
       <mesh geometry={UNIT_BOX} material={materials.wall} position={[-bodyWidth * 0.27, stoneHeight + upperHeight + roofRise * 0.27, -depth * 0.05]} scale={[width * 0.34, roofRise * 0.35, depth * 0.2]} castShadow raycast={NO_RAYCAST} dispose={null} />
       <mesh geometry={upperRoof} material={materials.roof} position={[-bodyWidth * 0.27, stoneHeight + upperHeight + roofRise * 0.44, -depth * 0.05]} castShadow raycast={NO_RAYCAST} />
       <ScaledInstances material={materials.dark} items={lowerOpenings} />
-      <ScaledInstances material={materials.glass} items={upperWindows} />
-      <mesh geometry={UNIT_BOX} material={materials.trim} position={[bodyWidth * 0.22, stoneHeight + 0.06, frontZ + verandaDepth * 0.55]} scale={[bodyWidth * 0.52, 0.075, verandaDepth * 1.05]} receiveShadow raycast={NO_RAYCAST} dispose={null} />
+      <ScaledInstances geometry={UNIT_PANE} receiveShadow material={materials.glass} items={upperWindows} />
       <mesh geometry={UNIT_BOX} material={materials.roof} position={[bodyWidth * 0.22, stoneHeight + upperHeight + 0.075, frontZ + verandaDepth * 0.5]} rotation={[0.1, 0, 0]} scale={[bodyWidth * 0.56, 0.065, verandaDepth * 1.18]} castShadow raycast={NO_RAYCAST} dispose={null} />
-      <ScaledInstances material={materials.trim} items={verandaColumns} castShadow />
-      <ScaledInstances material={materials.platform} items={stairItems} receiveShadow />
+      <ScaledInstances material={materials.trim} items={[...veranda.boards, ...veranda.columns]} castShadow receiveShadow />
+      <ScaledInstances material={materials.platform} items={veranda.treads} receiveShadow />
 
       {showDetail && (
         <>
-          <ScaledInstances material={materials.trim} items={[
-            { position: [bodyWidth * 0.22, stoneHeight + upperHeight * 0.24 + 0.08, frontZ + verandaDepth * 0.82], scale: [bodyWidth * 0.47, 0.038, 0.035] },
-            ...[0.04, 0.1, 0.16, 0.28, 0.34, 0.4].map((ratio) => ({
-              position: [ratio * bodyWidth, stoneHeight + upperHeight * 0.17 + 0.08, frontZ + verandaDepth * 0.82] as Vector3Tuple,
-              scale: [0.023, upperHeight * 0.28, 0.03] as Vector3Tuple,
-            })),
-            { position: [bodyWidth * 0.43, stoneHeight * 0.52, frontZ + verandaDepth * 0.75], scale: [0.035, stoneHeight * 0.9, 0.035], rotation: [-0.62, 0, 0] },
-          ]} />
+          <ScaledInstances material={materials.trim} items={veranda.trim} receiveShadow />
           <mesh geometry={UNIT_BOX} material={materials.accent} position={[-width * 0.24, height * 0.1, depth * 0.47]} scale={[width * 0.4, height * 0.13, depth * 0.06]} receiveShadow raycast={NO_RAYCAST} dispose={null} />
           <SignagePanel title="ETNIA ITALIANA" position={[-width * 0.24, height * 0.105, depth * 0.502]} size={[width * 0.34, height * 0.06]} background="#345c3d" />
           <ScaledInstances geometry={UNIT_CYLINDER} material={materials.metal} items={[-0.08, 0.07, 0.22].map((ratio) => ({
@@ -2320,13 +2316,13 @@ function FenasojaRestaurant({
         dispose={null}
       />
       <mesh geometry={UNIT_BOX} material={materials.dark} position={[0, canopyFrontHeight - 0.012, canopyFrontZ + 0.006]} scale={[canopyWidth + 0.01, 0.058, 0.026]} castShadow raycast={NO_RAYCAST} dispose={null} />
-      <ScaledInstances material={materials.white} items={pillarItems} castShadow />
+      <ScaledInstances material={materials.white} items={pillarItems} castShadow receiveShadow />
       <ScaledInstances material={materials.dark} items={pillarBaseItems} />
 
       {/* Glazed storefronts, framed transoms and a recessed C3 screen. */}
       <ScaledInstances material={materials.platform} items={stepItems} receiveShadow />
       <ScaledInstances material={materials.dark} items={windowFrameItems} />
-      <ScaledInstances material={materials.glass} items={windowItems} />
+      <ScaledInstances geometry={UNIT_PANE} receiveShadow material={materials.glass} items={windowItems} />
       <ScaledInstances material={materials.metal} items={glazingBars} />
       <ScaledInstances material={materials.accent} items={lattice} />
       {pizzaEntry && (

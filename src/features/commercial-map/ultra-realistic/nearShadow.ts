@@ -9,9 +9,16 @@ import { accessShape } from './garden';
 // Three r170. Substitute just the direct sun's visibility before BRDF evaluation.
 // The base shadow still owns every other light, the rest of the park and every
 // unmodified material. A multiplicative second shadow would double-darken edges.
+// getShadow runs the park's full PCF kernel. Inside the fully resolved
+// local patch all of those taps used to be mixed away. Keep a separate
+// scope per light because Three unrolls the loop before compiling GLSL.
 export const sunLighting = ShaderChunk.lights_fragment_begin.replace(
-  /getShadow\( directionalShadowMap\[ i \][^;]+?\)/,
-  'sunVisibility($&,finishPosition,directLight.direction)',
+  /directLight\.color \*= \( directLight\.visible && receiveShadow \) \? (getShadow\( directionalShadowMap\[ i \][^;]+?\)) : 1\.0;/,
+  `if (directLight.visible && receiveShadow) {
+    vec2 localSun = sunVisibility(finishPosition,directLight.direction);
+    if (localSun.x >= 1.) directLight.color *= localSun.y;
+    else directLight.color *= mix($1,localSun.y,localSun.x);
+  }`,
 );
 
 export const sunVisibility = /* glsl */`
@@ -19,15 +26,15 @@ uniform highp sampler2DShadow localDepth;
 uniform mat4 toSun;
 uniform float localWeight;
 uniform float shadowPixel;
-float sunVisibility(float broad,vec3 pos,vec3 light) {
+vec2 sunVisibility(vec3 pos,vec3 light) {
+  if (localWeight<=0.) return vec2(0.);
   // Use the actual receiver plane, before tile/paint normals. A filter tap
   // one texel uphill compares against a different depth even on a plain wall.
   vec3 n = normalize(cross(dFdx(pos),dFdy(pos)));
-  if (localWeight<=0.) return broad;
   vec3 p = (toSun * vec4(pos,1.)).xyz*.5+.5;
   vec2 edge = abs(p.xy-.5);
   float weight = localWeight*(1.-smoothstep(.32,.493,max(edge.x,edge.y)));
-  if (weight<=0. || p.z<=0. || p.z>=1.) return broad;
+  if (weight<=0. || p.z<=0. || p.z>=1.) return vec2(0.);
   float facing = max(.081,dot(n,light * mat3(viewMatrix)));
   // Camera width 15, depth 95.95. For the four bilinear footprints keep
   // one texel of slope bias, plus a small 4 mm contact tolerance.
@@ -40,7 +47,7 @@ float sunVisibility(float broad,vec3 pos,vec3 light) {
                    + texture(localDepth,vec3(p.xy-a,p.z-dot(a,dz)))
                    + texture(localDepth,vec3(p.xy+b,p.z+dot(b,dz)))
                    + texture(localDepth,vec3(p.xy-b,p.z-dot(b,dz)));
-  return mix(broad,visibility*.25,weight);
+  return vec2(weight,visibility*.25);
 }
 `;
 

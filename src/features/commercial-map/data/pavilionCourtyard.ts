@@ -1,3 +1,4 @@
+import { PAVILION_COURT_ELEVATION } from '../constants';
 import polygonClipping, { type MultiPolygon, type Ring } from 'polygon-clipping';
 import { OFFICIAL_EXTERIOR_ENTITIES } from './officialExterior2026';
 import { PARK_ACCESS_SPATIAL_PLAN, type ParkAccessPoint, type ParkAccessPolygon } from './parkAccessSpatialPlan';
@@ -113,7 +114,7 @@ export const PAVILION_COURTYARD = Object.freeze({
     [p14.maxX, (sidewalkEdgeZ + p14.minZ) / 2],
     [(mercosul.minX + mercosul.maxX) / 2, mercosul.maxZ]] as readonly ParkAccessPoint[],
   treePosition: courtyardCenter, rootOpening, rootRadius, trees,
-  hardscape, elevation: 0.068, roadElevation: 0.044, treeScale: trees[0].scale,
+  hardscape, elevation: PAVILION_COURT_ELEVATION, roadElevation: 0.044, treeScale: trees[0].scale,
   curbCenterlines: [
     // On the sidewalk side; building thresholds and junction mouths stay open.
     [[p1.minX, sidewalkEdgeZ - 0.0375], [cornerX, sidewalkEdgeZ - 0.0375]],

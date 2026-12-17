@@ -32,7 +32,7 @@ import { applyParkSurfaceDetail } from './parkSurfaceMaterial';
 import { isVegetationPilotEnabled, isVegetationPilotTree } from '../../utils/vegetationPilot';
 import { VegetationPilotTreeLayer } from './VegetationPilotTreeLayer';
 import { VegetationPilotGroundLayer } from './VegetationPilotGroundLayer';
-import { createInternalFoliageMaterial, createInternalLeafLobe, internalTreeCrownCastsShadow, isInternalParkVegetationPoint, INTERNAL_TREE_TRUNK_RADIUS_FACTOR } from '../../utils/internalTreeVisuals';
+import { createInternalFoliageMaterial, createInternalLeafLobe, createInternalTrunkGeometry, internalTreeCrownCastsShadow, isInternalParkVegetationPoint, INTERNAL_TREE_TRUNK_RADIUS_FACTOR } from '../../utils/internalTreeVisuals';
 import { createPilotBarkMaterial } from './vegetationPilotMaterial';
 import { commercialTreeWoodStructure } from '../../utils/commercialTreeWoodStructure';
 import { CommercialTreeSpecimens } from './CommercialTreeSpecimens';
@@ -626,7 +626,7 @@ function CommercialTreeInstances({
     contactPatches: Math.min(trees.length, lodRenderedCountsRef.current.contactPatches),
   };
   const geometries = useMemo(() => ({
-    trunk: new THREE.CylinderGeometry(
+    trunk: internalPark ? createInternalTrunkGeometry(effectiveReducedGraphics ? 6 : 8) : new THREE.CylinderGeometry(
       perimeterFoliage ? 0.12 : 0.62,
       1,
       1,
