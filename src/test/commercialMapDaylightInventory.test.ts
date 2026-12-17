@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { buildExteriorArchitectureScene } from "@/features/commercial-map/utils/exteriorArchitectureScene";
-import { MeshStandardMaterial, ShaderLib, type WebGLRenderer } from "three";
+import {
+  CylinderGeometry,
+  MeshStandardMaterial,
+  ShaderLib,
+  Vector3,
+  type WebGLRenderer,
+} from "three";
+import { createInternalTrunkGeometry } from "@/features/commercial-map/utils/internalTreeVisuals";
 import { arenaSurface } from "@/features/commercial-map/components/canvas/arenaSurface";
 import {
   exposedWalls,
@@ -100,4 +107,58 @@ describe("arena finishes", () => {
     }
     expect(keys.size).toBe(1);
   });
+});
+
+describe("internal trees beside the Arvoredo walk", () => {
+  it.each([6, 8] as const)(
+    "keeps the planting envelope, junctions, cap and triangle count with %i sides",
+    (sides) => {
+      const source = new CylinderGeometry(0.62, 1, 1, sides, 2);
+      const tree = createInternalTrunkGeometry(sides);
+      try {
+        expect(tree.index?.count).toBe(source.index?.count);
+        const points = tree.getAttribute("position"),
+          normals = tree.getAttribute("normal");
+        expect(points.count).toBe(source.getAttribute("position").count);
+        const foot = new Set<number>();
+        const ring = new Set<string>();
+        const cap = new Set<string>();
+        for (let i = 0; i < points.count; i++) {
+          const point = new Vector3().fromBufferAttribute(points, i);
+          const radius = Math.hypot(point.x, point.z);
+          expect(radius).toBeLessThanOrEqual(1.000001);
+          expect(point.y).toBeGreaterThanOrEqual(-0.5);
+          expect(
+            new Vector3().fromBufferAttribute(normals, i).length(),
+          ).toBeCloseTo(1, 5);
+          if (point.y === 0.5)
+            expect(point.toArray()).toEqual(
+              new Vector3()
+                .fromBufferAttribute(source.getAttribute("position"), i)
+                .toArray(),
+            );
+          if (radius > 0 && point.y === -0.5) {
+            foot.add(Math.round(radius * 100));
+            (normals.getY(i) === -1 ? cap : ring).add(
+              [point.x, point.z].map((n) => Math.round(n * 1000)).join("/"),
+            );
+          }
+        }
+        expect(foot).toEqual(new Set([79, 100]));
+        expect(ring.size).toEqual(sides);
+        expect(cap).toEqual(ring);
+        for (let row = 0; row < 3; row++) {
+          const first = row * (sides + 1);
+          expect(
+            new Vector3().fromBufferAttribute(normals, first).toArray(),
+          ).toEqual(
+            new Vector3().fromBufferAttribute(normals, first + sides).toArray(),
+          );
+        }
+      } finally {
+        source.dispose();
+        tree.dispose();
+      }
+    },
+  );
 });

@@ -4,6 +4,7 @@ import {
 } from 'three';
 import { pavilionColorScale, PAVILION_SURFACE_TILE_SIZE } from '../components/canvas/pavilions/PavilionArchitectureMaterials';
 import { PARK_SURFACE_PROGRAM_CACHE_KEY } from '../components/canvas/parkSurfaceMaterial';
+import { BARK_PROGRAM_CACHE_KEY } from '../components/canvas/vegetationPilotMaterial';
 import { duskRoof } from "../components/canvas/duskRoof";
 import { paintAtGrade } from './avenue';
 import { closeMouth } from './junction';
@@ -521,7 +522,7 @@ function finish(source: Material, kind: number | undefined, highway: boolean, te
   const pavilion = !!source.userData.pavilionMetricUV;
   const shared = kind !== undefined && material instanceof MeshStandardMaterial && !woodland && (
     key === Material.prototype.onBeforeCompile.toString() || key.endsWith('|' + PARK_SURFACE_PROGRAM_CACHE_KEY)
-    || key === 'pilot-bark-r170-v1' || pavilion
+    || key === BARK_PROGRAM_CACHE_KEY || pavilion
   );
   const projection = !pavilion ? 0 : key.endsWith('|roof') ? 2 : 1;
   if (shared) {

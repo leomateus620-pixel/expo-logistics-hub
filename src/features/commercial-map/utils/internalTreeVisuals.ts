@@ -49,6 +49,33 @@ export const isInternalParkVegetationPoint = (point: readonly [number, number]) 
 
 export const INTERNAL_TREE_TRUNK_RADIUS_FACTOR = 0.58;
 
+/** Reuse the two spans of the instanced stem. The existing planting radius
+ * bounds every root flare. Keep the crown attachment and the bottom cap. */
+export function createInternalTrunkGeometry(sides: 6 | 8) {
+  const geometry = new THREE.CylinderGeometry(.62, 1, 1, sides, 2);
+  const position = geometry.getAttribute('position');
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i), y = position.getY(i), z = position.getZ(i);
+    if (y > 0) continue;
+    const angle = Math.atan2(x, z);
+    // The same radial function also shapes the duplicated rim of the cap.
+    const fold = .5 + .5 * Math.cos(angle * (sides / 2));
+    const scale = y < 0 ? .79 + .21 * fold : (.74 + .055 * fold) / .81;
+    position.setXYZ(i, x * scale, y < 0 ? y : -.37, z * scale);
+  }
+  geometry.computeVertexNormals();
+  // CylinderGeometry duplicates the first vertex at u=1 in each side ring.
+  // Weld the shading there without smoothing the horizontal cut faces.
+  const normal = geometry.getAttribute('normal');
+  const seam = new THREE.Vector3(), end = new THREE.Vector3();
+  for (let row = 0; row < 3; row++) {
+    const first = row * (sides + 1), last = first + sides;
+    seam.fromBufferAttribute(normal, first).add(end.fromBufferAttribute(normal, last)).normalize();
+    for (const i of [first, last]) normal.setXYZ(i, seam.x, seam.y, seam.z);
+  }
+  return geometry;
+}
+
 /** Leaf sprays need diffuse daylight/night lighting, not a per-fragment metal
  * BRDF. Bark and all exterior/pilot materials retain their existing PBR path.
  */
