@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { uppercaseAgendaFields } from '@/lib/cronograma-uppercase';
 
 export type CronogramaRpcErrorCode =
   | 'CRONOGRAMA_NOT_FOUND'
@@ -217,6 +218,28 @@ export function createCronogramaRequestRegistry() {
   };
 }
 
+/** Texto livre da Agenda é gravado em maiúsculo; chaves, nomes de pessoas e comissões ficam como estão. */
+function uppercaseEventText(payload: CronogramaSaveEventPayload): CronogramaSaveEventPayload {
+  return uppercaseAgendaFields(payload, ['title', 'description', 'location', 'pending_reason', 'decision_needed']);
+}
+
+function uppercaseSubeventText<T extends { title: string; description?: string | null }>(payload: T): T {
+  return uppercaseAgendaFields(payload, ['title', 'description']);
+}
+
+function uppercaseSubeventPlanText(payload: CronogramaSaveSubeventPlanPayload): CronogramaSaveSubeventPlanPayload {
+  return {
+    ...payload,
+    subevents: payload.subevents.map((subevent) => {
+      const next = uppercaseSubeventText(subevent);
+      if (next.actions) next.actions = next.actions.map((item) => uppercaseAgendaFields(item, ['title', 'notes']));
+      if (next.provisions) next.provisions = next.provisions.map((item) => uppercaseAgendaFields(item, ['description', 'note']));
+      if (next.budget) next.budget = next.budget.map((item) => uppercaseAgendaFields(item, ['item', 'supplier']));
+      return next;
+    }),
+  };
+}
+
 const prepareEventRequest = createCronogramaRequestRegistry();
 const eventRequestsInFlight = new Map<string, { fingerprint: string; promise: Promise<unknown> }>();
 
@@ -224,7 +247,7 @@ export async function cronogramaSaveEvent(
   payload: CronogramaSaveEventPayload,
   expectedLockVersion?: number | null,
 ) {
-  const submission = prepareEventRequest(payload, expectedLockVersion);
+  const submission = prepareEventRequest(uppercaseEventText(payload), expectedLockVersion);
   const key = `${submission.org_id}:${submission.request_id}`;
   const fingerprint = JSON.stringify(canonicalValue({ submission, version: expectedLockVersion ?? null }));
   const inFlight = eventRequestsInFlight.get(key);
@@ -263,7 +286,7 @@ export async function cronogramaSaveSubevent(
   expectedLockVersion?: number | null,
 ) {
   const { data, error } = await supabase.rpc('cronograma_save_subevent', {
-    payload: { request_id: newRequestId(), ...payload } as never,
+    payload: { request_id: newRequestId(), ...uppercaseSubeventText(payload) } as never,
     expected_lock_version: expectedLockVersion ?? undefined,
   });
   if (error) throw normalize(error);
@@ -354,7 +377,7 @@ export interface CronogramaSaveSubeventPlanPayload {
 /** Persists an entire event plan (subevents + ações + providências + convidados) in one transaction. */
 export async function cronogramaSaveSubeventPlan(payload: CronogramaSaveSubeventPlanPayload) {
   const { data, error } = await supabase.rpc('cronograma_save_subevent_plan', {
-    payload: { request_id: newRequestId(), ...payload } as never,
+    payload: { request_id: newRequestId(), ...uppercaseSubeventPlanText(payload) } as never,
   });
   if (error) throw normalize(error);
   return data;

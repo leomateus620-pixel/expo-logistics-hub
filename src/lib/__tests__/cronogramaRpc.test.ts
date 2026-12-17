@@ -11,6 +11,7 @@ vi.mock('@/integrations/supabase/client', () => ({
 import {
   cronogramaSaveEvent,
   cronogramaSaveSubevent,
+  cronogramaSaveSubeventPlan,
   cronogramaDeleteSubevent,
   cronogramaReorderSubevents,
   CronogramaRpcError,
@@ -58,6 +59,50 @@ describe('cronograma-rpc wrappers', () => {
     expect(fn).toBe('cronograma_save_subevent');
     expect(args.expected_lock_version).toBe(3);
     expect(args.payload.parent_event_id).toBe('evt-1');
+  });
+
+  it('grava em maiúsculo o texto livre do evento, preservando links, chaves e nomes', async () => {
+    rpcMock.mockResolvedValue({ data: { id: '11111111-1111-4111-8111-111111111111', org_id: 'org-up', lock_version: 1 }, error: null });
+    await cronogramaSaveEvent({
+      org_id: 'org-up',
+      title: 'Reunião da comissão',
+      description: 'Pauta em https://Exemplo.com/Abc e contato Fulano@Fenasoja.com.br',
+      location: 'Casa Fenasoja',
+      status: 'planejado',
+      commission_slug: 'logistica',
+      responsible_name: 'Fabiano Soltis',
+    });
+    const payload = rpcMock.mock.calls[0][1].payload;
+    expect(payload.title).toBe('REUNIÃO DA COMISSÃO');
+    expect(payload.description).toBe('PAUTA EM https://Exemplo.com/Abc E CONTATO Fulano@Fenasoja.com.br');
+    expect(payload.location).toBe('CASA FENASOJA');
+    expect(payload.status).toBe('planejado');
+    expect(payload.commission_slug).toBe('logistica');
+    expect(payload.responsible_name).toBe('Fabiano Soltis');
+  });
+
+  it('grava em maiúsculo as atividades e seus itens de planejamento', async () => {
+    rpcMock.mockResolvedValue({ data: { id: 'sub-1' }, error: null });
+    await cronogramaSaveSubevent({ parent_event_id: 'evt-1', title: 'Abertura', description: 'observação' });
+    expect(rpcMock.mock.calls[0][1].payload).toMatchObject({ title: 'ABERTURA', description: 'OBSERVAÇÃO' });
+
+    rpcMock.mockResolvedValue({ data: true, error: null });
+    await cronogramaSaveSubeventPlan({
+      parent_event_id: 'evt-1',
+      subevents: [{
+        title: 'Jantar',
+        actions: [{ title: 'Montar mesas', notes: 'até 18h', responsible_name: 'Ana Lima' }],
+        provisions: [{ description: 'Som', note: 'testar' }],
+        budget: [{ item: 'Flores', supplier: 'Floricultura', amount: 10 }],
+        guests: [{ name: 'João Silva' }],
+      }],
+    });
+    const sub = rpcMock.mock.calls[1][1].payload.subevents[0];
+    expect(sub.title).toBe('JANTAR');
+    expect(sub.actions[0]).toMatchObject({ title: 'MONTAR MESAS', notes: 'ATÉ 18H', responsible_name: 'Ana Lima' });
+    expect(sub.provisions[0]).toMatchObject({ description: 'SOM', note: 'TESTAR' });
+    expect(sub.budget[0]).toMatchObject({ item: 'FLORES', supplier: 'FLORICULTURA', amount: 10 });
+    expect(sub.guests[0].name).toBe('João Silva');
   });
 
   it('cronogramaDeleteSubevent forwards id + version', async () => {
