@@ -8,6 +8,7 @@ import {
 import { PARK_ENVIRONMENT_FEATURES } from '../../data/parkEnvironment';
 import { disposeInstancedMesh } from '../../utils/instancedMeshDisposal';
 
+import { miranteStreetEdge } from '../../utils/miranteStreetEdge';
 import { arenaSurface } from './arenaSurface';
 
 const NO_RAYCAST = () => undefined;
@@ -146,54 +147,19 @@ export const MiranteComplexGrounds = memo(function MiranteComplexGrounds({
       MIRANTE_COMPLEX.lateralStructure.sourceBounds[3],
     ]);
     const topY = MIRANTE_COMPLEX.levels.sidewalk;
-    const roadY = MIRANTE_COMPLEX.levels.road;
     const landingY = MIRANTE_COMPLEX.levels.exporuralGround;
     const slabThickness = 0.03;
-    const curbHeight = Math.max(0.04, topY - roadY);
+    const edge = miranteStreetEdge(sidewalk, apronEast, slabThickness);
     const tactileX = sidewalk.minX + MIRANTE_COMPLEX.sidewalk.tactileOffsetFromRoad;
     const landingTactileWidth = MIRANTE_COMPLEX.sidewalk.tactileWidth;
 
     return {
       concrete: [
-        slab(sidewalk, topY, slabThickness),
-        slab(apronEast, topY, slabThickness),
+        ...edge.concrete,
         slab(mirantePad, topY, slabThickness),
         slab(lateralPad, topY, slabThickness),
       ],
-      curb: [
-        {
-          position: [
-            sidewalk.minX + MIRANTE_COMPLEX.sidewalk.curbPaintWidth / 2,
-            topY + 0.004,
-            sidewalk.centerZ,
-          ] as const,
-          scale: [
-            MIRANTE_COMPLEX.sidewalk.curbPaintWidth,
-            0.01,
-            sidewalk.depth,
-          ] as const,
-        },
-        {
-          position: [
-            sidewalk.minX + 0.012,
-            roadY + curbHeight / 2,
-            sidewalk.centerZ,
-          ] as const,
-          scale: [0.024, curbHeight, sidewalk.depth] as const,
-        },
-        {
-          position: [
-            apronEast.centerX,
-            topY + 0.004,
-            apronEast.maxZ - MIRANTE_COMPLEX.sidewalk.curbPaintWidth / 2,
-          ] as const,
-          scale: [
-            apronEast.width,
-            0.01,
-            MIRANTE_COMPLEX.sidewalk.curbPaintWidth,
-          ] as const,
-        },
-      ],
+      curb: edge.curb,
       tactile: [
         {
           position: [tactileX, topY + 0.007, sidewalk.centerZ] as const,

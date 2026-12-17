@@ -295,7 +295,6 @@ export function createArenaAccessLayout(
     );
   });
 
-  const roofCenterY = (roofEaveY + roofEaveY + roofRise) / 2;
   const roofSlopeLength = Math.hypot(roofHalfSpan, roofRise);
   const roofAngle = Math.atan2(roofRise, roofHalfSpan);
   const wallThickness = 0.09;
@@ -311,8 +310,16 @@ export function createArenaAccessLayout(
   const returnHeight = roofClearance + fasciaHeight * 2.28;
   const overhang = roofHalfSpan - width / 2;
   const streetDepth = roofDepth - returnDepth - (roofDepth - depth) / 2;
-  // Cap the open end of each slope between the two long edge strips.
-  const endRun = roofHalfSpan - .06;
+  // F17. Terminate the sheet *inside* the folded fascia on all three
+  // exposed edges. With the full envelope the corrugated edge would show
+  // through both the long faces and the top of the sloping end panels.
+  const wrap = .06;
+  const sheetRun = roofHalfSpan - wrap / 2;
+  const sheetInset = .029;
+  const sheetCenterY = roofEaveY + roofRise * (1 - sheetRun / (2 * roofHalfSpan));
+  // The diagonal ends of the panels have to be housed inside the wrap
+  // along their entire thickness, including the lower inside corner.
+  const endRun = roofHalfSpan - .039;
   const endY = roofEaveY + roofRise * (1 - endRun / (2 * roofHalfSpan)) - fasciaHeight / 2 + .03;
   const columnSize = 0.055;
   const columnHeight = roofEaveY - platformTopY + 0.02;
@@ -329,25 +336,25 @@ export function createArenaAccessLayout(
     },
     {
       id: 'arena-access:roof:west', role: 'ROOF',
-      position: [-roofHalfSpan / 2, roofCenterY, 0],
-      scale: [roofSlopeLength, roofThickness, roofDepth],
+      position: [-sheetRun / 2, sheetCenterY, wallSign * sheetInset / 2],
+      scale: [sheetRun / Math.cos(roofAngle), roofThickness, roofDepth - sheetInset],
       rotation: [0, 0, roofAngle],
     },
     {
       id: 'arena-access:roof:east', role: 'ROOF',
-      position: [roofHalfSpan / 2, roofCenterY, 0],
-      scale: [roofSlopeLength, roofThickness, roofDepth],
+      position: [sheetRun / 2, sheetCenterY, wallSign * sheetInset / 2],
+      scale: [sheetRun / Math.cos(roofAngle), roofThickness, roofDepth - sheetInset],
       rotation: [0, 0, -roofAngle],
     },
     {
       id: 'arena-access:fascia:road', role: 'FASCIA',
-      position: [-roofHalfSpan + 0.03, roofEaveY - fasciaHeight / 2 + 0.03, -wallSign * (roofDepth - streetDepth) / 2],
-      scale: [0.06, fasciaHeight, streetDepth],
+      position: [-roofHalfSpan + wrap / 2, roofEaveY - fasciaHeight / 2 + 0.03, -wallSign * (roofDepth - streetDepth) / 2],
+      scale: [wrap, fasciaHeight, streetDepth],
     },
     {
       id: 'arena-access:fascia:arena', role: 'FASCIA',
-      position: [roofHalfSpan - 0.03, roofEaveY - fasciaHeight / 2 + 0.03, 0],
-      scale: [0.06, fasciaHeight, roofDepth],
+      position: [roofHalfSpan - wrap / 2, roofEaveY - fasciaHeight / 2 + 0.03, 0],
+      scale: [wrap, fasciaHeight, roofDepth],
     },
     {
       id: `arena-access:side-wall:${sideWallEnd}`, role: 'SIDE_WALL',
@@ -361,7 +368,7 @@ export function createArenaAccessLayout(
     },
     ...[-1, 1].map((side): ArenaAccessBox => ({
       id: `arena-access:fascia:end:${side}`, role: 'FASCIA',
-      position: [side * endRun / 2, endY, -wallSign * (roofDepth / 2 - .029)],
+      position: [side * endRun / 2, endY, -wallSign * (roofDepth / 2 - sheetInset)],
       scale: [endRun / Math.cos(roofAngle), fasciaHeight, .05],
       rotation: [0, 0, -side * roofAngle],
     })),

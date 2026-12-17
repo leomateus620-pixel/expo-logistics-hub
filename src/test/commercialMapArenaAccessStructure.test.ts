@@ -14,7 +14,11 @@ import {
   ARENA_ACCESS_STRUCTURE_ID,
   createArenaAccessLayout,
 } from "@/features/commercial-map/utils/arenaAccessStructure";
-import { MIRANTE_COMPLEX } from "@/features/commercial-map/data/miranteComplexReconstruction";
+import {
+  MIRANTE_COMPLEX,
+  miranteComplexSourceBoundsToLocal,
+} from "@/features/commercial-map/data/miranteComplexReconstruction";
+import { miranteStreetEdge } from "@/features/commercial-map/utils/miranteStreetEdge";
 import { strategicLandmarkBounds } from "@/features/commercial-map/utils/landmarks";
 
 function officialEntity(publicIdentifier: string) {
@@ -171,10 +175,28 @@ describe("conexão coberta entre Mirante e escadaria da Arena", () => {
           model.roof.depth / 2 - 0.004,
           10,
         );
-        expect(edge.scale[0] * Math.cos(angle)).toBeCloseTo(
+        // Check the two actual corners of the bevel. Testing only the
+        // centre left a triangular gap at the junction with the long wrap.
+        const reach = edge.scale[0] * Math.cos(angle);
+        const bevel = (edge.scale[1] * Math.abs(Math.sin(angle))) / 2;
+        expect(reach - bevel).toBeGreaterThan(
           model.roof.halfSpan - fascia.scale[0],
-          10,
         );
+        expect(reach + bevel).toBeLessThan(model.roof.halfSpan);
+      }
+      for (const sheet of model.boxes.filter(
+        (piece) => piece.role === "ROOF",
+      )) {
+        const angle = Math.abs(sheet.rotation![2]);
+        const inset = model.roof.halfSpan - sheet.scale[0] * Math.cos(angle);
+        const bevel = (sheet.scale[1] * Math.sin(angle)) / 2;
+        expect(inset - bevel).toBeGreaterThan(0);
+        expect(inset + bevel).toBeLessThan(fascia.scale[0]);
+        expect(
+          sheet.position[1] + (sheet.scale[0] * Math.sin(angle)) / 2,
+        ).toBeCloseTo(model.roof.ridgeY, 10);
+        const end = sheet.position[2] + sheet.scale[2] / 2;
+        expect(end).toBeCloseTo(ends[0].position[2], 10);
       }
     },
   );
@@ -252,4 +274,35 @@ describe("conexão coberta entre Mirante e escadaria da Arena", () => {
     expect(ARENA_ACCESS_RENDER_BUDGET.textures).toBe(0);
     expect(ARENA_ACCESS_RENDER_BUDGET.animatedObjects).toBe(0);
   });
+});
+
+it("encaixa a pintura da guia no passeio, sem duplicar a face vista da Rua Brasília", () => {
+  const sidewalk = miranteComplexSourceBoundsToLocal(
+    MIRANTE_COMPLEX.sidewalk.sourceBounds,
+  );
+  const apron = miranteComplexSourceBoundsToLocal(
+    MIRANTE_COMPLEX.southApron.sourceBounds,
+  );
+  const { concrete, curb } = miranteStreetEdge(sidewalk, apron, 0.03);
+  const bound = (part: (typeof concrete)[number], axis: number, side: -1 | 1) =>
+    part.position[axis] + (side * part.scale[axis]) / 2;
+  const [walk, patio, riser] = concrete;
+  const [west, south] = curb;
+  const { road, sidewalk: top } = MIRANTE_COMPLEX.levels;
+  expect(bound(west, 0, -1)).toBeCloseTo(sidewalk.minX, 10);
+  expect(bound(west, 0, 1)).toBeCloseTo(bound(walk, 0, -1), 10);
+  expect(bound(walk, 0, 1)).toBeCloseTo(sidewalk.maxX, 10);
+  expect(bound(south, 2, -1)).toBeCloseTo(bound(patio, 2, 1), 10);
+  expect(bound(south, 2, 1)).toBeCloseTo(apron.maxZ, 10);
+  expect(bound(riser, 1, -1)).toBeCloseTo(road, 10);
+  expect(bound(riser, 1, 1)).toBeCloseTo(bound(west, 1, -1), 10);
+  expect(bound(riser, 0, -1)).toBeGreaterThan(sidewalk.minX);
+  expect(bound(walk, 1, 1)).toBeCloseTo(top, 10);
+  expect(bound(patio, 1, 1)).toBeCloseTo(top, 10);
+  expect(west.scale[1]).toBeLessThan((top - road) / 3);
+  expect(walk.position[0] - walk.scale[0] / 2).toBeLessThan(
+    sidewalk.minX +
+      MIRANTE_COMPLEX.sidewalk.tactileOffsetFromRoad -
+      MIRANTE_COMPLEX.sidewalk.tactileWidth / 2,
+  );
 });
