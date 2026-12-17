@@ -22,6 +22,7 @@ export function createResidentialRoof(hip: boolean) {
     return [(index === 2 || index === 5 ? z : x) + .5, 1 - y];
   }));
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geometry.setAttribute('hipped', new THREE.Uint8BufferAttribute(new Uint8Array(points.length / 3).fill(Number(hip)), 1));
   geometry.computeVertexNormals();
   return geometry;
 }
@@ -30,10 +31,10 @@ export function createResidentialRoof(hip: boolean) {
 // the rise, so the pitch does not compress the tile course. The Ultra atlas
 // wraps this same hook and adds the fine normal and roughness response.
 function installRoofFinish(material: THREE.MeshStandardMaterial) {
-  material.customProgramCacheKey = () => 'district-roof-metres-v2';
+  material.customProgramCacheKey = () => 'district-roof-metres-v3';
   material.onBeforeCompile = shader => {
-    const varyings = 'varying vec3 roofFace; varying vec2 gablePoint;\n';
-    shader.vertexShader = varyings + shader.vertexShader.replace('#include <uv_vertex>', `
+    const varyings = 'varying vec3 roofFace; varying vec2 gablePoint; varying vec2 toHip;\n';
+    shader.vertexShader = 'attribute float hipped;\n' + varyings + shader.vertexShader.replace('#include <uv_vertex>', `
       #include <uv_vertex>
       {
       vec3 roofExtent = vec3(1.);
@@ -44,7 +45,15 @@ function installRoofFinish(material: THREE.MeshStandardMaterial) {
       bool endFace = abs(normal.x) > .5;
       bool gable = abs(normal.y) < .001;
       float run = endFace ? (gable ? 0. : .26 * roofExtent.x) : roofExtent.z * .5;
-      vec2 metres = uv * vec2(endFace ? roofExtent.z : roofExtent.x, length(vec2(run, roofExtent.y)));
+      vec2 extent = vec2(endFace ? roofExtent.z : roofExtent.x, length(vec2(run, roofExtent.y)));
+      vec2 metres = uv * extent;
+      // Distance in the plane to each hip, positive inside the slope.
+      // Interpolate both signed distances, then choose the near edge in the fragment.
+      float taper = endFace ? .5 : .26;
+      float halfSpan = (.5 - taper * (1.-uv.y)) * extent.x;
+      float u = (uv.x-.5) * extent.x;
+      toHip = hipped > .5 ? (halfSpan + vec2(u,-u)) *
+        (extent.y / length(vec2(taper*extent.x,extent.y))) : vec2(100.);
       roofFace = vec3(metres, gable ? 1. : 0.);
       gablePoint = vec2((uv.x-.5)*roofExtent.z, (1.-uv.y)*roofExtent.y);
       }
@@ -60,7 +69,16 @@ function installRoofFinish(material: THREE.MeshStandardMaterial) {
       float lap = (1.-smoothstep(.015,.095+footprint.y,p.y))*weight.y;
       float roll = cos(p.x * 6.2831853);
       float groove = 1.-smoothstep(.02,.085+footprint.x,min(p.x,1.-p.x));
-      diffuseColor.rgb *= 1.-.26*lap + weight.x*(.086*roll-.23*groove);
+      // The curved ridge cap covers the ends of both tile courses. Fade
+      // the entire 22 cm cap before it becomes a line of aliased pixels.
+      float ridge = min(roofFace.y,min(toHip.x,toHip.y));
+      float aa = fwidth(ridge);
+      float visible = 1.-smoothstep(.038,.146,aa);
+      float cover = (1.-smoothstep(.096,.112+aa,ridge))*visible;
+      float lip = (1.-smoothstep(.003,.023+aa,abs(ridge-.117)))*visible;
+      float curved = 1.13 - .23*smoothstep(.012,.112,ridge);
+      float tiles = 1.-.26*lap + weight.x*(.086*roll-.23*groove);
+      diffuseColor.rgb *= mix(tiles,curved,cover) - .21*lip;
       // A plastered end wall does not inherit the rows of the adjacent slope.
       vec2 edge = fwidth(gablePoint);
       if (roofFace.z > .5) {

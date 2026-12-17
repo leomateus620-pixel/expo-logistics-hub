@@ -17,7 +17,9 @@ describe("metric roof frames", () => {
     "keeps an orthogonal, non-collapsed basis on every face, hip=%s",
     (hip) => {
       const geometry = createResidentialRoof(hip);
-      const { position, uv, normal } = geometry.attributes;
+      const { position, uv, normal, hipped } = geometry.attributes;
+      expect(hipped.count).toBe(position.count);
+      expect(hipped.array.every((value) => value === Number(hip))).toBe(true);
       for (const roof of buildLateralResidentialRenderPlan().flatMap((cell) =>
         hip ? cell.batches.hipRoof : cell.batches.gableRoof,
       )) {
@@ -64,6 +66,8 @@ describe("metric roof frames", () => {
       {} as WebGLRenderer,
     );
     expect(shader.vertexShader).toContain("instanceMatrix");
+    expect(shader.vertexShader).toContain("attribute float hipped");
+    expect(shader.fragmentShader).toContain("min(toHip.x,toHip.y)");
     expect(shader.fragmentShader).toContain("fwidth");
     assets.dispose();
   });
