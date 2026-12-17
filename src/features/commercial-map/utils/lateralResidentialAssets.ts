@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { LATERAL_DISTRICT_METERS_TO_WORLD } from '../data/lateralResidentialDistrict';
 import type { ResidentialBatchKind, ResidentialSurface } from './lateralResidentialGeometry';
 
 /** Unit meshes shared by every property; all upward surfaces use +Y winding. */
@@ -11,9 +12,52 @@ export function createResidentialRoof(hip: boolean) {
   const geometry = new THREE.BufferGeometry();
   const points = faces.flatMap((face) => face.flatMap((index) => vertices[index]));
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
-  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(faces.flatMap((face) => face.flatMap((index) => [vertices[index][0] + .5, vertices[index][2] + .5])), 2));
+  // Split UVs at the hips. End triangles run along Z, including the vertical
+  // gables, and the four inclined planes use distance from the ridge.
+  const uvs = faces.flatMap((face, index) => face.flatMap(vertex => {
+    const [x, y, z] = vertices[vertex];
+    return [(index === 2 || index === 5 ? z : x) + .5, 1 - y];
+  }));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geometry.computeVertexNormals();
   return geometry;
+}
+
+// One program for both roof batches. UV.x follows the eave. UV.y includes
+// the rise, so the pitch does not compress the tile course. The Ultra atlas
+// wraps this same hook and adds the fine normal and roughness response.
+function installRoofFinish(material: THREE.MeshStandardMaterial) {
+  material.customProgramCacheKey = () => 'district-roof-metres-v2';
+  material.onBeforeCompile = shader => {
+    const varyings = 'varying vec3 roofFace;\n';
+    shader.vertexShader = varyings + shader.vertexShader.replace('#include <uv_vertex>', `
+      #include <uv_vertex>
+      vec3 extent = vec3(1.);
+      #ifdef USE_INSTANCING
+        extent = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz),
+                      length(instanceMatrix[2].xyz)) / ${LATERAL_DISTRICT_METERS_TO_WORLD};
+      #endif
+      bool endFace = abs(normal.x) > .5;
+      bool gable = abs(normal.y) < .001;
+      float run = endFace ? (gable ? 0. : .26 * extent.x) : extent.z * .5;
+      vec2 metres = uv * vec2(endFace ? extent.z : extent.x, length(vec2(run, extent.y)));
+      roofFace = vec3(metres, gable ? 1. : 0.);
+    `);
+    shader.fragmentShader = varyings + shader.fragmentShader.replace('#include <color_fragment>', `
+      #include <color_fragment>
+      // Nominal 25 cm pan and 34 cm exposure. Derivatives precede fract.
+      vec2 course = roofFace.xy / vec2(.25,.34);
+      vec2 footprint = fwidth(course);
+      vec2 weight = 1. - smoothstep(vec2(.16),vec2(.58),footprint);
+      vec2 p = fract(course);
+      float lap = (1.-smoothstep(.015,.095+footprint.y,p.y))*weight.y;
+      float roll = cos(p.x * 6.2831853);
+      float groove = 1.-smoothstep(.02,.085+footprint.x,min(p.x,1.-p.x));
+      diffuseColor.rgb *= 1.-.26*lap + weight.x*(.086*roll-.23*groove);
+      // A plastered end wall does not inherit the rows of the adjacent slope.
+      if (roofFace.z > .5) diffuseColor.rgb = vec3(.64,.595,.48) * (.86+.14*smoothstep(0.,.22,roofFace.y));
+    `);
+  };
 }
 
 function poolGeometry(rounded: boolean, kidney: boolean) {
@@ -109,16 +153,22 @@ export function createResidentialSharedAssets(vegetationEnabled = true) {
       };
       material.customProgramCacheKey = () => 'district-pool-water-v1';
     }
-    if (kind === 'solar' || kind === 'hipRoof' || kind === 'gableRoof') {
-      material.onBeforeCompile = (shader) => {
+    if (kind === 'hipRoof' || kind === 'gableRoof') installRoofFinish(material);
+    if (kind === 'glass') {
+      material.roughness = .28;
+      material.metalness = .08;
+    }
+    if (kind === 'solar') {
+      material.onBeforeCompile = shader => {
         shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-          vec2 grid = fract(vUv * vec2(${kind === 'solar' ? '8.0, 12.0' : '24.0, 18.0'}));
-          float aa = max(fwidth(grid.x), fwidth(grid.y));
-          float seam = smoothstep(0.025, 0.075 + aa, min(grid.x, grid.y));
-          diffuseColor.rgb *= mix(${kind === 'solar' ? '1.3, 0.85' : '0.80, 1.0'}, seam);`);
+          vec2 cell = vUv * vec2(8., 12.);
+          vec2 grid = fract(cell);
+          float aa = max(fwidth(cell.x), fwidth(cell.y));
+          float seam = smoothstep(.025, .075 + aa, min(grid.x, grid.y));
+          diffuseColor.rgb *= mix(mix(1.3, .85, seam), .89, smoothstep(.12,.6,aa));`);
       };
       material.defines = { USE_UV: '' };
-      material.customProgramCacheKey = () => `district-surface-${kind}-v1`;
+      material.customProgramCacheKey = () => 'district-surface-solar-v2';
     }
     return [kind, material];
   })) as Record<ResidentialBatchKind, THREE.Material>;

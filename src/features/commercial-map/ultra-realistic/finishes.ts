@@ -156,7 +156,7 @@ const sample = /* glsl */`
     // The Casa Fenasoja model already contains a shaped pale ceramic profile.
     // Preserve that colour instead of imprinting the source tile's red glaze.
     contrast = vec3(clamp(dot(contrast,vec3(.31,.59,.10)),.62,1.47));
-    weight *= .38;
+    weight *= axis.y < .001 ? 0. : .38;
   }
   diffuseColor.rgb *= mix(vec3(1.),contrast,weight);
   float grain = texture2D(ultraClouds,atM.xz*.00115 + atM.y*.003).r;
@@ -519,18 +519,13 @@ function finish(source: Material, kind: number | undefined, highway: boolean, te
   // supplies normals, roughness, grain and contact once, instead of stacking
   // them over the profile's old procedural grain or the low-res bump map.
   const pavilion = !!source.userData.pavilionMetricUV;
-  const ceramic = /^district-surface-(hipRoof|gableRoof)-v1$/.test(key);
   const shared = kind !== undefined && material instanceof MeshStandardMaterial && !woodland && (
     key === Material.prototype.onBeforeCompile.toString() || key.endsWith('|' + PARK_SURFACE_PROGRAM_CACHE_KEY)
-    || key === 'pilot-bark-r170-v1' || pavilion || ceramic
+    || key === 'pilot-bark-r170-v1' || pavilion
   );
   const projection = !pavilion ? 0 : key.endsWith('|roof') ? 2 : 1;
   if (shared) {
     material.map = material.normalMap = material.roughnessMap = material.bumpMap = null;
-    if (ceramic) {
-      delete material.defines!.USE_UV;
-      material.defines!.STANDARD = '';
-    }
     key = 'physical-atlas';
   }
   const externalGround = source.name === 'CommercialMapOuterGroundMaterial';
@@ -554,7 +549,6 @@ function finish(source: Material, kind: number | undefined, highway: boolean, te
       } };
       shader.uniforms.sheetScale = { get value() { return pavilionColorScale(source)/PAVILION_SURFACE_TILE_SIZE; } };
       shader.uniforms.projectionAxis = { value: projection };
-      shader.uniforms.ceramic = { value: ceramic };
       shader.vertexShader = 'uniform mat3 paintUV; uniform float sheetScale, projectionAxis; varying vec2 paintAt;\n' +
         shader.vertexShader.replace('#include <uv_vertex>', `
           #include <uv_vertex>
@@ -570,20 +564,13 @@ function finish(source: Material, kind: number | undefined, highway: boolean, te
               ? (projectionAxis > 1.5 ? p.zx : p.xz)
               : (axis.x > axis.z ? p.zy : p.xy)) * sheetScale;
           }`);
-      shader.fragmentShader = 'uniform bool painted, ceramic; uniform sampler2D paint; varying vec2 paintAt;\n' +
+      shader.fragmentShader = 'uniform bool painted; uniform sampler2D paint; varying vec2 paintAt;\n' +
         shader.fragmentShader.replace('#include <map_fragment>', `
           if (painted) {
             vec4 base = texture2D(paint,paintAt);
             // The original painted brick has subpixel joints with accumulated
             // rounding. Keep its hue and rebuild the mortar in real metres.
             diffuseColor *= finishType==7. ? mix(vec4(.822,.822,.822,1.),base,.115) : base;
-          }
-          if (ceramic) {
-            vec2 cell = paintAt * vec2(24.,18.);
-            vec2 grid = fract(cell);
-            float width = max(fwidth(cell.x), fwidth(cell.y));
-            float lap = 1.-smoothstep(.025,.075+width,min(grid.x,grid.y));
-            diffuseColor.rgb *= 1.-.2*lap*(1.-smoothstep(.1,.54,width));
           }`);
     } else upstream.call(source, shader, renderer);
     const varyings = 'varying vec3 finishPosition; varying float finishLintel; varying vec4 finishEdges;\n';
