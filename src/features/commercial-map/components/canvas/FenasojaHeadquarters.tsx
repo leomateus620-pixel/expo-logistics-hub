@@ -275,6 +275,7 @@ export function FenasojaHeadquarters({
   });
   useLayoutEffect(() => {
     const local = refined.current;
+    const state = lod.current;
     return () => {
       local.controller?.abort();
       local.asset?.dispose();
@@ -283,7 +284,7 @@ export function FenasojaHeadquarters({
       local.metadata.source = "native";
       local.metadata.status = "idle";
       local.metadata.lighting = "park";
-      lod.current.needsApply = true;
+      state.needsApply = true;
     };
   }, []);
   // React may reapply visibility props after filters/night/selection change.

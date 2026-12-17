@@ -9,6 +9,7 @@ import {
   type FrontageTree,
 } from '../../utils/restaurantFrontage';
 import { createRestaurantFrontagePavingTexture, createRestaurantFrontageSlabGeometry } from '../../utils/restaurantFrontageGeometry';
+import { createPlantingGeometry } from '../../utils/architecturalDetails';
 import { applyInteriorGroundMaterial } from './interiorGroundMaterial';
 import { applyParkSurfaceDetail } from './parkSurfaceMaterial';
 import { RestaurantFrontageFurniture } from './RestaurantFrontageFurniture';
@@ -87,9 +88,16 @@ export const RestaurantFrontageLayer = memo(function RestaurantFrontageLayer({
     [plan.available, reducedGraphics],
   );
   useEffect(() => () => pavementTexture?.dispose(), [pavementTexture]);
+  const hedgeGeometry = useMemo(
+    () => plan.hedges.length && !reducedGraphics ? createPlantingGeometry('hedge') : null,
+    [plan.hedges.length, reducedGraphics],
+  );
+  useEffect(() => () => hedgeGeometry?.dispose(), [hedgeGeometry]);
   const materials = useMemo(() => {
     const concrete = surfaceMaterial(palette.concrete, 0.86, -0.9);
     concrete.map = pavementTexture;
+    const hedge = surfaceMaterial(palette.hedge, 0.94, 0);
+    hedge.vertexColors = !reducedGraphics;
     return {
       concrete: applyParkSurfaceDetail(concrete, {
         grainStrength: 0.20,
@@ -100,7 +108,7 @@ export const RestaurantFrontageLayer = memo(function RestaurantFrontageLayer({
       joint: surfaceMaterial(palette.joint, 0.92, -1.2),
       connector: surfaceMaterial(palette.connector, 0.9, -0.8),
       lawn: applyInteriorGroundMaterial(surfaceMaterial(palette.lawn, 1, -0.5)),
-      hedge: surfaceMaterial(palette.hedge, 0.94, 0),
+      hedge,
       shrub: surfaceMaterial(palette.shrub, 0.96, 0),
       soil: surfaceMaterial(palette.soil, 1, -1.1),
       pitCurb: surfaceMaterial(palette.pitCurb, 0.88, -1),
@@ -205,8 +213,8 @@ export const RestaurantFrontageLayer = memo(function RestaurantFrontageLayer({
       />
       {vegetationVisible && (
         <>
-          <FrontageInstances name="restaurant-frontage:hedges" items={hedges} material={materials.hedge} castShadow receiveShadow />
-          <FrontageInstances name="restaurant-frontage:shrubs" geometry={UNIT_SHRUB} items={shrubs} material={materials.shrub} castShadow />
+          <FrontageInstances name="restaurant-frontage:hedges" geometry={hedgeGeometry ?? UNIT_BOX} items={hedges} material={materials.hedge} castShadow receiveShadow />
+          <FrontageInstances name="restaurant-frontage:shrubs" geometry={UNIT_SHRUB} items={shrubs} material={materials.shrub} castShadow receiveShadow />
         </>
       )}
     </group>
