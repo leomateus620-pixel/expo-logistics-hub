@@ -13,7 +13,7 @@ export type ArenaAccessSideWallEnd = 'north' | 'south';
 
 export interface ArenaAccessSegment {
   id: string;
-  role: 'V_SUPPORT' | 'V_BRACE' | 'ROOF_TRUSS' | 'LONGITUDINAL_TRUSS' | 'RAILING' | 'BIKE_RACK';
+  role: 'V_SUPPORT' | 'ROOF_TRUSS' | 'LONGITUDINAL_TRUSS' | 'RAILING' | 'BIKE_RACK';
   start: ArenaAccessVector3;
   end: ArenaAccessVector3;
   thickness: number;
@@ -70,6 +70,7 @@ export interface ArenaAccessLayout {
     segmentCount: number;
     boxCount: number;
     shadowCasterBatches: number;
+    triangles: number;
   };
 }
 
@@ -147,7 +148,7 @@ export function createArenaAccessLayout(
   const roofHalfSpan = width / 2 + 0.08;
   const roofDepth = depth + 0.12;
   const roofThickness = 0.028;
-  const fasciaHeight = clamp(width * 0.07, 0.09, 0.12);
+  const fasciaHeight = clamp(width * 0.095, 0.135, 0.17);
   const bayInset = 0.1;
   const usableDepth = depth - bayInset * 2;
   const bayBoundaries = Array.from(
@@ -156,8 +157,8 @@ export function createArenaAccessLayout(
   );
   const frontX = -width / 2 + 0.12;
   const rearX = width / 2 - 0.12;
-  const supportThickness = reducedGraphics ? 0.055 : 0.042;
-  const trussThickness = reducedGraphics ? 0.032 : 0.024;
+  const supportThickness = 0.068;
+  const trussThickness = reducedGraphics ? 0.021 : 0.014;
   const segments: ArenaAccessSegment[] = [];
 
   [frontX, rearX].forEach((x, faceIndex) => {
@@ -182,26 +183,6 @@ export function createArenaAccessLayout(
           supportThickness,
         ),
       );
-      if (!reducedGraphics) {
-        const inset = Math.min(0.05, (endZ - startZ) * 0.12);
-        const lift = supportThickness * 0.7;
-        segments.push(
-          segment(
-            `arena-access:v-brace:${faceIndex}:${bay}:a`,
-            'V_BRACE',
-            [x, platformTopY + lift, apexZ - inset],
-            [x, upperY - lift, startZ + inset],
-            supportThickness * 0.46,
-          ),
-          segment(
-            `arena-access:v-brace:${faceIndex}:${bay}:b`,
-            'V_BRACE',
-            [x, platformTopY + lift, apexZ + inset],
-            [x, upperY - lift, endZ - inset],
-            supportThickness * 0.46,
-          ),
-        );
-      }
     }
   });
 
@@ -240,7 +221,7 @@ export function createArenaAccessLayout(
   }
 
   bayBoundaries.forEach((z, index) => {
-    const trussY = roofEaveY - 0.045;
+    const trussY = roofEaveY - fasciaHeight * .84;
     segments.push(
       segment(`arena-access:roof:${index}:lower`, 'ROOF_TRUSS', [frontX, trussY, z], [rearX, trussY, z], trussThickness),
       segment(`arena-access:roof:${index}:a`, 'ROOF_TRUSS', [frontX, trussY, z], [0, roofEaveY + roofRise - 0.03, z], trussThickness),
@@ -248,7 +229,16 @@ export function createArenaAccessLayout(
     );
   });
 
-  const railingHeight = 0.11;
+  if (!reducedGraphics) {
+    // Continuous purlins beneath the sheets, seated on each triangle (F18–19).
+    for (let index = -3; index <= 3; index++) {
+      const x = roofHalfSpan * index / 4;
+      const y = roofEaveY + roofRise * (1 - Math.abs(index) / 4) - roofThickness;
+      segments.push(segment(`arena-access:purlin:${index}`, 'LONGITUDINAL_TRUSS',
+        [x,y,-depth / 2], [x,y,depth / 2], trussThickness));
+    }
+  }
+  const railingHeight = 0.15;
   const railMinZ = -depth / 2 + (sideWallEnd === 'north' ? 0.22 : 0.08);
   const railMaxZ = depth / 2 - (sideWallEnd === 'south' ? 0.22 : 0.08);
   [0.42, 1].forEach((ratio, index) => {
@@ -363,6 +353,8 @@ export function createArenaAccessLayout(
     },
   ];
 
+  const latticeCount = segments.filter(s => s.role === 'V_SUPPORT').length + boxes.filter(b => b.role === 'COLUMN').length;
+  const extraMembers = arenaLatticeDiagonals(reducedGraphics) + 1;
   return {
     id: ARENA_ACCESS_STRUCTURE_ID,
     width,
@@ -393,10 +385,17 @@ export function createArenaAccessLayout(
     segments,
     boxes,
     diagnostics: {
-      primaryDrawCalls: 7,
+      primaryDrawCalls: 5,
+      triangles: (segments.length + boxes.length + latticeCount * extraMembers) * 12,
       segmentCount: segments.length,
       boxCount: boxes.length,
       shadowCasterBatches: reducedGraphics ? 0 : 3,
     },
   };
+}
+
+
+/** Two chords and a continuous zigzag per post, shared by both faces. */
+export function arenaLatticeDiagonals(reduced: boolean) {
+  return reduced ? 6 : 12;
 }

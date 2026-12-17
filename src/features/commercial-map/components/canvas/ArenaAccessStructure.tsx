@@ -1,10 +1,12 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { ARENA_FRONT_LAYOUT, sourceBoundsToLocal } from '../../data/parkEnvironment';
 import { ARENA_TERRAIN_TOP_ELEVATION } from '../../data/arenaTerrain';
 import {
   ARENA_ACCESS_REFERENCE,
+  arenaLatticeDiagonals,
   createArenaAccessLayout,
   type ArenaAccessBox,
   type ArenaAccessSegment,
@@ -40,6 +42,35 @@ function beamMatrix(item: ArenaAccessSegment) {
   );
 }
 
+// X follows the member, Y spans the opening and Z points across the
+// passage. Sharing this mesh keeps the V legs open without a draw per bar.
+export function createArenaLattice(reduced: boolean) {
+  const parts: THREE.BoxGeometry[] = [];
+  const count = arenaLatticeDiagonals(reduced);
+  for (const side of [-1, 1]) {
+    parts.push(new THREE.BoxGeometry(1, .17, .36).translate(0, side * .415, 0));
+  }
+  // Construct diagonals in a nominal 14:1 frame to preserve their gauge.
+  for (let i = 0; i < count; i++) {
+    const run = 14 / count;
+    const angle = Math.atan2(i % 2 ? -.83 : .83, run);
+    parts.push(new THREE.BoxGeometry(Math.hypot(run, .83), .11, .22)
+      .rotateZ(angle).scale(1 / 14, 1, 1).translate((i + .5) / count - .5, 0, 0));
+  }
+  const geometry = mergeGeometries(parts)!;
+  parts.forEach(p => p.dispose());
+  return geometry;
+}
+
+function latticeMatrix(item: ArenaAccessSegment) {
+  const start = new THREE.Vector3(...item.start);
+  const end = new THREE.Vector3(...item.end);
+  const along = end.clone().sub(start);
+  const across = new THREE.Vector3(0, -along.z, along.y).setLength(item.thickness);
+  const matrix = new THREE.Matrix4().makeBasis(along, across, new THREE.Vector3(item.thickness, 0, 0));
+  return matrix.setPosition(start.lerp(end, .5));
+}
+
 function InstancedBoxes({
   name,
   items,
@@ -51,7 +82,7 @@ function InstancedBoxes({
   name: string;
   items: readonly InstancedTransform[];
   material: THREE.Material;
-  geometry: THREE.BoxGeometry;
+  geometry: THREE.BufferGeometry;
   castShadow?: boolean;
   receiveShadow?: boolean;
 }) {
@@ -115,12 +146,14 @@ export const ArenaAccessStructure = memo(function ArenaAccessStructure({
     [bounds, reducedGraphics],
   );
   const geometry = useMemo(() => new THREE.BoxGeometry(1, 1, 1), []);
+  const lattice = useMemo(() => createArenaLattice(reducedGraphics), [reducedGraphics]);
+  useEffect(() => () => lattice.dispose(), [lattice]);
   const normalizedOpacity = THREE.MathUtils.clamp(opacity, 0, 1);
   const materials = useMemo(() => ({
     concrete: opacityMaterial('#aaa79e', 0.96, 0, normalizedOpacity),
     roof: opacityMaterial('#b8b8b1', 0.84, 0.06, normalizedOpacity),
     light: opacityMaterial('#e6e2d6', 0.86, 0.02, normalizedOpacity),
-    steel: opacityMaterial('#222929', 0.55, 0.42, normalizedOpacity),
+    steel: opacityMaterial('#353c3f', 0.56, 0.12, normalizedOpacity),
   }), [normalizedOpacity]);
 
   const transforms = useMemo(() => {
@@ -131,8 +164,14 @@ export const ArenaAccessStructure = memo(function ArenaAccessStructure({
       concrete: forBoxes(['PLATFORM', 'CONNECTOR']),
       roof: forBoxes(['ROOF']),
       light: forBoxes(['FASCIA', 'SIDE_WALL']),
-      columns: forBoxes(['COLUMN']),
-      steel: layout.segments.map((item) => ({ matrix: beamMatrix(item) })),
+      supports: [
+        ...layout.segments.filter(s => s.role === 'V_SUPPORT').map(s => ({ matrix: latticeMatrix(s) })),
+        ...layout.boxes.filter(b => b.role === 'COLUMN').map(({position: [x,y,z], scale: [width,height]}) => ({
+          matrix: latticeMatrix({id: 'column', role: 'V_SUPPORT', thickness: width,
+            start: [x, y - height / 2, z], end: [x, y + height / 2, z]}),
+        })),
+      ],
+      steel: layout.segments.filter(s => s.role !== 'V_SUPPORT').map((item) => ({ matrix: beamMatrix(item) })),
     };
   }, [layout]);
 
@@ -140,10 +179,10 @@ export const ArenaAccessStructure = memo(function ArenaAccessStructure({
     gl.shadowMap.needsUpdate = true;
     invalidate();
   }, [gl, invalidate, layout, opacity]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
   useEffect(() => () => {
-    geometry.dispose();
     Object.values(materials).forEach((material) => material.dispose());
-  }, [geometry, materials]);
+  }, [materials]);
 
   const castShadow = !reducedGraphics && normalizedOpacity > 0.72;
   return (
@@ -159,7 +198,6 @@ export const ArenaAccessStructure = memo(function ArenaAccessStructure({
         items={transforms.concrete}
         material={materials.concrete}
         geometry={geometry}
-        castShadow={castShadow}
         receiveShadow
       />
       <InstancedBoxes
@@ -179,17 +217,18 @@ export const ArenaAccessStructure = memo(function ArenaAccessStructure({
         receiveShadow
       />
       <InstancedBoxes
-        name="apoios-v-e-trelicas-conexao-arena"
+        name="trelicas-conexao-arena"
         items={transforms.steel}
         material={materials.steel}
         geometry={geometry}
-        castShadow={castShadow}
+        receiveShadow
       />
       <InstancedBoxes
-        name="pilares-canto-conexao-arena"
-        items={transforms.columns}
+        name="apoios-v-e-trelicas-conexao-arena"
+        items={transforms.supports}
         material={materials.steel}
-        geometry={geometry}
+        geometry={lattice}
+        receiveShadow
         castShadow={castShadow}
       />
     </group>
