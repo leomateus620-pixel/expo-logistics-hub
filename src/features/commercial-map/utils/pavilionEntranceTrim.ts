@@ -3,6 +3,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import {
   COMMERCIAL_MAP_GROUND_ELEVATION,
   MAP_REFERENCE_HEIGHT,
+  PAVILION_COURT_ELEVATION,
 } from "../constants";
 import type { CommercialPavilionLayout } from "./commercialPavilions";
 
@@ -17,7 +18,7 @@ function approach(layout: CommercialPavilionLayout) {
   const b10 = layout.publicIdentifier === "B10";
   const start = slab.depth / 2;
   const length = b10 ? ((2444 - 2379) * MAP_REFERENCE_HEIGHT) / 4150 : 0.46;
-  const level = b10 ? 0.032 : 0.068;
+  const level = b10 ? 0.032 : PAVILION_COURT_ELEVATION;
   const fall = (slab.height - level) / length;
   const at = (z: number) => slab.height - Math.max(0, z - start) * fall;
   return { start, length, level, fall, at };

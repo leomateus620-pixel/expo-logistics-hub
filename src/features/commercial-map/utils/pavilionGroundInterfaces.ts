@@ -1,5 +1,5 @@
 import type { CommercialPavilionLayout } from './commercialPavilions';
-import { COMMERCIAL_MAP_GROUND_ELEVATION } from '../constants';
+import { COMMERCIAL_MAP_GROUND_ELEVATION, PAVILION_COURT_ELEVATION } from '../constants';
 
 export type PavilionGroundPoint = readonly [number, number];
 export interface PavilionGroundRect {
@@ -28,7 +28,7 @@ export interface PavilionGroundInterface {
  */
 export function createPavilionGroundInterfaces(layout: CommercialPavilionLayout): PavilionGroundInterface {
   const floorY = layout.interior.floorY;
-  const result: PavilionGroundInterface = { floorY, pavementY: 0.068, landings: [], steps: [], ramps: [], rails: [] };
+  const result: PavilionGroundInterface = { floorY, pavementY: PAVILION_COURT_ELEVATION, landings: [], steps: [], ramps: [], rails: [] };
   if (layout.publicIdentifier === 'B1') {
     // The courtyard owns concrete outside the protected cadastral footprint.
     // This flush, pavilion-owned strip fills only the facade's presentation

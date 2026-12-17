@@ -1,3 +1,4 @@
+import { PAVILION_COURTYARD } from "@/features/commercial-map/data/pavilionCourtyard";
 import { describe, expect, it } from "vitest";
 import { Box3, Euler, Matrix4, Quaternion, Ray, Vector3 } from "three";
 import { OFFICIAL_REFERENCE_ENTITIES } from "@/features/commercial-map/data/officialReference2026";
@@ -504,6 +505,54 @@ it("contabiliza a geometria de cada acabamento uma vez na cena externa", async (
   box.dispose();
 });
 
+it.each(["B3", "B4", "B5"] as const)(
+  "%s conecta o limite do pátio ao piso no mesmo grupo da fachada",
+  (id) => {
+    const layout = officialLayout(id);
+    for (const detail of [false, true]) {
+      const arch = createPavilionArchitectureLayout(layout, detail)!;
+      const platform = arch.batches.platform!;
+      const slabs = platform.filter((b) => b.position[2] <= layout.depth / 2);
+      const bounds = slabs.map(({ position, scale }) =>
+        new Box3().setFromCenterAndSize(
+          new Vector3(...position),
+          new Vector3(...scale),
+        ),
+      );
+      const [floor, nose, lateral, west] = bounds;
+      expect(bounds).toHaveLength(4);
+      expect(nose.min.z).toBeCloseTo(floor.max.z, 10);
+      expect(nose.max.z).toBeCloseTo(layout.depth / 2, 10);
+      expect(nose.min.x).toBeCloseTo(-layout.width / 2, 10);
+      expect(nose.max.x).toBeCloseTo(layout.width / 2, 10);
+      expect(lateral.max.x).toBeCloseTo(floor.min.x, 10);
+      expect(west.min.x).toBeCloseTo(floor.max.x, 10);
+      expect(west.min.z).toBeCloseTo(
+        id === "B3" ? floor.min.z : layout.depth / 2 - 1,
+        10,
+      );
+      expect(lateral.min.z).toBeCloseTo(layout.depth / 2 - 1, 10);
+      for (const flank of [west, lateral])
+        expect(flank.max.z).toBeCloseTo(nose.min.z, 10);
+      for (let i = 1; i < bounds.length; ++i) {
+        expect(bounds[i].max.y).toBeCloseTo(PAVILION_COURTYARD.elevation, 10);
+        for (let j = 0; j < i; ++j) {
+          const size = bounds[i]
+            .clone()
+            .intersect(bounds[j])
+            .getSize(new Vector3());
+          expect(size.x * size.y * size.z).toBeLessThan(1e-10);
+        }
+      }
+      for (const gate of arch.facadeOpenings.filter((g) => g.kind === "gate")) {
+        expect(gate.x - gate.width / 2).toBeGreaterThan(nose.min.x);
+        expect(gate.x + gate.width / 2).toBeLessThan(nose.max.x);
+        expect(gate.y - gate.height / 2).toBeCloseTo(floor.max.y, 10);
+      }
+    }
+  },
+);
+
 describe("Marcos das fotos F06 a F08 e F11", () => {
   it.each(["B4", "B5"] as const)(
     "%s preserva os dois portões sob a treliça e a folga da Rua Argentina",
@@ -513,9 +562,18 @@ describe("Marcos das fotos F06 a F08 e F11", () => {
         const arch = createPavilionArchitectureLayout(layout, detail)!;
         const width = layout.exterior.shell.width;
         const feet = arch.batches.platform!.filter(
-          (piece) => piece.position[2] > arch.frontZ,
+          (piece) => piece.position[2] > layout.depth / 2,
         );
         expect(feet).toHaveLength(2);
+        for (const foot of feet) {
+          expect(foot.position[1] + foot.scale[1] / 2).toBeCloseTo(
+            PAVILION_COURTYARD.elevation + 0.0045,
+            10,
+          );
+          expect(foot.position[2] - foot.scale[2] / 2).toBeGreaterThan(
+            layout.depth / 2,
+          );
+        }
         const [a, b] = feet;
         const span = b.position[0] - a.position[0];
         expect(span / width).toBeCloseTo(id === "B4" ? 0.83 : 0.88, 10);
@@ -546,6 +604,19 @@ describe("Marcos das fotos F06 a F08 e F11", () => {
         expect(
           Math.abs(nearFace[0].position[1] - nearFace[1].position[1]),
         ).toBeGreaterThan(nearFace[0].scale[1] + nearFace[1].scale[1]);
+        const upper = nearFace[1].position[1];
+        const chords = arch.batches.metal!.filter(
+          (part) =>
+            Math.abs(part.position[2] - front) < 1e-8 &&
+            part.scale[0] >= span * 0.49 &&
+            part.scale[0] < span * 0.98,
+        );
+        expect(chords).toHaveLength(2);
+        for (const part of chords) {
+          const fall =
+            (Math.abs(Math.sin(part.rotation![2])) * part.scale[0]) / 2;
+          expect(part.position[1] - fall).toBeCloseTo(upper, 9);
+        }
         expect(arch.batches.brick!.length).toBeGreaterThan(0);
         expect(arch.batches.wall).toBeUndefined();
         // Check the projected extent of the angled braces, not just the

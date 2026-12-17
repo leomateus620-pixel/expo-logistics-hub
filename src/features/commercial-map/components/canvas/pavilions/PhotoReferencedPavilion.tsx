@@ -60,6 +60,16 @@ export const PhotoReferencedPavilion = memo(function PhotoReferencedPavilion({ l
   const warm = useParkAppearance() === 'warm-natural';
   const metal = useWarmParkTexture('metal', warm && showDetail && !cutaway);
   const invalidate = useThree(state => state.invalidate);
+  const shadows = useThree(state => state.gl.shadowMap);
+  const lattice = layout.publicIdentifier === 'B4' || layout.publicIdentifier === 'B5';
+  // The external pass caches depth. A detailed truss can enter or leave
+  // without a change to the light, the viewport or the shadow window.
+  useLayoutEffect(() => {
+    if (!lattice) return;
+    shadows.needsUpdate = true;
+    invalidate();
+    return () => { shadows.needsUpdate = true; };
+  }, [lattice, cutaway, showDetail, shadows, invalidate]);
   useEffect(() => {
     if (!warm || cutaway) return;
     const { roof, wall, glass } = materials;
@@ -87,7 +97,7 @@ export const PhotoReferencedPavilion = memo(function PhotoReferencedPavilion({ l
   return <group name={`architecture-2026:${layout.publicIdentifier}`} dispose={null}>
     {!cutaway && <>
       {(Object.entries(batches.boxes) as [PavilionArchitectureMaterial, PavilionArchitectureInstance[]][]).map(([key, items]) => (
-        <ArchitectureInstances key={key} finish={key} geometry={unitBoxGeometry} material={materialFor(key)} items={items} castShadow={SHADOW_MATERIALS.has(key)} />
+        <ArchitectureInstances key={key} finish={key} geometry={unitBoxGeometry} material={materialFor(key)} items={items} castShadow={SHADOW_MATERIALS.has(key) || (lattice && key === 'metal')} />
       ))}
       {batches.surfaces.map(item => <mesh key={item.key} name={`pavilion-finish:${item.key}`} geometry={item.geometry} material={materialFor(item.key)}
         castShadow receiveShadow raycast={NO_RAYCAST} dispose={null} />)}

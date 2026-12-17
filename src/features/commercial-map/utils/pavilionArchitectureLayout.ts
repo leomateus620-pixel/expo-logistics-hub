@@ -1,3 +1,4 @@
+import { PAVILION_COURT_ELEVATION } from '../constants';
 import { Euler, Quaternion, Vector3 } from 'three';
 import { resolvePavilionArchitecture2026, type PavilionArchitectureProfile } from '../data/pavilionArchitecture2026';
 import type { CommercialPavilionLayout } from './commercialPavilions';
@@ -250,7 +251,24 @@ export function createPavilionArchitectureLayout(layout: CommercialPavilionLayou
   }
   box(masonry, [0, (base + eave) / 2, -d / 2 + thickness / 2], [w - thickness * 2, eave - base, thickness]);
   // The slab is an internal floor, flush with walls, not an enlarged display plinth.
-  box('platform', [0, slab.centerY, 0], [w - thickness, slab.height, d - thickness]);
+  const floorW = w - thickness, floorD = d - thickness;
+  box('platform', [0, slab.centerY, 0], [floorW, slab.height, floorD]);
+  if (profile.id === 'B3' || profile.id === 'B4' || profile.id === 'B5') {
+    // All three face local +Z (world -Z). The courtyard stops exactly at
+    // the cadastral outline. Fill the inset up to the slab in this same
+    // platform batch, independently of the number of canopy footings.
+    const nose = layout.depth / 2;
+    const end = floorD / 2;
+    const top = PAVILION_COURT_ELEVATION;
+    box('platform', [0, top / 2, (nose + end) / 2], [layout.width, top, nose - end]);
+    for (const side of [-1, 1]) {
+      // West of P12 the court continues to Benvenuto. The other returns
+      // end one map unit from Argentina, as in the former Ultra detail.
+      const back = side > 0 && profile.id === 'B3' ? -end : Math.max(-end, nose - 1);
+      box('platform', [side * (layout.width + floorW) / 4, top / 2, (end + back) / 2],
+        [(layout.width - floorW) / 2, top, end - back]);
+    }
+  }
 
   for (const opening of openings) {
     const isWindow = opening.kind === 'window';
@@ -354,7 +372,9 @@ export function createPavilionArchitectureLayout(layout: CommercialPavilionLayou
     // F07/F08/F11. Two shallow triangular webs leave the middle of the
     // gable open. The lower tie is level, the other follows the two slopes.
     // Keep the fold and both seats even when reducing the number of braces.
-    const tieY = chordY + h * .034;
+    // Both lattices meet at each seat. A constant upper depth would
+    // drive the diagonal through the lower row near both outside posts.
+    const tieY = chordY + h * .028;
     const seats = [left, axis, right];
     const faceZ = canopyFront;
     beam('metal', [left, chordY, faceZ], [right, chordY, faceZ], steel);
@@ -363,10 +383,12 @@ export function createPavilionArchitectureLayout(layout: CommercialPavilionLayou
       const x0 = seats[side], x1 = seats[side + 1];
       const y0 = side ? canopyRidge : canopyEave;
       const y1 = side ? canopyEave : canopyRidge;
-      const gap = h * .035;
-      beam('metal', [x0, y0 - gap, faceZ], [x1, y1 - gap, faceZ], steel * .72);
+      const web0 = side ? canopyRidge - h * .035 : tieY;
+      const web1 = side ? tieY : canopyRidge - h * .035;
+      beam('metal', [x0, web0, faceZ], [x1, web1, faceZ], steel * .72);
       beam('metal', [x0, y0 - steel, front], [x1, y1 - steel, front], steel);
       const cells = detail ? 16 : 8;
+      const web = (index: number) => web0 + (web1 - web0) * index / cells;
       for (let i = 0; i < cells; i++) {
         const along = (x1 - x0) / cells;
         const rise = (y1 - y0) / cells;
@@ -374,10 +396,12 @@ export function createPavilionArchitectureLayout(layout: CommercialPavilionLayou
         const gauge = steel * (detail ? .45 : .65);
         beam('metal', [x, i % 2 ? chordY : tieY, faceZ],
           [x + along, i % 2 ? tieY : chordY, faceZ], gauge);
-        beam('metal', [x, i % 2 ? y - gap : y, faceZ],
-          [x + along, i % 2 ? y + rise : y + rise - gap, faceZ], gauge);
+        beam('metal', [x, i % 2 ? web(i) : y, faceZ],
+          [x + along, i % 2 ? y + rise : web(i + 1), faceZ], gauge);
       }
     }
+    // A 3 cm seat on the exterior pavement, below the interior gate sill.
+    const seat = Math.min(base, PAVILION_COURT_ELEVATION + .0045);
     for (const x of [left, right]) {
       const postZ = canopyFront - Math.min(0.03, projection * 0.12);
       // The open lattice is readable close up. Both levels use one metal
@@ -385,23 +409,23 @@ export function createPavilionArchitectureLayout(layout: CommercialPavilionLayou
       const half = steel, flange = steel * .35;
       if (detail) {
         for (const side of [-1, 1]) {
-          box('metal', [x + side * (half - flange / 2), (base + chordY) / 2, postZ],
-            [flange, chordY - base, steel * 1.35]);
+          box('metal', [x + side * (half - flange / 2), (seat + chordY) / 2, postZ],
+            [flange, chordY - seat, steel * 1.35]);
         }
         const bays = 8;
         for (let i = 0; i < bays; i++) {
           const sign = i % 2 ? 1 : -1;
-          const y = base + (chordY - base) * i / bays;
-          const next = base + (chordY - base) * (i + 1) / bays;
+          const y = seat + (chordY - seat) * i / bays;
+          const next = seat + (chordY - seat) * (i + 1) / bays;
           beam('metal', [x + sign * (half - flange / 2), y, postZ],
             [x - sign * (half - flange / 2), next, postZ], flange);
         }
-        for (const y of [base + flange / 2, chordY - flange / 2])
+        for (const y of [seat + flange / 2, chordY - flange / 2])
           box('metal', [x, y, postZ], [2 * half, flange, steel * 1.35]);
       } else {
-        box('metal', [x, (base + chordY) / 2, postZ], [2 * half, chordY - base, steel * 1.35]);
+        box('metal', [x, (seat + chordY) / 2, postZ], [2 * half, chordY - seat, steel * 1.35]);
       }
-      box('platform', [x, base / 2, postZ], [steel * 2.55, base, steel * 2.55]);
+      box('platform', [x, seat / 2, postZ], [steel * 2.55, seat, steel * 2.55]);
       if (detail) beam('metal', [x, chordY - h * .11, postZ], [x, chordY, front + projection * .56], steel * .72);
       beam('metal', [x, chordY, front], [x, chordY, canopyFront], steel);
       beam('metal', [x, canopyEave, front], [x, canopyEave, canopyFront], steel);
