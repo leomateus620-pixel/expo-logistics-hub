@@ -98,6 +98,15 @@ function deniedAccess(detail: string): PortalAccessPresentation {
   };
 }
 
+function viewOnlyAccess(): PortalAccessPresentation {
+  return {
+    state: 'denied',
+    label: 'Somente visualização',
+    detail: 'Esta frente aparece para consulta, mas o seu perfil não entra no módulo.',
+    viewOnly: true,
+  };
+}
+
 function allowedAccess(target: string): PortalAccessPresentation {
   return {
     state: 'allowed',
@@ -173,6 +182,12 @@ export default function CommissionPortalPage() {
   };
 
   const resolveCommissionAccess = (module: CommissionModule): PortalAccessPresentation => {
+    const access = resolveCommissionEntry(module);
+    // Listagem transversal: a frente aparece bloqueada, sem destino.
+    return access.state === 'denied' && resolveModuleAccess(module, false, moduleAccessContext).canList ? viewOnlyAccess() : access;
+  };
+
+  const resolveCommissionEntry = (module: CommissionModule): PortalAccessPresentation => {
     if (authLoading) return loadingAccess();
     if (accessLoading) return loadingAccess();
     if (!hasOrg) return deniedAccess('Vínculo com a organização necessário.');
@@ -218,9 +233,13 @@ export default function CommissionPortalPage() {
   const adminAccess = resolveAdminAccess();
   const filteredGroups = commissionGroups.map((group) => ({
     ...group,
-    items: group.items.filter(({ module }) => resolveCommissionAccess(module).state === 'allowed'),
+    items: group.items.filter(({ module }) => {
+      const access = resolveCommissionAccess(module);
+      return access.state === 'allowed' || access.viewOnly === true;
+    }),
   })).filter((group) => group.items.length);
-  const shownModuleSlugs = new Set(filteredGroups.flatMap((group) => group.items.map(({ module }) => module.slug)));
+  const shownModuleSlugs = new Set(filteredGroups.flatMap((group) => group.items
+    .filter(({ module }) => resolveCommissionAccess(module).state === 'allowed').map(({ module }) => module.slug)));
   const sectorMaps = hasOrg && mapAccess.state !== 'allowed' ? COMMISSION_MAP_PORTALS.filter((portal) => {
     const module = resolveCommissionRouteModule(portal.slug);
     return !!module && !shownModuleSlugs.has(portal.slug) && hasCapability(portal.capability)

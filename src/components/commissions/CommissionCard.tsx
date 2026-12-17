@@ -36,7 +36,7 @@ function AccessIcon({ state }: Pick<PortalAccessPresentation, 'state'>) {
 function getCommissionActionLabel(access: PortalAccessPresentation) {
   if (access.state === 'allowed') return 'Abrir frente';
   if (access.state === 'loading') return 'Verificando acesso';
-  if (access.state === 'denied') return 'Perfil sem acesso';
+  if (access.state === 'denied') return access.viewOnly ? 'Somente visualização' : 'Perfil sem acesso';
   if (access.state === 'login') return 'Entrar para acessar';
   if (access.state === 'setup') return 'Configurar organização';
   return access.label;
@@ -45,7 +45,7 @@ function getCommissionActionLabel(access: PortalAccessPresentation) {
 function getCommissionVisualActionLabel(access: PortalAccessPresentation) {
   if (access.state === 'allowed') return 'Abrir frente';
   if (access.state === 'loading') return 'Verificando';
-  if (access.state === 'denied') return 'Sem acesso';
+  if (access.state === 'denied') return access.viewOnly ? 'Somente visualização' : 'Sem acesso';
   if (access.state === 'login') return 'Entrar';
   if (access.state === 'setup') return 'Configurar';
   return access.label;
@@ -159,5 +159,6 @@ export default memo(
     && previous.access.label === next.access.label
     && previous.access.detail === next.access.detail
     && previous.access.target === next.access.target
+    && previous.access.viewOnly === next.access.viewOnly
   ),
 );
