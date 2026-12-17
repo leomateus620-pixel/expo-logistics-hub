@@ -27,8 +27,9 @@ export function pavilion5ExteriorSection(layout: CommercialPavilionLayout, heigh
     wallHalfX, wallHalfZ, eaveY, sheet, roofHalfX, roofHalfZ, soffitAt,
     ridgeY: soffitAt(0) + sheet,
     fascia: {
-      x: -shell.width * .073,
-      width: shell.width * .40,
+      // F05–06. The right edge falls just after the first louvre pair.
+      x: -shell.width * .047,
+      width: shell.width * .43,
       front: Math.min(layout.depth / 2, wallHalfZ + overhang * 1.12),
       rear: wallHalfZ - height * .19,
       bottom: height * .67,
@@ -136,7 +137,13 @@ export function createPavilion5ArchitectureLayout(
   });
   const facadeOpenings = [
     ...profile.gates.map(opening => gate(opening.x * shell.width, opening.width * shell.width, opening.height * wallHeight)),
-    ...[-.43, -.355, -.255, -.155, -.093, .117, .198, .303, .384, .455].map(ratio => window(ratio * shell.width, shell.width * .054)),
+    // F04–06. Paired louvres to the right, with a graphite pier between
+    // bays. A tree hides part of the left side. Keep those five openings.
+    ...[-.43, -.355, -.255, -.152, -.10].map(ratio => window(ratio * shell.width, shell.width * .04)),
+    ...[.10, .205, .31, .415].flatMap(ratio => [
+      window(ratio * shell.width, shell.width * .04),
+      window((ratio + .047) * shell.width, shell.width * .04),
+    ]),
   ];
   const sideDoor = gate(-shell.depth * .076, height * .26, wallHeight * .74);
   const rightOpenings = [
@@ -188,7 +195,7 @@ export function createPavilion5ArchitectureLayout(
       faceBox(face, 'trim', u, (masonryFoot + eaveY) / 2, pier * .31, pier, wallHeight, pier * .98);
     }
   };
-  elevation(front, facadeOpenings, [-.485, -.304, -.201, -.064, .066, .243, .344, .492]);
+  elevation(front, facadeOpenings, [-.485, -.304, -.201, -.066, .066, .176, .281, .386, .491]);
   elevation(right, rightOpenings, [-.48, -.218, .024, .247, .48]);
   elevation(rear, [], [-.485, -.177, .177, .485]);
   elevation(left, [], [-.48, -.18, .18, .48]);

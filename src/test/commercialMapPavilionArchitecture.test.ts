@@ -503,3 +503,92 @@ it("contabiliza a geometria de cada acabamento uma vez na cena externa", async (
   }
   box.dispose();
 });
+
+describe("Marcos das fotos F06 a F08 e F11", () => {
+  it.each(["B4", "B5"] as const)(
+    "%s preserva os dois portões sob a treliça e a folga da Rua Argentina",
+    (id) => {
+      const layout = officialLayout(id);
+      for (const detail of [false, true]) {
+        const arch = createPavilionArchitectureLayout(layout, detail)!;
+        const width = layout.exterior.shell.width;
+        const feet = arch.batches.platform!.filter(
+          (piece) => piece.position[2] > arch.frontZ,
+        );
+        expect(feet).toHaveLength(2);
+        const [a, b] = feet;
+        const span = b.position[0] - a.position[0];
+        expect(span / width).toBeCloseTo(id === "B4" ? 0.78 : 0.88, 10);
+        const middle = (a.position[0] + b.position[0]) / 2;
+        expect(middle / width).toBeCloseTo(0.04, 10);
+        expect(pavilionArchitectureSignPose(layout).position[0]).toBeCloseTo(
+          middle,
+          10,
+        );
+        const gates = arch.facadeOpenings.filter(
+          (hole) => hole.kind === "gate",
+        );
+        const front = arch.canopyFrontZ!;
+        expect(front - arch.frontZ).toBeCloseTo(0.19, 10);
+        // Check the projected extent of the angled braces, not just the
+        // centres of the footings. Include the chord across the two gates.
+        for (const part of [...arch.batches.metal!, ...feet]) {
+          const box = new Box3(
+            new Vector3(-0.5, -0.5, -0.5),
+            new Vector3(0.5, 0.5, 0.5),
+          ).applyMatrix4(
+            new Matrix4().compose(
+              new Vector3(...part.position),
+              new Quaternion().setFromEuler(
+                new Euler(...(part.rotation ?? [0, 0, 0])),
+              ),
+              new Vector3(...part.scale),
+            ),
+          );
+          if (box.max.z < arch.frontZ + 0.03) continue;
+          expect(box.max.z - arch.frontZ).toBeLessThan(0.24);
+          expect(
+            Math.max(Math.abs(box.min.x), Math.abs(box.max.x)),
+          ).toBeLessThan(width / 2);
+          for (const gate of gates) {
+            if (
+              box.min.x >= gate.x + gate.width / 2 ||
+              box.max.x <= gate.x - gate.width / 2
+            )
+              continue;
+            expect(box.min.y).toBeGreaterThan(gate.y + gate.height / 2);
+          }
+        }
+      }
+    },
+  );
+
+  it("organiza as venezianas do P5 em pares visíveis até a quina e fora dos pilares", () => {
+    const layout = officialLayout("B8");
+    const arch = createPavilionArchitectureLayout(layout, true)!;
+    const width = layout.exterior.shell.width;
+    const fascia = pavilion5ExteriorSection(
+      layout,
+      pavilionArchitectureHeight(layout),
+    ).fascia;
+    const windows = arch.facadeOpenings.filter(
+      (o) => o.kind === "window" && o.x > 0,
+    );
+    expect(windows).toHaveLength(8);
+    expect(arch.facadeOpenings).toHaveLength(14);
+    const edge = fascia.x + fascia.width / 2;
+    expect(edge).toBeGreaterThan(windows[1].x + windows[1].width / 2);
+    expect(edge).toBeLessThan(windows[2].x - windows[2].width / 2);
+    const columns = arch.batches.trim!.filter(
+      (piece) => piece.position[2] > arch.frontZ && piece.scale[1] > 0.5,
+    );
+    expect(columns).toHaveLength(9);
+    for (const hole of arch.facadeOpenings) {
+      expect(Math.abs(hole.x) + hole.width / 2).toBeLessThan(width / 2);
+      for (const p of columns)
+        expect(Math.abs(p.position[0] - hole.x)).toBeGreaterThan(
+          (p.scale[0] + hole.width) / 2,
+        );
+    }
+  });
+});
