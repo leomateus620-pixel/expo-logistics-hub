@@ -256,7 +256,6 @@ function addHouse(cell: ResidentialRenderCell, parcel: DistrictParcel) {
   if (doorFace !== null && doorCoordinate !== undefined) {
     const timber = house.typology === 'gable' ? '#845036' : '#574634';
     frontBox('entry-door', doorCoordinate, doorFace, doorWidth, .09, 2.08, ground, timber, .046);
-    frontBox('door-threshold', doorCoordinate, doorFace, doorWidth + .18, .36, .1, ground - .08, '#bfb4a1', .285);
     frontBox('door-lintel', doorCoordinate, doorFace, doorWidth + .14, .16, .09, ground + 2.08, TRIM, .08);
     for (const side of [-1, 1]) frontBox(`door-jamb-${side}`, doorCoordinate + side * (doorWidth / 2 + .035),
       doorFace, .07, .15, 2.08, ground, TRIM, .075);
@@ -272,10 +271,18 @@ function addHouse(cell: ResidentialRenderCell, parcel: DistrictParcel) {
         && t >= parcel.bounds[1] + .12 && t <= parcel.bounds[3] - .12;
     }));
     while (porchDepth >= .5 && !fitsParcel(porchDepth)) porchDepth -= .15;
-    if (porchDepth >= .5 && porchWidth >= doorWidth + .5) {
+    const covered = porchDepth >= .5 && porchWidth >= doorWidth + .5;
+    // One continuous landing under both posts. The 15 mm lip clears
+    // the approach topping. The door, steps and car bay keep their axes.
+    const landing = ground + .02;
+    const reveal = .105;
+    const depth = covered ? porchDepth - reveal : .36;
+    frontBox('door-threshold', doorCoordinate, doorFace, covered ? porchWidth : doorWidth + .18,
+      depth, landing - .02, .02, '#bfb4a1', reveal + depth / 2);
+    if (covered) {
       frontBox('entry-canopy', doorCoordinate, doorFace, porchWidth, porchDepth, .16, porchHeight, timber, porchDepth / 2);
       for (const side of [-1, 1]) frontBox(`porch-column-${side}`, doorCoordinate + side * (porchWidth / 2 - .13), doorFace,
-        .14, .14, porchHeight, 0, timber, porchDepth - .13);
+        .14, .14, porchHeight - landing, landing, timber, porchDepth - .13);
     }
   }
   if (garage) {
@@ -575,7 +582,7 @@ export function districtBatchesForDisplay(batches: ResidentialRenderCell['batche
   const masonry = batches.masonry.slice();
   const detail: ResidentialInstance[] = [];
   for (const item of batches.detail) {
-    if (/-(?:entry-door|garage-shutter|entry-canopy|porch-column--?1)$/.test(item.id)) masonry.push(item);
+    if (/-(?:entry-door|door-threshold|garage-shutter|entry-canopy|porch-column--?1)$/.test(item.id)) masonry.push(item);
     else detail.push(item);
   }
   return { ...batches, masonry, detail };

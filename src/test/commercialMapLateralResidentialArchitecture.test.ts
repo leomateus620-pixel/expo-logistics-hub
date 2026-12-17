@@ -440,7 +440,7 @@ it("retains the silhouette, garage and social entrance without duplicate geometr
     const ids = (items: ResidentialInstance[]) =>
       items.map((item) => item.id).sort();
     const primary = cell.batches.detail.filter((item) =>
-      /-(entry-door|garage-shutter|entry-canopy|porch-column--?1)$/.test(
+      /-(entry-door|door-threshold|garage-shutter|entry-canopy|porch-column--?1)$/.test(
         item.id,
       ),
     );
@@ -451,6 +451,40 @@ it("retains the silhouette, garage and social entrance without duplicate geometr
       ids(Object.values(cell.batches).flat()),
     );
   }
+});
+
+it("seats both porch posts on the landing in each display level", () => {
+  let porches = 0;
+  for (const cell of plan) {
+    const main = districtBatchesForDisplay(cell.batches).masonry;
+    for (const shade of main.filter((i) => i.id.endsWith("-entry-canopy"))) {
+      const prefix = shade.id.slice(0, -"entry-canopy".length);
+      const slab = main.find((i) => i.id === prefix + "door-threshold")!;
+      const worldToSlab = matrix(slab).invert();
+      for (const side of [-1, 1]) {
+        const post = main.find(
+          (i) => i.id === prefix + "porch-column-" + side,
+        )!;
+        expect(post.position[1] - post.scale[1] / 2).toBeCloseTo(
+          slab.position[1] + slab.scale[1] / 2,
+          9,
+        );
+        expect(post.position[1] + post.scale[1] / 2).toBeCloseTo(
+          shade.position[1] - shade.scale[1] / 2,
+          9,
+        );
+        for (const [x, z] of footprint(post)) {
+          const p = new THREE.Vector3(x, slab.position[1], z).applyMatrix4(
+            worldToSlab,
+          );
+          expect(Math.abs(p.x), post.id).toBeLessThan(0.5);
+          expect(Math.abs(p.z), post.id).toBeLessThan(0.5);
+        }
+      }
+      porches++;
+    }
+  }
+  expect(porches).toBe(44);
 });
 
 it("keeps the full garage width clear of local street curbs and power posts", () => {
