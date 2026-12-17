@@ -518,18 +518,36 @@ describe("Marcos das fotos F06 a F08 e F11", () => {
         expect(feet).toHaveLength(2);
         const [a, b] = feet;
         const span = b.position[0] - a.position[0];
-        expect(span / width).toBeCloseTo(id === "B4" ? 0.78 : 0.88, 10);
+        expect(span / width).toBeCloseTo(id === "B4" ? 0.83 : 0.88, 10);
         const middle = (a.position[0] + b.position[0]) / 2;
-        expect(middle / width).toBeCloseTo(0.04, 10);
-        expect(pavilionArchitectureSignPose(layout).position[0]).toBeCloseTo(
-          middle,
-          10,
-        );
+        expect(b.position[0] / width).toBeCloseTo(0.49, 10);
+        const sign = pavilionArchitectureSignPose(layout);
+        expect(sign.position[0]).toBeCloseTo(middle, 10);
+        expect(sign.position[2] - arch.frontZ).toBeLessThan(0.24);
         const gates = arch.facadeOpenings.filter(
           (hole) => hole.kind === "gate",
         );
         const front = arch.canopyFrontZ!;
         expect(front - arch.frontZ).toBeCloseTo(0.19, 10);
+        // Include the support brackets below the sign. A clear centreline
+        // alone would miss their lower 16% over the sliding doors.
+        for (const gate of gates) {
+          expect(
+            sign.position[1] + sign.supportAnchorY - sign.height * 0.16,
+          ).toBeGreaterThan(gate.y + gate.height / 2);
+        }
+        const nearFace = arch.batches.metal!.filter(
+          (part) =>
+            Math.abs(part.position[2] - front) < 1e-8 &&
+            Math.abs(part.rotation?.[2] ?? 0) < 1e-8 &&
+            part.scale[0] >= span * 0.98,
+        );
+        expect(nearFace).toHaveLength(2);
+        expect(
+          Math.abs(nearFace[0].position[1] - nearFace[1].position[1]),
+        ).toBeGreaterThan(nearFace[0].scale[1] + nearFace[1].scale[1]);
+        expect(arch.batches.brick!.length).toBeGreaterThan(0);
+        expect(arch.batches.wall).toBeUndefined();
         // Check the projected extent of the angled braces, not just the
         // centres of the footings. Include the chord across the two gates.
         for (const part of [...arch.batches.metal!, ...feet]) {

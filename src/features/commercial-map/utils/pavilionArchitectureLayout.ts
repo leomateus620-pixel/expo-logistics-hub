@@ -30,7 +30,7 @@ export interface PavilionArchitectureLayout {
 export interface PavilionArchitectureOpening { x: number; y: number; width: number; height: number; kind: 'gate' | 'window' }
 type ElevationOpening = PavilionArchitectureOpening;
 const X_AXIS = new Vector3(1, 0, 0);
-const CANOPY_STEEL_RATIO = .25;
+const CANOPY_STEEL_RATIO = .18;
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 /** Shared edge height used by the single-owner connected-complex flashing. */
@@ -38,6 +38,8 @@ export function pavilionArchitectureEaveY(layout: CommercialPavilionLayout): num
   const height = pavilionArchitectureHeight(layout);
   if (layout.publicIdentifier === 'B1') return height * 0.96;
   if (layout.publicIdentifier === 'B3') return height * layout.exterior.roof.eaveY / layout.height;
+  if (layout.publicIdentifier === 'B4') return height * .746;
+  if (layout.publicIdentifier === 'B5') return height * .76;
   if (layout.publicIdentifier === 'B6') return height * 0.82;
   if (layout.publicIdentifier === 'B8') return pavilion5ExteriorSection(layout, height).eaveY;
   return height * 0.79;
@@ -63,10 +65,13 @@ export function pavilionArchitectureCanopyProjection(layout: CommercialPavilionL
  * Keep these estimates separate from the cadastral opening and the depth
  * limit towards Rua Argentina. The sign brackets follow the lower chord. */
 function entranceTruss(id: 'B4' | 'B5', width: number, height: number) {
-  const eave = height * (id === 'B4' ? .58 : .625);
+  const eave = height * (id === 'B4' ? .55 : .593);
+  const span = width * (id === 'B4' ? .83 : .88);
   return {
-    axis: width * .04, span: width * (id === 'B4' ? .78 : .88),
-    eave, ridge: eave + height * .105, chord: eave - height * .055,
+    // Both terminate against the right frame. Even the outermost
+    // base plate and knee brace must stay clear of the left gate.
+    axis: width * .49 - span / 2, span,
+    eave, ridge: eave + height * .14, chord: eave - height * .043,
   };
 }
 
@@ -103,7 +108,7 @@ export function pavilionArchitectureSignPose(layout: CommercialPavilionLayout): 
     height = h * 0.11; supportSurfaceZ = canopyFront + frame * 0.4; mounting = 'eave-fascia';
   } else if (layout.publicIdentifier === 'B4' || layout.publicIdentifier === 'B5') {
     const canopy = entranceTruss(layout.publicIdentifier, width, h);
-    x = canopy.axis; height = h * .12; y = canopy.chord + height / 2;
+    x = canopy.axis; height = h * .11; y = canopy.chord + height / 2;
     supportSurfaceZ = canopyFront + frame * CANOPY_STEEL_RATIO / 2; mounting = 'canopy-truss';
   } else if (layout.publicIdentifier === 'B6') {
     // Inside one fold, clear of both support posts and the adjacent fold joint.
@@ -183,7 +188,7 @@ export function createPavilionArchitectureLayout(layout: CommercialPavilionLayou
     eave = pavilionArchitectureEaveY(layout); ridge = h;
     for (const x of [-0.42, -0.285, -0.15, -0.015, 0.09, 0.40]) window(x, x === 0.09 ? 0.06 : 0.106, 0.39, 0.28);
   }
-  if (profile.id === 'B4') for (const x of [-0.39, -0.23, -0.08, 0.08, 0.25, 0.41]) window(x, 0.124, 0.535, 0.15);
+  if (profile.id === 'B4') for (let i = 0; i < 6; i++) window((i - 2.5) * .151, .14, .52, .121);
   if (profile.id === 'B6') {
     eave = h * 0.82; ridge = h * 0.98;
     window(-0.365, 0.22, 0.23, 0.40);
@@ -206,9 +211,13 @@ export function createPavilionArchitectureLayout(layout: CommercialPavilionLayou
         : [xs[xi + 1] - xs[xi], ys[yi + 1] - ys[yi], thickness]);
     }
   };
-  const facadeMaterial = (x: number): PavilionArchitectureMaterial => profile.id === 'B3'
-    ? Math.abs(x / w - 0.22) < 0.125 ? 'wall' : 'brick'
-    : 'wall';
+  // The same pale painted masonry returns around both ends of P8/P13.
+  // One finish per shell avoids a second draw for unmarked side walls.
+  const masonry = profile.id === 'B3' || profile.id === 'B4' || profile.id === 'B5' ? 'brick' : 'wall';
+  const facadeMaterial = (x: number): PavilionArchitectureMaterial => {
+    if (profile.id === 'B3') return Math.abs(x / w - 0.22) < 0.125 ? 'wall' : 'brick';
+    return masonry;
+  };
   elevation(w, eave, openings, (x, y) => [x, y, front - thickness / 2], false, facadeMaterial);
   // Unphotographed elevations deliberately remain restrained. B1 alone has a
   // documented long-side high-window rhythm; do not mirror the front four times.
@@ -220,7 +229,7 @@ export function createPavilionArchitectureLayout(layout: CommercialPavilionLayou
   for (const side of [-1, 1]) {
     const documentedWindows = side < 0 ? sideWindows : [];
     elevation(d, eave, documentedWindows, (z, y) => [side * (w / 2 - thickness / 2), y, z], true,
-      () => profile.id === 'B3' ? 'brick' : 'wall');
+      () => masonry);
     for (const opening of documentedWindows) {
       const x = side * (w / 2 - thickness * 0.5);
       box('glass', [x, opening.y, opening.x], [thickness * 0.34, opening.height, opening.width]);
@@ -239,7 +248,7 @@ export function createPavilionArchitectureLayout(layout: CommercialPavilionLayou
     }
     box('trim', [side * (w / 2 - frame * 0.12), base + h * 0.055, 0], [frame * 0.78, h * 0.11, d]);
   }
-  box(profile.id === 'B3' ? 'brick' : 'wall', [0, (base + eave) / 2, -d / 2 + thickness / 2], [w - thickness * 2, eave - base, thickness]);
+  box(masonry, [0, (base + eave) / 2, -d / 2 + thickness / 2], [w - thickness * 2, eave - base, thickness]);
   // The slab is an internal floor, flush with walls, not an enlarged display plinth.
   box('platform', [0, slab.centerY, 0], [w - thickness, slab.height, d - thickness]);
 
@@ -315,10 +324,15 @@ export function createPavilionArchitectureLayout(layout: CommercialPavilionLayou
       const top = ridge - Math.abs(x * 2) * (ridge - eave);
       box('trim', [x * w, (eave + top) / 2, front + thickness * 0.8], [frame * 0.45, top - eave, thickness * 0.6]);
     }
-    const upperBandBottom = profile.id === 'B4' ? h * 0.76 : h * 0.70;
+    const upperBandBottom = profile.id === 'B4' ? h * .717 : h * .665;
     box('cladding', [0, (eave + upperBandBottom) / 2, front + thickness * 0.2], [w - frame, eave - upperBandBottom, thickness * 0.65]);
     box('trim', [0, upperBandBottom, front + thickness * 0.6], [w, frame * 0.85, thickness]);
-    for (const x of [-0.49, 0, 0.49]) box('trim', [x * w, (base + eave) / 2, front + thickness * 0.3], [frame, eave - base, thickness * 1.3]);
+    for (const x of [-.49, .49]) box('trim', [x * w, (base + eave) / 2, front + thickness * 0.3], [frame, eave - base, thickness * 1.3]);
+    if (profile.id === 'B5') {
+      const center = (openings[0].x + openings[0].width / 2 + openings[1].x - openings[1].width / 2) / 2;
+      box('trim', [center, (base + upperBandBottom) / 2, front + thickness * .16],
+        [frame * .54, upperBandBottom - base, thickness * .65]);
+    }
     // One wide, pitched canopy. Its triangulation is batched into the same
     // steel draw call as the facade, never one React object per diagonal.
     const { axis, span: canopyW, eave: canopyEave, ridge: canopyRidge, chord: chordY } = entranceTruss(profile.id, w, h);
@@ -337,16 +351,31 @@ export function createPavilionArchitectureLayout(layout: CommercialPavilionLayou
         beam('metal', [x, y, front], [x, y, canopyFront], steel * .58);
       }
     }
-    for (const z of [front + thickness, canopyFront]) {
-      beam('metal', [left, chordY, z], [right, chordY, z], steel);
-      beam('metal', [left, canopyEave, z], [axis, canopyRidge, z], steel);
-      beam('metal', [axis, canopyRidge, z], [right, canopyEave, z], steel);
-      const count = detail ? 12 : 8;
-      for (let i = 0; i < count; i++) {
-        const x0 = left + canopyW * i / count;
-        const x1 = left + canopyW * (i + 1) / count;
-        const topAt = (x: number) => canopyRidge - Math.abs((x - axis) / (canopyW / 2)) * (canopyRidge - canopyEave);
-        beam('metal', [x0, i % 2 ? topAt(x0) : chordY, z], [x1, i % 2 ? chordY : topAt(x1), z], steel * 0.72);
+    // F07/F08/F11. Two shallow triangular webs leave the middle of the
+    // gable open. The lower tie is level, the other follows the two slopes.
+    // Keep the fold and both seats even when reducing the number of braces.
+    const tieY = chordY + h * .034;
+    const seats = [left, axis, right];
+    const faceZ = canopyFront;
+    beam('metal', [left, chordY, faceZ], [right, chordY, faceZ], steel);
+    beam('metal', [left, tieY, faceZ], [right, tieY, faceZ], steel * .70);
+    for (const side of [0, 1]) {
+      const x0 = seats[side], x1 = seats[side + 1];
+      const y0 = side ? canopyRidge : canopyEave;
+      const y1 = side ? canopyEave : canopyRidge;
+      const gap = h * .035;
+      beam('metal', [x0, y0 - gap, faceZ], [x1, y1 - gap, faceZ], steel * .72);
+      beam('metal', [x0, y0 - steel, front], [x1, y1 - steel, front], steel);
+      const cells = detail ? 16 : 8;
+      for (let i = 0; i < cells; i++) {
+        const along = (x1 - x0) / cells;
+        const rise = (y1 - y0) / cells;
+        const x = x0 + i * along, y = y0 + i * rise;
+        const gauge = steel * (detail ? .45 : .65);
+        beam('metal', [x, i % 2 ? chordY : tieY, faceZ],
+          [x + along, i % 2 ? tieY : chordY, faceZ], gauge);
+        beam('metal', [x, i % 2 ? y - gap : y, faceZ],
+          [x + along, i % 2 ? y + rise : y + rise - gap, faceZ], gauge);
       }
     }
     for (const x of [left, right]) {
