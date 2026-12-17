@@ -30,6 +30,7 @@ export interface PavilionArchitectureLayout {
 export interface PavilionArchitectureOpening { x: number; y: number; width: number; height: number; kind: 'gate' | 'window' }
 type ElevationOpening = PavilionArchitectureOpening;
 const X_AXIS = new Vector3(1, 0, 0);
+const CANOPY_STEEL_RATIO = .25;
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 /** Shared edge height used by the single-owner connected-complex flashing. */
@@ -92,7 +93,7 @@ export function pavilionArchitectureSignPose(layout: CommercialPavilionLayout): 
   } else if (layout.publicIdentifier === 'B4' || layout.publicIdentifier === 'B5') {
     const canopyEave = h * (layout.publicIdentifier === 'B4' ? 0.65 : 0.70);
     x = 0; y = canopyEave + h * 0.01; height = h * 0.12;
-    supportSurfaceZ = canopyFront + frame * 0.33 / 2; mounting = 'canopy-truss';
+    supportSurfaceZ = canopyFront + frame * CANOPY_STEEL_RATIO / 2; mounting = 'canopy-truss';
   } else if (layout.publicIdentifier === 'B6') {
     // Inside one fold, clear of both support posts and the adjacent fold joint.
     x = width * 0.235; y = h * 0.84; height = h * 0.105;
@@ -316,7 +317,17 @@ export function createPavilionArchitectureLayout(layout: CommercialPavilionLayou
     const canopyRidge = canopyEave + h * 0.105;
     gable(0, canopyW, canopyEave, canopyRidge, projection, front + projection / 2, false);
     const chordY = canopyEave - h * 0.055;
-    const steel = frame * 0.33;
+    const steel = frame * CANOPY_STEEL_RATIO;
+    // F07/08/11. Both canopies have a folded drip edge and transverse
+    // purlins. Preserve the distinct widths and the Argentina setback.
+    for (const side of [-1, 1]) {
+      beam('trim', [0, canopyRidge, canopyFront], [side * canopyW / 2, canopyEave, canopyFront], steel * 1.22);
+      if (detail) for (const fraction of [.25, .5, .75]) {
+        const x = side * fraction * canopyW / 2;
+        const y = canopyRidge - (canopyRidge - canopyEave) * fraction - steel;
+        beam('metal', [x, y, front], [x, y, canopyFront], steel * .58);
+      }
+    }
     for (const z of [front + thickness, canopyFront]) {
       beam('metal', [-canopyW / 2, chordY, z], [canopyW / 2, chordY, z], steel);
       beam('metal', [-canopyW / 2, canopyEave, z], [0, canopyRidge, z], steel);
@@ -330,7 +341,10 @@ export function createPavilionArchitectureLayout(layout: CommercialPavilionLayou
       }
     }
     for (const x of [-canopyW / 2, canopyW / 2]) {
-      box('metal', [x, (base + chordY) / 2, canopyFront - Math.min(0.03, projection * 0.12)], [steel * 1.65, chordY - base, steel * 1.65]);
+      const postZ = canopyFront - Math.min(0.03, projection * 0.12);
+      box('metal', [x, (base + chordY) / 2, postZ], [steel * 1.65, chordY - base, steel * 1.65]);
+      box('platform', [x, base / 2, postZ], [steel * 2.55, base, steel * 2.55]);
+      if (detail) beam('metal', [x, chordY - h * .11, postZ], [x, chordY, front + projection * .56], steel * .72);
       beam('metal', [x, chordY, front], [x, chordY, canopyFront], steel);
       beam('metal', [x, canopyEave, front], [x, canopyEave, canopyFront], steel);
       for (let i = 0; i < 4; i++) {

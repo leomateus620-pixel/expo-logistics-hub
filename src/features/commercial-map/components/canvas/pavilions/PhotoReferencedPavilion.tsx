@@ -7,7 +7,7 @@ import {
   createPavilionArchitectureLayout,
   type PavilionArchitectureInstance,
   type PavilionArchitectureMaterial,
-  type PavilionArchitectureTriangle,
+  type PavilionArchitectureLayout,
 } from '../../../utils/pavilionArchitectureLayout';
 import { PavilionGroundInterfaces } from './PavilionGroundInterfaces';
 import { useThree } from '@react-three/fiber';
@@ -48,15 +48,45 @@ function ArchitectureInstances({ geometry, material, items, castShadow, finish }
     castShadow={castShadow} receiveShadow raycast={NO_RAYCAST} dispose={null} />;
 }
 
-function triangleGeometry(triangles: PavilionArchitectureTriangle[]) {
-  const geometry = new THREE.BufferGeometry();
-  const points = triangles.flatMap(triangle => triangle.vertices);
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(points.flat(), 3));
-  // Metric XY coordinates keep the facade siding scale independent of triangle size.
-  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(points.flatMap(point => [point[0], point[1]]), 2));
-  geometry.computeVertexNormals();
-  geometry.computeBoundingSphere();
-  return geometry;
+/** Combine the few boxes that share a finish with a gable or vent.
+ * All other batches remain instanced. Positions stay local so both the
+ * standard and Ultra finishes can project continuous metric coordinates. */
+export function pavilionSurfaceBatches(architecture: PavilionArchitectureLayout, box: THREE.BoxGeometry) {
+  const boxes = { ...architecture.batches };
+  const groups = new Map<PavilionArchitectureMaterial, number[]>();
+  for (const {material, vertices} of architecture.triangles) {
+    const points = groups.get(material) ?? [];
+    for (const point of vertices) points.push(...point);
+    groups.set(material, points);
+  }
+  const point = new THREE.Vector3();
+  const object = new THREE.Object3D();
+  const index = box.index!;
+  const surfaces = [...groups].map(([key, points]) => {
+    for (const item of boxes[key] ?? []) {
+      object.position.set(...item.position);
+      object.rotation.set(...(item.rotation ?? [0, 0, 0]));
+      object.scale.set(...item.scale);
+      object.updateMatrix();
+      for (let i = 0; i < index.count; i++) {
+        point.fromBufferAttribute(box.attributes.position, index.getX(i)).applyMatrix4(object.matrix);
+        points.push(point.x, point.y, point.z);
+      }
+    }
+    delete boxes[key];
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+    const uv = new Float32Array(points.length / 3 * 2);
+    for (let i=0, j=0; i<points.length; i+=3) {
+      uv[j++] = points[i];
+      uv[j++] = points[i+1];
+    }
+    geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    geometry.computeVertexNormals();
+    geometry.computeBoundingSphere();
+    return { key, geometry };
+  });
+  return { boxes, surfaces };
 }
 
 /** Static architectural shell, reused by the real exterior renderer and QA. */
@@ -76,7 +106,7 @@ export const PhotoReferencedPavilion = memo(function PhotoReferencedPavilion({ l
     const { roof, wall, glass } = materials;
     const releases = [
       retainPavilionFinish(roof, {
-        bumpScale: .0034, roughness: .51, metalness: .33,
+        bumpScale: .0021, roughness: .61, metalness: .07,
         ...(metal && roof.map ? { map: metal, tileMetres: 1.6 } : {}),
       }),
       retainPavilionFinish(wall, { bumpScale: .0012, roughness: .94 }),
@@ -89,21 +119,18 @@ export const PhotoReferencedPavilion = memo(function PhotoReferencedPavilion({ l
     };
   }, [warm, cutaway, materials, metal, invalidate]);
   const unitBoxGeometry = useMemo(() => new THREE.BoxGeometry(1, 1, 1), []);
-  const triangles = useMemo(() => {
-    const groups = new Map<PavilionArchitectureMaterial, PavilionArchitectureTriangle[]>();
-    architecture?.triangles.forEach(triangle => groups.set(triangle.material, [...(groups.get(triangle.material) ?? []), triangle]));
-    return [...groups].map(([key, values]) => ({ key, geometry: triangleGeometry(values) }));
-  }, [architecture]);
+  const batches = useMemo(() => architecture && pavilionSurfaceBatches(architecture, unitBoxGeometry),
+    [architecture, unitBoxGeometry]);
   useEffect(() => () => unitBoxGeometry.dispose(), [unitBoxGeometry]);
-  useEffect(() => () => triangles.forEach(item => item.geometry.dispose()), [triangles]);
-  if (!architecture) return null;
+  useEffect(() => () => batches?.surfaces.forEach(item => item.geometry.dispose()), [batches]);
+  if (!batches) return null;
   const materialFor = (key: PavilionArchitectureMaterial) => (materials as unknown as Record<string, typeof materials.wall | undefined>)[key] ?? materials.wall;
   return <group name={`architecture-2026:${layout.publicIdentifier}`} dispose={null}>
     {!cutaway && <>
-      {(Object.entries(architecture.batches) as [PavilionArchitectureMaterial, PavilionArchitectureInstance[]][]).map(([key, items]) => (
+      {(Object.entries(batches.boxes) as [PavilionArchitectureMaterial, PavilionArchitectureInstance[]][]).map(([key, items]) => (
         <ArchitectureInstances key={key} finish={key} geometry={unitBoxGeometry} material={materialFor(key)} items={items} castShadow={SHADOW_MATERIALS.has(key)} />
       ))}
-      {triangles.map(item => <mesh key={item.key} name={`pavilion-finish:${item.key}`} geometry={item.geometry} material={materialFor(item.key)}
+      {batches.surfaces.map(item => <mesh key={item.key} name={`pavilion-finish:${item.key}`} geometry={item.geometry} material={materialFor(item.key)}
         castShadow receiveShadow raycast={NO_RAYCAST} dispose={null} />)}
     </>}
     <PavilionGroundInterfaces layout={layout} materials={materials} cutaway={cutaway} />

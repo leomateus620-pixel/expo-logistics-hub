@@ -104,10 +104,25 @@ export function createPavilion5ArchitectureLayout(
   const topZ = fascia.front, rearZ = fascia.rear;
   const fasciaDepth = topZ - rearZ;
   const fasciaZ = (topZ + rearZ) / 2;
-  box('cladding', [fascia.x, (fascia.top + fascia.bottom) / 2, fasciaZ],
-    [fascia.width, fascia.top - fascia.bottom, fasciaDepth]);
-  box('trim', [fascia.x, fascia.bottom + sheet * .22, fasciaZ],
-    [fascia.width, sheet * .45, fasciaDepth]);
+  // F04–06: folded sheet over the entry only. The return stops at
+  // the sloping roof instead of a solid block extending through the eave.
+  const gauge = sheet * .48;
+  const panelHeight = fascia.top - fascia.bottom;
+  box('cladding', [fascia.x, (fascia.top + fascia.bottom) / 2, topZ - gauge / 2],
+    [fascia.width, panelHeight, gauge]);
+  for (const side of [-1, 1]) {
+    const edge = fascia.x + side * (fascia.width - gauge) / 2;
+    const bottom = soffitAt(rearZ) + sheet;
+    box('cladding', [edge, (fascia.top + bottom) / 2, fasciaZ - gauge / 2],
+      [gauge, fascia.top - bottom, fasciaDepth - gauge]);
+    const depth = topZ - wallHalfZ - gauge;
+    box('cladding', [edge, (bottom + fascia.bottom) / 2, wallHalfZ + depth / 2],
+      [gauge, bottom - fascia.bottom, depth]);
+  }
+  box('trim', [fascia.x, fascia.bottom + gauge / 2, topZ - gauge * 1.55],
+    [fascia.width - 2 * gauge, gauge, gauge * 1.1]);
+  box('cladding', [fascia.x, fascia.top + gauge / 2, fasciaZ],
+    [fascia.width, gauge, fasciaDepth]);
 
   const front: Face = { axis: 'z', direction: 1, edge: wallHalfZ, span: shell.width };
   const right: Face = { axis: 'x', direction: 1, edge: wallHalfX, span: shell.depth };
@@ -154,7 +169,7 @@ export function createPavilion5ArchitectureLayout(
       for (const x of [x0, x1]) faceBox(face, 'metal', x, opening.y, -.002, stile, opening.height + stile, sheet);
       for (const y of [y0, y1]) faceBox(face, 'metal', opening.x, y, -.002, opening.width, stile, sheet);
       if (isWindow) {
-        const slats = detail ? 4 : 2;
+        const slats = detail ? 6 : 3;
         for (const x of [-.34, .34]) faceBox(face, 'metal', opening.x + opening.width * x, opening.y, -.004, stile * .78, opening.height, sheet * .78);
         for (let index = 0; index < slats; index++) faceBox(face, 'metal', opening.x,
           y0 + opening.height * (index + .5) / slats, -.009, opening.width * .66, opening.height * .73 / slats, sheet * .62, .32);
