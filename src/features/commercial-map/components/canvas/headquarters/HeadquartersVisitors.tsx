@@ -7,7 +7,6 @@ import type { HeadquartersVisitor } from "./visitorPaths";
 import { VisitorRig } from "./visitorRig";
 
 type Scope = "frontage" | "interior";
-type KeyReceiver = (material: THREE.MeshStandardMaterial) => void;
 interface VisitorSpec {
   role: HeadquartersVisitor;
   source: "left" | "right";
@@ -113,7 +112,6 @@ function makeContact() {
 
 interface VisitorBatch {
   actors: VisitorRig[];
-  applyKey(receiver: KeyReceiver): void;
   dispose(): void;
 }
 
@@ -179,21 +177,6 @@ async function loadVisitors(scope: Scope, signal: AbortSignal): Promise<VisitorB
   }
   return {
     actors,
-    applyKey(receiver) {
-      const unique = new Set<THREE.MeshStandardMaterial>();
-      for (const actor of actors) {
-        actor.group.traverse((object) => {
-          const mesh = object as THREE.Mesh;
-          if (!mesh.isMesh) return;
-          const list = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-          for (const material of list) {
-            const standard = material as THREE.MeshStandardMaterial;
-            if (standard.isMeshStandardMaterial) unique.add(standard);
-          }
-        });
-      }
-      unique.forEach(receiver);
-    },
     dispose,
   };
 }
@@ -201,7 +184,6 @@ async function loadVisitors(scope: Scope, signal: AbortSignal): Promise<VisitorB
 interface VisitorState {
   controller: AbortController | null;
   batch: VisitorBatch | null;
-  keyReceiver: KeyReceiver | undefined;
   timer: number | null;
   time: number;
   lastPose: number;
@@ -211,7 +193,7 @@ interface VisitorState {
     count: number;
     active: boolean;
     reducedMotion: boolean;
-    lighting: "higgsfield-key" | "park";
+    lighting: "park";
   };
 }
 
@@ -229,11 +211,9 @@ function isVisibleInScene(root: THREE.Object3D) {
 export function HeadquartersVisitors({
   scope,
   reducedGraphics = false,
-  getKeyReceiver,
 }: {
   scope: Scope;
   reducedGraphics?: boolean;
-  getKeyReceiver?: () => KeyReceiver | undefined;
 }) {
   const host = useRef<THREE.Group>(null);
   const origin = useRef(new THREE.Vector3());
@@ -245,7 +225,6 @@ export function HeadquartersVisitors({
   const runtime = useRef<VisitorState>({
     controller: null,
     batch: null,
-    keyReceiver: undefined,
     timer: null,
     time: 0,
     lastPose: -Infinity,
@@ -280,7 +259,6 @@ export function HeadquartersVisitors({
       state.batch?.dispose();
       state.controller = null;
       state.batch = null;
-      state.keyReceiver = undefined;
       state.time = 0;
       state.lastPose = -Infinity;
       state.near = false;
@@ -331,12 +309,6 @@ export function HeadquartersVisitors({
       return;
     }
 
-    const receiver = getKeyReceiver?.();
-    if (receiver && receiver !== state.keyReceiver) {
-      batch.applyKey(receiver);
-      state.keyReceiver = receiver;
-      diagnostics.lighting = "higgsfield-key";
-    }
     diagnostics.count = batch.actors.length;
 
     const interval = useReducedDetail ? 1 / 14 : 1 / 24;

@@ -589,12 +589,6 @@ function finish(source: Material, kind: number | undefined, highway: boolean, te
       );
     }
     if (!variant || kind === undefined) return;
-    if (shader.uniforms.b12KeyStrength) {
-      // Keep the photographed direction as weak fill, subordinate to the
-      // live sun. Its precomputed projection is valid only in daylight.
-      shader.fragmentShader = shader.fragmentShader.replace(
-        '* b12KeyStrength;', '* b12KeyStrength * .32 * (1.-ultraTwilight.x);');
-    }
     const tile = kind === 17 ? 1 : kind === 16 ? 4 : kind === 12 ? 6
       : kind===13 || kind===14 || kind===10 ? 4 : kind >= 8 ? 0 : kind;
     const [period, r, g, b, intensity] = samples[tile];
