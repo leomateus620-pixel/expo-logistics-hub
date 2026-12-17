@@ -13,6 +13,7 @@ import {
   ARENA_ACCESS_STRUCTURE_ID,
   createArenaAccessLayout,
 } from "@/features/commercial-map/utils/arenaAccessStructure";
+import { MIRANTE_COMPLEX } from "@/features/commercial-map/data/miranteComplexReconstruction";
 import { strategicLandmarkBounds } from "@/features/commercial-map/utils/landmarks";
 
 function officialEntity(publicIdentifier: string) {
@@ -106,6 +107,76 @@ describe("conexão coberta entre Mirante e escadaria da Arena", () => {
       layout.segments.some((segment) => segment.role === "BIKE_RACK"),
     ).toBe(true);
   });
+
+  it.each([false, true])(
+    "fecha a testeira da Arena no canto sul e apoia o painel norte fora da faixa tátil (reduzido %s)",
+    (reduced) => {
+      const bounds = sourceBoundsToLocal(
+        ARENA_FRONT_LAYOUT.accessCanopy.sourceBounds,
+      );
+      const sidewalk = sourceBoundsToLocal(
+        MIRANTE_COMPLEX.sidewalk.sourceBounds,
+      );
+      const model = createArenaAccessLayout(
+        bounds,
+        ARENA_TERRAIN_TOP_ELEVATION,
+        reduced,
+      );
+      const wall = model.boxes.find(
+        (b) => b.id === "arena-access:street-return",
+      )!;
+      const fascia = model.boxes.find(
+        (b) => b.id === "arena-access:fascia:road",
+      )!;
+      const ends = model.boxes.filter((b) =>
+        b.id.startsWith("arena-access:fascia:end:"),
+      );
+      const outside = wall.position[0] - wall.scale[0] / 2;
+      expect(outside).toBeCloseTo(-model.roof.halfSpan, 10);
+      expect(bounds.centerX + outside).toBeGreaterThan(
+        sidewalk.minX +
+          MIRANTE_COMPLEX.sidewalk.tactileOffsetFromRoad +
+          MIRANTE_COMPLEX.sidewalk.tactileWidth / 2,
+      );
+      expect(wall.position[1] - wall.scale[1] / 2).toBeCloseTo(
+        model.platform.topY,
+        10,
+      );
+      expect(wall.position[1] + wall.scale[1] / 2).toBeGreaterThan(
+        model.roof.ridgeY,
+      );
+      expect(wall.position[2] - wall.scale[2] / 2).toBeCloseTo(
+        -model.depth / 2,
+        10,
+      );
+      expect(wall.position[2] + wall.scale[2] / 2).toBeCloseTo(
+        model.structure.bayBoundaries[1],
+        10,
+      );
+      expect(fascia.position[2] - fascia.scale[2] / 2).toBeCloseTo(
+        model.structure.bayBoundaries[1],
+        10,
+      );
+      expect(fascia.position[2] + fascia.scale[2] / 2).toBeCloseTo(
+        model.roof.depth / 2,
+        10,
+      );
+      expect(ends).toHaveLength(2);
+      for (const edge of ends) {
+        const angle = edge.rotation![2];
+        expect(Math.abs(angle)).toBeCloseTo(model.roof.angle, 10);
+        expect(edge.position[0] * angle).toBeLessThan(0);
+        expect(edge.position[2] + edge.scale[2] / 2).toBeCloseTo(
+          model.roof.depth / 2 - 0.004,
+          10,
+        );
+        expect(edge.scale[0] * Math.cos(angle)).toBeCloseTo(
+          model.roof.halfSpan - fascia.scale[0],
+          10,
+        );
+      }
+    },
+  );
 
   it("permanece apresentação não comercial, não selecionável e sem entidade duplicada", () => {
     const feature = PARK_ENVIRONMENT_FEATURES.find(

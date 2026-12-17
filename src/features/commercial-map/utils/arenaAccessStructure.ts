@@ -87,6 +87,7 @@ export const ARENA_ACCESS_REFERENCE = Object.freeze({
     'broad light fascia and shallow corrugated roof at sidewalk level',
     'open black steel V supports, roof trusses and a solid north end wall',
     'continuous concrete platform, east railing and hoop bike racks',
+    'F17/F18/F21: raised street return at the north wall and a folded fascia around the south corner',
   ]),
   createsMapEntity: false,
   selectable: false,
@@ -301,6 +302,17 @@ export function createArenaAccessLayout(
   const wallZ = sideWallEnd === 'north'
     ? -depth / 2 + wallThickness / 2
     : depth / 2 - wallThickness / 2;
+  // F17 / F21 show the end panel facing the street, above the eave.
+  // One bay is an estimate. Keep its outer face flush with the existing
+  // fascia, clear of the tactile strip, and return it into the end wall.
+  const wallSign = sideWallEnd === 'north' ? -1 : 1;
+  const returnDepth = bayInset + usableDepth / bayCount;
+  const returnHeight = roofClearance + fasciaHeight * 2.28;
+  const overhang = roofHalfSpan - width / 2;
+  const streetDepth = roofDepth - returnDepth - (roofDepth - depth) / 2;
+  // Cap the open end of each slope between the two long edge strips.
+  const endRun = roofHalfSpan - .06;
+  const endY = roofEaveY + roofRise * (1 - endRun / (2 * roofHalfSpan)) - fasciaHeight / 2 + .03;
   const columnSize = 0.055;
   const columnHeight = roofEaveY - platformTopY + 0.02;
   const boxes: ArenaAccessBox[] = [
@@ -328,8 +340,8 @@ export function createArenaAccessLayout(
     },
     {
       id: 'arena-access:fascia:road', role: 'FASCIA',
-      position: [-roofHalfSpan + 0.03, roofEaveY - fasciaHeight / 2 + 0.03, 0],
-      scale: [0.06, fasciaHeight, roofDepth],
+      position: [-roofHalfSpan + 0.03, roofEaveY - fasciaHeight / 2 + 0.03, -wallSign * (roofDepth - streetDepth) / 2],
+      scale: [0.06, fasciaHeight, streetDepth],
     },
     {
       id: 'arena-access:fascia:arena', role: 'FASCIA',
@@ -340,6 +352,22 @@ export function createArenaAccessLayout(
       id: `arena-access:side-wall:${sideWallEnd}`, role: 'SIDE_WALL',
       position: [0, platformTopY + sideWallHeight / 2, wallZ],
       scale: [width, sideWallHeight, wallThickness],
+    },
+    {
+      id: 'arena-access:street-return', role: 'SIDE_WALL',
+      position: [-roofHalfSpan + overhang / 2, platformTopY + returnHeight / 2, wallSign * (depth - returnDepth) / 2],
+      scale: [overhang, returnHeight, returnDepth],
+    },
+    ...[-1, 1].map((side): ArenaAccessBox => ({
+      id: `arena-access:fascia:end:${side}`, role: 'FASCIA',
+      position: [side * endRun / 2, endY, -wallSign * (roofDepth / 2 - .029)],
+      scale: [endRun / Math.cos(roofAngle), fasciaHeight, .05],
+      rotation: [0, 0, -side * roofAngle],
+    })),
+    {
+      id: 'arena-access:fascia:ridge', role: 'FASCIA',
+      position: [0, roofEaveY + roofRise - fasciaHeight / 2 + .03, -wallSign * (roofDepth / 2 - .012)],
+      scale: [.04, fasciaHeight + .006, .024],
     },
     {
       id: 'arena-access:column:road-south', role: 'COLUMN',
