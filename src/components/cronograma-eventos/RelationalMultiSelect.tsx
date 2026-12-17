@@ -58,6 +58,8 @@ export interface RelationalOption {
   hint?: string;
   /** Optional group heading (e.g. "Comissões", "Assessorias"). */
   group?: string;
+  /** Broader bucket for the quick-selection bar; defaults to `group`. Never persisted. */
+  bulkGroup?: string;
   /** Visual secondary line, such as type + institutional responsible or role. */
   description?: string;
   /** Visual tertiary context, such as organizational unit or user type. */
@@ -114,6 +116,7 @@ function optionSearchValue(option: RelationalOption): string {
     option.label,
     option.hint,
     option.group,
+    option.bulkGroup,
     option.description,
     option.context,
     option.searchText,
@@ -200,7 +203,7 @@ export function RelationalMultiSelect({
 
   /** Distinct group labels across ALL options (drives the bulk-action bar). */
   const bulkGroups = useMemo(
-    () => Array.from(new Set(options.map((option) => option.group).filter(Boolean) as string[])),
+    () => Array.from(new Set(options.map((option) => option.bulkGroup ?? option.group).filter(Boolean) as string[])),
     [options],
   );
   const showBulkBar = bulkGroups.length > 1 && !isLoading && !errorMessage;
@@ -526,7 +529,7 @@ export function RelationalMultiSelect({
             <button
               key={group}
               type="button"
-              onClick={() => addMany(options.filter((option) => option.group === group), group)}
+              onClick={() => addMany(options.filter((option) => (option.bulkGroup ?? option.group) === group), group)}
             >
               {group}
             </button>

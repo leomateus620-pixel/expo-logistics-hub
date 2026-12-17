@@ -168,23 +168,95 @@ export function useCronogramaRelationOptions(linkedUnitIds: string[] = []) {
   };
 }
 
-/** Deduplicate only by the persisted person ID or a verified account relationship. */
-export function buildInstitutionalPersonOptions(units: ReturnType<typeof useOrgCommissions>['units'], loginMembers:CronogramaRelationMember[]=[]):RelationalOption[]{
-  const people=new Map<string,{label:string;userId:string|null;units:Set<string>;roles:Set<string>}>();
-  const seenUsers=new Set<string>();
-  for(const unit of units) for(const p of unit.responsibles){
-    if(p.responsibleType!=='pessoa')continue;
-    const id=p.personId?`person:${p.personId}`:p.userId??`legacy:${p.id}`;
-    const existing=people.get(id);
-    if(existing){existing.units.add(unit.name);existing.roles.add(responsibleRoleLabel(p.relationshipRole));}
-    else people.set(id,{label:p.displayName,userId:p.userId,units:new Set([unit.name]),roles:new Set([responsibleRoleLabel(p.relationshipRole)])});
-    if(p.userId)seenUsers.add(p.userId);
+const PRESIDENCY_GROUP = 'Presidência';
+const SYSTEM_MEMBERS_GROUP = 'Membros do sistema';
+const CENTRAL_COMMISSION_SLUG = 'central';
+
+/** 0 = presidente, 1 = vice; null for every other role (honorary titles included). */
+export function presidencyRank(cargo: string | null | undefined): number | null {
+  const value = normalizeSearchTerm(cargo);
+  if (value.startsWith('presidente fenasoja')) return 0;
+  if (value.startsWith('vice presidente fenasoja')) return 1;
+  return null;
+}
+
+type OrgUnitList = ReturnType<typeof useOrgCommissions>['units'];
+type OrgUnitItem = OrgUnitList[number];
+
+/** Institutional tier of a unit: CCPF, Comissão Central, comissões, assessorias, others. */
+function unitTier(unit: OrgUnitItem): { tier: number; group: string; bulkGroup: string } {
+  if (unit.type === 'conselho') return { tier: 1, group: 'CCPF', bulkGroup: 'CCPF' };
+  if (unit.type === 'comissao' && unit.slug === CENTRAL_COMMISSION_SLUG) return { tier: 2, group: unit.name, bulkGroup: unit.name };
+  if (unit.type === 'comissao') return { tier: 3, group: unit.name, bulkGroup: 'Comissões' };
+  if (unit.type === 'assessoria') return { tier: 4, group: unit.name, bulkGroup: 'Assessorias' };
+  return { tier: 5, group: unit.name, bulkGroup: 'Outras áreas' };
+}
+
+/**
+ * People in institutional order: presidência, CCPF, Comissão Central, comissões and
+ * assessorias (each by unit name), then system accounts. Deduplicates only by the
+ * persisted person ID or a verified account relationship; a person linked to several
+ * units is listed once, under the highest one.
+ */
+export function buildInstitutionalPersonOptions(units: OrgUnitList, loginMembers: CronogramaRelationMember[] = []): RelationalOption[] {
+  const cargoByUser = new Map<string, string>();
+  for (const m of loginMembers) if (m.user_id && m.cargo) cargoByUser.set(m.user_id, m.cargo);
+
+  const orderedUnits = units
+    .map((unit) => ({ unit, ...unitTier(unit) }))
+    .sort((a, b) => a.tier - b.tier
+      || Number(a.unit.isLegacy) - Number(b.unit.isLegacy)
+      || a.unit.name.localeCompare(b.unit.name, 'pt-BR', { sensitivity: 'base' })
+      || a.unit.id.localeCompare(b.unit.id));
+
+  interface Entry { label: string; userId: string | null; units: Set<string>; roles: Set<string>; tier: number; group: string; bulkGroup: string; position: number }
+  const people = new Map<string, Entry>();
+  const seenUsers = new Set<string>();
+  let position = 0;
+  for (const { unit, tier, group, bulkGroup } of orderedUnits) {
+    // Stable: the unit's president (principal) leads, the rest keep the registered order.
+    const responsibles = unit.responsibles
+      .filter((p) => p.responsibleType === 'pessoa')
+      .map((p, index) => ({ p, index }))
+      .sort((a, b) => Number(b.p.isPrimary || b.p.relationshipRole === 'principal') - Number(a.p.isPrimary || a.p.relationshipRole === 'principal') || a.index - b.index);
+    for (const { p } of responsibles) {
+      const id = p.personId ? `person:${p.personId}` : p.userId ?? `legacy:${p.id}`;
+      const role = responsibleRoleLabel(p.relationshipRole);
+      const existing = people.get(id);
+      if (existing) { existing.units.add(unit.name); existing.roles.add(role); }
+      else {
+        position += 1;
+        people.set(id, { label: p.displayName, userId: p.userId, units: new Set([unit.name]), roles: new Set([role]), tier, group, bulkGroup, position });
+      }
+      if (p.userId) seenUsers.add(p.userId);
+    }
   }
-  const options:RelationalOption[]=[...people].map(([id,p])=>({id,label:p.label,hint:[...p.units].join(' · '),description:[...p.roles].join(' · '),context:[...p.units].join(' · '),searchText:[...p.units,...p.roles].join(' '),group:'Equipe institucional'}));
-  for(const m of loginMembers){
-    if(!m.user_id||!m.nome_exibicao||seenUsers.has(m.user_id))continue;
+
+  // `hint` is persisted as the link role: keep unit names in the registry order, as before.
+  const registryOrder = new Map(units.map((unit, index) => [unit.name, index]));
+  const ranked: Array<{ option: RelationalOption; tier: number; position: number }> = [...people].map(([id, p]) => {
+    const unitNames = [...p.units].sort((x, y) => (registryOrder.get(x) ?? 0) - (registryOrder.get(y) ?? 0));
+    const presidency = p.userId ? presidencyRank(cargoByUser.get(p.userId)) : null;
+    const group = presidency === null ? p.group : PRESIDENCY_GROUP;
+    return {
+      option: { id, label: p.label, hint: unitNames.join(' · '), description: [...p.roles].join(' · '), context: unitNames.join(' · '), searchText: [...unitNames, ...p.roles].join(' '), group, bulkGroup: presidency === null ? p.bulkGroup : PRESIDENCY_GROUP },
+      tier: presidency === null ? p.tier : 0,
+      position: presidency ?? p.position,
+    };
+  });
+  for (const m of loginMembers) {
+    if (!m.user_id || !m.nome_exibicao || seenUsers.has(m.user_id)) continue;
     seenUsers.add(m.user_id);
-    options.push({id:m.user_id,label:m.nome_exibicao,hint:m.cargo??undefined,context:m.commission_nome??'Membro do sistema',group:'Membros do sistema'});
+    const presidency = presidencyRank(m.cargo);
+    const group = presidency === null ? SYSTEM_MEMBERS_GROUP : PRESIDENCY_GROUP;
+    ranked.push({
+      option: { id: m.user_id, label: m.nome_exibicao, hint: m.cargo ?? undefined, context: m.commission_nome ?? 'Membro do sistema', group, bulkGroup: group },
+      tier: presidency === null ? 6 : 0,
+      position: presidency ?? 0,
+    });
   }
-  return options.sort((a,b)=>a.label.localeCompare(b.label,'pt-BR')||a.id.localeCompare(b.id));
+  return ranked
+    .sort((a, b) => a.tier - b.tier || a.position - b.position
+      || a.option.label.localeCompare(b.option.label, 'pt-BR') || a.option.id.localeCompare(b.option.id))
+    .map((item) => item.option);
 }
