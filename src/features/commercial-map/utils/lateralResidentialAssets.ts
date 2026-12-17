@@ -1,3 +1,4 @@
+import { installWallFinish, setPavingCoordinates } from './residentialFrontageFinish';
 import { installRecessedGlass } from './recessedGlass';
 import {createArchitecturalPane, createPlantingGeometry} from './architecturalDetails';
 import * as THREE from 'three';
@@ -71,42 +72,6 @@ function installRoofFinish(material: THREE.MeshStandardMaterial) {
         float mask = vent.x * vent.y * smoothstep(.65,.8,roofFace.y+gablePoint.y);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.13,.062,.031) * (1.+.4*slats),mask);
       }
-      }
-    `);
-  };
-}
-
-// Local coordinates keep the grain attached to the plaster when a block
-// turns along the avenue. Reserve the lowest 20 cm for splash protection.
-// No colour is baked in for a particular sun direction.
-function installWallFinish(material: THREE.MeshStandardMaterial) {
-  material.customProgramCacheKey = () => 'district-elevation-v1';
-  material.onBeforeCompile = shader => {
-    const varyings = 'varying vec4 wallFace;\n';
-    shader.vertexShader = varyings + shader.vertexShader.replace('#include <uv_vertex>', `
-      #include <uv_vertex>
-      {
-        vec3 sizeM = vec3(1.);
-        #ifdef USE_INSTANCING
-          sizeM = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz),
-                       length(instanceMatrix[2].xyz)) / ${LATERAL_DISTRICT_METERS_TO_WORLD};
-        #endif
-        vec3 p = (position + .5) * sizeM;
-        wallFace = vec4(abs(normal.x) > .5 ? p.z : p.x, p.y, sizeM.y-p.y, 1.-abs(normal.y));
-      }
-    `);
-    shader.fragmentShader = varyings + shader.fragmentShader.replace('#include <color_fragment>', `
-      #include <color_fragment>
-      {
-        vec2 grid = wallFace.xy * 36.;
-        float fade = 1.-smoothstep(.28,1.,max(fwidth(grid.x),fwidth(grid.y)));
-        vec3 h = fract(floor(grid.xyx)*.1031);
-        h += dot(h,h.yzx+33.33);
-        float grit = fract((h.x+h.y)*h.z)-.5;
-        float foot = 1.-smoothstep(.01,.45,wallFace.y);
-        float soffit = 1.-smoothstep(0.,.34,wallFace.z);
-        float fullHeight = smoothstep(.75,1.25,wallFace.y+wallFace.z);
-        diffuseColor.rgb *= 1.+wallFace.w*(.115*fade*grit - fullHeight*(.31*foot+.16*soffit));
       }
     `);
   };
@@ -237,6 +202,7 @@ export function createResidentialGround(surfaces: readonly ResidentialSurface[])
     const shape = new THREE.Shape(surface.polygon.map(([x, z]) => new THREE.Vector2(x, -z)));
     const geometry = new THREE.ShapeGeometry(shape); geometry.rotateX(-Math.PI / 2);
     geometry.translate(0, surface.elevation, 0);
+    setPavingCoordinates(geometry, surface);
     const color = new THREE.Color(surface.color);
     const colors = new Float32Array(geometry.attributes.position.count * 3);
     for (let i = 0; i < colors.length; i += 3) { colors[i] = color.r; colors[i + 1] = color.g; colors[i + 2] = color.b; }

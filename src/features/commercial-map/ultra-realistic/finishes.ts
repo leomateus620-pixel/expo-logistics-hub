@@ -1,3 +1,4 @@
+import { applyPavingFinish, PAVING_PROGRAM_KEY } from '../utils/residentialFrontageFinish';
 import { REVEAL_PROGRAM_SUFFIX } from '../utils/recessedGlass';
 import {
   Color, CylinderGeometry, Group, IcosahedronGeometry, InstancedMesh, Matrix3, Mesh, MeshStandardMaterial, PlaneGeometry, Vector2, Vector3, Vector4,
@@ -524,8 +525,10 @@ function finish(source: Material, kind: number | undefined, highway: boolean, te
   // supplies normals, roughness, grain and contact once, instead of stacking
   // them over the profile's old procedural grain or the low-res bump map.
   const pavilion = !!source.userData.pavilionMetricUV;
+  // Only residential ground carries the local driveway coordinates.
+  const paths = kind === 18 && key.startsWith(PAVING_PROGRAM_KEY);
   const shared = kind !== undefined && material instanceof MeshStandardMaterial && !woodland && (
-    key === Material.prototype.onBeforeCompile.toString() || key.endsWith('|' + PARK_SURFACE_PROGRAM_CACHE_KEY)
+    paths || key === Material.prototype.onBeforeCompile.toString() || key.endsWith('|' + PARK_SURFACE_PROGRAM_CACHE_KEY)
     // The atlas already shades the frame using finishEdges. Replace only
     // the stock-material reveal, retaining unrelated upstream shaders.
     || (kind === 9 && key === Material.prototype.onBeforeCompile.toString() + REVEAL_PROGRAM_SUFFIX)
@@ -534,7 +537,7 @@ function finish(source: Material, kind: number | undefined, highway: boolean, te
   const projection = !pavilion ? 0 : key.endsWith('|roof') ? 2 : 1;
   if (shared) {
     material.map = material.normalMap = material.roughnessMap = material.bumpMap = null;
-    key = 'physical-atlas';
+    key = paths ? 'physical-atlas|' + PAVING_PROGRAM_KEY : 'physical-atlas';
   }
   const externalGround = source.name === 'CommercialMapOuterGroundMaterial';
   const variant = kind !== undefined && material instanceof MeshStandardMaterial;
@@ -548,6 +551,7 @@ function finish(source: Material, kind: number | undefined, highway: boolean, te
   material.customProgramCacheKey = () => family + '|' + (constant() ?? '*');
   material.onBeforeCompile = (shader, renderer) => {
     if (shared && source instanceof MeshStandardMaterial) {
+      if (paths) applyPavingFinish(shader);
       shader.uniforms.paint = { get value() { return source.map; } };
       shader.uniforms.painted = { get value() { return source.map !== null; } };
       shader.uniforms.paintUV = { get value() {

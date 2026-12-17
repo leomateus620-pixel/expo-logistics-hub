@@ -29,6 +29,8 @@ export interface ResidentialSurface {
   polygon: readonly (readonly [number, number])[];
   elevation: number;
   color: string;
+  /** Direction of travel in the authored rectangle, before rotation. */
+  travel?: 'width' | 'depth';
 }
 
 export interface ResidentialRenderCell {
@@ -123,8 +125,8 @@ function rectangle(center: DistrictPoint, width: number, depth: number, angle = 
   ];
 }
 
-function surface(cell: ResidentialRenderCell, id: string, polygon: readonly DistrictPoint[], height: number, color: string) {
-  cell.surfaces.push({ id, polygon: polygon.map(lateralDistrictPointToWorld), elevation: LATERAL_RESIDENTIAL_RENDER_CONFIG.groundElevation + height * M, color });
+function surface(cell: ResidentialRenderCell, id: string, polygon: readonly DistrictPoint[], height: number, color: string, travel?: ResidentialSurface['travel']) {
+  cell.surfaces.push({ id, polygon: polygon.map(lateralDistrictPointToWorld), elevation: LATERAL_RESIDENTIAL_RENDER_CONFIG.groundElevation + height * M, color, travel });
 }
 
 function beam(cell: ResidentialRenderCell, id: string, a: DistrictPoint, b: DistrictPoint, height: number, width: number, depth: number, color: string, kind: ResidentialBatchKind = 'masonry') {
@@ -471,7 +473,7 @@ function addParcel(cell: ResidentialRenderCell, parcel: DistrictParcel) {
     const strip = parcel.frontage === 'avenue'
       ? rectangle([s, (minT + t) / 2], entry.width, t - minT)
       : rectangle([(edge + s) / 2, t], Math.abs(s - edge), entry.width);
-    surface(cell, `${id}-footpath`, strip, .145, '#cfc4b0');
+    surface(cell, `${id}-footpath`, strip, .145, '#cfc4b0', parcel.frontage === 'avenue' ? 'depth' : 'width');
   }
   if (parcel.house) {
     const house = parcel.house;
@@ -483,17 +485,17 @@ function addParcel(cell: ResidentialRenderCell, parcel: DistrictParcel) {
         const a = path[segment - 1], b = path[segment];
         const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
         surface(cell, `${id}-shared-access-${segment}`, rectangle([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2],
-          length + .02, sharedAccess.width, Math.atan2(b[1] - a[1], b[0] - a[0])), .145, '#c8c2ae');
+          length + .02, sharedAccess.width, Math.atan2(b[1] - a[1], b[0] - a[0])), .145, '#c8c2ae', 'width');
       }
     } else if (parcel.frontage === 'avenue') {
       const end = approach?.[1] ?? house.center[1] - house.size[1] / 2;
       const length = Math.max(0.7, end - minT);
-      surface(cell, `${id}-driveway`, rectangle([nearS, minT + length / 2], drivewayWidth, length), .145, '#beb6a4');
+      surface(cell, `${id}-driveway`, rectangle([nearS, minT + length / 2], drivewayWidth, length), .145, '#beb6a4', 'depth');
     } else {
       const direction = parcel.frontage === 'south' ? -1 : 1;
       const edgeS = direction < 0 ? minS : maxS;
       const end = approach?.[0] ?? house.center[0] + direction * house.size[0] / 2;
-      surface(cell, `${id}-driveway`, rectangle([(edgeS + end) / 2, approach?.[1] ?? Math.max(minT + 2, house.center[1] - house.size[1] * .16)], Math.max(.8, Math.abs(end - edgeS)), drivewayWidth), .145, '#c5beae');
+      surface(cell, `${id}-driveway`, rectangle([(edgeS + end) / 2, approach?.[1] ?? Math.max(minT + 2, house.center[1] - house.size[1] * .16)], Math.max(.8, Math.abs(end - edgeS)), drivewayWidth), .145, '#c5beae', 'width');
     }
   }
   if (parcel.pool) {

@@ -7,6 +7,7 @@ import { buildLateralResidentialRenderPlan, districtBatchesForDisplay, auditLate
   type ResidentialBatchKind, type ResidentialRenderCell } from '../../utils/lateralResidentialGeometry';
 import { createResidentialGround, createResidentialSharedAssets } from '../../utils/lateralResidentialAssets';
 
+import { applyPavingFinish, createResidentialElevationGeometry, PAVING_PROGRAM_KEY } from '../../utils/residentialFrontageFinish';
 import { applyParkSurfaceDetail } from './parkSurfaceMaterial';
 
 const NO_RAYCAST = () => undefined;
@@ -28,7 +29,8 @@ function DistrictCell({ cell, assets, reducedGraphics, vegetationVisible, nightM
     (Object.entries(districtBatchesForDisplay(cell.batches)) as [ResidentialBatchKind, ResidentialRenderCell['batches'][ResidentialBatchKind]][]).forEach(([kind, instances]) => {
       const geometry = assets.geometries[kind];
       if (!instances.length || !geometry) return;
-      const mesh = new THREE.InstancedMesh(geometry, assets.materials[kind], instances.length);
+      const boxes = kind === 'masonry' ? createResidentialElevationGeometry(instances) : geometry;
+      const mesh = new THREE.InstancedMesh(boxes, assets.materials[kind], instances.length);
       mesh.name = `${cell.id}-${kind}`; mesh.raycast = NO_RAYCAST;
       mesh.userData.presentationOnly = true;
       if (kind === 'glass') mesh.userData.windowCount = instances.filter(item => item.id.includes('-window-')).length;
@@ -47,11 +49,14 @@ function DistrictCell({ cell, assets, reducedGraphics, vegetationVisible, nightM
     });
     const groundGeometry = createResidentialGround(cell.surfaces);
     const groundMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .97, name: `${cell.id}-ground` });
+    groundMaterial.onBeforeCompile = applyPavingFinish;
+    groundMaterial.customProgramCacheKey = () => PAVING_PROGRAM_KEY;
     const ground = new THREE.Mesh(groundGeometry, groundMaterial); ground.raycast = NO_RAYCAST; ground.receiveShadow = true; group.add(ground);
     return { group, batches, entries: Object.entries(batches) as [ResidentialBatchKind, THREE.InstancedMesh][], groundGeometry, groundMaterial };
   }, [assets, cell]);
   useEffect(() => () => {
     Object.values(compiled.batches).forEach((mesh) => THREE.InstancedMesh.prototype.dispose.call(mesh));
+    compiled.batches.masonry?.geometry.dispose();
     compiled.groundGeometry.dispose(); compiled.groundMaterial.dispose();
   }, [compiled]);
   useLayoutEffect(() => {
