@@ -167,7 +167,7 @@ export function PublicLotNumbers({ inventory, renderedEntities, selectedEntityId
     const rendered: { id: string; text: string; status: PublicNumberAvailability; rect: number[] }[] = [];
     const accept = (label: typeof labels[number], frame: PublicMapLabelLayout) => {
       const { surface, cell, status } = label;
-      surface.visible = label.fits && !frame.isOccupied(surface.rect);
+      surface.visible = label.fits && !frame.isOccupied(surface.rect) && !frame.overlapsBlock(surface.rect);
       if (!surface.visible) return;
       frame.reserve(surface.rect);
       const { ndc, depthSlopeX, depthSlopeY, rect } = surface;

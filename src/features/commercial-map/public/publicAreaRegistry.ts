@@ -74,6 +74,7 @@ export function publicMapOrigin(hostname: string = typeof window === 'undefined'
   return PUBLIC_MAP_CANONICAL_ORIGIN;
 }
 
-export function publicAreaUrl(slug: string, token: string): string {
-  return `${publicMapOrigin()}/areas/${slug}/${token}`;
+export function publicAreaUrl(slug: string, token: string, origin = publicMapOrigin()): string {
+  // Versão estável da prévia. O token e o caminho de acesso permanecem os mesmos.
+  return `${origin}/areas/${slug}/${encodeURIComponent(token)}?v=2`;
 }

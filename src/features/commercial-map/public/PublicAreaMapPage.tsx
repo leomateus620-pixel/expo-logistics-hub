@@ -89,8 +89,10 @@ function PublicAreaMap({ slug, token }: { slug: string; token: string }) {
   const publicLotNumberInventory = area?.lotNumbers && data?.scope.slug === slug && data.scope.kind === area.kind && !invalidLink
     ? data : undefined;
   useEffect(() => {
-    applyPublicShareMetadata(slug, Boolean(data && area && !invalidLink && !inventory.error && !context.error), window.location.href);
-  }, [slug, area, data, invalidLink, inventory.error, context.error]);
+    if (inventory.isPending && !invalidLink && area && token) return;
+    const authorized = Boolean(area && data?.scope.slug === slug && !invalidLink && !inventory.error && !context.error);
+    applyPublicShareMetadata(slug, token, authorized);
+  }, [slug, token, area, data, invalidLink, inventory.isPending, inventory.error, context.error]);
   const lots = useMemo(() => data?.lots ?? [], [data?.lots]);
   const companiesCurrent = showCompanies && !inventory.isError && !scopeRevision.error && !invalidLink
     && (!scopeRevision.revision || scopeRevision.revision === data?.revision);
