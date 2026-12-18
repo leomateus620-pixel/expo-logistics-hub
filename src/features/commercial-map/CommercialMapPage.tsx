@@ -103,6 +103,7 @@ import { getCommercialMapBootSnapshot, markCommercialMapStage, subscribeCommerci
 import { canHandleCommercialDashboardEscape, canHandleCommercialMapEscape, getCommercialDashboardFocusableElements } from './utils/contextualNavigation';
 import { buildPavilionModuleCommercialIndex, resolveCommercialPavilionModuleNavigationTarget } from './utils/pavilionModuleCommercial';
 import { useCommercialDashboardSync } from './dashboard/useCommercialDashboardSync';
+import { useWorkspaceHistory } from './hooks/useWorkspaceHistory';
 import { useCommercialMapRevision } from './hooks/useCommercialMapRevision';
 import { scheduleCommercialMapRefresh } from './queries/commercialMapRefresh';
 import { useSaleInspectionStore } from './state/useSaleInspectionStore';
@@ -254,8 +255,11 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
   CommercialMapPageProps & { mapQuery: MapLoadState }) {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const currentLocation = useLocation();
+  const [params, setSearchParams] = useSearchParams();
+  const mapRoute = useRef({ location: currentLocation, searchParams: params });
+  if (!suspended) mapRoute.current = { location: currentLocation, searchParams: params };
+  const { location, searchParams } = mapRoute.current;
   const isCommissionScope = Boolean(president) || scope.mode === 'commission';
   const lockedSegmentId = scope.mode === 'commission'
     ? scope.segmentId as CommercialMapSegmentId
@@ -358,6 +362,12 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
     return boot.failed ? 'failed' : boot.commercialMapReady ? 'ready' : 'loading';
   });
   const previousMapScope = useRef(mapScopeKey);
+  // The Zustand store outlives the authenticated route. Drop consultation
+  // state on true disposal, never on the ordinary suspended menu transition.
+  useLayoutEffect(() => () => {
+    const state = useCommercialMapStore.getState();
+    if (state.activeScopeKey === mapScopeKey) state.activateScope(null, null);
+  }, [mapScopeKey]);
 
   useEffect(() => {
     if (!dashboardVisible) setDashboardOpen(false);
@@ -380,7 +390,7 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
   const mapRevision = useCommercialMapRevision({
     projectId: mapQuery.data?.source === 'database' ? mapQuery.data.project?.id : null,
     dataRevision: mapQuery.data?.revision ?? null,
-    enabled: !isPreview && !isCommissionScope,
+    enabled: !suspended && !isPreview && !isCommissionScope,
     isFetching: mapQuery.isFetching,
     hasError: mapQuery.isError,
     refetch: refreshCommercialSnapshot,
@@ -394,8 +404,8 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
     }, { cancelRefetch: false });
   }, [dashboardQueryClient, salesSummaryProjectId]);
   useCommercialDashboardSync({
-    open: dashboardOpen,
-    enabled: !isPreview && !isCommissionScope && permissions.canViewMapAnalytics,
+    open: dashboardOpen && !suspended,
+    enabled: !suspended && !isPreview && !isCommissionScope && permissions.canViewMapAnalytics,
     isFetching: mapQuery.isFetching,
     refetch: mapRevision.check,
     refreshSales: refreshDashboardSales,
@@ -405,6 +415,11 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
     const visit = useVisitStore.getState();
     if (visit.enabled) { visit.exit(); visit.finishExit(); }
   }, []);
+  useLayoutEffect(() => {
+    if (!suspended) return;
+    const visit = useVisitStore.getState();
+    if (visit.enabled) { visit.exit(); visit.finishExit(); }
+  }, [suspended]);
 
   useEffect(() => {
     // A commission change replaces the authorized snapshot. Do not carry a
@@ -440,7 +455,7 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
   const soyHarvestAvailable = webglAvailable && (areaScope === 'park' || areaScope === 'exporural')
     && (!activeSegmentId || activeSegmentId === 'exporural')
     && scopedData.entities.some(entity => entity.publicIdentifier === 'Q-R-01');
-  useSoyHarvestLifecycle(soyHarvestAvailable, workspaceMode === '3d' && !dashboardOpen);
+  useSoyHarvestLifecycle(soyHarvestAvailable, !suspended && workspaceMode === '3d' && !dashboardOpen);
   // Contexto cartográfico em ambos os modos, sem inventário comercial de
   // outros segmentos. A seleção permanece restrita ao segmento autorizado.
   const commissionSceneEntities = useMemo(() => {
@@ -484,12 +499,17 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
   }), [activeSegmentId, interiorEntityId, mapFilter.matchingEntityIds, mapFilter.hasActiveCriteria]);
   const scenePresentation = useDeferredValue(presentation);
   const timelineViewReader = useRef<(() => TimelineView | null) | null>(null);
+  const historyPose = useWorkspaceHistory(
+    mapScopeKey + '/' + (data?.project.id ?? ''), location.state?.__TSR_key, suspended,
+    searchParams.has('area') || searchParams.has('lote') || salesModeActive || checkoutOpen, timelineViewReader, scopedData.entityIds,
+  );
   const [timeline, setTimeline] = useState<{ owner: string; session: ReplaySession } | null>(null);
   const canReplay = Boolean(user && data?.project.id === TIMELINE_PROJECT && data.source === 'database'
     && !isPreview && permissions.canView && !isCommissionScope && webglAvailable && (workspaceMode === '3d' || workspaceMode === 'list')
     && !visitEnabled && !checkoutOpen && !soyHarvestActive && !christmasSessionOpen
     && !lunarCinematicUiActive && !interiorEntityId && !parkingInspectionOpen && !hydrologicalModeActive && !dashboardOpen && !saleResolution);
   const replay = canReplay && timeline?.owner === user?.id ? timeline?.session : null;
+  useLayoutEffect(() => { if (suspended) replay?.pause(); }, [suspended, replay]);
   const show3D = workspaceMode === '3d' || Boolean(replay);
   const closeReplay = useCallback(() => {
     setTimeline(null);
@@ -500,7 +520,7 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
   const inspectingGastronomy = saleResolution?.groups.some((group) => group.kind === 'gastronomy'
     && group.spaces.some((space) => space.entityId === selectedEntityId || space.entityId === selectedEntity?.parentEntityId));
   const selectedLot = scopedData.lots.find((lot) => lot.entityId === selectedEntityId);
-  useMapSelection(!isPreview && !visitEnabled && activeScopeKey === mapScopeKey ? selectedLot?.id : undefined);
+  useMapSelection(!suspended && !isPreview && !visitEnabled && activeScopeKey === mapScopeKey ? selectedLot?.id : undefined);
   const withoutFocus = useCommercialMapStore((state) => state.selectionWithoutFocusId === state.selectedEntityId);
   const selectedKind = selectedEntity ? resolveStrategicLandmarkKind(selectedEntity) : null;
   const parkOwnsLight = selectedKind === 'amusement-park' && !salesModeActive && !withoutFocus;
@@ -530,6 +550,7 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
   };
 
   useLayoutEffect(() => {
+    if (suspended) return;
     const closeOnEscape = (event: KeyboardEvent) => {
       const session = useChristmasSession.getState();
       if (event.key !== 'Escape' || event.isComposing || session.phase === 'idle') return;
@@ -559,7 +580,7 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
       const session = useChristmasSession.getState();
       session.close(session.id);
     };
-  }, []);
+  }, [suspended]);
 
   useLayoutEffect(() => {
     if (!christmasSessionOpen) return;
@@ -578,6 +599,17 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
   const interiorPavilionPlan = interiorKind === 'commercial-pavilion' && interiorEntity
     ? resolveCommercialPavilionModulePlan(interiorEntity)
     : null;
+  useEffect(() => {
+    if (!data || !interiorEntityId) return;
+    if (!interiorEntity) {
+      exitInterior();
+      return;
+    }
+    if (selectedModuleId && interiorPavilionPlan &&
+        !buildPavilionModuleCommercialIndex(interiorEntity, data.entities, data.lots).has(selectedModuleId)) {
+      useCommercialMapStore.getState().clearLotInspection();
+    }
+  }, [data, exitInterior, interiorEntityId, interiorEntity, interiorPavilionPlan, selectedModuleId]);
   const selectedModuleSaleActive = useMemo(() => {
     if (!interiorEntity || !selectedModuleId || !data) return false;
     const record = buildPavilionModuleCommercialIndex(interiorEntity, data.entities, data.lots).get(selectedModuleId);
@@ -597,23 +629,24 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
 
   // Preserve old links without keeping a second competing navigation state.
   useEffect(() => {
-    if (isCommissionScope || !searchParams.has('area')) return;
+    if (suspended || isCommissionScope || !searchParams.has('area')) return;
     const legacyScope = areaScopeFromSearchParams(searchParams);
     if (legacyScope !== 'park') requestSegmentFocus(legacyScope);
     const next = new URLSearchParams(searchParams);
     next.delete('area');
     setSearchParams(next, { replace: true });
-  }, [isCommissionScope, requestSegmentFocus, searchParams, setSearchParams]);
+  }, [suspended, isCommissionScope, requestSegmentFocus, searchParams, setSearchParams]);
 
   useEffect(() => {
-    if (selectedEntityId && !scopedData.entityIds.has(selectedEntityId)) setSelectedEntityId(null);
-  }, [scopedData.entityIds, selectedEntityId, setSelectedEntityId]);
+    if (data && selectedEntityId && !scopedData.entityIds.has(selectedEntityId)) setSelectedEntityId(null);
+  }, [data, scopedData.entityIds, selectedEntityId, setSelectedEntityId]);
 
   useEffect(() => {
     if (!technicalValidationAllowed) setTechnicalValidationVisible(false);
   }, [setTechnicalValidationVisible, technicalValidationAllowed]);
 
   useEffect(() => {
+    if (suspended) return;
     const shortcut = (event: KeyboardEvent) => {
       if (replay) {
         if (event.key === 'Escape') { event.preventDefault(); closeReplay(); }
@@ -630,7 +663,6 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
         // Hidden map search and panels must never steal keyboard focus here.
         return;
       }
-      if (suspended) return;
       if (dashboardOpen) {
         if (canHandleCommercialDashboardEscape(event, dashboardOverlayRef.current)) {
           event.preventDefault();
@@ -761,7 +793,7 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
 
   const managementActions = hasManagementActions ? (
     <>
-          {permissions.canViewMapAnalytics && <PublicInterestDialog />}
+          {!suspended && permissions.canViewMapAnalytics && <PublicInterestDialog />}
               {permissions.canEditGeometry && (
                 <Button
                   size="sm"
@@ -777,7 +809,7 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
             && permissions.isMapAdmin
             && data.project.referenceRevision !== OFFICIAL_REFERENCE_REVISION
             && (
-              <AlertDialog>
+              <AlertDialog key={String(suspended)}>
                 <AlertDialogTrigger asChild>
                   <Button variant="outline" size="sm"><DatabaseZap />Persistir Exporural</Button>
                 </AlertDialogTrigger>
@@ -949,7 +981,7 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
     <UltraSession.Provider value={ultra}>
     <OrderDocumentsContext.Provider value={recoveredSalesAvailable && permissions.canManageContracts && !dashboardOpen
       ? orderId => openRecoveredOrder(orderId, 'contracts') : null}>
-    <MapLotDeepLink lotId={activeScopeKey === mapScopeKey && (!isCommissionScope || activeSegmentId === lockedSegmentId) ? searchParams.get('lote') : null} lots={scopedData.lots} onOpen={handleDashboardViewLot}
+    <MapLotDeepLink lotId={!suspended && activeScopeKey === mapScopeKey && (!isCommissionScope || activeSegmentId === lockedSegmentId) ? searchParams.get('lote') : null} lots={scopedData.lots} onOpen={handleDashboardViewLot}
       onConsume={() => { const next = new URLSearchParams(searchParams); next.delete('lote'); setSearchParams(next, { replace: true }); }} />
     <section
       className={`commercial-map-shell ${replay ? 'is-timeline' : ''} ${dashboardOpen ? 'is-dashboard-open' : ''} ${visitEnabled ? 'is-visit-mode' : ''} ${isCommissionScope ? 'is-commission-scope' : ''} ${isExporural ? 'is-exporural' : ''} ${areaScope === COMMERCIAL_MAP_SEGMENT_IDS.industry ? 'is-industry' : ''} ${hydrologicalModeActive ? 'is-hydrological-mode' : ''} ${parkingInspectionOpen ? 'is-parking-inspection' : ''} ${interiorEntityId ? 'is-interior' : ''} ${interiorKind === 'commercial-pavilion' ? 'is-commercial-pavilion-interior' : ''} ${interiorKind === 'livestock-pavilion' ? 'is-livestock-interior' : ''} ${interiorKind === 'mirante-pavilion' ? 'is-mirante-interior' : ''} ${selectedEntity ? 'has-selection' : ''} ${selectedKind === 'commercial-pavilion' || selectedKind === 'livestock-pavilion' || selectedKind === 'mirante-pavilion' ? 'has-architectural-selection' : ''} ${lunarCinematicUiActive ? 'is-lunar-launch-active' : ''} ${lunarLaunchReturnAvailable ? 'has-lunar-launch-return' : ''}`}
@@ -1016,7 +1048,7 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
         {webglAvailable && workspaceMode === '3d' && permissions.canManageSales
           && (!visitEnabled || workspaceBeforeVisit.current === '3d') && (
           <div style={{ display: replay || visitEnabled || soyHarvestActive ? 'none' : 'contents' }} data-visit-preserved-sales>
-          <SalesModeLayer onLocate={handleDashboardViewLot} key={`${data.project?.id}:${user?.id}`} canManageContracts={permissions.canManageContracts} projectId={data.project?.id ?? null} operatorId={user?.id} lots={data.lots} entities={data.entities}
+          <SalesModeLayer suspended={suspended && currentLocation.pathname !== location.pathname} onLocate={handleDashboardViewLot} key={`${data.project?.id}:${user?.id}`} canManageContracts={permissions.canManageContracts} projectId={data.project?.id ?? null} operatorId={user?.id} lots={data.lots} entities={data.entities}
             onOpenOrder={openRecoveredOrder} />
           </div>
         )}
@@ -1028,12 +1060,13 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
               aria-hidden={!show3D}
               data-canvas-lifecycle="persistent"
             >
-              <Suspense fallback={<CommercialMapBootLoader force active={show3D} onOpenList={() => setWorkspaceMode('list')} />}>
+              <Suspense fallback={<CommercialMapBootLoader force active={show3D && !suspended} onOpenList={() => setWorkspaceMode('list')} />}>
               <Profiler id="CommercialMapCanvas" onRender={recordCommercialMapProfiler}>
                 <CommercialMapCanvas
                   replay={replay}
                   timelineViewReader={timelineViewReader}
-                  active={show3D}
+                  initialPublicView={historyPose}
+                  active={show3D && !suspended}
                   presentationVisible={show3D && !dashboardOpen && !suspended}
                   entities={commissionSceneEntities ?? scopedData.entities}
                   parkingOwnerEntities={commissionSceneEntities ?? data.entities}
@@ -1053,7 +1086,7 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
                   christmasEnabled={christmasEligible && !dashboardOpen}
                 />
               </Profiler>
-              <CommercialMapRendererStatus active={show3D} onOpenList={() => setWorkspaceMode('list')} />
+              <CommercialMapRendererStatus active={show3D && !suspended} onOpenList={() => setWorkspaceMode('list')} />
               </Suspense>
               <VisitOverlay headquartersInterior={interiorKind === 'fenasoja-headquarters'} />
               {soyHarvestAvailable && <SoyHarvestOverlay />}

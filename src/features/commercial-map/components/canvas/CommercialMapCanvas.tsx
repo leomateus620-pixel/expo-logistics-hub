@@ -347,6 +347,7 @@ interface CommercialMapCanvasProps {
   /** Deferred presentation snapshot. CameraRig subscribes to live navigation. */
   sceneSegmentId?: CommercialMapSegmentId | null;
   sceneInteriorEntityId?: string | null;
+  parkInterior?: { entities: MapEntity[]; lots: CommercialLot[]; policy: PublicExternalScenePolicy };
   isolatedArea?: CommercialMapSegmentId | null;
   segmentOverride?: CommercialMapSegmentDefinition | null;
   /**
@@ -2281,6 +2282,7 @@ function CameraRig({
   const setEvents = useThree(state => state.setEvents);
   const getScene = useThree(state => state.get);
   const restoreView = useRef(initialPublicView);
+  useLayoutEffect(() => { restoreView.current = initialPublicView; }, [initialPublicView]);
   const visitLease = useVisitCameraLease(camera, controlsRef, invalidate);
   const visitEnabled = visitLease.enabled;
   const visitRestoredAt = visitLease.restoredAt;
@@ -2305,10 +2307,20 @@ function CameraRig({
     || performance.now() - Math.max(soyRestoredAt.current || -Infinity, christmasRestoredAt.current)
       < COMMERCIAL_MAP_MANUAL_NAVIGATION_REFIT_SUPPRESSION_MS, [christmasRestoredAt, soyRestoredAt]);
   useEffect(() => {
-    if (!gl.domElement.closest('.public-map-shell') || gl.domElement.closest('.park-shell')) return;
-    const save = () => savePublicNavigation({ position: camera.position.toArray() as [number, number, number], target: controlsRef.current?.target.toArray() as [number, number, number], zoom: camera.zoom });
+    const key = gl.domElement.closest<HTMLElement>('[data-public-navigation]')?.dataset.publicNavigation;
+    if (!key) return;
+    const save = () => {
+      if (controlsRef.current && camera instanceof THREE.PerspectiveCamera && gl.domElement.dataset.commercialMapReady === 'true') {
+        savePublicNavigation(key, { position: camera.position.toArray(), target: controlsRef.current.target.toArray(), zoom: camera.zoom, fov: camera.fov });
+      }
+    };
     window.addEventListener(PUBLIC_NAVIGATION_SAVE_EVENT, save);
-    return () => window.removeEventListener(PUBLIC_NAVIGATION_SAVE_EVENT, save);
+    window.addEventListener('pagehide', save);
+    return () => {
+      if (gl.domElement.isConnected) save();
+      window.removeEventListener(PUBLIC_NAVIGATION_SAVE_EVENT, save);
+      window.removeEventListener('pagehide', save);
+    };
   }, [camera, gl]);
   const interiorFrame = interiorRequest?.entityId === interiorEntity?.id ? interiorRequest : null;
   const desiredAngles = useMemo(() => ({
@@ -2829,7 +2841,7 @@ function CameraRig({
     if (source !== 'park-horizon' && source !== 'panel-layout') horizonShift.current = 0;
     if (source !== 'panel-layout') clampQueuedCameraPose(minDistance, maxDistance, clampTarget);
     const controls = controlsRef.current;
-    if (publicPolicy && !initialized.current && camera instanceof THREE.PerspectiveCamera) {
+    if ((publicPolicy || source === 'public-restore') && !initialized.current && camera instanceof THREE.PerspectiveCamera) {
       camera.position.copy(targetPosition.current);
       camera.lookAt(targetLookAt.current);
       if (controls) { controls.target.copy(targetLookAt.current); controls.update(); }
@@ -3608,7 +3620,7 @@ function CameraRig({
     if (!interiorFrame) return;
     // A new floor plan occupies only the destination camera's view. Present its
     // first frame at that pose, then use the usual flights for in-room navigation.
-    const enteringPavilion = !publicPolicy && Boolean(interiorFrame.pavilion)
+    const enteringPavilion = Boolean(interiorFrame.pavilion)
       && previousInteriorFrame.current?.entityId !== interiorFrame.entityId;
     setParkingControlLimits(null);
     const overview = interiorOverview.current && resolveInteriorView({
@@ -3642,8 +3654,11 @@ function CameraRig({
     startCameraMove(interiorFrame.minDistance, interiorFrame.maxDistance, true, { ...interiorFrame, ...contextualLens }, `interior:${interiorFrame.entityId}`, enteringPavilion);
   }, [camera, gl, interiorFrame, publicPolicy, size.height, size.width, startCameraMove]);
 
+  const resumeViewport = useRef<{ width: number; height: number } | null>(null);
   resizeRefitView.current = () => {
     if (cinematicBlocksResizeRefit()) return;
+    const saved = resumeViewport.current;
+    if (saved && saved.width === window.innerWidth && saved.height === window.innerHeight) return;
     // A panel can change the free screen center without changing the user's
     // manually chosen world position, pivot, distance or zoom.
     if (preserveManualView.current) {
@@ -3727,6 +3742,31 @@ function CameraRig({
 
   const cancelTransientNavigationRef = useRef(cancelTransientNavigation);
   cancelTransientNavigationRef.current = cancelTransientNavigation;
+  const presenting = useCommercialMapPresentationVisible();
+  useLayoutEffect(() => {
+    if (!presenting) {
+      resumeViewport.current = { width: window.innerWidth, height: window.innerHeight };
+      cancelTransientNavigationRef.current();
+      if (controlsRef.current) controlsRef.current.enabled = false;
+      return;
+    }
+    const state = getScene();
+    const rect = gl.domElement.parentElement?.getBoundingClientRect();
+    if (rect?.width && rect.height && (state.size.width !== rect.width || state.size.height !== rect.height)) {
+      state.setSize(rect.width, rect.height, rect.top, rect.left);
+    }
+    invalidate();
+    if (!resumeViewport.current) return;
+    // Visibility changes notify the mobile dock and ResizeObserver even if
+    // the viewport stayed identical. Keep the presented lens until new input
+    // or a real resize. Never block controls or explicit camera commands.
+    const listeners = new AbortController();
+    const release = () => { resumeViewport.current = null; listeners.abort(); };
+    for (const event of ['pointerdown', 'keydown', 'wheel', 'resize']) {
+      window.addEventListener(event, release, { capture: true, passive: true, signal: listeners.signal });
+    }
+    return () => listeners.abort();
+  }, [presenting, getScene, gl, invalidate]);
   useEffect(() => registerCommercialMapNavigationCancellation({
     canvas: gl.domElement,
     controlsElement: controlsRef.current?.domElement ?? gl.domElement,
@@ -4054,7 +4094,15 @@ function CameraRig({
       const geometryChanged = interiorFrame?.pavilion
         ? interiorFrame.pavilion.key !== previousInteriorFrame.current?.pavilion?.key
         : interiorFrame !== previousInteriorFrame.current;
-      if (interiorFrame && (interiorChanged || geometryChanged)) queueInterior();
+      const pose = restoreView.current;
+      if (interiorFrame && pose?.position && pose.target) {
+        targetPosition.current.set(...pose.position);
+        targetLookAt.current.set(...pose.target);
+        startCameraMove(interiorFrame.minDistance, interiorFrame.maxDistance, true,
+          { fov: pose.fov, zoom: pose.zoom }, 'public-restore', true);
+        restoreView.current = null;
+        preserveManualView.current = true;
+      } else if (interiorFrame && (interiorChanged || geometryChanged)) queueInterior();
       previousInterior.current = interiorId;
       previousInteriorFrame.current = interiorFrame;
       previousSelection.current = selectedId;
@@ -4066,12 +4114,28 @@ function CameraRig({
       return;
     }
 
-    if (exitingInterior) {
+    if (restoreView.current?.position && restoreView.current.target) {
+      const pose = restoreView.current;
+      targetPosition.current.set(...pose.position!);
+      targetLookAt.current.set(...pose.target!);
+      startCameraMove(controlsMinimumDistance, controlsMaximumDistance, true,
+        { ...interiorReturnLens.current, fov: pose.fov ?? 38, zoom: pose.zoom ?? 1 }, 'public-restore', true);
+      preserveManualView.current = true;
+      resizeRefitSuppressedUntil.current = Date.now() + COMMERCIAL_MAP_MANUAL_NAVIGATION_REFIT_SUPPRESSION_MS;
+      cancelScheduledResizeRefit();
+      pendingResizeRefit.current = false;
+      restoreView.current = null;
+      initialized.current = true;
+      if (exitingInterior) {
+        useCommercialMapStore.getState().setInteriorReturnView(null);
+        interiorReturnLens.current = null;
+      }
+    } else if (exitingInterior) {
       const snapshot = useCommercialMapStore.getState().interiorReturnView;
       if (snapshot) {
         targetPosition.current.set(...snapshot.position);
         targetLookAt.current.set(...snapshot.target);
-        startCameraMove(controlsMinimumDistance, controlsMaximumDistance, true, interiorReturnLens.current ?? { fov: 38, far: cameraFarPlane, zoom: 1 }, 'interior-return');
+        startCameraMove(controlsMinimumDistance, controlsMaximumDistance, true, interiorReturnLens.current ?? { fov: 38, far: cameraFarPlane, zoom: 1 }, 'interior-return', true);
         preserveManualView.current = true;
         useCommercialMapStore.getState().setInteriorReturnView(null);
         interiorReturnLens.current = null;
@@ -4079,16 +4143,7 @@ function CameraRig({
       else if (framingSegment) queueSegment(framingSegment, framingSegmentEntities);
       else queuePreset(preset);
     } else if (!initialized.current) {
-      if (publicPolicy && restoreView.current?.position && restoreView.current.target) {
-        targetPosition.current.set(...restoreView.current.position);
-        targetLookAt.current.set(...restoreView.current.target);
-        startCameraMove(controlsMinimumDistance, controlsMaximumDistance, true, { zoom: restoreView.current.zoom ?? 1 }, 'public-restore');
-        preserveManualView.current = true;
-        resizeRefitSuppressedUntil.current = Date.now() + COMMERCIAL_MAP_MANUAL_NAVIGATION_REFIT_SUPPRESSION_MS;
-        cancelScheduledResizeRefit();
-        pendingResizeRefit.current = false;
-        restoreView.current = null;
-      } else if (parkingActive) queueParking();
+      if (parkingActive) queueParking();
       else if (returnView.current) {
         targetPosition.current.set(...returnView.current.position);
         targetLookAt.current.set(...returnView.current.target);
@@ -4213,6 +4268,7 @@ function CameraRig({
     lunarCameraLocked,
     preset,
     queueParking,
+    initialPublicView,
     queueInterior,
     queuePreset,
     queueSegment,
@@ -4302,6 +4358,7 @@ function CameraRig({
     // Sheet observers publish once per layout change; the existing debouncer
     // coalesces drag frames and retains manual pan/zoom ownership.
     const onPanelResize = () => {
+      if (!presenting) return;
       if (!initialized.current || navigation.current.active) return;
       if (useCommercialMapStore.getState().activePanel === 'details-layers') return;
       // Restoring the same dock can notify after camera ownership is released.
@@ -4316,7 +4373,7 @@ function CameraRig({
     };
     window.addEventListener('commercial-map-panel-resize', onPanelResize);
     return () => window.removeEventListener('commercial-map-panel-resize', onPanelResize);
-  }, [gl, scheduleResizeRefit, cinematicBlocksResizeRefit]);
+  }, [gl, presenting, scheduleResizeRefit, cinematicBlocksResizeRefit]);
 
   useLayoutEffect(() => {
     if (isSoyHarvestCameraOwned() || isChristmasCameraOwned()) return;
@@ -5000,7 +5057,7 @@ function CameraRig({
     <OrbitControls
       ref={controlsRef}
       makeDefault
-      enabled={!soyEnabled && !(visitEnabled && !interiorEntity) && !lunarCameraLocked && !transitionControlsLocked && !christmasActive}
+      enabled={presenting && !soyEnabled && !(visitEnabled && !interiorEntity) && !lunarCameraLocked && !transitionControlsLocked && !christmasActive}
       enableDamping={!soyEnabled && !lunarCameraLocked && !transitionControlsLocked && !christmasActive}
       dampingFactor={interiorFrame?.dampingFactor ?? (interiorEntity ? 0.11 : 0.14)}
       enablePan={!lunarCameraLocked && !transitionControlsLocked && (interiorFrame?.enablePan ?? true)}
@@ -5155,6 +5212,7 @@ export const CommercialParkScene = memo(function Scene({
   filtersActive: snapshotFiltersActive,
   sceneSegmentId,
   sceneInteriorEntityId,
+  parkInterior,
   isolatedArea,
   segmentOverride,
   interactiveEntityIds = null,
@@ -5174,7 +5232,7 @@ export const CommercialParkScene = memo(function Scene({
   const publicPolicy = usePublicScenePolicy();
   const naturalPark = publicPolicy?.mode === 'public-park';
   const visitEnabled = useVisitStore(state => state.enabled);
-  const publicPavilion = Boolean(interactiveEntityIds && sceneInteriorEntityId);
+  const publicPavilion = Boolean(interactiveEntityIds && sceneInteriorEntityId && !parkInterior);
   if (!publicPolicy && entities.some((entity) => resolveStrategicLandmarkKind(entity) === 'fenasoja-headquarters')) {
     readPreparedHeadquartersGeometry();
   }
@@ -5465,7 +5523,7 @@ export const CommercialParkScene = memo(function Scene({
     () => entities.find((entity) => resolveStrategicLandmarkKind(entity) === 'lunar-tree') ?? null,
     [entities],
   );
-  const interiorEntity = entities.find((entity) => (
+  const interiorEntity = (parkInterior?.entities ?? entities).find((entity) => (
     entity.id === interiorEntityId && strategicLandmarkSupportsInterior(entity)
   )) ?? null;
   const visibleLayerEntities = useMemo(() => entities.filter((entity) => (
@@ -5924,7 +5982,8 @@ export const CommercialParkScene = memo(function Scene({
     // participate in picking. Layer 0 remains enabled for normal rendering.
     if (interiorEntityId) {
       sceneObject.children.forEach((object) => {
-        if (object !== exteriorGroup.current) object.traverse((child) => child.layers.enable(1));
+        if (object !== exteriorGroup.current && object !== exteriorGroup.current?.parent)
+          object.traverse((child) => child.layers.enable(1));
       });
     }
     raycaster.layers.set(interiorEntityId ? 1 : 0);
@@ -5945,7 +6004,7 @@ export const CommercialParkScene = memo(function Scene({
     && interiorCameraRequest?.entityId !== interiorEntity.id);
   const interiorContent = interiorEntity && (
     interiorKind === 'commercial-pavilion'
-      ? <CommercialPavilionInteriorScene entity={interiorEntity} entities={entities} lots={lots} reducedGraphics={reducedGraphics} onNavigate={handlePavilionInteriorNavigate} matchingEntityIds={matchingEntityIds} filtersActive={filtersActive} />
+      ? <CommercialPavilionInteriorScene entity={interiorEntity} entities={parkInterior?.entities ?? entities} lots={parkInterior?.lots ?? lots} reducedGraphics={reducedGraphics} onNavigate={handlePavilionInteriorNavigate} matchingEntityIds={matchingEntityIds} filtersActive={filtersActive} />
       : interiorKind === 'livestock-pavilion'
         ? <LivestockPavilionInteriorScene entity={interiorEntity} reducedGraphics={reducedGraphics} />
         : interiorKind === 'mirante-pavilion'
@@ -5983,7 +6042,9 @@ export const CommercialParkScene = memo(function Scene({
         night={nightAtmosphereActive}
       />}
       <InteriorCameraRequestContext.Provider value={setInteriorCameraRequest}>
-        {interiorContent}
+        <PublicScenePolicyContext.Provider value={parkInterior?.policy ?? publicPolicy}>
+          {interiorContent}
+        </PublicScenePolicyContext.Provider>
         {!publicPavilion && <PublicContextGroup><group ref={exteriorGroup} visible={exteriorVisible}>
       {!publicPolicy && (!isolatedArea || isolatedArea === 'exporural')
         && (!segmentOverride || segmentOverride.id === 'exporural')
@@ -6367,7 +6428,7 @@ export const CommercialParkScene = memo(function Scene({
         hydrologicalModeActive={hydrologicalModeActive}
         pavilion5ExteriorLift={pavilion5ExteriorLift}
       />}
-      {(!publicPavilion || (interiorCameraRequest?.entityId === interiorEntity?.id && interiorCameraRequest?.pavilion)) && publicParkOverlay?.(publicLabelLayout)}
+      {(!sceneInteriorEntityId || (interiorCameraRequest?.entityId === interiorEntity?.id && interiorCameraRequest?.pavilion)) && publicParkOverlay?.(publicLabelLayout)}
       {publicLabelLayout && <PublicMapLabelLayoutFrame layout={publicLabelLayout} />}
       <RuntimeFrameDiagnostics />
       {publicPolicy && labelsVisible && !interiorEntity && <TerritorialOrientation entities={entities} lots={lots} roads={circulationEntities} policy={publicPolicy} publicLabelLayout={publicLabelLayout} />}
@@ -6650,7 +6711,7 @@ export const CommercialMapCanvas = memo(function CommercialMapCanvas(props: Comm
       </ParkAppearanceContext.Provider>
       </CommercialMapPresentation>
     </Canvas>
-    <InteriorViewControls entities={entities} active={active} />
+    <InteriorViewControls entities={props.parkInterior?.entities ?? entities} active={active && presentationVisible} />
     </>
   );
 });

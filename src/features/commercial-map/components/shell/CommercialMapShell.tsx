@@ -10,7 +10,7 @@ import { useMapFullscreen } from './useMapFullscreen';
 import { CommercialMapHeaderHost } from './headerHost';
 import './commercial-map-shell.css';
 
-export function CommercialMapShell({ children }: { children: ReactNode }) {
+export function CommercialMapShell({ children, suspended }: { children: ReactNode; suspended?: boolean }) {
   const { signOut } = useAuth();
   const navigate = useNavigate();
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -18,7 +18,7 @@ export function CommercialMapShell({ children }: { children: ReactNode }) {
   const [toolsHost, setToolsHost] = useState<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const searchTriggerRef = useRef<HTMLButtonElement>(null);
-  const fullscreen = useMapFullscreen();
+  const fullscreen = useMapFullscreen(suspended);
   const fullscreenLabel = fullscreen.expanded ? 'Sair da tela cheia' : 'Mapa em tela cheia';
   const search = useCommercialMapStore((state) => state.search);
   const setSearch = useCommercialMapStore((state) => state.setSearch);

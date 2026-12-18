@@ -15,7 +15,15 @@ const pose = (page) =>
   page
     .locator('canvas')
     .first()
-    .evaluate((el) => JSON.parse(el.dataset.commercialMapCameraDiagnostics));
+    .evaluate((el) => {
+      if (el.dataset.commercialMapCameraDiagnostics) return JSON.parse(el.dataset.commercialMapCameraDiagnostics);
+      const { camera, raycaster } = window.qaRoot();
+      return {
+        position: camera.position.toArray(), quaternion: camera.quaternion.toArray(),
+        fov: camera.fov, near: camera.near, far: camera.far, zoom: camera.zoom, viewOffset: camera.view,
+        interiorEntityId: raycaster.layers.isEnabled(1),
+      };
+    });
 const draw = (page, name, mobile) =>
   page.screenshot({
     path: path.join(out, (mobile ? 'celular-' : 'desktop-') + name + '.jpg'),
@@ -166,7 +174,7 @@ async function resources(page) {
         assert(await legend.getByText(label, { exact: true }).isVisible());
       if (mobile) await p.getByRole('button', { name: 'Legenda' }).click();
       assert.equal(await p.locator('[data-park-entrance="pavilhao-7"]').count(), 0);
-      assert(await p.evaluate(() => document.documentElement.scrollWidth === innerWidth));
+      assert(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
       if (!mobile) {
         await p.evaluate(() => {
           const canvas = window.qaRoot().gl.domElement;
@@ -252,8 +260,7 @@ async function resources(page) {
         if (n === 13) await mapPick(p, 'pavilhao-13', mobile);
         await p.getByRole('button', { name: 'Voltar ao parque' }).click();
         await ready(p);
-        // R3F disconnects the departing context on a 500 ms timer. Measure
-        // settled allocations and live GPU resources for the restored exterior.
+        // Sample after deferred disposal of interior-only resources.
         await p.waitForTimeout(750);
         await cdp.send('HeapProfiler.collectGarbage');
         const heap = await cdp.send('Runtime.getHeapUsage');
@@ -263,7 +270,9 @@ async function resources(page) {
       await p.getByRole('button', { name: 'Lista', exact: true }).click();
       await p.locator('.public-map-list li button').first().waitFor();
       await draw(p, 'lista', mobile);
-      assert.equal(await p.locator('canvas').count(), 0);
+      assert.equal(await p.locator('.park-scene canvas').count(), 1);
+      assert(await p.locator('.park-scene canvas').isHidden());
+      assert.equal(await p.evaluate(() => window.qaRoot().frameloop), 'never');
       await p.locator('.public-map-list li button').first().click();
       await sheet(p);
       await p.evaluate(() => {
@@ -350,6 +359,31 @@ async function resources(page) {
     await race.getByRole('button', { name: 'Voltar ao parque' }).click();
     report.networkFallback = true;
     await race.close();
+
+    // Leave the second plant while its geometry is still in flight. Neither
+    // the first response nor the delayed second one may take over the exterior.
+    const cancel = await ctx.newPage();
+    await cancel.goto(park + '?area=exporural', { waitUntil: 'domcontentloaded' });
+    await ready(cancel);
+    const original = await settle(cancel);
+    await cancel.evaluate(() => {
+      window.originalCanvas = window.qaRoot().gl.domElement;
+      window.parkQA.delay = 'public_park_geometry';
+    });
+    for (const n of [8, 12]) {
+      await nav(cancel, 'Pavilhões');
+      await cancel.locator('[data-directory-entry="pavilhao-' + n + '"]').click();
+      await cancel.waitForFunction((n) => window.parkQA.requests.some(
+        (r) => r.name === 'public_park_geometry' && String(r.body).includes('pavilhao-' + n)), n);
+    }
+    await cancel.getByRole('button', { name: 'Voltar ao parque' }).click();
+    await ready(cancel);
+    await cancel.waitForTimeout(1000);
+    assert.equal(new URL(cancel.url()).search, '?area=exporural');
+    assert(await cancel.evaluate(() => window.qaRoot().gl.domElement === window.originalCanvas));
+    assert((await pose(cancel)).position.every((v, i) => Math.abs(v - original.position[i]) < 1e-4));
+    report.cancelSecondPlan = true;
+    await cancel.close();
     const unpublished = await ctx.newPage();
     await unpublished.addInitScript(() => { window.parkQA.withdrawn = 'all'; });
     await unpublished.goto(park + '?area=pavilhao-13&vista=lista');

@@ -45,8 +45,20 @@ exports.context = async (browser, mobile = false) => {
       return native(input, init);
     };
   });
+  // Serve Nitro output locally, keeping synthetic RPCs on the fixture server.
+  if (process.env.PARK_PREVIEW_PORT) await ctx.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.hostname !== 'mapafenasoja.com') return route.abort();
+    const port = url.pathname.startsWith('/__fixture/') ? process.env.PARK_CANDIDATE_PORT : process.env.PARK_PREVIEW_PORT;
+    try {
+      const response = await route.fetch({ url: 'http://127.0.0.1:' + port + url.pathname + url.search });
+      await route.fulfill({ response });
+    } catch (error) {
+      if (!route.request().frame().page().isClosed() && !/disposed|closed/.test(error.message)) throw error;
+    }
+  });
   return ctx;
 };
 exports.park = 'http://mapafenasoja.com:' + (process.env.PARK_CANDIDATE_PORT || 56330) + '/parque-completo';
 exports.area = (port, slug) =>
-  'http://mapafenasoja.com:' + port + '/areas/' + slug + '/synthetic-fixture-reference-only';
+  'http://mapafenasoja.com:' + port + '/areas/' + slug + '/synthetic-fixture';

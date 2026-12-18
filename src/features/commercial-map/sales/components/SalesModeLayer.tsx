@@ -21,7 +21,8 @@ import '../sales-mode.css';
  * barra/gaveta mobile e checkout. Nenhuma geometria, área ou cadastro muda aqui,
  * e `reducedGraphics` nunca é acionado — pavilhões mantêm a arquitetura normal.
  */
-export function SalesModeLayer({ projectId, operatorId, lots, entities = [], canManageContracts = false, onLocate, onOpenOrder }: {
+export function SalesModeLayer({ suspended, projectId, operatorId, lots, entities = [], canManageContracts = false, onLocate, onOpenOrder }: {
+  suspended?: boolean;
   projectId: string | null;
   operatorId?: string;
   canManageContracts?: boolean;
@@ -42,6 +43,16 @@ export function SalesModeLayer({ projectId, operatorId, lots, entities = [], can
   const owner = projectId && operatorId ? { projectId, operatorId } : null;
   const ownerKey = owner ? `${owner.projectId}:${owner.operatorId}` : null;
   const previousVisuals = useRef<{ trees: boolean } | null>(null);
+
+  // Portals escape the inert map container. Close their presentation only,
+  // leaving selection, cart and any in-flight attempt with the sales owner.
+  useLayoutEffect(() => {
+    if (!suspended) return;
+    setSheetOpen(false);
+    setCreating(false);
+    setContract(null);
+    if (checkoutOpen) useSalesStore.getState().setCheckoutOpen(false);
+  }, [suspended, checkoutOpen]);
 
   const { summary, loading } = useSalesCart(projectId, active);
   const { eligible } = useSalesEligibility(projectId, active);

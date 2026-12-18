@@ -80,7 +80,7 @@ export function LotCreationWorkspace({ project, calibration, layers, entities }:
       event.returnValue = '';
     };
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') requestClose();
+      if (event.key === 'Escape' && !svgRef.current?.closest('[inert]')) requestClose();
     };
     window.addEventListener('beforeunload', preventLeave);
     window.addEventListener('keydown', closeOnEscape);

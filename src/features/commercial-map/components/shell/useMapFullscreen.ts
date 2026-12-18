@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { canHandleCommercialMapEscape } from '../../utils/contextualNavigation';
 
-export function useMapFullscreen() {
+export function useMapFullscreen(suspended = false) {
   const [expanded, setExpanded] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const ownsNative = useRef(false);
@@ -25,6 +25,12 @@ export function useMapFullscreen() {
 
   useEffect(() => {
     if (!expanded) return;
+    if (suspended) {
+      if (ownsNative.current && document.fullscreenElement === document.documentElement)
+        void document.exitFullscreen().catch(() => {});
+      setExpanded(false);
+      return;
+    }
     const escape = (event: KeyboardEvent) => {
       if (ownsNative.current || !canHandleCommercialMapEscape(event)) return;
       event.preventDefault();
@@ -33,7 +39,7 @@ export function useMapFullscreen() {
     };
     document.addEventListener('keydown', escape);
     return () => document.removeEventListener('keydown', escape);
-  }, [expanded]);
+  }, [expanded, suspended]);
 
   async function toggle() {
     if (pending.current) return;

@@ -16,11 +16,12 @@ const SLOW_AFTER_MS = 12_000;
  * renderizador confirma quadros apresentados. Nenhuma tela preta silenciosa:
  * a demora vira `slow` e a falha do contexto gráfico vira `failed`.
  */
-export function usePublicMapRenderState(host: RefObject<HTMLDivElement | null>, enabled: boolean, attempt = 0): PublicMapRenderState {
+export function usePublicMapRenderState(host: RefObject<HTMLDivElement | null>, enabled: boolean, attempt = 0, suspended = false): PublicMapRenderState {
   const [state, setState] = useState<PublicMapRenderState>('preparing');
 
   useEffect(() => {
-    setState('preparing');
+    if (suspended) return;
+    setState(previous => previous === 'ready' && host.current?.querySelector('canvas[data-commercial-map-ready=true]') ? previous : 'preparing');
     if (!enabled) {
       return undefined;
     }
@@ -61,7 +62,7 @@ export function usePublicMapRenderState(host: RefObject<HTMLDivElement | null>, 
       window.removeEventListener(COMMERCIAL_MAP_RENDER_HEALTH_EVENT, read);
       window.removeEventListener(COMMERCIAL_MAP_PREPARING_EVENT, read);
     };
-  }, [attempt, enabled, host]);
+  }, [attempt, enabled, host, suspended]);
 
   return state;
 }
