@@ -91,7 +91,7 @@ export function GeometryEditor({ entity, calibration }: Props) {
 
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') requestClose();
+      if (event.key === 'Escape' && !svgRef.current?.closest('[inert]')) requestClose();
     };
     window.addEventListener('keydown', closeOnEscape);
     return () => window.removeEventListener('keydown', closeOnEscape);

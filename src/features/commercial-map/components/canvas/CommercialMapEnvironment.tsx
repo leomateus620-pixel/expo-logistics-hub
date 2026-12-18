@@ -1337,9 +1337,9 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
   // links keep their existing network path.
   const clouds = useWarmParkTexture('clouds', lightStep !== 'opening');
   const duskField = useWarmParkTexture("dusk", active && look === "dusk");
-  const grass = useWarmParkTexture('grass', active && warmDaylight);
-  const woodland = useWarmParkTexture('woodland', active && warmDaylight);
-  const cover = useWarmParkTexture('cover', active && warmDaylight);
+  const grass = useWarmParkTexture('grass', (active || staticDaylight) && warmDaylight);
+  const woodland = useWarmParkTexture('woodland', (active || staticDaylight) && warmDaylight);
+  const cover = useWarmParkTexture('cover', (active || staticDaylight) && warmDaylight);
   useLayoutEffect(() => {
     setParkGroundAppearance(gl, { warm: warmDaylight, grass, woodland, cover });
     invalidate();
@@ -1350,14 +1350,17 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
     : resolveCommercialMapEnvironmentQualityTier(adaptiveQualityTier, size);
   const initialQualityTier = useRef(qualityTier);
   const shadowMapSize = resolveCommercialMapExecutionPolicy(reducedGraphics ? 'LOW' : adaptiveQualityTier).shadowMapSize;
-  const cameraDistanceBounds = useMemo(
-    () => resolveCommercialMapCameraDistanceBounds({
+  // The floor lens and its back bar change the Canvas aspect, not the
+  // exterior world. Size the public terrain against the stable park body.
+  const cameraDistanceBounds = useMemo(() => {
+    const host = staticDaylight && gl.domElement.closest('.park-body');
+    return resolveCommercialMapCameraDistanceBounds({
       bounds: extent,
-      verticalFovDegrees: camera instanceof THREE.PerspectiveCamera ? camera.fov : 38,
-      aspect: size.width / Math.max(size.height, 1),
-    }),
-    [camera, extent, size.height, size.width],
-  );
+      verticalFovDegrees: !staticDaylight && camera instanceof THREE.PerspectiveCamera ? camera.fov : 38,
+      aspect: host && host.clientHeight && host.clientWidth
+        ? host.clientWidth / host.clientHeight : size.width / Math.max(size.height, 1),
+    });
+  }, [camera, extent, gl, size.height, size.width, staticDaylight]);
   const layout = useMemo(
     () => resolveCommercialMapEnvironmentLayout(
       extent,

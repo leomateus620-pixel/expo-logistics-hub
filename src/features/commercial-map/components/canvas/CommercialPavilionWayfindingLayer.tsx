@@ -15,7 +15,7 @@ import {
   type RefObject,
 } from 'react';
 import { Html } from '@react-three/drei';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { ArrowRightLeft, ArrowUpDown, LogIn, LogOut, ShieldAlert } from 'lucide-react';
 import * as THREE from 'three';
 import './pavilion-wayfinding.css';
@@ -210,6 +210,9 @@ function PavilionAccessMarker({
   const iconRef = useRef<HTMLSpanElement>(null);
   const leaderRef = useRef<SVGLineElement>(null);
   const arrowPoints = useMemo(() => [new THREE.Vector3(), new THREE.Vector3()], []);
+  // On direct entry R3F connects its event target after the first commit.
+  // Keep the Html root on the same parent throughout that handoff.
+  const portal = useRef(useThree(state => state.gl.domElement).parentElement!);
   const htmlRef = useRef<HTMLDivElement>(null);
   const lastPointerType = useRef('');
   const [hovered, setHovered] = useState(false);
@@ -360,6 +363,7 @@ function PavilionAccessMarker({
       />
       <Html
         ref={htmlRef}
+        portal={portal}
         position={[marker.position[0]-x, layout.interior.floorY + 0.05, marker.position[1]-z]}
         center
         eps={0.001}

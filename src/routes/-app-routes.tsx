@@ -3,7 +3,8 @@ import "@/styles/cronograma-operational-overrides.css";
 import "@/styles/cronograma-mobile.css";
 import "@/styles/cronograma-mobile-overlays.css";
 import { InstitutionalPeopleProvider } from '@/features/volunteers/InstitutionalPeopleProvider';
-import { Fragment, lazy, Suspense, useLayoutEffect, useState, type ReactNode } from 'react';
+import { useMapDocument, useRetainedMap } from '@/features/commercial-map/hooks/useMapPresence';
+import { Fragment, lazy, Suspense, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { CommercialMapBootLoader } from '@/features/commercial-map/components/CommercialMapBootLoader';
 import { beginCommercialMapBoot, captureCommercialMapStageRecorder } from '@/features/commercial-map/utils/performanceDiagnostics';
@@ -188,7 +189,7 @@ export function RootRoute() {
 }
 
 export function InternalRoutesBoundary() {
-  return <AuthGuard><Outlet /><FenasojaAIEntry /></AuthGuard>;
+  return <AuthGuard><InternalMapHost /><Outlet /><FenasojaAIEntry /></AuthGuard>;
 }
 
 export function LoginResumeNotFound() {
@@ -216,31 +217,74 @@ function SessionScope({ children }: { children: ReactNode }) {
 }
 
 
-export function CommercialMapLayoutRoute() {
-  const { pathname } = useLocation();
-  const isOriginsRoute = /\/origem-expositores\/?$/.test(pathname);
-  const [mapEverMounted, setMapEverMounted] = useState(!isOriginsRoute);
+// The route owns admission and presentation, the authenticated session owns
+// the WebGL tree. A direct visit to another menu never mounts the map.
+function InternalMapHost() {
+  const location = useLocation();
+  const documentState = useMapDocument();
+  const onMap = /^\/mapa-comercial\/?$/.test(location.pathname);
+  const active = onMap && documentState.visible;
+  const keep = useRetainedMap(active);
+  // These routes own a different store and renderer.
+  if (!keep || (!onMap && /\/(mapa-comercial|commercial-map)(?:\/|$)/.test(location.pathname)
+    && !location.pathname.startsWith('/mapa-comercial/origem-expositores'))) return null;
+  return <RetainedWorkspace active={active} />;
+}
 
+function RetainedWorkspace({ active }: { active: boolean }) {
+  const client = useQueryClient();
+  const { user } = useAuth();
+  const { orgId, myRole } = useCurrentOrg();
+  const { hasCapability } = useCapabilities();
+  const { search } = useLocation();
+  const president = new URLSearchParams(search).get('presidencia');
+  const needsPresident = Boolean(president) || !hasCapability('map.view');
+  const [admission, setAdmission] = useState<'ready' | 'checking' | 'failed'>('ready');
+  const host = useRef<HTMLDivElement>(null);
+  const focus = useRef<HTMLElement | null>(null);
   useLayoutEffect(() => {
-    if (!isOriginsRoute && !mapEverMounted) {
-      setMapEverMounted(true);
+    if (!active) {
+      if (document.activeElement instanceof HTMLElement && host.current?.contains(document.activeElement)) {
+        focus.current = document.activeElement;
+        focus.current.blur();
+      }
+      setAdmission('checking');
+      return;
     }
-  }, [isOriginsRoute, mapEverMounted]);
+    if (admission !== 'checking') return;
+    let current = true;
+    const check = async (queryKey: readonly unknown[]) => {
+      await client.refetchQueries({ queryKey, exact: true }, { throwOnError: true, cancelRefetch: false });
+      const state = client.getQueryState(queryKey);
+      if (!state || state.status !== 'success' || state.fetchStatus !== 'idle') throw Error('Acesso não confirmado');
+    };
+    void Promise.all([
+      check(['my-org-membership', user?.id]),
+      ...(myRole === 'admin' || myRole === 'gestor' ? [] : [check(['user-capabilities', user?.id, orgId])]),
+      ...(needsPresident ? [check(['president-scopes', user?.id, orgId])] : []),
+    ]).then(() => { if (current) setAdmission('ready'); }, () => { if (current) setAdmission('failed'); });
+    return () => { current = false; };
+  }, [active, admission, client, myRole, needsPresident, orgId, user?.id]);
+  const suspended = !active || admission !== 'ready';
+  useLayoutEffect(() => {
+    if (!suspended && focus.current?.isConnected) {
+      focus.current.focus({ preventScroll: true });
+      focus.current = null;
+    }
+  }, [suspended]);
+  return <>
+    <div ref={host} inert={suspended} aria-hidden={suspended || undefined}
+      style={suspended ? { position: 'fixed', inset: 0, visibility: 'hidden', opacity: 0, pointerEvents: 'none', overflow: 'hidden' } : undefined}>
+      <CommercialMapRoute suspended={suspended} />
+    </div>
+    {active && admission === 'failed' && <main role="alert">Não foi possível confirmar o acesso ao mapa.
+      <button onClick={() => setAdmission('checking')}>Tentar novamente</button>
+    </main>}
+  </>;
+}
 
-  return (
-    <>
-      {mapEverMounted && (
-        <div
-          style={isOriginsRoute ? { display: 'none' } : undefined}
-          aria-hidden={isOriginsRoute || undefined}
-          inert={isOriginsRoute ? true : undefined}
-        >
-          <CommercialMapRoute suspended={isOriginsRoute} />
-        </div>
-      )}
-      <Outlet />
-    </>
-  );
+export function CommercialMapLayoutRoute() {
+  return <Outlet />;
 }
 
 export function ExhibitorOriginsRoute() {
@@ -269,7 +313,9 @@ function CommercialMapAdmission({ suspended = false }: { suspended?: boolean }) 
   const { hasCapability, isLoading } = useCapabilities();
   const access = usePresidentScopes();
   const { search } = useLocation();
-  const requested = new URLSearchParams(search).get('presidencia');
+  const lastSearch = useRef(search);
+  if (!suspended) lastSearch.current = search;
+  const requested = new URLSearchParams(lastSearch.current).get('presidencia');
   if (isLoading) return <CommercialMapBootLoader force />;
   if (!requested && hasCapability('map.view')) return <Suspended><CommercialMapPage suspended={suspended} /></Suspended>;
   if (access.isPending) return <CommercialMapBootLoader force />;
@@ -281,6 +327,7 @@ function CommercialMapAdmission({ suspended = false }: { suspended?: boolean }) 
     key={[access.userId, access.orgId, scope.project_id, scope.commission_id].join('/')}
     suspended={suspended}
     president={{ userId: access.userId, orgId: access.orgId, scope }} /></Suspended>;
+  if (suspended) return null;
   if (requested) return <Navigate to="/portal" replace />;
   return <CapabilityGuard capability="map.view"><Suspended><CommercialMapPage suspended={suspended} /></Suspended></CapabilityGuard>;
 }

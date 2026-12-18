@@ -36,6 +36,9 @@ const ZONE_CHIP_WIDTH = 96;
 const ZONE_CHIP_HEIGHT = 14;
 type PoseRef = MutableRefObject<PublicNavigation | null>;
 interface Props {
+  active: boolean;
+  preparing: boolean;
+  exterior: { shapes: ParkShape[]; lots: ParkLot[] } | null;
   shapes: ParkShape[];
   lots: ParkLot[];
   inside: boolean;
@@ -111,7 +114,7 @@ function OverlayProjection({
   focusOrigin: MutableRefObject<boolean>;
   onPresented: () => void;
 }) {
-  const presented = useRef(false);
+  const presented = useRef<PoseRef | null>(null);
   const invalidate = useThree((state) => state.invalidate);
   useLayoutEffect(() => {
     if (!layout) return;
@@ -156,6 +159,11 @@ function OverlayProjection({
   }, [anchors, focusOrigin, invalidate, layout, nodes, origin]);
   useFrame(({ camera, controls, gl }) => {
     if (gl.domElement.dataset.commercialMapReady !== 'true' || !controls) return;
+    const host = gl.domElement.closest('.park-scene');
+    if (!host || Math.abs(host.clientHeight - gl.domElement.clientHeight) > 1 || Math.abs(host.clientWidth - gl.domElement.clientWidth) > 1) {
+      invalidate();
+      return;
+    }
     const target = (controls as OrbitControls).target;
     const pose = cameraRef.current;
     if (!pose?.position || !pose.target) {
@@ -164,8 +172,10 @@ function OverlayProjection({
         position: camera.position.toArray(),
         target: target.toArray(),
         zoom: camera.zoom,
+        fov: 'fov' in camera ? camera.fov : undefined,
       };
     } else if (
+      ('fov' in camera && pose.fov !== camera.fov) ||
       pose.zoom !== camera.zoom ||
       pose.position[0] !== camera.position.x ||
       pose.position[1] !== camera.position.y ||
@@ -177,10 +187,11 @@ function OverlayProjection({
       camera.position.toArray(pose.position);
       target.toArray(pose.target);
       pose.zoom = camera.zoom;
+      if ('fov' in camera) pose.fov = camera.fov;
       pose.savedAt = Date.now();
     }
-    if (!presented.current && !useCommercialMapStore.getState().cameraNavigating) {
-      presented.current = true;
+    if (presented.current !== cameraRef && (controls as OrbitControls).enabled && !useCommercialMapStore.getState().cameraNavigating) {
+      presented.current = cameraRef;
       onPresented();
     }
   });
@@ -231,6 +242,9 @@ function SectorBorders({ shapes, lots }: Pick<Props, 'shapes' | 'lots'>) {
 }
 
 export default function ParkScene({
+  active,
+  preparing,
+  exterior,
   shapes,
   lots,
   inside,
@@ -246,31 +260,36 @@ export default function ParkScene({
   onReady,
   onFailure,
 }: Props) {
-  const entities = useMemo(() => entitiesForScene(shapes), [shapes]);
+  // The exterior arrays keep their identity even while the active inventory
+  // belongs to a different publication. Only the interior receives its modules.
+  const baseShapes = exterior?.shapes ?? shapes;
+  const baseLots = exterior?.lots ?? lots;
+  const baseEntities = useMemo(() => entitiesForScene(baseShapes), [baseShapes]);
+  const entities = useMemo(() => baseShapes === shapes ? baseEntities : entitiesForScene(shapes), [baseEntities, baseShapes, shapes]);
   const roof = inside ? shapes.find((s) => s.roof === scope) : undefined;
   const pavilion = useMemo(() => entities.find((e) => e.id === roof?.id), [entities, roof?.id]);
   const [initialized, setInitialized] = useState(false);
-  const [presented, setPresented] = useState(false);
-  const markPresented = useCallback(() => setPresented(true), []);
-  const [initialView] = useState(() => camera.current && structuredClone(camera.current));
+  const [presented, setPresented] = useState<PoseRef | null>(null);
+  const markPresented = useCallback(() => setPresented(camera), [camera]);
+  const initialView = useMemo(() => camera.current && structuredClone(camera.current), [camera, refit]);
   const nodes = useRef(new Map<string, HTMLElement>());
   const canvasHost = useRef<HTMLDivElement>(null);
-  const renderState = usePublicMapRenderState(canvasHost, initialized);
-  const ready = presented && renderState === 'ready';
-  const sent = useRef(false);
+  const renderState = usePublicMapRenderState(canvasHost, initialized, 0, !active);
+  const ready = active && presented === camera && renderState === 'ready';
+  const sent = useRef<PoseRef | null>(null);
   useEffect(() => {
-    if (ready && !sent.current) {
-      sent.current = true;
+    if (ready && sent.current !== camera) {
+      sent.current = camera;
       onReady();
     }
     if (renderState === 'failed' || (inside && !pavilion)) onFailure();
-  }, [inside, onFailure, onReady, pavilion, ready, renderState]);
+  }, [camera, inside, onFailure, onReady, pavilion, ready, renderState]);
   useLayoutEffect(() => {
     const owner = {};
     claimCommercialMapBootVisit(owner);
     const previous = useCommercialMapStore.getState();
     const previousSales = useSalesStore.getState().salesModeActive;
-    previous.activateScope('public:parque-completo/' + (roof?.id ?? ''), null);
+    previous.activateScope('public:parque-completo', null);
     useSalesStore.setState({ salesModeActive: false });
     useCommercialMapStore.setState({
       treesVisible: true,
@@ -278,16 +297,30 @@ export default function ParkScene({
       sunrisePhase: 'complete',
       salesPresentationActive: false,
     });
-    if (roof) useCommercialMapStore.getState().enterInterior(roof.id);
+
     setInitialized(true);
     return () => {
-      useCommercialMapStore.setState(previous);
-      useSalesStore.setState({ salesModeActive: previousSales });
+      if (useCommercialMapStore.getState().activeScopeKey === 'public:parque-completo') {
+        useCommercialMapStore.setState(previous);
+        useSalesStore.setState({ salesModeActive: previousSales });
+      }
       releaseCommercialMapBootVisit(owner);
     };
-  }, [roof?.id]);
+  }, []);
+  useLayoutEffect(() => {
+    const state = useCommercialMapStore.getState();
+    if (roof) {
+      if (!state.interiorEntityId) state.enterInterior(roof.id);
+      else if (state.interiorEntityId !== roof.id) state.switchInterior(roof.id);
+    } else if (state.interiorEntityId) {
+      state.exitInterior();
+      if (!camera.current) state.setInteriorReturnView(null);
+      state.clearLotInspection();
+    }
+  }, [roof?.id, camera]);
 
-  const canvasLots = useMemo(() => lots.map(toCanvasLot), [lots]);
+  const baseCanvasLots = useMemo(() => baseLots.map(toCanvasLot), [baseLots]);
+  const canvasLots = useMemo(() => baseLots === lots ? baseCanvasLots : lots.map(toCanvasLot), [baseCanvasLots, baseLots, lots]);
   const lotsByEntity = useMemo(() => new Map(lots.map((l) => [l.entityId, l])), [lots]);
   const moduleIndex = useMemo(
     () => (pavilion ? buildPavilionModuleCommercialIndex(pavilion, entities, canvasLots) : null),
@@ -311,14 +344,24 @@ export default function ParkScene({
   }, [selected]);
   const wasFit = useRef({ scope, refit });
   useLayoutEffect(() => {
-    if (!inside && (wasFit.current.scope !== scope || wasFit.current.refit !== refit))
+    if (!inside && !initialView && (wasFit.current.scope !== scope || wasFit.current.refit !== refit))
       useCommercialMapStore.getState().clearSegmentFocus();
     wasFit.current = { scope, refit };
-  }, [inside, refit, scope]);
+  }, [inside, refit, scope, initialView]);
 
   // Geometry and admission stay stable during availability-only revisions.
   const membership = useMemo(() => JSON.stringify(lots.map((l) => [l.entityId, l.id, l.scope])), [lots]);
   const members = useMemo(() => JSON.parse(membership) as [string, string, string][], [membership]);
+  const baseMembership = useMemo(() => JSON.stringify(baseLots.map(l => [l.entityId, l.id])), [baseLots]);
+  const exteriorPolicy = useMemo<PublicExternalScenePolicy>(() => {
+    const rows = JSON.parse(baseMembership) as [string, string][];
+    const ids = new Set(rows.map(([id]) => id));
+    return {
+      mode: 'public-park', vegetationEnabled: true, contextAppearance: 'natural',
+      activeScope: ids, interactiveEntityIds: ids, interactiveLotIds: new Set(rows.map(([, lot]) => lot)),
+      focusBounds: publicFocusBounds(baseEntities),
+    };
+  }, [baseEntities, baseMembership]);
   const policy = useMemo<PublicExternalScenePolicy>(() => {
     const ids = new Set(members.map(([id]) => id));
     return {
@@ -370,8 +413,8 @@ export default function ParkScene({
   };
   const overlay = (layout?: PublicMapLabelLayout) => (
     <>
-      {!inside && <SectorBorders shapes={shapes} lots={lots} />}
-      <OverlayProjection
+      {exterior && <group visible={!inside}><SectorBorders shapes={baseShapes} lots={baseLots} /></group>}
+      {active && <OverlayProjection
         layout={layout}
         cameraRef={camera}
         anchors={anchors}
@@ -379,11 +422,13 @@ export default function ParkScene({
         origin={origin}
         focusOrigin={focusOrigin}
         onPresented={markPresented}
-      />
+      />}
     </>
   );
   return (
     <div ref={canvasHost} className="park-scene public-map-canvas" data-ready={ready}
+      inert={!active} aria-hidden={!active}
+      style={active ? (presented && presented !== camera ? { opacity: 0, pointerEvents: 'none' } : undefined) : { position: 'absolute', inset: 0, visibility: preparing ? 'visible' : 'hidden', pointerEvents: 'none' }}
       tabIndex={ready && focusableLots.length ? 0 : -1}
       role="region" aria-label="Mapa de lotes. Use as setas para percorrer e Enter para abrir a ficha."
       onFocus={(event) => { if (event.target === event.currentTarget && ready) chooseLot(keyboardIndex); }}
@@ -412,17 +457,20 @@ export default function ParkScene({
       </span>
       {initialized && (
         <CommercialMapCanvas
-          entities={entities}
-          lots={canvasLots}
+          entities={baseEntities}
+          lots={baseCanvasLots}
+          active={active}
+          presentationVisible={active}
+          parkInterior={inside && exterior ? { entities, lots: canvasLots, policy } : undefined}
           calibration={null}
           matchingEntityIds={EMPTY_MATCHES}
           filtersActive={false}
           sceneSegmentId={null}
           isolatedArea={null}
           sceneInteriorEntityId={pavilion?.id ?? null}
-          interactiveEntityIds={policy.interactiveEntityIds}
+          interactiveEntityIds={exteriorPolicy.interactiveEntityIds}
           publicViewer
-          publicScenePolicy={policy}
+          publicScenePolicy={exteriorPolicy}
           publicParkOverlay={overlay}
           initialPublicView={initialView}
           publicFocusEntityIds={focus}
@@ -449,7 +497,7 @@ export default function ParkScene({
           </button>
         );
       })}
-      {!ready && (
+      {!ready && active && !presented && (
         <div className="public-map-stage" role="status">
           <span className="public-map-stage__spinner" />
           <strong>

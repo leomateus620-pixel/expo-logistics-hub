@@ -31,6 +31,7 @@ import {
   Trees,
   Warehouse,
 } from 'lucide-react';
+import { MAP_IDLE_MS, useMapDocument, useRetainedMap } from '../../hooks/useMapPresence';
 import { probeCommercialMapWebGL2 } from '../../hooks/useWebGLAvailability';
 import { getPublicArea } from '../publicAreaRegistry';
 import { PUBLIC_PARK_PATH } from '../publicMapHost';
@@ -52,7 +53,7 @@ import {
   type ParkLot,
   type ParkShape,
 } from './parkData';
-import type { PublicNavigation } from '../publicNavigation';
+import { forgetNavigation, readPublicNavigation, savePublicNavigation, type PublicNavigation } from '../publicNavigation';
 import brand from './fenasoja.webp';
 import fairSymbol from '@/assets/brand/fenasoja-symbol-144.webp';
 import '../public-map.css';
@@ -61,10 +62,21 @@ import './park.css';
 const loadParkScene = () => import('./ParkScene');
 const ParkScene = lazy(loadParkScene);
 const EMPTY_LOTS: ParkLot[] = [];
-const EMPTY_SHAPES: ParkShape[] = [];
+// A router-generated entry id contains no URL or access credential.
+const parkKey = (entry: string) => /^[a-zA-Z0-9_-]{1,64}$/.test(entry)
+  ? 'public-map-navigation:v2:park-' + entry : null;
+
+type ParkVisit = {
+  scope: string | null;
+  inside: boolean;
+  shapes: ParkShape[];
+  lots: ParkLot[];
+  camera: { current: PublicNavigation | null };
+  refit: number;
+};
 const options = {
   retry: false,
-  gcTime: 0,
+  gcTime: MAP_IDLE_MS,
   staleTime: Infinity,
   refetchOnWindowFocus: false,
   meta: { persist: false },
@@ -128,8 +140,39 @@ export default function PublicParkPage() {
   const legendButton = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
   const areasButton = useRef<HTMLButtonElement>(null);
-  const exteriorCam = useRef<PublicNavigation | null>(null),
-    interiorCam = useRef<PublicNavigation | null>(null);
+  const page = useMapDocument();
+  const retained = useRetainedMap(!list && webgl === true && page.visible);
+  const current = useRef<ParkVisit | null>(null);
+  const exterior = useRef<ParkVisit | null>(null);
+  const historyViews = useRef(new Map<string, ParkVisit['camera']>());
+  const entry = location.state?.__TSR_key ?? location.key;
+  const restoreFrom = location.state?.parkOrigin;
+  const copyFrom = location.state?.parkCopy;
+  const listScroll = useRef(new Map<string, number>());
+  const geometryVersions = useRef(new Map<string, string>());
+  const camera = useMemo(() => {
+    const views = historyViews.current;
+    const saved = views.get(entry);
+    if (saved) return saved;
+    const source = copyFrom ?? (!inside ? restoreFrom : null);
+    const key = parkKey(entry);
+    const sourceKey = typeof source === 'string' ? parkKey(source) : null;
+    const pose = (key && readPublicNavigation(key)) ?? views.get(source)?.current ?? (sourceKey && readPublicNavigation(sourceKey));
+    return { current: pose ? structuredClone(pose) : null };
+  }, [entry, inside, restoreFrom, copyFrom]);
+  useLayoutEffect(() => {
+    const views = historyViews.current;
+    views.set(entry, camera);
+    const save = () => {
+      for (const [id, ref] of views) {
+        const key = parkKey(id);
+        if (key && ref.current) savePublicNavigation(key, ref.current);
+      }
+    };
+    window.addEventListener('pagehide', save);
+    if (views.size > 32) views.delete(views.keys().next().value!);
+    return () => window.removeEventListener('pagehide', save);
+  }, [camera, entry]);
   const origin = useRef<string | null>(null),
     focusOrigin = useRef(false);
   const originControl = useRef<'pin' | 'directory'>('pin');
@@ -138,7 +181,9 @@ export default function PublicParkPage() {
 
   const manifest = useQuery({
     ...options,
-    queryKey: ['park', 'manifest', view],
+    queryKey: ['park', 'manifest', view, list, page.generation],
+    gcTime: 0,
+    enabled: page.visible,
     queryFn: ({ signal }) => getManifest(view, signal),
     staleTime: 0,
     refetchInterval: PUBLIC_MAP_REVISION_POLL_MS,
@@ -146,6 +191,15 @@ export default function PublicParkPage() {
     refetchOnReconnect: 'always',
   });
   const approved = manifest.isError ? undefined : manifest.data;
+  useLayoutEffect(() => {
+    if (!view || !approved?.geometry) return;
+    const previous = geometryVersions.current.get(view);
+    if (previous && previous !== approved.geometry) {
+      camera.current = null;
+      setRefit(value => value + 1);
+    }
+    geometryVersions.current.set(view, approved.geometry);
+  }, [approved?.geometry, camera, view]);
   const scopes = approved?.scopes;
   const valid = Boolean(approved?.allowed && (!area || area === 'pavilhoes' || scopes?.includes(area)));
   const version = approved?.revision;
@@ -174,7 +228,7 @@ export default function PublicParkPage() {
   const roofCode = inside && geometry.data?.find((s) => s.roof === view)?.code;
   const plan = useQuery({
     ...options,
-    queryKey: ['park', 'floor', view, roofCode],
+    queryKey: ['park', 'floor', view, roofCode, approved?.geometry],
     enabled: mapAllowed && Boolean(roofCode),
     queryFn: async () => {
       const { loadPavilionPlan } = await import('../../utils/loadPavilionPlan');
@@ -207,6 +261,7 @@ export default function PublicParkPage() {
   const detail = useQuery({
     ...options,
     staleTime: 0,
+    gcTime: 0,
     queryKey: ['park', 'detail', selected?.scope, selected?.id, version, access],
     enabled: !!selected && valid,
     queryFn: ({ signal }) => getDetail(selected!.scope, selected!.id, signal),
@@ -265,7 +320,7 @@ export default function PublicParkPage() {
       origin.current = priorView.current;
       focusOrigin.current = true;
     }
-    if (view !== priorView.current) interiorCam.current = null;
+
     priorView.current = view;
   }, [area, view, close]);
   useEffect(() => {
@@ -277,15 +332,28 @@ export default function PublicParkPage() {
     geometry.error instanceof ParkUnavailable ||
     detail.error instanceof ParkUnavailable;
   useEffect(() => {
-    if (!denied && !manifest.isError) return;
+    if (!denied && !manifest.isError && !(approved && !valid)) return;
     close();
+    for (const id of historyViews.current.keys()) {
+      const key = parkKey(id);
+      if (key) forgetNavigation(key);
+    }
+    historyViews.current.clear();
     client.removeQueries({ predicate: (q) => q.queryKey[0] === 'park' && q.queryKey[1] !== 'manifest' });
-    if (!manifest.isError) void client.invalidateQueries({ queryKey: ['park', 'manifest'] });
-  }, [denied, manifest.isError, client, close]);
+    if (denied && !manifest.isError) void client.invalidateQueries({ queryKey: ['park', 'manifest'] });
+  }, [approved, valid, denied, manifest.isError, client, close]);
   useEffect(() => {
     if (valid) trackPark(view, 'visit');
   }, [valid, view]);
   const listReady = list && valid && !!inventory.data;
+  useLayoutEffect(() => {
+    const container = document.querySelector('.park-lists');
+    if (!listReady || !container) return;
+    const scroll = listScroll.current;
+    const id = area ?? '';
+    container.scrollTop = scroll.get(id) ?? 0;
+    return () => { scroll.set(id, container.scrollTop); };
+  }, [area, listReady]);
   useEffect(() => {
     if (listReady) trackPark(view, 'list_ready');
   }, [listReady, view]);
@@ -301,18 +369,18 @@ export default function PublicParkPage() {
     origin.current = slug;
     focusOrigin.current = false;
     close();
-    route(slug, listRequested, false, { parkReturn: returnScope.current });
+    route(slug, listRequested, false, { parkReturn: inside ? location.state?.parkReturn : returnScope.current, parkOrigin: inside ? restoreFrom : copyFrom && list ? copyFrom : entry });
   };
   const back = () => {
-    const saved = location.state?.parkReturn ?? returnScope.current;
+    const saved = location.state?.parkReturn;
     const next = saved === 'pavilhoes' || (scopes?.includes(saved) && !isPavilion(saved)) ? saved : null;
-    route(next, listRequested);
+    route(next, listRequested, false, { parkOrigin: restoreFrom });
   };
   const shortcut = (scope: string | null) => {
     if (areasOpen) areasButton.current?.focus({ preventScroll: true });
     setMenu(null);
     close();
-    exteriorCam.current = null;
+    if (area === scope) camera.current = null;
     setRefit((f) => f + 1);
     setOpenDirectory(null);
     route(scope, listRequested);
@@ -322,6 +390,7 @@ export default function PublicParkPage() {
   const showDirectory = pavilions.length > 0 && directory;
   const retry = () => {
     setRendererFailed(false);
+    if (plan.isError) { void plan.refetch(); return; }
     void manifest.refetch();
     if (valid) {
       void inventory.refetch();
@@ -335,11 +404,25 @@ export default function PublicParkPage() {
   const fallback = (
     <div className="park-message" role="alert">
       <strong>Não foi possível abrir o mapa.</strong>
-      <button onClick={() => route(area, true, false, location.state)}>Ver lista</button>
+      <button onClick={() => route(area, true, false, { parkReturn: location.state?.parkReturn, parkOrigin: restoreFrom, parkCopy: entry })}>Ver lista</button>
       <button onClick={retry}>Tentar novamente</button>
     </div>
   );
   const showMessage = manifest.isError || (valid && inventory.isError);
+  // Only the current query observer can publish a destination. While its
+  // manifest/plan is pending keep the last committed scene inert and resident.
+  const discard = denied || showMessage || !retained || (approved && !valid) || rendererFailed;
+  const destination: ParkVisit | null = !discard && mapAllowed && inventory.data && shapes?.length
+    && (!inside || plan.data) && !issue
+    ? { shapes, lots, inside, scope: area, camera, refit } : null;
+  const scene = discard ? null : destination ?? current.current;
+  const base = discard ? null : scene?.inside ? exterior.current : scene;
+  const active = !!destination && page.visible;
+  const preparing = !active && page.visible && inside && !list && valid && !issue && scene && !scene.inside;
+  useLayoutEffect(() => {
+    current.current = scene;
+    exterior.current = base;
+  }, [scene, base]);
   const visibleGroups = inside || (area && area !== 'pavilhoes') ? [area!] : Object.keys(sectorNames);
   useLayoutEffect(() => {
     if (!focusOrigin.current || inside || !origin.current || !valid) return;
@@ -420,7 +503,7 @@ export default function PublicParkPage() {
               title="Mapa"
               aria-pressed={!list}
               disabled={webgl === false}
-              onClick={() => route(area, false, false, location.state)}
+              onClick={() => route(area, false, false, { parkReturn: location.state?.parkReturn, parkOrigin: restoreFrom, parkCopy: copyFrom })}
             >
               <MapIcon />
               <span>Mapa</span>
@@ -429,7 +512,7 @@ export default function PublicParkPage() {
               aria-label="Lista"
               title="Lista"
               aria-pressed={list}
-              onClick={() => route(area, true, false, location.state)}
+              onClick={() => route(area, true, false, { parkReturn: location.state?.parkReturn, parkOrigin: restoreFrom, parkCopy: entry })}
             >
               <LayoutList aria-hidden="true" /><span>Lista</span>
             </button>
@@ -438,8 +521,7 @@ export default function PublicParkPage() {
             <button className="park-directory-toggle" type="button" aria-expanded={showDirectory}
               aria-controls="park-pavilions" onClick={() => {
                 setMenu(null);
-                if (inside || (area && area !== 'pavilhoes') || (list && !area)) setOpenDirectory(!showDirectory);
-                else shortcut(area === 'pavilhoes' ? null : 'pavilhoes');
+                setOpenDirectory(!showDirectory);
               }}>
               <Warehouse aria-hidden="true" />Pavilhões{showDirectory ? <ChevronUp /> : <ChevronDown />}
             </button>
@@ -489,11 +571,31 @@ export default function PublicParkPage() {
             ))}
           </nav>
         )}
+        {scene && (
+          <SceneBoundary fallback={fallback}>
+            <Suspense fallback={<p className="park-message" role="status">Preparando o mapa…</p>}>
+              <ParkScene
+                {...scene}
+                exterior={base}
+                active={active}
+                preparing={Boolean(preparing)}
+                selected={active ? selected?.id ?? null : null}
+                origin={origin.current}
+                focusOrigin={focusOrigin}
+                onEnter={enter}
+                onExplore={shortcut}
+                onSelect={onSelect}
+                onReady={ready}
+                onFailure={failure}
+              />
+            </Suspense>
+          </SceneBoundary>
+        )}
         {showMessage || denied ? (
           <div className="park-message" role="alert">
             <strong>{denied ? 'Publicação indisponível' : 'Não foi possível atualizar a consulta.'}</strong>
             <button onClick={retry}>Tentar novamente</button>
-            {!list && <button onClick={() => route(area, true, false, location.state)}>Ver lista</button>}
+            {!list && <button onClick={() => route(area, true, false, { parkReturn: location.state?.parkReturn, parkOrigin: restoreFrom, parkCopy: entry })}>Ver lista</button>}
           </div>
         ) : !valid ? (
           <p className="park-message" role="status">
@@ -522,40 +624,11 @@ export default function PublicParkPage() {
           </section>
         ) : issue ? (
           fallback
-        ) : (
-          <SceneBoundary key={view ?? 'park'} fallback={fallback}>
-            <Suspense
-              fallback={
-                <p className="park-message" role="status">
-                  Preparando o mapa…
-                </p>
-              }
-            >
-              {mapAllowed && inventory.data && (!inside || plan.data) && shapes?.length ? (
-                <ParkScene
-                  shapes={shapes ?? EMPTY_SHAPES}
-                  lots={lots}
-                  scope={area}
-                  inside={inside}
-                  selected={selected?.id ?? null}
-                  camera={inside ? interiorCam : exteriorCam}
-                  origin={origin.current}
-                  focusOrigin={focusOrigin}
-                  onEnter={enter}
-                  onExplore={shortcut}
-                  onSelect={onSelect}
-                  onReady={ready}
-                  onFailure={failure}
-                  refit={refit}
-                />
-              ) : (
-                <p className="park-message" role="status">
-                  Preparando {inside ? 'a planta' : 'o parque'}…
-                </p>
-              )}
-            </Suspense>
-          </SceneBoundary>
-        )}
+        ) : !scene || !active ? (
+          <p className="park-message" role="status">
+            Preparando {inside ? 'a planta' : 'o parque'}…
+          </p>
+        ) : null}
         {selected &&
           !denied &&
           (sheet ? (

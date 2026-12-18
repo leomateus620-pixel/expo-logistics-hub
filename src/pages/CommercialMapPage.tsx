@@ -11,7 +11,7 @@ export default function CommercialMapPage({
   suspended?: boolean;
 }) {
   return (
-    <CommercialMapShell>
+    <CommercialMapShell suspended={suspended}>
       <CommercialMapWorkspace president={president} suspended={suspended} />
     </CommercialMapShell>
   );
