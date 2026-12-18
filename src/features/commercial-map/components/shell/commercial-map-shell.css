@@ -17,7 +17,13 @@
   color: var(--commercial-shell-ink);
 }
 @supports selector(:has(*)) {
-  html:has(.commercial-map-module), body:has(.commercial-map-module) { width: 100%; height: 100%; overflow: hidden; scrollbar-gutter: auto; }
+  /* The retained map stays mounted behind other routes, which own their own scrolling. */
+  :is(html, body):has(.commercial-map-module:not([data-suspended])) {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    scrollbar-gutter: auto;
+  }
 }
 .commercial-map-module__skip-link {
   position: fixed;
