@@ -36,6 +36,8 @@ import { Route as InternalCronogramaEventosContagemOficialRouteImport } from './
 import { Route as InternalEquipeIaIndexRouteImport } from './routes/_internal.equipe-ia.index'
 import { Route as InternalEquipeIaSplatRouteImport } from './routes/_internal.equipe-ia.$'
 import { Route as InternalEventosRestauranteArenaIndexRouteImport } from './routes/_internal.eventos-restaurante-arena.index'
+import { Route as InternalMapaComercialIndexRouteImport } from './routes/_internal.mapa-comercial.index'
+import { Route as InternalMapaComercialOrigemExpositoresRouteImport } from './routes/_internal.mapa-comercial.origem-expositores'
 import { Route as AreasSlugTokenRouteImport } from './routes/areas.$slug.$token'
 import { Route as InternalComissoesModuleSlugIndexRouteImport } from './routes/_internal.comissoes.$moduleSlug.index'
 import { Route as InternalComissoesModuleSlugSplatRouteImport } from './routes/_internal.comissoes.$moduleSlug.$'
@@ -186,6 +188,18 @@ const InternalEventosRestauranteArenaIndexRoute =
     path: '/eventos-restaurante-arena/',
     getParentRoute: () => InternalRoute,
   } as any)
+const InternalMapaComercialIndexRoute =
+  InternalMapaComercialIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => InternalMapaComercialRoute,
+  } as any)
+const InternalMapaComercialOrigemExpositoresRoute =
+  InternalMapaComercialOrigemExpositoresRouteImport.update({
+    id: '/origem-expositores',
+    path: '/origem-expositores',
+    getParentRoute: () => InternalMapaComercialRoute,
+  } as any)
 const AreasSlugTokenRoute = AreasSlugTokenRouteImport.update({
   id: '/areas/$slug/$token',
   path: '/areas/$slug/$token',
@@ -242,7 +256,7 @@ export interface FileRoutesByFullPath {
   '/__dev/soy-summit': typeof _devSoySummitRoute
   '/$': typeof InternalSplatRoute
   '/equipes': typeof InternalEquipesRoute
-  '/mapa-comercial': typeof InternalMapaComercialRoute
+  '/mapa-comercial': typeof InternalMapaComercialRouteWithChildren
   '/portal': typeof InternalPortalRoute
   '/google-calendar/callback': typeof GoogleCalendarCallbackRoute
   '/login/$moduleSlug': typeof LoginModuleSlugRoute
@@ -257,11 +271,13 @@ export interface FileRoutesByFullPath {
   '/admin/$': typeof InternalAdminSplatRoute
   '/cronograma-eventos/contagem-oficial': typeof InternalCronogramaEventosContagemOficialRoute
   '/equipe-ia/$': typeof InternalEquipeIaSplatRoute
+  '/mapa-comercial/origem-expositores': typeof InternalMapaComercialOrigemExpositoresRoute
   '/areas/$slug/$token': typeof AreasSlugTokenRoute
   '/admin/': typeof InternalAdminIndexRoute
   '/cronograma-eventos/': typeof InternalCronogramaEventosIndexRoute
   '/equipe-ia/': typeof InternalEquipeIaIndexRoute
   '/eventos-restaurante-arena/': typeof InternalEventosRestauranteArenaIndexRoute
+  '/mapa-comercial/': typeof InternalMapaComercialIndexRoute
   '/comissoes/$moduleSlug/$': typeof InternalComissoesModuleSlugSplatRoute
   '/comissoes/$moduleSlug/equipe': typeof InternalComissoesModuleSlugEquipeRoute
   '/comissoes/logistica/$': typeof InternalComissoesLogisticaSplatRoute
@@ -277,7 +293,6 @@ export interface FileRoutesByTo {
   '/__dev/soy-summit': typeof _devSoySummitRoute
   '/$': typeof InternalSplatRoute
   '/equipes': typeof InternalEquipesRoute
-  '/mapa-comercial': typeof InternalMapaComercialRoute
   '/portal': typeof InternalPortalRoute
   '/google-calendar/callback': typeof GoogleCalendarCallbackRoute
   '/login/$moduleSlug': typeof LoginModuleSlugRoute
@@ -293,11 +308,13 @@ export interface FileRoutesByTo {
   '/admin/$': typeof InternalAdminSplatRoute
   '/cronograma-eventos/contagem-oficial': typeof InternalCronogramaEventosContagemOficialRoute
   '/equipe-ia/$': typeof InternalEquipeIaSplatRoute
+  '/mapa-comercial/origem-expositores': typeof InternalMapaComercialOrigemExpositoresRoute
   '/areas/$slug/$token': typeof AreasSlugTokenRoute
   '/admin': typeof InternalAdminIndexRoute
   '/cronograma-eventos': typeof InternalCronogramaEventosIndexRoute
   '/equipe-ia': typeof InternalEquipeIaIndexRoute
   '/eventos-restaurante-arena': typeof InternalEventosRestauranteArenaIndexRoute
+  '/mapa-comercial': typeof InternalMapaComercialIndexRoute
   '/comissoes/$moduleSlug/$': typeof InternalComissoesModuleSlugSplatRoute
   '/comissoes/$moduleSlug/equipe': typeof InternalComissoesModuleSlugEquipeRoute
   '/comissoes/logistica/$': typeof InternalComissoesLogisticaSplatRoute
@@ -315,7 +332,7 @@ export interface FileRoutesById {
   '/__dev/soy-summit': typeof _devSoySummitRoute
   '/_internal/$': typeof InternalSplatRoute
   '/_internal/equipes': typeof InternalEquipesRoute
-  '/_internal/mapa-comercial': typeof InternalMapaComercialRoute
+  '/_internal/mapa-comercial': typeof InternalMapaComercialRouteWithChildren
   '/_internal/portal': typeof InternalPortalRoute
   '/google-calendar/callback': typeof GoogleCalendarCallbackRoute
   '/login/$moduleSlug': typeof LoginModuleSlugRoute
@@ -331,11 +348,13 @@ export interface FileRoutesById {
   '/_internal/admin/$': typeof InternalAdminSplatRoute
   '/_internal/cronograma-eventos/contagem-oficial': typeof InternalCronogramaEventosContagemOficialRoute
   '/_internal/equipe-ia/$': typeof InternalEquipeIaSplatRoute
+  '/_internal/mapa-comercial/origem-expositores': typeof InternalMapaComercialOrigemExpositoresRoute
   '/areas/$slug/$token': typeof AreasSlugTokenRoute
   '/_internal/admin/': typeof InternalAdminIndexRoute
   '/_internal/cronograma-eventos/': typeof InternalCronogramaEventosIndexRoute
   '/_internal/equipe-ia/': typeof InternalEquipeIaIndexRoute
   '/_internal/eventos-restaurante-arena/': typeof InternalEventosRestauranteArenaIndexRoute
+  '/_internal/mapa-comercial/': typeof InternalMapaComercialIndexRoute
   '/_internal/comissoes/$moduleSlug/$': typeof InternalComissoesModuleSlugSplatRoute
   '/_internal/comissoes/$moduleSlug/equipe': typeof InternalComissoesModuleSlugEquipeRoute
   '/_internal/comissoes/logistica/$': typeof InternalComissoesLogisticaSplatRoute
@@ -369,11 +388,13 @@ export interface FileRouteTypes {
     | '/admin/$'
     | '/cronograma-eventos/contagem-oficial'
     | '/equipe-ia/$'
+    | '/mapa-comercial/origem-expositores'
     | '/areas/$slug/$token'
     | '/admin/'
     | '/cronograma-eventos/'
     | '/equipe-ia/'
     | '/eventos-restaurante-arena/'
+    | '/mapa-comercial/'
     | '/comissoes/$moduleSlug/$'
     | '/comissoes/$moduleSlug/equipe'
     | '/comissoes/logistica/$'
@@ -389,7 +410,6 @@ export interface FileRouteTypes {
     | '/__dev/soy-summit'
     | '/$'
     | '/equipes'
-    | '/mapa-comercial'
     | '/portal'
     | '/google-calendar/callback'
     | '/login/$moduleSlug'
@@ -405,11 +425,13 @@ export interface FileRouteTypes {
     | '/admin/$'
     | '/cronograma-eventos/contagem-oficial'
     | '/equipe-ia/$'
+    | '/mapa-comercial/origem-expositores'
     | '/areas/$slug/$token'
     | '/admin'
     | '/cronograma-eventos'
     | '/equipe-ia'
     | '/eventos-restaurante-arena'
+    | '/mapa-comercial'
     | '/comissoes/$moduleSlug/$'
     | '/comissoes/$moduleSlug/equipe'
     | '/comissoes/logistica/$'
@@ -442,11 +464,13 @@ export interface FileRouteTypes {
     | '/_internal/admin/$'
     | '/_internal/cronograma-eventos/contagem-oficial'
     | '/_internal/equipe-ia/$'
+    | '/_internal/mapa-comercial/origem-expositores'
     | '/areas/$slug/$token'
     | '/_internal/admin/'
     | '/_internal/cronograma-eventos/'
     | '/_internal/equipe-ia/'
     | '/_internal/eventos-restaurante-arena/'
+    | '/_internal/mapa-comercial/'
     | '/_internal/comissoes/$moduleSlug/$'
     | '/_internal/comissoes/$moduleSlug/equipe'
     | '/_internal/comissoes/logistica/$'
@@ -662,6 +686,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InternalEventosRestauranteArenaIndexRouteImport
       parentRoute: typeof InternalRoute
     }
+    '/_internal/mapa-comercial/': {
+      id: '/_internal/mapa-comercial/'
+      path: '/'
+      fullPath: '/mapa-comercial/'
+      preLoaderRoute: typeof InternalMapaComercialIndexRouteImport
+      parentRoute: typeof InternalMapaComercialRoute
+    }
+    '/_internal/mapa-comercial/origem-expositores': {
+      id: '/_internal/mapa-comercial/origem-expositores'
+      path: '/origem-expositores'
+      fullPath: '/mapa-comercial/origem-expositores'
+      preLoaderRoute: typeof InternalMapaComercialOrigemExpositoresRouteImport
+      parentRoute: typeof InternalMapaComercialRoute
+    }
     '/areas/$slug/$token': {
       id: '/areas/$slug/$token'
       path: '/areas/$slug/$token'
@@ -721,10 +759,26 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface InternalMapaComercialRouteChildren {
+  InternalMapaComercialOrigemExpositoresRoute: typeof InternalMapaComercialOrigemExpositoresRoute
+  InternalMapaComercialIndexRoute: typeof InternalMapaComercialIndexRoute
+}
+
+const InternalMapaComercialRouteChildren: InternalMapaComercialRouteChildren = {
+  InternalMapaComercialOrigemExpositoresRoute:
+    InternalMapaComercialOrigemExpositoresRoute,
+  InternalMapaComercialIndexRoute: InternalMapaComercialIndexRoute,
+}
+
+const InternalMapaComercialRouteWithChildren =
+  InternalMapaComercialRoute._addFileChildren(
+    InternalMapaComercialRouteChildren,
+  )
+
 interface InternalRouteChildren {
   InternalSplatRoute: typeof InternalSplatRoute
   InternalEquipesRoute: typeof InternalEquipesRoute
-  InternalMapaComercialRoute: typeof InternalMapaComercialRoute
+  InternalMapaComercialRoute: typeof InternalMapaComercialRouteWithChildren
   InternalPortalRoute: typeof InternalPortalRoute
   InternalIndexRoute: typeof InternalIndexRoute
   Internal_devCommercialMapInterfaceRoute: typeof Internal_devCommercialMapInterfaceRoute
@@ -750,7 +804,7 @@ interface InternalRouteChildren {
 const InternalRouteChildren: InternalRouteChildren = {
   InternalSplatRoute: InternalSplatRoute,
   InternalEquipesRoute: InternalEquipesRoute,
-  InternalMapaComercialRoute: InternalMapaComercialRoute,
+  InternalMapaComercialRoute: InternalMapaComercialRouteWithChildren,
   InternalPortalRoute: InternalPortalRoute,
   InternalIndexRoute: InternalIndexRoute,
   Internal_devCommercialMapInterfaceRoute:

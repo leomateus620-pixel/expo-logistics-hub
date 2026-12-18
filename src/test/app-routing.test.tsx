@@ -31,7 +31,11 @@ describe("TanStack route paths after migration", () => {
       "/cronograma-eventos/contagem-oficial",
       "/_internal/cronograma-eventos/contagem-oficial",
     ],
-    ["/mapa-comercial", "/_internal/mapa-comercial"],
+    ["/mapa-comercial", "/_internal/mapa-comercial/"],
+    [
+      "/mapa-comercial/origem-expositores",
+      "/_internal/mapa-comercial/origem-expositores",
+    ],
     ["/login/mapa-comercial", "/login/$moduleSlug"],
     ["/google-calendar/callback", "/google-calendar/callback"],
     ["/eventos-restaurante-arena", "/_internal/eventos-restaurante-arena/"],

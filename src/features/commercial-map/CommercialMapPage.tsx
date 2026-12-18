@@ -15,7 +15,7 @@ import { usePresidentScopes } from './presidency/access';
 import { presidentSceneKey, usePresidentMap } from './presidency/usePresidentMap';
 import type { PresidentOwner } from './presidency/usePresidentInventory';
 import { PresidentMapDetails } from './presidency/PresidentMapDetails';
-import { useSearchParams } from '@/lib/app-router';
+import { useLocation, useNavigate, useSearchParams } from '@/lib/app-router';
 import { useAuth } from '@/hooks/useAuth';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -192,6 +192,8 @@ interface CommercialMapPageProps {
   /** Official fixtures for the DEV-only interface diagnostics route. */
   previewData?: CommercialMapData;
   previewWebGLUnavailable?: boolean;
+  /** Keeps the 3D scene alive in memory while a sibling internal route (e.g. Origem dos expositores) is active. */
+  suspended?: boolean;
 }
 
 function withPersistedCamera(
@@ -228,7 +230,7 @@ const COMMISSION_READ_ONLY_PERMISSIONS: MapPermissions = {
 
 export default function CommercialMapPage(props: CommercialMapPageProps) {
   useCommercialMapBootVisit();
-  return props.president ? <PresidentMapLoader president={props.president} /> : <StandardMapLoader {...props} />;
+  return props.president ? <PresidentMapLoader president={props.president} suspended={props.suspended} /> : <StandardMapLoader {...props} />;
 }
 
 function StandardMapLoader(props: CommercialMapPageProps) {
@@ -238,19 +240,21 @@ function StandardMapLoader(props: CommercialMapPageProps) {
   return props.previewData ? workspace : <ManagedMapPreferences key={user?.id}>{workspace}</ManagedMapPreferences>;
 }
 
-function PresidentMapLoader({ president }: { president: PresidentOwner }) {
+function PresidentMapLoader({ president, suspended }: { president: PresidentOwner; suspended?: boolean }) {
   const { userId, orgId, scope } = president;
   const owner = useMemo(() => ({ userId, orgId, scope }), [userId, orgId, scope]);
   const mapQuery = usePresidentMap(owner);
-  return <ManagedMapPreferences key={userId}><MapWorkspace president={owner} mapQuery={mapQuery} /></ManagedMapPreferences>;
+  return <ManagedMapPreferences key={userId}><MapWorkspace president={owner} suspended={suspended} mapQuery={mapQuery} /></ManagedMapPreferences>;
 }
 
 type MapLoadState = Pick<ReturnType<typeof useCommercialMap>, 'data' | 'dataUpdatedAt' | 'isLoading' | 'isError' | 'isFetching' | 'failureCount' | 'error'>
   & { refetch: (options?: { cancelRefetch?: boolean }) => Promise<unknown>; verifySearch?: () => Promise<boolean> };
 
-function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewWebGLUnavailable = false, president, mapQuery }:
+function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewWebGLUnavailable = false, president, suspended = false, mapQuery }:
   CommercialMapPageProps & { mapQuery: MapLoadState }) {
   const { user } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const isCommissionScope = Boolean(president) || scope.mode === 'commission';
   const lockedSegmentId = scope.mode === 'commission'
@@ -626,6 +630,7 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
         // Hidden map search and panels must never steal keyboard focus here.
         return;
       }
+      if (suspended) return;
       if (dashboardOpen) {
         if (canHandleCommercialDashboardEscape(event, dashboardOverlayRef.current)) {
           event.preventDefault();
@@ -674,6 +679,7 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
     lunarCinematicUiActive,
     requestLunarLaunchSkip,
     setActivePanel,
+    suspended,
     workspaceMode,
   ]);
 
@@ -1028,7 +1034,7 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
                   replay={replay}
                   timelineViewReader={timelineViewReader}
                   active={show3D}
-                  presentationVisible={show3D && !dashboardOpen}
+                  presentationVisible={show3D && !dashboardOpen && !suspended}
                   entities={commissionSceneEntities ?? scopedData.entities}
                   parkingOwnerEntities={commissionSceneEntities ?? data.entities}
                   siteEnvironmentEntities={commissionSceneEntities ?? data.entities}
@@ -1282,6 +1288,18 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
                   salesOnly={!dashboardAvailable}
                   scrollContainer={getDashboardScrollContainer}
                   onViewSale={handleDashboardViewSale}
+                  onOpenOrigins={
+                    (dashboardAvailable || permissions.canManageSales || permissions.canManageContracts)
+                      && data.source === 'database'
+                      ? () => {
+                          const returnTo = `${location.pathname}${location.search}`;
+                          navigate(
+                            `/mapa-comercial/origem-expositores?projectId=${encodeURIComponent(data.project.id)}&origem=dashboard`,
+                            { state: { returnTo, projectId: data.project.id } },
+                          );
+                        }
+                      : undefined
+                  }
                 />}
               </Suspense>
             </MapPanelBoundary>

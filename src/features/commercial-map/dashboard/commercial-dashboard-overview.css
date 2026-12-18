@@ -1023,8 +1023,37 @@
 .commercial-dashboard-sales-summary__signature--pending .commercial-dashboard-sales-summary__value { color: #a56129; }
 .commercial-dashboard-sales-summary__signature--signed { color: #3976c3; }
 .commercial-dashboard-sales-summary__signature--signed .commercial-dashboard-sales-summary__value { color: #2e61a3; }
-.commercial-dashboard-sales-summary__status { min-height: 14px; margin: 8px 0 0; color: var(--region-muted); font-size: 10px; line-height: 1.4; }
+.commercial-dashboard-sales-summary__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid #e6ece7;
+}
+.commercial-dashboard-sales-summary__status { min-height: 14px; margin: 0; color: var(--region-muted); font-size: 10px; line-height: 1.4; }
 .commercial-dashboard-sales-summary__status[data-visible="false"] { visibility: hidden; }
+.commercial-dashboard-sales-summary__origins {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  margin-left: auto;
+  padding: 5px 10px;
+  border: 1px solid #cdd8d1;
+  border-radius: 7px;
+  background: #f5f8f6;
+  color: #264838;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.commercial-dashboard-sales-summary__origins svg { width: 14px; height: 14px; color: #36644c; flex: 0 0 auto; }
+.commercial-dashboard-sales-summary__origins:hover { border-color: #7ea18a; background: #eaf2ec; color: #193629; }
+.commercial-dashboard-sales-summary__origins:focus-visible { outline: 2px solid #497b50; outline-offset: 2px; }
 .commercial-dashboard-area-card__value,
 .commercial-dashboard-area-card__percentage,
 .commercial-dashboard-sales-summary__value { animation: dashboard-region-value 160ms ease-out; }

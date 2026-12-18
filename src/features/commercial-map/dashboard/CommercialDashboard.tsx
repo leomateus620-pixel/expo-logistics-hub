@@ -42,6 +42,7 @@ export interface CommercialDashboardProps {
   salesOnly?: boolean;
   scrollContainer?: () => HTMLElement | null;
   onViewSale?: (record: SaleOrderSummary, lotIds: string[]) => void;
+  onOpenOrigins?: () => void;
 }
 
 type OverviewInfoContent = Omit<Parameters<typeof OverviewInfo>[0], 'align'>;
@@ -139,7 +140,7 @@ export function CommercialDashboard(props: CommercialDashboardProps) {
     : <CommercialDashboardBody key={scope} {...props} />;
 }
 
-function CommercialDashboardBody({ data, dataUpdatedAt, isFetching, onClose, onViewLot, projectId, orgId = null, canManageSales = false, canManageContracts = false, salesOnly = false, scrollContainer, onViewSale }: CommercialDashboardProps) {
+function CommercialDashboardBody({ data, dataUpdatedAt, isFetching, onClose, onViewLot, projectId, orgId = null, canManageSales = false, canManageContracts = false, salesOnly = false, scrollContainer, onViewSale, onOpenOrigins }: CommercialDashboardProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const cashflowEntryRef = useRef<HTMLButtonElement>(null);
   const signatureEntryRef = useRef<HTMLButtonElement>(null);
@@ -328,6 +329,7 @@ function CommercialDashboardBody({ data, dataUpdatedAt, isFetching, onClose, onV
           {salesAvailable && projectId && <CommercialDashboardSalesSummary projectId={projectId}
             canManageSales={canManageSales} canManageContracts={canManageContracts} entryRef={salesEntryRef}
             signatureEntryRef={signatureEntryRef} onSignatureDetails={() => openAnalytics('signature')}
+            onOpenOrigins={onOpenOrigins}
             onAccess={() => {
               overviewMemory.scrollTop = scrollContainer?.()?.scrollTop ?? 0;
               setArea('sales');
