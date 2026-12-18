@@ -11,6 +11,25 @@ type Inputs = {
   exteriorBlockObstacles: readonly TerritorialObstacle[];
 };
 
+/** O parque publica os lotes e os links individuais podem receber a quadra
+ * só no contexto. Inclua a quadra apenas no atlas, sem torná-la interativa. */
+export function publicOrientationEntities(
+  entities: readonly MapEntity[], lots: readonly CommercialLot[], policy: PublicExternalScenePolicy,
+) {
+  const byId = new Map(entities.map(entity => [entity.id, entity]));
+  const blocks = new Set<string>();
+  for (const lot of lots) {
+    if (!lot.block || !policy.activeScope.has(lot.entityId)) continue;
+    const parcel = byId.get(lot.entityId);
+    if (!parcel?.parentEntityId || parcel.isArchived || parcel.classification !== 'SELLABLE_LOT') continue;
+    const parent = byId.get(parcel.parentEntityId);
+    if (parent?.classification === 'QUADRA' && !parent.isArchived && parent.projectId === parcel.projectId
+      && parent.publicIdentifier === `QUADRA-${lot.block.trim().toUpperCase()}`) blocks.add(parent.id);
+  }
+  return entities.filter(entity => entity.classification === 'QUADRA'
+    ? blocks.has(entity.id) : policy.activeScope.has(entity.id));
+}
+
 const sameArray = <T>(a: readonly T[], b: readonly T[], same: (a: T, b: T) => boolean) =>
   a === b || a.length === b.length && a.every((value, index) => same(value, b[index]));
 const samePoint = (a: Coordinate, b: Coordinate) => a === b || a[0] === b[0] && a[1] === b[1];
@@ -23,7 +42,7 @@ function sameEntity(a: MapEntity, b: MapEntity) {
   const aa = a.metadata.labelAnchor, ba = b.metadata.labelAnchor;
   const sameAnchor = aa === ba || Array.isArray(aa) && Array.isArray(ba)
     && aa.length === 2 && ba.length === 2 && aa[0] === ba[0] && aa[1] === ba[1];
-  return a.id === b.id && a.publicIdentifier === b.publicIdentifier && a.name === b.name
+  return a.id === b.id && a.projectId === b.projectId && a.publicIdentifier === b.publicIdentifier && a.name === b.name
     && a.classification === b.classification && a.isArchived === b.isArchived && a.parentEntityId === b.parentEntityId
     && a.segmentId === b.segmentId && a.segmentSource === b.segmentSource && sameAnchor
     && LABEL_METADATA.every(key => a.metadata[key] === b.metadata[key])

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import type { CommercialLot, MapEntity } from '../../types';
 import type { PublicExternalScenePolicy } from '../../public/publicScenePolicy';
 import { layoutTerritorialOrientation, prepareTerritorialOrientation, type OrientationItem, type TerritorialObstacle } from '../../utils/territorialOrientation';
-import { createTerritorialOrientationInputResolver } from '../../utils/territorialOrientationInputs';
+import { createTerritorialOrientationInputResolver, publicOrientationEntities } from '../../utils/territorialOrientationInputs';
 import type { PublicLabelRect, PublicMapLabelLayout } from './publicMapLabelLayout';
 
 const NO_RAYCAST = () => undefined;
@@ -174,12 +174,14 @@ export const TerritorialOrientation = memo(function TerritorialOrientation({ ent
   entities = stable.entities; lots = stable.lots; roads = stable.roads; policy = stable.policy;
   obstacles = stable.obstacles; exteriorBlockObstacles = stable.exteriorBlockObstacles;
   const items = useMemo(() => {
-    const scoped = policy ? entities.filter(entity => policy.activeScope.has(entity.id)) : entities;
+    const scoped = policy ? publicOrientationEntities(entities, lots, policy) : entities;
     const availableRoads = policy ? roads.filter(road => entities.some(entity => entity.id === road.id)) : roads;
     const prepared = prepareTerritorialOrientation(scoped, lots, availableRoads);
     if (!policy) return prepared;
     const focus = policy.focusBounds, pad = focus.diagonal * .12;
-    return prepared.filter(item => item.anchor[0] >= focus.minX - pad && item.anchor[0] <= focus.maxX + pad
+    // Nos mapas públicos os atalhos de setor já orientam a navegação geral.
+    return prepared.filter(item => item.kind !== 'segment'
+      && item.anchor[0] >= focus.minX - pad && item.anchor[0] <= focus.maxX + pad
       && item.anchor[1] >= focus.minZ - pad && item.anchor[1] <= focus.maxZ + pad);
   }, [entities, lots, roads, policy]);
   const managed = Boolean(publicLabelLayout);
@@ -193,10 +195,12 @@ export const TerritorialOrientation = memo(function TerritorialOrientation({ ent
     if (!publicLabelLayout || !resources?.suppressed) return;
     const { labels, suppressed } = resources;
     const point = new THREE.Vector4();
-    const rect: PublicLabelRect = { x0: 0, y0: 0, x1: 0, y1: 0 };
-    const unregister = publicLabelLayout.register('orientation', frame => {
+    const rects: PublicLabelRect[] = labels.map(() => ({ x0: 0, y0: 0, x1: 0, y1: 0 }));
+    const update = (frame: PublicMapLabelLayout, blocks: boolean) => {
       let changed = false;
       labels.forEach((label, index) => {
+        if ((label.kind === 'block') !== blocks) return;
+        const rect = rects[index];
         rect.x0 = rect.y0 = Infinity;
         rect.x1 = rect.y1 = -Infinity;
         const inFront = (label.inkFootprint ?? label.footprint).every(([x, z]) => {
@@ -208,16 +212,18 @@ export const TerritorialOrientation = memo(function TerritorialOrientation({ ent
           rect.y0 = Math.min(rect.y0, py); rect.y1 = Math.max(rect.y1, py);
           return true;
         });
-        const hidden = Number(inFront && frame.isOccupied(rect));
+        const hidden = Number(inFront && (blocks ? !frame.reserveBlock(rect) : frame.isOccupied(rect)));
         const first = index * 4;
         if (suppressed.getX(first) === hidden) return;
         for (let i = first; i < first + 4; i++) suppressed.setX(i, hidden);
         changed = true;
       });
       if (changed) suppressed.needsUpdate = true;
-    });
+    };
+    const unregisterBlocks = publicLabelLayout.register('blocks', frame => update(frame, true));
+    const unregister = publicLabelLayout.register('orientation', frame => update(frame, false));
     invalidate();
-    return () => { unregister(); invalidate(); };
+    return () => { unregisterBlocks(); unregister(); invalidate(); };
   }, [invalidate, publicLabelLayout, resources]);
   useEffect(() => () => {
     resources?.geometry.dispose(); resources?.material.dispose(); resources?.texture.dispose();

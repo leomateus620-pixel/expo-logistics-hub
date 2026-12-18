@@ -10,7 +10,7 @@ const PublicParkPage = lazyWithRetry(() => import('./park/PublicParkPage'));
 const PublicParkQrPage = lazyWithRetry(() => import('./park/PublicParkQrPage'));
 
 export function InvalidLink() {
-  useEffect(() => { applyPublicShareMetadata('', false, window.location.href); }, []);
+  useEffect(() => { applyPublicShareMetadata('', '', false); }, []);
   return (
     <main className="flex min-h-[100dvh] items-center justify-center bg-background p-6 text-center text-foreground">
       <div className="max-w-sm space-y-2">

@@ -3,7 +3,7 @@ import { Matrix4, type Camera } from 'three';
 export interface PublicLabelRect { x0: number; y0: number; x1: number; y1: number }
 
 const COLLISION_GAP = 3;
-const PASSES = ['entrances', 'selectedLot', 'companies', 'lots', 'orientation'] as const;
+const PASSES = ['entrances', 'selectedLot', 'companies', 'blocks', 'lots', 'orientation'] as const;
 type Pass = typeof PASSES[number];
 type RunPass = (layout: PublicMapLabelLayout) => void;
 
@@ -21,6 +21,7 @@ export class PublicMapLabelLayout {
   height = 0;
   private readonly nextProjection = new Matrix4();
   private readonly occupied: PublicLabelRect[] = [];
+  private readonly blocks: PublicLabelRect[] = [];
   private readonly passes = new Map<Pass, RunPass>();
   private dirty = true;
 
@@ -42,6 +43,22 @@ export class PublicMapLabelLayout {
     return this.occupied.some(other => publicLabelRectsOverlap(rect, other));
   }
 
+  reserveBlock(rect: PublicLabelRect) {
+    if (this.isOccupied(rect)) return false;
+    // Em aproximação, a numeração detalhada tem precedência sobre a quadra.
+    for (const detail of this.detailedLots.values()) {
+      if (publicLabelRectsOverlap(rect, detail)) return false;
+    }
+    // Quadras inclinadas podem compartilhar a caixa de tela, embora o texto
+    // já caiba em polígonos distintos. Só os números concorrem com elas.
+    this.blocks.push(rect);
+    return true;
+  }
+
+  overlapsBlock(rect: PublicLabelRect) {
+    return this.blocks.some(block => publicLabelRectsOverlap(rect, block));
+  }
+
   coversDetailedLot(rect: PublicLabelRect, entityIds: readonly string[]) {
     return entityIds.some(id => {
       const detail = this.detailedLots.get(id);
@@ -60,6 +77,7 @@ export class PublicMapLabelLayout {
     this.width = width;
     this.height = height;
     this.occupied.length = 0;
+    this.blocks.length = 0;
     this.detailedLots.clear();
     for (const pass of PASSES) this.passes.get(pass)?.(this);
   }
