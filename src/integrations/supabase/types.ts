@@ -1885,6 +1885,107 @@ export type Database = {
         }
         Relationships: []
       }
+      cnpj_establishment_origins: {
+        Row: {
+          batch_id: string
+          cadastral_status: string | null
+          cnpj: string
+          divergence_reason: string | null
+          ibge_code: string | null
+          nome_fantasia: string | null
+          razao_social: string | null
+          resolution_status: string
+          rfb_municipality_code: string | null
+          uf: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          batch_id: string
+          cadastral_status?: string | null
+          cnpj: string
+          divergence_reason?: string | null
+          ibge_code?: string | null
+          nome_fantasia?: string | null
+          razao_social?: string | null
+          resolution_status?: string
+          rfb_municipality_code?: string | null
+          uf?: string | null
+          updated_at?: string
+        }
+        Update: {
+          batch_id?: string
+          cadastral_status?: string | null
+          cnpj?: string
+          divergence_reason?: string | null
+          ibge_code?: string | null
+          nome_fantasia?: string | null
+          razao_social?: string | null
+          resolution_status?: string
+          rfb_municipality_code?: string | null
+          uf?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cnpj_establishment_origins_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "cnpj_registry_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cnpj_establishment_origins_ibge_code_fkey"
+            columns: ["ibge_code"]
+            isOneToOne: false
+            referencedRelation: "geo_municipalities"
+            referencedColumns: ["ibge_code"]
+          },
+        ]
+      }
+      cnpj_registry_batches: {
+        Row: {
+          batch_key: string
+          competencia: string
+          created_at: string
+          id: string
+          processed_at: string
+          promoted_at: string | null
+          record_count: number
+          source_name: string
+          source_url: string
+          status: string
+          validation_report: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          batch_key: string
+          competencia: string
+          created_at?: string
+          id?: string
+          processed_at?: string
+          promoted_at?: string | null
+          record_count?: number
+          source_name?: string
+          source_url?: string
+          status?: string
+          validation_report?: NonNullable<Json>
+        }
+        Update: {
+          batch_key?: string
+          competencia?: string
+          created_at?: string
+          id?: string
+          processed_at?: string
+          promoted_at?: string | null
+          record_count?: number
+          source_name?: string
+          source_url?: string
+          status?: string
+          validation_report?: NonNullable<Json>
+        }
+        Relationships: []
+      }
       commercial_exhibitors: {
         Row: {
           created_at: string
@@ -7022,6 +7123,73 @@ export type Database = {
           },
         ]
       }
+      geo_municipalities: {
+        Row: {
+          ibge_code: string
+          ibge_source_version: string
+          name: string
+          seat_lat: number
+          seat_lng: number
+          uf: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          ibge_code: string
+          ibge_source_version?: string
+          name: string
+          seat_lat: number
+          seat_lng: number
+          uf: string
+          updated_at?: string
+        }
+        Update: {
+          ibge_code?: string
+          ibge_source_version?: string
+          name?: string
+          seat_lat?: number
+          seat_lng?: number
+          uf?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      geo_rfb_ibge_municipality_map: {
+        Row: {
+          ibge_code: string
+          rfb_code: string
+          rfb_name: string
+          uf: string
+          validated_at: string
+          validated_source: string
+        }
+        ComputedFields: never
+        Insert: {
+          ibge_code: string
+          rfb_code: string
+          rfb_name: string
+          uf: string
+          validated_at?: string
+          validated_source?: string
+        }
+        Update: {
+          ibge_code?: string
+          rfb_code?: string
+          rfb_name?: string
+          uf?: string
+          validated_at?: string
+          validated_source?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "geo_rfb_ibge_municipality_map_ibge_code_fkey"
+            columns: ["ibge_code"]
+            isOneToOne: false
+            referencedRelation: "geo_municipalities"
+            referencedColumns: ["ibge_code"]
+          },
+        ]
+      }
       google_calendar_connections: {
         Row: {
           access_token_ciphertext: string | null
@@ -9598,6 +9766,54 @@ export type Database = {
           nome?: string
         }
         Relationships: []
+      }
+      origin_road_routes: {
+        Row: {
+          attribution: string
+          computed_at: string
+          dataset_version: string
+          destination_key: string
+          distance_meters: number
+          duration_seconds: number | null
+          geometry_geojson: NonNullable<Json>
+          origin_ibge_code: string
+          profile: string
+          provider: string
+        }
+        ComputedFields: never
+        Insert: {
+          attribution: string
+          computed_at?: string
+          dataset_version: string
+          destination_key?: string
+          distance_meters: number
+          duration_seconds?: number | null
+          geometry_geojson: NonNullable<Json>
+          origin_ibge_code: string
+          profile?: string
+          provider: string
+        }
+        Update: {
+          attribution?: string
+          computed_at?: string
+          dataset_version?: string
+          destination_key?: string
+          distance_meters?: number
+          duration_seconds?: number | null
+          geometry_geojson?: NonNullable<Json>
+          origin_ibge_code?: string
+          profile?: string
+          provider?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "origin_road_routes_origin_ibge_code_fkey"
+            columns: ["origin_ibge_code"]
+            isOneToOne: false
+            referencedRelation: "geo_municipalities"
+            referencedColumns: ["ibge_code"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -15701,6 +15917,7 @@ export type Database = {
         Args: { _allocation: string; _details: Json; _org: string }
         Returns: undefined
       }
+      format_cnpj_br: { Args: { p_cnpj14: string }; Returns: string }
       gastro_accessible_projects: {
         Args: Record<PropertyKey, never>
         Returns: string[]
@@ -15858,6 +16075,24 @@ export type Database = {
         Args: { p_storage_path: string }
         Returns: Json
       }
+      get_commercial_exhibitor_origins_municipality_detail: {
+        Args: {
+          p_ibge_code: string
+          p_limit?: number
+          p_offset?: number
+          p_project_id: string
+          p_search?: string
+        }
+        Returns: Json
+      }
+      get_commercial_exhibitor_origins_road_routes: {
+        Args: { p_project_id: string }
+        Returns: Json
+      }
+      get_commercial_exhibitor_origins_summary: {
+        Args: { p_project_id: string }
+        Returns: Json
+      }
       get_commercial_package_revision_review: {
         Args: { p_order_id: string }
         Returns: Json
@@ -15919,6 +16154,10 @@ export type Database = {
       has_scoped_cronograma_access: {
         Args: { _org_id: string; _user_id: string }
         Returns: boolean
+      }
+      haversine_km: {
+        Args: { p_lat1: number; p_lat2: number; p_lng1: number; p_lng2: number }
+        Returns: number
       }
       invoke_agenda_meeting_worker: {
         Args: Record<PropertyKey, never>
@@ -16125,6 +16364,7 @@ export type Database = {
         }
         Returns: number
       }
+      normalize_validate_cnpj: { Args: { p_raw: string }; Returns: string }
       park_qr_current: { Args: Record<PropertyKey, never>; Returns: Json }
       park_qr_issue: { Args: { _previous?: string }; Returns: Json }
       park_weather_claim: { Args: { p_source: string }; Returns: Json }
@@ -16538,6 +16778,10 @@ export type Database = {
       reset_transport_tracking: {
         Args: { _transport_id: string }
         Returns: undefined
+      }
+      resolve_commercial_origins_project: {
+        Args: { p_org_id?: string }
+        Returns: Json
       }
       resolve_commission_map_segment_slug: {
         Args: { _metadata: Json; _public_identifier: string }

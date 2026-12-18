@@ -393,6 +393,13 @@
       "when": 1797514626628,
       "tag": "0055_user_capabilities_audit",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1797580974339,
+      "tag": "0056_exhibitor_origins",
+      "breakpoints": true
     }
   ]
 }

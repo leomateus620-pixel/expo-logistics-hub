@@ -8,8 +8,8 @@
  * - Preserves leading zeros, validates CNPJ mod-11 check digits, and maps RFB 4-digit municipal
  *   codes to 7-digit IBGE codes strictly through the validated equivalence table.
  * - Strips street address, phone, email, partner data, CPF, and contract values.
- * - Generates an idempotent SQL migration/batch script that stages records and calls
- *   app_private.promote_cnpj_origin_batch(batch_id) atomically.
+ * - Generates an idempotent SQL batch (one atomic DO block, run with a privileged database
+ *   session) that stages records and calls app_private.promote_cnpj_origin_batch(batch_id).
  *
  * Usage:
  *   node scripts/exhibitor-origins/reconcile-local-origins.mjs \
@@ -146,52 +146,54 @@ function main() {
   const sourceLabel = args.source || 'Receita Federal · Dados Abertos CNPJ';
   const batchKey = `rfb-${args.competencia}-${new Date().toISOString().slice(0, 10)}`;
 
+  if (rows.length === 0) {
+    console.error('Nenhum CNPJ válido no CSV; lote não gerado.');
+    process.exit(1);
+  }
+
+  // Column names and resolution states follow 20261218100000_exhibitor_origins.sql.
+  // The DO block is atomic on its own, so the output carries no BEGIN/COMMIT.
+  const text = (value) => `${sqlLiteral(value)}::text`;
+  const values = rows
+    .map((r) => `    (${[r.cnpj, r.legalName, r.tradeName, r.rfbCode, r.ibgeCode, r.uf, r.regStatus].map(text).join(', ')})`)
+    .join(',\n');
+
   const sqlLines = [
     '-- Generated offline by reconcile-local-origins.mjs (NO street address, phone, email, CPF or values)',
-    'BEGIN;',
-    '',
     'DO $$',
     'DECLARE',
     '  v_batch_id uuid;',
     'BEGIN',
-    '  INSERT INTO public.cnpj_registry_batches (batch_key, source_name, source_url, competencia, status, notes)',
-    `  VALUES (${sqlLiteral(batchKey)}, ${sqlLiteral(sourceLabel)}, 'https://dados.gov.br/dados/conjuntos-dados/cadastro-nacional-da-pessoa-juridica---cnpj', ${sqlLiteral(args.competencia)}, 'STAGING', ${sqlLiteral(`Lote offline validado (${rows.length} CNPJs válidos, ${invalidCount} descartados).`)})`,
-    '  ON CONFLICT (batch_key) DO UPDATE SET processed_at = now(), status = \'STAGING\'',
+    '  INSERT INTO public.cnpj_registry_batches (batch_key, source_name, competencia, status, validation_report)',
+    `  VALUES (${sqlLiteral(batchKey)}, ${sqlLiteral(sourceLabel)}, ${sqlLiteral(args.competencia)}, 'STAGING', ${sqlLiteral(JSON.stringify({ offlineValidCnpjs: rows.length, offlineDiscardedRows: invalidCount }))}::jsonb)`,
+    "  ON CONFLICT (batch_key) DO UPDATE SET processed_at = now(), status = 'STAGING'",
     '  RETURNING id INTO v_batch_id;',
     '',
     '  DELETE FROM public.cnpj_establishment_origins WHERE batch_id = v_batch_id;',
     '',
-  ];
-
-  for (const r of rows) {
-    const resolvedIbgeExpr = r.ibgeCode
-      ? sqlLiteral(r.ibgeCode)
-      : r.rfbCode
-        ? `(SELECT m.ibge_code FROM public.geo_rfb_ibge_municipality_map m WHERE m.rfb_code = ${sqlLiteral(r.rfbCode)} AND m.verified = true LIMIT 1)`
-        : 'NULL';
-
-    const resolutionStatus = r.ibgeCode || r.rfbCode ? "'RESOLVED'" : "'PENDING_CONFIRMATION'";
-
-    sqlLines.push(
-      `  INSERT INTO public.cnpj_establishment_origins (batch_id, cnpj, legal_name, trade_name, rfb_municipality_code, ibge_code, uf, registration_status, resolution_status)`,
-      `  VALUES (v_batch_id, ${sqlLiteral(r.cnpj)}, ${sqlLiteral(r.legalName)}, ${sqlLiteral(r.tradeName)}, ${sqlLiteral(r.rfbCode)}, ${resolvedIbgeExpr}, ${sqlLiteral(r.uf)}, ${sqlLiteral(r.regStatus)}, ${resolutionStatus})`,
-      '  ON CONFLICT (batch_id, cnpj) DO UPDATE SET',
-      '    legal_name = EXCLUDED.legal_name,',
-      '    trade_name = EXCLUDED.trade_name,',
-      '    rfb_municipality_code = EXCLUDED.rfb_municipality_code,',
-      '    ibge_code = EXCLUDED.ibge_code,',
-      '    uf = EXCLUDED.uf,',
-      '    resolution_status = CASE WHEN EXCLUDED.ibge_code IS NOT NULL THEN \'RESOLVED\' ELSE \'PENDING_CONFIRMATION\' END;',
-    );
-  }
-
-  sqlLines.push(
+    '  -- A municipality counts only when its IBGE code exists in geo_municipalities and the UF agrees.',
+    '  INSERT INTO public.cnpj_establishment_origins',
+    '    (batch_id, cnpj, razao_social, nome_fantasia, rfb_municipality_code, ibge_code, uf, cadastral_status, resolution_status, divergence_reason)',
+    '  SELECT v_batch_id, r.cnpj, r.razao_social, r.nome_fantasia, r.rfb_code, g.ibge_code,',
+    '    CASE WHEN g.ibge_code IS NOT NULL AND (r.uf IS NULL OR r.uf = g.uf) THEN g.uf ELSE r.uf END,',
+    '    r.cadastral_status,',
+    "    CASE WHEN g.ibge_code IS NOT NULL AND (r.uf IS NULL OR r.uf = g.uf) THEN 'CONFIRMED'",
+    "         WHEN g.ibge_code IS NOT NULL THEN 'RFB_MAPPING_DIVERGENCE'",
+    "         WHEN r.ibge_code IS NULL AND r.rfb_code IS NULL THEN 'MISSING_ADDRESS'",
+    "         ELSE 'PENDING_CONFIRMATION' END,",
+    "    CASE WHEN g.ibge_code IS NOT NULL AND r.uf IS NOT NULL AND r.uf <> g.uf THEN 'UF_MISMATCH'",
+    "         WHEN g.ibge_code IS NULL AND r.ibge_code IS NOT NULL THEN 'IBGE_CODE_NOT_IN_GEO_MUNICIPALITIES'",
+    "         WHEN g.ibge_code IS NULL AND r.rfb_code IS NOT NULL THEN 'RFB_CODE_WITHOUT_VALIDATED_IBGE_EQUIVALENCE'",
+    '         ELSE NULL END',
+    '  FROM (VALUES',
+    values,
+    '  ) AS r(cnpj, razao_social, nome_fantasia, rfb_code, ibge_code, uf, cadastral_status)',
+    '  LEFT JOIN public.geo_rfb_ibge_municipality_map mp ON mp.rfb_code = r.rfb_code',
+    '  LEFT JOIN public.geo_municipalities g ON g.ibge_code = coalesce(r.ibge_code, mp.ibge_code::text);',
     '',
     '  PERFORM app_private.promote_cnpj_origin_batch(v_batch_id);',
     'END $$;',
-    '',
-    'COMMIT;',
-  );
+  ];
 
   const outSql = sqlLines.join('\n');
   if (args.out) {
