@@ -50,7 +50,7 @@ export function CommercialMapShell({ children, suspended }: { children: ReactNod
   };
 
   return (
-    <CommercialMapHeaderHost.Provider value={toolsHost}><TooltipProvider delayDuration={300}><div className="commercial-map-module">
+    <CommercialMapHeaderHost.Provider value={toolsHost}><TooltipProvider delayDuration={300}><div className="commercial-map-module" data-suspended={suspended || undefined}>
       <a className="commercial-map-module__skip-link" href="#commercial-map-main">
         Ir para o mapa comercial
       </a>
