@@ -3,10 +3,16 @@ import { CommercialMapShell } from '@/features/commercial-map/components/shell/C
 
 import type { PresidentOwner } from '@/features/commercial-map/presidency/usePresidentInventory';
 
-export default function CommercialMapPage({ president }: { president?: PresidentOwner }) {
+export default function CommercialMapPage({
+  president,
+  suspended,
+}: {
+  president?: PresidentOwner;
+  suspended?: boolean;
+}) {
   return (
     <CommercialMapShell>
-      <CommercialMapWorkspace president={president} />
+      <CommercialMapWorkspace president={president} suspended={suspended} />
     </CommercialMapShell>
   );
 }

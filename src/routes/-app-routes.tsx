@@ -93,6 +93,9 @@ const CommercialMapPage = lazyWithRetry(async () => {
   record('module-ready');
   return module;
 });
+const ExhibitorOriginsPage = lazyWithRetry(
+  () => import('@/features/commercial-map/origins/ExhibitorOriginsPage'),
+);
 const CommercialMapRenderingDiagnosticsPage = (import.meta.env.DEV || import.meta.env.VITE_COMMERCIAL_MAP_DIAGNOSTICS === 'true')
   ? lazyWithRetry(async () => {
     beginCommercialMapBoot();
@@ -155,7 +158,9 @@ const FullAccessRoute = ({ children }: { children: ReactNode }) => (
   <CapabilityGuard capability="full_access">{children}</CapabilityGuard>
 );
 
-const RouteFallback = () => /mapa-comercial|commercial-map/.test(window.location.pathname) ? <CommercialMapBootLoader force /> : (
+const RouteFallback = () => /mapa-comercial|commercial-map/.test(window.location.pathname)
+  && !/origem-expositores/.test(window.location.pathname)
+  ? <CommercialMapBootLoader force /> : (
   <div className="min-h-[40vh] flex items-center justify-center">
     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
   </div>
@@ -211,17 +216,62 @@ function SessionScope({ children }: { children: ReactNode }) {
 }
 
 
-export function CommercialMapRoute() {
-  return <AuthGuard><OrgGuard><CommercialMapAdmission /></OrgGuard></AuthGuard>;
+export function CommercialMapLayoutRoute() {
+  const { pathname } = useLocation();
+  const isOriginsRoute = /\/origem-expositores\/?$/.test(pathname);
+  const [mapEverMounted, setMapEverMounted] = useState(!isOriginsRoute);
+
+  useLayoutEffect(() => {
+    if (!isOriginsRoute && !mapEverMounted) {
+      setMapEverMounted(true);
+    }
+  }, [isOriginsRoute, mapEverMounted]);
+
+  return (
+    <>
+      {mapEverMounted && (
+        <div
+          style={isOriginsRoute ? { display: 'none' } : undefined}
+          aria-hidden={isOriginsRoute || undefined}
+          inert={isOriginsRoute ? true : undefined}
+        >
+          <CommercialMapRoute suspended={isOriginsRoute} />
+        </div>
+      )}
+      <Outlet />
+    </>
+  );
 }
 
-function CommercialMapAdmission() {
+export function ExhibitorOriginsRoute() {
+  return (
+    <AuthGuard>
+      <OrgGuard>
+        <Suspense
+          fallback={
+            <div className="min-h-screen flex items-center justify-center bg-[#050c18] text-[#eef4fa]">
+              <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#2dd4bf]/25 border-t-[#f9c121]" />
+            </div>
+          }
+        >
+          <ExhibitorOriginsPage />
+        </Suspense>
+      </OrgGuard>
+    </AuthGuard>
+  );
+}
+
+export function CommercialMapRoute({ suspended = false }: { suspended?: boolean } = {}) {
+  return <AuthGuard><OrgGuard><CommercialMapAdmission suspended={suspended} /></OrgGuard></AuthGuard>;
+}
+
+function CommercialMapAdmission({ suspended = false }: { suspended?: boolean }) {
   const { hasCapability, isLoading } = useCapabilities();
   const access = usePresidentScopes();
   const { search } = useLocation();
   const requested = new URLSearchParams(search).get('presidencia');
   if (isLoading) return <CommercialMapBootLoader force />;
-  if (!requested && hasCapability('map.view')) return <Suspended><CommercialMapPage /></Suspended>;
+  if (!requested && hasCapability('map.view')) return <Suspended><CommercialMapPage suspended={suspended} /></Suspended>;
   if (access.isPending) return <CommercialMapBootLoader force />;
   if (access.isError && !access.data) return <main className="p-6"><p role="alert">Não foi possível verificar o acesso ao mapa.</p>
     <button className="min-h-11 underline" onClick={() => void access.refetch()}>Tentar novamente</button></main>;
@@ -229,9 +279,10 @@ function CommercialMapAdmission() {
   const scope = requested ? scopes.find(item => item.slug === requested) : scopes[0];
   if (scope && access.userId && access.orgId) return <Suspended><CommercialMapPage
     key={[access.userId, access.orgId, scope.project_id, scope.commission_id].join('/')}
+    suspended={suspended}
     president={{ userId: access.userId, orgId: access.orgId, scope }} /></Suspended>;
   if (requested) return <Navigate to="/portal" replace />;
-  return <CapabilityGuard capability="map.view"><Suspended><CommercialMapPage /></Suspended></CapabilityGuard>;
+  return <CapabilityGuard capability="map.view"><Suspended><CommercialMapPage suspended={suspended} /></Suspended></CapabilityGuard>;
 }
 
 export function LogisticaModuleRoutes() {
