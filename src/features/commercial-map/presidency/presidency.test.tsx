@@ -55,7 +55,8 @@ describe('consulta autenticada das presidências', () => {
     const url = presidentPath(slug, 'dashboard') + '?ficha=lot';
     expect(recognizeLoginReturn(url)).toBe(url);
     render(host(url));
-    const dialog = await screen.findByRole('dialog');
+    // The first direct link also loads the lazy PresidentWorkspace chunk.
+    const dialog = await screen.findByRole('dialog', {}, { timeout: 4000 });
     expect(screen.getByText('Total de espaços')).toBeInTheDocument();
     if (slug === 'gastronomia') {
       expect(screen.getByText('250,00 m²')).toBeInTheDocument();
@@ -107,6 +108,8 @@ describe('consulta autenticada das presidências', () => {
     fireEvent.change(field, { target: { value: 'oito' } });
     await screen.findByText('Cedidos');
     expect(screen.getByText('Sem base elegível', { exact: false })).toBeVisible();
+    expect(screen.queryByRole('button', { name: /Ceder espaço|Consultar operação e contrato/ })).toBeNull();
+    expect(fixture.calls).not.toContain('space_cession_detail');
     expect(await screen.findByRole('button', { name: /Lote 08 Quadra U.*Espaço cedido/ })).toBeVisible();
     fixture.active = false;
     fireEvent.change(field, { target: { value: '08' } });

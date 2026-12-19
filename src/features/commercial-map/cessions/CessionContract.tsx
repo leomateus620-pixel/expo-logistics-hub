@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { FileText, MapPin, Upload } from 'lucide-react';
+import { ChevronDown, FileText, History, MapPin, Upload } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -125,7 +125,10 @@ export function CessionContract({
                           dir: `${detail.orgId}/cessions/${id}`,
                           file,
                           operation: 'attach_cession_contract',
-                          args: { p_id: id, p_expected_version: current?.version ?? 0 },
+                          args: {
+                            p_id: id,
+                            p_expected_version: current?.version ?? 0,
+                          },
                         }),
                       );
                     }}
@@ -185,10 +188,22 @@ export function CessionContract({
               </ul>
               <p className="cession-total">Sem valor comercial · {formatBrl(detail.total)}</p>
             </section>
-            <details>
-              <summary>Histórico da operação</summary>
+            <details className="cession-expand">
+              <summary>
+                <History />
+                Histórico da operação
+                <ChevronDown />
+              </summary>
               <ul className="cession-history">
                 <li>Cessão registrada · {date.format(new Date(detail.createdAt))}</li>
+                {detail.transfers?.map((event) => (
+                  <li key={event.at}>
+                    {event.code} · {event.from} → {event.to} · {date.format(new Date(event.at))}
+                    <small>
+                      Composição anterior de {event.from} · {event.previousLots.join(', ')}
+                    </small>
+                  </li>
+                ))}
                 {detail.versions
                   .slice()
                   .reverse()

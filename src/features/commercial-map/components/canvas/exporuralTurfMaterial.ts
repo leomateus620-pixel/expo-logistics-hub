@@ -49,6 +49,8 @@ export function applyExporuralTurfMaterial(material: TurfMaterial, reduced = fal
       uniform float uExternalStatusPixelRatio;
       uniform vec3 uExternalStatusOpen;
       uniform vec3 uExternalStatusSold;
+      uniform vec3 uExternalStatusCeded;
+      uniform vec3 uExternalHdrCeded;
       uniform vec3 uExternalHdrOpen;
       uniform vec3 uExternalHdrSold;
       uniform float uExternalInverseExposure;
@@ -92,27 +94,29 @@ export function applyExporuralTurfMaterial(material: TurfMaterial, reduced = fal
       .replace('#include <tonemapping_fragment>', `#include <tonemapping_fragment>
       // Evaluate derivatives before the status branch. Phase and direction are
       // fixed to the world lattice, including BatchedMesh's presentation lift.
-      float externalStripeCoord=dot(vExporuralPosition.xz,vec2(.70710678,.70710678))/max(vExternalLotPitch,.0000001);
+      // Reverse the diagonal for assignments, independently of the beneficiary's symbol.
+      bool ceded=vExternalLotStatus.x>2.5;
+      float externalStripeCoord=dot(vExporuralPosition.xz,vec2(.70710678,ceded ? -.70710678 : .70710678))/max(vExternalLotPitch,.0000001);
       float externalStripePixel=max(fwidth(externalStripeCoord),.0001);
       if(vExternalLotStatus.x>.5) {
         // About 2 CSS pixels where resolvable; the lot-relative duty cap always
         // leaves green gaps and prevents a thin parcel becoming solid paint.
-        float duty=clamp(2.*uExternalStatusPixelRatio*externalStripePixel,.25,.29);
+        float duty=clamp(2.*uExternalStatusPixelRatio*externalStripePixel,ceded ? .12 : .25,ceded ? .19 : .29);
         float stripePhase=fract(externalStripeCoord);
         float coverage=(externalStripeIntegral(stripePhase+externalStripePixel*.5,duty)
           -externalStripeIntegral(stripePhase-externalStripePixel*.5,duty))/externalStripePixel;
         coverage=mix(clamp(coverage,0.,1.),duty,smoothstep(.2,.8,externalStripePixel));
-        vec3 statusColor=vExternalLotStatus.x>1.5 ? uExternalStatusSold : uExternalStatusOpen;
+        vec3 statusColor=ceded ? uExternalStatusCeded : vExternalLotStatus.x>1.5 ? uExternalStatusSold : uExternalStatusOpen;
         ${managed ? `
         #ifndef TONE_MAPPING
-          if (uExternalInverseExposure > 0.) statusColor=(vExternalLotStatus.x>1.5 ? uExternalHdrSold : uExternalHdrOpen)*uExternalInverseExposure;
+          if (uExternalInverseExposure > 0.) statusColor=(ceded ? uExternalHdrCeded : vExternalLotStatus.x>1.5 ? uExternalHdrSold : uExternalHdrOpen)*uExternalInverseExposure;
         #endif` : ''}
         // Status alone bypasses lighting/tone mapping; the grass keeps all its
         // existing light, texture and shadows. Depth, fog and opacity still apply.
         gl_FragColor.rgb=mix(gl_FragColor.rgb,statusColor,coverage*vExternalLotStatus.y);
       }`);
   };
-  material.customProgramCacheKey = () => `${upstreamKey}|external-turf-r170-v7-status-lines:${reuseExistingSurfaceDetail ? 'surface' : 'procedural'}`;
+  material.customProgramCacheKey = () => `${upstreamKey}|external-turf-r170-v8-status-lines:${reuseExistingSurfaceDetail ? 'surface' : 'procedural'}`;
   material.needsUpdate = true;
   installations.set(material, { detail, pixelRatio: statusPixelRatio });
 }

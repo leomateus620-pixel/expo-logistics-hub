@@ -53,6 +53,7 @@ import {
 import { normalizeMapEntityMetadata } from '../../utils/mapMetadata';
 import { resolveCommercialPavilionModulePlan } from '../../utils/commercialPavilionModules';
 import type { CommercialMapAreaScope } from '../../utils/areaScope';
+import { LotCessionAction } from '../../cessions/CreateCession';
 import { CessionContract } from '../../cessions/CessionContract';
 import { toCommercialPhase, type CommercialLot, type MapEntity, type MapLayer, type MapPermissions } from '../../types';
 import { LotWorkflowDialog, type LotWorkflow } from '../commercial/LotWorkflowDialog';
@@ -386,6 +387,7 @@ function DefaultEntityDetailsPanel({ entity, lot, entities, lots, permissions, o
   const selectionWithoutFocus = useCommercialMapStore((state) => state.selectionWithoutFocusId === entity.id);
   const enterInterior = useCommercialMapStore((state) => state.enterInterior);
   const [workflow, setWorkflow] = useState<LotWorkflow>(null);
+  const contractTrigger = useRef<HTMLButtonElement>(null);
   const [cessionOperation, setCessionOperation] = useState<string | null>(null);
   const [structureOperation, setStructureOperation] = useState<LotStructureOperation>(null);
   const [historyEntityId, setHistoryEntityId] = useState<string | null>(null);
@@ -427,6 +429,7 @@ function DefaultEntityDetailsPanel({ entity, lot, entities, lots, permissions, o
   useLayoutEffect(() => {
     setWorkflow(null);
     setStructureOperation(null);
+    setCessionOperation(null);
     setHistoryEntityId(null);
   }, [entity.id]);
 
@@ -465,21 +468,24 @@ function DefaultEntityDetailsPanel({ entity, lot, entities, lots, permissions, o
             ? `${pavilionPlan.stats.moduleCount} módulos · ${number.format(pavilionPlan.stats.totalAreaSquareMeters)} m² de área total`
             : lot?.officialAreaSqm != null ? `${areaNumber.format(lot.officialAreaSqm)} m² de área oficial` : 'Área não informada'}</span>
         </div>
+        {permissions.canManageSales && sceneAvailable && lot && !lot.cession && !lot.commercialPackageRole &&
+          (lot.commercialUnit ?? 'SQUARE_METER') === 'SQUARE_METER' && !lot.id.startsWith('reference:') &&
+          <LotCessionAction key={lot.id} projectId={entity.projectId} lot={lot} lots={lots} entities={entities} onRegistered={setCessionOperation} />}
         {lot?.cession && <section className="commercial-map-detail-section cession-lot-facts">
           <strong>{lotIdentity?.full}</strong><p>{lot.cession.beneficiary} · {lot.cession.purpose}</p>
           {(permissions.canManageSales || permissions.canManageContracts) && <>
             <dl><dt>Valor original de tabela</dt><dd>Renovação · {formatBrl(lot.originalCessionPricing?.renewal) ?? 'Sob consulta'}</dd>
               <dd>2ª etapa · {formatBrl(lot.originalCessionPricing?.second) ?? 'Sob consulta'}</dd>
               <dt>Valor da cessão</dt><dd>R$ 0,00</dd></dl>
-            {hasOriginalOverride && <details className="cession-original-rule"><summary>Tabela antes dos ajustes individuais</summary>
+            {hasOriginalOverride && <details className="cession-original-rule cession-expand"><summary><Tag />Tabela antes dos ajustes individuais<ChevronDown /></summary>
               <p>Renovação · {formatBrl(originalPricing.defaultRenewal) ?? 'Sob consulta'}</p>
               <p>2ª etapa · {formatBrl(originalPricing.defaultSecond) ?? 'Sob consulta'}</p>
             </details>}
-            {lot.cession.id && <Button variant="outline" onClick={() => setCessionOperation(lot.cession!.id!)}>Consultar operação e contrato</Button>}
+            {lot.cession.id && <Button ref={contractTrigger} variant="outline" onClick={() => setCessionOperation(lot.cession!.id!)}>Consultar operação e contrato</Button>}
           </>}
         </section>}
         {cessionOperation && <CessionContract id={cessionOperation} canManageContracts={permissions.canManageContracts}
-          onClose={() => setCessionOperation(null)} onLocate={onLocate ?? (id => setSelectedEntityId(id))}/>}
+          onClose={() => { setCessionOperation(null); requestAnimationFrame(() => contractTrigger.current?.focus({ preventScroll: true })); }} onLocate={onLocate ?? (id => setSelectedEntityId(id))}/>}
         {packagePrincipal && (
           <section className="commercial-map-detail-section commercial-map-package-facts" aria-label="Composição da locação do parque">
             <h3>Locação do Parque Stallonne</h3>
@@ -577,7 +583,7 @@ function DefaultEntityDetailsPanel({ entity, lot, entities, lots, permissions, o
                   </div>
                   {packagePrincipal && permissions.canManageContracts && (lot.status === 'SOLD' || lot.status === 'SALE_OPEN')
                     && <PackageContractFiles lotId={lot.id} />}
-                  {!packagePrincipal && permissions.canManageContracts && <SpaceContracts key={lot.id} lot={lot}
+                  {!packagePrincipal && !lot.cession && permissions.canManageContracts && <SpaceContracts key={lot.id} lot={lot}
                     location={lotIdentity?.full ?? lot.displayName ?? lot.publicIdentifier} />}
                 </>
               ) : (
