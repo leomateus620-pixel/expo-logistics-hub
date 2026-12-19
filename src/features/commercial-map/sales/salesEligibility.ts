@@ -38,9 +38,7 @@ export function buildEligibleLotIds(rows: SaleEligibilityRow[]): Set<string> {
   return new Set(rows.filter((row) => row.isSellable).map((row) => row.lotId));
 }
 
-/** Publica o conjunto elegível no store de Vendas para os handlers do canvas. */
-export function useSalesEligibility(projectId: string | null, enabled: boolean) {
-  const setEligibleLotIds = useSalesStore((state) => state.setEligibleLotIds);
+export function useLotEligibility(projectId: string | null, enabled: boolean) {
   const query = useQuery({
     queryKey: ['commercial-map', 'sales-eligibility', projectId],
     queryFn: () => fetchSaleEligibility(projectId as string),
@@ -50,6 +48,13 @@ export function useSalesEligibility(projectId: string | null, enabled: boolean) 
 
   const eligible = useMemo(() => (query.data ? buildEligibleLotIds(query.data) : null), [query.data]);
 
+  return { query, eligible: enabled && !query.isError ? eligible : null };
+}
+
+/** Publica o conjunto elegível no store de Vendas para os handlers do canvas. */
+export function useSalesEligibility(projectId: string | null, enabled: boolean) {
+  const setEligibleLotIds = useSalesStore((state) => state.setEligibleLotIds);
+  const { query, eligible } = useLotEligibility(projectId, enabled);
   useEffect(() => {
     const reasons = new Map<string, string>();
     for (const row of query.data ?? []) {

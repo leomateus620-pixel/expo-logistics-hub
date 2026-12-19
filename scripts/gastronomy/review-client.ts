@@ -52,7 +52,7 @@ async function tableRows(table: string): Promise<Record<string, any>[]> {
   const persistedAnchors = snapshot.entities.filter((row: any) => foodAnchorIds.has(row.id)
     && !officialCodes.has(row.public_identifier) && currentGeometryById.has(row.id));
   const toEntityId = (id: string | null) => id ? liveByCode.get(officialById.get(id)?.publicIdentifier ?? '')?.id ?? id : null;
-  const cessionIds = new Set(snapshot.lots.filter((l: any) => l.cession_id).map((l: any) => l.entity_id));
+  const cessionIds = new Set(snapshot.lots.filter((l: any) => l.cession_id || (snapshot.cessions?.length && l.block === 'S')).map((l: any) => l.entity_id));
   const cadastralRows = reference.entities.map((entity) => {
     const persisted = liveByCode.get(entity.publicIdentifier);
     return {

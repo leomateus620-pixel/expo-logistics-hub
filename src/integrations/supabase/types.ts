@@ -16737,6 +16737,15 @@ export type Database = {
             }
             Returns: string
           }
+      register_fair_space_cession: {
+        Args: {
+          p_id: string
+          p_lots: string[]
+          p_project: string
+          p_purpose: string
+        }
+        Returns: string
+      }
       register_space_cession: {
         Args: {
           p_beneficiary: string

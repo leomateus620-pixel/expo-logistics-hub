@@ -4,7 +4,8 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import type { IncomingMessage } from 'node:http';
 import { tmpdir } from 'node:os';
 import { defineConfig, type Plugin } from 'vite';
-import react from '@vitejs/plugin-react-swc';
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 import postgres from 'postgres';
 import { setSecondStagePrice } from './stage-price-fixture.mjs';
 
@@ -148,7 +149,7 @@ const postgresFixture: Plugin = {
             'attach_order_contract', 'register_lot_contract_version', 'replace_lot_order_contract',
             'get_commercial_package_revision_review', 'get_lot_contract_history', 'update_commercial_contract_metadata', 'revise_sale_order_items',
           ]);
-          if (process.env.CESSION_REVIEW === '1') for (const rpc of ['space_cession_detail','attach_cession_contract','register_space_cession','sign_cession_contract']) supported.add(rpc);
+          if (process.env.CESSION_REVIEW === '1') for (const rpc of ['space_cession_detail','attach_cession_contract','register_space_cession','register_fair_space_cession','sign_cession_contract']) supported.add(rpc);
           if (!supported.has(name)) return null;
           await tx.unsafe('SET LOCAL ROLE authenticated');
           const parameters = Object.entries(args as Record<string, unknown>);
@@ -176,7 +177,7 @@ const postgresFixture: Plugin = {
 };
 
 export default defineConfig({
-  plugins: [react(), postgresFixture],
+  plugins: [react(), tailwindcss(), postgresFixture],
   optimizeDeps: { entries: ['scripts/gastronomy/review.html'] },
   resolve: { alias: [
     { find: '@/integrations/supabase/client', replacement: path.resolve('scripts/gastronomy/review-client.ts') },

@@ -38,6 +38,8 @@ try {
   );
   await db.begin(async (tx) => {
     await tx.unsafe(`
+      INSERT INTO commercial_price_rules(stage,scope_type,block,priority,label,price_per_sqm)
+        VALUES ('RENOVACAO','BLOCK','S',50,'S QA',14),('SEGUNDA_ETAPA','BLOCK','S',50,'S QA',15.4);
       CREATE TABLE auth.users(id uuid PRIMARY KEY);
       INSERT INTO auth.users SELECT DISTINCT user_id FROM user_capabilities;
       ALTER TABLE storage.objects ADD COLUMN metadata jsonb;

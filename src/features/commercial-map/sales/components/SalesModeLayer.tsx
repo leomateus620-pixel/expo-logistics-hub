@@ -119,7 +119,8 @@ export function SalesModeLayer({ suspended, projectId, operatorId, lots, entitie
   return (
     <>
       <SalesCart summary={summary} loading={loading} onCession={owner ? () => setCreating(true) : undefined} />
-      {creating && owner && <CreateCession key={`cession:${ownerKey}`} projectId={owner.projectId} lots={lots} onClose={() => setCreating(false)}
+      {creating && owner && <CreateCession key={`cession:${ownerKey}`} projectId={owner.projectId} operatorId={owner.operatorId} lots={lots} entities={entities}
+        initialLotIds={useSalesStore.getState().selection.map(item => item.lotId)} onClose={() => setCreating(false)}
         onRegistered={id => { setCreating(false); setContract(id); }} />}
       {contract && owner && <CessionContract id={contract} canManageContracts={canManageContracts} onClose={() => setContract(null)}
         onLocate={onLocate ?? (id => useCommercialMapStore.getState().selectEntityFromExplorer(id))} />}
