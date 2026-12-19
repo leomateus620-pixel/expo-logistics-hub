@@ -400,6 +400,13 @@
       "when": 1797580974339,
       "tag": "0056_exhibitor_origins",
       "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1797723812745,
+      "tag": "0057_exporural_cessoes_quadra_s",
+      "breakpoints": true
     }
   ]
 }
