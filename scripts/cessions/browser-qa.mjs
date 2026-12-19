@@ -151,9 +151,9 @@ try {
       await form.getByLabel('Beneficiário', { exact: true }).fill('Beneficiário de teste');
       await form.getByLabel('Finalidade', { exact: true }).fill('Revisão de abrangência em prévia');
       await form.getByRole('textbox', { name: 'Buscar lotes' }).fill('Q-V-06');
-      await form.getByRole('checkbox').check();
+      await form.getByRole('button', { name: /Q-V-06/ }).click();
       await form.getByRole('button', { name: /Revisar cessão/ }).click();
-      await form.getByText('Sem valor comercial · R$ 0,00', { exact: true }).waitFor();
+      await form.getByText('Valor da cessão · R$ 0,00', { exact: true }).waitFor();
       await form.getByText('Q-V-06', { exact: true }).waitFor();
       await form.screenshot({ path: new URL('revisao-cessao.jpg', output).pathname, quality: 92 });
       if (submitInFixture) {
@@ -187,6 +187,8 @@ try {
       await frame(inventory.filter((i) => i.block === 'V'));
       await photo('emater-quadra-v');
       await page.getByRole('button', { name: 'Dashboard Comercial', exact: true }).click();
+      await page.getByRole('button', { name: 'Acessar vendas e contratos' }).click();
+      await page.getByRole('button', { name: 'Espaços cedidos', exact: true }).click();
       const category = page.locator('.cession-category');
       await category.getByText('Aguardando anexo').first().waitFor();
       await category.scrollIntoViewIfNeeded();
@@ -200,7 +202,7 @@ try {
       await contract.getByRole('button', { name: 'Localizar Q-S-25 no mapa' }).click();
       await page
         .locator('.commercial-map-details-panel')
-        .getByText('Espaço cedido · Emater Ascar', { exact: true })
+        .getByText('Emater Ascar · Espaço cedido por patrocínio', { exact: true })
         .waitFor();
     }
     await page.reload();

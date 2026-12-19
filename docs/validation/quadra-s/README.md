@@ -96,3 +96,11 @@ Cada leitura consolida os três recortes na mesma consulta. As linhas são recor
 | Progresso por valor da 2ª etapa (%) | 65,85 → 66,20 | 55,26 → 57,11 | 27,37 → 31,74 |
 
 A queda de R$ 25.200,00 e R$ 27.720,00 resulta apenas de S21, S22, S23 e S27. S25 teve impacto adicional zero. A base física foi preservada. Não houve variação nos 271 pedidos, nas 4.343 parcelas, nos R$ 3.601.405,47 de parcelas pendentes de pedidos não revertidos, na quantidade de parcelas pagas (zero) ou nas 257 versões documentais. O total financeiro de cessões foi mantido em zero.
+
+## Rotas verificadas
+
+- Na [lista publicada do parque](https://mapafenasoja.com/parque-completo?area=exporural&vista=lista), a aba anterior e uma nova entrada mostraram S21–23, S25–27 como cedidos e S24 como Uso Fenasoja. O recorte anônimo retornou somente o marcador nulo da cessão para cada um dos cinco destinos. A [consulta do S25](publicado-ficha.jpg) não exibiu preço, beneficiário nem ação contratual. [Ver a lista](publicado-lista.jpg).
+- O link publicado da Expo Rural atualizou a destinação de S25 da Emater para UNIJUI CAMPUS SANTA ROSA pelo ciclo de revisão, com nome e finalidade nos cinco lotes. A segunda entrada confirmou a leitura. Os dois escopos omitiram identificadores da operação, preços originais, documentos e assinaturas.
+- A [Gestão](https://fenasojagestao.com/mapa-comercial) encaminhou a sessão anônima ao login. O novo cadastro e as linhas vermelhas foram validados na prévia. A publicação do frontend depende da integração da PR. O Lovable registrou a migração e os tipos no [commit ce726dc8](https://github.com/leomateus620-pixel/expo-logistics-hub/commit/ce726dc876238e74c37e4045d855594cec9cfe1f).
+
+No Chrome de teste, os dois formulários recuperaram a confirmação com a mesma chave após uma resposta descartada após o commit. O instrumento fictício foi anexado e assinado apenas no PostgreSQL descartável. A suíte de 154 arquivos passou com 1.230 testes. O teste de entrada da presidência aguarda o carregamento inicial do módulo assíncrono e verifica que a consulta não abre ações privadas.
