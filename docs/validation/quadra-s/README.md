@@ -54,3 +54,45 @@ A carga de teste combina a geometria da quadra com dados comerciais de demonstra
 | Revisão | [Ver](revisao-desktop.jpg) | [Ver](revisao-celular.jpg) |
 
 [Dashboard com 7 operações e 19 lotes](dashboard.jpg)
+
+## Lançamento pelo Lovable em 19/12/2026
+
+O journal do banco registrou a linha 59 com `created_at = 1797723812745` e SHA-256 `be83dbcb39a99a01124a55b2eb50cd24fb7dc68bc28fa7e1707f5efb60e0fe8c`. A transferência foi auditada às 20h43 de Brasília. A guarda original foi restaurada. As duas RPCs de registro são restritas a usuários autenticados, com verificação de map.manage_sales. A rotina privada continua sem permissão de execução para anon e authenticated.
+
+| Operação | Beneficiário | Quadra e lotes | Área (m²) | Documento |
+| --- | --- | --- | ---: | --- |
+| `805b6580-d024-4e61-b6cd-d24f3a987bbd` | AENORGS | S-21, S-22, S-23 | 1.350,00 | Aguardando anexo |
+| `0fe4d599-fd7b-47af-95b7-1254cf675fae` | UNIJUI CAMPUS SANTA ROSA | S-25 | 450,00 | Aguardando anexo |
+| `454792cf-b668-4fb2-9b57-0324ce60f2af` | SETREM | S-27 | 450,00 | Aguardando anexo |
+| `e02f21cc-345d-4882-8dd2-a916b937ab64` | Emater Ascar | S-26, V-01, V-02, V-03, V-04, V-05 | 1.404,96 | Aguardando anexo |
+
+Os cinco destinos tiveram valor de cessão e total contratual de R$ 0,00. A série de eventos passou de 15 para 20 com quatro novos SPACE_CEDED e uma transferência, mantendo a criação do S25 em 28/11/2026. Os cinco vínculos estão em UNAVAILABLE, ESPACO_CEDIDO e EXCLUIDO. Cada lote manteve os quatro campos originais, com R$ 6.300,00 na Renovação e R$ 6.930,00 na segunda etapa. Os controles S18–20, S24, S26, V01–05 e R69–72 mantiveram suas operações. A comparação do conteúdo dos demais lotes no projeto e das geometrias e identidades dos cinco destinos não apontou divergência.
+
+## Conciliação antes → depois
+
+Cada leitura consolida os três recortes na mesma consulta. As linhas são recortes sobrepostos, sem soma entre elas. As duas etapas usam os totais efetivos incluindo ajustes e a venda registrada para vendidos e abertos. O progresso segue `buildDashboardCommercialProgress`, com vendas em aberto e confirmadas no numerador. No parque há 57 preços pendentes na segunda etapa, antes e depois. Os totais dessa etapa abrangem os preços conhecidos. Nenhum destino ficou pendente de preço.
+
+| Indicador | Parque | Expo Rural | Quadra S |
+|---|---:|---:|---:|
+| Inventário físico | 1.509 → 1.509 | 108 → 108 | 35 → 35 |
+| Área física (m²) | 83.887,44 → 83.887,44 | 46.126,64 → 46.126,64 | 16.113,47 → 16.113,47 |
+| Operações de cessão com lote no recorte | 4 → 7 | 4 → 7 | 3 → 6 |
+| Lotes cedidos | 15 → 19 | 10 → 14 | 6 → 10 |
+| Comercializáveis | 1.494 → 1.490 | 98 → 94 | 29 → 25 |
+| Área comercializável (m²) | 78.386,65 → 76.586,65 | 41.580,81 → 39.780,81 | 13.451,64 → 11.651,64 |
+| Disponíveis | 410 → 406 | 46 → 42 | 21 → 17 |
+| Área disponível (m²) | 35.191,23 → 33.391,23 | 19.632,06 → 17.832,06 | 9.509,00 → 7.709,00 |
+| Potencial da Renovação (R$) | 5.357.257,28 → 5.332.057,28 | 819.114,77 → 793.914,77 | 188.322,96 → 163.122,96 |
+| Potencial da 2ª etapa (R$) | 5.344.255,05 → 5.316.535,05 | 853.789,66 → 826.069,66 | 201.635,55 → 173.915,55 |
+| Disponível na Renovação (R$) | 1.837.930,90 → 1.812.730,90 | 347.319,20 → 322.119,20 | 133.126,00 → 107.926,00 |
+| Disponível na 2ª etapa (R$) | 1.824.928,67 → 1.797.208,67 | 381.994,09 → 354.274,09 | 146.438,59 → 118.718,59 |
+| Lotes vendidos | 1.005 → 1.005 | 45 → 45 | 5 → 5 |
+| Lotes com venda aberta | 79 → 79 | 7 → 7 | 3 → 3 |
+| Vendas confirmadas (R$) | 3.212.187,99 → 3.212.187,99 | 409.143,07 → 409.143,07 | 32.904,62 → 32.904,62 |
+| Em andamento (R$) | 307.138,39 → 307.138,39 | 62.652,50 → 62.652,50 | 22.292,34 → 22.292,34 |
+| Progresso por quantidade (%) | 72,56 → 72,75 | 53,06 → 55,32 | 27,59 → 32,00 |
+| Progresso por área (%) | 55,11 → 56,40 | 52,79 → 55,17 | 29,31 → 33,84 |
+| Progresso por valor da Renovação (%) | 65,69 → 66,00 | 57,60 → 59,43 | 29,31 → 33,84 |
+| Progresso por valor da 2ª etapa (%) | 65,85 → 66,20 | 55,26 → 57,11 | 27,37 → 31,74 |
+
+A queda de R$ 25.200,00 e R$ 27.720,00 resulta apenas de S21, S22, S23 e S27. S25 teve impacto adicional zero. A base física foi preservada. Não houve variação nos 271 pedidos, nas 4.343 parcelas, nos R$ 3.601.405,47 de parcelas pendentes de pedidos não revertidos, na quantidade de parcelas pagas (zero) ou nas 257 versões documentais. O total financeiro de cessões foi mantido em zero.

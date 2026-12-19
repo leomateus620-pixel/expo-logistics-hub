@@ -32,7 +32,8 @@ WITH inventory AS MATERIALIZED (
     count(*) FILTER(WHERE status='SOLD') sold, count(*) FILTER(WHERE status='SALE_OPEN') opened,
     coalesce(sum(renewal) FILTER(WHERE status='SOLD'),0) confirmed,
     coalesce(sum(renewal) FILTER(WHERE status='SALE_OPEN'),0) ongoing,
-    coalesce(sum(area) FILTER(WHERE status='SOLD'),0) sold_sqm
+    coalesce(sum(area) FILTER(WHERE status='SOLD'),0) sold_sqm,
+    coalesce(sum(area) FILTER(WHERE status='SALE_OPEN'),0) open_sqm
   FROM inventory CROSS JOIN (VALUES ('Parque'),('Expo Rural'),('Quadra S')) v(scope)
   WHERE scope='Parque' OR (slug='exporural' AND (scope='Expo Rural' OR parent='QUADRA-S'))
   GROUP BY scope
@@ -43,4 +44,8 @@ WITH inventory AS MATERIALIZED (
 )
 SELECT t.*,round(100.0*sold/nullif(qty,0),4) pct_qty,round(100*sold_sqm/nullif(sqm,0),4) pct_sqm,
   round(100*confirmed/nullif(r,0),4) pct_r,round(100*confirmed/nullif(s,0),4) pct_s,
+  round(100.0*(sold+opened)/nullif(qty,0),4) progress_qty,
+  round(100*(sold_sqm+open_sqm)/nullif(sqm,0),4) progress_sqm,
+  round(100*(confirmed+ongoing)/nullif(r,0),4) progress_r,
+  round(100*(confirmed+ongoing)/nullif(s,0),4) progress_s,
   CASE WHEN scope='Parque' THEN to_jsonb(f) END finance FROM totals t CROSS JOIN finance f ORDER BY physical DESC;
