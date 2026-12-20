@@ -142,9 +142,9 @@ try {
           {
             24: 'Fenasoja',
             25: 'Emater Ascar',
-            28: 'UNIJUI CAMPUS SANTA ROSA',
             26: 'Emater Ascar',
             27: 'SETREM',
+            28: 'UNIJUI CAMPUS SANTA ROSA',
           }[n] ?? 'AENORGS';
         assert.ok((await panel.innerText()).includes(beneficiary));
         if ([23, 25, 27, 28].includes(n)) {
@@ -162,7 +162,7 @@ try {
           if (n === 25) {
             await detail.getByText('Histórico da operação').click();
             await detail.getByText(/Composição anterior de Emater Ascar/).waitFor();
-            await detail.getByText(/Composição anterior de UNIJUI CAMPUS SANTA ROSA/).waitFor();
+            await detail.getByText(/Composição anterior de UNIJUI CAMPUS SANTA ROSA/).scrollIntoViewIfNeeded();
             await photo('historico-' + suffix);
           }
           await page.keyboard.press('Escape');
