@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { EXTERNAL_LOT_PALETTE } from '../../utils/externalLotPresentation';
 
-// Invert the Three r170 ACES fit once for the unlit status inks. The HDR
+// Invert the Three r170 ACES fit once for the two unlit status inks. The HDR
 // composer grades its entire input; these scene-linear values yield the same
 // display colour as the direct material after its tone-mapping chunk.
 function statusBeforeAces(hex: string) {
@@ -21,8 +21,6 @@ const HDR_OPEN = statusBeforeAces(EXTERNAL_LOT_PALETTE.open);
 const HDR_SOLD = statusBeforeAces(EXTERNAL_LOT_PALETTE.sold);
 
 export const statusInkUniforms = {
-  uExternalStatusCeded: { value: new THREE.Color(EXTERNAL_LOT_PALETTE.ceded) },
-  uExternalHdrCeded: { value: statusBeforeAces(EXTERNAL_LOT_PALETTE.ceded) },
   uExternalStatusOpen: { value: new THREE.Color(EXTERNAL_LOT_PALETTE.open) },
   uExternalStatusSold: { value: new THREE.Color(EXTERNAL_LOT_PALETTE.sold) },
   uExternalHdrOpen: { value: HDR_OPEN },

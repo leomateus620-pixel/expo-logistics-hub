@@ -76,6 +76,10 @@ Antes do commit, qualquer inconsistência desfaz a carga inteira. Depois do comm
 
 ## Prévia com a 0058
 
+Os lotes cedidos mantêm o gramado sem faixas. O símbolo identifica as cessões institucionais e a marca da feira identifica Uso Fenasoja. A legenda segue a mesma regra. As faixas amarelas e azuis continuam reservadas às vendas em aberto e confirmadas. O teste de regressão em `src/test/spaceCession.test.tsx` verifica os dois marcadores e as duas fases de venda.
+
+As capturas do Palco Semear usam o cenário isolado de 11 lotes do teste original. Execute `CESSION_QA_OUTPUT=/tmp/previa-palco node scripts/cessions/browser-qa.mjs --map-only` após `database-qa.mjs` e antes de `quadra-s-qa.mjs` com a prévia local ativa. As imagens da quadra S usam o cenário atualizado de 20 lotes.
+
 O PostgreSQL de QA está isolado em loopback. Os preparadores recriam o banco descartável `gastronomy_qa`. Use uma instância exclusiva de teste, com `GASTRONOMY_QA_PORT` apontando para a porta dessa instância e `PLAYWRIGHT_PATH` para a instalação do Playwright com Chrome.
 
 ```sh
@@ -93,6 +97,8 @@ A carga de teste combina a geometria da quadra com dados comerciais de demonstra
 
 | Fluxo | Desktop | Celular emulado |
 |---|---|---|
+| Palco Semear, R72 | [Ver](mapa-r72-desktop.jpg) | [Ver](mapa-r72-celular.jpg) |
+| Palco Semear à noite | [Ver](palco-noturno-desktop.jpg) | [Ver](palco-noturno-celular.jpg) |
 | Quadra S | [Ver](quadra-desktop.jpg) | [Ver](quadra-celular.jpg) |
 | AENORGS e QG | [Ver](s23-desktop.jpg) | [Ver](s23-celular.jpg) |
 | Emater Ascar | [Ver](s25-desktop.jpg) | [Ver](s25-celular.jpg) |
