@@ -91,7 +91,7 @@ export function InfoGlyph(props: GlyphProps) {
   </Glyph>;
 }
 
-/** Header mark: confirmed (blue) and in-progress (orange) bars on one base. */
+/** Header mark: confirmed (blue) and in-progress (gold) bars on one base. */
 export function DashboardMarkGlyph(props: GlyphProps) {
   return <Glyph {...props}>
     <rect className="is-blue" x="4.6" y="11.2" width="3.7" height="8.3" rx="1.25" stroke="none" />

@@ -6,11 +6,11 @@
 .cw-sidebar--grouped .cw-sidebar__link[aria-current='page'] {
   background: #284c42;
   border-color: #466258;
-  box-shadow: inset 3px 0 #f58a07;
+  box-shadow: inset 3px 0 oklch(var(--brand-gold-500));
 }
 
 .cw-sidebar--grouped .cw-sidebar__link[aria-current='page'] svg {
-  color: #ffac47;
+  color: oklch(var(--brand-gold-400));
 }
 
 .cw-sidebar--grouped .cw-sidebar__link svg,

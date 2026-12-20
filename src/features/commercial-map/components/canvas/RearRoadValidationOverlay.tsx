@@ -106,7 +106,7 @@ export const RearRoadValidationOverlay = memo(function RearRoadValidationOverlay
         <lineBasicMaterial color="#35e7ff" depthTest={false} />
       </lineSegments>
       <lineSegments geometry={geometries.boundaries} raycast={NO_RAYCAST}>
-        <lineBasicMaterial color="#f59e0b" depthTest={false} />
+        <lineBasicMaterial color="#f9c121" depthTest={false} />
       </lineSegments>
       <points geometry={geometries.controlPoints} raycast={NO_RAYCAST} frustumCulled={false}>
         <pointsMaterial color="#ffd54a" size={0.18} sizeAttenuation depthTest={false} />

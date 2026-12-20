@@ -3,7 +3,7 @@
   --ss-muted: #526257;
   --ss-paper: #fcf9ec;
   --ss-line: #d7ddd0;
-  --ss-accent: #f58a07;
+  --ss-accent: oklch(var(--brand-gold-500));
   min-width: 0;
   font-family: Inter, system-ui, sans-serif;
   color: var(--ss-ink);
