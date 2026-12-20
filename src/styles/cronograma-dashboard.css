@@ -1973,3 +1973,149 @@
     max-height: 16rem;
   }
 }
+
+.cronograma-dashboard-panel.agenda-report {
+  container-type: inline-size;
+  background: oklch(var(--card));
+  color: oklch(var(--foreground));
+}
+
+.agenda-report-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  color: var(--dashboard-indigo);
+  background: oklch(var(--brand-indigo-50));
+  box-shadow: inset 0 -3px var(--dashboard-gold);
+}
+
+.agenda-report h2 {
+  font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+  font-weight: 850;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  margin-bottom: 0.3rem;
+}
+
+.agenda-report p {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: oklch(var(--muted-foreground));
+}
+
+.agenda-report-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) repeat(2, minmax(10rem, 0.7fr));
+  min-width: 0;
+  gap: 0.875rem;
+  margin: 1.1rem 0;
+}
+
+.agenda-report label {
+  display: grid;
+  min-width: 0;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  font-weight: 750;
+}
+
+.agenda-report :is(input, select) {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid oklch(var(--input));
+  border-radius: 0.65rem;
+  background: oklch(var(--background));
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 550;
+  text-overflow: ellipsis;
+}
+
+.agenda-report select {
+  appearance: none;
+  padding-right: 2.2rem;
+}
+
+.agenda-report input[type='date'] {
+  display: flex;
+  align-items: center;
+  line-height: 1.25;
+}
+
+.agenda-report input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset-inline-end: 0.85rem;
+  margin: 0;
+}
+
+.agenda-report input::-webkit-date-and-time-value {
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+
+/* On iOS an empty native date control can suggest today's date. */
+.agenda-report-date-hint {
+  position: absolute;
+  inset: 2px 2rem 2px 0.65rem;
+  display: flex;
+  align-items: center;
+  padding-left: 0.15rem;
+  pointer-events: none;
+  background: oklch(var(--background));
+  color: oklch(var(--muted-foreground));
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.agenda-report input:focus + .agenda-report-date-hint {
+  display: none;
+}
+
+.cronograma-dashboard .agenda-report :is(input, select, button):focus-visible {
+  outline: 3px solid oklch(var(--primary));
+  outline-offset: 2px;
+}
+
+.agenda-report-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border-top: 1px solid oklch(var(--border));
+  padding-top: 0.875rem;
+  font-size: 0.875rem;
+}
+
+.agenda-report-footer > div {
+  flex: 1 1 12rem;
+}
+
+.agenda-report [role='alert'] {
+  font-weight: 700;
+  color: oklch(var(--foreground));
+}
+
+.agenda-report [aria-invalid='true'] {
+  border-color: oklch(var(--destructive));
+}
+
+@container (max-width: 46rem) {
+  .agenda-report-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .agenda-report :is(input, select) { font-size: 1rem; }
+}
+
+@container (max-width: 32rem) {
+  .agenda-report-fields { grid-template-columns: minmax(0, 1fr); }
+  .agenda-report-footer { display: grid; text-align: center; }
+  .agenda-report-footer button { width: 100%; }
+}

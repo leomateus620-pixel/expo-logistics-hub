@@ -63,6 +63,8 @@ export interface CronogramaEvent {
   restaurantForwarding?: CronogramaRestaurantForwarding | null;
   owner?: string;
   commission?: string;
+  commissionSlug?: string;
+  linkedCommissions?: Array<{ slug: string; name: string }>;
   relatedCommissionIds?: string[];
   isMain?: boolean;
   isOfficial?: boolean;
@@ -106,6 +108,7 @@ export interface CronogramaEventCommissionLink {
 }
 
 export interface CronogramaEventResponsibleLink {
+  relationId?: string | null;
   personId?: string | null;
   avatarPath?: string | null;
   legacyPhoto?: boolean;

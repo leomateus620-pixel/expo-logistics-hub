@@ -63,11 +63,12 @@ export type CronogramaSubeventDraft = Omit<
 
 interface SupabaseResult<T> {
   data: T | null;
+  count?: number | null;
   error: { message?: string; code?: string } | null;
 }
 
 interface SupabaseQueryBuilder extends PromiseLike<SupabaseResult<unknown[]>> {
-  select(columns?: string): SupabaseQueryBuilder;
+  select(columns?: string, options?: { count: 'exact' }): SupabaseQueryBuilder;
   eq(column: string, value: unknown): SupabaseQueryBuilder;
   in(column: string, values: unknown[]): SupabaseQueryBuilder;
   order(column: string, options?: Record<string, unknown>): SupabaseQueryBuilder;
@@ -307,6 +308,7 @@ function mapCommissionRel(item: unknown) {
 function mapResponsibleRel(item: unknown) {
   const record = item as Record<string, unknown>;
   return {
+    relationId: readString(record, 'id'),
     userId: readString(record, 'user_id'),
     personId: readString(record, 'person_id'),
     avatarPath: readString(record, 'avatar_path'),
@@ -393,7 +395,7 @@ function fromViewSubevent(item: unknown): CronogramaSubeventSeed {
     status: (readString(record, 'status') ?? 'planejado') as CronogramaStatus,
     priority: (readString(record, 'priority') ?? 'media') as CronogramaPriority,
     commissionSlug: primaryCommission?.commissionSlug ?? readString(record, 'commission_slug'),
-    commissionName: primaryCommission?.commissionName ?? null,
+    commissionName: primaryCommission?.commissionName ?? readString(record, 'commission_name'),
     responsibleName: primaryResponsible?.name ?? readString(record, 'responsible_name'),
     sortOrder: readNumber(record, 'sort_order') ?? 0,
     lockVersion: readNumber(record, 'lock_version'),
@@ -758,17 +760,34 @@ export interface CronogramaDataset {
 export async function fetchCronogramaDatasetForOrg(orgId: string): Promise<CronogramaDataset> {
   const readAll = async (table: string, columns: string, order: string) => {
     const rows: unknown[] = [];
+    const identities = new Set<string>();
+    let total = 0;
     for (let from = 0; ; from += 500) {
-      const result = await cronogramaDb.from(table).select(columns).eq('org_id', orgId)
+      // Count in the first response. A short page or a shifted offset must not
+      // replace the last complete dataset with a partial one.
+      const result = await cronogramaDb.from(table)
+        .select(columns, from === 0 ? { count: 'exact' } : undefined)
+        .eq('org_id', orgId)
         .order(order, { ascending: true }).range(from, from + 499);
       if (result.error) throw result.error;
-      rows.push(...(result.data ?? []));
-      if (!result.data || result.data.length < 500) return rows;
+      if (from === 0) total = result.count ?? -1;
+      if (!result.data || result.data.length !== Math.min(500, total - from)) {
+        throw new Error('A consulta da Agenda retornou uma página incompleta.');
+      }
+      for (const row of result.data) {
+        const record = row as Record<string, unknown>;
+        if (readString(record, 'org_id') !== orgId) throw new Error('Organização da Agenda divergente.');
+        const key = readString(record, order);
+        if (!key || identities.has(key)) throw new Error('A lista da Agenda mudou durante a consulta.');
+        identities.add(key);
+        rows.push(row);
+      }
+      if (rows.length === total) return rows;
     }
   };
   const [events, tombstones] = await Promise.all([
     readAll('cronograma_eventos_full', '*', 'id'),
-    readAll('cronograma_evento_tombstones', 'source_key', 'source_key'),
+    readAll('cronograma_evento_tombstones', 'org_id,source_key', 'source_key'),
   ]);
   return {
     events: sortCronogramaEvents(events.map(fromDbRow) as CronogramaEvent[]),
@@ -805,10 +824,12 @@ export function useCronogramaEventos() {
   const queryClient = useQueryClient();
   const isOnline = useOnlineStatus();
   const sessionScope = `${orgId ?? ''}:${user?.id ?? ''}`;
-  const [sessionState, setSessionState] = useState({ scope: sessionScope, events: localSeedEvents });
+  const [sessionState, setSessionState] = useState({
+    scope: sessionScope, events: localSeedEvents, dataset: undefined as CronogramaDataset | undefined,
+  });
   const sessionEvents = sessionState.scope === sessionScope ? sessionState.events : localSeedEvents;
   const setSessionEvents = useCallback((next: SetStateAction<CronogramaEvent[]>) => {
-    setSessionState(current => ({ scope: sessionScope, events: typeof next === 'function'
+    setSessionState(current => ({ ...current, scope: sessionScope, events: typeof next === 'function'
       ? next(current.scope === sessionScope ? current.events : localSeedEvents) : next }));
   }, [sessionScope, localSeedEvents]);
 
@@ -887,7 +908,10 @@ export function useCronogramaEventos() {
   useEffect(() => {
     const dbEvents = query.data?.events ?? [];
     const deletedSourceKeys = new Set(query.data?.deletedSourceKeys ?? []);
-    setSessionEvents(mergeOfficialSeedWithDb(localSeedEvents, dbEvents, deletedSourceKeys));
+    setSessionState({
+      scope: sessionScope, dataset: query.data,
+      events: mergeOfficialSeedWithDb(localSeedEvents, dbEvents, deletedSourceKeys),
+    });
 
     if (hasScopedCronogramaView) return;
     if (!orgId || !query.data || !isWritableRole(myRole) || isSeedingOfficialData) return;
@@ -905,7 +929,7 @@ export function useCronogramaEventos() {
       seedAttemptedForOrg.current.add(orgId);
       seedMissingOfficialData(missingOfficialEvents);
     }
-  }, [hasScopedCronogramaView, isSeedingOfficialData, localSeedEvents, myRole, orgId, query.data, seedMissingOfficialData, setSessionEvents]);
+  }, [hasScopedCronogramaView, isSeedingOfficialData, localSeedEvents, myRole, orgId, query.data, seedMissingOfficialData, sessionScope]);
 
 
   const googleSyncEligibility = useRef<Record<string, boolean>>({});
@@ -1448,6 +1472,7 @@ export function useCronogramaEventos() {
     events,
     isLoading: query.isLoading || isSeedingOfficialData,
     isRefreshing: query.isFetching,
+    isDatasetApplied: sessionState.scope === sessionScope && sessionState.dataset === query.data,
     isSeedFallback,
     error: query.error,
     /** A lista não atualizou, mas os dados já carregados e a gravação continuam válidos. */

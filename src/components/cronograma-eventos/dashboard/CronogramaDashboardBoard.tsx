@@ -34,6 +34,7 @@ import EventVolumePanel from './EventVolumePanel';
 import TimeDemandPanel from './TimeDemandPanel';
 import CommissionDistributionPanel from './CommissionDistributionPanel';
 import AgendaKpiStrip from './kpi/AgendaKpiStrip';
+import { AgendaReportCard, type AgendaReportCardProps } from './AgendaReportCard';
 
 import type {
   ActivityDetail,
@@ -44,6 +45,7 @@ import type {
 import '@/styles/cronograma-dashboard.css';
 
 interface CronogramaDashboardBoardProps {
+  report?: AgendaReportCardProps;
   model: CronogramaDashboardModel;
   logStatus: DashboardLogStatus;
   isFallback: boolean;
@@ -494,6 +496,7 @@ function ExecutiveInsights({
 }
 
 export default function CronogramaDashboardBoard({
+  report,
   model,
   logStatus,
   isFallback,
@@ -501,15 +504,7 @@ export default function CronogramaDashboardBoard({
   onDrilldown,
   onRetryActivity,
 }: CronogramaDashboardBoardProps) {
-  if (model.eligibleEvents.length === 0) {
-    return (
-      <section className="cronograma-dashboard-empty-page" role="status">
-        <Flag aria-hidden="true" />
-        <h1>Nenhum evento elegível neste recorte</h1>
-        <p>Ajuste ou limpe os filtros para recompor os indicadores executivos.</p>
-      </section>
-    );
-  }
+  const hasEvents = model.eligibleEvents.length > 0;
 
   return (
     <div className="cronograma-dashboard">
@@ -523,12 +518,34 @@ export default function CronogramaDashboardBoard({
         </div>
       )}
 
-      <AgendaKpiStrip
-        events={model.eligibleEvents}
-        todayKey={getTodayKey()}
-        onDrilldown={onDrilldown}
-      />
+      {hasEvents && (
+        <AgendaKpiStrip
+          events={model.eligibleEvents}
+          todayKey={getTodayKey()}
+          onDrilldown={onDrilldown}
+        />
+      )}
 
+      {report && <AgendaReportCard {...report} />}
+
+      {hasEvents ? (
+        <DashboardPanels {...{ model, logStatus, onDrilldown, onOpenEvent, onRetryActivity }} />
+      ) : (
+        <section className="cronograma-dashboard-empty-page" role="status">
+          <Flag aria-hidden="true" />
+          <h1>Nenhum evento elegível neste recorte</h1>
+          <p>Ajuste ou limpe os filtros para recompor os indicadores executivos.</p>
+        </section>
+      )}
+    </div>
+  );
+}
+
+function DashboardPanels({
+  model, logStatus, onDrilldown, onOpenEvent, onRetryActivity,
+}: Omit<CronogramaDashboardBoardProps, 'report' | 'isFallback'>) {
+  return (
+    <>
       <EventVolumePanel
         events={model.eligibleEvents}
         todayKey={getTodayKey()}
@@ -563,6 +580,6 @@ export default function CronogramaDashboardBoard({
         />
         <ExecutiveInsights model={model} onDrilldown={onDrilldown} />
       </div>
-    </div>
+    </>
   );
 }

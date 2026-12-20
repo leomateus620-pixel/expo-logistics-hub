@@ -149,7 +149,12 @@ export function adaptCronogramaEvent(
   const primaryCommission = event.commissionsRel?.find((link) => link.isPrimary) ?? event.commissionsRel?.[0];
   /** Only an explicitly starred link counts as the responsible person. */
   const primaryResponsible = event.responsiblesRel?.find((link) => link.isPrimary);
-
+  // A current relational selection supersedes the original import snapshot.
+  // A version increment alone may just mean the event was marked completed.
+  const linkedCommissions = primaryCommission ? undefined : event.linkedCommissions;
+  const legacyPrimary = event.commissionSlug
+    ? linkedCommissions?.find(link => link.slug === event.commissionSlug)?.name ?? commissionBySlug.get(event.commissionSlug)
+    : linkedCommissions?.[0]?.name;
 
   const adapted: CronogramaEvent = {
     id: event.id,
@@ -171,7 +176,9 @@ export function adaptCronogramaEvent(
     locationCode: event.locationCode ?? null,
     restaurantForwarding: event.restaurantForwarding ?? null,
     owner: primaryResponsible?.name ?? event.responsibleName ?? undefined,
-    commission: primaryCommission?.commissionName ?? event.commissionName ?? event.linkedCommissions?.[0]?.name,
+    commission: primaryCommission?.commissionName ?? event.commissionName ?? legacyPrimary,
+    commissionSlug: primaryCommission?.commissionSlug ?? event.commissionSlug ?? undefined,
+    linkedCommissions,
     relatedCommissionIds: [
       event.commissionSlug,
       ...(event.commissionsRel ?? []).flatMap((commission) => [commission.commissionId, commission.commissionSlug]),
