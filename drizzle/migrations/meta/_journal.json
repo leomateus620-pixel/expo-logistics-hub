@@ -407,6 +407,13 @@
       "when": 1797723812745,
       "tag": "0057_exporural_cessoes_quadra_s",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1797725721461,
+      "tag": "0058_exporural_retifica_s25_s28",
+      "breakpoints": true
     }
   ]
 }
