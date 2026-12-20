@@ -1631,11 +1631,11 @@ button.fenasoja-countdown-undated:active {
   }
   69% {
     --premium-border-angle: 248deg;
-    --premium-border-color: #e87924;
+    --premium-border-color: #f9c121;
   }
   96% {
     --premium-border-angle: 346deg;
-    --premium-border-color: #e87924;
+    --premium-border-color: #f9c121;
   }
   100% {
     --premium-border-angle: 360deg;

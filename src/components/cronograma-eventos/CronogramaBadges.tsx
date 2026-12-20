@@ -67,12 +67,12 @@ const statusMeta: Record<CronogramaStatus, { icon: LucideIcon; className: string
   undated: {
     icon: CalendarOff,
     className: 'text-amber-950',
-    dot: 'bg-amber-700',
+    dot: 'bg-[oklch(var(--brand-gold-700))]',
   },
   in_definition: {
     icon: CircleDashed,
     className: 'text-amber-900',
-    dot: 'bg-amber-600',
+    dot: 'bg-gold',
   },
   blocked: {
     icon: ShieldAlert,
@@ -88,7 +88,7 @@ const priorityMeta: Record<CronogramaPriority, { className: string; rail: string
   },
   high: {
     className: 'text-amber-950 bg-amber-50/85 border-amber-900/15',
-    rail: 'bg-amber-700',
+    rail: 'bg-gold',
   },
   medium: {
     className: 'text-slate-800 bg-slate-50/90 border-slate-900/10',

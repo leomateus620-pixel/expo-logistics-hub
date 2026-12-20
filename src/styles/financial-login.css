@@ -4,7 +4,7 @@
   --finance-login-navy-deep: rgb(2 16 35);
   --finance-login-blue: rgb(66 132 177);
   --finance-login-revenue: rgb(66 164 147);
-  --finance-login-expense: rgb(235 119 43);
+  --finance-login-expense: rgb(249 193 33);
   --finance-login-gold: rgb(220 177 78);
   --finance-login-surface: rgb(249 249 246);
   padding-right: max(clamp(1.5rem, 3vw, 3rem), env(safe-area-inset-right));
@@ -12,7 +12,7 @@
   background:
     radial-gradient(ellipse at 13% 13%, rgb(36 103 158 / 0.22), transparent 38%),
     radial-gradient(ellipse at 53% 92%, rgb(45 137 130 / 0.08), transparent 34%),
-    radial-gradient(ellipse at 96% 44%, rgb(226 137 55 / 0.06), transparent 30%),
+    radial-gradient(ellipse at 96% 44%, rgb(249 193 33 / 0.06), transparent 30%),
     linear-gradient(116deg, var(--finance-login-navy) 0%, rgb(5 29 57) 54%, var(--finance-login-navy-deep) 100%);
 }
 
@@ -152,8 +152,8 @@
   width: clamp(4.5rem, 10vw, 7.2rem);
   height: 2px;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--finance-login-expense), rgb(241 149 69));
-  box-shadow: 0 0 16px rgb(235 119 43 / 0.14);
+  background: linear-gradient(90deg, var(--finance-login-expense), rgb(250 217 84));
+  box-shadow: 0 0 16px rgb(249 193 33 / 0.14);
 }
 
 .auth-screen[data-module='financeiro-gerencial'] .financial-login__title-ledger > i {
@@ -234,7 +234,7 @@
 }
 
 .auth-screen[data-module='financeiro-gerencial'] .financial-login__legend [data-flow='expense'] {
-  color: rgb(241 145 77 / 0.84);
+  color: rgb(250 217 84 / 0.84);
 }
 
 .auth-screen[data-module='financeiro-gerencial'] .financial-login__legend [data-flow='budget'] {
@@ -272,7 +272,7 @@
 }
 
 .auth-screen[data-module='financeiro-gerencial'] .financial-login__bars rect[data-tone='expense'] {
-  fill: rgb(235 119 43 / 0.18);
+  fill: rgb(249 193 33 / 0.18);
 }
 
 .auth-screen[data-module='financeiro-gerencial'] .financial-login__trajectory {
@@ -291,7 +291,7 @@
 }
 
 .auth-screen[data-module='financeiro-gerencial'] .financial-login__trajectory--expense {
-  stroke: rgb(239 128 52 / 0.72);
+  stroke: rgb(249 193 33 / 0.72);
   stroke-width: 1.8;
 }
 
@@ -332,7 +332,7 @@
   box-shadow:
     0 2px 7px -3px rgb(1 18 35 / 0.34),
     0 36px 76px -34px rgb(0 8 24 / 0.76),
-    0 14px 30px -26px rgb(231 117 37 / 0.4),
+    0 14px 30px -26px rgb(249 193 33 / 0.4),
     inset 0 1px rgb(255 255 255);
   animation: financial-login-panel-enter 440ms var(--ease-decelerate) 145ms both;
   backdrop-filter: none;
@@ -350,7 +350,7 @@
   width: 4.8rem;
   height: 0.19rem;
   background: linear-gradient(90deg, var(--finance-login-expense), var(--finance-login-gold));
-  box-shadow: 0 7px 16px -8px rgb(235 119 43 / 0.7);
+  box-shadow: 0 7px 16px -8px rgb(249 193 33 / 0.7);
 }
 
 .auth-screen[data-module='financeiro-gerencial'] .auth-panel__heading {
@@ -486,25 +486,25 @@
 
 .auth-screen[data-module='financeiro-gerencial'] .auth-submit {
   min-height: 3.2rem;
-  border-color: rgb(198 85 17);
+  border-color: rgb(184 143 16);
   border-radius: 0.75rem;
-  background: linear-gradient(108deg, rgb(235 104 22), rgb(244 137 49));
+  background: linear-gradient(108deg, rgb(249 193 33), rgb(250 217 84));
   color: rgb(4 25 46);
   font-weight: 780;
   box-shadow:
     0 3px 6px rgb(4 30 49 / 0.2),
-    0 18px 30px -18px rgb(221 93 21 / 0.72),
+    0 18px 30px -18px rgb(196 151 12 / 0.72),
     inset 0 1px rgb(255 255 255 / 0.38),
     inset 0 -1px rgb(81 40 10 / 0.13);
   animation: financial-login-form-item-enter 320ms var(--ease-decelerate) 385ms backwards;
 }
 
 .auth-screen[data-module='financeiro-gerencial'] .auth-submit:hover:not(:disabled) {
-  border-color: rgb(184 75 14);
-  background: linear-gradient(108deg, rgb(225 91 15), rgb(242 127 37));
+  border-color: rgb(159 121 4);
+  background: linear-gradient(108deg, rgb(227 174 18), rgb(249 193 33));
   box-shadow:
     0 5px 8px rgb(4 30 49 / 0.22),
-    0 21px 34px -17px rgb(221 93 21 / 0.78),
+    0 21px 34px -17px rgb(196 151 12 / 0.78),
     inset 0 1px rgb(255 255 255 / 0.42);
   transform: translateY(-1px);
 }
@@ -513,24 +513,24 @@
   box-shadow:
     0 0 0 3px var(--finance-login-surface),
     0 0 0 6px rgb(27 105 111),
-    0 17px 28px -17px rgb(221 93 21 / 0.72);
+    0 17px 28px -17px rgb(196 151 12 / 0.72);
 }
 
 .auth-screen[data-module='financeiro-gerencial'] .auth-submit:active:not(:disabled) {
   box-shadow:
     0 1px 2px rgb(4 30 49 / 0.24),
-    0 7px 18px -14px rgb(221 93 21 / 0.64),
+    0 7px 18px -14px rgb(196 151 12 / 0.64),
     inset 0 2px 4px rgb(60 32 12 / 0.2);
   transform: translateY(1px) scale(0.985);
 }
 
 .auth-screen[data-module='financeiro-gerencial'] .auth-submit[data-phase='submitting'] {
   cursor: wait;
-  border-color: rgb(190 80 17);
-  background: linear-gradient(108deg, rgb(213 91 19), rgb(229 117 34));
+  border-color: rgb(159 121 4);
+  background: linear-gradient(108deg, rgb(222 169 13), rgb(249 193 33));
   box-shadow:
     0 2px 4px rgb(4 30 49 / 0.18),
-    0 10px 22px -16px rgb(221 93 21 / 0.66),
+    0 10px 22px -16px rgb(196 151 12 / 0.66),
     inset 0 2px 3px rgb(69 36 12 / 0.12);
 }
 

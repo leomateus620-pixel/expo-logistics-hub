@@ -371,7 +371,7 @@
 
 .cronograma-agenda-mode--general {
   padding-inline: 0.5rem;
-  background: linear-gradient(155deg, #ffc93d, #fa9518);
+  background: linear-gradient(155deg, #fad954, #f9c121);
 }
 
 .cronograma-agenda-mode--volunteers {
@@ -547,8 +547,8 @@
 
 [data-signal='attention'] .cronograma-command-signal,
 .cronograma-command-popover__state[data-signal='attention'] .cronograma-command-signal {
-  background: rgb(233 168 56);
-  box-shadow: 0 0 0 3px rgb(233 168 56 / 0.22);
+  background: rgb(249 193 33);
+  box-shadow: 0 0 0 3px rgb(249 193 33 / 0.22);
 }
 
 [data-signal='busy'] .cronograma-command-signal {

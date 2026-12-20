@@ -6,7 +6,6 @@ import { FENASOJA_2028_RGB } from './fenasoja-brand';
 
 const PDF_NAVY = FENASOJA_2028_RGB.navy;
 const PDF_INDIGO = FENASOJA_2028_RGB.indigo;
-const PDF_ORANGE = FENASOJA_2028_RGB.orange;
 const PDF_GOLD = FENASOJA_2028_RGB.gold;
 const PDF_SOFT_WHITE = FENASOJA_2028_RGB.softWhite;
 const PDF_ALT_ROW: [number, number, number] = [245, 246, 252];
@@ -76,7 +75,7 @@ export function generateKmPdf(data: ConsolidationResult, odometer?: OdometerEven
     doc.setTextColor(...PDF_INDIGO);
     doc.text(title, margin, y);
     y += 2;
-    doc.setDrawColor(...PDF_ORANGE);
+    doc.setDrawColor(...PDF_GOLD);
     doc.setLineWidth(0.5);
     doc.line(margin, y, margin + contentW, y);
     y += 8;

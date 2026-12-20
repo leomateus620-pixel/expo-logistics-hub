@@ -246,7 +246,7 @@ export function ScenarioCharts({
                 />
                 <Line
                   dataKey="estimated"
-                  stroke={FENASOJA_2028_COLORS.orange}
+                  stroke={FENASOJA_2028_COLORS.darkGold}
                   strokeDasharray="5 5"
                   dot={false}
                   isAnimationActive={false}

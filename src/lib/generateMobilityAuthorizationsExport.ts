@@ -30,7 +30,6 @@ const TYPE_LABEL: Record<MobilityExportType, { singular: string; plural: string;
 
 const FENASOJA_NAVY = FENASOJA_2028_RGB.navy;
 const FENASOJA_INDIGO = FENASOJA_2028_RGB.indigo;
-const FENASOJA_ORANGE = FENASOJA_2028_RGB.orange;
 const FENASOJA_GOLD = FENASOJA_2028_RGB.gold;
 const FENASOJA_SOFT_WHITE = FENASOJA_2028_RGB.softWhite;
 const TEXT_DARK: [number, number, number] = [30, 30, 30];
@@ -137,7 +136,7 @@ export function exportMobilityAuthorizationsPDF(
   doc.rect(0, 0, pageW, pageH, 'F');
 
   // Gold accent bar
-  doc.setFillColor(...FENASOJA_ORANGE);
+  doc.setFillColor(...FENASOJA_GOLD);
   doc.rect(0, 60, pageW, 3, 'F');
   doc.rect(0, 200, pageW, 3, 'F');
 
@@ -206,7 +205,7 @@ export function exportMobilityAuthorizationsPDF(
     const x = 14 + i * (cardW + 6);
     doc.setFillColor(245, 246, 252);
     doc.roundedRect(x, cardY, cardW, cardH, 2, 2, 'F');
-    doc.setFillColor(...FENASOJA_ORANGE);
+    doc.setFillColor(...FENASOJA_GOLD);
     doc.rect(x, cardY, 2, cardH, 'F');
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9);
@@ -313,7 +312,7 @@ export function exportMobilityAuthorizationsPDF(
 function drawHeader(doc: jsPDF, title: string, pageW: number) {
   doc.setFillColor(...FENASOJA_INDIGO);
   doc.rect(0, 0, pageW, 22, 'F');
-  doc.setFillColor(...FENASOJA_ORANGE);
+  doc.setFillColor(...FENASOJA_GOLD);
   doc.rect(0, 22, pageW, 1.5, 'F');
 
   doc.setTextColor(...FENASOJA_GOLD);

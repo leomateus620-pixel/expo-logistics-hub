@@ -234,7 +234,7 @@ function SoybeanScene({
       <fog attach="fog" args={['#031834', 8, 18]} />
       <ambientLight intensity={0.68} color="#8b93c9" />
       <directionalLight position={[-4, 6, 7]} intensity={3.1} color="#ffd66d" />
-      <directionalLight position={[5, -2, 5]} intensity={1.45} color="#f2751a" />
+      <directionalLight position={[5, -2, 5]} intensity={1.45} color="#f9c121" />
       <pointLight position={[0, 2.5, 4]} intensity={24} distance={15} color="#fad954" />
 
       <SoybeanLayer

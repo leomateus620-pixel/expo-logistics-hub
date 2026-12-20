@@ -4,7 +4,7 @@
   --scenario-blue: oklch(var(--brand-blue));
   --scenario-teal: oklch(var(--brand-green));
   --scenario-gold: oklch(var(--brand-gold-500));
-  --scenario-orange: oklch(var(--brand-orange-500));
+  --scenario-orange: oklch(var(--brand-gold-700));
   --scenario-danger: oklch(var(--destructive));
   --scenario-ink: oklch(var(--foreground));
   --scenario-muted: oklch(var(--muted-foreground));

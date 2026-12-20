@@ -3,7 +3,7 @@
   --org-deep: #061225;
   --org-indigo: #121d85;
   --org-blue: #1a6ccb;
-  --org-orange: #f2751a;
+  --org-orange: #f9c121;
   --org-gold: #d8b870;
   --org-cream: #f5e6cd;
   --org-white: #f9fafb;
@@ -316,7 +316,7 @@
 }
 
 .org-node[data-authority="2"] {
-  --org-node-accent: #f7a54c;
+  --org-node-accent: #f9c121;
   --org-node-accent-rgb: 247 165 76;
   z-index: 5;
 }

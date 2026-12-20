@@ -67,7 +67,7 @@ function generateAgendaPDF(
       @page { margin: 18mm 15mm; size: A4; }
       * { margin: 0; padding: 0; box-sizing: border-box; }
       body { font-family: 'Segoe UI', Arial, sans-serif; color: #1a1a1a; font-size: 11pt; line-height: 1.4; }
-      .header { text-align: center; border-bottom: 3px solid ${brand.orange}; padding-bottom: 12px; margin-bottom: 18px; }
+      .header { text-align: center; border-bottom: 3px solid ${brand.gold}; padding-bottom: 12px; margin-bottom: 18px; }
       .header h1 { font-size: 20pt; color: ${brand.indigo}; margin-bottom: 2px; }
       .header p { font-size: 10pt; color: #666; }
       .date-title { font-size: 13pt; font-weight: 700; text-transform: capitalize; margin-bottom: 16px; color: #333; }

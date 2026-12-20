@@ -1480,13 +1480,13 @@
 
 .cronograma-distribution-panel {
   --cronograma-dist-1: oklch(0.42 0.13 262);
-  --cronograma-dist-2: oklch(0.78 0.15 85);
-  --cronograma-dist-3: oklch(0.65 0.17 45);
+  --cronograma-dist-2: oklch(var(--brand-gold-500));
+  --cronograma-dist-3: oklch(var(--brand-gold-700));
   --cronograma-dist-4: oklch(0.55 0.11 232);
   --cronograma-dist-5: oklch(0.7 0.12 150);
   --cronograma-dist-6: oklch(0.6 0.14 300);
   --cronograma-dist-7: oklch(0.5 0.1 200);
-  --cronograma-dist-8: oklch(0.72 0.16 65);
+  --cronograma-dist-8: oklch(var(--brand-gold-400));
   --cronograma-dist-9: oklch(0.46 0.15 285);
   --cronograma-dist-10: oklch(0.63 0.13 25);
   --cronograma-dist-11: oklch(0.58 0.09 180);

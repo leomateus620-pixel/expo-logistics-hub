@@ -16,7 +16,7 @@
   --venue-border-strong: oklch(0.79 0.035 255);
   --venue-indigo: oklch(0.43 0.19 275);
   --venue-indigo-deep: oklch(0.29 0.14 272);
-  --venue-orange: oklch(0.72 0.19 48);
+  --venue-orange: oklch(var(--brand-gold-500));
   --venue-success: oklch(0.47 0.13 157);
   --venue-warning: oklch(0.58 0.15 70);
   --venue-danger: oklch(0.5 0.19 26);
@@ -78,7 +78,7 @@
   border: 1px solid rgb(144 165 215 / 0.3);
   border-radius: var(--venue-radius-lg);
   background:
-    radial-gradient(circle at 92% 16%, rgb(255 157 57 / 0.2), transparent 23rem),
+    radial-gradient(circle at 92% 16%, rgb(249 193 33 / 0.2), transparent 23rem),
     linear-gradient(122deg, #071c42 0%, #14276c 66%, #38206f 100%);
   box-shadow: var(--venue-shadow-raised);
 }

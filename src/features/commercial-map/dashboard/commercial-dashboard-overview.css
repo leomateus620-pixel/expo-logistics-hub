@@ -9,7 +9,7 @@
  *
  * Variants (each sets the --overview-tone-* contract):
  *   finance--confirmed   blue    concentric seal arcs, top-right
- *   finance--open        orange  sparse dot field, top-right
+ *   finance--open        gold    sparse dot field, top-right
  *   finance--inventory   sage    wide contour lines, right (inline SVG)
  *   kpi--*               lighter family: tinted surface, icon tile, corner wash;
  *                        kpi--area replaces the wash with ruler ticks
@@ -38,13 +38,13 @@
   --overview-blue-100: #e4ecfa;
   --overview-blue-50: #f3f7fd;
 
-  --overview-orange-950: #6b310b;
-  --overview-orange-800: #a04913;
-  --overview-orange-600: #db6a24;
-  --overview-orange-400: #f19a5c;
-  --overview-orange-200: #f2d6c2;
-  --overview-orange-100: #fbe8d9;
-  --overview-orange-50: #fef7f1;
+  --overview-orange-950: #503c03;
+  --overview-orange-800: #785a04;
+  --overview-orange-600: #d5a30b;
+  --overview-orange-400: #fad954;
+  --overview-orange-200: #e9d78e;
+  --overview-orange-100: #fff3c0;
+  --overview-orange-50: #fffbee;
 
   --overview-sage-950: #1c3a29;
   --overview-sage-800: #335c44;
@@ -66,7 +66,7 @@
 
   --overview-brand-gold: oklch(var(--brand-gold-500));
   --overview-brand-indigo: oklch(var(--brand-indigo-500, 31.52% 0.1686 268.03));
-  --overview-brand-orange: oklch(var(--brand-orange-500, 69.79% 0.1781 49.36));
+  --overview-brand-orange: oklch(var(--brand-orange-500, 83.85% 0.1654 86.44));
   --overview-brand-navy: oklch(var(--brand-navy-900, 21.07% 0.062 255.67));
 
   --overview-sojinha-bean: var(--commercial-sojinha-bean, #f7b43d);
@@ -262,7 +262,7 @@
 }
 .commercial-dashboard-overview-finance--open {
   --overview-tone-line: var(--overview-orange-200);
-  --overview-tone-surface: linear-gradient(155deg, #fffbf7 0%, var(--overview-orange-50) 52%, #fdf0e5 100%);
+  --overview-tone-surface: linear-gradient(155deg, #fffdf5 0%, var(--overview-orange-50) 52%, #fff6d5 100%);
   --overview-tone-ink: var(--overview-orange-950);
   --overview-tone-title: #674630;
   --overview-tone-accent: var(--overview-orange-600);
@@ -769,7 +769,7 @@
 .commercial-dashboard-overview-progress__area[data-area="industry"] { --overview-area-tone: #e6eff5; }
 .commercial-dashboard-overview-progress__area[data-area="pavilions"] { --overview-area-tone: #e8eeeb; }
 .commercial-dashboard-overview-progress__area[data-area="gastronomy"] { --overview-area-tone: #f6eedb; }
-.commercial-dashboard-overview-progress__area[data-area="automotive"] { --overview-area-tone: #faece6; }
+.commercial-dashboard-overview-progress__area[data-area="automotive"] { --overview-area-tone: #fff5c7; }
 .commercial-dashboard-overview-progress__area img {
   display: block;
   grid-row: 1 / -1;

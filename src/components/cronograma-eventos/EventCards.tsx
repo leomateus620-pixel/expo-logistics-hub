@@ -227,7 +227,7 @@ export function UndatedDecisionCard({
 }) {
   return (
     <article className="cronograma-undated-row group">
-      <div className="absolute inset-y-4 left-0 w-1.5 rounded-r-full bg-amber-700/75" />
+      <div className="absolute inset-y-4 left-0 w-1.5 rounded-r-full bg-gold/75" />
       <div className="space-y-3 pl-1">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 space-y-1.5">
