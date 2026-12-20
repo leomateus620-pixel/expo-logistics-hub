@@ -64,16 +64,34 @@ function PreferencesForm({ close }: { close: () => void }) {
 
 export function MapPreferencesDialog() {
   const [open, setOpen] = useState(false);
-  return <Dialog open={open} onOpenChange={setOpen}>
-    <DialogTrigger asChild><button type="button" className="portal-map-preferences" aria-label="Configurar Mapa Comercial">
-      <span className="portal-map-preferences__icon" aria-hidden="true">
-        <Settings size={20} strokeWidth={1.9} />
-      </span>
-      Configurar mapa
-      <ChevronDown size={15} aria-hidden="true" className={open ? 'rotate-180' : ''} />
-    </button></DialogTrigger>
-    <DialogContent className="portal-map-preferences-dialog"><DialogHeader><DialogTitle>Preferências do Mapa Comercial</DialogTitle>
-      <DialogDescription>Escolha como o mapa abre na sua conta, no computador e no celular.</DialogDescription>
-    </DialogHeader><PreferencesForm close={() => setOpen(false)} /></DialogContent>
-  </Dialog>;
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <button
+          type="button"
+          className="portal-map-preferences"
+          aria-label="Configurar Mapa Comercial"
+        >
+          <span className="portal-map-preferences__icon" aria-hidden="true">
+            <Settings size={20} strokeWidth={1.9} />
+          </span>
+          Configurar mapa
+          <ChevronDown
+            size={15}
+            aria-hidden="true"
+            className={open ? "rotate-180" : ""}
+          />
+        </button>
+      </DialogTrigger>
+      <DialogContent className="portal-map-preferences-dialog">
+        <DialogHeader>
+          <DialogTitle>Preferências do Mapa Comercial</DialogTitle>
+          <DialogDescription>
+            Escolha como o mapa abre na sua conta, no computador e no celular.
+          </DialogDescription>
+        </DialogHeader>
+        <PreferencesForm close={() => setOpen(false)} />
+      </DialogContent>
+    </Dialog>
+  );
 }
