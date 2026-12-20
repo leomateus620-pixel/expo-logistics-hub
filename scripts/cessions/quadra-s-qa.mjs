@@ -224,6 +224,117 @@ try {
   console.log(
     'Quadra S OK: reversão, contrato, origem, falha final, auditoria, reexecução, permissões e concorrência.',
   );
+  // 0058 corrige o destino. Toda a conferência anterior é o retrato real da 0057.
+  const correctedSql = await read('../../drizzle/migrations/0058_exporural_retifica_s25_s28.sql');
+  const wrapped = await read('../../supabase/migrations/20261220001500_exporural_retifica_s25_s28.sql');
+  assert.equal(wrapped, 'BEGIN;\n\n' + correctedSql + '\nCOMMIT;\n');
+  const campusOp = '0fe4d599-fd7b-47af-95b7-1254cf675fae';
+  const checkBeforeCorrection = async () => {
+    assert.deepEqual(await all(db), after);
+    assert.deepEqual(await counts(db), final);
+  };
+  for (const current of [origin, campusOp]) {
+    await assert.rejects(
+      db.begin(async (tx) => {
+        const path = org + '/cessions/' + current + '/qa.pdf';
+        await tx`INSERT INTO storage.objects(bucket_id,name,owner_id,metadata) VALUES('map-contracts',${path},${seller},'{"size":1024,"mimetype":"application/pdf"}')`;
+        await asUser(tx);
+        await tx`SELECT attach_cession_contract(${current},0,${path},'qa.pdf','application/pdf',1024)`;
+        await tx.unsafe('RESET ROLE');
+        await tx.unsafe(correctedSql);
+      }),
+      /conferir contratos/,
+    );
+    await checkBeforeCorrection();
+  }
+  await assert.rejects(
+    db.begin(async (tx) => {
+      await asUser(tx);
+      await sale(tx);
+      await tx.unsafe('RESET ROLE');
+      await tx.unsafe(correctedSql);
+    }),
+    /conferir contratos/,
+  );
+  await checkBeforeCorrection();
+  await db.begin(async (tx) => {
+    await tx.unsafe(correctedSql);
+    await assert.rejects(
+      other.begin(async (contender) => {
+        await asUser(contender);
+        await contender.unsafe("SET LOCAL lock_timeout='300ms'");
+        await sale(contender);
+      }),
+      { code: '55P03' },
+    );
+    await tx.unsafe('ROLLBACK');
+  });
+  await checkBeforeCorrection();
+  await db.unsafe(wrapped);
+  const fixed = await all(db);
+  const fixedCounts = { ...final, logs: String(Number(final.logs) + 5) };
+  assert.deepEqual(await counts(db), fixedCounts);
+  const untouched = (rows) => rows.filter((l) => l.id !== s25.id && l.id !== free.id);
+  assert.deepEqual(untouched(fixed), untouched(after));
+  const fixed25 = fixed.find((l) => l.id === s25.id);
+  const fixed28 = fixed.find((l) => l.id === free.id);
+  assert.deepEqual({ ...fixed25, updated_at: s25.updated_at }, s25);
+  assert.equal(fixed28.cession_id, campusOp);
+  assert.equal(fixed28.status, 'UNAVAILABLE');
+  assert.equal(fixed28.cession_value, 0);
+  assert.deepEqual(fixed28.cession_original_pricing, {
+    renewal: 6300,
+    second: 6930,
+    defaultRenewal: 6300,
+    defaultSecond: 6930,
+  });
+  assert.equal(fixed.filter((l) => l.cession_id).length, 20);
+  const corrected = {
+    ...expected,
+    [origin]: ['Q-S-25', ...expected[origin]],
+    [campusOp]: ['Q-S-28'],
+  };
+  await db.begin(async (tx) => {
+    await asUser(tx);
+    for (const [op, codes] of Object.entries(corrected)) {
+      const [{ detail }] = await tx`SELECT space_cession_detail(${op}) detail`;
+      assert.deepEqual(
+        detail.lots.map((l) => l.code),
+        codes,
+      );
+      assert.equal(detail.total, 0);
+      assert.deepEqual(detail.versions, []);
+      if (op !== origin) assert.equal(detail.purpose, 'Cessão de espaço na Exporural 2028');
+      if ([origin, campusOp].includes(op)) {
+        assert.deepEqual(
+          detail.transfers.map((t) => [t.code, t.to]),
+          [
+            ['Q-S-25', 'UNIJUI CAMPUS SANTA ROSA'],
+            ['Q-S-25', 'Emater Ascar'],
+          ],
+        );
+        assert.deepEqual(detail.transfers[1].previousLots, ['Q-S-25']);
+      }
+    }
+  });
+  await assert.rejects(
+    db.begin(async (tx) => {
+      await asUser(tx);
+      await sale(tx);
+    }),
+    /Q-S-28/,
+  );
+  await assert.rejects(db`UPDATE commercial_lots SET cession_id=${campusOp} WHERE id=${s25.id}`, /LOT_CEDED/);
+  await assert.rejects(
+    db.begin((tx) => tx.unsafe(body)),
+    /IDEMPOTENCY_SCOPE_MISMATCH|revisar histórico/,
+  );
+  await db.unsafe(wrapped);
+  assert.deepEqual(await all(db), fixed);
+  assert.deepEqual(await counts(db), fixedCounts);
+  console.log(
+    '0058 OK: S25 e S26 da Emater, S28 da UNIJUÍ, 7 operações, 20 lotes, guarda, histórico e reexecução.',
+  );
 } finally {
   await Promise.all([db.end(), other.end()]);
 }

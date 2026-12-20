@@ -132,10 +132,14 @@
 }
 .commercial-context-statuses button > i.external-lot-swatch.is-ceded,
 .public-map-legend i.cession-swatch {
-  color: #fff;
-  background-color: #739455;
-  border: 1px solid #a23837;
-  background-image: repeating-linear-gradient(-45deg, transparent 0 5px, #da373d 5px 7px);
+  background: var(--grass, #739455);
+}
+.commercial-context-statuses .external-lot-swatch.is-ceded svg,
+.public-map-legend i.cession-swatch svg {
+  color: #b12129;
+  background: white;
+  border-radius: 50%;
+  stroke-width: 3;
 }
 
 .commercial-map-details-panel .cession-lot-facts {

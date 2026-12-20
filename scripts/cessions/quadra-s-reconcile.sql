@@ -34,8 +34,8 @@ WITH inventory AS MATERIALIZED (
     coalesce(sum(renewal) FILTER(WHERE status='SALE_OPEN'),0) ongoing,
     coalesce(sum(area) FILTER(WHERE status='SOLD'),0) sold_sqm,
     coalesce(sum(area) FILTER(WHERE status='SALE_OPEN'),0) open_sqm
-  FROM inventory CROSS JOIN (VALUES ('Parque'),('Expo Rural'),('Quadra S')) v(scope)
-  WHERE scope='Parque' OR (slug='exporural' AND (scope='Expo Rural' OR parent='QUADRA-S'))
+  FROM inventory CROSS JOIN (VALUES ('Parque'),('Exporural'),('Quadra S')) v(scope)
+  WHERE scope='Parque' OR (slug='exporural' AND (scope='Exporural' OR parent='QUADRA-S'))
   GROUP BY scope
 ), finance AS (
   SELECT count(DISTINCT o.id) orders, count(a.id) installments, sum(a.amount) FILTER(WHERE a.payment_status='PAID') received,

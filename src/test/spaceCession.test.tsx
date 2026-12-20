@@ -136,14 +136,25 @@ it('keeps one recoverable intent per project and operator', async () => {
   expect(rpc.mock.calls[1]).toEqual(rpc.mock.calls[0]);
   expect(pendingCession('p', 'x')).toBeUndefined();
 });
-it('marks only persisted assignments and excludes both prices', () => {
+it('keeps both cession markers on plain turf and reserves hatching for sales', () => {
+  for (const marker of [null, 'FENASOJA'] as const) {
+    expect(externalLotStatusValue(entities[0], {
+      ...lots[0],
+      status: 'CEDED',
+      cession: { marker, beneficiary: marker ? 'Fenasoja' : 'Instituição', purpose: 'Espaço' },
+    })).toBe(0);
+  }
+  expect(externalLotStatusValue(entities[0], lots[0])).toBe(0);
+  expect(externalLotStatusValue(entities[0], { ...lots[0], status: 'SALE_OPEN' })).toBe(1);
+  expect(externalLotStatusValue(entities[0], { ...lots[0], status: 'SOLD' })).toBe(2);
+});
+
+it('retains the public cession status and excludes both prices', () => {
   const ceded: CommercialLot = {
     ...lots[0],
     status: 'CEDED',
     cession: { marker: null, beneficiary: 'Instituição', purpose: 'Espaço' },
   };
-  expect(externalLotStatusValue(entities[0], ceded)).toBe(3);
-  expect(externalLotStatusValue(entities[0], lots[0])).toBe(0);
   expect(publicAvailability('UNAVAILABLE', ceded.cession ?? undefined)).toBe('CEDED');
   expect(resolveDashboardLotValue(ceded, 'RENOVACAO')).toBeNull();
   expect(resolveDashboardLotValue(ceded, 'SEGUNDA_ETAPA')).toBeNull();

@@ -57,7 +57,7 @@ function polygonCuts(polygons: MultiPolygon): PlanarSurfaceCut[] {
   });
 }
 
-/** Current persisted road owns the Expo Rural lateral; old Arena/A5 geometry stays intact. */
+/** Current persisted road owns the Exporural lateral; old Arena/A5 geometry stays intact. */
 export function buildUbiretamaRoadPresentation(entities: readonly MapEntity[]): UbiretamaRoadPresentation | null {
   const road = entities.find(e => !e.isArchived && e.classification === 'ROAD' && e.publicIdentifier === 'RUA-UBIRETAMA');
   const ring = road?.geometry.coordinates[0];

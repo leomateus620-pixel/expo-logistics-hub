@@ -20,7 +20,7 @@ interface ParkingInspectorProps {
 const VIEW_OPTIONS = [
   { id: 'overview', label: 'Geral', accessibleLabel: 'Visão geral do estacionamento', Icon: Scan },
   { id: 'aerial', label: 'Aérea', accessibleLabel: 'Vista aérea do estacionamento', Icon: Layers3 },
-  { id: 'rear', label: 'Fundos', accessibleLabel: 'Vista dos fundos alinhada ao Pavilhão 9 e Expo Rural', Icon: ArrowDownToLine },
+  { id: 'rear', label: 'Fundos', accessibleLabel: 'Vista dos fundos alinhada ao Pavilhão 9 e Exporural', Icon: ArrowDownToLine },
   { id: 'lateral', label: 'Lateral', accessibleLabel: 'Vista lateral junto ao Núcleo dos Criadores de Cavalos Crioulos', Icon: ChevronDown },
   { id: 'detail', label: 'Detalhe', accessibleLabel: 'Aproximar bloco ou vaga selecionada', Icon: Focus },
 ] as const satisfies readonly {

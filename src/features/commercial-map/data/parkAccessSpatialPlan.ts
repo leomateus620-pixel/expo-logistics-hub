@@ -795,7 +795,7 @@ const ROAD_SURFACES = [
       {
         sourceIds: ['official-2026-park-map'],
         confidence: 'ANNEX_REGISTERED_TRACE',
-        notes: 'L asfaltado à frente da Churrascaria C4 segue o eixo do anexo 1: nasce no centro da Rua Gustavo Bessel, desce a oeste do restaurante e encontra a Rua 15 de Novembro / Emanuel Brachmann. Não pavimenta o concreto liso da Expo Rural. Superfície simples (sem tessellation contra o suporte oficial) para ficar acima da fita cadastral sem estourar o orçamento GIS.',
+        notes: 'L asfaltado à frente da Churrascaria C4 segue o eixo do anexo 1: nasce no centro da Rua Gustavo Bessel, desce a oeste do restaurante e encontra a Rua 15 de Novembro / Emanuel Brachmann. Não pavimenta o concreto liso da Exporural. Superfície simples (sem tessellation contra o suporte oficial) para ficar acima da fita cadastral sem estourar o orçamento GIS.',
       },
     ),
     supportAware: false,

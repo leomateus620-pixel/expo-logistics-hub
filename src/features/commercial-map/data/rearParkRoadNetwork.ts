@@ -335,7 +335,7 @@ export const REAR_PARK_ROAD_NETWORK: readonly RoadSegment[] = Object.freeze([
     width: rearRoadSourceToLocalLength(32), shoulderWidth: 0,
     elevationOffset: 0.03, materialId: 'park-asphalt', markings: 'none',
     presentation: 'generated-surface', officialOwnerIdentifier: 'RUA-UBIRETAMA',
-    notes: 'Aproximação da Expo Rural junto à Arena, com inflexão suave e encontro antecipado no eixo Brasil em [5480,3524].',
+    notes: 'Aproximação da Exporural junto à Arena, com inflexão suave e encontro antecipado no eixo Brasil em [5480,3524].',
   }),
   segment({
     id: 'gate5-internal-approach', roadId: 'ACESSO-A5-BR472', name: 'Acesso Portão 5 — rede interna',

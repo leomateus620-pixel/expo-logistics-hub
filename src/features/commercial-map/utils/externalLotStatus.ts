@@ -3,10 +3,9 @@ import type { CommercialLot, MapEntity } from '../types';
 import { deriveExternalLotFrame } from './externalLotFrameGeometry';
 import { isExternalPresentationLot } from './externalLotPresentation';
 
-/** Independent of the rural turf's legacy value 2. Invalid polygons fail closed. */
-export function externalLotStatusValue(entity: MapEntity, lot: CommercialLot): 0 | 1 | 2 | 3 {
+/** Only sales stripe the turf. CessionMarkers identifies both kinds of cession. */
+export function externalLotStatusValue(entity: MapEntity, lot: CommercialLot): 0 | 1 | 2 {
   if (!isExternalPresentationLot(entity, lot) || !deriveExternalLotFrame(entity.geometry)) return 0;
-  if (lot.cession && lot.status === 'CEDED') return 3;
   return lot.status === 'SALE_OPEN' ? 1 : lot.status === 'SOLD' ? 2 : 0;
 }
 
