@@ -69,7 +69,10 @@ try {
       await page.waitForTimeout(1200);
     }
     const photo = async (name) =>
-      page.screenshot({ path: new URL(name + '.jpg', output).pathname, quality: 86 });
+      page.screenshot({
+        path: new URL(name + '.jpg', output).pathname,
+        quality: 86,
+      });
     async function markerPoint(lot, markerName = 'cession-fenasoja') {
       return await page
         .waitForFunction(
@@ -105,20 +108,24 @@ try {
         await page.getByRole('button', { name: 'Acessar vendas e contratos' }).click();
         await page.getByRole('button', { name: 'Espaços cedidos', exact: true }).click();
         const category = page.locator('.cession-category');
-        await category.getByText('7 operações · 19 lotes').waitFor();
+        await category.getByText('7 operações · 20 lotes').waitFor();
         await category.getByText('Aguardando anexo').first().waitFor();
-        await category.screenshot({ path: new URL('dashboard.jpg', output).pathname, quality: 90 });
+        await category.screenshot({
+          path: new URL('dashboard.jpg', output).pathname,
+          quality: 90,
+        });
         await category.getByRole('article').filter({ hasText: 'Emater Ascar' }).getByRole('button').click();
         const detail = page.locator('.cession-dialog');
         await detail.getByRole('button', { name: 'Localizar Q-S-26 no mapa' }).waitFor();
-        assert.equal(await detail.getByRole('button', { name: /Localizar Q-/ }).count(), 6);
+        await detail.getByRole('button', { name: 'Localizar Q-S-25 no mapa' }).waitFor();
+        assert.equal(await detail.getByRole('button', { name: /Localizar Q-/ }).count(), 7);
         await page.keyboard.press('Escape');
         await page.getByRole('button', { name: 'Fechar Dashboard Comercial' }).click();
         await ready();
       }
       await frame(stage);
       await photo('quadra-' + suffix);
-      for (const n of [23, 24, 25, 27, 21, 22, 26]) {
+      for (const n of [23, 24, 25, 27, 21, 22, 26, 28]) {
         const lot = get(n);
         await frame([get(n)]);
         await frame([get(n)]);
@@ -132,10 +139,15 @@ try {
           lot.entity_id,
         );
         const beneficiary =
-          { 24: 'Fenasoja', 25: 'UNIJUI CAMPUS SANTA ROSA', 26: 'Emater Ascar', 27: 'SETREM' }[n] ??
-          'AENORGS';
+          {
+            24: 'Fenasoja',
+            25: 'Emater Ascar',
+            28: 'UNIJUI CAMPUS SANTA ROSA',
+            26: 'Emater Ascar',
+            27: 'SETREM',
+          }[n] ?? 'AENORGS';
         assert.ok((await panel.innerText()).includes(beneficiary));
-        if ([23, 25, 27].includes(n)) {
+        if ([23, 25, 27, 28].includes(n)) {
           await page.waitForTimeout(900);
           await photo('s' + n + '-' + suffix);
         }
@@ -145,11 +157,12 @@ try {
           await detail.getByText('Aguardando anexo').first().waitFor();
           assert.equal(
             await detail.getByRole('button', { name: /Localizar Q-/ }).count(),
-            n === 26 ? 6 : n === 25 || n === 27 ? 1 : 3,
+            n === 26 || n === 25 ? 7 : n === 28 || n === 27 ? 1 : 3,
           );
           if (n === 25) {
             await detail.getByText('Histórico da operação').click();
             await detail.getByText(/Composição anterior de Emater Ascar/).waitFor();
+            await detail.getByText(/Composição anterior de UNIJUI CAMPUS SANTA ROSA/).waitFor();
             await photo('historico-' + suffix);
           }
           await page.keyboard.press('Escape');
@@ -162,14 +175,14 @@ try {
           'câmera alterada',
         );
       }
-      await frame([get(mobile ? 30 : 28)]);
+      await frame([get(mobile ? 30 : 32)]);
       await page.evaluate(
         (id) => window.gastronomyQa.map.getState().setSelectedEntityId(id),
-        get(mobile ? 30 : 28).entity_id,
+        get(mobile ? 30 : 32).entity_id,
       );
       await panel.getByText('Ceder espaço', { exact: true }).click();
       const form = page.locator('.cession-dialog');
-      await form.getByText(mobile ? 'Q-S-30' : 'Q-S-28', { exact: true }).waitFor();
+      await form.getByText(mobile ? 'Q-S-30' : 'Q-S-32', { exact: true }).waitFor();
       await form.getByText('Cancelar').click();
       await page.waitForFunction(() => document.activeElement?.textContent === 'Ceder espaço');
       await panel.getByText('Ceder espaço', { exact: true }).click();
@@ -205,13 +218,11 @@ try {
           const { jsPDF } = createRequire(import.meta.url)('jspdf');
           const pdf = new jsPDF();
           pdf.text('Instrumento ficticio de QA', 20, 20);
-          await form
-            .locator('input[type=file]')
-            .setInputFiles({
-              name: 'qa.pdf',
-              mimeType: 'application/pdf',
-              buffer: Buffer.from(pdf.output('arraybuffer')),
-            });
+          await form.locator('input[type=file]').setInputFiles({
+            name: 'qa.pdf',
+            mimeType: 'application/pdf',
+            buffer: Buffer.from(pdf.output('arraybuffer')),
+          });
           await form.getByText('Aguardando assinatura', { exact: true }).waitFor();
           await form.getByRole('button', { name: 'Registrar assinatura' }).click();
           await form.getByRole('button', { name: 'Confirmar assinatura' }).click();

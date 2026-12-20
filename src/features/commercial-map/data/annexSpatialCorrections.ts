@@ -5,7 +5,7 @@ import { ARENA_ROAD_CORRECTION } from './arenaRoadCorrection';
  *
  * Coordenadas em pontos PDF do recorte oficial 2026 (mesmo frame de
  * `officialReference2026.ts`). Esta ficha não inventa cadastro: cada via
- * gerada reusa um `publicIdentifier` já persistido. Concreto da Expo Rural e
+ * gerada reusa um `publicIdentifier` já persistido. Concreto da Exporural e
  * alinhamento do Centro de Eventos ficam exportados para o Agente #2; esta
  * camada de vias não os desenha.
  */

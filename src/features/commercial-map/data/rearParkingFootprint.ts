@@ -128,7 +128,7 @@ export const REAR_PARKING_SOURCE_SURFACES: readonly RearParkingSourceSurface[] =
       [1640, 3193], [1260, 3192], [1068, 3192], [584, 3191],
     ],
     provenance: gravelProvenance + ' C01–C22: faixa contínua posterior aos lotes '
-      + 'de Expo Rural. Símbolos cruzados de vagas permanecem sob revisão; a '
+      + 'de Exporural. Símbolos cruzados de vagas permanecem sob revisão; a '
       + 'superfície não certifica polígonos operacionais sem sobreposição.',
   },
   {
