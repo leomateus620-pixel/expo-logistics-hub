@@ -18,7 +18,7 @@
   <g clip-path="url(#shape)">
     <path fill="url(#body)" d="M0 0h64v64H0z"/>
     <path d="M21 24a11 11 0 0 1 22 0H21Z" fill="#F9C121"/>
-    <path d="M11 25.5c13-3.3 29-3.3 42 0" stroke="#F2751A" stroke-width="4.6" stroke-linecap="round"/>
+    <path d="M11 25.5c13-3.3 29-3.3 42 0" stroke="#F9C121" stroke-width="4.6" stroke-linecap="round"/>
     <path d="M4 53c14-10.6 34-15.2 57-12.5V64H4V53Z" fill="url(#field)"/>
     <path d="M7 52c14-9.4 32-13.4 52-10.6" stroke="#F9FAFB" stroke-width="2.6" stroke-linecap="round"/>
     <path d="M21 62c8-10 20-16.1 38-17.4" stroke="#F9FAFB" stroke-width="2.1" stroke-linecap="round"/>

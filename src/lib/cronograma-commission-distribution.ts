@@ -40,7 +40,7 @@ export interface CommissionDistributionModel {
   range: VolumeRange;
 }
 
-/** Paleta determinística ancorada em azul profundo, ouro e laranja. */
+/** Paleta determinística ancorada em azul profundo e ouro. */
 const PALETTE = Array.from({ length: 12 }, (_, index) => `var(--cronograma-dist-${index + 1})`);
 
 const NEUTRAL_COLOR = 'var(--cronograma-dist-neutral)';

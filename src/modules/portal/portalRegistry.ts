@@ -43,7 +43,7 @@ export interface PortalPrimaryEntry {
 
 export const agendaFenasojaDestination: PortalDestination = {
   id: 'cronograma-eventos',
-  title: 'Agenda Fenasoja',
+  title: 'Agenda FENASOJA',
   description: 'Planejamento, calendário e execução do ciclo oficial.',
   icon: CalendarRange,
   capability: 'cronograma_eventos_access',
@@ -84,7 +84,7 @@ export const commercialMapDestination: PortalDestination = {
 export const PUBLIC_MAP_SHORTCUT_CAPABILITY = 'public_map_shortcut';
 
 export const publicMapShortcut = {
-  title: 'Mapa da Fenasoja',
+  title: 'Mapa da FENASOJA',
   description: 'Mapa público do parque, no endereço oficial.',
   url: PUBLIC_PARK_URL,
 } as const;
@@ -125,7 +125,7 @@ export const portalPrimaryEntries: PortalPrimaryEntry[] = [
     id: 'comissoes',
     kind: 'expandable',
     title: 'Comissões',
-    description: 'Frentes responsáveis pela operação da Fenasoja.',
+    description: 'Frentes responsáveis pela operação da FENASOJA.',
   },
   {
     id: 'financeiro',

@@ -2,66 +2,12 @@ import { useState } from 'react';
 import { ChevronDown, ChevronUp, Star, UserPlus } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import type { CronogramaEvent } from './types';
 import { PersonAvatar } from './PersonAvatar';
 
-export interface EventRelationItem {
-  key: string;
-  label: string;
-  isPrimary: boolean;
-  isExternal?: boolean;
-  hint?: string | null;
-}
-
-/** All commissions linked to the event (primary first), with legacy fallback. */
-export function getEventCommissionItems(event: CronogramaEvent): EventRelationItem[] {
-  const links = event.commissionsRel ?? [];
-  if (links.length === 0) {
-    return event.commission
-      ? [{ key: 'legacy-commission', label: event.commission, isPrimary: false }]
-      : [];
-  }
-  return links
-    .map((link, index) => ({
-      key: link.commissionId ?? link.commissionSlug ?? `commission-${index}`,
-      label: link.commissionName?.trim() || link.commissionSlug?.trim() || 'Comissão',
-      isPrimary: Boolean(link.isPrimary),
-    }))
-    .sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary));
-}
-
-/** All responsibles linked to the event (primary first), with legacy fallback. */
-export function getEventResponsibleItems(event: CronogramaEvent): EventRelationItem[] {
-  const links = event.responsiblesRel ?? [];
-  if (links.length === 0) {
-    return event.owner
-      ? [{ key: 'legacy-responsible', label: event.owner, isPrimary: false }]
-      : [];
-  }
-  return links
-    .map((link, index) => ({
-      key: link.personId ? `person:${link.personId}` : link.userId ?? `external-${index}`,
-      label: link.name?.trim() || 'Responsável',
-      isPrimary: Boolean(link.isPrimary),
-      isExternal: link.responsibleType === 'external' || !link.userId,
-      hint: link.role ?? null,
-    }))
-    .sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary));
-}
-
-/** Only the starred person is primary. An explicit role can name additional
- * co-responsibles without changing the meaning of historical guest links. */
-export function splitEventResponsibles(event: CronogramaEvent) {
-  const [primary, ...others] = getEventResponsibleItems(event);
-  const responsibles = primary
-    ? [primary, ...others.filter((item) => item.hint === 'Corresponsável')]
-    : [];
-  return {
-    responsible: primary ?? null,
-    responsibles,
-    guests: others.filter((item) => item.hint !== 'Corresponsável'),
-  };
-}
+import type { EventRelationItem } from './eventRelations';
+export {
+  getEventCommissionItems, getEventResponsibleItems, splitEventResponsibles, type EventRelationItem,
+} from './eventRelations';
 
 interface EventRelationListProps {
   items: EventRelationItem[];

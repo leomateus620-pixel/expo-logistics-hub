@@ -1005,9 +1005,9 @@
   padding: clamp(3px, 0.4vw, 5px) clamp(9px, 1vw, 14px);
   font-size: clamp(0.66rem, 1vw, 0.84rem);
   border: 1px solid rgb(255 196 120 / 72%);
-  background: linear-gradient(180deg, #ffb35c 0%, #f7852a 58%, #e0691a 100%);
+  background: linear-gradient(180deg, #fad954 0%, #f9c121 58%, #deb021 100%);
   box-shadow:
-    0 0 18px rgb(247 133 42 / 42%),
+    0 0 18px rgb(249 193 33 / 42%),
     inset 0 1px 0 rgb(255 255 255 / 46%),
     inset 0 -2px 0 rgb(120 52 0 / 26%);
   color: #0b1a30;

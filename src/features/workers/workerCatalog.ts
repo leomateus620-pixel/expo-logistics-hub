@@ -12,7 +12,7 @@ export const workerCatalog: readonly WorkerDefinition[] = [
     routines: [{ title: 'Amanhã, sem surpresas', schedule: 'Dias úteis · 08:00', prompt: '@agenda Todo dia útil às 8h, prepare um briefing dos eventos de amanhã e dos conflitos com o Restaurante.' }],
   },
   {
-    id: 'arena', name: 'Arena', shape: 'favo', color: brand.orange, ink: '#9A480C',
+    id: 'arena', name: 'Arena', shape: 'favo', color: brand.gold, ink: '#745A07',
     tagline: 'Cada espaço, uma boa experiência.', description: 'Uma companhia para consultar a operação do Restaurante e da Arena, dos horários à ocupação.',
     skills: [{ title: 'Espaços e horários', description: 'Confira eventos e a ocupação dos espaços.' }, { title: 'Operação preparada', description: 'Consulte os períodos de ocupação e os eventos visíveis.' }, { title: 'Disponibilidade', description: 'Investigue horários e possíveis conflitos de ocupação.' }],
     data: ['Restaurante e Arena', 'Ocupação', 'Disponibilidade'], access: 'Quem tem acesso aos Eventos de Espaço. Informações sensíveis mantêm sua permissão específica.', capabilities: ['venue_events_access'],

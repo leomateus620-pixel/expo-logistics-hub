@@ -140,7 +140,8 @@ function useCurrentCronogramaDay() {
 
 export default function CronogramaEventosPage() {
   const cronograma = useCronogramaEventos();
-  const { orgId } = useCurrentOrg();
+  const org = useCurrentOrg();
+  const { orgId } = org;
   const viewportIsMobilePresentation = useCronogramaMobilePresentation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -1014,6 +1015,7 @@ export default function CronogramaEventosPage() {
           {activeView === 'overview' && (
             <Suspense fallback={<DashboardLoadingState />}>
               <CronogramaDashboardBoard
+                report={{ events, mode: agendaMode, source: cronograma, org }}
                 model={dashboardModel}
                 logStatus={dashboardActivity.status}
                 isFallback={cronograma.isSeedFallback}

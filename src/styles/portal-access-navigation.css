@@ -1233,8 +1233,76 @@
   font-size: 0.8rem;
   font-weight: 600;
 }
-.portal-map-preferences:hover { text-decoration: underline; }
-.portal-map-preferences:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; border-radius: 8px; }
+.portal-map-preferences__icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  flex: none;
+  border-radius: 10px;
+  border: 1px solid #637d95;
+  color: oklch(var(--brand-gold-400));
+  background: linear-gradient(145deg, #294b69, oklch(var(--brand-navy-900)) 85%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 18%), 0 2px 4px rgb(0 7 18 / 25%);
+}
+.portal-map-preferences:is(:hover, :focus-visible, [aria-expanded="true"]) .portal-map-preferences__icon {
+  border-color: currentColor;
+  color: oklch(var(--brand-gold-500));
+}
+.portal-map-preferences:focus-visible { outline: 2px solid currentColor; outline-offset: -1px; border-radius: 12px; }
+
+/* Keep the settings button outside the link, in the existing action row. */
+.portal-primary-entry > .portal-map-preferences {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 14rem;
+  margin: 0;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+
+.portal-primary-entry__short-action { display: none; }
+.portal-map-preferences + .portal-primary-entry__control .portal-primary-entry__action {
+  min-width: 25rem;
+}
+
+@media (min-width: 641px) and (max-width: 960px) {
+  .portal-primary-entry > .portal-map-preferences { inset-inline-end: 64px; }
+  .portal-map-preferences + .portal-primary-entry__control { padding-block: 8px; }
+  .portal-map-preferences + .portal-primary-entry__control .portal-primary-entry__action { min-width: 14rem; }
+  .portal-map-preferences + .portal-primary-entry__control .portal-primary-entry__action-label { display: none; }
+}
+
+@media (max-width: 640px) {
+  .portal-primary-entry > .portal-map-preferences {
+    inset: auto auto 10px 10px;
+    transform: none;
+  }
+  .portal-map-preferences + .portal-primary-entry__control .portal-primary-entry__action {
+    min-width: 0;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 440px) {
+  .portal-map-preferences + .portal-primary-entry__control .portal-action-phrase { display: none; }
+  .portal-primary-entry__short-action { display: inline; }
+}
+
+@media (max-width: 349px) {
+  .portal-map-preferences + .portal-primary-entry__control .portal-primary-entry__action-label { display: none; }
+}
+
+@media (min-width: 1024px) {
+  .fenasoja-portal__hub[data-has-presidency] .portal-primary-entry > .portal-map-preferences {
+    inset: auto auto 14px 10px;
+    transform: none;
+  }
+  .fenasoja-portal__hub[data-has-presidency] [data-commercial-entry] .portal-map-preferences + .portal-primary-entry__control .portal-primary-entry__action {
+    min-width: 0;
+    justify-content: flex-end;
+  }
+}
 
 .portal-map-preferences-dialog {
   color-scheme: light;

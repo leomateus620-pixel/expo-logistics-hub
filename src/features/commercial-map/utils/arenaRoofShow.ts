@@ -38,7 +38,7 @@ export const ARENA_SHOW_PALETTE = Object.freeze({
   panelFrameBlue: '#0E2960',
   goldHighlight: FENASOJA_2028_COLORS.gold, // #F9C121
   lightGold: FENASOJA_2028_COLORS.lightGold, // #FAD954
-  dawnOrange: FENASOJA_2028_COLORS.orange, // #F2751A
+  dawnOrange: FENASOJA_2028_COLORS.gold,
   emeraldField: '#0A8754',
 });
 

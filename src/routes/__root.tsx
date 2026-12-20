@@ -96,7 +96,7 @@ function RootShell({ children }: { children: ReactNode }) {
               width: 36,
               height: 36,
               border: "3px solid rgba(249,193,33,0.24)",
-              borderTopColor: "#F2751A",
+              borderTopColor: "#F9C121",
               borderRadius: "50%",
               animation: "fenasoja-spin 0.8s linear infinite",
             }}

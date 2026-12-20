@@ -15,8 +15,7 @@ export const FENASOJA_2028_COLORS = {
   indigo: '#121D85',
   navy: '#031834',
   nearBlackNavy: '#040203',
-  orange: '#F2751A',
-  darkOrange: '#E67E09',
+  darkGold: '#A47E08',
   gold: '#F9C121',
   lightGold: '#FAD954',
   cream: '#F5E6CD',
@@ -28,9 +27,9 @@ export const FENASOJA_2028_COLORS = {
 
 export const FENASOJA_2028_CHART_COLORS = [
   FENASOJA_2028_COLORS.indigo,
-  FENASOJA_2028_COLORS.orange,
-  FENASOJA_2028_COLORS.green,
   FENASOJA_2028_COLORS.gold,
+  FENASOJA_2028_COLORS.green,
+  FENASOJA_2028_COLORS.darkGold,
   FENASOJA_2028_COLORS.blue,
   FENASOJA_2028_COLORS.mutedIndigo,
 ] as const;
@@ -39,12 +38,11 @@ export type RgbTuple = [number, number, number];
 
 /** jsPDF/autotable compatible RGB values derived from the same anchors. */
 export const FENASOJA_2028_RGB: Record<
-  'indigo' | 'navy' | 'orange' | 'gold' | 'cream' | 'softWhite' | 'mutedIndigo',
+  'indigo' | 'navy' | 'gold' | 'cream' | 'softWhite' | 'mutedIndigo',
   RgbTuple
 > = {
   indigo: [18, 29, 133],
   navy: [3, 24, 52],
-  orange: [242, 117, 26],
   gold: [249, 193, 33],
   cream: [245, 230, 205],
   softWhite: [249, 250, 251],

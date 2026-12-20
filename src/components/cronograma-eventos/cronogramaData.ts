@@ -48,7 +48,7 @@ export const categoryTone: Record<CronogramaCategory, string> = {
   infraestrutura: 'bg-slate-600',
   logistica: 'bg-primary',
   comunicacao: 'bg-sky-700',
-  comercial: 'bg-amber-700',
+  comercial: 'bg-[oklch(var(--brand-gold-700))]',
   cerimonial: 'bg-rose-700',
   representacoes: 'bg-indigo-700',
   financeiro: 'bg-teal-700',

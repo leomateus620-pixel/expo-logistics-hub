@@ -338,13 +338,16 @@ describe('integração do portal: ecossistema direto e introdução embutida na 
       expect(screen.getByRole('navigation', { name: 'Áreas do sistema Fenasoja 2028' })).toBeInTheDocument();
 
       const intro = await screen.findByTestId('alvorada-intro', {}, { timeout: 5000 });
-      await waitFor(() => expect(intro).toHaveAttribute('data-host-state', 'ready'));
+      // The fallback enters the globe in an effect after the host becomes ready.
+      await waitFor(() => {
+        expect(intro).toHaveAttribute('data-host-state', 'ready');
+        expect(intro).toHaveAttribute('data-stage', 'globe');
+        expect(hero).toHaveAttribute('data-intro-stage', 'globe');
+      });
       // Without WebGL the emergency narrative records an
       // explicit reason, and it still begins with the planet — never the brand.
       expect(intro).toHaveAttribute('data-renderer', 'fallback');
       expect(intro).toHaveAttribute('data-static-reason', 'unsupported-webgl');
-      expect(intro).toHaveAttribute('data-stage', 'globe');
-      expect(hero).toHaveAttribute('data-intro-stage', 'globe');
       expect(hero.contains(intro)).toBe(true);
       expect(intro.querySelector('.alvorada-narrative')).toHaveAttribute('data-stage', 'globe');
       expect(intro.querySelector('.alvorada-brand-hero--visible')).toBeNull();

@@ -4,7 +4,7 @@
  */
 
 .venue-workspace {
-  --venue-accent: oklch(0.72 0.19 48);
+  --venue-accent: oklch(var(--brand-gold-500));
   --venue-accent-ink: #2a1706;
 }
 

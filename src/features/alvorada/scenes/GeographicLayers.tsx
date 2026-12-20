@@ -103,7 +103,7 @@ function createMarkerLabelTexture() {
   context.font = '700 62px Inter, Arial, sans-serif';
   context.textBaseline = 'middle';
   context.fillText('Santa Rosa', 82, 82);
-  context.fillStyle = '#ff9f43';
+  context.fillStyle = '#f9c121';
   context.beginPath();
   context.arc(51, 80, 11, 0, Math.PI * 2);
   context.fill();

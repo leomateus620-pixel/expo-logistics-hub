@@ -141,8 +141,8 @@ export function FenasojaTitle3D({ quality }: FenasojaTitle3DProps) {
     clearcoatRoughness: 0.12,
   }, 'word-v2'), []);
   const badge = useMemo(() => createRevealMaterial({
-    color: '#ff8a32',
-    emissive: '#f05c18',
+    color: '#f9c121',
+    emissive: '#a47e08',
     emissiveIntensity: 0.34,
     metalness: 0.18,
     roughness: 0.3,

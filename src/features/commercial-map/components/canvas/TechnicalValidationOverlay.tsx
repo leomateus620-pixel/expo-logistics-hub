@@ -17,7 +17,7 @@ const AREA_NUMBER = new Intl.NumberFormat('pt-BR', {
 });
 const SEVERITY_COLOR: Record<TechnicalValidationSeverity, THREE.Color> = {
   valid: new THREE.Color('#1ad5f5'),
-  overlap: new THREE.Color('#ff9f1c'),
+  overlap: new THREE.Color('#f9c121'),
   invalid: new THREE.Color('#ff315f'),
 };
 

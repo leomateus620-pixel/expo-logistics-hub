@@ -13,9 +13,9 @@
 }
 
 .agenda-wordmark[data-variant='venue'] {
-  --wordmark-accent-start: #ffd9a8;
-  --wordmark-accent-end: #d8813f;
-  --wordmark-halo: rgb(216 129 63 / 34%);
+  --wordmark-accent-start: #fce9a2;
+  --wordmark-accent-end: #f9c121;
+  --wordmark-halo: rgb(249 193 33 / 34%);
 }
 
 .agenda-wordmark[data-scale='compact'] {

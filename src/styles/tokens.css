@@ -36,14 +36,16 @@
   --brand-navy-900: 21.07% 0.062 255.67; /* #031834 */
   --brand-navy-950: 9.24% 0.0096 345.04; /* #040203 */
 
-  --brand-orange-400: 77% 0.150 54;
-  --brand-orange-500: 69.79% 0.1781 49.36; /* #F2751A */
-  --brand-orange-600: 69.49% 0.1645 57.95; /* #E67E09 */
-  --brand-orange-700: 57% 0.150 49.36;
-
   --brand-gold-400: 88.95% 0.1521 95.08; /* #FAD954 */
   --brand-gold-500: 83.85% 0.1654 86.44; /* #F9C121 */
-  --brand-gold-700: 57% 0.125 76;
+  --brand-gold-600: 72% 0.145 86;
+  --brand-gold-700: 52% 0.105 86;
+
+  /* Legacy module tokens inherit the soybean palette, including focus states. */
+  --brand-orange-400: var(--brand-gold-400);
+  --brand-orange-500: var(--brand-gold-500);
+  --brand-orange-600: var(--brand-gold-600);
+  --brand-orange-700: var(--brand-gold-700);
 
   --brand-cream: 93.04% 0.0369 80.62; /* #F5E6CD */
   --brand-soft-white: 98.46% 0.0017 247.84; /* #F9FAFB */
@@ -102,7 +104,7 @@
 
   --primary: var(--brand-indigo-500);
   --primary-foreground: var(--brand-soft-white);
-  --action: var(--brand-orange-500);
+  --action: var(--brand-gold-500);
   --action-foreground: var(--brand-navy-900);
 
   --secondary: var(--surface-2);
@@ -128,25 +130,25 @@
 
   --border: 87% 0.018 266;
   --input: 82% 0.023 266;
-  --ring: var(--brand-orange-700);
-  --focus-ring: var(--brand-orange-700);
+  --ring: var(--brand-gold-700);
+  --focus-ring: var(--brand-gold-700);
   --selected-surface: var(--brand-indigo-100);
-  --navigation-active: var(--brand-orange-500);
+  --navigation-active: var(--brand-gold-500);
   --navigation-inactive: 78% 0.025 255;
 
   --sidebar-background: var(--brand-navy-900);
   --sidebar-foreground: var(--brand-cream);
-  --sidebar-primary: var(--brand-orange-500);
+  --sidebar-primary: var(--brand-gold-500);
   --sidebar-primary-foreground: var(--brand-navy-900);
   --sidebar-accent: 27% 0.073 260;
   --sidebar-accent-foreground: var(--brand-soft-white);
   --sidebar-border: 35% 0.062 260;
-  --sidebar-ring: var(--brand-orange-500);
+  --sidebar-ring: var(--brand-gold-500);
 
   --chart-1: var(--brand-indigo-500);
-  --chart-2: var(--brand-orange-500);
+  --chart-2: var(--brand-gold-500);
   --chart-3: var(--brand-green);
-  --chart-4: var(--brand-gold-500);
+  --chart-4: var(--brand-gold-700);
   --chart-5: var(--brand-blue);
   --chart-6: var(--brand-muted-indigo);
 
@@ -228,7 +230,7 @@
   --popover-foreground: var(--foreground);
   --primary: 68% 0.155 262;
   --primary-foreground: var(--brand-navy-950);
-  --action: var(--brand-orange-500);
+  --action: var(--brand-gold-500);
   --action-foreground: var(--brand-navy-950);
   --secondary: var(--surface-2);
   --secondary-foreground: var(--brand-soft-white);
@@ -248,8 +250,8 @@
   --gold-foreground: var(--brand-navy-950);
   --border: 31% 0.045 260;
   --input: 38% 0.052 260;
-  --ring: var(--brand-orange-400);
-  --focus-ring: var(--brand-orange-400);
+  --ring: var(--brand-gold-400);
+  --focus-ring: var(--brand-gold-400);
   --selected-surface: 27% 0.092 266;
   --navigation-inactive: 73% 0.026 255;
 

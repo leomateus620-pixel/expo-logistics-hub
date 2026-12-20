@@ -16,7 +16,7 @@
 }
 .map-light-clock { --dial-light: #ffe480; }
 .map-light-clock[data-light="dawn"] { --dial-light: #ffbd56; }
-.map-light-clock[data-light="dusk"] { --dial-light: #ff9362; }
+.map-light-clock[data-light="dusk"] { --dial-light: #f9c121; }
 .map-light-clock[data-light="night"] { --dial-light: #c4daff; }
 .map-light-clock[aria-disabled="true"] { cursor: help; }
 .map-light-clock:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }

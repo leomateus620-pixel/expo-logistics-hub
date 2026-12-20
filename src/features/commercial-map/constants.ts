@@ -89,7 +89,7 @@ export const STATUS_CONFIG: Record<CommercialStatus, {
     description: 'Lote liberado para proposta comercial.',
   },
   RESERVED: {
-    label: 'Reservado', shortLabel: 'Reservado', color: '#f59e0b', surface: '#fef3c7', border: '#b45309', symbol: '◷',
+    label: 'Reservado', shortLabel: 'Reservado', color: '#fad954', surface: '#fef3c7', border: '#876600', symbol: '◷',
     description: 'Reserva ativa com prazo de expiração.',
   },
   IN_NEGOTIATION: {
@@ -144,7 +144,7 @@ export const CLASSIFICATION_COLORS: Record<MapClassification, string> = {
   EMERGENCY: '#e63946',
   SERVICE: '#497c77',
   ATTRACTION: '#72a8b5',
-  EVENT_VENUE: '#f28c1b',
+  EVENT_VENUE: '#f9c121',
   LIVESTOCK_AREA: '#d9c06a',
   RURAL_EXHIBITION: '#6fba43',
   RESTRICTED_AREA: '#c05b52',

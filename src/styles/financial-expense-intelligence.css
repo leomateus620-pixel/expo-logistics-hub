@@ -2,7 +2,7 @@
   --financial-expense-personnel: oklch(0.48 0.14 286);
   --financial-expense-infrastructure: oklch(0.34 0.12 258);
   --financial-expense-services: oklch(0.55 0.16 250);
-  --financial-expense-marketing: oklch(0.67 0.18 49);
+  --financial-expense-marketing: oklch(var(--brand-gold-600));
   --financial-expense-events: oklch(0.74 0.16 83);
   --financial-expense-hospitality: oklch(0.57 0.13 316);
   --financial-expense-logistics: oklch(0.58 0.12 196);
@@ -11,7 +11,7 @@
   --financial-expense-equipment: oklch(0.61 0.13 224);
   --financial-expense-investments: oklch(0.56 0.12 158);
   --financial-expense-reserves: oklch(0.5 0.14 303);
-  --financial-expense-obligations: oklch(0.52 0.09 55);
+  --financial-expense-obligations: oklch(var(--brand-gold-700));
   --financial-expense-unclassified: oklch(0.58 0.03 258);
   --financial-chart-active-ring: oklch(var(--brand-navy-900));
 }
