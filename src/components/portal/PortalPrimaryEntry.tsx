@@ -107,6 +107,7 @@ export function PortalPrimaryEntry({
       <span className="portal-primary-entry__action" aria-hidden="true">
         <span className="portal-primary-entry__action-label">
           <PortalActionPhrase phrases={phrases} order={index} />
+          {settings && <span className="portal-primary-entry__short-action">{actionLabel}</span>}
         </span>
         <span className="portal-primary-entry__direction">
           {isExpandable ? <ChevronDown /> : access.target ? <ArrowRight /> : <AccessIcon state={access.state} />}

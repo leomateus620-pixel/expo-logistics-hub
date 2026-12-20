@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ChevronDown, Settings2 } from 'lucide-react';
+import { ChevronDown, Settings } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
@@ -66,7 +66,11 @@ export function MapPreferencesDialog() {
   const [open, setOpen] = useState(false);
   return <Dialog open={open} onOpenChange={setOpen}>
     <DialogTrigger asChild><button type="button" className="portal-map-preferences" aria-label="Configurar Mapa Comercial">
-      <Settings2 size={16} aria-hidden="true" /> Configurar mapa <ChevronDown size={14} aria-hidden="true" className={open ? 'rotate-180' : ''} />
+      <span className="portal-map-preferences__icon" aria-hidden="true">
+        <Settings size={20} strokeWidth={1.9} />
+      </span>
+      Configurar mapa
+      <ChevronDown size={15} aria-hidden="true" className={open ? 'rotate-180' : ''} />
     </button></DialogTrigger>
     <DialogContent className="portal-map-preferences-dialog"><DialogHeader><DialogTitle>Preferências do Mapa Comercial</DialogTitle>
       <DialogDescription>Escolha como o mapa abre na sua conta, no computador e no celular.</DialogDescription>
