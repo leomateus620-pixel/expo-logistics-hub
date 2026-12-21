@@ -259,7 +259,8 @@ export function indexAgendaReport(events: CronogramaEvent[]) {
   };
 }
 
-type ReportIndex = ReturnType<typeof indexAgendaReport>;
+export type ReportIndex = ReturnType<typeof indexAgendaReport>;
+export type ReportFormat = "detailed" | "visual";
 
 export function selectAgendaReport(index: ReportIndex, filters: ReportFilters) {
   const { commission, location, from, to } = filters;
@@ -281,7 +282,10 @@ export function selectAgendaReport(index: ReportIndex, filters: ReportFilters) {
   return { rows, invalid };
 }
 
-export function reportFilename({ from, to }: ReportFilters) {
+export function reportFilename(
+  { from, to }: ReportFilters,
+  format: ReportFormat = "detailed",
+) {
   const period =
     from && to
       ? from + "-a-" + to
@@ -290,7 +294,12 @@ export function reportFilename({ from, to }: ReportFilters) {
         : to
           ? "ate-" + to
           : "todo-periodo";
-  return "agenda-fenasoja-realizados-" + period + ".pdf";
+  return (
+    "agenda-fenasoja-" +
+    (format === "visual" ? "resumo-visual-" : "realizados-") +
+    period +
+    ".pdf"
+  );
 }
 
 export type ReportField = [label: string, value: string | string[]];
@@ -363,7 +372,7 @@ function eventFields(row: ReportIndex["rows"][number]): ReportField[] {
 }
 
 // Some older display names and free-text locations include contact details.
-function displayText(value: string) {
+export function displayText(value: string) {
   return (
     value
       .replace(/\b[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}\b/gi, "")
@@ -375,12 +384,7 @@ function displayText(value: string) {
   );
 }
 
-/** Build the allowlist only on demand. No identifiers, notes or source records go to the worker. */
-export function reportDocument(
-  index: ReportIndex,
-  rows: ReportIndex["rows"],
-  filters: ReportFilters,
-) {
+export function reportSummary(index: ReportIndex, filters: ReportFilters) {
   const date = (value: string) => value.split("-").reverse().join("/");
   const { from, to } = filters;
   const period =
@@ -404,15 +408,24 @@ export function reportDocument(
         "Todos os locais",
     ],
   ];
+  return summary.map(([label, value]): [string, string] => [
+    label,
+    displayText(value),
+  ]);
+}
+
+/** Build the allowlist only on demand. No identifiers, notes or source records go to the worker. */
+export function reportDocument(
+  index: ReportIndex,
+  rows: ReportIndex["rows"],
+  filters: ReportFilters,
+) {
   const safeField = ([label, value]: ReportField): ReportField => [
     label,
     Array.isArray(value) ? value.map(displayText) : displayText(value),
   ];
   return {
-    summary: summary.map(([label, value]): [string, string] => [
-      label,
-      displayText(value),
-    ]),
+    summary: reportSummary(index, filters),
     events: rows.map((row) => {
       const { start } = getEventPeriod(row.event);
       return {

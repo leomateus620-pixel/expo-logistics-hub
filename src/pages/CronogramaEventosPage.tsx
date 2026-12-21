@@ -9,6 +9,7 @@ import { CronogramaCycleSlotProvider, CronogramaCycleSlotTarget } from '@/compon
 
 import { CronogramaFiltersTrigger } from '@/components/cronograma-eventos/CronogramaFiltersTrigger';
 import { CronogramaSideNav } from '@/components/cronograma-eventos/CronogramaSideNav';
+import type { AgendaReportSelection } from "@/components/cronograma-eventos/dashboard/AgendaReportCard";
 import { useCronogramaSearch } from '@/components/cronograma-eventos/CronogramaSearchContext';
 import { useCronogramaAgendaMode } from '@/components/cronograma-eventos/CronogramaAgendaModeContext';
 import { useCronogramaShell } from '@/components/cronograma-eventos/CronogramaShellContext';
@@ -181,6 +182,13 @@ export default function CronogramaEventosPage() {
   const selectedPresenceRef = useRef({ id: '', seenInData: false });
   const overlayOpenRef = useRef({ drawer: false, create: false, filters: false });
   const activeView = resolveCronogramaView(searchParams);
+  // Mobile and desktop mount separate dashboard trees. Only the filter keys
+  // and format can survive rotation, never the rows, document or worker.
+  const reportSelection = useRef<AgendaReportSelection | null>(null);
+  useEffect(() => {
+    if (activeView !== "overview" || org.myRole !== "admin")
+      reportSelection.current = null;
+  }, [activeView, org.myRole]);
   useEffect(() => {
     if (activeView !== 'timeline') completionAnimationEventKeyRef.current = null;
   }, [activeView]);
@@ -1015,7 +1023,13 @@ export default function CronogramaEventosPage() {
           {activeView === 'overview' && (
             <Suspense fallback={<DashboardLoadingState />}>
               <CronogramaDashboardBoard
-                report={{ events, mode: agendaMode, source: cronograma, org }}
+                report={{
+                  events,
+                  mode: agendaMode,
+                  source: cronograma,
+                  org,
+                  selection: reportSelection,
+                }}
                 model={dashboardModel}
                 logStatus={dashboardActivity.status}
                 isFallback={cronograma.isSeedFallback}

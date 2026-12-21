@@ -122,3 +122,63 @@ assert re.findall(r"Íris D’Ávila Gonçalves-Sá (\d{4})", "\n".join(people))
     f"{n:04d}" for n in range(1, 821)
 ]
 print("1.005 títulos e 820 nomes em ordem, sem lacunas ou duplicações.")
+
+
+def visual(tag, count, length):
+    reader = PdfReader(root / f"{tag}-visual.pdf")
+    assert len(reader.pages) == length, tag
+    assert reader.root_object["/Lang"] == "pt-BR"
+    result = []
+    original = Image.open("public/alvorada/fenasoja-symbol-official.png").convert("RGBA")
+    for n, page in enumerate(reader.pages, 1):
+        assert abs(float(page.mediabox.width) - 595.28) < 1
+        assert abs(float(page.mediabox.height) - 841.89) < 1
+        text = " ".join(page.extract_text().split())
+        assert "FENASOJA AGENDA Emitido em" in text and "(Brasília)" in text
+        assert f"Resumo visual / {count} evento{'s' if count != 1 else ''} Página {n} de {length}" in text, tag
+        assert not re.search(r"PRIVAD|EXCLUÍDO|VENCIDO|CANCELADO|REMOVIDO|20000000-0000|NaN|Infinity", text)
+        assert len(page.images) == 1 and page.get_contents().get_data().count(b" Do") == 2
+        assert page.images[0].image.convert("RGBA").tobytes() == original.tobytes(), (tag, n, "marca oficial")
+        result.append(text)
+    assert "RESUMO VISUAL Eventos realizados" in result[0]
+    if length == 2:
+        assert "DESTAQUES POR MÊS" in result[1]
+    print(tag, count, "eventos · resumo em", length, "página(s)")
+    return " ".join(result)
+
+
+for browser in ("desktop", "mobile", "webkit"):
+    summary = visual(browser, 8, 2)
+    assert "52h45 Duração total 8 de 8 eventos" in summary
+    assert "Recepção 4 · 50%" in summary and "Logística 3 · 37,5%" in summary
+    assert "Carolina Alves 2 0 2 25%" in summary and "Ana Ribeiro 1 0 1 12,5%" in summary
+    assert "Vínculos identificados em 7 de 8 eventos" in summary
+    assert not any(title in summary for title in titles)
+    one = visual(browser + "-one", 1, 1)
+    assert "Recepção LOCAL CASA FENASOJA" in one
+    assert "Carolina Alves 1 principal" in one and "José Dias 0 principal · 1 corresp." in one
+    assert "Íris Mendes" not in one and "Ângelo Martins" not in one
+
+for tag, total, linked, pages in [
+    ("aliases", 8, 8, 2), ("aliases-casa", 3, 3, 2), ("aliases-centro", 2, 2, 1),
+    ("aliases-sala", 2, 2, 2), ("aliases-place", 4, 3, 2), ("aliases-all", 128, 8, 2),
+]:
+    report = visual(tag, total, pages)
+    assert "15/07/2026 a 20/12/2026" in report
+    assert f"Comissão Central {linked} · " in report
+    if tag == "aliases":
+        assert "EVENTOS POR DIA DA SEMANA" in report
+    if tag == "aliases-all":
+        assert "Comissão Central 8 · 6,3%" in report and "CASA FENASOJA 4 · 3,1%" in report
+assert "1 sem data" in visual("all", 9, 2)
+assert "A partir de 15/07/2026" in visual("long-filtered", 1, 1)
+assert "Sem datas de realização informadas" in visual("undated", 1, 1)
+assert "1507h30 Duração total 1.005 de 1.005 eventos 1h30 Tempo ocupado" in visual("volume", 1005, 1)
+assert "0002" not in visual("people", 1, 1)
+future = visual("future", 120, 2)
+assert "12 3T/26 12 4T/26" in future and "12 3T/28 12 4T/28" in future
+assert "Ana Ribeiro 20 15 35 29,2%" in future
+for i in range(30):
+    month = "Jan Fev Mar Abr Mai Jun Jul Ago Set Out Nov Dez".split()[(6 + i) % 12]
+    assert f"{month}/{26 + (6 + i) // 12}" in future
+assert future.count("4 / 4 100%") == 30

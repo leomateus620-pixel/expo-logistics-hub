@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronDown,
+  ChartColumn,
   Download,
   FileText,
   Loader2,
@@ -22,8 +23,12 @@ import {
   reportFilename,
   selectAgendaReport,
   type ReportDocument,
+  type ReportFormat,
   type ReportFilters,
 } from "./agendaReport";
+import { visualReport, type VisualReport } from "./agendaReportVisual";
+import { AgendaReportPreview } from "./AgendaReportPreview";
+import type { ReportRange } from "./agendaReportPeriods";
 
 type Source = Pick<
   ReturnType<typeof useCronogramaEventos>,
@@ -40,7 +45,15 @@ type Source = Pick<
   | "refetch"
 >;
 
+export interface AgendaReportSelection {
+  scope: string;
+  filters: ReportFilters;
+  original: ReportRange | null;
+  format: ReportFormat;
+}
+
 export interface AgendaReportCardProps {
+  selection?: React.RefObject<AgendaReportSelection | null>;
   events: CronogramaEvent[];
   mode: CronogramaAgendaMode;
   source: Source;
@@ -55,10 +68,11 @@ export function AgendaReportCard({
   mode,
   source,
   org,
+  selection,
 }: AgendaReportCardProps) {
   const { session, user, loading, verificationError } = useAuth();
   const identity = sessionIdentity(session);
-  if (
+  const unavailable =
     loading ||
     verificationError ||
     !identity ||
@@ -67,9 +81,13 @@ export function AgendaReportCard({
     !org.orgId ||
     org.myRole !== "admin" ||
     org.isLoading ||
-    org.isError
-  )
-    return null;
+    org.isError;
+  const scope = [identity, user?.id, org.orgId, mode].join(":");
+  useLayoutEffect(() => {
+    if (selection && (unavailable || selection.current?.scope !== scope))
+      selection.current = null;
+  }, [scope, selection, unavailable]);
+  if (unavailable) return null;
 
   async function verifyAccess() {
     const result = await org.retryVerification();
@@ -88,7 +106,9 @@ export function AgendaReportCard({
   }
   return (
     <ReportForm
-      key={[identity, user.id, org.orgId, mode].join(":")}
+      key={scope}
+      scope={scope}
+      selection={selection}
       events={events}
       source={source}
       verifyAccess={verifyAccess}
@@ -96,7 +116,10 @@ export function AgendaReportCard({
   );
 }
 
-async function generate(report: ReportDocument, signal: AbortSignal) {
+async function generate(
+  report: ReportDocument | VisualReport,
+  signal: AbortSignal,
+) {
   // A new worker also gets a new module cache after a failed import.
   const worker = new Worker(
     new URL("./agendaReportPdf.worker.ts", import.meta.url),
@@ -159,10 +182,26 @@ function ReportForm({
   events,
   source,
   verifyAccess,
-}: Pick<AgendaReportCardProps, "events" | "source"> & {
+  scope,
+  selection,
+}: Pick<AgendaReportCardProps, "events" | "source" | "selection"> & {
+  scope: string;
   verifyAccess: () => Promise<boolean>;
 }) {
-  const [filters, setFilters] = useState(emptyReportFilters);
+  const [{ filters, format, original }, setSelection] =
+    useState<AgendaReportSelection>(() =>
+      selection?.current?.scope === scope
+        ? selection.current
+        : {
+            scope,
+            filters: emptyReportFilters,
+            format: "detailed",
+            original: null,
+          },
+    );
+  useLayoutEffect(() => {
+    if (selection) selection.current = { scope, filters, format, original };
+  }, [selection, scope, filters, format, original]);
   const index = useMemo(() => indexAgendaReport(events), [events]);
   const { rows, invalid } = useMemo(
     () => selectAgendaReport(index, filters),
@@ -192,7 +231,22 @@ function ReportForm({
   }, [blocked]);
 
   function update(changes: Partial<ReportFilters>) {
-    setFilters((current) => ({ ...current, ...changes }));
+    setSelection((current) => ({
+      ...current,
+      original: null,
+      filters: { ...current.filters, ...changes },
+    }));
+    setStatus("idle");
+  }
+  function applyRange(range: ReportRange | null) {
+    if (!range && !original) return;
+    setSelection((current) => ({
+      ...current,
+      original: range
+        ? (original ?? { from: filters.from, to: filters.to })
+        : null,
+      filters: { ...current.filters, ...(range ?? original) },
+    }));
     setStatus("idle");
   }
   async function exportSelection() {
@@ -202,13 +256,15 @@ function ReportForm({
     setStatus("busy");
     try {
       const bytes = await generate(
-        reportDocument(index, rows, filters),
+        format === "visual"
+          ? visualReport(index, rows, filters)
+          : reportDocument(index, rows, filters),
         controller.signal,
       );
       if (controller.signal.aborted) return;
       if (!(await verifyAccess())) throw new Error();
       if (controller.signal.aborted) return;
-      download(bytes, reportFilename(filters));
+      download(bytes, reportFilename(filters, format));
       setStatus("done");
     } catch {
       if (!controller.signal.aborted) setStatus("error");
@@ -272,23 +328,81 @@ function ReportForm({
     );
   }
 
+  const ready = !blocked && !invalid && rows.length > 0;
+  const message = (
+    <>
+      <strong role="status" aria-live="polite" aria-atomic="true">
+        {blocked ||
+          (invalid
+            ? ""
+            : rows.length === 0
+              ? "Nenhum evento concluído para estes filtros"
+              : rows.length === 1
+                ? "1 evento selecionado"
+                : rows.length + " eventos selecionados")}
+        {status === "done" && " · Download iniciado"}
+      </strong>
+      {error && (
+        <p id="agenda-report-error" role="alert">
+          {error}
+        </p>
+      )}
+    </>
+  );
+
   return (
     <section
       className="cronograma-dashboard-panel agenda-report"
       aria-labelledby="agenda-report-title"
     >
-      <header className="flex items-start gap-3">
+      <header className="agenda-report-header">
         <span className="agenda-report-icon">
-          <FileText aria-hidden="true" size={21} />
+          {format === "visual" ? (
+            <ChartColumn aria-hidden="true" size={21} />
+          ) : (
+            <FileText aria-hidden="true" size={21} />
+          )}
         </span>
         <div>
           <h2 id="agenda-report-title">Relatório de eventos realizados</h2>
-          <p>
-            Inclui responsáveis, convidados e comissões. Os filtros abaixo valem
-            apenas para o PDF.
+          <p id="agenda-format-description" aria-live="polite">
+            {format === "visual"
+              ? "Gráficos, horas e destaques mensais de responsáveis em até duas páginas."
+              : "Uma ficha por evento com responsáveis, convidados e comissões."}
           </p>
-          <p>A busca e os gráficos da Dashboard não alteram o relatório.</p>
+          <p>
+            Os filtros valem apenas para o PDF. A busca e os gráficos da
+            Dashboard não alteram o relatório.
+          </p>
         </div>
+        <fieldset
+          className="agenda-report-format"
+          disabled={busy}
+          aria-describedby="agenda-format-description"
+        >
+          <legend className="sr-only">Formato do PDF</legend>
+          {(["detailed", "visual"] as const).map((value) => {
+            const Icon = value === "visual" ? ChartColumn : FileText;
+            return (
+              <label key={value}>
+                <input
+                  type="radio"
+                  name="agenda-report-format"
+                  value={value}
+                  checked={format === value}
+                  onChange={() => {
+                    setSelection((current) => ({ ...current, format: value }));
+                    setStatus("idle");
+                  }}
+                />
+                <span>
+                  <Icon size={17} aria-hidden="true" />
+                  {value === "visual" ? "Resumo visual" : "Detalhado"}
+                </span>
+              </label>
+            );
+          })}
+        </fieldset>
       </header>
       <fieldset className="agenda-report-fields" disabled={busy}>
         <legend className="sr-only">Filtros do relatório</legend>
@@ -302,64 +416,57 @@ function ReportForm({
         {dateField("from", "Data inicial")}
         {dateField("to", "Data final")}
       </fieldset>
-      <footer className="agenda-report-footer">
-        <div>
-          <strong role="status" aria-live="polite" aria-atomic="true">
-            {blocked ||
-              (invalid
-                ? ""
-                : rows.length === 0
-                  ? "Nenhum evento concluído para estes filtros"
-                  : rows.length === 1
-                    ? "1 evento selecionado"
-                    : rows.length + " eventos selecionados")}
-            {status === "done" && " · Download iniciado"}
-          </strong>
-          {error && (
-            <p id="agenda-report-error" role="alert">
-              {error}
-            </p>
+      <footer className="agenda-report-footer" data-ready={ready}>
+        {ready ? (
+          <AgendaReportPreview
+            {...{ index, rows, filters, original, applyRange, format, busy }}
+          >
+            {message}
+          </AgendaReportPreview>
+        ) : (
+          <div>{message}</div>
+        )}
+        <div className="agenda-report-actions">
+          {blocked && !refreshing && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                if (source.pendingRelationshipCount)
+                  void source
+                    .retryRelationships()
+                    .catch(() => setStatus("error"));
+                else void source.refetch();
+              }}
+            >
+              <RefreshCw aria-hidden="true" />{" "}
+              {source.pendingRelationshipCount
+                ? "Sincronizar agora"
+                : "Atualizar Agenda"}
+            </Button>
           )}
-        </div>
-        {blocked && !refreshing && (
           <Button
             type="button"
-            variant="outline"
-            onClick={() => {
-              if (source.pendingRelationshipCount)
-                void source
-                  .retryRelationships()
-                  .catch(() => setStatus("error"));
-              else void source.refetch();
-            }}
+            disabled={busy}
+            variant="ghost"
+            onClick={() => update(emptyReportFilters)}
           >
-            <RefreshCw aria-hidden="true" />{" "}
-            {source.pendingRelationshipCount
-              ? "Sincronizar agora"
-              : "Atualizar Agenda"}
+            <RotateCcw aria-hidden="true" /> Limpar filtros
           </Button>
-        )}
-        <Button
-          type="button"
-          disabled={busy}
-          variant="ghost"
-          onClick={() => update(emptyReportFilters)}
-        >
-          <RotateCcw aria-hidden="true" /> Limpar filtros
-        </Button>
-        <Button
-          type="button"
-          disabled={busy || !!blocked || invalid || !rows.length}
-          onClick={exportSelection}
-          aria-busy={busy}
-        >
-          {busy ? (
-            <Loader2 className="animate-spin" aria-hidden="true" />
-          ) : (
-            <Download aria-hidden="true" />
-          )}
-          {busy ? "Gerando PDF…" : "Baixar PDF"}
-        </Button>
+          <Button
+            type="button"
+            disabled={busy || !ready}
+            onClick={exportSelection}
+            aria-busy={busy}
+          >
+            {busy ? (
+              <Loader2 className="animate-spin" aria-hidden="true" />
+            ) : (
+              <Download aria-hidden="true" />
+            )}
+            {busy ? "Gerando PDF…" : "Baixar PDF"}
+          </Button>
+        </div>
       </footer>
     </section>
   );

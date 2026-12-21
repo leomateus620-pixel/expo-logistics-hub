@@ -276,3 +276,125 @@ it.each(["organização", "papel", "sessão", "erro"])(
     expect(screen.getByRole("alert")).toBeVisible();
   },
 );
+
+it("muda o formato sem alterar o recorte, protege a operação e recupera o resumo visual", async () => {
+  render(<AgendaReportCard {...props} />);
+  const toggle = screen.getByRole("radio", { name: "Resumo visual" });
+  expect(screen.getByRole("radio", { name: "Detalhado" })).toBeChecked();
+  fireEvent.change(start(), { target: { value: "2026-11-01" } });
+  fireEvent.click(toggle);
+  expect(toggle).toBeChecked();
+  expect(start()).toHaveValue("2026-11-01");
+  const button = exportButton();
+  fireEvent.click(button);
+  fireEvent.click(button);
+  expect(toggle).toBeDisabled();
+  expect(post).toHaveBeenCalledTimes(1);
+  expect(post.mock.calls[0][0]).toMatchObject({ kind: "visual", count: 1 });
+  expect(JSON.stringify(post.mock.calls[0][0])).not.toMatch(
+    /Vistoria|Não exportar/,
+  );
+  await act(async () => finish(null));
+  expect(toggle).toBeChecked();
+  expect(download).not.toHaveBeenCalled();
+  fireEvent.click(exportButton());
+  await act(async () => finish(new ArrayBuffer(10)));
+  expect(api.retryVerification).toHaveBeenCalledOnce();
+  expect(download).toHaveBeenCalledWith(
+    "agenda-fenasoja-resumo-visual-desde-2026-11-01.pdf",
+  );
+  fireEvent.click(screen.getByText("Limpar filtros"));
+  expect(toggle).toBeChecked();
+  expect(start()).toHaveValue("");
+});
+
+it("descarta o resumo visual e todos os destaques se a organização mudar", async () => {
+  const view = render(<AgendaReportCard {...props} />);
+  fireEvent.click(screen.getByRole("radio", { name: "Resumo visual" }));
+  fireEvent.click(exportButton());
+  view.rerender(
+    <AgendaReportCard
+      {...props}
+      org={{ ...props.org, orgId: "nova" }}
+      events={[]}
+    />,
+  );
+  await act(async () => finish(new ArrayBuffer(10)));
+  expect(download).not.toHaveBeenCalled();
+  expect(terminate).toHaveBeenCalledOnce();
+  expect(screen.getByRole("radio", { name: "Detalhado" })).toBeChecked();
+  expect(exportButton()).toBeDisabled();
+});
+
+it("restaura controles ao girar a tela, sem reaproveitar a seleção após perda de acesso", () => {
+  const selection = { current: null };
+  const first = render(<AgendaReportCard {...props} selection={selection} />);
+  fireEvent.change(start(), { target: { value: "2026-11-01" } });
+  fireEvent.click(screen.getByRole("radio", { name: "Resumo visual" }));
+  first.unmount();
+  const rotated = render(<AgendaReportCard {...props} selection={selection} />);
+  expect(start()).toHaveValue("2026-11-01");
+  expect(screen.getByRole("radio", { name: "Resumo visual" })).toBeChecked();
+  rotated.rerender(
+    <AgendaReportCard
+      {...props}
+      org={{ ...props.org, myRole: "gestor" }}
+      selection={selection}
+    />,
+  );
+  expect(selection.current).toBeNull();
+  rotated.rerender(<AgendaReportCard {...props} selection={selection} />);
+  expect(start()).toHaveValue("");
+  expect(screen.getByRole("radio", { name: "Detalhado" })).toBeChecked();
+  expect(post).not.toHaveBeenCalled();
+});
+
+it("permite recortar, trocar o formato e voltar ao período preservando comissão e local", () => {
+  const events = ["2026-07-16", "2026-09-01", "2026-09-22", "2026-12-10"].map(
+    (date, i) => ({
+      ...props.events[0],
+      date,
+      id: String(i),
+      location: "Casa da FENASOJA",
+      startTime: "09:00",
+      endTime: "10:30",
+    }),
+  );
+  render(<AgendaReportCard {...props} events={events} />);
+  const finish = screen.getByLabelText("Data final");
+  const area = screen.getByRole("combobox", { name: "Comissão" });
+  const place = screen.getByRole("combobox", { name: "Local" });
+  fireEvent.change(area, {
+    target: {
+      value: screen
+        .getByRole("option", { name: "Logística" })
+        .getAttribute("value"),
+    },
+  });
+  fireEvent.change(place, { target: { value: "code:casa_fenasoja" } });
+  fireEvent.change(start(), { target: { value: "2026-07-15" } });
+  fireEvent.change(finish, { target: { value: "2026-12-20" } });
+  expect(
+    screen.getByRole("button", { name: /Filtrar de 01\/08/ }),
+  ).toBeDisabled();
+  const sept = screen.getByRole("button", { name: /Filtrar de 01\/09/ });
+  fireEvent.click(sept);
+  expect(sept).toHaveAttribute("aria-pressed", "true");
+  expect(start()).toHaveValue("2026-09-01");
+  expect(finish).toHaveValue("2026-09-30");
+  expect(screen.getByText("3h")).toBeVisible();
+  fireEvent.click(screen.getByRole("radio", { name: "Resumo visual" }));
+  expect(screen.getByRole("status")).toHaveTextContent(
+    "2 eventos selecionados",
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Voltar ao período" }));
+  expect(screen.getByRole("status")).toHaveTextContent(
+    "4 eventos selecionados",
+  );
+  expect(start()).toHaveValue("2026-07-15");
+  expect(finish).toHaveValue("2026-12-20");
+  expect(area).toHaveDisplayValue("Logística");
+  expect(place).toHaveDisplayValue("CASA FENASOJA");
+  expect(post).not.toHaveBeenCalled();
+  expect(api.retryVerification).not.toHaveBeenCalled();
+});
