@@ -1,6 +1,6 @@
 // Run against Vite on loopback with a synthetic Supabase URL. All remote traffic is blocked.
 // VITE_SUPABASE_URL=http://127.0.0.1:55291 VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_synthetic bun run dev --host 127.0.0.1 --port 55291
-// NODE_PATH=<Playwright modules> node scripts/agenda-report/browser.cjs [desktop|mobile|webkit|volume|people|portal|retry|long|aliases]
+// NODE_PATH=<Playwright modules> node scripts/agenda-report/browser.cjs [desktop|mobile|webkit|volume|people|portal|retry|long|aliases|future|undated]
 const { chromium, webkit } = require('playwright');
 const assert = require('node:assert/strict');
 const { mkdirSync, statSync, readFileSync } = require('node:fs');
@@ -108,7 +108,23 @@ function historicalEvents() {
     })),
   ];
 }
-const events = scenario === 'aliases' ? historicalEvents() : scenario === 'long'
+function futureEvents() {
+  return Array.from({ length: 120 }, (_, i) => {
+    const month = Math.floor(i / 4);
+    const date = new Date(Date.UTC(2026, 6 + month, 1 + i % 4));
+    const names = ['Ana Ribeiro', 'Carolina Alves', 'José Dias', 'Bianca Souza', 'Ângelo Martins', 'Íris Mendes'];
+    const first = month % names.length;
+    const second = (first + 1) % names.length;
+    return event(2000 + i, 'Encontro ' + i, '01', {
+      start_date: date.toISOString().slice(0, 10), source_year: date.getUTCFullYear(),
+      responsibles_rel: [person(first, names[first], true),
+        ...(i % 4 ? [person(second, names[second], false, 'Corresponsável')] : [])],
+    });
+  });
+}
+const events = scenario === 'future' ? futureEvents() : scenario === 'undated' ?
+  [event(1700, 'Encontro', null, { start_time: null, end_time: null, responsibles_rel: [], commissions_rel: [], location: null, location_code: null })]
+  : scenario === 'aliases' ? historicalEvents() : scenario === 'long'
   ? [event(1, 'Á'.repeat(250), '01', { location: 'W'.repeat(260), location_code: null,
     responsibles_rel: [person(1, "Ângela D'Oeste", true), person(2, 'Céu Gonçalves-Sá')] })]
   : scenario === 'volume'
@@ -236,7 +252,8 @@ async function run() {
       if (mobile) await page.getByRole('button', { name: /Trocar visão/ }).click();
       await page.getByText('Dashboard', { exact: true }).filter({ visible: true }).first().click();
       const card = page.locator('.agenda-report');
-      const count = scenario === 'aliases' ? 128 : scenario === 'volume' ? 1005 : ['people', 'long'].includes(scenario) ? 1 : 9;
+      const count = scenario === 'future' ? 120 : scenario === 'aliases' ? 128 : scenario === 'volume' ? 1005
+        : ['people', 'long', 'undated'].includes(scenario) ? 1 : 9;
       await card.getByText(count + (count === 1 ? ' evento selecionado' : ' eventos selecionados')).waitFor();
       await page.waitForTimeout(600);
       assert(!network.some(n => /jspdf|agendaReportPdf/i.test(n)));
@@ -248,6 +265,7 @@ async function run() {
         const saved = page.waitForEvent('download');
         await button.click();
         const file = await saved;
+        assert(file.suggestedFilename().startsWith('agenda-fenasoja-' + (tag.endsWith('-visual') ? 'resumo-visual-' : 'realizados-')));
         const path = join(dir, tag + '.pdf');
         await file.saveAs(path);
         console.log({ scenario, tag, filename: file.suggestedFilename(), ms: Date.now() - start, bytes: statSync(path).size, offsets,
@@ -255,12 +273,29 @@ async function run() {
         assert.deepEqual(network.filter(n => n.startsWith('api/')), ['api/org_members']);
         await card.getByText(/Download iniciado/).waitFor();
       }
-      if (['people', 'volume'].includes(scenario)) return await download(scenario);
+      async function visual(tag) {
+        network.length = 0;
+        const summary = await card.locator('strong').innerText();
+        await card.getByRole('radio', { name: 'Resumo visual' }).check();
+        await page.evaluate(() => document.activeElement.blur());
+        assert.equal(await card.locator('strong').innerText(), summary);
+        assert.equal(await card.evaluate(el => el.scrollWidth - el.clientWidth), 0);
+        await card.screenshot({ path: join(dir, tag + '-visual.png') });
+        assert.deepEqual(network.filter(n => n.startsWith('api/')), []);
+        await download(tag + '-visual');
+        await card.getByRole('radio', { name: 'Detalhado' }).check();
+      }
+      if (['undated', 'future'].includes(scenario)) return await visual(scenario);
+      if (['people', 'volume'].includes(scenario)) {
+        await visual(scenario);
+        return await download(scenario);
+      }
       if (scenario === 'long') {
         await download('long');
         await card.getByRole('combobox', { name: 'Local' }).selectOption({ label: 'W'.repeat(260) });
         await card.getByLabel('Data inicial').fill('2026-07-15');
         await card.getByText('1 evento selecionado', { exact: true }).waitFor();
+        await visual('long-filtered');
         return await download('long-filtered');
       }
       if (scenario === 'aliases') {
@@ -276,11 +311,27 @@ async function run() {
         async function checkSelection(tag, expected) {
           await card.getByText(expected + ' eventos selecionados', { exact: true }).waitFor();
           assert.deepEqual(network.filter(n => n.startsWith('api/')), []);
+          await visual(tag);
           await download(tag);
           network.length = 0;
         }
         await areas.selectOption({ label: 'Comissão Central' });
         await card.getByText('8 eventos selecionados').waitFor();
+        assert.equal(await card.locator('.agenda-report-sheet').evaluate(el => el.getAnimations().length), 0);
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        const period = card.getByRole('button', { name: /Filtrar de 01.11.2026/ });
+        await period.focus();
+        await page.keyboard.press('Enter');
+        await card.getByText('6 eventos selecionados').waitFor();
+        assert.equal(await card.getByLabel('Data final').inputValue(), '2026-11-30');
+        await card.getByRole('button', { name: 'Voltar ao período' }).click();
+        assert.equal(await card.getByLabel('Data inicial').inputValue(), '2026-07-15');
+        assert.equal(await card.getByLabel('Data final').inputValue(), '2026-12-20');
+        assert.equal(await areas.locator('option:checked').textContent(), 'Comissão Central');
+        await card.getByRole('radio', { name: 'Resumo visual' }).check();
+        await card.getByRole('radio', { name: 'Detalhado' }).check();
+        await page.waitForTimeout(400);
+        await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.evaluate(() => document.activeElement.blur());
         await card.screenshot({ path: join(dir, 'aliases.png') });
         await checkSelection('aliases', 8);
@@ -294,7 +345,23 @@ async function run() {
         await places.selectOption({ label: 'CASA FENASOJA' });
         await checkSelection('aliases-place', 4);
         await places.selectOption('');
-        return await checkSelection('aliases-all', 128);
+        await checkSelection('aliases-all', 128);
+        await areas.selectOption({ label: 'Comissão Central' });
+        await card.getByRole('radio', { name: 'Resumo visual' }).check();
+        for (const width of [1440, 1280, 1024, 900, 768, 430, 375, 320, 1440]) {
+          await page.setViewportSize({ width, height: 930 });
+          await page.waitForTimeout(380);
+          await card.screenshot({ path: join(dir, 'control-' + width + '.png') });
+          assert.equal(await areas.locator('option:checked').textContent(), 'Comissão Central');
+          assert.equal(await card.getByLabel('Data inicial').inputValue(), '2026-07-15');
+          assert.equal(await card.getByLabel('Data final').inputValue(), '2026-12-20');
+          assert(await card.getByRole('radio', { name: 'Resumo visual' }).isChecked());
+          assert.equal(await card.locator('strong').textContent(), '8 eventos selecionados');
+          assert.equal(await card.evaluate(el => el.scrollWidth - el.clientWidth), 0);
+          assert(await card.locator('.agenda-report-bars button').evaluateAll(nodes =>
+            nodes.every(node => node.getBoundingClientRect().height >= 44)));
+        }
+        return;
       }
       await card.screenshot({ path: join(dir, scenario + '-empty.png') });
       network.length = 0;
@@ -335,10 +402,10 @@ async function run() {
         for (const theme of ['light', 'dark']) {
           document.documentElement.classList.toggle('dark', theme === 'dark');
           await new Promise(resolve => setTimeout(resolve, 350));
-          for (const selector of ['p', 'h2', 'input', 'select', 'strong', 'button:last-child']) {
+          for (const selector of ['p', 'h2', 'input[type=date]', 'select', 'strong', '.agenda-report-actions button:last-child', 'input:checked + span']) {
             const style = getComputedStyle(el.querySelector(selector));
             const fg = luminance(style.color);
-            const bg = luminance(['input', 'select', 'button:last-child'].includes(selector)
+            const bg = luminance(selector === 'strong' ? '#233f88' : ['input[type=date]', 'select', '.agenda-report-actions button:last-child', 'input:checked + span'].includes(selector)
               ? style.backgroundColor : getComputedStyle(el).backgroundColor);
             result[theme + '/' + selector] = +((Math.max(fg, bg) + .05) / (Math.min(fg, bg) + .05)).toFixed(2);
           }
@@ -351,18 +418,22 @@ async function run() {
       assert.ok(Math.min(...Object.values(ratios)) >= 4.5);
       console.log('filter requests', network);
       assert.equal(network.filter(n => n.startsWith('api/')).length, 0);
+      await visual(scenario);
       await download(scenario);
       await card.getByRole('combobox', { name: 'Comissão' }).selectOption({ label: 'Recepção' });
       await card.getByRole('combobox', { name: 'Local' }).selectOption({ label: 'CASA FENASOJA' });
       await card.getByLabel('Data final').fill('2026-11-15');
       await card.getByText('1 evento selecionado').waitFor();
+      await visual(scenario + '-one');
       await download(scenario + '-one');
       await card.getByRole('button', { name: 'Limpar filtros' }).click();
       await card.getByText('9 eventos selecionados').waitFor();
       if (!mobile) {
         await page.getByRole('searchbox').first().fill('inexistente-xyz');
         await page.getByText('Nenhum evento elegível neste recorte').waitFor();
+        await visual('all');
         await download('all');
+        await card.getByRole('radio', { name: 'Resumo visual' }).check();
         role = 'gestor';
         let leaked = false;
         page.on('download', () => { leaked = true; });
