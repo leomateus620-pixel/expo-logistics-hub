@@ -10,7 +10,12 @@ root = Path(os.environ.get("QA", "/tmp/agenda-pdf-qa"))
 
 
 def read(tag, count):
-    pages = PdfReader(root / f"{tag}.pdf").pages
+    document = PdfReader(root / f"{tag}.pdf")
+    pages = document.pages
+    assert document.root_object["/Lang"] == "pt-BR"
+    bookmarks = [event for group in document.outline if isinstance(group, list) for event in group]
+    assert len(bookmarks) == count
+    assert [int(re.match(r"Evento (\d+)", item.title)[1]) for item in bookmarks] == list(range(1, count + 1))
     texts = []
     for number, page in enumerate(pages, 1):
         assert abs(float(page.mediabox.width) - 595.28) < 1
@@ -20,10 +25,14 @@ def read(tag, count):
         assert f"Eventos realizados   /   {count} evento{plural}" in text, tag
         assert f"Página {number} de {len(pages)}" in text
         assert "FENASOJA AGENDA Emitido em" in text and "(Brasília)" in text
+        assert len(page.images) == 1, (tag, number, "símbolo da FENASOJA")
         assert re.search(r"Evento \d+", text), (tag, number)
         assert not re.search(r"PRIVAD|EXCLUÍDO|VENCIDO|CANCELADO|REMOVIDO|20000000-0000", text)
         texts.append(text)
     print(tag, len(texts), "páginas")
+    for item in bookmarks:
+        number = document.get_destination_page_number(item)
+        assert item.title.split(" · ")[0] + " " in texts[number]
     return texts
 
 
@@ -55,6 +64,8 @@ for browser in ("desktop", "mobile", "webkit"):
     assert "Convidados João Mendes" in report
     assert "Comissões Logística · Infraestrutura" in report
     assert "Conselho Consultivo Permanente FENASOJA" in report
+    assert "7 nomes" in report and "Célia Reis" in report
+    assert "João Francisco de Oliveira Albuquerque e Silva Júnior" in " ".join(report.split())
     one = "\n".join(read(browser + "-one", 1))
     assert [title for title in titles if title in one] == titles[:1]
     assert "Comissões Logística · Recepção" in one
@@ -67,8 +78,37 @@ long_text = "\n".join(read("long", 1))
 assert long_text.count("Á") == 250 and long_text.count("W") == 260
 assert "Ângela D'Oeste" in long_text and "Céu Gonçalves-Sá" in long_text
 history = "\n".join(read("all", 9))
-assert "Todo o período" in history and "Data não informada Evento 09" in history
+assert "Todo o período" in history and "Evento 09 Data não informada" in history
 assert "Sem local informado" in history and "Sem comissão informada" in history
+long_filtered = "\n".join(read("long-filtered", 1))
+assert long_filtered.count("W") == 520 and "A partir de 15/07/2026" in long_filtered
+
+central = [
+    "Abertura do ciclo de planejamento", "Alinhamento das equipes de recepção",
+    "Revisão dos trajetos internos", "Encontro das comissões de apoio",
+    "Preparação das oficinas", "Ensaio da abertura", "Treinamento dos voluntários",
+    "Balanço das atividades",
+]
+other = "Outra comissão na Casa"
+for tag, expected in [
+    ("aliases", central), ("aliases-casa", central[:3]),
+    ("aliases-centro", central[4:6]), ("aliases-sala", central[6:]),
+    ("aliases-place", central[:3] + [other]),
+]:
+    sheets = read(tag, len(expected))
+    assert all("15/07/2026 a 20/12/2026" in page for page in sheets)
+    report = "\n".join(sheets)
+    for title in central + [other]:
+        assert report.count(title) == int(title in expected), (tag, title)
+    assert len(re.findall(r"Evento \d+", report)) == len(expected)
+    if tag == "aliases":
+        assert all("Comissão Central" in page and "Todos os locais" in page for page in sheets)
+        assert all(report.count(name) == 1 for name in ("Integração das equipes", "Visita guiada", "Joana Lima", "João Dias"))
+    if tag == "aliases-casa":
+        assert all(place in report for place in ("Casa da FENASOJA", "CASA FENASOJQ", "CASA FENASOJA"))
+general = "\n".join(read("aliases-all", 128))
+assert all(general.count(title) == 1 for title in central + [other])
+assert sorted(map(int, re.findall(r"Outra atividade (\d+)", general))) == list(range(1, 120))
 
 volume = "\n".join(read("volume", 1005))
 assert re.findall(r"Atividade (\d{4})", volume) == [f"{n:04d}" for n in range(1, 1006)]
@@ -76,7 +116,7 @@ assert [int(n) for n in re.findall(r"Evento (\d+)", volume)] == list(range(1, 10
 people = read("people", 1)
 assert len(people) > 2
 for text in people[1:]:
-    assert "Evento 01 · continuação" in text and "Convidados" in text
+    assert "Evento 01 · continuação" in text and "Convidados" in text and "819 nomes" in text
     assert "10 de novembro de 2026" in text
 assert re.findall(r"Íris D’Ávila Gonçalves-Sá (\d{4})", "\n".join(people)) == [
     f"{n:04d}" for n in range(1, 821)

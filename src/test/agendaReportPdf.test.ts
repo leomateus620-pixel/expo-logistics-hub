@@ -6,6 +6,10 @@ import type { ReportDocument } from "@/components/cronograma-eventos/dashboard/a
 const fonts = {
   regular: readFileSync("src/assets/fonts/hind-regular.ttf", "base64"),
   bold: readFileSync("src/assets/fonts/hind-bold.ttf", "base64"),
+  display: readFileSync("src/assets/fonts/archivo-black.ttf", "base64"),
+  symbol: new Uint8Array(
+    readFileSync("public/alvorada/fenasoja-symbol-official.png"),
+  ),
 };
 const report: ReportDocument = {
   summary: [
@@ -18,6 +22,7 @@ const report: ReportDocument = {
 const event: ReportDocument["events"][number] = {
   title: "Planejamento da recepção",
   period: "10 de novembro de 2026 · 14:00 às 18:30",
+  month: "novembro de 2026",
   fields: [
     ["Local", "Salão"],
     ["Comissões", "Recepção"],
@@ -36,11 +41,12 @@ function pages(events: ReportDocument["events"]) {
   return raw.match(/\/Type\s*\/Page\b/g)?.length;
 }
 
-it("mantém fichas inteiras, com espaço para cinco na primeira folha e sem folha vazia ao final", () => {
+it("reserva o painel de filtros, mantém quatro fichas na primeira folha e cinco nas próximas", () => {
   expect(pages([event])).toBe(1);
-  expect(pages(Array(5).fill(event))).toBe(1);
-  expect(pages(Array(6).fill(event))).toBe(2);
-  expect(pages(Array(10).fill(event))).toBe(2);
+  expect(pages(Array(4).fill(event))).toBe(1);
+  expect(pages(Array(5).fill(event))).toBe(2);
+  expect(pages(Array(9).fill(event))).toBe(2);
+  expect(pages(Array(10).fill(event))).toBe(3);
 });
 
 it("divide a ficha de 820 pessoas, inclusive nomes acentuados e palavras maiores que a coluna", () => {
@@ -52,13 +58,10 @@ it("divide a ficha de 820 pessoas, inclusive nomes acentuados e palavras maiores
     pages([
       {
         ...event,
-        fields: [
-          ...event.fields.slice(0, 3),
-          ["Convidados", names.join(" · ")],
-        ],
+        fields: [...event.fields.slice(0, 3), ["Convidados", names]],
       },
     ]),
-  ).toBe(10);
+  ).toBe(12);
   expect(
     pages([
       {

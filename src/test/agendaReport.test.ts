@@ -270,6 +270,248 @@ describe("Agenda FENASOJA • eventos realizados", () => {
   });
 });
 
+describe("Opções unificadas do relatório", () => {
+  const range = { from: "2026-07-15", to: "2026-12-20" };
+  const central = {
+    commissionId: "c",
+    commissionSlug: "central",
+    commissionName: "Comissão Central",
+  };
+  const legacy = {
+    commissionSlug: "comissao-central",
+    commission: "Comissão Central",
+  };
+
+  it("reúne a Central do cadastro, do histórico, dos subeventos e das ações em qualquer local", () => {
+    const events: CronogramaEvent[] = [
+      {
+        ...base,
+        id: "1",
+        date: range.from,
+        endDate: null,
+        commissionsRel: [central],
+      },
+      { ...base, id: "2", commissionsRel: [...base.commissionsRel!, central] },
+      {
+        ...base,
+        id: "3",
+        locationCode: null,
+        location: "Sede FENASOJA",
+        subevents: [
+          { title: "Reunião", ...legacy },
+          { title: "Visita", ...legacy },
+        ],
+      },
+      {
+        ...base,
+        id: "4",
+        locationCode: null,
+        location: "",
+        commissionsRel: [],
+        ...legacy,
+      },
+      {
+        ...base,
+        id: "5",
+        date: range.to,
+        endDate: null,
+        subevents: [
+          {
+            title: "Oficina",
+            actions: [
+              { title: "Abertura", commissionSlug: "comissao-central" },
+            ],
+          },
+        ],
+      },
+      {
+        ...base,
+        id: "6",
+        commissionsRel: [],
+        commission: "Comissão Central Norte",
+      },
+      {
+        ...base,
+        id: "7",
+        date: "2026-12-21",
+        endDate: null,
+        commissionsRel: [central],
+      },
+      { ...base, id: "8", status: "planned", commissionsRel: [central] },
+      {
+        ...base,
+        id: "9",
+        subevents: [{ title: "Cancelado", status: "cancelled", ...legacy }],
+      },
+    ];
+    for (const source of [events, [...events].reverse()]) {
+      const all = select(source, range);
+      expect(all.ids).toEqual(["1", "2", "3", "4", "6", "9", "5"]);
+      const options = all.index.commissions.filter(
+        (c) => c.label === "Comissão Central",
+      );
+      expect(options.map((c) => c.key)).toEqual(["id:c"]);
+      const filters = { ...range, commission: options[0].key };
+      const selected = select(source, filters);
+      expect(selected.ids).toEqual(["1", "2", "3", "4", "5"]);
+      expect(selected.doc.events).toHaveLength(5);
+      expect(selected.doc.summary).toContainEqual([
+        "Comissão",
+        "Comissão Central",
+      ]);
+      expect(selected.doc.summary).toContainEqual(["Local", "Todos os locais"]);
+      expect(selected.doc.events[2].fields).toContainEqual([
+        "Subevento",
+        "Visita",
+      ]);
+      expect(
+        select(source, { ...filters, location: "code:casa_fenasoja" }).ids,
+      ).toEqual(["1", "2", "5"]);
+      expect(select(source, { ...filters, location: "none" }).ids).toEqual([
+        "4",
+      ]);
+    }
+  });
+
+  it("liga o slug histórico da Logística ao oficial e mantém as demais comissões", () => {
+    const current = {
+      ...base,
+      commissionsRel: [
+        {
+          commissionId: "l",
+          commissionSlug: "logistica-hotelaria-e-turismo",
+          commissionName: "Logística, Hotelaria e Turismo",
+        },
+        central,
+      ],
+    };
+    const old = {
+      ...base,
+      id: "b",
+      commissionsRel: [],
+      linkedCommissions: [{ slug: "logistica", name: "Logística" }],
+    };
+    const result = select([old, current], { commission: "id:l" });
+    expect(result.index.commissions).toHaveLength(2);
+    expect(result.ids).toEqual(["a", "b"]);
+    expect(result.doc.events[0].fields).toContainEqual([
+      "Comissões",
+      "Logística, Hotelaria e Turismo · Comissão Central",
+    ]);
+  });
+
+  it("oferece uma união por nome completo sem confundir os identificadores individuais", () => {
+    const events = ["Equipe Ágil", " EQUIPE  AGIL ", "Equipe Ágil Sul"].map(
+      (commissionName, i) => ({
+        ...base,
+        id: String(i),
+        commissionsRel: [{ commissionId: String(i), commissionName }],
+      }),
+    );
+    const { index } = select(events);
+    expect(index.commissions).toHaveLength(2);
+    expect(
+      select(events, { commission: index.commissions[0].key }).ids,
+    ).toEqual(["0", "1"]);
+    expect(select(events, { commission: "id:1" }).ids).toEqual(["1"]);
+  });
+
+  it("respeita o código da sala quando o texto cita a Casa e mantém a sede separada", () => {
+    const events = [
+      {
+        ...base,
+        locationCode: "sala_voluntarios",
+        location: "Casa da FENASOJA",
+      },
+      { ...base, id: "b", locationCode: null, location: "SEDE FENASOJA" },
+      { ...base, id: "c", locationCode: null, location: "CASA FENASOJQ" },
+    ];
+    expect(select(events, { location: "code:casa_fenasoja" }).ids).toEqual([
+      "c",
+    ]);
+    expect(select(events, { location: "code:sala_voluntarios" }).ids).toEqual([
+      "a",
+    ]);
+    expect(select(events).index.locations).toHaveLength(3);
+  });
+
+  it("mantém os nomes da lista longa separados, sem contatos nem dados privados", () => {
+    const names = ["Íris Mendes", "Luísa de Sá", "João", "João", "Céu D’Ávila"];
+    const result = select([
+      {
+        ...base,
+        responsiblesRel: [
+          { userId: "owner", name: "Ana", isPrimary: true },
+          ...names.map((name, i) => ({
+            userId: String(i),
+            name: name + " <privado@example.test>",
+          })),
+        ],
+      },
+    ]);
+    expect(result.doc.events[0].fields).toContainEqual(["Convidados", names]);
+    expect(result.doc.events[0].month).toBe("novembro de 2026");
+    expect(JSON.stringify(result.doc)).not.toContain("privado");
+  });
+
+  it.each([
+    ["CASA FENASOJA", "casa_fenasoja", "Casa da Fenasoja", "CASA FENASOJQ"],
+    [
+      "SALA DOS VOLUNTÁRIOS",
+      "sala_voluntarios",
+      "SALA DOS VOLUNTÁRIOS NA CASA FENASOJA",
+      "sala voluntarios",
+    ],
+    [
+      "CENTRO CÍVICO",
+      null,
+      "Centro Civico Cultural",
+      "CENTRO CÍVICO CULTURAL ANTÔNIO CARLOS BORGES",
+    ],
+    ["AUDITÓRIO UNIJUÍ", null, "AUDITÓRIO DA UNIJUI", "Auditório  Unijuí"],
+    ["PREFEITURA MUNICIPAL", null, "Prefeitura", "PREFEITURA MUNICIPAL"],
+    [
+      "ON-LINE VIA GOOGLE MEET",
+      null,
+      "ON-LINE GOOGLE MEET",
+      "Online via Google Meet",
+    ],
+    ["GH BRANDTECH", null, "Sede da GH Brand Tech", "Sede GH Brandtech"],
+    [
+      "CENTRO DE EVENTOS FENASOJA",
+      "centro_eventos_fenasoja",
+      "Centro de Eventos da FENASOJA",
+      "Centro de Eventos FENASOJA",
+    ],
+    [
+      "AUDITÓRIO-CENTRO ADMINISTRATIVO",
+      "auditorio_centro_administrativo",
+      "Auditório do Centro Administrativo",
+      "AUDITORIO CENTRO ADMINISTRATIVO",
+    ],
+  ])(
+    "agrupa %s sem alterar a ficha ou incluir locais parecidos",
+    (label, code, first, second) => {
+      const events = [label, first, second, label + " Sul"].map(
+        (location, i) => ({
+          ...base,
+          id: String(i),
+          location,
+          locationCode: i === 0 ? code : null,
+        }),
+      );
+      const all = select(events, range);
+      expect(all.index.locations).toHaveLength(2);
+      const location = all.index.locations.find((o) => o.label === label)!.key;
+      if (code) expect(location).toBe("code:" + code);
+      const result = select(events, { ...range, location });
+      expect(result.ids).toEqual(["0", "1", "2"]);
+      expect(result.doc.summary).toContainEqual(["Local", label]);
+      expect(result.doc.events[1].fields).toContainEqual(["Local", first]);
+    },
+  );
+});
+
 describe("Leitura autorizada e paginada", () => {
   function fixture(
     count: number,
