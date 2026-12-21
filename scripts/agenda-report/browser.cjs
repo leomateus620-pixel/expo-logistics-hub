@@ -1,6 +1,6 @@
 // Run against Vite on loopback with a synthetic Supabase URL. All remote traffic is blocked.
 // VITE_SUPABASE_URL=http://127.0.0.1:55291 VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_synthetic bun run dev --host 127.0.0.1 --port 55291
-// NODE_PATH=<Playwright modules> node scripts/agenda-report/browser.cjs [desktop|mobile|webkit|volume|people|portal|retry|long]
+// NODE_PATH=<Playwright modules> node scripts/agenda-report/browser.cjs [desktop|mobile|webkit|volume|people|portal|retry|long|aliases]
 const { chromium, webkit } = require('playwright');
 const assert = require('node:assert/strict');
 const { mkdirSync, statSync, readFileSync } = require('node:fs');
@@ -72,11 +72,43 @@ const sample = [
   }),
   event(7, 'Treinamento das equipes de apoio', '27', {
     location_code: 'sala_voluntarios', location: 'SALA DOS VOLUNTÁRIOS', commissions_rel: [commission('voluntariado', 'Voluntariado')],
-    responsibles_rel: [person(16, 'Céu Nunes', true), person(17, 'Luís Henrique'), person(18, 'Ana-Maria Sá')],
+    responsibles_rel: [person(16, 'Céu Nunes', true), person(17, 'Luís Henrique'), person(18, 'Ana-Maria Sá'),
+      person(19, 'Érica D’Ávila'), person(20, 'Tomás Bento'), person(21, 'Bruna Gonçalves'),
+      person(22, 'João Francisco de Oliveira Albuquerque e Silva Júnior'), person(23, 'Célia Reis')],
   }),
   event(8, 'Organização do fluxo de visitantes', '30', { end_date: '2026-12-02', commissions_rel: [logistics, reception] }),
 ];
-const events = scenario === 'long'
+function historicalEvents() {
+  const central = { ...commission('central', 'Comissão Central'), commission_id: id(888) };
+  const areas = { commissions_rel: [central] };
+  const legacy = { commission_slug: 'comissao-central' };
+  return [
+    event(101, 'Abertura do ciclo de planejamento', '15', { ...areas, start_date: '2026-07-15' }),
+    event(102, 'Alinhamento das equipes de recepção', '02', {
+      location_code: null, location: 'Casa da FENASOJA', commissions_rel: [reception, central],
+    }),
+    event(103, 'Revisão dos trajetos internos', '03', {
+      location_code: null, location: 'CASA FENASOJQ', commissions_rel: [logistics, { ...central, relation_role: 'participante' }],
+    }),
+    event(104, 'Encontro das comissões de apoio', '04', {
+      location_code: null, location: 'SEDE FENASOJA', subevents_rel: [
+        { ...legacy, id: id(801), title: 'Integração das equipes', guests: [{ name: 'Joana Lima' }] },
+        { ...legacy, id: id(802), title: 'Visita guiada', guests: [{ name: 'João Dias' }] },
+      ],
+    }),
+    event(105, 'Preparação das oficinas', '05', { ...areas, location_code: null, location: 'Centro Cívico' }),
+    event(106, 'Ensaio da abertura', '06', { ...areas, location_code: null, location: 'Centro Cívico Cultural' }),
+    event(107, 'Treinamento dos voluntários', '07', { ...areas, location_code: 'sala_voluntarios', location: 'SALA DOS VOLUNTÁRIOS' }),
+    event(108, 'Balanço das atividades', '20', {
+      ...areas, start_date: '2026-12-20', location_code: null, location: 'Sala dos Voluntários na Casa FENASOJA',
+    }),
+    event(109, 'Outra comissão na Casa', '09', { commissions_rel: [commission('central-norte', 'Comissão Central Norte')] }),
+    ...Array.from({ length: 119 }, (_, i) => event(200 + i, 'Outra atividade ' + (i + 1), '19', {
+      location_code: null, location: 'Ginásio',
+    })),
+  ];
+}
+const events = scenario === 'aliases' ? historicalEvents() : scenario === 'long'
   ? [event(1, 'Á'.repeat(250), '01', { location: 'W'.repeat(260), location_code: null,
     responsibles_rel: [person(1, "Ângela D'Oeste", true), person(2, 'Céu Gonçalves-Sá')] })]
   : scenario === 'volume'
@@ -204,7 +236,7 @@ async function run() {
       if (mobile) await page.getByRole('button', { name: /Trocar visão/ }).click();
       await page.getByText('Dashboard', { exact: true }).filter({ visible: true }).first().click();
       const card = page.locator('.agenda-report');
-      const count = scenario === 'volume' ? 1005 : ['people', 'long'].includes(scenario) ? 1 : 9;
+      const count = scenario === 'aliases' ? 128 : scenario === 'volume' ? 1005 : ['people', 'long'].includes(scenario) ? 1 : 9;
       await card.getByText(count + (count === 1 ? ' evento selecionado' : ' eventos selecionados')).waitFor();
       await page.waitForTimeout(600);
       assert(!network.some(n => /jspdf|agendaReportPdf/i.test(n)));
@@ -223,7 +255,47 @@ async function run() {
         assert.deepEqual(network.filter(n => n.startsWith('api/')), ['api/org_members']);
         await card.getByText(/Download iniciado/).waitFor();
       }
-      if (['people', 'volume', 'long'].includes(scenario)) return await download(scenario);
+      if (['people', 'volume'].includes(scenario)) return await download(scenario);
+      if (scenario === 'long') {
+        await download('long');
+        await card.getByRole('combobox', { name: 'Local' }).selectOption({ label: 'W'.repeat(260) });
+        await card.getByLabel('Data inicial').fill('2026-07-15');
+        await card.getByText('1 evento selecionado', { exact: true }).waitFor();
+        return await download('long-filtered');
+      }
+      if (scenario === 'aliases') {
+        const areas = card.getByRole('combobox', { name: 'Comissão' });
+        const places = card.getByRole('combobox', { name: 'Local' });
+        assert.deepEqual(await areas.locator('option').allTextContents(),
+          ['Todas as comissões', 'Comissão Central', 'Comissão Central Norte', 'Logística', 'Recepção']);
+        assert.deepEqual(await places.locator('option').allTextContents(),
+          ['Todos os locais', 'CASA FENASOJA', 'CENTRO CÍVICO', 'Ginásio', 'SALA DOS VOLUNTÁRIOS', 'SEDE FENASOJA']);
+        network.length = 0;
+        await card.getByLabel('Data inicial').fill('2026-07-15');
+        await card.getByLabel('Data final').fill('2026-12-20');
+        async function checkSelection(tag, expected) {
+          await card.getByText(expected + ' eventos selecionados', { exact: true }).waitFor();
+          assert.deepEqual(network.filter(n => n.startsWith('api/')), []);
+          await download(tag);
+          network.length = 0;
+        }
+        await areas.selectOption({ label: 'Comissão Central' });
+        await card.getByText('8 eventos selecionados').waitFor();
+        await page.evaluate(() => document.activeElement.blur());
+        await card.screenshot({ path: join(dir, 'aliases.png') });
+        await checkSelection('aliases', 8);
+        await places.selectOption({ label: 'CASA FENASOJA' });
+        await checkSelection('aliases-casa', 3);
+        await places.selectOption({ label: 'CENTRO CÍVICO' });
+        await checkSelection('aliases-centro', 2);
+        await places.selectOption({ label: 'SALA DOS VOLUNTÁRIOS' });
+        await checkSelection('aliases-sala', 2);
+        await areas.selectOption('');
+        await places.selectOption({ label: 'CASA FENASOJA' });
+        await checkSelection('aliases-place', 4);
+        await places.selectOption('');
+        return await checkSelection('aliases-all', 128);
+      }
       await card.screenshot({ path: join(dir, scenario + '-empty.png') });
       network.length = 0;
       await card.getByLabel('Data inicial').fill('2026-11-01');

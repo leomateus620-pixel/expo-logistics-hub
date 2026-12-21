@@ -6,7 +6,8 @@ import {
   getEventPeriod,
 } from "@/lib/cronograma-event-period";
 import { CRONOGRAMA_LOCATION_OPTIONS } from "@/lib/cronograma-location-options";
-import { matchesCronogramaLocation } from "@/lib/cronograma-agenda-mode";
+import { normalizeSearchTerm } from "@/lib/org-units";
+import { resolveOrgUnitIdentity } from "../org-unit-identity/registry";
 import {
   getEventCommissionItems,
   splitEventResponsibles,
@@ -26,19 +27,87 @@ const noCommission = { key: "none", label: "Sem comissão informada" };
 const noLocation = { key: "none", label: "Sem local informado" };
 const collator = new Intl.Collator("pt-BR", { numeric: true });
 const compare = collator.compare;
+const monthName = new Intl.DateTimeFormat("pt-BR", {
+  month: "long",
+  year: "numeric",
+  timeZone: "America/Sao_Paulo",
+});
+
+// Exact historical spellings, scoped to the report. A room and its building
+// must remain separate even when one name contains the other.
+const byCode = new Map<string, Option>();
+const byLocationName = new Map<string, Option>();
+function registerPlace(label: string, aliases: string[], code?: string) {
+  const option = {
+    key: code ? "code:" + code : "text:" + normalizeKey(label),
+    label,
+  };
+  if (code) byCode.set(code, option);
+  for (const name of [label, ...aliases]) {
+    byLocationName.set(normalizeSearchTerm(name), option);
+  }
+}
+const historicalNames = {
+  casa_fenasoja: ["Casa da FENASOJA", "Casa FENASOJQ", "Casa Fena Soja"],
+  sala_voluntarios: [
+    "Sala Voluntários",
+    "Sala dos Voluntários na Casa FENASOJA",
+    "Sala dos Voluntários da Casa FENASOJA",
+    "Sala dos Voluntários Casa FENASOJA",
+  ],
+  centro_eventos_fenasoja: ["Centro de Eventos da FENASOJA"],
+  auditorio_centro_administrativo: ["Auditório do Centro Administrativo"],
+};
+for (const { code, label } of CRONOGRAMA_LOCATION_OPTIONS) {
+  registerPlace(label, historicalNames[code], code);
+}
+registerPlace("CENTRO CÍVICO", [
+  "Centro Cívico Cultural",
+  "Centro Cívico Cultural Antônio Carlos Borges",
+]);
+registerPlace("AUDITÓRIO UNIJUÍ", ["Auditório da Unijuí"]);
+registerPlace("PREFEITURA MUNICIPAL", ["Prefeitura"]);
+registerPlace("ON-LINE VIA GOOGLE MEET", [
+  "On-line Google Meet",
+  "Online via Google Meet",
+  "Online Google Meet",
+]);
+registerPlace("GH BRANDTECH", [
+  "Sede da GH Brand Tech",
+  "Sede GH Brandtech",
+  "GH Brand Tech",
+]);
 
 function locationOf(event: CronogramaEvent): Option {
-  const official = CRONOGRAMA_LOCATION_OPTIONS.find(({ code }) =>
-    matchesCronogramaLocation(event, code),
-  );
-  if (official) return { key: "code:" + official.code, label: official.label };
   const label = event.location?.trim();
+  if (event.locationCode) {
+    return (
+      byCode.get(event.locationCode) ??
+      (label ? { key: "code:" + event.locationCode, label } : noLocation)
+    );
+  }
   if (!label) return noLocation;
+  return (
+    byLocationName.get(normalizeSearchTerm(label)) ?? {
+      key: "text:" + normalizeKey(label),
+      label,
+    }
+  );
+}
+
+function canonicalCommission(item: CommissionItem): CommissionItem {
+  // The registry recognizes historical slugs and exact official names.
+  // For example, both "central" and the seed's "comissao-central" resolve
+  // to Comissão Central, even when the latter only appears on a subevent.
+  const unit = resolveOrgUnitIdentity({ slug: item.slug, name: item.label });
+  if (!unit) return item;
   return {
-    key: event.locationCode
-      ? "code:" + event.locationCode
-      : "text:" + normalizeKey(label),
-    label,
+    ...item,
+    slug: unit.id,
+    label:
+      item.label === item.slug || item.label === "Comissão"
+        ? unit.name
+        : item.label,
   };
 }
 
@@ -104,13 +173,30 @@ function subeventLinks(event: CronogramaSubevent) {
       );
     }
   }
-  return { event, commissions };
+  return { event, commissions: commissions.map(canonicalCommission) };
 }
 
 function options(items: Option[]) {
   return [...new Map(items.map((item) => [item.key, item])).values()].sort(
     (a, b) => compare(a.label, b.label),
   );
+}
+
+// A single displayed name may represent several stored keys. Group only the
+// filter choices, retaining each original link and its ID on the event.
+function commissionOptions(items: Option[]) {
+  const groups = new Map<string, Option & { keys: Set<string> }>();
+  for (const item of options(items)) {
+    const name = normalizeKey(item.label);
+    const group = groups.get(name);
+    if (group) {
+      group.key = "group:" + name;
+      group.keys.add(item.key);
+    } else {
+      groups.set(name, { ...item, keys: new Set([item.key]) });
+    }
+  }
+  return [...groups.values()];
 }
 
 /** Input is the authorized, merged agenda after the mode filter, before dashboard filters. */
@@ -130,7 +216,7 @@ export function indexAgendaReport(events: CronogramaEvent[]) {
       .map(subeventLinks);
     entries.push({
       event,
-      commissions: getEventCommissionItems(event),
+      commissions: getEventCommissionItems(event).map(canonicalCommission),
       subevents,
     });
   }
@@ -168,7 +254,7 @@ export function indexAgendaReport(events: CronogramaEvent[]) {
     );
   return {
     rows,
-    commissions: options(rows.flatMap((row) => row.areas)),
+    commissions: commissionOptions(rows.flatMap((row) => row.areas)),
     locations: options(rows.map((row) => row.location)),
   };
 }
@@ -177,12 +263,18 @@ type ReportIndex = ReturnType<typeof indexAgendaReport>;
 
 export function selectAgendaReport(index: ReportIndex, filters: ReportFilters) {
   const { commission, location, from, to } = filters;
+  const selected = index.commissions.find(
+    (option) => option.key === commission,
+  );
   const invalid = Boolean(from && to && from > to);
   const rows = invalid
     ? []
     : index.rows.filter(
         (row) =>
-          (!commission || row.areas.some((area) => area.key === commission)) &&
+          (!commission ||
+            row.areas.some((area) =>
+              selected ? selected.keys.has(area.key) : area.key === commission,
+            )) &&
           (!location || location === row.location.key) &&
           (!(from || to) || eventOverlapsRange(row.event, from, to)),
       );
@@ -201,13 +293,14 @@ export function reportFilename({ from, to }: ReportFilters) {
   return "agenda-fenasoja-realizados-" + period + ".pdf";
 }
 
-export type ReportField = [label: string, value: string];
+export type ReportField = [label: string, value: string | string[]];
 
 function peopleFields(event: CronogramaSubevent, main: boolean): ReportField[] {
   const { responsible, responsibles, guests } = splitEventResponsibles(event);
   const fields: ReportField[] = [];
   const add = (label: string, names: string[]) => {
-    if (names.length) fields.push([label, names.join(" · ")]);
+    if (names.length)
+      fields.push([label, names.length >= 5 ? names : names.join(" · ")]);
   };
   if (main || responsible)
     fields.push(["Responsáveis", responsible?.label || "Não informado"]);
@@ -298,7 +391,7 @@ export function reportDocument(
         : to
           ? "Até " + date(to)
           : "Todo o período";
-  const summary: ReportField[] = [
+  const summary: [string, string][] = [
     ["Período", period],
     [
       "Comissão",
@@ -313,17 +406,24 @@ export function reportDocument(
   ];
   const safeField = ([label, value]: ReportField): ReportField => [
     label,
-    displayText(value),
+    Array.isArray(value) ? value.map(displayText) : displayText(value),
   ];
   return {
-    summary: summary.map(safeField),
-    events: rows.map((row) => ({
-      title: displayText(row.event.title),
-      period: getEventPeriod(row.event).start
-        ? formatEventPeriod(row.event)
-        : "Data não informada",
-      fields: eventFields(row).map(safeField),
-    })),
+    summary: summary.map(([label, value]): [string, string] => [
+      label,
+      displayText(value),
+    ]),
+    events: rows.map((row) => {
+      const { start } = getEventPeriod(row.event);
+      return {
+        title: displayText(row.event.title),
+        period: start ? formatEventPeriod(row.event) : "Data não informada",
+        month: start
+          ? monthName.format(new Date(start + "T12:00:00-03:00"))
+          : "Data não informada",
+        fields: eventFields(row).map(safeField),
+      };
+    }),
   };
 }
 
