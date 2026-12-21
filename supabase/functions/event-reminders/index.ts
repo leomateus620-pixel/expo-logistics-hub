@@ -28,6 +28,15 @@ const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 // (1h antes) e pelo Google Agenda. Basta voltar para `true` para reativar.
 const EMAIL_REMINDERS_ENABLED = false;
 
+// Aviso avulso por e-mail, criado manualmente para uma pessoa e um evento
+// (ex.: responsável sem aparelho com notificações). Só essas entregas passam
+// com o canal de e-mail desligado; o agendador nunca gera esta chave.
+const MANUAL_EMAIL_KEY_PREFIX = "manual-email|";
+function isManualEmailNotice(delivery: { channel: string | null; idempotency_key?: string | null }) {
+  return delivery.channel === "email"
+    && String(delivery.idempotency_key ?? "").startsWith(MANUAL_EMAIL_KEY_PREFIX);
+}
+
 
 function db() {
   return createClient(supabaseUrl, service, { auth: { persistSession: false } });
@@ -522,7 +531,7 @@ async function sendPending(supa: ReturnType<typeof db>) {
     }
     if (!deliveryClaim) continue;
 
-    if (!EMAIL_REMINDERS_ENABLED && delivery.channel !== "push") {
+    if (!EMAIL_REMINDERS_ENABLED && delivery.channel !== "push" && !isManualEmailNotice(delivery)) {
       await supa.from("event_reminder_deliveries").update({
         status: "cancelled", last_error: "email_channel_disabled",
       }).eq("id", delivery.id);
