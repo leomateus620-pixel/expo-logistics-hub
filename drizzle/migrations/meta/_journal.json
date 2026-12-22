@@ -421,6 +421,13 @@
       "when": 1797968668622,
       "tag": "0059_public_map_directory",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1797968914484,
+      "tag": "0060_verify_public_map_directory",
+      "breakpoints": true
     }
   ]
 }

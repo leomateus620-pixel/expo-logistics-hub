@@ -16416,6 +16416,13 @@ export type Database = {
         Args: { _slug: string; _token: string }
         Returns: Json
       }
+      public_map_directory: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          slug: string
+          token: string
+        }[]
+      }
       public_map_interest_summary: {
         Args: { _from?: string; _to?: string }
         Returns: Json
