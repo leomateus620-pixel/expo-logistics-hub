@@ -18,7 +18,7 @@ export function PublicMapLegend({ area, hasCessions = false }: { area: PublicAre
     <div className="public-map-legend__statuses">
       {hasCessions && <>
         <span><Ban className="public-cession-icon" aria-hidden="true" />Cedido a empresa ou instituição</span>
-        <span><img className="public-cession-icon" src={brand} alt="" />Uso Fenasoja</span>
+        <span><img className="public-cession-icon" src={brand} alt="" />Uso FENASOJA</span>
       </>}
       {(['AVAILABLE', 'SOLD', 'BLOCKED'] as const).map(status => {
         const plate = PUBLIC_NUMBER_STYLES[status === 'BLOCKED' ? 'UNAVAILABLE' : status];

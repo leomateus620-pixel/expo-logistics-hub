@@ -41,23 +41,23 @@ export function publicShareHead(
     ? publicAreaUrl(slug, token, PUBLIC_MAP_CANONICAL_ORIGIN)
     : null;
   const title = area
-    ? `${TITLES[slug] ?? area.name} · Fenasoja 2028`
-    : "Mapa Comercial | Fenasoja 2028";
+    ? `${TITLES[slug] ?? area.name} · FENASOJA 2028`
+    : "Mapa Comercial | FENASOJA 2028";
   const description = area
-    ? `Explore o mapa interativo ${slug === "exporural" ? "da" : "do"} ${area.shortName} da Fenasoja 2028 e consulte os espaços comerciais da área.`
-    : "Consulte os mapas públicos autorizados da Fenasoja 2028.";
+    ? `Explore o mapa interativo ${slug === "exporural" ? "da" : "do"} ${area.shortName} da FENASOJA 2028 e consulte os espaços comerciais da área.`
+    : "Consulte os mapas públicos autorizados da FENASOJA 2028.";
   const image = area
     ? new URL(IMAGES[slug], PUBLIC_MAP_CANONICAL_ORIGIN).href
     : PARK_SHARE_IMAGE;
   const alt = area
-    ? `Mapa comercial da Fenasoja 2028 · ${area.name}`
-    : "Parque de Exposições da Fenasoja";
+    ? `Mapa comercial da FENASOJA 2028 · ${area.name}`
+    : "Parque de Exposições da FENASOJA";
   return {
     meta: [
       { title },
       { name: "description", content: description },
       { name: "robots", content: "noindex, nofollow" },
-      { property: "og:site_name", content: "Fenasoja 2028" },
+      { property: "og:site_name", content: "FENASOJA 2028" },
       { property: "og:locale", content: "pt_BR" },
       { property: "og:type", content: "website" },
       { property: "og:title", content: title },

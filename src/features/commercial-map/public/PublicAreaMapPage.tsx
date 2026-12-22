@@ -10,6 +10,7 @@ import { preloadCommercialMapCanvas } from '../utils/preloadCanvas';
 import { claimCommercialMapBootVisit, releaseCommercialMapBootVisit } from '../utils/performanceDiagnostics';
 import { formatAreaSqmLabel } from '../utils/lotPricing2028';
 import { buildPavilionModuleCommercialIndex } from '../utils/pavilionModuleCommercial';
+import { PublicDirectoryLink } from './PublicDirectoryLink';
 import { PublicMapLegend } from './PublicMapLegend';
 import { COMMERCIAL_MAP_RENDER_RETRY_EVENT } from '../utils/renderingHealth';
 import { fetchSaleLogoUrls } from '../sales/saleLogo';
@@ -44,7 +45,8 @@ class PublicCanvasBoundary extends Component<{ children: ReactNode; fallback: Re
 function InvalidLink() {
   return <main className="public-map-shell public-map-invalid"><div>
     <AlertTriangle aria-hidden="true" /><h1>Link indisponível</h1>
-    <p>Este endereço de consulta não está mais ativo. Solicite um novo link à organização da Fenasoja.</p>
+    <p>Este endereço de consulta não está mais ativo. Solicite um novo link à organização da FENASOJA.</p>
+    <PublicDirectoryLink />
   </div></main>;
 }
 
@@ -303,6 +305,7 @@ function PublicAreaMap({ slug, token, storageKey }: { slug: string; token: strin
   return <main className="public-map-shell" data-public-navigation={storageKey} data-area={slug} data-public-external={usesParkContext || undefined}
     data-public-company-map={showCompanies || undefined}>
     <header className="public-map-header">
+      <PublicDirectoryLink />
       <div>
         <h1>{compactAreaName ? <>
           <span className="public-map-title-full">{areaName}</span>
@@ -354,6 +357,6 @@ function PublicAreaMap({ slug, token, storageKey }: { slug: string; token: strin
         useCompanyIdentity={showCompanies} company={selectedCompany} companyLogoUrl={selectedCompany ? companyDetailLogos.data?.[selectedLot.id] : undefined}
         onFocusCompany={webglAvailable ? focusSelectedCompany : undefined} />}
     </div>
-    <footer className="public-map-footer"><span>Fenasoja 2028 · Consulta pública do Mapa Comercial</span><span>Valores oficiais sujeitos a confirmação pela organização.</span></footer>
+    <footer className="public-map-footer"><span>FENASOJA 2028 · Consulta pública do Mapa Comercial</span><span>Valores oficiais sujeitos a confirmação pela organização.</span></footer>
   </main>;
 }

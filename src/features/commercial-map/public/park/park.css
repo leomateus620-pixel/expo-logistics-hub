@@ -462,7 +462,7 @@
     text-wrap: wrap;
   }
 }
-@media (max-width: 600px) {
+@media (max-width: 760px) {
   .park-header {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: "brand areas" "tools tools";
@@ -496,6 +496,15 @@
     width: calc(100% - 16px);
     max-height: 59dvh;
   }
+}
+@media (max-width: 440px) {
+  .park-brand img { display: none; }
+  .park-brand > div { min-width: 0; border-left: 0; padding-left: 0; white-space: normal; }
+  .park-brand h1 { font-size: 14px; }
+  .park-header { gap: 3px 5px; }
+}
+@media (max-width: 365px) {
+  .park-switch button span { display: none; }
 }
 .park-update {
   position: absolute;

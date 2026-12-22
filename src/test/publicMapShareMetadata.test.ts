@@ -121,7 +121,7 @@ describe("Prévias individuais do mapa público", () => {
     document.head.innerHTML =
       '<meta property="og:image" content="painel"><meta property="og:image" content="dupla">';
     applyPublicShareMetadata(slug, token, true);
-    expect(document.title).toBe("Espaço do Automóvel · Fenasoja 2028");
+    expect(document.title).toBe("Espaço do Automóvel · FENASOJA 2028");
     expect(document.querySelectorAll('meta[property="og:image"]')).toHaveLength(
       1,
     );

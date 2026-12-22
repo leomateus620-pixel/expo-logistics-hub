@@ -1,3 +1,5 @@
+import { requestPublicMap } from '../publicMapRequest';
+export { PublicMapUnavailable as ParkUnavailable } from '../publicMapRequest';
 import type { MapClassification } from '../../types';
 import { getPublicArea } from '../publicAreaRegistry';
 import type { PublicLot } from '../publicMapTypes';
@@ -33,38 +35,8 @@ export type ParkLot = PublicLot & { scope: string; cell?: string };
 export type ParkLotDetail = ParkLot & { logoWebp?: string };
 export type ParkManifest = { scopes: string[]; allowed: boolean; access: string; geometry: string; revision: string };
 
-export class ParkUnavailable extends Error {}
-const endpoint = import.meta.env.VITE_SUPABASE_URL;
-const apiKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-
-// A park visit always uses the project's anonymous key, including on preview
-// hosts where the same browser may also be signed into the management app.
-async function request(path: string, body: object, signal?: AbortSignal) {
-  const controller = new AbortController();
-  const abort = () => controller.abort();
-  if (signal?.aborted) abort();
-  signal?.addEventListener('abort', abort, { once: true });
-  const timer = window.setTimeout(abort, 20_000);
-  try {
-    const response = await fetch(endpoint + path, {
-      method: 'POST',
-      cache: 'no-store',
-      credentials: 'omit',
-      referrerPolicy: 'no-referrer',
-      headers: { apikey: apiKey, 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-      signal: controller.signal,
-    });
-    if ([401, 403, 404].includes(response.status)) throw new ParkUnavailable();
-    if (!response.ok) throw new Error('PARK_NETWORK');
-    return await response.json();
-  } finally {
-    clearTimeout(timer);
-    signal?.removeEventListener('abort', abort);
-  }
-}
 const rpc = (name: string, body: object, signal?: AbortSignal) =>
-  request('/rest/v1/rpc/public_park_' + name, body, signal);
+  requestPublicMap('/rest/v1/rpc/public_park_' + name, body, signal);
 
 export const getParkPublicationStatus = (signal: AbortSignal): Promise<boolean> => rpc('is_published', {}, signal);
 

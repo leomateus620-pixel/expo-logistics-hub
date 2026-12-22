@@ -9,9 +9,9 @@ const content = (key: string) => {
 describe('prévia do link do parque', () => {
   it('apresenta o parque em 3D, nunca o sistema de gestão', () => {
     const head = parkShareHead();
-    expect(head.meta).toContainEqual({ title: 'Parque Fenasoja em 3D' });
-    expect(content('og:title')).toBe('Parque Fenasoja em 3D');
-    expect(content('og:site_name')).toBe('Parque Fenasoja em 3D');
+    expect(head.meta).toContainEqual({ title: 'Parque FENASOJA em 3D' });
+    expect(content('og:title')).toBe('Parque FENASOJA em 3D');
+    expect(content('og:site_name')).toBe('Parque FENASOJA em 3D');
     expect(JSON.stringify(head)).not.toMatch(/Gestão Operacional|gestão operacional/);
   });
 

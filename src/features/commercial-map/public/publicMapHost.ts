@@ -10,6 +10,10 @@ export function isPublicMapHost(hostname: string): boolean {
   return PUBLIC_MAP_HOSTS.has(hostname.toLowerCase());
 }
 
+export function isPublicMapRoot(hostname: string, pathname: string): boolean {
+  return pathname === '/' && isPublicMapHost(hostname);
+}
+
 export function isInternalProductionHost(hostname: string): boolean {
   return INTERNAL_HOSTS.has(hostname.toLowerCase());
 }

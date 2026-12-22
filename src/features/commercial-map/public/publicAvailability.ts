@@ -10,7 +10,7 @@ export function publicAvailability(value: PublicLotAvailability, cession?: Publi
 }
 
 export function publicAvailabilityLabel(lot: PublicLot): string {
-  if (lot.cession) return lot.cession.marker === 'FENASOJA' ? 'Uso Fenasoja' : 'Cedido';
+  if (lot.cession) return lot.cession.marker === 'FENASOJA' ? 'Uso FENASOJA' : 'Cedido';
   if (lot.packageReconciliationPending) return PACKAGE_RECONCILIATION_LABEL;
   if (lot.packageRole && lot.availability === 'SALE_OPEN') return 'Venda em aberto';
   return PUBLIC_AVAILABILITY_LABEL[lot.availability];
