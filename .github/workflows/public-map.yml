@@ -6,6 +6,7 @@ on:
       - 'src/test/public*'
       - 'src/test/commercialMap*'
       - 'supabase/migrations/*public_map*'
+      - 'drizzle/migrations/*public_map*'
       - 'supabase/migrations/*public_park*'
       - 'scripts/public-park/**'
       - 'scripts/public-map-sold-companies-db-qa.mjs'
@@ -44,4 +45,5 @@ jobs:
         run: |
           npm install --prefix /tmp/public-park-db --no-package-lock --ignore-scripts @electric-sql/pglite@0.3.15
           PGLITE_MODULE=/tmp/public-park-db/node_modules/@electric-sql/pglite/dist/index.js node scripts/public-map-sold-companies-db-qa.mjs
+          PGLITE_MODULE=/tmp/public-park-db/node_modules/@electric-sql/pglite/dist/index.js node scripts/public-park/directory-db.mjs
       - run: npm run typecheck
