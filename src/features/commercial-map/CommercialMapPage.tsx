@@ -1060,7 +1060,7 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
               aria-hidden={!show3D}
               data-canvas-lifecycle="persistent"
             >
-              <Suspense fallback={<CommercialMapBootLoader force active={show3D && !suspended} onOpenList={() => setWorkspaceMode('list')} />}>
+              <Suspense fallback={<CommercialMapBootLoader force active={show3D && !suspended} />}>
               <Profiler id="CommercialMapCanvas" onRender={recordCommercialMapProfiler}>
                 <CommercialMapCanvas
                   replay={replay}

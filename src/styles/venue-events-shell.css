@@ -230,8 +230,7 @@
   color: oklch(var(--brand-soft-white));
 }
 
-.venue-module-shell__spinner,
-.venue-route-state__spinner {
+.venue-module-shell__spinner {
   animation: venue-spin 800ms linear infinite;
 }
 
@@ -332,12 +331,6 @@
   color: oklch(var(--destructive));
 }
 
-.venue-route-state__icon--loading {
-  border-color: oklch(var(--primary) / 0.22);
-  background: oklch(var(--primary) / 0.09);
-  color: oklch(var(--primary));
-}
-
 .venue-route-state__icon--permission {
   border-color: oklch(var(--warning) / 0.34);
   background: oklch(var(--warning) / 0.14);
@@ -373,21 +366,6 @@
   color: oklch(var(--muted-foreground));
   font-size: 0.875rem;
   line-height: 1.65;
-}
-
-.venue-route-state__loading-label {
-  margin-top: 1.25rem;
-  color: oklch(var(--foreground));
-  font-size: 0.9rem;
-  font-weight: 800;
-  line-height: 1.4;
-}
-
-.venue-route-state__loading-detail {
-  margin-top: 0.25rem;
-  color: oklch(var(--muted-foreground));
-  font-size: 0.75rem;
-  line-height: 1.5;
 }
 
 .venue-route-state__actions {
@@ -454,8 +432,7 @@
     transition: none;
   }
 
-  .venue-module-shell__spinner,
-  .venue-route-state__spinner {
+  .venue-module-shell__spinner {
     animation-duration: 1.6s;
   }
 }
@@ -469,8 +446,7 @@
     border-color: currentColor;
   }
 
-  .venue-route-state__description,
-  .venue-route-state__loading-detail {
+  .venue-route-state__description {
     color: oklch(var(--foreground));
   }
 }

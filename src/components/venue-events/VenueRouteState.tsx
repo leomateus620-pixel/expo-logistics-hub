@@ -1,12 +1,12 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import {
   AlertTriangle,
-  Loader2,
   RefreshCw,
   ShieldX,
   UtensilsCrossed,
 } from "lucide-react";
-import { Link } from "@/lib/app-router";
+import { VenueLoadingScene } from "./VenueLoadingScene";
+import { Link, useParams } from "@/lib/app-router";
 import { FenasojaBrand } from "@/components/brand/FenasojaBrand";
 import { Button } from "@/components/ui/button";
 import "@/styles/venue-events-shell.css";
@@ -85,19 +85,10 @@ interface VenueRouteLoadingProps {
 }
 
 export function VenueRouteLoading({
-  label = "Carregando Agenda Restaurante e Arena…",
+  label = "Abrindo a Agenda Restaurante e Arena…",
 }: VenueRouteLoadingProps) {
-  return (
-    <VenueRouteStateFrame role="status" ariaLive="polite" isBusy>
-      <span className="venue-route-state__icon venue-route-state__icon--loading">
-        <Loader2 className="venue-route-state__spinner" aria-hidden="true" />
-      </span>
-      <p className="venue-route-state__loading-label">{label}</p>
-      <p className="venue-route-state__loading-detail">
-        Preparando agenda, permissões e recursos operacionais.
-      </p>
-    </VenueRouteStateFrame>
-  );
+  const { venueSlug } = useParams();
+  return <VenueLoadingScene label={label} venueSlug={venueSlug} />;
 }
 
 interface VenuePermissionDeniedProps {
@@ -130,16 +121,14 @@ export function VenuePermissionDenied({
 
 interface VenueRouteStateFrameProps {
   children: ReactNode;
-  role?: "alert" | "status";
-  ariaLive?: "assertive" | "polite";
-  isBusy?: boolean;
+  role?: "alert";
+  ariaLive?: "assertive";
 }
 
 function VenueRouteStateFrame({
   children,
   role,
   ariaLive,
-  isBusy = false,
 }: VenueRouteStateFrameProps) {
   return (
     <main className="venue-route-state-page">
@@ -147,7 +136,6 @@ function VenueRouteStateFrame({
         className="venue-route-state"
         role={role}
         aria-live={ariaLive}
-        aria-busy={isBusy || undefined}
       >
         <div className="venue-route-state__brand-row">
           <FenasojaBrand

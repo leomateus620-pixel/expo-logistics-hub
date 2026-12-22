@@ -60,7 +60,7 @@ export function CommercialMapRendererStatus({ active = true, onOpenList }: { act
   // A degraded renderer must pass the same boot barrier as the normal path.
   // Keep recovery actions reachable while the initial cover is still present.
   if (!boot.commercialMapReady && presentedVisit.current !== boot.startedAt) return <CommercialMapBootLoader active={active}
-    onOpenList={onOpenList} error={status === 'failed' ? RENDER_STATUS_MESSAGES.failed : undefined}
+    error={status === 'failed' ? RENDER_STATUS_MESSAGES.failed : undefined}
     onRetry={() => {
       if (readCommercialMapRenderHealth(currentMapCanvas())?.status === 'failed') retry();
       else window.location.reload();

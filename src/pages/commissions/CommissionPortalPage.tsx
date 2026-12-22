@@ -423,7 +423,7 @@ export default function CommissionPortalPage() {
       </section>
     </main>;
   }
-  if (accessLoading) return <AuthStatus message="Verificando seus acessos…" />;
+  if (accessLoading) return <AuthStatus scene="portal" settled message="Verificando seus acessos…" />;
 
   const visibleEntries = portalPrimaryEntries.filter((entry) => entry.id === 'comissoes'
     ? filteredGroups.length > 0 : getEntryAccess(entry.id).state === 'allowed');

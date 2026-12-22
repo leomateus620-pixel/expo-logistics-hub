@@ -1,3 +1,4 @@
+import { AgendaContentLoading } from './AgendaContentLoading';
 import { useCallback, useEffect, useMemo, type CSSProperties } from 'react';
 import {
   BadgeCheck,
@@ -527,10 +528,5 @@ function TimelineEventRow({
 }
 
 export function CronogramaTimelineSkeleton() {
-  return (
-    <div className="space-y-3" aria-label="Carregando linha do tempo" aria-busy="true">
-      <div className="h-16 animate-pulse rounded-xl border border-border/50 bg-white/70" />
-      {[0, 1, 2].map((item) => <div key={item} className="h-24 animate-pulse rounded-xl border border-border/50 bg-white/60" />)}
-    </div>
-  );
+  return <AgendaContentLoading view="timeline" label="Carregando os eventos…" />;
 }

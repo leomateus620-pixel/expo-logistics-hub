@@ -2,7 +2,7 @@ import { isLoginResume } from '@/features/portal-auth/loginReturn';
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from '@/lib/app-router';
 import { useCapabilities } from '@/hooks/useCapabilities';
-import { Loader2 } from 'lucide-react';
+import { AuthStatus } from '@/features/portal-auth/AuthStatus';
 
 interface Props {
   capability: string;
@@ -15,14 +15,7 @@ export default function CapabilityGuard({ capability, children, fallbackRoute, f
   const { hasCapability, hasFullAccess, isLoading, loadError, retry } = useCapabilities();
   const location = useLocation();
 
-  // While loading, never decide — show spinner. Prevents wrongful redirects/leaks.
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
-      </div>
-    );
-  }
+  if (isLoading) return <AuthStatus settled message="Verificando seus acessos…" />;
 
   if (loadError && !hasCapability(capability)) {
     return (
