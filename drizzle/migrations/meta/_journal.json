@@ -414,6 +414,13 @@
       "when": 1797725721461,
       "tag": "0058_exporural_retifica_s25_s28",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1797968668622,
+      "tag": "0059_public_map_directory",
+      "breakpoints": true
     }
   ]
 }
