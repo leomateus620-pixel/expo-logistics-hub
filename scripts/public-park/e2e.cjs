@@ -170,7 +170,7 @@ async function resources(page) {
       assert.equal(await p.locator('header').count(), 1);
       const legend = p.locator('.park-legend');
       if (mobile) await p.getByRole('button', { name: 'Legenda' }).click();
-      for (const label of ['Disponível', 'Vendido', 'Bloqueado', 'Cedido a empresa ou instituição', 'Uso Fenasoja'])
+      for (const label of ['Disponível', 'Vendido', 'Bloqueado', 'Cedido a empresa ou instituição', 'Uso FENASOJA'])
         assert(await legend.getByText(label, { exact: true }).isVisible());
       if (mobile) await p.getByRole('button', { name: 'Legenda' }).click();
       assert.equal(await p.locator('[data-park-entrance="pavilhao-7"]').count(), 0);

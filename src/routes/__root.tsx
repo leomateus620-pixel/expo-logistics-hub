@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
+import { Suspense, lazy, useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import {
   ClientOnly,
@@ -16,14 +16,17 @@ import { hasPushWorker } from "@/lib/pushWorker";
 import {
   isPublicAreaPath,
   isPublicMapHost,
+  isPublicMapRoot,
   isPublicParkPath,
   resolveCanonicalRedirect,
 } from "@/features/commercial-map/public/publicMapHost";
 import { InvalidLink, PublicMapProviders } from "@/features/commercial-map/public/PublicMapApp";
-import { AppProviders } from "./-app-routes";
+// "/" also matches the internal index. Keep its dependencies out of the public host.
+const AppProviders = lazy(() => import("./-app-routes").then((app) => ({ default: app.AppProviders })));
+const PublicMapDirectory = lazy(() => import("@/features/commercial-map/public/PublicMapDirectory"));
 
-const SYSTEM_TITLE = "Fenasoja 2028 | Gestão Operacional";
-const SYSTEM_DESCRIPTION = "Sistema integrado de gestão operacional da Fenasoja 2028.";
+const SYSTEM_TITLE = "FENASOJA 2028 | Gestão Operacional";
+const SYSTEM_DESCRIPTION = "Sistema integrado de gestão operacional da FENASOJA 2028.";
 const BACKEND_ORIGIN = "https://btfaumhroqtqzxomqorx.supabase.co";
 const PARK_FRAME_PATH = "/comissoes/gastronomia/maquete-3d";
 
@@ -48,7 +51,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "color-scheme", content: "light dark" },
       { title: SYSTEM_TITLE },
       { name: "description", content: SYSTEM_DESCRIPTION },
-      { name: "author", content: "Fenasoja" },
+      { name: "author", content: "FENASOJA" },
       { property: "og:type", content: "website" },
       { property: "og:title", content: SYSTEM_TITLE },
       { property: "og:description", content: SYSTEM_DESCRIPTION },
@@ -119,7 +122,7 @@ function RootShell({ children }: { children: ReactNode }) {
             }}
           >
             <div>
-              <h1 style={{ color: "#F9C121" }}>Fenasoja 2028</h1>
+              <h1 style={{ color: "#F9C121" }}>FENASOJA 2028</h1>
               <p>Habilite o JavaScript para acessar o sistema.</p>
             </div>
           </div>
@@ -244,6 +247,7 @@ function ParkFrame() {
 
 function PublicMapOutlet() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  if (isPublicMapRoot(window.location.hostname, pathname)) return <PublicMapDirectory />;
   const known = isPublicParkPath(pathname) || isPublicAreaPath(pathname) || /^\/q\/[^/]+\/?$/.test(pathname);
   return known ? <Outlet /> : <InvalidLink />;
 }
@@ -255,7 +259,7 @@ function PublicMapOutlet() {
 function RootComponent() {
   return (
     <ClientOnly fallback={null}>
-      <BrowserApplication />
+      <Suspense fallback={null}><BrowserApplication /></Suspense>
     </ClientOnly>
   );
 }

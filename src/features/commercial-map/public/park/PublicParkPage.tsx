@@ -36,6 +36,7 @@ import { probeCommercialMapWebGL2 } from '../../hooks/useWebGLAvailability';
 import { getPublicArea } from '../publicAreaRegistry';
 import { PUBLIC_PARK_PATH } from '../publicMapHost';
 import { PUBLIC_MAP_REVISION_POLL_MS } from '../publicRevisionInterval';
+import { PublicDirectoryLink } from '../PublicDirectoryLink';
 import { PublicLotList } from '../PublicLotList';
 import { PublicLotDetails } from '../PublicLotDetails';
 import { getPublicSoldCompanies } from '../publicSoldCompanies';
@@ -461,10 +462,11 @@ export default function PublicParkPage() {
     <main className="public-map-shell park-shell">
       <header ref={header} className="park-header">
         <div className="park-brand">
-          <img src={brand} alt="Fenasoja" />
+          <PublicDirectoryLink />
+          <img src={brand} alt="FENASOJA" />
           <div>
-            <span className="park-eyebrow">Fenasoja 2028</span>
-            <h1>Parque Fenasoja em 3D</h1>
+            <span className="park-eyebrow">FENASOJA 2028</span>
+            <h1>Parque FENASOJA em 3D</h1>
           </div>
         </div>
         <button
@@ -536,7 +538,7 @@ export default function PublicParkPage() {
           <span><Check aria-hidden="true" />Vendido</span>
           <span className="park-legend-blocked"><Minus aria-hidden="true" />Bloqueado</span>
           <span className="park-legend-cession"><Ban aria-hidden="true" />Cedido a empresa ou instituição</span>
-          <span><img src={fairSymbol} alt="" />Uso Fenasoja</span>
+          <span><img src={fairSymbol} alt="" />Uso FENASOJA</span>
           {pavilions.length > 0 && <span><i className="park-legend-number" aria-hidden="true">{pavilions[0].split('-').at(-1)}</i>Pavilhões numerados</span>}
         </div>
       </header>

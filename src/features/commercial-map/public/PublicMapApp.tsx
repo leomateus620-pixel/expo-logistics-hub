@@ -15,7 +15,7 @@ export function InvalidLink() {
     <main className="flex min-h-[100dvh] items-center justify-center bg-background p-6 text-center text-foreground">
       <div className="max-w-sm space-y-2">
         <h1 className="text-xl font-bold tracking-tight">Link de mapa inválido ou ausente</h1>
-        <p className="text-sm text-muted-foreground">Solicite à organização da Fenasoja o link da área ou pavilhão desejado.</p>
+        <p className="text-sm text-muted-foreground">Solicite à organização da FENASOJA o link da área ou pavilhão desejado.</p>
       </div>
     </main>
   );

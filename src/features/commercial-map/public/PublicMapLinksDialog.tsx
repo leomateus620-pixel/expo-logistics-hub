@@ -1,11 +1,12 @@
 import { lazy, Suspense, useState } from 'react';
-import { ArrowUpRight, CarFront, Copy, Factory, Globe2, MapPin, MapPinned, QrCode, ChevronDown, Sprout, Warehouse } from 'lucide-react';
+import { ArrowUpRight, Copy, Globe2, MapPinned, QrCode, ChevronDown } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { toast } from '@/hooks/use-toast';
 import { getPublicArea, publicAreaUrl } from './publicAreaRegistry';
 import type { PublicMapLinkOverview } from './publicMapAdminService';
+import { publicAreaIcon } from './publicAreaIcon';
 import { usePublicMapLinks } from './usePublicMapLinks';
 import { getParkPublicationStatus } from './park/parkData';
 import { PUBLIC_PARK_URL } from './publicMapHost';
@@ -13,12 +14,6 @@ import { PUBLIC_MAP_REVISION_POLL_MS } from './publicRevisionInterval';
 import './public-map-links.css';
 
 const ParkQrPanel = lazy(() => import('./ParkQrPanel'));
-
-const sectorIcons: Record<string, { Icon: typeof Warehouse; tone: string } | undefined> = {
-  exporural: { Icon: Sprout, tone: 'field' },
-  'espaco-automovel': { Icon: CarFront, tone: 'auto' },
-  'industria-comercio-servicos-externo': { Icon: Factory, tone: 'industry' },
-};
 
 function CopyLinkButton({ url, label }: { url: string; label: string }) {
   const copy = async () => {
@@ -34,8 +29,7 @@ function CopyLinkButton({ url, label }: { url: string; label: string }) {
 
 function LinkTile({ link, url }: { link: PublicMapLinkOverview; url: string }) {
   const pavilion = link.scopeKind === 'PAVILION';
-  const { Icon, tone } = pavilion ? { Icon: Warehouse, tone: 'pavilion' }
-    : sectorIcons[link.slug] ?? { Icon: MapPin, tone: 'field' };
+  const { Icon, tone } = publicAreaIcon(link.slug, pavilion);
   const label = pavilion ? getPublicArea(link.slug)?.shortName ?? link.displayName : link.displayName;
 
   return (

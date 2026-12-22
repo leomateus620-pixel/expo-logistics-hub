@@ -1,12 +1,15 @@
 import { isPublicAreaSlug } from "./publicAreaRegistry";
 
+export function isPublicAreaToken(value: unknown): value is string {
+  return typeof value === "string" && /^[a-zA-Z0-9_+-]{24,128}$/.test(value);
+}
+
 /** Só o resultado da autorização vai para o loader, sem inventário, sessão ou dados de venda. */
 export async function canPreviewPublicArea(
   slug: string,
   token: string,
 ): Promise<boolean> {
-  if (!isPublicAreaSlug(slug) || !/^[a-zA-Z0-9_+-]{24,128}$/.test(token))
-    return false;
+  if (!isPublicAreaSlug(slug) || !isPublicAreaToken(token)) return false;
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 3000);
