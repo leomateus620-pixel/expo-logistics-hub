@@ -6,14 +6,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useCurrentOrg } from '@/hooks/useCurrentOrg';
 import AuthGuard from './AuthGuard';
 import { isLoginResume } from '@/features/portal-auth/loginReturn';
-
-function OrgLoading() {
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-    </div>
-  );
-}
+import { AuthStatus } from '@/features/portal-auth/AuthStatus';
 
 export default function OrgGuard({ children }: { children: ReactNode }) {
   const { user, loading: authLoading, signOut } = useAuth();
@@ -23,7 +16,7 @@ export default function OrgGuard({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
 
   if (authLoading || isLoading) {
-    return <OrgLoading />;
+    return authLoading ? <AuthStatus /> : <AuthStatus settled message="Verificando seus acessos…" />;
   }
 
   if (!user) {

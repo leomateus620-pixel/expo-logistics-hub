@@ -1,0 +1,128 @@
+.loading-scene:is([data-wait="portal"], [data-wait="session"]) {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-bottom: max(1.5rem, 20dvh);
+  background: #031834;
+}
+.loading-scene:is([data-wait="portal"], [data-wait="session"]) .loading-scene__art {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  margin: 0;
+}
+.portal-horizon {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #03163170, transparent 38%, transparent 75%, #07183836),
+    radial-gradient(ellipse 58% 29% at 63.4% 68.5%, #fff3a2 2%, #ffb347 18%, #da7933 32%, #91594a 47%, transparent 78%),
+    linear-gradient(#010b20 0%, #031834 26%, #0d315b 55%, #9e7960 68%);
+}
+.portal-horizon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #021327 0%, #001a30aa 7%, transparent 27%);
+}
+.portal-horizon__sun {
+  position: absolute;
+  top: 68.8%;
+  left: 63.4%;
+  width: clamp(44px, 8.5vmin, 100px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(#fffff3, #fff6a4);
+  box-shadow: 0 0 46px 18px #ffcf55ad;
+}
+.loading-scene__art .portal-horizon svg {
+  position: absolute;
+  bottom: 0;
+  height: 49%;
+  width: 100%;
+}
+.loading-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .24em;
+  font-size: clamp(2.1rem, 6.1cqi, 5.75rem);
+  letter-spacing: -.043em;
+  font-weight: 900;
+  line-height: 1;
+  color: #f9fafb;
+  vertical-align: middle;
+}
+.loading-brand svg { width: 1.38em; height: 1.38em; flex: none; }
+.loading-brand b {
+  font-size: .6em;
+  line-height: 1.2;
+  padding-left: .48em;
+  border-left: 1px solid #ffd37780;
+  font-weight: 600;
+  color: #ffda89;
+  letter-spacing: -.035em;
+}
+.loading-scene:is([data-wait="portal"], [data-wait="session"]) .loading-scene__message {
+  margin-top: clamp(.75rem, 2dvh, 1.5rem);
+  color: #fff;
+  text-shadow: 0 1px 4px #03183488;
+  font-weight: 400;
+  letter-spacing: .015em;
+  font-size: clamp(1rem, 1.4cqi, 1.25rem);
+}
+.loading-scene[data-wait="module"] { min-height: 40vh; background: #031834; }
+.loading-scene[data-wait="module"] .loading-scene__art { display: none; }
+.loading-scene[data-wait="module"] .loading-brand { font-size: min(1.625rem, 10cqi); }
+@container loading (width < 610px) {
+  .loading-scene .loading-brand { flex-wrap: wrap; justify-content: center; font-size: min(10cqi, 3rem); }
+  .loading-scene .loading-brand svg { width: 100%; height: 2.2em; margin-bottom: .28em; }
+  .portal-horizon { width: 170%; left: -44.38%; }
+}
+@media (max-height: 480px) {
+  .loading-brand { font-size: min(5.6cqi, 12dvh); }
+  .loading-scene .loading-brand svg { width: 1.28em; height: 1.28em; margin: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .loading-scene:not([data-settled]) .portal-horizon__trail {
+    stroke-dasharray: 1;
+    animation: loading-trace .55s var(--wait-ease) both;
+  }
+  .portal-horizon__dawn { animation: loading-light 4.2s ease-in-out infinite alternate; }
+}
+
+.portal-signal {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  max-width: 100%;
+  gap: .64em;
+  font-weight: 550;
+}
+.portal-signal__gate { width: 2.3em; flex: none; color: #ffe6a3; }
+.portal-signal__left, .portal-signal__right { transform: scaleX(.31); }
+.portal-signal__left { transform-origin: 4px center; }
+.portal-signal__right { transform-origin: 48px center; }
+.portal-signal__ray {
+  position: absolute;
+  left: 1.15em;
+  top: calc(50% + .62em);
+  width: calc(100% - 1.15em);
+  height: .68em;
+  transform-origin: left;
+}
+@container loading (width < 610px) {
+  .portal-horizon__harvester { transform: translate(1087px, 155px) scaleY(.57); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .loading-scene:not([data-settled]) :is(.portal-signal__left, .portal-signal__right) {
+    animation: portal-open .49s var(--wait-ease);
+  }
+  .loading-scene:not([data-settled]) .portal-signal__sun { animation: portal-sun .42s var(--wait-ease); }
+  .loading-scene:not([data-settled]) .portal-signal__ray { animation: portal-ray .42s .13s var(--wait-ease) backwards; }
+  .portal-signal__sun { animation: loading-light 2.8s ease-in-out infinite alternate; }
+}
+@keyframes portal-open { from { transform: scaleX(.94); } }
+@keyframes portal-sun { from { transform: translateY(3px); opacity: .6; } }
+@keyframes portal-ray { from { transform: scaleX(.13); opacity: .45; } }

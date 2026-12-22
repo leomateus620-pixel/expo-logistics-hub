@@ -2,6 +2,7 @@
 import "@/styles/cronograma-operational-overrides.css";
 import "@/styles/cronograma-mobile.css";
 import "@/styles/cronograma-mobile-overlays.css";
+import "@/components/loading/loading.css";
 import { InstitutionalPeopleProvider } from '@/features/volunteers/InstitutionalPeopleProvider';
 import { useMapDocument, useRetainedMap } from '@/features/commercial-map/hooks/useMapPresence';
 import { Fragment, lazy, Suspense, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
@@ -159,13 +160,15 @@ const FullAccessRoute = ({ children }: { children: ReactNode }) => (
   <CapabilityGuard capability="full_access">{children}</CapabilityGuard>
 );
 
-const RouteFallback = () => /mapa-comercial|commercial-map/.test(window.location.pathname)
-  && !/origem-expositores/.test(window.location.pathname)
-  ? <CommercialMapBootLoader force /> : (
-  <div className="min-h-[40vh] flex items-center justify-center">
-    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-  </div>
-);
+function RouteFallback() {
+  const path = window.location.pathname;
+  if (/mapa-comercial|commercial-map/.test(path) && !/origem-expositores/.test(path)) {
+    return <CommercialMapBootLoader force />;
+  }
+  return /^\/portal\/?$/.test(path)
+    ? <AuthStatus scene="portal" message="Abrindo o portal…" />
+    : <AuthStatus scene="module" settled message="Carregando…" />;
+}
 
 export function Suspended({ children }: { children: ReactNode }) {
   return <Suspense fallback={<RouteFallback />}>{children}</Suspense>;

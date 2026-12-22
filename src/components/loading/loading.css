@@ -1,0 +1,5 @@
+/* Keep the fallback styles in the existing routing bundle. */
+@import './loading-scene.css';
+@import '../../features/portal-auth/portal-horizon.css';
+@import '../cronograma-eventos/agenda-loading.css';
+@import '../venue-events/venue-loading.css';

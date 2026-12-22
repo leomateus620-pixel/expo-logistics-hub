@@ -27,10 +27,17 @@ const SYSTEM_DESCRIPTION = "Sistema integrado de gestão operacional da Fenasoja
 const BACKEND_ORIGIN = "https://btfaumhroqtqzxomqorx.supabase.co";
 const PARK_FRAME_PATH = "/comissoes/gastronomia/maquete-3d";
 
-const bootFallbackCss =
-  "@keyframes fenasoja-spin{to{transform:rotate(360deg)}}" +
-  "@media(prefers-reduced-motion:reduce){#boot-fallback [role=status]{animation:none;border-top-color:#F9C121}}" +
-  "html[data-app-ready] #boot-fallback{display:none!important}";
+const bootFallbackCss = `
+  html[data-app-ready] #boot-fallback{display:none!important}
+  #boot-fallback [role=status]{text-align:center;color:#f9fafb;font-size:16px;line-height:1.5}
+  #boot-fallback strong{display:block;font-size:clamp(26px,7vw,38px);letter-spacing:-.04em;margin:12px auto 5px}
+  #boot-fallback b{font-weight:400;color:#fad954}
+  #boot-fallback i{display:block;position:relative;width:64px;height:64px;margin:auto;overflow:hidden;border-radius:50%;
+    background:radial-gradient(circle at 50% 48%,#ffed4a 33%,transparent 34%),linear-gradient(#28c4f4 27%,#f9a710 28% 56%,#089d55 57%)}
+  #boot-fallback i:before,#boot-fallback i:after{content:"";position:absolute;left:-20%;top:20%;width:140%;height:73%;
+    border-radius:50%;border-top:4px solid #031834;transform:rotate(-7deg)}
+  #boot-fallback i:after{top:46%;background:repeating-radial-gradient(ellipse at 100% 100%,#089d55 3px 11px,#031834 12px 14px);transform:none}
+`;
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
@@ -89,18 +96,11 @@ function RootShell({ children }: { children: ReactNode }) {
             fontFamily: "Inter,system-ui,-apple-system,sans-serif",
           }}
         >
-          <div
-            role="status"
-            aria-label="Carregando Fenasoja 2028"
-            style={{
-              width: 36,
-              height: 36,
-              border: "3px solid rgba(249,193,33,0.24)",
-              borderTopColor: "#F9C121",
-              borderRadius: "50%",
-              animation: "fenasoja-spin 0.8s linear infinite",
-            }}
-          />
+          <div role="status" aria-label="Carregando FENASOJA 2028">
+            <i aria-hidden="true" />
+            <strong>FENASOJA <b>2028</b></strong>
+            Carregando…
+          </div>
           <style dangerouslySetInnerHTML={{ __html: bootFallbackCss }} />
         </div>
         <noscript>

@@ -1,0 +1,39 @@
+.loading-scene:is([data-wait="venue"], [data-wait="program"]) {
+  background:
+    radial-gradient(ellipse at 50% 38%, #204878, transparent 57%),
+    linear-gradient(158deg, #0a2347, #031834 64%, #061534);
+}
+.loading-scene:is([data-wait="venue"], [data-wait="program"]) .loading-scene__art {
+  width: min(100%, 32rem, 76dvh);
+}
+.loading-scene:is([data-wait="venue"], [data-wait="program"]) .loading-scene__title {
+  font-size: clamp(1.625rem, 5.35cqi, 2.375rem);
+}
+.venue-module-shell__content .loading-scene__message { min-height: 1.5em; }
+.venue-elevation__table, .venue-elevation__arch { opacity: .78; }
+[data-venue="restaurante"] .venue-elevation__table,
+[data-venue="arena"] .venue-elevation__arch { opacity: 1; stroke-width: 4; }
+[data-venue="restaurante"] .venue-elevation__arch,
+[data-venue="arena"] .venue-elevation__table { opacity: .34; }
+@container loading (width < 465px) {
+  .venue-module-shell__content .loading-scene__detail { min-height: 3em; }
+  .venue-module-shell__content .loading-scene__message { min-height: 3em; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-wait="venue"] .venue-elevation__arch {
+    stroke-dasharray: 1;
+    animation: loading-trace .42s var(--wait-ease) both;
+  }
+  [data-wait="venue"] .venue-elevation__door { animation: venue-arrival .36s .12s ease-out backwards; }
+}
+@keyframes venue-arrival { from { opacity: .38; } }
+@media (max-height: 480px) {
+  .loading-scene:is([data-wait="venue"], [data-wait="program"]) .loading-scene__art { width: min(100%, 51dvh); }
+}
+
+/* Reserve the height of the search row before the header action mounts. */
+@media (max-width: 900px) {
+  .venue-module-shell:has(.venue-module-shell__content > .loading-scene) .venue-module-shell__bar-inner {
+    grid-template-rows: auto minmax(2.75rem, auto);
+  }
+}

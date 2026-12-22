@@ -57,7 +57,7 @@ describe('Cronograma route recovery contract', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole('status')).toHaveTextContent('Carregando…');
+    expect(screen.getByRole('status')).toHaveTextContent('Abrindo a Agenda FENASOJA…');
 
     rerender(
       <MemoryRouter>

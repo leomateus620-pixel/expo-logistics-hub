@@ -1,3 +1,4 @@
+import { VenueLoadingScene } from "./VenueLoadingScene";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "@/lib/app-router";
 import {
@@ -535,11 +536,7 @@ export function VenueWorkspace() {
 
   if (operations.isLoading) {
     return (
-      <div className="venue-workspace-state">
-        <Loader2 className="animate-spin" />
-        <strong>Carregando agenda e regras operacionais…</strong>
-        <span>Consultando dados reais e permissões da organização.</span>
-      </div>
+      <VenueLoadingScene querying venueSlug={params.venueSlug} label="Carregando a programação…" />
     );
   }
 

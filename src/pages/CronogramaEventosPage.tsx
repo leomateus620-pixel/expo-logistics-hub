@@ -1,3 +1,4 @@
+import { AgendaContentLoading } from '@/components/cronograma-eventos/AgendaContentLoading';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, CalendarDays, History, Loader2, RefreshCw } from 'lucide-react';
 import { useNavigate, useSearchParams } from '@/lib/app-router';
@@ -1012,7 +1013,9 @@ export default function CronogramaEventosPage() {
       )}
 
       {cronograma.isLoading && persistedEvents.length === 0 ? (
-        <CronogramaTimelineSkeleton />
+        activeView === 'timeline' ? <CronogramaTimelineSkeleton /> : (
+          <AgendaContentLoading view={activeView} label="Carregando os eventos…" />
+        )
       ) : (
         <ViewContentTransition
           view={activeView}
@@ -1179,19 +1182,15 @@ export default function CronogramaEventosPage() {
             />
           </Suspense>
         ) : (
-          <div className="flex min-h-[60vh] items-center justify-center" role="status">
-            {cronograma.isLoading ? (
-              <span className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Preparando workspace…
-              </span>
-            ) : (
+          cronograma.isLoading ? <AgendaContentLoading view="workspace" label="Preparando workspace…" /> : (
+            <div className="flex min-h-[60vh] items-center justify-center" role="status">
               <div className="max-w-md rounded-2xl border border-border/50 bg-white p-6 text-center shadow-sm">
                 <h1 className="text-lg font-black">Evento não encontrado</h1>
                 <p className="mt-2 text-sm text-muted-foreground">O registro pode ter sido atualizado ou removido por outra pessoa.</p>
                 <Button type="button" variant="outline" onClick={closeWorkspace} className="mt-4 rounded-xl">Voltar ao cronograma</Button>
               </div>
-            )}
-          </div>
+            </div>
+          )
         )
       ) : (
       <>
@@ -1350,29 +1349,9 @@ export default function CronogramaEventosPage() {
 }
 
 function WorkspaceLoadingState() {
-  return (
-    <div className="flex min-h-[60vh] items-center justify-center px-4" role="status">
-      <div className="glass-panel flex items-center gap-3 rounded-2xl px-5 py-4 text-sm font-semibold text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin text-primary" aria-hidden="true" />
-        Preparando conexões do evento…
-      </div>
-    </div>
-  );
+  return <AgendaContentLoading view="workspace" label="Preparando conexões do evento…" />;
 }
 
 function DashboardLoadingState() {
-  return (
-    <div className="grid gap-3" role="status" aria-label="Preparando Dashboard executivo">
-      <div className="h-44 animate-pulse rounded-2xl border border-border/50 bg-white/65 motion-reduce:animate-none" />
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-        {Array.from({ length: 5 }, (_, index) => (
-          <div
-            key={index}
-            className="h-28 animate-pulse rounded-xl border border-border/50 bg-white/65 motion-reduce:animate-none"
-          />
-        ))}
-      </div>
-      <span className="sr-only">Preparando indicadores, gráficos e análises do cronograma.</span>
-    </div>
-  );
+  return <AgendaContentLoading view="overview" label="Preparando indicadores, gráficos e análises do cronograma." />;
 }

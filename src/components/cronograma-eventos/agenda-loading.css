@@ -1,0 +1,97 @@
+.loading-scene[data-wait="agenda"] {
+  background: radial-gradient(ellipse at 50% 48%, #fff, #f3f6fc 63%, #e9eff9);
+  color: #142951;
+}
+.loading-scene[data-wait="agenda"] .agenda-wordmark {
+  --wordmark-lead: #142951;
+  --wordmark-accent-start: #121d85;
+  --wordmark-accent-end: #23519d;
+}
+.loading-scene[data-wait="agenda"] .agenda-wordmark__lead { text-shadow: none; }
+.loading-scene[data-wait="agenda"] .loading-scene__message { color: #405779; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-wait="agenda"] .agenda-calendar-art__rings { animation: agenda-ring .28s var(--wait-ease); }
+  [data-wait="agenda"] .agenda-calendar-art__day { animation: agenda-ink .22s 60ms ease-out backwards; }
+  [data-wait="agenda"] .agenda-calendar-art__trace {
+    stroke-dasharray: 1;
+    animation: loading-trace .32s .12s var(--wait-ease) both;
+  }
+  [data-wait="agenda"] .agenda-calendar-art__entries path { animation: agenda-ink .2s .27s ease-out backwards; }
+  [data-wait="agenda"] .agenda-calendar-art__entries path:nth-child(2) { animation-delay: .22s; }
+  [data-wait="agenda"] .agenda-calendar-art__entries path:nth-child(3) { animation-delay: .17s; }
+}
+@keyframes agenda-ring { from { transform: translateY(-4px); } }
+@keyframes agenda-ink { from { opacity: .62; } }
+
+.agenda-loading {
+  display: grid;
+  align-content: start;
+  gap: 1.5rem;
+  container: agenda-loading / inline-size;
+  color: #354e74;
+}
+.agenda-loading__caption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  padding: 1rem 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.agenda-loading__caption svg { width: min(34%, 9rem); }
+.agenda-loading__shape {
+  display: grid;
+  gap: 1rem;
+  color: #dae3f0;
+}
+.agenda-loading__shape i {
+  display: block;
+  border-radius: .6rem;
+  background: currentColor;
+}
+.agenda-loading__item {
+  display: grid;
+  grid-template-columns: clamp(3rem, 10cqi, 6rem) 1px 1fr;
+  gap: 1.5rem;
+  align-items: center;
+  min-height: 5rem;
+}
+.agenda-loading__item i:first-child { height: 2.75rem; }
+.agenda-loading__item i:nth-child(2) { position: relative; height: calc(100% + 1rem); background: #bdcee0; }
+.agenda-loading__item i:nth-child(2)::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: .68rem;
+  height: .68rem;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #93abca;
+}
+.agenda-loading__item:first-child i:nth-child(2)::after { background: #edb326; }
+.agenda-loading__item i:last-child {
+  height: 4.75rem;
+  background:
+    linear-gradient(currentColor 0 0) 1rem 1.25rem / 60% .75rem no-repeat,
+    linear-gradient(currentColor 0 0) 1rem 2.65rem / 32% .5rem no-repeat, #ffffffa8;
+}
+.agenda-loading__shape[data-shape="calendar"] { grid-template-columns: repeat(7, 1fr); gap: .4rem; }
+.agenda-loading__shape[data-shape="calendar"] i { height: clamp(3rem, 7cqi, 6rem); background: #e3eaf4; }
+.agenda-loading__shape[data-shape="overview"] { grid-template-columns: repeat(5, 1fr); }
+.agenda-loading__shape[data-shape="overview"] i { height: 6rem; }
+.agenda-loading__shape[data-shape="overview"] i:first-child {
+  grid-column: 1 / -1;
+  height: 10rem;
+  background: linear-gradient(110deg, #cfdaeb, #e8edf4);
+}
+.agenda-loading__shape[data-shape="workspace"] { grid-template-columns: 1fr 2fr; }
+.agenda-loading__shape[data-shape="workspace"] i { height: 14rem; }
+.agenda-loading[data-wait="workspace"] { width: min(90%, 70rem); margin: 2rem auto; }
+@container agenda-loading (width < 520px) {
+  .agenda-loading__caption { gap: .7rem; font-size: .9375rem; }
+  .agenda-loading__item { gap: 1rem; }
+  .agenda-loading__shape[data-shape="overview"] { grid-template-columns: repeat(2, 1fr); }
+  .agenda-loading__shape[data-shape="workspace"] { grid-template-columns: 1fr; }
+}
+.loading-scene[data-wait="agenda"] .agenda-wordmark__accent-text { text-transform: uppercase; letter-spacing: -.04em; }

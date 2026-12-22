@@ -29,7 +29,18 @@ export default function LoginPage({ technical = false }: { technical?: boolean }
     const state = location.state as { returnTo?: unknown } | null;
     const legacySlug = /^\/login\/admin\/?$/i.test(location.pathname) ? 'admin' : moduleSlug;
     const destination = recognizeLoginReturn(state?.returnTo ?? legacyLoginDestination(legacySlug)) ?? '/portal';
-    return <Navigate to={destination} replace state={destination === '/portal' ? null : { resumingLogin: true }} />;
+    // Navigate renders nothing while the destination chunk is pending.
+    const path = destination.split(/[?#]/, 1)[0];
+    const portal = path === '/portal';
+    const message = portal ? 'Abrindo o portal…'
+      : path.includes('/mapa-comercial') ? 'Abrindo o Mapa Comercial…'
+      : path.startsWith('/cronograma-eventos') ? 'Abrindo a Agenda FENASOJA…'
+      : path.startsWith('/eventos-restaurante-arena') ? 'Abrindo a Agenda Restaurante e Arena…'
+      : 'Abrindo o módulo…';
+    return <>
+      <Navigate to={destination} replace state={destination === '/portal' ? null : { resumingLogin: true }} />
+      <AuthStatus settled scene={portal ? 'portal' : 'session'} message={message} />
+    </>;
   }
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {

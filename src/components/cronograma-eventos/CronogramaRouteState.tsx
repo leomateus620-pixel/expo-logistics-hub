@@ -1,7 +1,10 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
-import { AlertTriangle, CalendarRange, Loader2, RefreshCw, ShieldX } from 'lucide-react';
+import { AlertTriangle, CalendarRange, RefreshCw, ShieldX } from 'lucide-react';
 import { Link } from '@/lib/app-router';
 import { FenasojaBrand } from '@/components/brand/FenasojaBrand';
+import { AgendaWordmark } from '@/components/brand/AgendaWordmark';
+import { LoadingScene } from '@/components/loading/LoadingScene';
+import { AgendaCalendarArt } from './AgendaCalendarArt';
 import { Button } from '@/components/ui/button';
 
 interface CronogramaRouteBoundaryProps {
@@ -67,14 +70,11 @@ export class CronogramaRouteBoundary extends Component<
   }
 }
 
-export function CronogramaRouteLoading({ label = 'Carregando…' }: { label?: string }) {
+export function CronogramaRouteLoading({ label = 'Abrindo a Agenda FENASOJA…' }: { label?: string }) {
   return (
-    <RouteStateFrame role="status" ariaLive="polite">
-      <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary shadow-[var(--elevation-1)]">
-        <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
-      </span>
-      <p className="mt-5 text-sm font-bold text-foreground">{label}</p>
-    </RouteStateFrame>
+    <LoadingScene scene="agenda" message={label} title={<AgendaWordmark variant="fenasoja" scale="display" />}>
+      <AgendaCalendarArt />
+    </LoadingScene>
   );
 }
 
@@ -95,21 +95,11 @@ export function CronogramaPermissionDenied() {
   );
 }
 
-function RouteStateFrame({
-  children,
-  role,
-  ariaLive,
-}: {
-  children: ReactNode;
-  role?: 'status';
-  ariaLive?: 'polite';
-}) {
+function RouteStateFrame({ children }: { children: ReactNode }) {
   return (
     <main className="command-grid-bg flex min-h-[100dvh] items-center justify-center bg-[oklch(var(--brand-navy-900))] p-4">
       <section
         className="cronograma-route-state animate-soft-rise w-full max-w-xl rounded-2xl p-6 text-center sm:p-8"
-        role={role}
-        aria-live={ariaLive}
       >
         <div className="mb-6 flex items-center justify-center gap-3 border-b border-border/70 pb-5 text-left">
           <FenasojaBrand compact subtitle="Agenda Fenasoja" tone="light" />
