@@ -1,13 +1,14 @@
+import { useParkStore } from "../state/useCommercialMapStore";
 import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import type { OrbitControls } from "three-stdlib";
-import { useCommercialMapStore } from "../state/useCommercialMapStore";
 import { stopCommercialMapOrbitMotion } from "../utils/cameraTransition";
 import { Box3, Group, Mesh } from "three";
 import { getCommercialMapBootSnapshot } from "../utils/performanceDiagnostics";
 
 /** DEV-only reproducible camera poses and demand-render navigation timing. */
 export function TerritoryQa() {
+  const parkStore = useParkStore();
   const { camera, gl, invalidate, scene } = useThree();
   const keepRendering = useRef(false);
   const controls = useThree((s) => s.controls) as OrbitControls | null;
@@ -83,7 +84,9 @@ export function TerritoryQa() {
             triangles: mesh.geometry ? (mesh.geometry.index?.count ?? mesh.geometry.attributes.position?.count ?? 0)/3 : null });
         });
         gl.domElement.dataset.arenaInspection = JSON.stringify({layers, boot: getCommercialMapBootSnapshot(),
-          cameraNavigating:useCommercialMapStore.getState().cameraNavigating, renderer:{calls:gl.info.render.calls,
+          cameraNavigating: parkStore.getState().cameraNavigating,
+          renderer: {
+            calls: gl.info.render.calls,
           triangles:gl.info.render.triangles,geometries:gl.info.memory.geometries,textures:gl.info.memory.textures},
           camera:camera.position.toArray()});
         return;
@@ -166,7 +169,7 @@ export function TerritoryQa() {
             scene.getObjectByName("sede-fenasoja-reference-reconstruction")
               ?.userData.renderCount ?? null,
         };
-        useCommercialMapStore.getState().setCameraNavigating(true);
+        parkStore.getState().setCameraNavigating(true);
       }
       invalidate();
     };
@@ -174,9 +177,9 @@ export function TerritoryQa() {
     return () => {
       window.removeEventListener("territory-qa", receive);
       if (run.current)
-        useCommercialMapStore.getState().setCameraNavigating(false);
+        parkStore.getState().setCameraNavigating(false);
     };
-  }, [camera, controls, invalidate, gl, scene]);
+  }, [camera, controls, invalidate, gl, scene, parkStore]);
   useFrame((_, delta) => {
     if (keepRendering.current) invalidate();
     if (pose.current && controls) {
@@ -232,7 +235,7 @@ export function TerritoryQa() {
     };
     gl.domElement.dataset.territoryReport = JSON.stringify(report);
     run.current = null;
-    useCommercialMapStore.getState().setCameraNavigating(false);
+    parkStore.getState().setCameraNavigating(false);
   }, 2);
   return null;
 }

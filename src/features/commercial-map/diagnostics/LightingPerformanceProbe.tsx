@@ -1,8 +1,8 @@
+import { useParkStore } from "../state/useCommercialMapStore";
 import { useEffect } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import type { DirectionalLight, Material, Object3D, Vector3 } from 'three';
 import { commercialMapDiagnosticsEnabled } from '../utils/performanceDiagnostics';
-import { useCommercialMapStore } from '../state/useCommercialMapStore';
 
 export interface LightingSample {
   at: number; deltaMs: number; visible: boolean; focused: boolean; position: number[]; quaternion: number[];
@@ -29,6 +29,7 @@ declare global {
 
 /** Opt-in bounded trace; no scene mutation, commercial data, or unbounded frame history. */
 export function LightingPerformanceProbe() {
+  const parkStore = useParkStore();
   const gl = useThree((state) => state.gl);
   const get = useThree((state) => state.get);
   const invalidate = useThree((state) => state.invalidate);
@@ -90,7 +91,7 @@ export function LightingPerformanceProbe() {
     if (!trace && !environment) return;
     const light = scene.getObjectByName('CommercialMapAuthoritativeSunLight') as DirectionalLight | undefined;
     if (!light) return;
-    const state = useCommercialMapStore.getState();
+    const state = parkStore.getState();
     const sample: LightingSample = {
       at: performance.now(), deltaMs: delta * 1000, visible: !document.hidden, focused: document.hasFocus(),
       position: camera.position.toArray(), quaternion: camera.quaternion.toArray(),

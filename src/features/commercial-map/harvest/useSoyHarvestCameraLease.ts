@@ -1,3 +1,7 @@
+import {
+  useParkExtension,
+  useIsolatedPark,
+} from "../state/useCommercialMapStore";
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { PerspectiveCamera, Quaternion, Vector3, type Camera } from 'three';
 import type { OrbitControls } from 'three-stdlib';
@@ -15,8 +19,10 @@ type Snapshot = {
 
 /** Only CameraRig calls apply. The lazy agricultural scene publishes numeric poses. */
 export function useSoyHarvestCameraLease(camera: Camera, controlsRef: RefObject<OrbitControls | null>, invalidate: () => void) {
-  const enabled = useSoyHarvestStore(s => s.enabled);
-  const restoring = useSoyHarvestStore(s => s.status === 'restoring');
+  const useSceneSoyHarvestStore = useParkExtension(useSoyHarvestStore);
+  const isolatedPark = useIsolatedPark();
+  const enabled = useSceneSoyHarvestStore((s) => s.enabled);
+  const restoring = useSceneSoyHarvestStore((s) => s.status === "restoring");
   const saved = useRef<Snapshot | null>(null);
   const restoredAt = useRef(0);
   const returnFlight = useRef<{ started: number; position: Vector3; target: Vector3; quaternion: Quaternion; fov: number } | null>(null);
@@ -46,12 +52,15 @@ export function useSoyHarvestCameraLease(camera: Camera, controlsRef: RefObject<
     }
     saved.current = null; returnFlight.current = null; restoredAt.current = performance.now();
     soyHarvestCameraFrame.ready = false; soyHarvestCameraFrame.initial.captured = false;
-    useSoyHarvestStore.getState().finishRestore(); invalidate();
+    useSceneSoyHarvestStore.getState().finishRestore();
+    invalidate();
   };
-  const restoreRef = useRef(restore); restoreRef.current = restore;
+  const restoreRef = useRef(restore);
+  restoreRef.current = restore;
   useLayoutEffect(() => {
+    if (isolatedPark) return;
     const unregister = registerSoyHarvestBeforeStart(capture);
-    const unsubscribe = useSoyHarvestStore.subscribe((state, previous) => {
+    const unsubscribe = useSceneSoyHarvestStore.subscribe((state, previous) => {
       // Fallback for externally restored state; explicit starts capture before
       // any subscriber can reconcile another React root's controls or dock.
       if (state.enabled && !previous.enabled) capture();
@@ -64,14 +73,19 @@ export function useSoyHarvestCameraLease(camera: Camera, controlsRef: RefObject<
     if (enabled) { capture(); returnFlight.current = null; invalidate(); }
     else if (saved.current) {
       const controls = controlsRef.current;
-      if (useSoyHarvestStore.getState().reducedMotion || useSoyHarvestStore.getState().status === 'error'
-        || !controls || !(camera instanceof PerspectiveCamera)) restore();
+      if (
+        useSceneSoyHarvestStore.getState().reducedMotion ||
+        useSceneSoyHarvestStore.getState().status === "error" ||
+        !controls ||
+        !(camera instanceof PerspectiveCamera)
+      )
+        restore();
       else {
         returnFlight.current = { started: performance.now(), position: camera.position.clone(),
           target: controls.target.clone(), quaternion: camera.quaternion.clone(), fov: camera.fov };
         invalidate();
       }
-    } else if (restoring) useSoyHarvestStore.getState().finishRestore();
+    } else if (restoring) useSceneSoyHarvestStore.getState().finishRestore();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, restoring, camera, controlsRef, invalidate]);
   useLayoutEffect(() => () => { if (saved.current) restoreRef.current(); }, []);
@@ -92,7 +106,7 @@ export function useSoyHarvestCameraLease(camera: Camera, controlsRef: RefObject<
         if (t === 1) restore(); else invalidate();
         return true;
       }
-      if (!useSoyHarvestStore.getState().enabled) return false;
+      if (!useSceneSoyHarvestStore.getState().enabled) return false;
       capture(); controls.enabled = false;
       const pose = soyHarvestCameraFrame;
       if (!pose.ready) return true;

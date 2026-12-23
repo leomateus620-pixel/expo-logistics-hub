@@ -1,12 +1,13 @@
+import { useParkStore } from "../../state/useCommercialMapStore";
 import { commercialMapDiagnosticsEnabled } from '../../utils/performanceDiagnostics';
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { useCommercialMapStore } from '../../state/useCommercialMapStore';
 import { isCommercialMapHeavyQualityGestureActive } from '../../utils/adaptiveQualityRuntime';
 import { recordCommercialMapFrame } from '../../utils/runtimeDiagnostics';
 
 /** Measure complete visible interaction intervals, not demand-idle wall time. */
 export function RuntimeFrameDiagnostics() {
+  const parkStore = useParkStore();
   const gl = useThree((state) => state.gl);
   const active = useRef(false);
   const frameCount = useRef(0);
@@ -19,7 +20,7 @@ export function RuntimeFrameDiagnostics() {
     };
     // A demand canvas may render no frame while idle/hidden. Observe the actual
     // boundary so the next interaction cannot inherit a stale "active" flag.
-    const unsubscribe = useCommercialMapStore.subscribe((state) => {
+    const unsubscribe = parkStore.subscribe((state) => {
       if (!isCommercialMapHeavyQualityGestureActive(state)) reset();
     });
     document.addEventListener('visibilitychange', reset);
@@ -29,13 +30,14 @@ export function RuntimeFrameDiagnostics() {
       document.removeEventListener('visibilitychange', reset);
       gl.domElement.removeEventListener('webglcontextlost', reset);
     };
-  }, [gl]);
+  }, [gl, parkStore]);
 
   useFrame((_state, delta) => {
     if (!commercialMapDiagnosticsEnabled) return;
-    const measuring = isCommercialMapHeavyQualityGestureActive(useCommercialMapStore.getState())
-      && document.visibilityState === 'visible'
-      && !gl.getContext().isContextLost();
+    const measuring =
+      isCommercialMapHeavyQualityGestureActive(parkStore.getState()) &&
+      document.visibilityState === "visible" &&
+      !gl.getContext().isContextLost();
     if (!measuring) {
       active.current = false;
       frameCount.current = 0;

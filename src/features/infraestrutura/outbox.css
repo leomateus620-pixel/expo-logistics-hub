@@ -1,0 +1,45 @@
+.infra .if-return {
+  gap: 10px;
+}
+.infra .if-return-body {
+  white-space: pre-line;
+  background: linear-gradient(108deg, var(--wash), var(--mist));
+  border-radius: 3px 10px 10px 10px;
+  padding: 12px 14px;
+  line-height: 1.5;
+}
+.infra .if-return-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(115px, 100%), 1fr));
+  gap: 8px;
+}
+.infra .if-return-actions > :is(.if-primary, [role="alert"]) {
+  grid-column: 1/-1;
+}
+.infra .if-return-actions button:not(.if-primary) {
+  padding-inline: 8px;
+  font-size: 0.875rem;
+  gap: 6px;
+}
+.infra .if-return-actions .if-primary svg {
+  color: #ffda82;
+}
+.infra .if-return-contact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding-bottom: 0;
+}
+.infra .if-return-contact .if-return-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  color: var(--muted-ink);
+  font-size: 0.9rem;
+}
+.infra .if-return-contact .if-section button {
+  border-color: transparent;
+  color: var(--danger);
+  padding-inline: 4px;
+  font-size: 0.875rem;
+}

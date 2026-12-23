@@ -1,3 +1,4 @@
+import { useParkExtension } from "../state/useCommercialMapStore";
 import { useCallback, useLayoutEffect, useRef, type RefObject } from 'react';
 import { MathUtils, PerspectiveCamera, Quaternion, Vector3, type Camera, type WebGLRenderer } from 'three';
 import type { OrbitControls } from 'three-stdlib';
@@ -52,6 +53,7 @@ export function useChristmasCameraLease(
   invalidate: () => void,
   canAcquire: () => boolean,
 ) {
+  const useSceneChristmasSession = useParkExtension(useChristmasSession);
   const saved = useRef<Snapshot | null>(null);
   const returning = useRef<Return | null>(null);
   const lastRestore = useRef(Number.NEGATIVE_INFINITY);
@@ -126,7 +128,7 @@ export function useChristmasCameraLease(
       },
     });
     const lost = () => {
-      const state = useChristmasSession.getState();
+      const state = useSceneChristmasSession.getState();
       state.greet(state.id);
       restore(state.id);
       state.finishReturn(state.id);
@@ -136,7 +138,15 @@ export function useChristmasCameraLease(
       renderer.domElement.removeEventListener('webglcontextlost', lost);
       unregister();
     };
-  }, [eligible, camera, controlsRef, renderer, invalidate, restore]);
+  }, [
+    eligible,
+    camera,
+    controlsRef,
+    renderer,
+    invalidate,
+    restore,
+    useSceneChristmasSession,
+  ]);
 
   return {
     lastRestore,
@@ -150,7 +160,7 @@ export function useChristmasCameraLease(
         const t = MathUtils.smoothstep(performance.now() - returningPose.started, 0, 480);
         if (t === 1) {
           restore(snapshot.id);
-          useChristmasSession.getState().finishReturn(snapshot.id);
+          useSceneChristmasSession.getState().finishReturn(snapshot.id);
           return true;
         }
         camera.position.lerpVectors(returningPose.position, snapshot.position, t);

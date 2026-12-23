@@ -1,3 +1,4 @@
+import { useParkStore } from "../../state/useCommercialMapStore";
 import { useNightMotion } from './useNightMotion';
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
@@ -229,6 +230,7 @@ function NightLightingInstances({
   reducedGraphics: boolean;
   resolvedScene?: ElectricalSceneLayout;
 }) {
+  const parkStore = useParkStore();
   const groupRef = useRef<THREE.Group>(null);
   const armRef = useRef<THREE.InstancedMesh>(null);
   const headRef = useRef<THREE.InstancedMesh>(null);
@@ -454,7 +456,7 @@ function NightLightingInstances({
     const group = groupRef.current;
     if (!group) return;
     const state = runtime.current;
-    const liveNight = useCommercialMapStore.getState().nightModeActive;
+    const liveNight = parkStore.getState().nightModeActive;
     const revealTarget = liveNight ? 1 : 0;
     const presenceTarget = polesVisible ? 1 : 0;
     const nextReveal = motion.reduced ? revealTarget : THREE.MathUtils.damp(
@@ -472,7 +474,7 @@ function NightLightingInstances({
     // Use the same fixtures at blue hour. Only the LED and its small halo
     // are lit. Ground pools and the night reveal still belong to Night.
     const dusk = atmosphere.dusk.value * state.presence * (1 - state.reveal);
-    const navigating = useCommercialMapStore.getState().cameraNavigating;
+    const navigating = parkStore.getState().cameraNavigating;
     const pathGain = navigating ? 1 : 0;
     const changed =
       reveal !== state.applied ||

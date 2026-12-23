@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useSceneResource } from "../../hooks/useSceneResource";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { CommercialLot, MapEntity } from '../../types';
@@ -84,6 +85,9 @@ export function ExternalLotFrames({ entries, selectedId, hoveredId, cartIds, mat
     resources.material.depthWrite = opacity > .42;
     invalidate();
   }, [resources, entries, selectedId, hoveredId, cartIds, matchingIds, filtersActive, infrastructureMode, opacity, publicScene, groupedPublicEntityIds, invalidate]);
-  useEffect(() => () => { disposeBatchedMesh(resources?.mesh); resources?.material.dispose(); }, [resources]);
+  useSceneResource(resources, (current) => {
+    disposeBatchedMesh(current.mesh);
+    current.material.dispose();
+  });
   return resources ? <primitive object={resources.mesh} dispose={null} /> : null;
 }

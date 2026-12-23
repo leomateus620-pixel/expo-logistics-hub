@@ -1,3 +1,10 @@
+import { unpackRoads } from "../../utils/territoryRoadBuffers";
+import { roadPreparation } from "../../utils/territoryRoadPreparation";
+import { markCommercialMapStage } from "../../utils/performanceDiagnostics";
+import {
+  useIsolatedPark,
+  useParkStore,
+} from "../../state/useCommercialMapStore";
 import { memo, useEffect, useMemo } from "react";
 import { type ThreeEvent, useThree } from "@react-three/fiber";
 import * as THREE from "three";
@@ -24,7 +31,6 @@ import {
   HIGHWAY_ASPHALT_NORMAL_SCALE,
   type OpenGroundSurfaceProfile,
 } from "./openGroundTextures";
-import { useCommercialMapStore } from "../../state/useCommercialMapStore";
 
 interface RegionalHighwayNetworkProps {
   reducedGraphics: boolean;
@@ -133,8 +139,18 @@ export const RegionalHighwayNetwork = memo(function RegionalHighwayNetwork({
   onFocus,
   onCursor,
 }: RegionalHighwayNetworkProps) {
+  const parkStore = useParkStore();
+  const isolated = useIsolatedPark();
   const network = useMemo(() => {
-    const geometry = buildTerritoryRoadGeometry(ubiretamaPresentation);
+    const prepared = isolated
+      ? unpackRoads(ubiretamaPresentation, roadPreparation.current())
+      : undefined;
+    if (isolated)
+      markCommercialMapStage(
+        prepared ? "regional-roads:prepared" : "regional-roads:fallback",
+      );
+    const geometry =
+      prepared ?? buildTerritoryRoadGeometry(ubiretamaPresentation);
     return {
       carriageway: geometry.pavement,
       shoulders: geometry.shoulders,
@@ -178,7 +194,7 @@ export const RegionalHighwayNetwork = memo(function RegionalHighwayNetwork({
         estimatedBaseDrawCalls: 8,
       },
     };
-  }, [ubiretamaPresentation]);
+  }, [isolated, ubiretamaPresentation]);
   const anisotropy = useThree((state) =>
     state.gl.capabilities.getMaxAnisotropy(),
   );
@@ -236,7 +252,7 @@ export const RegionalHighwayNetwork = memo(function RegionalHighwayNetwork({
 
   const handleClick = (event: ThreeEvent<MouseEvent>) => {
     if (
-      useCommercialMapStore.getState().cameraNavigating ||
+      parkStore.getState().cameraNavigating ||
       !isMapSelectionClick(event.delta, event.nativeEvent)
     )
       return;
@@ -248,8 +264,7 @@ export const RegionalHighwayNetwork = memo(function RegionalHighwayNetwork({
   };
 
   const handlePointerMove = (event: ThreeEvent<PointerEvent>) => {
-    if (!hoverEnabled || useCommercialMapStore.getState().cameraNavigating)
-      return;
+    if (!hoverEnabled || parkStore.getState().cameraNavigating) return;
     const entityId = resolveEntityId(event);
     if (entityId) event.stopPropagation();
     onHover(entityId);
@@ -260,7 +275,7 @@ export const RegionalHighwayNetwork = memo(function RegionalHighwayNetwork({
     if (!hoverEnabled) return;
     onHover(null);
     onCursor(
-      useCommercialMapStore.getState().cameraNavigating ? "grabbing" : "grab",
+      parkStore.getState().cameraNavigating ? "grabbing" : "grab",
     );
   };
 

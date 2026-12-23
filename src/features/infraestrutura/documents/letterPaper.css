@@ -1,0 +1,165 @@
+@font-face {
+  font-family: "Letter Archivo";
+  src: url("../../../assets/fonts/archivo-black.ttf") format("truetype");
+  font-weight: 400;
+}
+@font-face {
+  font-family: "Letter Hind";
+  src: url("../../../assets/fonts/hind-regular.ttf") format("truetype");
+  font-weight: 400;
+}
+@font-face {
+  font-family: "Letter Hind";
+  src: url("../../../assets/fonts/hind-bold.ttf") format("truetype");
+  font-weight: 700;
+}
+.infra .if-mail-preview {
+  --sheet-height: max(375px, 100dvh - 315px);
+  background: linear-gradient(150deg, #e6edf8, #dbe4f1 60%, #d2dfef);
+  border: 1px solid #d3dfee;
+  border-radius: 18px;
+  container: letterPreview / inline-size;
+  display: grid;
+  gap: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+.infra :is(.if-mail-preview, .if-mail-amplified) figure {
+  display: grid;
+  justify-items: center;
+  padding: 18px 16px 0;
+}
+.infra .if-mail-paper {
+  background: white;
+  display: block;
+  width: min(100%, var(--sheet-height) * 210 / 297);
+  height: auto;
+  aspect-ratio: 210/297;
+  box-shadow:
+    0 1px 3px #102f551c,
+    0 12px 22px -10px #15365445;
+}
+.infra .if-mail-paper text {
+  white-space: pre;
+  font-kerning: none;
+  font-variant: normal;
+  font-variant-ligatures: none;
+  font-synthesis: none;
+  text-transform: none;
+}
+.infra :is(.if-mail-pager, .if-mail-preview-controls) {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+}
+.infra .if-mail-preview-controls {
+  background: #f8fbff;
+  border-bottom: 1px solid #d8e0ed;
+  border-radius: 17px 17px 0 0;
+  flex-wrap: wrap;
+}
+.infra .if-mail-preview-controls button,
+.infra .if-mail-pager button {
+  border: 0;
+  background: transparent;
+  font-size: 0.88rem;
+  padding-inline: 11px;
+  gap: 6px;
+}
+.infra .if-mail-preview-controls .if-mail-save {
+  background: var(--ink);
+  color: white;
+  margin-left: auto;
+}
+.infra .if-mail-preview-controls .if-mail-save svg {
+  color: var(--gold);
+}
+.infra .if-mail-preview-controls button[aria-pressed="true"],
+.infra .if-mail-preview-controls .if-mail-save:hover {
+  background: var(--blue);
+  color: white;
+}
+.infra
+  .if-mail-preview-controls
+  button:not(.if-mail-save, [aria-pressed="true"]):hover,
+.infra .if-mail-pager button:not(:disabled):hover {
+  background: #e8efff;
+  color: var(--blue);
+}
+.infra .if-mail-pager {
+  justify-content: center;
+  color: #354b68;
+  font-size: 0.84rem;
+  font-weight: 610;
+  min-height: 46px;
+  font-variant-numeric: tabular-nums;
+}
+.infra .if-mail-pager button {
+  color: var(--ink);
+}
+.infra .if-mail-pager span {
+  min-width: 108px;
+  text-align: center;
+}
+.infra .if-mail-reading {
+  background: white;
+  font-size: 1.06rem;
+  line-height: 1.65;
+  margin: 16px 16px 0;
+  padding: 20px;
+  border-radius: 9px;
+}
+.infra .if-mail-reading [data-emphasis="true"] {
+  font-weight: 750;
+  display: block;
+  margin-block: 8px;
+}
+.infra .if-mail-amplified {
+  --sheet-height: 1750px;
+  padding-bottom: 20px;
+  background: #e5ecf8;
+}
+.infra .if-mail-amplified .if-mail-pager {
+  position: sticky;
+  top: 0;
+  background: #e5ecf8;
+  z-index: 1;
+}
+.infra .if-mail-amplified figure {
+  padding-top: 0;
+}
+.infra .if-modal-content:has(> .if-mail-amplified) {
+  padding: 0;
+}
+.infra .if-modal-content .if-mail-preview {
+  --sheet-height: max(320px, 92dvh - 250px);
+}
+@container letterPreview (max-width:375px) {
+  .infra .if-mail-preview-controls {
+    gap: 3px;
+    padding: 5px;
+  }
+  .infra .if-mail-preview-controls button {
+    font-size: 0.83rem;
+    gap: 4px;
+    padding-inline: 8px;
+  }
+  .infra .if-mail-preview-controls .if-icon {
+    display: none;
+  }
+  .infra .if-mail-preview figure {
+    padding: 10px 10px 0;
+  }
+}
+@media (max-width: 767px) {
+  .infra .if-mail-preview {
+    --sheet-height: max(440px, 100dvh - 265px);
+  }
+  .infra .if-mail-preview .if-icon:not(.if-mail-pager button) {
+    display: none;
+  }
+  .infra.if-modal .if-mail-preview {
+    --sheet-height: max(390px, 100dvh - 295px);
+  }
+}

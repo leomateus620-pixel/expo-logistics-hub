@@ -99,11 +99,17 @@ export function applyInteriorGroundMaterial(material: THREE.MeshStandardMaterial
   // Lazily acquire the classic A/B atlas only when a classic renderer draws it.
   // Its former three mip chains and CPU generation are unnecessary in Natural.
   let atlas: Atlas | undefined;
-  const bindings = new WeakMap<THREE.WebGLRenderer, Record<string, THREE.IUniform>>();
+  let bindings = new WeakMap<
+    THREE.WebGLRenderer,
+    Record<string, THREE.IUniform>
+  >();
   const releases = new Set<() => void>();
   material.addEventListener('dispose', () => {
     releases.forEach(release => release());
     releases.clear();
+    // A disposed material may compile again on context restore or React's
+    // development effect replay. Never reuse uniforms detached from the maps.
+    bindings = new WeakMap();
   });
   const noise = groundNoiseForMaterial(material);
   const upstream = material.onBeforeCompile;

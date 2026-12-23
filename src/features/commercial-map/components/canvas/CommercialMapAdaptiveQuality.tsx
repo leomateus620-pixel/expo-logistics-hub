@@ -1,9 +1,9 @@
+import { useParkStore } from "../../state/useCommercialMapStore";
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { commercialMapFrameActivity } from '../../utils/frameActivity';
 import { sampleCommercialMapDisplayCadence } from '../../utils/displayCadence';
 import type { ParkQualityPreference } from '../../state/parkAppearance';
-import { useCommercialMapStore } from '../../state/useCommercialMapStore';
 import { recordCommercialMapQualityDecision } from '../../utils/runtimeDiagnostics';
 import { commercialMapDiagnosticsEnabled } from '../../utils/performanceDiagnostics';
 import { isCommercialMapProgramPreparationActive } from '../../utils/sceneShaderWarmup';
@@ -70,6 +70,7 @@ export function CommercialMapAdaptiveQualityController({
   capabilityHints,
   onQualityChange,
 }: CommercialMapAdaptiveQualityControllerProps) {
+  const parkStore = useParkStore();
   const gl = useThree((state) => state.gl);
   const invalidate = useThree((state) => state.invalidate);
   const setDpr = useThree((state) => state.setDpr);
@@ -159,7 +160,7 @@ export function CommercialMapAdaptiveQualityController({
     pixelRatioSyncDeferred.current = false;
     const nextDpr = updateCommercialMapPixelRatioState(
       pixelRatioState.current,
-      isCommercialMapHeavyQualityGestureActive(useCommercialMapStore.getState()),
+          isCommercialMapHeavyQualityGestureActive(parkStore.getState()),
       requestedBase,
     ) ?? pixelRatioState.current.effectiveDpr;
     const storeDpr = getRendererState().viewport.dpr;
@@ -179,7 +180,9 @@ export function CommercialMapAdaptiveQualityController({
     const quality = gl.domElement?.dataset.commercialMapQuality;
     if (quality) gl.domElement.dataset.commercialMapQuality = JSON.stringify({ ...JSON.parse(quality),
       baseDpr: pixelRatioState.current.baseDpr, effectiveDpr: nextDpr });
-  }, [getRendererState, gl, invalidate, setDpr]);
+    },
+    [getRendererState, gl, invalidate, setDpr, parkStore],
+  );
 
   const publishQuality = useCallback((
     logicalTier: CommercialMapQualityTier,
@@ -253,17 +256,18 @@ export function CommercialMapAdaptiveQualityController({
     if (!presentationActive.current || pendingSceneTier.current === null || idleCommitTimer.current !== null) return;
     idleCommitTimer.current = setTimeout(() => {
       idleCommitTimer.current = null;
-      if (isCommercialMapHeavyQualityGestureActive(useCommercialMapStore.getState())) return;
-      flushPendingQuality('idle-scene-commit');
+      if (isCommercialMapHeavyQualityGestureActive(parkStore.getState()))
+        return;
+      flushPendingQuality("idle-scene-commit");
     }, COMMERCIAL_MAP_QUALITY_SCENE_COMMIT_IDLE_MS);
-  }, [flushPendingQuality]);
+  }, [flushPendingQuality, parkStore]);
 
   const applyQualityDecision = useCallback((
     decision: ReturnType<typeof resolveCommercialMapAdaptiveQuality>,
     reason: string,
   ) => {
     const gestureActive = isCommercialMapHeavyQualityGestureActive(
-      useCommercialMapStore.getState(),
+        parkStore.getState(),
     );
     const nextDpr = resolveTierPixelRatio(decision.tier);
     const deferScene = shouldDeferCommercialMapSceneQuality({
@@ -288,12 +292,15 @@ export function CommercialMapAdaptiveQualityController({
 
     if (deferScene) scheduleIdleCommit();
     else cancelIdleCommit();
-  }, [
-    cancelIdleCommit,
-    publishQuality,
-    resolveTierPixelRatio,
-    scheduleIdleCommit,
-  ]);
+    },
+    [
+      cancelIdleCommit,
+      publishQuality,
+      resolveTierPixelRatio,
+      scheduleIdleCommit,
+      parkStore,
+    ],
+  );
 
   // Viewport and hardware caps are safety limits, so they do not wait for a
   // performance window. Heavy GPU rebuilds still wait if a gesture is live.
@@ -410,7 +417,7 @@ export function CommercialMapAdaptiveQualityController({
   useEffect(() => () => { cancelIdleCommit(); cadenceCancel.current?.(); }, [cancelIdleCommit]);
 
   useEffect(() => {
-    return useCommercialMapStore.subscribe((state, previous) => {
+    return parkStore.subscribe((state, previous) => {
       const wasBusy = isCommercialMapHeavyQualityGestureActive(previous);
       const isBusy = isCommercialMapHeavyQualityGestureActive(state);
       if (wasBusy !== isBusy) samplingSignature.current = '';
@@ -421,10 +428,10 @@ export function CommercialMapAdaptiveQualityController({
       }
       if (wasBusy && !isBusy) scheduleIdleCommit();
     });
-  }, [cancelIdleCommit, scheduleIdleCommit, syncPixelRatio]);
+  }, [cancelIdleCommit, scheduleIdleCommit, syncPixelRatio, parkStore]);
 
   useFrame((_frameState, deltaSeconds) => {
-    const store = useCommercialMapStore.getState();
+    const store = parkStore.getState();
     const gestureActive = isCommercialMapHeavyQualityGestureActive(store);
     // Visit motion is an external mutable signal, not a React/store update.
     // Observe its edges here; the sole DPR owner performs no per-frame writes.

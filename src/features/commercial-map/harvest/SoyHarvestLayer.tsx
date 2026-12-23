@@ -1,3 +1,4 @@
+import { useParkExtension } from "../state/useCommercialMapStore";
 import { Component, Suspense, lazy, useMemo, type ReactNode } from 'react';
 import { SoyFieldStaticLayer } from '../components/canvas/SoyFieldStaticLayer';
 import { useSoyHarvestStore } from './useSoyHarvestStore';
@@ -19,9 +20,10 @@ class LocalBoundary extends Component<{children: ReactNode}, {failed:boolean}> {
 /** The chunk is requested only when a user has explicitly started this session.
  * The field stays outside the boundary: a failed machine cannot remove the map. */
 export function SoyHarvestLayer({isolated=false}:{isolated?:boolean}) {
-  const status=useSoyHarvestStore(s=>s.status);
-  const fieldState=useSoyHarvestStore(s=>s.fieldState);
-  const session=useSoyHarvestStore(s=>s.session);
+  const useSceneSoyHarvestStore = useParkExtension(useSoyHarvestStore);
+  const status = useSceneSoyHarvestStore((s) => s.status);
+  const fieldState = useSceneSoyHarvestStore((s) => s.fieldState);
+  const session = useSceneSoyHarvestStore((s) => s.session);
   const Runtime=useMemo(()=>lazy(loadRuntime),[session]);
   const showRuntime=status==='loading'||status==='running'||status==='paused'||fieldState==='harvested';
   return <>

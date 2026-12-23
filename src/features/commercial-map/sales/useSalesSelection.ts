@@ -1,3 +1,4 @@
+import { useParkExtension } from "../state/useCommercialMapStore";
 import { create } from 'zustand';
 import type { SalesSelectionEntry, SalesStage } from './salesTypes';
 
@@ -55,12 +56,14 @@ export const useSalesStore = create<SalesState>((set, get) => ({
 }));
 
 export function useSalesSelectionCount() {
-  return useSalesStore((state) => state.selection.length);
+  const useSceneSalesStore = useParkExtension(useSalesStore);
+  return useSceneSalesStore((state) => state.selection.length);
 }
 
 /** Ids selecionados para realce no canvas, sem recriar Set a cada render. */
 export function useSalesSelectedLotIds(): ReadonlySet<string> {
-  return useSalesStore((state) => selectedIdsCache(state.selection));
+  const useSceneSalesStore = useParkExtension(useSalesStore);
+  return useSceneSalesStore((state) => selectedIdsCache(state.selection));
 }
 
 let cacheSource: SalesSelectionEntry[] | null = null;

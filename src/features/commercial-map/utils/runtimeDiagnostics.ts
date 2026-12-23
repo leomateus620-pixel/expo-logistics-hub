@@ -2,7 +2,7 @@ import { commercialMapDiagnosticsEnabled } from './performanceDiagnostics';
 import { isCommercialSceneCompiling } from './sceneShaderWarmup';
 import * as THREE from 'three';
 import type { WebGLRenderer } from 'three';
-import { useCommercialMapStore } from '../state/useCommercialMapStore';
+import { parkStoreFor } from "../state/useCommercialMapStore";
 import type { CommercialMapQualityTier } from './viewport';
 
 interface RuntimeEvent {
@@ -276,7 +276,8 @@ export function registerCommercialMapRuntimeDiagnostics({
   gl.domElement.addEventListener('webglcontextlost', handleContextLost);
   gl.domElement.addEventListener('webglcontextrestored', handleContextRestored);
 
-  const unsubscribe = useCommercialMapStore.subscribe((state, previous) => {
+  const unsubscribe = parkStoreFor(gl.domElement).subscribe(
+    (state, previous) => {
     if (state.selectedEntityId === previous.selectedEntityId) return;
     appendBounded(diagnostics.events, {
       type: 'selection-changed',

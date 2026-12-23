@@ -17,20 +17,26 @@ export type ParkQualityPreference = keyof typeof PARK_QUALITY_CHOICES;
 export const ParkAppearanceContext = createContext<ParkAppearance>('classic');
 export const useParkAppearance = () => useContext(ParkAppearanceContext);
 
-export function readParkPreferences() {
-  let appearance: ParkAppearance = 'warm-natural';
-  let qualityPreference: ParkQualityPreference = 'auto';
+export function readParkPreferences(prefix = "commercial-map") {
+  let appearance: ParkAppearance = "warm-natural";
+  let qualityPreference: ParkQualityPreference = "auto";
   try {
-    const storedAppearance = window.localStorage.getItem('commercial-map:appearance');
-    const storedQuality = window.localStorage.getItem('commercial-map:quality');
+    const storedAppearance = window.localStorage.getItem(
+      prefix + ":appearance",
+    );
+    const storedQuality = window.localStorage.getItem(prefix + ":quality");
     if (storedAppearance === 'classic') appearance = storedAppearance;
     if (storedQuality === 'fluidity' || storedQuality === 'detail') qualityPreference = storedQuality;
   } catch { /* Private browsing or server rendering uses in-memory defaults. */ }
   return { appearance, qualityPreference };
 }
 
-export function persistParkPreference(key: 'appearance' | 'quality', value: ParkAppearance | ParkQualityPreference) {
+export function persistParkPreference(
+  key: "appearance" | "quality",
+  value: ParkAppearance | ParkQualityPreference,
+  prefix = "commercial-map",
+) {
   try {
-    window.localStorage.setItem(`commercial-map:${key}`, value);
+    window.localStorage.setItem(`${prefix}:${key}`, value);
   } catch { /* The current session can still switch profiles. */ }
 }

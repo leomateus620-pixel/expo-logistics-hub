@@ -82,6 +82,13 @@ export interface ResolvedElectricalNodePlacement {
   rotationRadians: number;
   sourceAnchorPreserved: true;
   placementStatus: 'DIRECT' | 'PROJECTED_FREE' | 'PROJECTED_FALLBACK' | 'PROJECTED_CLEARANCE';
+  /** Optional resolved support, solely for models with a pole attachment. */
+  bracket?: {
+    axis: Coordinate;
+    ground: number;
+    integrated: boolean;
+    host: string | null;
+  };
   poleAudit?: { sourceLotIdentifier: string | null; conflicts: readonly string[]; resolved: boolean };
 }
 
@@ -92,7 +99,14 @@ export interface ElectricalPoleCrossarmLayout {
   rotationRadians: number;
 }
 
+export interface ParkGrid {
+  nodes: readonly CommercialElectricalNode[];
+  connections: readonly CommercialElectricalConnection[];
+  layout: ElectricalSceneLayout;
+}
+
 export interface ElectricalSceneLayout {
+  independentAssemblyY?: number;
   placements: readonly ResolvedElectricalNodePlacement[];
   crossarms: readonly ElectricalPoleCrossarmLayout[];
 }
@@ -117,7 +131,7 @@ function surfacePriority(node: CommercialElectricalNode, entity: MapEntity) {
   return 6;
 }
 
-function indexElectricalSurfaces(entities: readonly MapEntity[]) {
+export function indexElectricalSurfaces(entities: readonly MapEntity[]) {
   return entities
     .filter((entity) => ELECTRICAL_SUPPORT_CLASSIFICATIONS.has(entity.classification))
     .map<IndexedElectricalSurface>((entity) => {
@@ -183,7 +197,7 @@ function electricalSurfaceAtPosition(
   return nearest && distanceToEntity(position, nearest.entity) <= 1.8 ? nearest : null;
 }
 
-function groundElevationAtPosition(
+export function groundElevationAtPosition(
   node: CommercialElectricalNode,
   position: Coordinate,
   surfaces: readonly IndexedElectricalSurface[],
@@ -577,6 +591,10 @@ export function buildElectricalWirePositions(
       const toCrossarm = connection.sourceAlignmentChainId
         ? crossarmByPoleChain.get(`${to.id}::${connection.sourceAlignmentChainId}`)
         : null;
+      // A registered support has its own terminal pitch and yaw. Keep
+      // every conductor attached when a local mast rotates or moves.
+      const attached = toPlacement.bracket;
+      const terminalOffset = offset === 0 ? 0 : Math.sign(offset) * 0.11;
       const fromOffsetX = fromCrossarm
         ? Math.cos(fromCrossarm.rotationRadians) * offset
         : perpendicularX * offset;
@@ -589,10 +607,14 @@ export function buildElectricalWirePositions(
       let toOffsetZ = toCrossarm
         ? -Math.sin(toCrossarm.rotationRadians) * offset
         : perpendicularZ * offset;
+      if (attached) {
+        toOffsetX = Math.cos(toPlacement.rotationRadians) * terminalOffset;
+        toOffsetZ = -Math.sin(toPlacement.rotationRadians) * terminalOffset;
+      }
       if (
-        fromCrossarm
-        && toCrossarm
-        && fromOffsetX * toOffsetX + fromOffsetZ * toOffsetZ < 0
+        fromCrossarm &&
+        (toCrossarm || attached) &&
+        fromOffsetX * toOffsetX + fromOffsetZ * toOffsetZ < 0
       ) {
         // A crossarm axis is equivalent modulo PI, but phase identity is not:
         // canonicalize the destination axis so lateral conductors never swap

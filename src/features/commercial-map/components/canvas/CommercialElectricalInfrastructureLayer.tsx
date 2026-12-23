@@ -95,6 +95,79 @@ function createMaterials() {
   };
 }
 
+// One draw call for brackets across the park. A dedicated local support
+// belongs to the model. It is never counted as a surveyed pole.
+function MountedSupports({
+  layout,
+  geometry,
+  material,
+}: {
+  layout: ElectricalSceneLayout;
+  geometry: THREE.BoxGeometry;
+  material: THREE.Material;
+}) {
+  const support = useRef<THREE.InstancedMesh>(null);
+  const matrices = useMemo(() => {
+    const result: THREE.Matrix4[] = [];
+    const along = new THREE.Vector3(0, 1, 0);
+    function beam(
+      a: THREE.Vector3,
+      b: THREE.Vector3,
+      width: number,
+      depth = width,
+    ) {
+      const v = b.clone().sub(a);
+      const span = v.length();
+      if (span <= 1e-6) return;
+      result.push(
+        new THREE.Matrix4().compose(
+          a.clone().lerp(b, 0.5),
+          new THREE.Quaternion().setFromUnitVectors(along, v.normalize()),
+          new THREE.Vector3(width, span, depth),
+        ),
+      );
+    }
+    for (const p of layout.placements) {
+      if (!p.bracket) continue;
+      const {
+        axis: [x, z],
+        ground,
+        integrated,
+      } = p.bracket;
+      const [cx, cz] = p.renderPosition;
+      const y = p.groundElevation;
+      const V = (px: number, h: number, pz: number) =>
+        new THREE.Vector3(px, h, pz);
+      if (integrated)
+        beam(V(x, ground, z), V(x, y + p.node.height + 0.22, z), 0.065);
+      const at = V(x, y + 0.025, z);
+      const centre = V(cx, y + 0.025, cz);
+      beam(at, centre, 0.045, 0.045);
+      beam(V(x, Math.max(ground, y - 0.24), z), centre, 0.027, 0.027);
+      for (const h of [y + 0.025, y - 0.21])
+        beam(V(x, h - 0.017, z), V(x, h + 0.017, z), 0.095, 0.095);
+    }
+    return result;
+  }, [layout]);
+  const invalidate = useThree((s) => s.invalidate);
+  useLayoutEffect(() => {
+    const m = support.current;
+    if (!m) return;
+    matrices.forEach((matrix, i) => m.setMatrixAt(i, matrix));
+    refreshInstanceBounds(m);
+    invalidate();
+  }, [invalidate, matrices]);
+  return matrices.length ? (
+    <instancedMesh
+      name="apoios-dos-transformadores"
+      ref={support}
+      args={[geometry, material, matrices.length]}
+      raycast={NO_RAYCAST}
+      dispose={null}
+    />
+  ) : null;
+}
+
 function CommercialElectricalInfrastructureInstances({
   nodes,
   connections,
@@ -132,6 +205,9 @@ function CommercialElectricalInfrastructureInstances({
   );
   const { placements: resolvedPlacements } = layout;
   const assemblyPlacement = resolvedPlacements.find(placement => placement.node.presentationAssembly?.role === 'LEFT');
+  const assemblyY =
+    assemblyPlacement?.groundElevation ?? layout.independentAssemblyY;
+  const hasBrackets = resolvedPlacements.some((placement) => placement.bracket);
   const crossarmLayouts = useMemo(() => layout.crossarms.filter(arm =>
     !nodes.some(node => node.id === arm.nodeId && node.presentationAssembly)), [layout.crossarms, nodes]);
   const placementByNodeId = useMemo(() => new Map(
@@ -369,11 +445,26 @@ function CommercialElectricalInfrastructureInstances({
       name="camada-infraestrutura-eletrica-comercial"
       visible={visible || visibilityProgress.current > 0.002}
     >
-      {assemblyPlacement && <ExporuralTransformerAssembly
-        groundElevation={assemblyPlacement.groundElevation}
-        materials={{ concrete: materials.pole, base: materials.concrete, metal: materials.transformer, dark: materials.radiator }}
-        reducedGraphics={reducedGraphics} castShadow={visible && !reducedGraphics}
-      />}
+      {hasBrackets && (
+        <MountedSupports
+          layout={layout}
+          geometry={geometries.plinth}
+          material={materials.crossarm}
+        />
+      )}
+      {assemblyY !== undefined && (
+        <ExporuralTransformerAssembly
+          groundElevation={assemblyY}
+          materials={{
+            concrete: materials.pole,
+            base: materials.concrete,
+            metal: materials.transformer,
+            dark: materials.radiator,
+          }}
+          reducedGraphics={reducedGraphics}
+          castShadow={visible && !reducedGraphics}
+        />
+      )}
       <instancedMesh
         ref={poleRef}
         name="postes-infraestrutura-eletrica"
@@ -403,7 +494,11 @@ function CommercialElectricalInfrastructureInstances({
       <instancedMesh
         ref={plinthRef}
         name="bases-transformadores"
-        args={[geometries.plinth, materials.concrete, transformers.length]}
+        args={[
+          geometries.plinth,
+          hasBrackets ? materials.crossarm : materials.concrete,
+          transformers.length,
+        ]}
         count={transformers.length}
         frustumCulled
         raycast={NO_RAYCAST}

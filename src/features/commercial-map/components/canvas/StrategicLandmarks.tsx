@@ -1,3 +1,5 @@
+import { useSceneResource } from "../../hooks/useSceneResource";
+import { useParkStore } from "../../state/useCommercialMapStore";
 import { installRecessedGlass } from '../../utils/recessedGlass';
 import { createArchitecturalPane } from '../../utils/architecturalDetails';
 import { italianVeranda } from '../../utils/italianVeranda';
@@ -1408,7 +1410,7 @@ function BatchedTransforms({
     };
   }, [castShadow, items, material, receiveShadow]);
 
-  useEffect(() => () => batch?.dispose(), [batch]);
+  useSceneResource(batch, (current) => current.dispose());
 
   return batch ? <primitive object={batch.mesh} dispose={null} /> : null;
 }
@@ -2906,6 +2908,7 @@ export function StrategicLandmarkMesh({
   reducedPavilionGraphics,
   suspendParkExperience,
 }: StrategicLandmarkMeshProps) {
+  const parkStore = useParkStore();
   const kind = resolveStrategicLandmarkKind(entity);
   const bounds = useMemo(() => strategicLandmarkBounds(entity), [entity]);
   const pizzeriaSpan = useMemo(
@@ -3054,7 +3057,7 @@ export function StrategicLandmarkMesh({
     event.stopPropagation();
     if (!isMapSelectionClick(event.delta, event.nativeEvent)) return;
     if (kind === 'sicredi-arena') {
-      useCommercialMapStore.getState().requestArenaShow();
+      parkStore.getState().requestArenaShow();
     }
     onSelect(entity.id);
   };
@@ -3099,33 +3102,43 @@ export function StrategicLandmarkMesh({
           onPointerOver: (event: ThreeEvent<PointerEvent>) => {
             if (eventIntersectsLunarRocket(event)) return;
             event.stopPropagation();
-            if (useCommercialMapStore.getState().cameraNavigating) return;
+                if (parkStore.getState().cameraNavigating) return;
             onCursor('pointer');
             onHover(entity.id);
           },
           onPointerOut: () => {
-            onCursor(useCommercialMapStore.getState().cameraNavigating ? 'grabbing' : 'grab');
+                onCursor(
+                  parkStore.getState().cameraNavigating ? "grabbing" : "grab",
+                );
             onHover(null);
           },
         } : {})}
         dispose={null}
       />
-      {entranceHitVolume && <mesh
-        name="administrative-center-entrance-hit:B11"
-        geometry={entranceHitVolume}
-        material={SHARED_INVISIBLE_HIT_MATERIAL}
-        onClick={handleClick}
-        onDoubleClick={handleDoubleClick}
-        {...(hoverEnabled ? {
-          onPointerOver: (event: ThreeEvent<PointerEvent>) => {
-            event.stopPropagation();
-            if (useCommercialMapStore.getState().cameraNavigating) return;
-            onCursor('pointer'); onHover(entity.id);
-          },
-          onPointerOut: () => { onCursor('grab'); onHover(null); },
-        } : {})}
-        dispose={null}
-      />}
+      {entranceHitVolume && (
+        <mesh
+          name="administrative-center-entrance-hit:B11"
+          geometry={entranceHitVolume}
+          material={SHARED_INVISIBLE_HIT_MATERIAL}
+          onClick={handleClick}
+          onDoubleClick={handleDoubleClick}
+          {...(hoverEnabled
+            ? {
+                onPointerOver: (event: ThreeEvent<PointerEvent>) => {
+                  event.stopPropagation();
+                  if (parkStore.getState().cameraNavigating) return;
+                  onCursor("pointer");
+                  onHover(entity.id);
+                },
+                onPointerOut: () => {
+                  onCursor("grab");
+                  onHover(null);
+                },
+              }
+            : {})}
+          dispose={null}
+        />
+      )}
       <group rotation={[0, facingRadians, 0]} dispose={null}>
         {import.meta.env.DEV && (entity.publicIdentifier === 'B12' || entity.publicIdentifier === 'B13') && new URLSearchParams(window.location.search).has('complexDebug') && <FenasojaComplexOverlay identifier={entity.publicIdentifier} bounds={bounds} />}
         {kind === 'soy-restroom' && <SoyRestroom materials={materials} />}
@@ -3193,7 +3206,7 @@ export function StrategicLandmarkMesh({
               // E-06 remains absent from the official active inventory. Do not
               // revive a removed registration or trigger C4's cooking by proxy.
               if (exporuralRestroomEntityId) onSelect(exporuralRestroomEntityId);
-              else useCommercialMapStore.getState().setSelectedEntityId(null);
+              else parkStore.getState().setSelectedEntityId(null);
             }}
             compoundOnClick={handleClick}
             compoundOnDoubleClick={handleDoubleClick}

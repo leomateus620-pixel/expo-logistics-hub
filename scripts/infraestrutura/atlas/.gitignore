@@ -1,0 +1,7 @@
+__pycache__/
+.ruff_cache/
+
+# O CAD e os arquivos derivados ficam no diretório privado de importação.
+registration.json
+park-vectors.json
+*.pdf

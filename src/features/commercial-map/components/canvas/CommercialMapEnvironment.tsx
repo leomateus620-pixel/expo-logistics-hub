@@ -1,9 +1,11 @@
+import { useParkStore } from "../../state/useCommercialMapStore";
 import { duskHorizon, duskProjection, duskSky } from "./duskSky";
 import {
   clockCloudProjection,
   clockCloudScattering,
   daylightClouds,
 } from "./clockClouds";
+import { useSceneResource } from "../../hooks/useSceneResource";
 import { useNightMotion } from './useNightMotion';
 import { useMapFeatures } from '../../preferences/mapPreferences';
 import { blendLightColor, blendLightLevel, fitClockShadow, setSolarDirection } from './parkTwilight';
@@ -1313,6 +1315,7 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
   nightMode = false,
   ubiretamaPresentation,
 }: CommercialMapEnvironmentProps) {
+  const parkStore = useParkStore();
   const scene = useThree((state) => state.scene);
   const camera = useThree((state) => state.camera);
   const gl = useThree((state) => state.gl);
@@ -1613,9 +1616,9 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
     fog.far = layout.fogFar;
   }, [fog, layout.fogFar, layout.fogNear]);
 
-  useEffect(() => () => normalGroundMaterial.dispose(), [normalGroundMaterial]);
+  useSceneResource(normalGroundMaterial, (m) => m.dispose());
 
-  useEffect(() => () => hydrologicalGroundMaterial?.dispose(), [hydrologicalGroundMaterial]);
+  useSceneResource(hydrologicalGroundMaterial, (m) => m.dispose());
 
   useLayoutEffect(() => {
     timeline.current.sequence = sunriseSequence;
@@ -1693,13 +1696,11 @@ export const CommercialMapEnvironment = memo(function CommercialMapEnvironment({
     sunLight.shadow.map?.dispose();
   }, [sunLight]);
 
-  useEffect(() => () => {
-    activeGroundTextures?.dispose();
-  }, [activeGroundTextures]);
+  useSceneResource(activeGroundTextures, (t) => t.dispose());
 
   useFrame((_state, delta) => {
     if (!active) return;
-    const liveState = useCommercialMapStore.getState();
+    const liveState = parkStore.getState();
     const now = typeof performance === 'undefined' ? Date.now() : performance.now();
     const isRunning = !staticDaylight && liveState.sunrisePhase === 'running';
     const compiling = isCommercialSceneCompiling(gl);

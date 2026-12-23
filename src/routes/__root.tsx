@@ -23,6 +23,7 @@ import {
 import { InvalidLink, PublicMapProviders } from "@/features/commercial-map/public/PublicMapApp";
 // "/" also matches the internal index. Keep its dependencies out of the public host.
 const AppProviders = lazy(() => import("./-app-routes").then((app) => ({ default: app.AppProviders })));
+const InfraTv = lazy(() => import("@/features/infraestrutura/TV"));
 const PublicMapDirectory = lazy(() => import("@/features/commercial-map/public/PublicMapDirectory"));
 
 const SYSTEM_TITLE = "FENASOJA 2028 | Gestão Operacional";
@@ -267,6 +268,7 @@ function RootComponent() {
 function BrowserApplication() {
   const { queryClient } = Route.useRouteContext();
   const [entry] = useState(resolveEntry);
+  const path = useRouterState({ select: (state) => state.location.pathname });
   useStaleBundleRecovery();
   useLayoutEffect(() => {
     // The interface is mounted: retire the loading indicator sent with the document.
@@ -278,6 +280,14 @@ function BrowserApplication() {
 
   if (entry.kind === "redirect") return null;
   if (entry.kind === "park-frame") return <ParkFrame />;
+  // Public intake and the authenticated, minimal room display must not mount
+  // institutional directories, workers, persisted queries or commercial prewarming.
+  if (entry.kind === "system" && /^\/infra\//.test(path)) return <Outlet />;
+  if (
+    entry.kind === "system" &&
+    /^\/comissoes\/infraestrutura\/dashboard\/tv\/?$/.test(path)
+  )
+    return <InfraTv />;
   if (entry.kind === "public")
     return (
       <PublicMapProviders>

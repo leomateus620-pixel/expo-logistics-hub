@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, type RefObject } from 'react';
+import { useParkExtension } from "../state/useCommercialMapStore";
+import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
 import { PerspectiveCamera, type Camera } from 'three';
 import type { OrbitControls } from 'three-stdlib';
 import { useVisitStore } from './useVisitStore';
@@ -9,14 +10,15 @@ const controlFields = ['enabled','enableDamping','enablePan','enableRotate','ena
   'minDistance','maxDistance','minPolarAngle','maxPolarAngle','minAzimuthAngle','maxAzimuthAngle'] as const;
 /** Ownership lives in CameraRig; the lazy controller only publishes numeric poses. */
 export function useVisitCameraLease(camera: Camera, controlsRef: RefObject<OrbitControls | null>, invalidate: () => void) {
-  const enabled = useVisitStore(s => s.enabled);
+  const useSceneVisitStore = useParkExtension(useVisitStore);
+  const enabled = useSceneVisitStore((s) => s.enabled);
   const snapshot = useRef<null | {
     position: number[]; quaternion: number[]; up: number[]; target: number[];
     fov: number; near: number; far: number; zoom: number; view: PerspectiveCamera['view'];
     controls: Record<string, boolean | number>;
   }>(null);
   const restoredAt = useRef(0);
-  const capture = () => {
+  const capture = useCallback(() => {
     const controls = controlsRef.current;
     if (snapshot.current || !(camera instanceof PerspectiveCamera) || !controls) return;
     const values: Record<string, boolean | number> = {};
@@ -32,12 +34,15 @@ export function useVisitCameraLease(camera: Camera, controlsRef: RefObject<Orbit
     visitCameraFrame.ready = false; visitCameraFrame.restored = false;
     stopCommercialMapOrbitMotion(camera, controls);
     controls.enabled = false;
-  };
-  useLayoutEffect(() => useVisitStore.subscribe((state, previous) => {
-    if (state.enabled && !previous.enabled) capture();
-  // Capture synchronously before React applies disabled OrbitControls props.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [camera, controlsRef]);
+  }, [camera, controlsRef]);
+  useLayoutEffect(
+    () =>
+      useSceneVisitStore.subscribe((state, previous) => {
+        if (state.enabled && !previous.enabled) capture();
+        // Capture synchronously before React applies disabled OrbitControls props.
+      }),
+    [capture, useSceneVisitStore],
+  );
   useLayoutEffect(() => {
     if (enabled) { capture(); invalidate(); return; }
     const saved = snapshot.current, controls = controlsRef.current;
@@ -51,8 +56,7 @@ export function useVisitCameraLease(camera: Camera, controlsRef: RefObject<Orbit
     snapshot.current = null; visitCameraFrame.ready = false; visitCameraFrame.initial.captured = false;
     invalidate();
   // Capture only at an ownership boundary, not on each published pose.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, camera, controlsRef, invalidate]);
+  }, [enabled, camera, controlsRef, invalidate, capture]);
   return {
     enabled, restoredAt,
     apply(interior: boolean) {

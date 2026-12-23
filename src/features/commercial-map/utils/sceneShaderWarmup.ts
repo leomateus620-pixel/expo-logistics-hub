@@ -1,8 +1,9 @@
 import { captureCommercialMapStageRecorder, commercialMapDiagnosticsEnabled, measureCommercialMapStage, markCommercialMapStage, type CommercialMapStageRecorder } from './performanceDiagnostics';
 import * as THREE from 'three';
-import { resolveCommercialMapExecutionPolicy } from './executionPolicy';
-import type { CommercialMapQualityTier } from './viewport';
-import { useCommercialMapStore } from '../state/useCommercialMapStore';
+import { COMMERCIAL_MAP_READY_EVENT } from "./renderingHealth";
+import { resolveCommercialMapExecutionPolicy } from "./executionPolicy";
+import type { CommercialMapQualityTier } from "./viewport";
+import { parkStoreFor } from "../state/useCommercialMapStore";
 
 // A zero-delay nested timer is clamped after a few turns. Queue a real
 // browser task between small batches instead. Input and rendering can still
@@ -41,6 +42,88 @@ export const isCommercialSceneCompiling = (renderer: THREE.WebGLRenderer) => pen
 export const isCommercialMapProgramPreparationActive = (renderer: THREE.WebGLRenderer) => (programPreparations.get(renderer) ?? 0) > 0;
 /** Unmanaged renderers retain the existing standalone compositor behavior. */
 export const isCommercialMapPostReady = (renderer: THREE.WebGLRenderer) => criticalPost.get(renderer)?.ready ?? true;
+
+// Three attaches one disposal callback per renderer to reusable objects such
+// as the restaurant geometries and ground textures. The renderer alone cannot
+// unregister those callbacks. Keep a lease for each mounted park. Components
+// that already own a resource can dispose it normally and leave the lease.
+type ParkResource = THREE.Material | THREE.BufferGeometry | THREE.Texture;
+type ParkLease = Set<ParkResource>;
+const resourceLeases = new WeakMap<ParkResource, Set<ParkLease>>();
+const mountedParks = new Set<() => void>();
+
+function forgetResource({ target }: { target: ParkResource }) {
+  const owners = resourceLeases.get(target);
+  if (!owners) return;
+  owners.forEach((owner) => owner.delete(target));
+  resourceLeases.delete(target);
+  target.removeEventListener("dispose", forgetResource);
+}
+
+export function retainCommercialMapResources(
+  renderer: THREE.WebGLRenderer,
+  scene: THREE.Scene,
+) {
+  const lease: ParkLease = new Set();
+  const hold = (resource: ParkResource | undefined) => {
+    if (
+      !resource ||
+      typeof resource.dispose !== "function" ||
+      lease.has(resource)
+    )
+      return;
+    let owners = resourceLeases.get(resource);
+    if (!owners) {
+      owners = new Set();
+      resourceLeases.set(resource, owners);
+      resource.addEventListener("dispose", forgetResource);
+    }
+    owners.add(lease);
+    lease.add(resource);
+  };
+  const collect = () =>
+    scene.traverse((object) => {
+      const { geometry, material } = object as THREE.Mesh;
+      if (!material) return;
+      hold(geometry);
+      for (const entry of Array.isArray(material) ? material : [material]) {
+        hold(entry);
+        for (const value of Object.values(entry)) {
+          if (
+            value instanceof THREE.Texture &&
+            !value.isRenderTargetTexture &&
+            !(value as THREE.VideoTexture).isVideoTexture
+          )
+            hold(value);
+        }
+      }
+    });
+  const canvas = renderer.domElement;
+  collect();
+  mountedParks.add(collect);
+  canvas.addEventListener(COMMERCIAL_MAP_READY_EVENT, collect);
+  return () => {
+    mountedParks.delete(collect);
+    canvas.removeEventListener(COMMERCIAL_MAP_READY_EVENT, collect);
+    // Strict Mode and Suspense can replay the effect with a live renderer.
+    // Allow the next owner to claim its resources before retiring this lease.
+    queueMicrotask(() => {
+      const detached = !canvas.isConnected;
+      if (detached) {
+        criticalPost.delete(renderer);
+        // Another park may have received shared assets after its own ready event.
+        mountedParks.forEach((collectCurrent) => collectCurrent());
+      }
+      for (const resource of lease) {
+        const owners = resourceLeases.get(resource);
+        if (!owners?.delete(lease) || owners.size) continue;
+        forgetResource({ target: resource });
+        if (detached) resource.dispose();
+      }
+      lease.clear();
+    });
+  };
+}
 
 /** Use the admitted map renderer, never a speculative context. Call after
  * program linking to keep upload admission separate from the link barrier.
@@ -89,7 +172,7 @@ export async function prepareCommercialMapTextures(renderer: THREE.WebGLRenderer
   for (const texture of textures) {
     if (!sliceCount || sliceCount >= 12 || performance.now() - sliceStart >= sliceBudget) {
       if (sliceCount) submittedMs += performance.now() - sliceStart;
-      await nextPreparationSlot(signal, true);
+      await nextPreparationSlot(renderer.domElement, signal, true);
       sliceStart = performance.now();
       sliceCount = 0;
       slices++;
@@ -347,7 +430,11 @@ export async function prepareCommercialMapCriticalPost(
   markCommercialMapStage('critical-post:end');
 }
 
-function nextPreparationSlot(signal?: AbortSignal, critical = false) {
+function nextPreparationSlot(
+  canvas: HTMLCanvasElement,
+  signal?: AbortSignal,
+  critical = false,
+) {
   return new Promise<void>((resolve, reject) => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let idle: number | undefined;
@@ -361,7 +448,11 @@ function nextPreparationSlot(signal?: AbortSignal, critical = false) {
       if (signal?.aborted) { abort(); return; }
       // Initial framing sets cameraNavigating while the draw gate is still
       // closed. Only deferred work competes with an interactive camera.
-      if (typeof document !== 'undefined' && (document.hidden || (!critical && useCommercialMapStore.getState().cameraNavigating))) {
+      if (
+        typeof document !== "undefined" &&
+        (document.hidden ||
+          (!critical && parkStoreFor(canvas).getState().cameraNavigating))
+      ) {
         timer = setTimeout(attempt, 120); return;
       }
       signal?.removeEventListener('abort', abort);
@@ -406,7 +497,7 @@ async function prepareObjectVariants(
     for (let start = 0; start < objects.length; start += 8) {
       batch.children = objects.slice(start, start + 8);
       for (const offscreen of offscreenVariants) {
-        await nextPreparationSlot(signal);
+        await nextPreparationSlot(renderer.domElement, signal);
         const target = renderer.getRenderTarget();
         const face = renderer.getActiveCubeFace();
         const level = renderer.getActiveMipmapLevel();

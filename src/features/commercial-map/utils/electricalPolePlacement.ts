@@ -78,8 +78,12 @@ export function resolveElectricalPoleClearance(
   preferred: Coordinate,
   entitiesByIdentifier: ReadonlyMap<string, MapEntity>,
   constraints: readonly Constraint[],
+  registeredLot?: string | null,
 ) {
-  const sourceLotIdentifier = ELECTRICAL_SOURCE_LOTS[node.sourceMarkerId] ?? null;
+  const sourceLotIdentifier =
+    registeredLot === undefined
+      ? (ELECTRICAL_SOURCE_LOTS[node.sourceMarkerId] ?? null)
+      : registeredLot;
   const host = sourceLotIdentifier ? entitiesByIdentifier.get(sourceLotIdentifier)
     : [...entitiesByIdentifier.values()].find(e => e.classification === 'SELLABLE_LOT' && pointInPolygon(node.position, e.geometry.coordinates[0]));
   const hostPolygon = host?.geometry.coordinates[0];

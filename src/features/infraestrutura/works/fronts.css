@@ -1,0 +1,197 @@
+.infra .if-flow a[data-state="critical"] svg {
+  color: var(--danger);
+}
+.infra .if-flow a[data-state="material"] svg {
+  color: #995412;
+}
+.infra .if-front-dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(296px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.infra .if-front-dashboard > .if-stack {
+  gap: 12px;
+}
+.infra .if-front-entry {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto 16px;
+  gap: 14px;
+  padding: 15px 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+.infra .if-front-entry:first-child {
+  border-top: none;
+}
+.infra .if-front-entry:last-child {
+  padding-bottom: 0;
+}
+.infra .if-front-entry:is(:focus-visible, :hover) h3 {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.infra .if-front-entry .if-wk-icon {
+  align-self: start;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+}
+.infra .if-front-copy {
+  display: grid;
+  gap: 4px;
+}
+.infra .if-front-copy h3 {
+  font-size: 1.075rem;
+  line-height: 1.23;
+}
+.infra .if-front-copy > b {
+  font-size: 0.9rem;
+  font-weight: 650;
+  color: var(--tone);
+}
+.infra .if-front-flags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-block: 3px;
+}
+.infra .if-front-flags .if-problems {
+  margin: 0;
+  gap: 4px;
+}
+.infra .if-front-deadline {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  color: var(--tone);
+}
+.infra .if-front-deadline small {
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 625;
+}
+.infra .if-front-deadline [data-late="true"] {
+  color: var(--danger);
+}
+.infra .if-progress-focus {
+  display: grid;
+  gap: 14px;
+  border-radius: 18px;
+  padding: 21px 23px;
+  color: white;
+  background:
+    radial-gradient(ellipse at right -40%, #186578 0%, transparent 63%),
+    linear-gradient(135deg, #103661, #041d3b);
+  box-shadow: 0 4px 14px #05183215;
+  text-decoration: none;
+}
+.infra .if-progress-focus:is(:hover, :focus-visible) {
+  box-shadow: 0 8px 18px #05183222;
+}
+.infra .if-progress-focus > span,
+.infra .if-progress-focus > b,
+.infra .if-progress-focus > div {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.infra .if-progress-focus > div {
+  gap: 18px;
+}
+.infra .if-progress-focus .if-dial {
+  color: var(--gold);
+  flex-shrink: 0;
+}
+.infra .if-progress-focus .if-dial b {
+  color: white;
+}
+.infra .if-progress-focus .if-dial circle:first-child {
+  stroke: #395470;
+}
+.infra .if-progress-focus > span {
+  font-weight: 680;
+}
+.infra .if-progress-focus > span svg:first-child {
+  color: var(--gold);
+}
+.infra .if-progress-focus > span svg:last-child {
+  margin-left: auto;
+}
+.infra .if-progress-focus strong {
+  display: block;
+  color: white;
+  font-size: 1.5rem;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.infra .if-progress-focus small {
+  color: #d7e8fa;
+}
+.infra .if-progress-focus > b {
+  justify-content: space-between;
+  color: var(--gold);
+  border-top: 1px solid #ffffff2b;
+  padding-top: 13px;
+  font-size: 0.97rem;
+}
+.infra .if-front-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.infra .if-front-quick > * {
+  flex: 1 1 auto;
+  font-size: 0.88rem;
+}
+@media (max-width: 1190px) {
+  .infra .if-front-entry {
+    gap: 9px;
+  }
+  .infra .if-front-entry .if-wk-icon {
+    display: none;
+  }
+  .infra .if-front-entry {
+    grid-template-columns: minmax(0, 1fr) auto 16px;
+  }
+  .infra .if-flow.if-front-totals {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+@media (max-width: 1010px) {
+  .infra .if-front-dashboard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .infra .if-progress-focus {
+    gap: 10px;
+  }
+  .infra .if-progress-focus > div > .if-dial {
+    width: 65px !important;
+  }
+}
+@media (max-width: 600px) {
+  .infra .if-flow.if-front-totals {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .infra .if-flow.if-front-totals a {
+    justify-content: center;
+  }
+  .infra .if-front-entry {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .infra .if-front-entry > svg:last-child {
+    display: none;
+  }
+  .infra .if-front-deadline {
+    max-width: 83px;
+    text-align: center;
+  }
+}

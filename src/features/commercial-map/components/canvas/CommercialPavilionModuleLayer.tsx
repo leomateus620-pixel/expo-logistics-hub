@@ -1,3 +1,8 @@
+import {
+  useParkExtension,
+  useParkStore,
+  useIsolatedPark,
+} from "../../state/useCommercialMapStore";
 import { usePublicScenePolicy } from './PublicScenePolicyContext';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useThree, type ThreeEvent } from '@react-three/fiber';
@@ -523,6 +528,11 @@ export const CommercialPavilionModuleLayer = memo(function CommercialPavilionMod
   labelRotationRadians = 0,
   screenAlignedLabels = false,
 }: CommercialPavilionModuleLayerProps) {
+    const useSceneSaleInspectionStore = useParkExtension(
+      useSaleInspectionStore,
+    );
+    const parkStore = useParkStore();
+    const isolatedPark = useIsolatedPark();
   const interactive = mode === 'interior';
   const policy = usePublicScenePolicy();
   const canInspect = useCallback((key: string) => {
@@ -543,7 +553,9 @@ export const CommercialPavilionModuleLayer = memo(function CommercialPavilionMod
   const setSelectedModuleId = useCommercialMapStore((state) => state.setSelectedModuleId);
   const salesSelectedLotIds = useSalesSelectedLotIds();
   // Inspeção de venda soma-se ao realce de seleção sem tocar no carrinho.
-  const inspectedLotIds = useSaleInspectionStore((state) => state.lotIdSet);
+    const inspectedLotIds = useSceneSaleInspectionStore(
+      (state) => state.lotIdSet,
+    );
   const unitBoxGeometry = useMemo(() => new THREE.BoxGeometry(1, 1, 1), []);
   const shortSide = Math.min(layout.interior.clearWidth, layout.interior.clearDepth);
   const flatModules = mode === 'interior' && plan.interiorPresentation?.flatModules === true;
@@ -819,10 +831,19 @@ export const CommercialPavilionModuleLayer = memo(function CommercialPavilionMod
     event.stopPropagation();
     const part = event.instanceId === undefined ? null : projectedModuleParts[event.instanceId];
     const nextId = part && canInspect(part.cell.id) ? part.cell.id : null;
-    if (useCommercialMapStore.getState().hoveredModuleId === nextId) return;
-    setHoveredModuleId(nextId);
-    gl.domElement.style.cursor = nextId ? 'pointer' : 'grab';
-  }, [canInspect, gl, interactive, projectedModuleParts, setHoveredModuleId]);
+        if (parkStore.getState().hoveredModuleId === nextId) return;
+        setHoveredModuleId(nextId);
+        gl.domElement.style.cursor = nextId ? "pointer" : "grab";
+      },
+      [
+        canInspect,
+        gl,
+        interactive,
+        projectedModuleParts,
+        setHoveredModuleId,
+        parkStore,
+      ],
+    );
 
   const handlePointerOut = useCallback(() => {
     if (!interactive) return;
@@ -836,24 +857,38 @@ export const CommercialPavilionModuleLayer = memo(function CommercialPavilionMod
   ) => {
     if (!interactive) return;
     event.stopPropagation();
-    if (!canInspect(moduleId) || useCommercialMapStore.getState().hoveredModuleId === moduleId) return;
-    setHoveredModuleId(moduleId);
-    gl.domElement.style.cursor = 'pointer';
-  }, [canInspect, gl, interactive, setHoveredModuleId]);
+        if (
+          !canInspect(moduleId) ||
+          parkStore.getState().hoveredModuleId === moduleId
+        )
+          return;
+        setHoveredModuleId(moduleId);
+        gl.domElement.style.cursor = "pointer";
+      },
+      [canInspect, gl, interactive, setHoveredModuleId, parkStore],
+    );
 
-  const salesToggle = useCallback((moduleId: string) => {
-    const state = moduleStateById.get(moduleId) ?? null;
-    return dispatchSalesModuleClick(state && {
-      status: state.status,
-      lotId: state.lotId,
-      publicIdentifier: state.publicIdentifier,
-      displayName: state.displayName,
-      context: state.block,
-      number: state.number,
-      area: state.area,
-      location: state.location,
-    });
-  }, [moduleStateById]);
+    const salesToggle = useCallback(
+      (moduleId: string) => {
+        const state = moduleStateById.get(moduleId) ?? null;
+        return (
+          !isolatedPark &&
+          dispatchSalesModuleClick(
+            state && {
+              status: state.status,
+              lotId: state.lotId,
+              publicIdentifier: state.publicIdentifier,
+              displayName: state.displayName,
+              context: state.block,
+              number: state.number,
+              area: state.area,
+              location: state.location,
+            },
+          )
+        );
+      },
+      [moduleStateById, isolatedPark],
+    );
 
   const handleClick = useCallback((event: ThreeEvent<MouseEvent>) => {
     if (!interactive || !isMapSelectionClick(event.delta, event.nativeEvent)) return;
@@ -862,9 +897,18 @@ export const CommercialPavilionModuleLayer = memo(function CommercialPavilionMod
     if (!part || !canInspect(part.cell.id)) return;
     // Modo Vendas: o clique alterna o módulo no carrinho, sem abrir o card.
     if (salesToggle(part.cell.id)) return;
-    const current = useCommercialMapStore.getState().selectedModuleId;
-    setSelectedModuleId(current === part.cell.id ? null : part.cell.id);
-  }, [canInspect, interactive, projectedModuleParts, salesToggle, setSelectedModuleId]);
+        const current = parkStore.getState().selectedModuleId;
+        setSelectedModuleId(current === part.cell.id ? null : part.cell.id);
+      },
+      [
+        canInspect,
+        interactive,
+        projectedModuleParts,
+        salesToggle,
+        setSelectedModuleId,
+        parkStore,
+      ],
+    );
 
   const handleIrregularClick = useCallback((
     moduleId: string,
@@ -873,9 +917,11 @@ export const CommercialPavilionModuleLayer = memo(function CommercialPavilionMod
     if (!interactive || !isMapSelectionClick(event.delta, event.nativeEvent)) return;
     event.stopPropagation();
     if (!canInspect(moduleId) || salesToggle(moduleId)) return;
-    const current = useCommercialMapStore.getState().selectedModuleId;
-    setSelectedModuleId(current === moduleId ? null : moduleId);
-  }, [canInspect, interactive, salesToggle, setSelectedModuleId]);
+        const current = parkStore.getState().selectedModuleId;
+        setSelectedModuleId(current === moduleId ? null : moduleId);
+      },
+      [canInspect, interactive, salesToggle, setSelectedModuleId, parkStore],
+    );
 
   useEffect(() => () => {
     moduleMaterial.dispose();

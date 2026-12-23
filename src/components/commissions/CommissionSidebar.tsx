@@ -1,6 +1,6 @@
 import { PersonalAgendaTools } from '@/components/commissions/PersonalAgendaTools';
 import { WorkersLauncherSlot } from '@/components/WorkersLauncherSlot';
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { useIsMobile } from '@/hooks/use-mobile';
 import { resolveOfficialUnit } from '@/modules/commissions/officialCommissionCatalog';
 import { Link, NavLink, useLocation } from '@/lib/app-router';
@@ -17,6 +17,9 @@ import { FenasojaBrand } from '@/components/brand/FenasojaBrand';
 import { FinancialEditionSwitch } from '@/features/financial-management/operational/FinancialEditionSwitch';
 import { useFinancialEditionSelection } from '@/features/financial-management/operational/useFinancialEditionSelection';
 
+const InfrastructureEditionPicker = lazy(
+  () => import("@/features/infraestrutura/EditionPicker"),
+);
 const gastroMenuGroups = [
   { label: 'Operação do dia', paths: ['consumo', 'distribuicao-bebidas', 'energia'] },
   { label: 'Cadastros', paths: ['locais', 'locacoes', 'fornecedores'] },
@@ -53,6 +56,40 @@ export default function CommissionSidebar({ module, menuItems, mobileOpen, onMob
     || location.pathname === getModuleRoute(module, 'receitas-confirmadas');
   const isExpenseView = location.pathname === getModuleRoute(module, 'despesas-previstas')
     || location.pathname === getModuleRoute(module, 'despesas-realizadas');
+  const infrastructure = module.slug === "infraestrutura";
+  const operational =
+    infrastructure &&
+    baseItems.some(
+      (item) => item.group && location.pathname.split("/")[3] === item.path,
+    );
+  const desktopItems = useRef<HTMLElement>(null);
+  const drawerItems = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!infrastructure || (isMobile && !mobileOpen)) return;
+    // Scroll the navigation viewport only. scrollIntoView can also move the
+    // workspace or displace focus in an open drawer.
+    const nav = (isMobile ? drawerItems : desktopItems).current;
+    if (!nav) return;
+    const keepInView = () => {
+      const item = nav?.querySelector<HTMLElement>('a[aria-current="page"]');
+      if (!item) return;
+      const area = nav.getBoundingClientRect();
+      const link = item.getBoundingClientRect();
+      if (link.top < area.top + 10) nav.scrollTop += link.top - area.top - 12;
+      else if (link.bottom > area.bottom - 10)
+        nav.scrollTop += link.bottom - area.bottom + 20;
+    };
+    const frame = requestAnimationFrame(keepInView);
+    const observer =
+      typeof ResizeObserver === "undefined"
+        ? undefined
+        : new ResizeObserver(keepInView);
+    observer?.observe(nav);
+    return () => {
+      observer?.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [location.pathname, isMobile, mobileOpen, infrastructure]);
   const openButtonRef = useRef<HTMLButtonElement>(null);
   const mobileDrawerRef = useRef<HTMLDivElement>(null);
 
@@ -80,6 +117,12 @@ export default function CommissionSidebar({ module, menuItems, mobileOpen, onMob
     });
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        (infrastructure &&
+          document.querySelector('.personal-agenda__panel[data-state="open"]'))
+      )
+        return;
       if (event.key === 'Escape') {
         event.preventDefault();
         onMobileClose();
@@ -89,7 +132,7 @@ export default function CommissionSidebar({ module, menuItems, mobileOpen, onMob
 
       const focusable = Array.from(
         mobileDrawerRef.current?.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          'a[href], button:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
         ) ?? [],
       ).filter((element) => element.offsetParent !== null);
       if (focusable.length === 0) return;
@@ -111,11 +154,20 @@ export default function CommissionSidebar({ module, menuItems, mobileOpen, onMob
       document.body.style.overflow = previousOverflow;
       restoreFocusButton?.focus({ preventScroll: true });
     };
-  }, [mobileOpen, onMobileClose]);
+  }, [mobileOpen, onMobileClose, infrastructure]);
 
   function renderItem(item: CommissionMenuItem) {
     const Icon = item.icon;
     let target = item.path.startsWith('/') ? item.path : getModuleRoute(module, item.path);
+    if (module.slug === "infraestrutura" && item.group) {
+      const current = new URLSearchParams(location.search);
+      const shared = new URLSearchParams();
+      for (const key of ["edicao", "setor", "de", "ate"]) {
+        const value = current.get(key);
+        if (value) shared.set(key, value);
+      }
+      if (shared.size) target += "?" + shared.toString();
+    }
     if (module.slug === 'gastronomia' && !['mapa-comercial','equipe','agenda'].includes(item.path)) {
       const current = new URLSearchParams(location.search);
       const period = new URLSearchParams();
@@ -180,41 +232,104 @@ export default function CommissionSidebar({ module, menuItems, mobileOpen, onMob
         </button>
       </div>
 
-      <div className="border-b border-sidebar-border p-4">
-        {isFinancial ? (
-          <div className="financial-sidebar-edition">
-            <p className="financial-sidebar-edition__label">Edição financeira</p>
-            <FinancialEditionSwitch value={edition} onChange={changeEdition} />
-          </div>
-        ) : <div className="flex items-center gap-3 rounded-lg bg-sidebar-accent p-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gold text-gold-foreground">
-            <ModuleIcon className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-sm font-semibold text-sidebar-foreground">{module.name}</p>
-            <p className="text-xs text-sidebar-foreground/50">{statusLabels[module.status]}</p>
-          </div>
-        </div>}
-      </div>
+      {module.slug !== "infraestrutura" && (
+        <div className="border-b border-sidebar-border p-4">
+          {isFinancial ? (
+            <div className="financial-sidebar-edition">
+              <p className="financial-sidebar-edition__label">
+                Edição financeira
+              </p>
+              <FinancialEditionSwitch
+                value={edition}
+                onChange={changeEdition}
+              />
+            </div>
+          ) : (
+            <div className="flex items-center gap-3 rounded-lg bg-sidebar-accent p-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gold text-gold-foreground">
+                <ModuleIcon className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-sidebar-foreground">
+                  {module.name}
+                </p>
+                <p className="text-xs text-sidebar-foreground/50">
+                  {statusLabels[module.status]}
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
-      <nav className="premium-sidebar-scrollbar flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label={`Menu ${module.name}`}>
+      {operational && isMobile === mobile && (
+        <div className="if-edition-slot mx-3 mt-3 min-h-11">
+          <Suspense fallback={null}>
+            <InfrastructureEditionPicker close={onMobileClose} />
+          </Suspense>
+        </div>
+      )}
+      <nav
+        ref={mobile ? drawerItems : desktopItems}
+        className="premium-sidebar-scrollbar flex-1 space-y-1 overflow-y-auto px-3 py-4"
+        aria-label={`Menu ${module.name}`}
+      >
         {isMobile === mobile && <PersonalAgendaTools />}
-        {module.slug === 'gastronomia' ? <>
-          {items.filter(item => item.path === 'dashboard').map(renderItem)}
-          {gastroMenuGroups.map(group => {
-            const children = group.paths.flatMap(path => {
-              const item = items.find(candidate => candidate.path === path);
-              if (item) return [item];
-              if (path === 'relatorios' && items.some(candidate => candidate.path === 'dashboard')) {
-                return [{ path, label: 'Relatórios', description: 'Relatório gerencial do período.', icon: FileBarChart2 }];
-              }
-              return [];
-            });
-            return children.length > 0 && <div role="group" aria-label={group.label} key={group.label}>
-              <p className="gastro-nav-heading">{group.label}</p>{children.map(renderItem)}</div>;
-          })}
-          {items.filter(item => item.path !== 'dashboard' && !groupedGastroPaths.has(item.path)).map(renderItem)}
-        </> : items.map(renderItem)}
+        {module.slug === "infraestrutura" ? (
+          Array.from(
+            new Set(items.map((item) => item.group ?? "Institucional")),
+          ).map((group) => (
+            <div role="group" aria-label={group} key={group}>
+              <p className="px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wider text-sidebar-foreground/75">
+                {group}
+              </p>
+              {items
+                .filter((item) => (item.group ?? "Institucional") === group)
+                .map(renderItem)}
+            </div>
+          ))
+        ) : module.slug === "gastronomia" ? (
+          <>
+            {items.filter((item) => item.path === "dashboard").map(renderItem)}
+            {gastroMenuGroups.map((group) => {
+              const children = group.paths.flatMap((path) => {
+                const item = items.find((candidate) => candidate.path === path);
+                if (item) return [item];
+                if (
+                  path === "relatorios" &&
+                  items.some((candidate) => candidate.path === "dashboard")
+                ) {
+                  return [
+                    {
+                      path,
+                      label: "Relatórios",
+                      description: "Relatório gerencial do período.",
+                      icon: FileBarChart2,
+                    },
+                  ];
+                }
+                return [];
+              });
+              return (
+                children.length > 0 && (
+                  <div role="group" aria-label={group.label} key={group.label}>
+                    <p className="gastro-nav-heading">{group.label}</p>
+                    {children.map(renderItem)}
+                  </div>
+                )
+              );
+            })}
+            {items
+              .filter(
+                (item) =>
+                  item.path !== "dashboard" &&
+                  !groupedGastroPaths.has(item.path),
+              )
+              .map(renderItem)}
+          </>
+        ) : (
+          items.map(renderItem)
+        )}
       </nav>
 
       <div className="space-y-2 border-t border-sidebar-border p-4">
