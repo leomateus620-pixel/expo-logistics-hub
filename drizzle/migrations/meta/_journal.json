@@ -428,6 +428,76 @@
       "when": 1797968914484,
       "tag": "0060_verify_public_map_directory",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1798002372411,
+      "tag": "0061_infra_context",
+      "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1798002372412,
+      "tag": "0062_infra_service",
+      "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1798002372413,
+      "tag": "0063_infra_works",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1798002372414,
+      "tag": "0064_infra_inventory",
+      "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1798002372415,
+      "tag": "0065_infra_networks",
+      "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1798002372416,
+      "tag": "0066_infra_documents",
+      "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1798002372417,
+      "tag": "0067_infra_park",
+      "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1798002372418,
+      "tag": "0068_infra_reports",
+      "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1798002372419,
+      "tag": "0069_infra_gateway",
+      "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "7",
+      "when": 1798002372420,
+      "tag": "0070_infra_verify",
+      "breakpoints": true
     }
   ]
 }
