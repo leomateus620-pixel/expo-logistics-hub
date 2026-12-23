@@ -16159,6 +16159,29 @@ export type Database = {
         Args: { p_lat1: number; p_lat2: number; p_lng1: number; p_lng2: number }
         Returns: number
       }
+      infra_command: {
+        Args: {
+          p_action: string
+          p_context: string
+          p_data: Json
+          p_key: string
+        }
+        Returns: Json
+      }
+      infra_context: { Args: { p_org: string }; Returns: Json }
+      infra_public: {
+        Args: {
+          p_action: string
+          p_data: Json
+          p_key: string
+          p_secret: string
+        }
+        Returns: Json
+      }
+      infra_read: {
+        Args: { p_context: string; p_filter?: Json; p_view: string }
+        Returns: Json
+      }
       invoke_agenda_meeting_worker: {
         Args: Record<PropertyKey, never>
         Returns: number
