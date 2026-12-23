@@ -1,3 +1,7 @@
+import {
+  useIsolatedPark,
+  useParkExtension,
+} from "../../state/useCommercialMapStore";
 import { memo, useEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -162,14 +166,22 @@ function createSoyField(isolatedSupport: boolean) {
 }
 
 export const SoyFieldStaticLayer = memo(function SoyFieldStaticLayer({isolatedSupport=false}:{isolatedSupport?:boolean}) {
-  const invalidate=useThree(state=>state.invalidate);
-  const field=useMemo(()=>createSoyField(isolatedSupport),[isolatedSupport]);
-  useEffect(()=>()=>field.dispose(),[field]);
-  useEffect(()=>useSoyHarvestStore.subscribe(()=>invalidate()),[invalidate]);
-  useFrame(({camera})=> {
+  const isolatedPark = useIsolatedPark();
+  const useSceneSoyHarvestStore = useParkExtension(useSoyHarvestStore);
+  const invalidate = useThree((state) => state.invalidate);
+  const field = useMemo(
+    () => createSoyField(isolatedSupport),
+    [isolatedSupport],
+  );
+  useEffect(() => () => field.dispose(), [field]);
+  useEffect(
+    () => useSceneSoyHarvestStore.subscribe(() => invalidate()),
+    [invalidate, useSceneSoyHarvestStore],
+  );
+  useFrame(({ camera }) => {
     field.updateLod(camera);
-    const state=soyFieldFrame;
-    if(state.mode==='green') {
+    const state = soyFieldFrame;
+    if (isolatedPark || state.mode === "green") {
       field.uniforms.soySown.value.set(1,1,1);field.uniforms.soyHarvested.value.set(0,0,0);
       field.uniforms.soyGrowth.value=1;field.uniforms.soyMaturity.value=0;
     } else if(state.mode==='harvested') {

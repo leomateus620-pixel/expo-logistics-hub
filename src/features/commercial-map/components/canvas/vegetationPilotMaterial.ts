@@ -1,116 +1,82 @@
 import * as THREE from "three";
 import { pilotRandom } from "../../utils/vegetationPilot";
 
-/** One 256-square atlas, sixteen small leaves, baked vein/edge relief. Generated once per layer. */
-export function createPilotLeafAtlas() {
-  const size = 256,
-    data = new Uint8Array(size * size * 4),
-    random = pilotRandom(933);
-  const leaves = Array.from({ length: 16 }, (_, i) => {
-    const row = Math.floor(i / 2),
-      side = i % 2 === 0 ? -1 : 1;
-    return {
-      x: 0.5 + side * (0.16 + random() * 0.07),
-      y: 0.1 + row * 0.106 + (random() - 0.5) * 0.026,
-      a: side * (0.45 + random() * 0.35),
-      length: 0.125 + random() * 0.035,
-      width: 0.075 + random() * 0.018,
-      tone: 0.8 + random() * 0.18,
-    };
-  });
-  for (let y = 0; y < size; y++)
-    for (let x = 0; x < size; x++) {
-      const u = x / size,
-        v = y / size,
-        o = (y * size + x) * 4;
-      let alpha = 0,
-        shade = 0.85;
-      for (const l of leaves) {
-        const dx = u - l.x,
-          dy = v - l.y,
-          c = Math.cos(l.a),
-          s = Math.sin(l.a);
-        const along = (dx * c + dy * s) / l.length,
-          across = (-dx * s + dy * c) / l.width;
-        const contour = Math.pow(Math.abs(along), 1.5) + across * across;
-        if (contour < 1) {
-          alpha = THREE.MathUtils.clamp((1 - contour) * 18, 0, 1);
+import { leafTexture } from "../../utils/leafTexture";
+
+/** Sixteen small leaves, baked vein/edge relief and a central stem. */
+export const createPilotLeafAtlas = leafTexture(
+  "pilot-sixteen-leaf-twig-atlas",
+  (size) => {
+    const random = pilotRandom(933);
+    const data = new Uint8Array(size * size * 4);
+    const leaves = Array.from({ length: 16 }, (_, i) => {
+      const row = Math.floor(i / 2),
+        side = i % 2 === 0 ? -1 : 1;
+      return {
+        x: 0.5 + side * (0.16 + random() * 0.07),
+        y: 0.1 + row * 0.106 + (random() - 0.5) * 0.026,
+        a: side * (0.45 + random() * 0.35),
+        length: 0.125 + random() * 0.035,
+        width: 0.075 + random() * 0.018,
+        tone: 0.8 + random() * 0.18,
+      };
+    });
+    function pixel(offset: number, shade: number, alpha: number) {
+      data[offset] = Math.round(245 * shade);
+      data[offset + 1] = Math.round(255 * shade);
+      data[offset + 2] = Math.round(212 * shade);
+      data[offset + 3] = Math.round(alpha * 255);
+    }
+    // Keep the original green edge dilation even in transparent texels.
+    for (let i = 0; i < data.length; i += 4) pixel(i, 0.85, 0);
+
+    // The first leaf wins in overlaps. Paint back to front, restricting the
+    // work to each leaf's enclosing circle instead of every pixel × every leaf.
+    for (const l of leaves.reverse()) {
+      const c = Math.cos(l.a),
+        s = Math.sin(l.a);
+      const r = Math.max(l.length, l.width);
+      const x0 = Math.max(0, Math.floor((l.x - r) * size));
+      const x1 = Math.min(size, Math.ceil((l.x + r) * size));
+      const y0 = Math.max(0, Math.floor((l.y - r) * size));
+      const y1 = Math.min(size, Math.ceil((l.y + r) * size));
+      for (let y = y0; y < y1; y++) {
+        const dy = y / size - l.y;
+        for (let x = x0; x < x1; x++) {
+          const dx = x / size - l.x;
+          const along = (dx * c + dy * s) / l.length;
+          const across = (-dx * s + dy * c) / l.width;
+          const contour = Math.pow(Math.abs(along), 1.5) + across * across;
+          if (contour >= 1) continue;
+          const alpha = THREE.MathUtils.clamp((1 - contour) * 18, 0, 1);
           const vein = Math.exp(-Math.abs(across) * 44);
           const lateral =
             Math.pow(
               Math.max(0, Math.cos(along * 48 + Math.abs(across) * 16)),
               14,
             ) * 0.055;
-          shade =
+          const shade =
             l.tone *
             (0.76 +
               0.21 * (1 - across * 0.5) -
               0.12 * contour +
               vein * 0.11 -
               lateral);
-          break;
+          pixel((y * size + x) * 4, shade, alpha);
         }
       }
-      if (
-        Math.abs(u - (0.5 + Math.sin(v * 4) * 0.016)) < 0.006 &&
-        v > 0.04 &&
-        v < 0.95
-      ) {
-        alpha = 1;
-        shade = 0.62;
-      }
-      // Green edge dilation into transparent texels avoids black mip halos.
-      data[o] = Math.round(245 * shade);
-      data[o + 1] = Math.round(255 * shade);
-      data[o + 2] = Math.round(212 * shade);
-      data[o + 3] = Math.round(alpha * 255);
     }
-  const t = new THREE.DataTexture(data, size, size);
-  t.colorSpace = THREE.SRGBColorSpace;
-  // Preserve cutout coverage in the mip chain, including the last texel. Otherwise
-  // averaged alpha drops below the clip threshold and entire distant crowns vanish.
-  const coverage =
-    Array.from({ length: size * size }, (_, i) => data[i * 4 + 3]).filter(
-      (a) => a >= 82,
-    ).length /
-    (size * size);
-  const mipmaps = [{ data, width: size, height: size }];
-  let previous = data,
-    width = size;
-  while (width > 1) {
-    const nextWidth = width / 2,
-      next = new Uint8Array(nextWidth * nextWidth * 4);
-    for (let y = 0; y < nextWidth; y++)
-      for (let x = 0; x < nextWidth; x++)
-        for (let c = 0; c < 4; c++) {
-          next[(y * nextWidth + x) * 4 + c] =
-            (previous[(y * 2 * width + x * 2) * 4 + c] +
-              previous[(y * 2 * width + x * 2 + 1) * 4 + c] +
-              previous[((y * 2 + 1) * width + x * 2) * 4 + c] +
-              previous[((y * 2 + 1) * width + x * 2 + 1) * 4 + c]) /
-            4;
-        }
-    const alphas = Array.from(
-      { length: nextWidth * nextWidth },
-      (_, i) => next[i * 4 + 3],
-    ).sort((a, b) => b - a);
-    const cutoff = alphas[Math.max(0, Math.ceil(alphas.length * coverage) - 1)];
-    const scale = 90 / Math.max(1, cutoff);
-    for (let i = 3; i < next.length; i += 4)
-      next[i] = Math.min(255, next[i] * scale);
-    mipmaps.push({ data: next, width: nextWidth, height: nextWidth });
-    previous = next;
-    width = nextWidth;
-  }
-  t.mipmaps = mipmaps;
-  t.generateMipmaps = false;
-  t.minFilter = THREE.LinearMipmapLinearFilter;
-  t.magFilter = THREE.LinearFilter;
-  t.anisotropy = 4;
-  t.needsUpdate = true;
-  t.name = "pilot-sixteen-leaf-twig-atlas";
-  return t;
-}
+    for (let y = 0; y < size; y++) {
+      const v = y / size;
+      if (v <= 0.04 || v >= 0.95) continue;
+      const stem = 0.5 + Math.sin(v * 4) * 0.016;
+      for (let x = 0; x < size; x++)
+        if (Math.abs(x / size - stem) < 0.006)
+          pixel((y * size + x) * 4, 0.62, 1);
+    }
+    return data;
+  },
+);
 
 /** Private material hooks; never mutate a shared terrain/foliage material or ShaderChunk. */
 export function createPilotFoliageMaterial(

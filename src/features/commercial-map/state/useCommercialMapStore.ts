@@ -1,5 +1,6 @@
 import { lightSelection, nextLight, type LightStep } from './lightClock';
 import type { InteriorViewAction, InteriorViewCommand } from '../hooks/useInteriorCameraRequest';
+import { createContext, useContext, useMemo } from "react";
 import { create } from 'zustand';
 import { persistParkPreference, readParkPreferences, type ParkAppearance, type ParkQualityPreference } from './parkAppearance';
 import { toCommercialPhase } from '../types';
@@ -16,8 +17,8 @@ import type {
 import type { CommercialMapSegmentId } from '../data/commercialMapSegments';
 import type { ParkingCameraView } from '../utils/parkingViewport';
 import type { LunarLaunchPhase } from '../utils/lunarLaunch';
-import { isSoyHarvestCameraOwned } from '../harvest/soyHarvestOwnership';
-import { isChristmasCameraOwned } from '../christmas/christmasSession';
+import { isSoyHarvestCameraOwned as harvestOwned } from "../harvest/soyHarvestOwnership";
+import { isChristmasCameraOwned as christmasOwned } from "../christmas/christmasSession";
 
 export type CommercialMapDockSection =
   | 'search'
@@ -229,9 +230,13 @@ function monotonicNow() {
   return typeof performance === 'undefined' ? Date.now() : performance.now();
 }
 
-const initialPreferences = readParkPreferences();
+/** Independent navigation and appearance for a second, concurrently mounted park. */
+export function createParkStore(scope?: string) {
+  const initialPreferences = readParkPreferences(scope);
+  const isChristmasCameraOwned = () => !scope && christmasOwned();
+  const isSoyHarvestCameraOwned = () => !scope && harvestOwned();
 
-export const useCommercialMapStore = create<CommercialMapState>((set, get) => ({
+  return create<CommercialMapState>((set, get) => ({
   activeScopeKey: null,
   selectedEntityId: null,
   selectionWithoutFocusId: null,
@@ -287,10 +292,10 @@ export const useCommercialMapStore = create<CommercialMapState>((set, get) => ({
   lunarLaunchReturnAvailable: false,
   lunarLaunchReturning: false,
   lunarLaunchPreviousPanel: null,
-  dockExpanded: readPersistedDockExpanded(),
-  dockSection: null,
-  setDockExpanded: (dockExpanded) => {
-    persistDockExpanded(dockExpanded);
+    dockExpanded: scope ? false : readPersistedDockExpanded(),
+    dockSection: null,
+    setDockExpanded: (dockExpanded) => {
+      if (!scope) persistDockExpanded(dockExpanded);
     set({ dockExpanded, dockSection: dockExpanded ? get().dockSection : null });
   },
   setDockSection: (dockSection) => set((state) => (
@@ -655,11 +660,11 @@ export const useCommercialMapStore = create<CommercialMapState>((set, get) => ({
   },
   setTechnicalValidationVisible: (technicalValidationVisible) => set({ technicalValidationVisible }),
   setAppearance: (appearance) => {
-    persistParkPreference('appearance', appearance);
-    set({ appearance });
-  },
-  setQualityPreference: (qualityPreference) => {
-    persistParkPreference('quality', qualityPreference);
+      persistParkPreference("appearance", appearance, scope);
+      set({ appearance });
+    },
+    setQualityPreference: (qualityPreference) => {
+      persistParkPreference("quality", qualityPreference, scope);
     set({ qualityPreference, reducedGraphics: qualityPreference === 'fluidity' });
   },
   setReducedGraphics: (reduced) => get().setQualityPreference(reduced ? 'fluidity' : 'auto'),
@@ -769,6 +774,57 @@ export const useCommercialMapStore = create<CommercialMapState>((set, get) => ({
     cameraNavigating: false,
   }),
 }));
+}
+
+export type ParkStore = ReturnType<typeof createParkStore>;
+const defaultParkStore = createParkStore();
+export const ParkStoreContext = createContext<ParkStore | null>(null);
+export function useParkStore() {
+  return useContext(ParkStoreContext) ?? defaultParkStore;
+}
+export function useIsolatedPark() {
+  return useContext(ParkStoreContext) !== null;
+}
+
+// Hooks resolve the nearest scene. Imperative consumers outside a scene retain
+// the existing API. Inside a scene, callbacks close over useParkStore() instead.
+export const useCommercialMapStore: ParkStore = Object.assign(
+  function useMapState<T>(selector?: (state: CommercialMapState) => T) {
+    const useScoped = useParkStore();
+    return useScoped(selector ?? ((state) => state as T));
+  },
+  defaultParkStore,
+) as ParkStore;
+
+// A read-only initial snapshot for optional interactions which must stay
+// dormant in an operational scene, without subscribing to their live stores.
+export function useParkExtension<S extends { getInitialState: () => unknown }>(
+  source: S,
+): S {
+  const isolated = useIsolatedPark();
+  return useMemo(
+    () =>
+      isolated
+        ? (create(() => source.getInitialState()) as unknown as S)
+        : source,
+    [isolated, source],
+  );
+}
+export function useParkCameraLease(owned: () => boolean) {
+  return useIsolatedPark() ? unowned : owned;
+}
+const unowned = () => false;
+
+const canvasStores = new WeakMap<HTMLCanvasElement, ParkStore>();
+export function bindParkCanvas(canvas: HTMLCanvasElement, store: ParkStore) {
+  canvasStores.set(canvas, store);
+  return () => {
+    canvasStores.delete(canvas);
+  };
+}
+export function parkStoreFor(canvas: HTMLCanvasElement) {
+  return canvasStores.get(canvas) ?? defaultParkStore;
+}
 
 if (import.meta.env.DEV && typeof window !== 'undefined') {
   // Development-only handle used by automated interaction checks.

@@ -1,7 +1,12 @@
 import { commercialMapDiagnosticsEnabled, markCommercialMapStage, resetCommercialMapReady } from '../../utils/performanceDiagnostics';
 import { useLayoutEffect } from 'react';
 import { useThree } from '@react-three/fiber';
-import { prepareCommercialMapCriticalPost, prepareCommercialScene, RetiredSceneProgramError } from '../../utils/sceneShaderWarmup';
+import {
+  prepareCommercialMapCriticalPost,
+  prepareCommercialScene,
+  retainCommercialMapResources,
+  RetiredSceneProgramError,
+} from "../../utils/sceneShaderWarmup";
 import { scheduleCommercialMapSceneTask } from './DeferredSceneLayer';
 import { COMMERCIAL_MAP_PREPARING_EVENT, COMMERCIAL_MAP_RENDER_RETRY_EVENT } from '../../utils/renderingHealth';
 
@@ -11,6 +16,7 @@ export function CommercialMapSceneShaderWarmup({ preparePost = true }: { prepare
   const camera = useThree((state) => state.camera);
   const invalidate = useThree((state) => state.invalidate);
   useLayoutEffect(() => {
+    const releaseResources = retainCommercialMapResources(gl, scene);
     let active = true;
     let generation = 0;
     let cancelPostTask: (() => void) | undefined;
@@ -92,6 +98,7 @@ export function CommercialMapSceneShaderWarmup({ preparePost = true }: { prepare
     gl.domElement.addEventListener(COMMERCIAL_MAP_RENDER_RETRY_EVENT, retry);
     return () => {
       active = false;
+      releaseResources();
       clearTimeout(recoveryTimer);
       postController?.abort();
       cancelPostTask?.();

@@ -8,6 +8,7 @@ import { PAVILION_COURTYARD } from '../data/pavilionCourtyard';
 import { resolveParkAccessEnvironmentPresentation } from '../data/parkAccessEnvironment';
 import { parkingConvexHull, parkingContainsPoint } from './parkingGeometry';
 import { pilotRandom } from './vegetationPilot';
+import { leafTexture } from "./leafTexture";
 import type { CommercialMapQualityTier } from './viewport';
 
 // Interior commercial blocks and their intervening streets. This envelope stops
@@ -117,8 +118,11 @@ export const internalTreeCrownCastsShadow = (tier: CommercialMapQualityTier) =>
  * each leaf's bounds avoids testing every leaf against all 65,536 texels.
  * Coverage-preserving mipmaps keep the entire crown at distant LODs.
  */
-export function createInternalLeafAtlas() {
-  const size = 256, data = new Uint8Array(size * size * 4), random = pilotRandom(48173);
+export const createInternalLeafAtlas = leafTexture(
+  "internal-irregular-small-leaf-spray",
+  (size) => {
+    const data = new Uint8Array(size * size * 4),
+      random = pilotRandom(48173);
   for (let i = 0; i < data.length; i += 4) {
     data[i] = 202; data[i + 1] = 218; data[i + 2] = 180;
   }
@@ -146,33 +150,9 @@ export function createInternalLeafAtlas() {
       }
     }
   }
-  const coverage = data.filter((value, index) => index % 4 === 3 && value >= 82).length / (size * size);
-  const mipmaps = [{ data, width: size, height: size }];
-  let previous = data, width = size;
-  while (width > 1) {
-    const nextWidth = width / 2, next = new Uint8Array(nextWidth * nextWidth * 4);
-    for (let y = 0; y < nextWidth; y++) for (let x = 0; x < nextWidth; x++) for (let channel = 0; channel < 4; channel++) {
-      const source = (y * 2 * width + x * 2) * 4 + channel;
-      next[(y * nextWidth + x) * 4 + channel] = (previous[source] + previous[source + 4]
-        + previous[source + width * 4] + previous[source + width * 4 + 4]) / 4;
-    }
-    const alphas = Array.from({ length: nextWidth * nextWidth }, (_, i) => next[i * 4 + 3]).sort((a, b) => b - a);
-    const gain = 90 / Math.max(1, alphas[Math.max(0, Math.ceil(alphas.length * coverage) - 1)]);
-    for (let i = 3; i < next.length; i += 4) next[i] = Math.min(255, next[i] * gain);
-    mipmaps.push({ data: next, width: nextWidth, height: nextWidth });
-    previous = next; width = nextWidth;
-  }
-  const texture = new THREE.DataTexture(data, size, size);
-  texture.name = 'internal-irregular-small-leaf-spray';
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.mipmaps = mipmaps;
-  texture.generateMipmaps = false;
-  texture.minFilter = THREE.LinearMipmapLinearFilter;
-  texture.magFilter = THREE.LinearFilter;
-  texture.anisotropy = 4;
-  texture.needsUpdate = true;
-  return texture;
-}
+    return data;
+  },
+);
 
 /** Forty stationary sprays per lobe: 80 triangles, equal to the former solid
  * icosahedron. Tangential, rolled cards form a volume instead of a repeated

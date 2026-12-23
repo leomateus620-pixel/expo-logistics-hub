@@ -1,3 +1,4 @@
+import { useParkStore } from "../../state/useCommercialMapStore";
 import { useNightMotion } from './useNightMotion';
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
@@ -113,6 +114,7 @@ void main(){
 export function CommercialMapRainLayer({entities, qualityTier, active=true}: {
   entities: readonly MapEntity[]; qualityTier: CommercialMapQualityTier; active?: boolean;
 }) {
+  const parkStore = useParkStore();
   const gl=useThree((s)=>s.gl);
   const presentationVisible=useCommercialMapPresentationVisible();
   const scene=useThree((s)=>s.scene);
@@ -209,7 +211,7 @@ export function CommercialMapRainLayer({entities, qualityTier, active=true}: {
     if(!presentationVisible||!group.current)return;
     const now=performance.now();
     const wet=rain.blend.value;
-    const lighting=useCommercialMapStore.getState();
+    const lighting = parkStore.getState();
     // The amusement-park focus also darkens the atmosphere, but does not switch
     // on the global pole network. Rain must follow the actual network controls.
     const lampsPresent=lighting.treesVisible&&!lighting.hydrologicalModeActive;

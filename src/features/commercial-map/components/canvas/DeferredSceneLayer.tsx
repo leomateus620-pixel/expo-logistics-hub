@@ -1,9 +1,8 @@
 import { Component, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type ErrorInfo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { useCommercialMapStore } from '../../state/useCommercialMapStore';
+import { parkStoreFor } from "../../state/useCommercialMapStore";
 import { commercialMapDiagnosticsEnabled, getCommercialMapBootSnapshot, markCommercialMapStage } from '../../utils/performanceDiagnostics';
-import { useMapFeatures } from '../../preferences/mapPreferences';
 import { createSceneHydrationQueue, qualifiesCommercialMapReady, qualifiesInteractiveFrame, type SceneHydrationTask } from '../../utils/progressiveSceneBoot';
 import { COMMERCIAL_MAP_PREPARING_EVENT, COMMERCIAL_MAP_READY_EVENT, readLatestCommercialMapRenderHealth } from '../../utils/renderingHealth';
 import { isCommercialSceneCompiling, prepareCommercialSceneLayer } from '../../utils/sceneShaderWarmup';
@@ -30,12 +29,15 @@ function queueFor(canvas: HTMLCanvasElement) {
   if (!queue) {
     queue = createSceneHydrationQueue({
       request: requestHydrationSlot,
-      canRun: () => !document.hidden && readLatestCommercialMapRenderHealth(canvas)?.status !== 'context-lost'
-        && !useCommercialMapStore.getState().cameraNavigating
-        && !canvas.dataset.commercialMapPreparing
-        && canvas.dataset.commercialMapEssentialReady !== 'false'
-        && !canvas.dataset.commercialMapPreparationError
-        && performance.now() - (lastInteraction.get(canvas) ?? 0) > 350,
+      canRun: () =>
+        !document.hidden &&
+        readLatestCommercialMapRenderHealth(canvas)?.status !==
+          "context-lost" &&
+        !parkStoreFor(canvas).getState().cameraNavigating &&
+        !canvas.dataset.commercialMapPreparing &&
+        canvas.dataset.commercialMapEssentialReady !== "false" &&
+        !canvas.dataset.commercialMapPreparationError &&
+        performance.now() - (lastInteraction.get(canvas) ?? 0) > 350,
       onComplete: () => {
         canvas.dataset.commercialMapHydration = 'complete';
         markCommercialMapStage('secondary-hydration-complete');
@@ -55,23 +57,10 @@ export function scheduleCommercialMapSceneTask(canvas: HTMLCanvasElement, task: 
 /** Only engine-only / opt-in layers remain deferred. All default visible
  * structures and vegetation are committed and compiled before this barrier. */
 export function CommercialMapInteractiveBoot() {
-  const hydrologyEnabled = useMapFeatures().hydrology_enabled;
   const gl = useThree((state) => state.gl);
   const invalidate = useThree((state) => state.invalidate);
   const controls = useThree((state) => state.controls);
   const timing = useRef({ last: 0, responsive: 0, ready: false, baseline: null as number | null, reportedAt: 0 });
-  useEffect(() => {
-    if (!hydrologyEnabled) return;
-    let mounted = true;
-    let releaseHydrologyOwner: (() => void) | undefined;
-    void import('../../utils/hydrologyPreparationResource').then(module => {
-      if (mounted) releaseHydrologyOwner = module.retainHydrologyPreparationOwner(gl.domElement);
-    }).catch(() => { /* The optional network can retry when it is opened. */ });
-    return () => {
-      mounted = false;
-      releaseHydrologyOwner?.();
-    };
-  }, [gl, hydrologyEnabled]);
   useEffect(() => {
     const canvas = gl.domElement;
     let responseMeasured = false;

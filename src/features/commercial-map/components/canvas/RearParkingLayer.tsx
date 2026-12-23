@@ -1,3 +1,4 @@
+import { useParkStore } from "../../state/useCommercialMapStore";
 import { memo, useEffect, useMemo, useState } from 'react';
 import { Html } from '@react-three/drei';
 import { type ThreeEvent, useFrame, useThree } from '@react-three/fiber';
@@ -182,6 +183,7 @@ function ParkingOperations({ labelsVisible }: { labelsVisible: boolean }) {
 export const RearParkingLayer = memo(function RearParkingLayer({
   reducedGraphics, labelsVisible, opacity = 1, active = true,
 }: { reducedGraphics: boolean; labelsVisible: boolean; opacity?: number; active?: boolean }) {
+  const parkStore = useParkStore();
   const { gl, size, invalidate } = useThree();
   const [hovered, setHovered] = useState(false);
   const [hoveredBlockId, setHoveredBlockId] = useState<string | null>(null);
@@ -260,7 +262,7 @@ export const RearParkingLayer = memo(function RearParkingLayer({
   });
   const select = (event: ThreeEvent<MouseEvent>) => {
     event.stopPropagation();
-    const state = useCommercialMapStore.getState();
+    const state = parkStore.getState();
     if (!isMapSelectionClick(event.delta, event.nativeEvent) || state.cameraNavigating) return;
     const point = [event.point.x, event.point.z] as const;
     const space = pickRearParkingSpace(point);
@@ -271,9 +273,12 @@ export const RearParkingLayer = memo(function RearParkingLayer({
     }
   };
   useEffect(() => {
-    if (active && hovered && !useCommercialMapStore.getState().cameraNavigating) gl.domElement.style.cursor = 'pointer';
-    return () => { if (hovered) gl.domElement.style.cursor = 'grab'; };
-  }, [active, gl, hovered]);
+    if (active && hovered && !parkStore.getState().cameraNavigating)
+      gl.domElement.style.cursor = "pointer";
+    return () => {
+      if (hovered) gl.domElement.style.cursor = "grab";
+    };
+  }, [active, gl, hovered, parkStore]);
   return (
     <group name="rear-parking-reference-layer" visible={active} dispose={null}>
       {resources.surfaces.map(({ id, kind, geometry, feather }) => (
@@ -283,7 +288,10 @@ export const RearParkingLayer = memo(function RearParkingLayer({
             onClick={active ? select : undefined}
             onPointerOver={active ? () => setHovered(true) : undefined}
             onPointerMove={active ? (event: ThreeEvent<PointerEvent>) => {
-              if (useCommercialMapStore.getState().cameraNavigating) { setHoveredBlockId(null); return; }
+                    if (parkStore.getState().cameraNavigating) {
+                      setHoveredBlockId(null);
+                      return;
+                    }
               const block = pickRearParkingBlock([event.point.x, event.point.z]);
               setHoveredBlockId((current) => (block?.id ?? null) === current ? current : block?.id ?? null);
             } : undefined}

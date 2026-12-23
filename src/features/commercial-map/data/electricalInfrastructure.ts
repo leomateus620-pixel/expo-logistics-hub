@@ -29,7 +29,7 @@ export interface CommercialElectricalNode {
   mountMode: CommercialElectricalMountMode;
   isSellable: false;
   contributesToCommercialMetrics: false;
-  verificationStatus: 'OFFICIAL_PLAN_AFFINE_CALIBRATED';
+  verificationStatus: "OFFICIAL_PLAN_AFFINE_CALIBRATED" | "REGISTERED_DRAWING";
   notes: string;
   /** Optional scene-only replacement; all PDF/source fields remain unchanged. */
   presentationAssembly?: { id: string; revision: string; role: 'LEFT' | 'RIGHT' };

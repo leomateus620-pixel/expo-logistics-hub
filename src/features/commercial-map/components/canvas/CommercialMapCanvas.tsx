@@ -1,3 +1,10 @@
+import {
+  useParkStore,
+  useParkExtension,
+  useParkCameraLease,
+  useIsolatedPark,
+  bindParkCanvas,
+} from "../../state/useCommercialMapStore";
 import { CessionMarkers } from './CessionMarkers';
 import { captureTimelineView, type TimelineViewReader } from '../../timeline/timelineCamera';
 import { TimelineLots } from '../../timeline/TimelineLots';
@@ -45,7 +52,11 @@ import { installExternalLotPresentationDiagnostics, markExternalLotPresentationB
 import { toCommercialPhase, type Coordinate } from '../../types';
 import { isSoldLot, soldLotSurfaceColor } from '../../utils/soldLotPresentation';
 import { resolveLotTooltipPresentation } from '../../utils/lotTooltipPresentation';
-import { disposeInstancedMesh } from '../../utils/instancedMeshDisposal';
+import { useSceneResource } from "../../hooks/useSceneResource";
+import {
+  disposeInstancedMesh,
+  disposeBatchedMesh,
+} from "../../utils/instancedMeshDisposal";
 import { PublicMapEnvironment } from './PublicMapEnvironment';
 import { TerritorialOrientation } from './TerritorialOrientation';
 import { territorialTreeObstacles } from '../../utils/territorialOrientation';
@@ -117,7 +128,11 @@ import { buildGateNineAccessPresentation } from '../../utils/gateNineRoadPresent
 import { createExporuralSouthRoadPresentationResolver, withExporuralSouthRoadPresentation } from '../../utils/exporuralSouthRoadPresentation';
 import { withPavilion12TreeGroundSupport } from '../../data/pavilion12FrontTrees';
 import { CHOPP_TRUCK_SITE, resolveChoppTruckTransform } from '../../utils/choppTruck';
-import { buildElectricalSceneLayout, selectCommercialElectricalInfrastructureForScene } from '../../utils/electricalInfrastructure';
+import {
+  buildElectricalSceneLayout,
+  selectCommercialElectricalInfrastructureForScene,
+  type ParkGrid,
+} from "../../utils/electricalInfrastructure";
 import { useMapFeatures } from '../../preferences/mapPreferences';
 import {
   type CommercialHydrologicalNode,
@@ -363,6 +378,9 @@ interface CommercialMapCanvasProps {
   publicViewer?: boolean;
   /** Mounted inside the native scene once the selected public floor plan has a camera. */
   publicParkOverlay?: (layout?: PublicMapLabelLayout) => React.ReactNode;
+  /** Scene-local objects, without mounting the commercial application or its side effects. */
+  parkObjects?: React.ReactNode;
+  parkGrid?: ParkGrid;
   publicCompanyGroups?: readonly PublicSoldCompanyGroupInput[];
   publicLotNumberInventory?: Pick<PublicMapInventory, 'entities' | 'lots'>;
   publicCompanyFocus?: PublicCompanyFocus | null;
@@ -1012,6 +1030,7 @@ const GenericEntityMesh = memo(function GenericEntityMesh({
   onFocus,
   onCursor,
 }: EntityMeshProps) {
+  const parkStore = useParkStore();
   const classification = entity.classification;
   const naturalParking = isArenaParking(entity);
   const isRoad = classification === 'ROAD';
@@ -1190,12 +1209,14 @@ const GenericEntityMesh = memo(function GenericEntityMesh({
     ...(PRECISE_HOVER_CAPABLE ? {
       onPointerOver: (event: ThreeEvent<PointerEvent>) => {
         event.stopPropagation();
-        if (useCommercialMapStore.getState().cameraNavigating) return;
+                if (parkStore.getState().cameraNavigating) return;
         onCursor('pointer');
         onHover(entity.id);
       },
       onPointerOut: () => {
-        onCursor(useCommercialMapStore.getState().cameraNavigating ? 'grabbing' : 'grab');
+                onCursor(
+                  parkStore.getState().cameraNavigating ? "grabbing" : "grab",
+                );
         onHover(null);
       },
     } : {}),
@@ -1617,9 +1638,13 @@ function BatchedLots({
   onFocus: () => void;
   onCursor: (cursor: 'grab' | 'grabbing' | 'pointer') => void;
 }) {
+  const useSceneSaleInspectionStore = useParkExtension(useSaleInspectionStore);
+  const parkStore = useParkStore();
   const publicPolicy = usePublicScenePolicy();
   const statusPixelRatio = useThree((state) => state.viewport.dpr);
-  const saleInspectionLotIds = useSaleInspectionStore((state) => state.lotIdSet);
+  const saleInspectionLotIds = useSceneSaleInspectionStore(
+    (state) => state.lotIdSet,
+  );
   const geometryEntitiesRef = useRef<MapEntity[]>([]);
   if (geometryEntitiesRef.current.length !== entries.length || entries.some((entry, i) => entry.entity !== geometryEntitiesRef.current[i])) geometryEntitiesRef.current = entries.map(entry => entry.entity);
   const geometryEntities = geometryEntitiesRef.current;
@@ -1770,11 +1795,11 @@ function BatchedLots({
     if (batch.material instanceof THREE.MeshStandardMaterial) applyParkSurfaceDetail(batch.material, 'lot', reducedGraphics);
   }, [batch, reducedGraphics, statusPixelRatio]);
 
-  useEffect(() => () => {
-    batch?.edgeGeometry.dispose();
-    batch?.material.dispose();
-    batch?.mesh.dispose();
-  }, [batch]);
+  useSceneResource(batch, (current) => {
+    current.edgeGeometry.dispose();
+    current.material.dispose();
+    disposeBatchedMesh(current.mesh);
+  });
 
   useEffect(() => batch
     ? markExternalLotPresentationBatch(batch.mesh, batch.batchIdByEntity)
@@ -1937,12 +1962,16 @@ function BatchedLots({
         {...(PRECISE_HOVER_CAPABLE ? {
           onPointerMove: (event: ThreeEvent<PointerEvent>) => {
             event.stopPropagation();
-            if (event.nativeEvent.pointerType === 'touch' || useCommercialMapStore.getState().cameraNavigating) return;
+                if (
+                  event.nativeEvent.pointerType === "touch" ||
+                  parkStore.getState().cameraNavigating
+                )
+                  return;
             const entityId = resolveEntityId(event);
             queueHover(entityId);
           },
           onPointerOut: () => {
-            if (useCommercialMapStore.getState().cameraNavigating) return;
+                if (parkStore.getState().cameraNavigating) return;
             queueHover(null);
           },
         } : {})}
@@ -2263,6 +2292,14 @@ function CameraRig({
   hydrologicalModeActive: boolean;
   pavilion5ExteriorLift: number;
 }) {
+  const useSceneChristmasSession = useParkExtension(useChristmasSession);
+  const parkStore = useParkStore();
+  const sceneSoyHarvestCameraOwned = useParkCameraLease(
+    isSoyHarvestCameraOwned,
+  );
+  const useSceneVisitStore = useParkExtension(useVisitStore);
+  const sceneChristmasCameraOwned = useParkCameraLease(isChristmasCameraOwned);
+  const useSceneSaleInspectionStore = useParkExtension(useSaleInspectionStore);
   const publicPolicy = usePublicScenePolicy();
   const controlsRef = useRef<OrbitControlsImpl>(null);
   useEffect(() => {
@@ -2289,23 +2326,66 @@ function CameraRig({
   const soyLease = useSoyHarvestCameraLease(camera, controlsRef, invalidate);
   const soyEnabled = soyLease.enabled;
   const soyRestoredAt = soyLease.restoredAt;
-  const christmasActive = useChristmasSession(state => state.phase === 'preparing' || state.phase === 'flying' || state.returning);
-  const christmasLease = useChristmasCameraLease(christmasEnabled && !publicPolicy, camera, controlsRef, gl, invalidate, () => {
-    const state = useCommercialMapStore.getState();
-    const focused = exteriorRenderedEntities.find(entity => entity.id === state.selectedEntityId);
-    const night = state.nightModeActive || Boolean(focused && state.selectionWithoutFocusId !== focused.id
-      && resolveStrategicLandmarkKind(focused) === 'amusement-park');
-    return !isSoyHarvestCameraOwned() && !useVisitStore.getState().enabled
-      && !state.interiorEntityId && !state.activeSegmentId && state.workspaceMode === '3d'
-      && !state.hydrologicalModeActive && !state.parkingInspectionOpen && !state.salesPresentationActive
-      && state.lunarLaunchPhase === 'idle' && !state.lunarLaunchReturning && (night || state.sunrisePhase !== 'running');
-  });
+  const christmasActive = useSceneChristmasSession(
+    (state) =>
+      state.phase === "preparing" ||
+      state.phase === "flying" ||
+      state.returning,
+  );
+  const christmasLease = useChristmasCameraLease(
+    christmasEnabled && !publicPolicy,
+    camera,
+    controlsRef,
+    gl,
+    invalidate,
+    () => {
+      const state = parkStore.getState();
+      const focused = exteriorRenderedEntities.find(
+        (entity) => entity.id === state.selectedEntityId,
+      );
+      const night =
+        state.nightModeActive ||
+        Boolean(
+          focused &&
+          state.selectionWithoutFocusId !== focused.id &&
+          resolveStrategicLandmarkKind(focused) === "amusement-park",
+        );
+      return (
+        !sceneSoyHarvestCameraOwned() &&
+        !useSceneVisitStore.getState().enabled &&
+        !state.interiorEntityId &&
+        !state.activeSegmentId &&
+        state.workspaceMode === "3d" &&
+        !state.hydrologicalModeActive &&
+        !state.parkingInspectionOpen &&
+        !state.salesPresentationActive &&
+        state.lunarLaunchPhase === "idle" &&
+        !state.lunarLaunchReturning &&
+        (night || state.sunrisePhase !== "running")
+      );
+    },
+  );
   const christmasRestoredAt = christmasLease.lastRestore;
-  const cinematicBlocksResizeRefit = useCallback(() => Boolean(replayRef.current)
-    || performance.now() - replayRestoreAt.current < COMMERCIAL_MAP_MANUAL_NAVIGATION_REFIT_SUPPRESSION_MS
-    || isSoyHarvestCameraOwned() || isChristmasCameraOwned()
-    || performance.now() - Math.max(soyRestoredAt.current || -Infinity, christmasRestoredAt.current)
-      < COMMERCIAL_MAP_MANUAL_NAVIGATION_REFIT_SUPPRESSION_MS, [christmasRestoredAt, soyRestoredAt]);
+  const cinematicBlocksResizeRefit = useCallback(
+    () =>
+      Boolean(replayRef.current) ||
+      performance.now() - replayRestoreAt.current <
+        COMMERCIAL_MAP_MANUAL_NAVIGATION_REFIT_SUPPRESSION_MS ||
+      sceneSoyHarvestCameraOwned() ||
+      sceneChristmasCameraOwned() ||
+      performance.now() -
+        Math.max(
+          soyRestoredAt.current || -Infinity,
+          christmasRestoredAt.current,
+        ) <
+        COMMERCIAL_MAP_MANUAL_NAVIGATION_REFIT_SUPPRESSION_MS,
+    [
+      christmasRestoredAt,
+      soyRestoredAt,
+      sceneChristmasCameraOwned,
+      sceneSoyHarvestCameraOwned,
+    ],
+  );
   useEffect(() => {
     const key = gl.domElement.closest<HTMLElement>('[data-public-navigation]')?.dataset.publicNavigation;
     if (!key) return;
@@ -2559,7 +2639,7 @@ function CameraRig({
     spaceId: selectedParkingSpaceId,
     view: parkingCameraView,
   });
-  const returnView = useRef(useCommercialMapStore.getState().interiorReturnView);
+  const returnView = useRef(parkStore.getState().interiorReturnView);
   const interiorReturnLens = useRef<CameraLensState | null>(null);
   const previousViewportSize = useRef({ width: size.width, height: size.height });
   const resizeRefitTimer = useRef<number | null>(null);
@@ -2833,9 +2913,17 @@ function CameraRig({
     source = 'navigation',
     presentOnNextFrame = false,
   ) => {
-    if (isSoyHarvestCameraOwned() || isChristmasCameraOwned() || performance.now() - Math.max(soyRestoredAt.current, christmasRestoredAt.current) < 300
-      || (useVisitStore.getState().enabled && !useCommercialMapStore.getState().interiorEntityId)
-      || performance.now() - visitRestoredAt.current < 300) return;
+      if (
+        sceneSoyHarvestCameraOwned() ||
+        sceneChristmasCameraOwned() ||
+        performance.now() -
+          Math.max(soyRestoredAt.current, christmasRestoredAt.current) <
+          300 ||
+        (useSceneVisitStore.getState().enabled &&
+          !parkStore.getState().interiorEntityId) ||
+        performance.now() - visitRestoredAt.current < 300
+      )
+        return;
     if (replayRef.current && source !== 'timeline') return;
     if ((source === 'viewport-limits' || source === 'safety-limits') && performance.now() - replayRestoreAt.current < COMMERCIAL_MAP_MANUAL_NAVIGATION_REFIT_SUPPRESSION_MS) return;
     if (source !== 'park-horizon' && source !== 'panel-layout') horizonShift.current = 0;
@@ -2934,8 +3022,9 @@ function CameraRig({
     preserveManualView.current = false;
     animating.current = true;
     invalidate();
-  }, [
-    camera,
+    },
+    [
+      camera,
     cameraFarPlane,
     publicPolicy,
     size.width,
@@ -2950,11 +3039,17 @@ function CameraRig({
     writeCameraDiagnostics,
     visitRestoredAt,
     soyRestoredAt,
-    christmasRestoredAt,
-  ]);
+      christmasRestoredAt,
+      parkStore,
+      sceneChristmasCameraOwned,
+      sceneSoyHarvestCameraOwned,
+      useSceneVisitStore,
+    ],
+  );
 
-  const cancelCameraTransition = useCallback((preserveView = true) => {
-    if (isSoyHarvestCameraOwned() || isChristmasCameraOwned()) return;
+  const cancelCameraTransition = useCallback(
+    (preserveView = true) => {
+      if (sceneSoyHarvestCameraOwned() || sceneChristmasCameraOwned()) return;
     const transition = cameraTransition.current;
     if (!transition.active) return;
     transition.active = false;
@@ -2996,8 +3091,9 @@ function CameraRig({
       cancelledAt: Number((typeof performance === 'undefined' ? Date.now() : performance.now()).toFixed(2)),
     });
     invalidate();
-  }, [
-    camera,
+    },
+    [
+      camera,
     desiredAngles,
     effectiveControlsMaximumDistance,
     effectiveControlsMinimumDistance,
@@ -3005,8 +3101,11 @@ function CameraRig({
     interiorFrame,
     invalidate,
     miranteSelected,
-    setCameraNavigating,
-  ]);
+      setCameraNavigating,
+      sceneChristmasCameraOwned,
+      sceneSoyHarvestCameraOwned,
+    ],
+  );
 
   useLayoutEffect(() => {
     if (!timelineViewReader) return;
@@ -3127,8 +3226,11 @@ function CameraRig({
         if (cameraTransition.current.active) cameraTransition.current.startedAt = resumeStart(cameraTransition.current.startedAt);
         if (lunarPath.current.active) {
           lunarPath.current.startedAt = resumeStart(lunarPath.current.startedAt);
-          const startedAt = useCommercialMapStore.getState().lunarLaunchStartedAt;
-          if (startedAt !== null) useCommercialMapStore.setState({ lunarLaunchStartedAt: resumeStart(startedAt) });
+          const startedAt = parkStore.getState().lunarLaunchStartedAt;
+          if (startedAt !== null)
+            parkStore.setState({
+              lunarLaunchStartedAt: resumeStart(startedAt),
+            });
         }
         if (lunarPath.current.returning) lunarPath.current.returnStartedAt = resumeStart(lunarPath.current.returnStartedAt);
         pausedAt = null;
@@ -3147,11 +3249,16 @@ function CameraRig({
       window.removeEventListener('pageshow', restoreFrame);
       gl.domElement.removeEventListener('webglcontextrestored', restoreFrame);
     };
-  }, [gl, invalidate]);
+  }, [gl, invalidate, parkStore]);
 
   const enforceDesiredCameraLimits = useCallback(() => {
-    if (isSoyHarvestCameraOwned() || isChristmasCameraOwned()) return false;
-    if (useVisitStore.getState().enabled && !useCommercialMapStore.getState().interiorEntityId) return false;
+    if (sceneSoyHarvestCameraOwned() || sceneChristmasCameraOwned())
+      return false;
+    if (
+      useSceneVisitStore.getState().enabled &&
+      !parkStore.getState().interiorEntityId
+    )
+      return false;
     const controls = controlsRef.current;
     const currentTarget = controls?.target ?? targetLookAt.current;
     targetPosition.current.copy(camera.position);
@@ -3181,12 +3288,20 @@ function CameraRig({
     effectiveControlsMinimumDistance,
     interiorFrame,
     startCameraMove,
+    parkStore,
+    sceneChristmasCameraOwned,
+    sceneSoyHarvestCameraOwned,
+    useSceneVisitStore,
   ]);
 
   useEffect(() => {
     if (lunarCameraLockedRef.current || !(camera instanceof THREE.PerspectiveCamera)) return;
-    if (isSoyHarvestCameraOwned() || isChristmasCameraOwned()) return;
-    if (useVisitStore.getState().enabled && !useCommercialMapStore.getState().interiorEntityId) return;
+    if (sceneSoyHarvestCameraOwned() || sceneChristmasCameraOwned()) return;
+    if (
+      useSceneVisitStore.getState().enabled &&
+      !parkStore.getState().interiorEntityId
+    )
+      return;
     if (interiorEntity && !interiorFrame) return;
     // The sheet changes viewport aspect before and after R3F commits its mode.
     // Preserve the entry pose until the original viewport has settled.
@@ -3264,6 +3379,10 @@ function CameraRig({
     interiorFrame,
     invalidate,
     startCameraMove,
+    parkStore,
+    sceneChristmasCameraOwned,
+    sceneSoyHarvestCameraOwned,
+    useSceneVisitStore,
   ]);
 
   const queuePreset = useCallback((nextPreset: CameraPreset) => {
@@ -3560,8 +3679,12 @@ function CameraRig({
 
   // Inspeção de venda: enquadra as geometrias reais (lotes externos + pavilhões)
   // pelo mesmo voo único do CameraRig; um novo pedido substitui o anterior.
-  const saleFrameSequence = useSaleInspectionStore((state) => state.frameSequence);
-  const saleFrameEntityIds = useSaleInspectionStore((state) => state.frameEntityIds);
+  const saleFrameSequence = useSceneSaleInspectionStore(
+    (state) => state.frameSequence,
+  );
+  const saleFrameEntityIds = useSceneSaleInspectionStore(
+    (state) => state.frameEntityIds,
+  );
   const lastSaleFrame = useRef(saleFrameSequence);
 
   const queueParking = useCallback(() => {
@@ -3634,7 +3757,7 @@ function CameraRig({
       startCameraMove(interiorFrame.minDistance, interiorFrame.maxDistance, true, overview, `interior-view:${interiorFrame.entityId}:refit`, enteringPavilion);
       return;
     }
-    const inspection = useSaleInspectionStore.getState();
+    const inspection = useSceneSaleInspectionStore.getState();
     const saleView = !publicPolicy && inspection.context && resolveSaleInspectionInteriorView({
       frame: interiorFrame, lotIds: inspection.lotIdSet, entityIds: inspection.frameEntityIds,
       width: size.width, height: size.height, insets: readContextualViewportInsets(gl.domElement),
@@ -3652,7 +3775,16 @@ function CameraRig({
       readContextualViewportInsets(gl.domElement), interiorFrame.maxDistance,
     );
     startCameraMove(interiorFrame.minDistance, interiorFrame.maxDistance, true, { ...interiorFrame, ...contextualLens }, `interior:${interiorFrame.entityId}`, enteringPavilion);
-  }, [camera, gl, interiorFrame, publicPolicy, size.height, size.width, startCameraMove]);
+  }, [
+    camera,
+    gl,
+    interiorFrame,
+    publicPolicy,
+    size.height,
+    size.width,
+    startCameraMove,
+    useSceneSaleInspectionStore,
+  ]);
 
   const resumeViewport = useRef<{ width: number; height: number } | null>(null);
   resizeRefitView.current = () => {
@@ -3683,7 +3815,11 @@ function CameraRig({
     if (interiorEntity) queueInterior();
     else if (parkingActive) queueParking();
     else if (selectedEntity && !publicPolicy) queueSelection(selectedEntity);
-    else if (!publicPolicy && useSaleInspectionStore.getState().context && saleFrameEntityIds.size) {
+    else if (
+      !publicPolicy &&
+      useSceneSaleInspectionStore.getState().context &&
+      saleFrameEntityIds.size
+    ) {
       const targets = exteriorRenderedEntities.filter(entity => saleFrameEntityIds.has(entity.id));
       if (targets.length) queueSegment(PUBLIC_FOCUS_FRAMING, targets);
     }
@@ -3701,7 +3837,12 @@ function CameraRig({
   const cancelTransientNavigation = useCallback(() => {
     // Cinematic locks own their timeline and must not be released by an OS
     // gesture cancellation or tab switch. Their visibility pause stays intact.
-    if (lunarCameraLockedRef.current || isSoyHarvestCameraOwned() || isChristmasCameraOwned()) return;
+    if (
+      lunarCameraLockedRef.current ||
+      sceneSoyHarvestCameraOwned() ||
+      sceneChristmasCameraOwned()
+    )
+      return;
     cancelCameraTransition(true);
     cancelScheduledResizeRefit();
     pendingResizeRefit.current = false;
@@ -3738,6 +3879,8 @@ function CameraRig({
     invalidate,
     miranteSelected,
     setCameraNavigating,
+    sceneChristmasCameraOwned,
+    sceneSoyHarvestCameraOwned,
   ]);
 
   const cancelTransientNavigationRef = useRef(cancelTransientNavigation);
@@ -3974,7 +4117,11 @@ function CameraRig({
       cancelScheduledResizeRefit();
       return;
     }
-    if (useVisitStore.getState().enabled && !useCommercialMapStore.getState().interiorEntityId) return;
+    if (
+      useSceneVisitStore.getState().enabled &&
+      !parkStore.getState().interiorEntityId
+    )
+      return;
     if (
       lunarCameraLockedRef.current
       || shouldSuppressCommercialMapResizeRefit(Date.now(), resizeRefitSuppressedUntil.current)
@@ -4015,7 +4162,13 @@ function CameraRig({
       runRefit,
       COMMERCIAL_MAP_RESIZE_REFIT_DEBOUNCE_MS,
     );
-  }, [cancelScheduledResizeRefit, gl, cinematicBlocksResizeRefit]);
+  }, [
+    cancelScheduledResizeRefit,
+    gl,
+    cinematicBlocksResizeRefit,
+    parkStore,
+    useSceneVisitStore,
+  ]);
 
   // Claim the next frame during commit, before panel effects can schedule work.
   // Camera coordinates still change only inside the single frame controller.
@@ -4080,7 +4233,7 @@ function CameraRig({
         cancelCameraTransition(true);
         const controls = controlsRef.current;
         if (controls && camera instanceof THREE.PerspectiveCamera) {
-          useCommercialMapStore.getState().setInteriorReturnView({
+          parkStore.getState().setInteriorReturnView({
             position: camera.position.toArray() as [number, number, number],
             target: controls.target.toArray() as [number, number, number],
           });
@@ -4127,17 +4280,17 @@ function CameraRig({
       restoreView.current = null;
       initialized.current = true;
       if (exitingInterior) {
-        useCommercialMapStore.getState().setInteriorReturnView(null);
+        parkStore.getState().setInteriorReturnView(null);
         interiorReturnLens.current = null;
       }
     } else if (exitingInterior) {
-      const snapshot = useCommercialMapStore.getState().interiorReturnView;
+      const snapshot = parkStore.getState().interiorReturnView;
       if (snapshot) {
         targetPosition.current.set(...snapshot.position);
         targetLookAt.current.set(...snapshot.target);
         startCameraMove(controlsMinimumDistance, controlsMaximumDistance, true, interiorReturnLens.current ?? { fov: 38, far: cameraFarPlane, zoom: 1 }, 'interior-return', true);
         preserveManualView.current = true;
-        useCommercialMapStore.getState().setInteriorReturnView(null);
+        parkStore.getState().setInteriorReturnView(null);
         interiorReturnLens.current = null;
       } else if (selectedEntity) queueSelection(selectedEntity);
       else if (framingSegment) queueSegment(framingSegment, framingSegmentEntities);
@@ -4155,7 +4308,7 @@ function CameraRig({
           'interior-return',
         );
         returnView.current = null;
-        useCommercialMapStore.getState().setInteriorReturnView(null);
+        parkStore.getState().setInteriorReturnView(null);
       } else if (selectedEntity) queueSelection(selectedEntity);
       else if (framingSegment) queueSegment(framingSegment, framingSegmentEntities);
       else queuePreset(preset);
@@ -4211,8 +4364,10 @@ function CameraRig({
           maxDistance: controlsMaximumDistance,
         });
       }
-    } else if ((selectionChanged && !selectedEntity)
-      || (detailsLayoutChanged && useCommercialMapStore.getState().selectionWithoutFocusId)) {
+    } else if (
+      (selectionChanged && !selectedEntity) ||
+      (detailsLayoutChanged && parkStore.getState().selectionWithoutFocusId)
+    ) {
       cancelCameraTransition(true);
       preserveManualView.current = true;
       cancelScheduledResizeRefit();
@@ -4278,6 +4433,7 @@ function CameraRig({
     selectedParkingSpaceId,
     startCameraMove,
     setCameraNavigating,
+    parkStore,
   ]);
 
   useLayoutEffect(() => {
@@ -4321,7 +4477,7 @@ function CameraRig({
     const frame = resolveInteriorView({
       frame: interiorFrame, action: interiorCommand.action, position: camera.position,
       target: controlsRef.current?.target ?? interiorFrame.target,
-      selectedModuleId: useCommercialMapStore.getState().selectedModuleId,
+      selectedModuleId: parkStore.getState().selectedModuleId,
       width: size.width, height: size.height, insets: readContextualViewportInsets(gl.domElement),
     });
     if (!frame) return;
@@ -4331,7 +4487,18 @@ function CameraRig({
     startCameraMove(interiorFrame.minDistance, interiorFrame.maxDistance, true, frame,
       `interior-view:${interiorFrame.entityId}:${interiorCommand.action}:${interiorCommand.requestId}`);
     preserveManualView.current = interiorCommand.action === 'inspect';
-  }, [camera, cancelScheduledResizeRefit, gl, interiorCommand, interiorEntity?.id, interiorFrame, size.width, size.height, startCameraMove]);
+  }, [
+    camera,
+    cancelScheduledResizeRefit,
+    gl,
+    interiorCommand,
+    interiorEntity?.id,
+    interiorFrame,
+    size.width,
+    size.height,
+    startCameraMove,
+    parkStore,
+  ]);
 
   useEffect(() => {
     const previous = previousViewportSize.current;
@@ -4360,7 +4527,7 @@ function CameraRig({
     const onPanelResize = () => {
       if (!presenting) return;
       if (!initialized.current || navigation.current.active) return;
-      if (useCommercialMapStore.getState().activePanel === 'details-layers') return;
+      if (parkStore.getState().activePanel === "details-layers") return;
       // Restoring the same dock can notify after camera ownership is released.
       // Drop that notification before the debounce outlives the handoff guard;
       // it must not start a new panel flight over the restored snapshot.
@@ -4373,17 +4540,34 @@ function CameraRig({
     };
     window.addEventListener('commercial-map-panel-resize', onPanelResize);
     return () => window.removeEventListener('commercial-map-panel-resize', onPanelResize);
-  }, [gl, presenting, scheduleResizeRefit, cinematicBlocksResizeRefit]);
+  }, [
+    gl,
+    presenting,
+    scheduleResizeRefit,
+    cinematicBlocksResizeRefit,
+    parkStore,
+  ]);
 
   useLayoutEffect(() => {
-    if (isSoyHarvestCameraOwned() || isChristmasCameraOwned()) return;
+    if (sceneSoyHarvestCameraOwned() || sceneChristmasCameraOwned()) return;
     if (camera instanceof THREE.PerspectiveCamera && camera.view?.enabled) {
-      applyContextualCameraViewOffset(camera, size.width, size.height, readContextualCameraViewOffset(camera));
+      applyContextualCameraViewOffset(
+        camera,
+        size.width,
+        size.height,
+        readContextualCameraViewOffset(camera),
+      );
     }
-  }, [camera, size.width, size.height]);
+  }, [
+    camera,
+    size.width,
+    size.height,
+    sceneChristmasCameraOwned,
+    sceneSoyHarvestCameraOwned,
+  ]);
 
   const clampTarget = useCallback(() => {
-    if (isSoyHarvestCameraOwned() || isChristmasCameraOwned()) return;
+    if (sceneSoyHarvestCameraOwned() || sceneChristmasCameraOwned()) return;
     const controls = controlsRef.current;
     if (!controls) return;
     clampCameraTarget(
@@ -4392,10 +4576,21 @@ function CameraRig({
       camera.position.distanceTo(controls.target),
       effectiveControlsMaximumDistance,
     );
-  }, [camera, clampCameraTarget, effectiveControlsMaximumDistance]);
+  }, [
+    camera,
+    clampCameraTarget,
+    effectiveControlsMaximumDistance,
+    sceneChristmasCameraOwned,
+    sceneSoyHarvestCameraOwned,
+  ]);
 
   const handleControlsStart = useCallback(() => {
-    if (lunarCameraLockedRef.current || isSoyHarvestCameraOwned() || isChristmasCameraOwned()) return;
+    if (
+      lunarCameraLockedRef.current ||
+      sceneSoyHarvestCameraOwned() ||
+      sceneChristmasCameraOwned()
+    )
+      return;
     const controls = controlsRef.current;
     const alreadyNavigating = navigation.current.navigating
       || navigation.current.settling;
@@ -4418,10 +4613,18 @@ function CameraRig({
     cancelScheduledResizeRefit,
     effectiveControlsMaximumDistance,
     effectiveControlsMinimumDistance,
+    sceneChristmasCameraOwned,
+    sceneSoyHarvestCameraOwned,
   ]);
 
   const handleControlsChange = useCallback(() => {
-    if (lunarCameraLockedRef.current || cameraTransition.current.active || isSoyHarvestCameraOwned() || isChristmasCameraOwned()) return;
+    if (
+      lunarCameraLockedRef.current ||
+      cameraTransition.current.active ||
+      sceneSoyHarvestCameraOwned() ||
+      sceneChristmasCameraOwned()
+    )
+      return;
     const controls = controlsRef.current;
     clampTarget();
     if (controls && navigation.current.active) {
@@ -4450,10 +4653,17 @@ function CameraRig({
     invalidate,
     setCameraNavigating,
     writeCameraDiagnostics,
+    sceneChristmasCameraOwned,
+    sceneSoyHarvestCameraOwned,
   ]);
 
   const handleControlsEnd = useCallback(() => {
-    if (lunarCameraLockedRef.current || isSoyHarvestCameraOwned() || isChristmasCameraOwned()) return;
+    if (
+      lunarCameraLockedRef.current ||
+      sceneSoyHarvestCameraOwned() ||
+      sceneChristmasCameraOwned()
+    )
+      return;
     const wasNavigating = navigation.current.navigating;
     navigation.current.active = false;
     if (wasNavigating) {
@@ -4470,7 +4680,15 @@ function CameraRig({
     if (pendingResizeRefit.current && !wasNavigating) scheduleResizeRefit();
     else pendingResizeRefit.current = false;
     invalidate();
-  }, [camera, enforceDesiredCameraLimits, gl, invalidate, scheduleResizeRefit]);
+  }, [
+    camera,
+    enforceDesiredCameraLimits,
+    gl,
+    invalidate,
+    scheduleResizeRefit,
+    sceneChristmasCameraOwned,
+    sceneSoyHarvestCameraOwned,
+  ]);
 
   useEffect(() => {
     if (
@@ -4480,7 +4698,7 @@ function CameraRig({
     cancelCameraTransition(false);
     const snapshot = captureLunarCamera();
     if (!snapshot || !configureLunarPath()) {
-      useCommercialMapStore.getState().completeLunarLaunch(true);
+      parkStore.getState().completeLunarLaunch(true);
       return;
     }
 
@@ -4509,6 +4727,7 @@ function CameraRig({
     lunarLaunchPhase,
     lunarLaunchSequence,
     lunarLaunchStartedAt,
+    parkStore,
   ]);
 
   useEffect(() => {
@@ -4527,8 +4746,13 @@ function CameraRig({
     cancelScheduledResizeRefit();
     resizeRefitSuppressedUntil.current = 0;
     restoreLunarCamera(path.snapshot);
-    useCommercialMapStore.getState().completeLunarLaunch(true);
-  }, [cancelScheduledResizeRefit, lunarLaunchSkipRequested, restoreLunarCamera]);
+    parkStore.getState().completeLunarLaunch(true);
+  }, [
+    cancelScheduledResizeRefit,
+    lunarLaunchSkipRequested,
+    restoreLunarCamera,
+    parkStore,
+  ]);
 
   useEffect(() => {
     const path = lunarPath.current;
@@ -4562,7 +4786,7 @@ function CameraRig({
     // Release that controller's lock before the lunar timeline takes ownership.
     cancelCameraTransition(false);
     if (!path.snapshot || !(camera instanceof THREE.PerspectiveCamera)) {
-      useCommercialMapStore.getState().completeLunarLaunchReturn();
+      parkStore.getState().completeLunarLaunchReturn();
       return;
     }
     const controls = controlsRef.current;
@@ -4596,6 +4820,7 @@ function CameraRig({
     lockLunarCamera,
     lunarLaunchReturnSequence,
     lunarLaunchReturning,
+    parkStore,
   ]);
 
   useEffect(() => {
@@ -4640,7 +4865,7 @@ function CameraRig({
     pendingResizeRefit.current = false;
     resizeRefitSuppressedUntil.current = 0;
     const controls = controlsRef.current;
-    const store = useCommercialMapStore.getState();
+      const store = parkStore.getState();
     const path = lunarPath.current;
     if ((path.active || path.returning) && path.snapshot) {
       restoreLunarCameraRef.current(path.snapshot);
@@ -4653,7 +4878,9 @@ function CameraRig({
     cameraTransition.current.active = false;
     setCameraNavigating(false);
     gl.domElement.style.cursor = '';
-  }, [camera, cancelScheduledResizeRefit, gl, setCameraNavigating]);
+    },
+    [camera, cancelScheduledResizeRefit, gl, setCameraNavigating, parkStore],
+  );
 
   useFrame(() => {
     if (christmasLease.apply()) { writeCameraDiagnostics(); return; }
@@ -4693,7 +4920,7 @@ function CameraRig({
         path.returning = false;
         suppressNextDetailsRefit.current = true;
         restoreLunarCamera(snapshot);
-        useCommercialMapStore.getState().completeLunarLaunchReturn();
+        parkStore.getState().completeLunarLaunchReturn();
       } else invalidate();
       return;
     }
@@ -4702,7 +4929,7 @@ function CameraRig({
       // Read the store synchronously as well as through the React subscription.
       // A skip requested during the 260 ms cleanup window must win over the
       // natural completion frame even if React has not committed the effect yet.
-      const liveLaunchState = useCommercialMapStore.getState();
+      const liveLaunchState = parkStore.getState();
       if (liveLaunchState.lunarLaunchSkipRequested) {
         path.active = false;
         path.returning = false;
@@ -4729,7 +4956,7 @@ function CameraRig({
 
         if (phase !== 'idle' && phase !== path.lastPhase) {
           path.lastPhase = phase;
-          useCommercialMapStore.getState().setLunarLaunchPhase(phase, path.sequence);
+          parkStore.getState().setLunarLaunchPhase(phase, path.sequence);
         }
 
         if (elapsed < LUNAR_CAMERA_INITIAL_SETTLE_END) {
@@ -4897,13 +5124,13 @@ function CameraRig({
           });
           animating.current = false;
           lunarCameraLockedRef.current = false;
-          useCommercialMapStore.getState().completeLunarLaunch(false);
+          parkStore.getState().completeLunarLaunch(false);
         } else invalidate();
       } catch (error) {
         path.active = false;
         suppressNextDetailsRefit.current = true;
         restoreLunarCamera(snapshot);
-        useCommercialMapStore.getState().completeLunarLaunch(true);
+        parkStore.getState().completeLunarLaunch(true);
         if (commercialMapDiagnosticsEnabled) console.error('[CommercialMap] lunar camera cleanup after runtime failure', error);
       }
       return;
@@ -5223,15 +5450,27 @@ export const CommercialParkScene = memo(function Scene({
   publicCompanyFocus,
   initialPublicView,
   publicParkOverlay,
+  parkObjects,
+  parkGrid,
   technicalValidationAllowed = false,
   renderQualityTier = 'HIGH',
   christmasEnabled = false,
 }: CommercialMapSceneProps) {
+  const useSceneVisitStore = useParkExtension(useVisitStore);
+  const useSceneSalesStore = useParkExtension(useSalesStore);
+  const useSceneSoyHarvestStore = useParkExtension(useSoyHarvestStore);
+  const useSceneChristmasSession = useParkExtension(useChristmasSession);
+  const sceneSoyHarvestCameraOwned = useParkCameraLease(
+    isSoyHarvestCameraOwned,
+  );
+  const sceneChristmasCameraOwned = useParkCameraLease(isChristmasCameraOwned);
+  const parkStore = useParkStore();
+  const isolatedPark = useIsolatedPark();
   // Suspend before constructing siblings. Suspending only inside B12 makes
   // React replay terrain/road/material preparation while its worker finishes.
   const publicPolicy = usePublicScenePolicy();
   const naturalPark = publicPolicy?.mode === 'public-park';
-  const visitEnabled = useVisitStore(state => state.enabled);
+  const visitEnabled = useSceneVisitStore((state) => state.enabled);
   const publicPavilion = Boolean(interactiveEntityIds && sceneInteriorEntityId && !parkInterior);
   if (!publicPolicy && entities.some((entity) => resolveStrategicLandmarkKind(entity) === 'fenasoja-headquarters')) {
     readPreparedHeadquartersGeometry();
@@ -5272,15 +5511,21 @@ export const CommercialParkScene = memo(function Scene({
   // Preset visual de Vendas: oculta apenas ambientação decorativa.
   const salesPresentationActive = useCommercialMapStore((state) => state.salesPresentationActive);
   const selectionWithoutFocusId = useCommercialMapStore((state) => state.selectionWithoutFocusId);
-  const salesModeActive = useSalesStore((state) => state.salesModeActive) && !interactiveEntityIds;
+  const salesModeActive =
+    useSceneSalesStore((state) => state.salesModeActive) &&
+    !interactiveEntityIds;
   const selectionWithoutFocus = selectionWithoutFocusId !== null && selectionWithoutFocusId === selectedRecordId;
   const salesSelectedLotIds = useSalesSelectedLotIds();
   const lunarLaunchPhase = useCommercialMapStore((state) => state.lunarLaunchPhase);
   const lunarLaunchReturning = useCommercialMapStore((state) => state.lunarLaunchReturning);
   const lunarCinematicActive = lunarLaunchPhase !== 'idle' || lunarLaunchReturning;
   const sunriseRunning = useCommercialMapStore((state) => state.sunrisePhase === 'running');
-  const soyCinematicActive = useSoyHarvestStore(state => state.enabled || state.status === 'restoring');
-  const christmasActive = useChristmasSession(state => state.phase === 'preparing' || state.phase === 'flying');
+  const soyCinematicActive = useSceneSoyHarvestStore(
+    (state) => state.enabled || state.status === "restoring",
+  );
+  const christmasActive = useSceneChristmasSession(
+    (state) => state.phase === "preparing" || state.phase === "flying",
+  );
   const technicalValidationVisible = useCommercialMapStore((state) => state.technicalValidationVisible);
   const fallbackSegmentId = useCommercialMapStore((state) => sceneSegmentId === undefined ? state.activeSegmentId : null);
   const activeSegmentId = sceneSegmentId === undefined ? fallbackSegmentId : sceneSegmentId;
@@ -5300,9 +5545,19 @@ export const CommercialParkScene = memo(function Scene({
     () => selectCommercialElectricalInfrastructureForScene(entities),
     [entities],
   );
-  const electricalSceneLayout = useMemo(() => buildElectricalSceneLayout(
-    sceneElectricalInfrastructure.nodes, sceneElectricalInfrastructure.connections, entities, !isolatedArea,
-  ), [sceneElectricalInfrastructure, entities, isolatedArea]);
+  // Keep the camera extent tied to the base park as operational overlays change.
+  const electricalModels = parkGrid ?? sceneElectricalInfrastructure;
+  const electricalSceneLayout = useMemo(
+    () =>
+      parkGrid?.layout ??
+      buildElectricalSceneLayout(
+        sceneElectricalInfrastructure.nodes,
+        sceneElectricalInfrastructure.connections,
+        entities,
+        !isolatedArea,
+      ),
+    [sceneElectricalInfrastructure, entities, isolatedArea, parkGrid],
+  );
   const extras = useMapFeatures();
   const sceneHydrologicalInfrastructure = useSceneHydrology(extras.hydrology_enabled, entities, hydrologicalModeActive);
   const extent = useMemo(
@@ -5419,7 +5674,11 @@ export const CommercialParkScene = memo(function Scene({
     [interactiveEntityIds],
   );
   const openPackageSaleDetails = useCallback((entityId: string) => {
-    if (interactiveEntityIds || !useSalesStore.getState().salesModeActive) return false;
+      if (
+        interactiveEntityIds ||
+        !useSceneSalesStore.getState().salesModeActive
+      )
+        return false;
     const lot = lotByEntity.get(entityId);
     const included = lot?.commercialPackageRole === 'COMPONENT';
     const principal = packageByAnchor.get(entityId)
@@ -5430,10 +5689,20 @@ export const CommercialParkScene = memo(function Scene({
     if (included) toast.info(STALLONNE_INCLUDED_LABEL);
     setSelectedEntityId(principal.entityId, { focus: false });
     return true;
-  }, [interactiveEntityIds, lotByEntity, lots, packageByAnchor, setSelectedEntityId]);
-  const handleEntitySelect = useCallback((entityId: string) => {
-    if (isSoyHarvestCameraOwned() || isChristmasCameraOwned()) return;
-    if (useVisitStore.getState().enabled) return;
+    },
+    [
+      interactiveEntityIds,
+      lotByEntity,
+      lots,
+      packageByAnchor,
+      setSelectedEntityId,
+      useSceneSalesStore,
+    ],
+  );
+  const handleEntitySelect = useCallback(
+    (entityId: string) => {
+      if (sceneSoyHarvestCameraOwned() || sceneChristmasCameraOwned()) return;
+      if (useSceneVisitStore.getState().enabled) return;
     if (hydrologicalModeActive) return;
     if (!canInspectEntity(entityId)) return;
     if (lotByEntity.get(entityId)?.status === 'CEDED') {
@@ -5443,44 +5712,114 @@ export const CommercialParkScene = memo(function Scene({
     if (openPackageSaleDetails(entityId)) return;
     // Em modo Vendas o clique pertence ao carrinho: não seleciona a entidade
     // nem abre o painel de detalhes padrão.
-    if (!gastronomyStructureIds.has(entityId) && !interactiveEntityIds
-      && dispatchSalesLotClick(lotByEntity.get(entityId), null, entities.find(entity => entity.id === entityId))) return;
-    setSelectedEntityId(entityId);
-  }, [canInspectEntity, entities, gastronomyStructureIds, hydrologicalModeActive, interactiveEntityIds, lotByEntity, openPackageSaleDetails, setSelectedEntityId]);
-  const handleGastronomyPointSelect = useCallback((entityId: string) => {
-    if (isSoyHarvestCameraOwned() || isChristmasCameraOwned() || useVisitStore.getState().enabled
-      || hydrologicalModeActive || !canInspectEntity(entityId)) return;
-    if (openPackageSaleDetails(entityId)) return;
-    // The food point sheet owns the explicit choice of what goes into a sale.
-    if (useCommercialMapStore.getState().selectedEntityId !== entityId) setSelectedEntityId(entityId);
-  }, [canInspectEntity, hydrologicalModeActive, openPackageSaleDetails, setSelectedEntityId]);
-  const handleEntityHover = useCallback((entityId: string | null) => {
-    if (isSoyHarvestCameraOwned() || isChristmasCameraOwned()) return;
-    if (useVisitStore.getState().enabled) return;
+      if (
+        !gastronomyStructureIds.has(entityId) &&
+        !interactiveEntityIds &&
+        !isolatedPark &&
+        dispatchSalesLotClick(
+          lotByEntity.get(entityId),
+          null,
+          entities.find((entity) => entity.id === entityId),
+        )
+      )
+        return;
+      setSelectedEntityId(entityId);
+    },
+    [
+      canInspectEntity,
+      entities,
+      gastronomyStructureIds,
+      hydrologicalModeActive,
+      interactiveEntityIds,
+      lotByEntity,
+      openPackageSaleDetails,
+      setSelectedEntityId,
+      isolatedPark,
+      sceneChristmasCameraOwned,
+      sceneSoyHarvestCameraOwned,
+      useSceneVisitStore,
+    ],
+  );
+  const handleGastronomyPointSelect = useCallback(
+    (entityId: string) => {
+      if (
+        sceneSoyHarvestCameraOwned() ||
+        sceneChristmasCameraOwned() ||
+        useSceneVisitStore.getState().enabled ||
+        hydrologicalModeActive ||
+        !canInspectEntity(entityId)
+      )
+        return;
+      if (openPackageSaleDetails(entityId)) return;
+      // The food point sheet owns the explicit choice of what goes into a sale.
+      if (parkStore.getState().selectedEntityId !== entityId)
+        setSelectedEntityId(entityId);
+    },
+    [
+      canInspectEntity,
+      hydrologicalModeActive,
+      openPackageSaleDetails,
+      setSelectedEntityId,
+      parkStore,
+      sceneChristmasCameraOwned,
+      sceneSoyHarvestCameraOwned,
+      useSceneVisitStore,
+    ],
+  );
+  const handleEntityHover = useCallback(
+    (entityId: string | null) => {
+      if (sceneSoyHarvestCameraOwned() || sceneChristmasCameraOwned()) return;
+      if (useSceneVisitStore.getState().enabled) return;
     if (hydrologicalModeActive) return;
     const allowed = canInspectEntity(entityId);
     setHoveredEntityId(allowed ? entityId : null);
     // A camada já pediu o cursor de ação antes de avisar o hover; no escopo
     // público o entorno volta imediatamente ao cursor de navegação.
     if (interactiveEntityIds && entityId && !allowed) {
-      setCanvasCursor(useCommercialMapStore.getState().cameraNavigating ? 'grabbing' : 'grab');
-    }
-  }, [canInspectEntity, hydrologicalModeActive, interactiveEntityIds, setCanvasCursor, setHoveredEntityId]);
+        setCanvasCursor(
+          parkStore.getState().cameraNavigating ? "grabbing" : "grab",
+        );
+      }
+    },
+    [
+      canInspectEntity,
+      hydrologicalModeActive,
+      interactiveEntityIds,
+      setCanvasCursor,
+      setHoveredEntityId,
+      parkStore,
+      sceneChristmasCameraOwned,
+      sceneSoyHarvestCameraOwned,
+      useSceneVisitStore,
+    ],
+  );
   // Consulta pública: nenhuma entrada em interior de pavilhão pelo cenário.
-  const handleEnterInterior = useCallback((entityId: string) => {
-    if (isChristmasCameraOwned() || useVisitStore.getState().enabled) return;
-    if (interactiveEntityIds && !interactiveEntityIds.has(entityId)) return;
-    if (enterablePavilionIds && !enterablePavilionIds.has(entityId)) return;
-    enterInterior(entityId);
-  }, [enterInterior, interactiveEntityIds, enterablePavilionIds]);
+  const handleEnterInterior = useCallback(
+    (entityId: string) => {
+      if (sceneChristmasCameraOwned() || useSceneVisitStore.getState().enabled)
+        return;
+      if (interactiveEntityIds && !interactiveEntityIds.has(entityId)) return;
+      if (enterablePavilionIds && !enterablePavilionIds.has(entityId)) return;
+      enterInterior(entityId);
+    },
+    [
+      enterInterior,
+      interactiveEntityIds,
+      enterablePavilionIds,
+      sceneChristmasCameraOwned,
+      useSceneVisitStore,
+    ],
+  );
   const handleEntityFocus = useCallback(() => {
-    if (useVisitStore.getState().enabled) return;
-    const { selectedEntityId, selectionWithoutFocusId } = useCommercialMapStore.getState();
-    if (selectionWithoutFocusId && selectionWithoutFocusId === selectedEntityId) return;
+    if (useSceneVisitStore.getState().enabled) return;
+    const { selectedEntityId, selectionWithoutFocusId } = parkStore.getState();
+    if (selectionWithoutFocusId && selectionWithoutFocusId === selectedEntityId)
+      return;
     if (!hydrologicalModeActive) focusSelection();
-  }, [focusSelection, hydrologicalModeActive]);
-  const handlePavilionInteriorNavigate = useCallback((targetEntityId: string) => {
-    const currentInterior = useCommercialMapStore.getState().interiorEntityId;
+  }, [focusSelection, hydrologicalModeActive, parkStore, useSceneVisitStore]);
+  const handlePavilionInteriorNavigate = useCallback(
+    (targetEntityId: string) => {
+      const currentInterior = parkStore.getState().interiorEntityId;
     if (!currentInterior || targetEntityId === currentInterior) return;
     const targetEntity = entities.find((candidate) => (
       candidate.id === targetEntityId
@@ -5489,7 +5828,9 @@ export const CommercialParkScene = memo(function Scene({
     // Navigation is immediate. The persistent controller replaces its current
     // flight from the current pose; no covering layer or timer owns this path.
     if (targetEntity) switchInterior(targetEntityId);
-  }, [entities, switchInterior]);
+    },
+    [entities, switchInterior, parkStore],
+  );
   const handleHydrologicalSelect = useCallback((
     element: CommercialHydrologicalNode | CommercialHydrologicalPipeSegment,
   ) => {
@@ -5656,18 +5997,44 @@ export const CommercialParkScene = memo(function Scene({
     ...exteriorRenderedEntities,
     ...[...positionedGastronomyEntities.values()].filter(entity => layerVisibility[entity.layerId] !== false),
   ], [exteriorRenderedEntities, layerVisibility, positionedGastronomyEntities]);
-  const showGastronomyMarkers = !replay && !publicPolicy && !interiorEntity && !visitEnabled && !hydrologicalModeActive
-    && !lunarCinematicActive && !soyCinematicActive && !christmasActive && !sunriseRunning && !parkingInspectionOpen
-    && (!activeSegmentId || activeSegmentId === COMMERCIAL_MAP_SEGMENT_IDS.gastronomy)
-    && (!segmentOverride || segmentOverride.id === COMMERCIAL_MAP_SEGMENT_IDS.gastronomy)
-    && gastronomyMarkerAnchors.length > 0;
+  const showGastronomyMarkers =
+    !parkObjects &&
+    !replay &&
+    !publicPolicy &&
+    !interiorEntity &&
+    !visitEnabled &&
+    !hydrologicalModeActive &&
+    !lunarCinematicActive &&
+    !soyCinematicActive &&
+    !christmasActive &&
+    !sunriseRunning &&
+    !parkingInspectionOpen &&
+    (!activeSegmentId ||
+      activeSegmentId === COMMERCIAL_MAP_SEGMENT_IDS.gastronomy) &&
+    (!segmentOverride ||
+      segmentOverride.id === COMMERCIAL_MAP_SEGMENT_IDS.gastronomy) &&
+    gastronomyMarkerAnchors.length > 0;
   const selectedGastronomyAnchor = showGastronomyMarkers
-    ? gastronomyMarkerAnchors.find(({ id }) => id === selectedEntityId)?.position
+    ? gastronomyMarkerAnchors.find(({ id }) => id === selectedEntityId)
+        ?.position
     : undefined;
-  const allowPavilionMarkers = !replay && !publicPolicy && !publicPavilion && !interiorEntity && !visitEnabled
-    && !hydrologicalModeActive && !lunarCinematicActive && !soyCinematicActive && !christmasActive
-    && !parkingInspectionOpen && !isolatedArea && !segmentOverride
-    && (!activeSegmentId || activeSegmentId === 'industria-comercio-servicos');
+  // A physical, read-only projection does not provide sales figures. An empty
+  // business projection must never be presented as "0% vendido".
+  const allowPavilionMarkers =
+    !parkObjects &&
+    !replay &&
+    !publicPolicy &&
+    !publicPavilion &&
+    !interiorEntity &&
+    !visitEnabled &&
+    !hydrologicalModeActive &&
+    !lunarCinematicActive &&
+    !soyCinematicActive &&
+    !christmasActive &&
+    !parkingInspectionOpen &&
+    !isolatedArea &&
+    !segmentOverride &&
+    (!activeSegmentId || activeSegmentId === "industria-comercio-servicos");
   const pavilionMarkerAnchors = useMemo(() => {
     if (!allowPavilionMarkers) return [];
     const progress = countPavilionSalesProgress(entities, lots);
@@ -5997,7 +6364,8 @@ export const CommercialParkScene = memo(function Scene({
   // park focus alone still darkens the scene exactly as before.
   const parkExperienceSuppressed = salesModeActive || selectionWithoutFocus;
   const nightAtmosphereActive = amusementParkSelected && !parkExperienceSuppressed;
-  const electricalNetworkVisible = treesVisible && !hydrologicalModeActive;
+  const electricalNetworkVisible =
+    (treesVisible || !!parkGrid) && !hydrologicalModeActive;
 
   const interiorKind = interiorEntity ? resolveStrategicLandmarkKind(interiorEntity) : null;
   const exteriorVisible = !interiorEntity || (!publicPolicy && interiorKind === 'commercial-pavilion'
@@ -6314,26 +6682,32 @@ export const CommercialParkScene = memo(function Scene({
         qualityTier={renderQualityTier}
       />
       </EssentialSceneLayer>}
-      {!naturalPark && <EssentialSceneLayer id="electrical-detail">
-      <CommercialElectricalInfrastructureLayer
-        resolvedScene={electricalSceneLayout}
-        nodes={sceneElectricalInfrastructure.nodes}
-        connections={sceneElectricalInfrastructure.connections}
-        surfaceEntities={entities}
-        rearRoadsActive={!isolatedArea}
-        visible={electricalNetworkVisible}
-        reducedGraphics={reducedGraphics}
-      />
-      </EssentialSceneLayer>}
-      {!publicPolicy && extras.night_enabled && <DeferredSceneLayer id="night-lighting" priority={12}><NightLightingLayer
-        resolvedScene={electricalSceneLayout}
-        nodes={sceneElectricalInfrastructure.nodes}
-        connections={sceneElectricalInfrastructure.connections}
-        surfaceEntities={entities}
-        rearRoadsActive={!isolatedArea}
-        polesVisible={electricalNetworkVisible}
-        reducedGraphics={reducedGraphics}
-      /></DeferredSceneLayer>}
+              {!naturalPark && (
+                <EssentialSceneLayer id="electrical-detail">
+                  <CommercialElectricalInfrastructureLayer
+                    resolvedScene={electricalSceneLayout}
+                    nodes={electricalModels.nodes}
+                    connections={electricalModels.connections}
+                    surfaceEntities={entities}
+                    rearRoadsActive={!isolatedArea}
+                    visible={electricalNetworkVisible}
+                    reducedGraphics={reducedGraphics}
+                  />
+                </EssentialSceneLayer>
+              )}
+              {!publicPolicy && extras.night_enabled && (
+                <DeferredSceneLayer id="night-lighting" priority={12}>
+                  <NightLightingLayer
+                    resolvedScene={electricalSceneLayout}
+                    nodes={electricalModels.nodes}
+                    connections={electricalModels.connections}
+                    surfaceEntities={entities}
+                    rearRoadsActive={!isolatedArea}
+                    polesVisible={electricalNetworkVisible}
+                    reducedGraphics={reducedGraphics}
+                  />
+                </DeferredSceneLayer>
+              )}
       {!publicPolicy && extras.hydrology_enabled && sceneHydrologicalInfrastructure.nodes.length > 0 && <DeferredSceneLayer id="hydrology" priority={10}>
         <CommercialHydrologicalInfrastructureLayer
           nodes={sceneHydrologicalInfrastructure.nodes}
@@ -6348,10 +6722,19 @@ export const CommercialParkScene = memo(function Scene({
       {!publicPolicy && extras.rain_enabled && <DeferredSceneLayer id="rain" priority={5}>
         <CommercialMapRainLayer entities={entities} qualityTier={renderQualityTier} active={!interiorEntity && !salesPresentationActive} />
       </DeferredSceneLayer>}
-      {!replay && contextualLabelEntities.filter((entity) => (
-        (publicPolicy?.mode === 'public-park' || !groupedPublicEntityIds.has(entity.id))
-        && (!parkingInspectionOpen || ['PAVILHAO-09', 'D5', 'PISTA-CAMPEIRA', 'J'].includes(entity.publicIdentifier))
-      )).map((entity) => (
+              {!parkObjects &&
+                !replay &&
+                contextualLabelEntities
+                  .filter(
+                    (entity) =>
+                      (publicPolicy?.mode === "public-park" ||
+                        !groupedPublicEntityIds.has(entity.id)) &&
+                      (!parkingInspectionOpen ||
+                        ["PAVILHAO-09", "D5", "PISTA-CAMPEIRA", "J"].includes(
+                          entity.publicIdentifier,
+                        )),
+                  )
+                  .map((entity) => (
         <EntityLabel
           key={`label:${entity.id}`}
           entity={entity}
@@ -6428,6 +6811,7 @@ export const CommercialParkScene = memo(function Scene({
         hydrologicalModeActive={hydrologicalModeActive}
         pavilion5ExteriorLift={pavilion5ExteriorLift}
       />}
+      {parkObjects}
       {(!sceneInteriorEntityId || (interiorCameraRequest?.entityId === interiorEntity?.id && interiorCameraRequest?.pavilion)) && publicParkOverlay?.(publicLabelLayout)}
       {publicLabelLayout && <PublicMapLabelLayoutFrame layout={publicLabelLayout} />}
       <RuntimeFrameDiagnostics />
@@ -6507,6 +6891,12 @@ function AdaptiveCommercialMapScene({
 }
 
 export const CommercialMapCanvas = memo(function CommercialMapCanvas(props: CommercialMapCanvasProps) {
+  const useSceneVisitStore = useParkExtension(useVisitStore);
+  const sceneSoyHarvestCameraOwned = useParkCameraLease(
+    isSoyHarvestCameraOwned,
+  );
+  const sceneChristmasCameraOwned = useParkCameraLease(isChristmasCameraOwned);
+  const parkStore = useParkStore();
   // Keep coverage out of the memoized Scene's props: its geometry is unchanged.
   const { presentationVisible = true, ...sceneProps } = props;
   const bootSessionInitialized = useRef(false);
@@ -6525,6 +6915,7 @@ export const CommercialMapCanvas = memo(function CommercialMapCanvas(props: Comm
   const setSelectedHydrologicalElementId = useCommercialMapStore(
     (state) => state.setSelectedHydrologicalElementId,
   );
+  const hydrologyEnabled = useMapFeatures().hydrology_enabled;
   const management = !props.publicViewer && !props.publicScenePolicy;
   const appearance = useCommercialMapStore((state) => management ? state.appearance : props.publicScenePolicy?.mode === 'public-park' ? 'warm-natural' : 'classic');
   const qualityPreference = useCommercialMapStore((state) => management ? state.qualityPreference : 'auto');
@@ -6617,10 +7008,10 @@ export const CommercialMapCanvas = memo(function CommercialMapCanvas(props: Comm
     if (parkRenderer && state) releasePublicParkRenderer(state.scene, state.gl);
   }, [parkRenderer]);
 
-  useEffect(() => () => {
-    canvasCleanup.current?.();
-    canvasCleanup.current = null;
-  }, []);
+  useSceneResource(canvasCleanup, (cleanup) => {
+    cleanup.current?.();
+    cleanup.current = null;
+  });
 
   const createRenderer = useCallback((defaults: { canvas: unknown }) => {
     const canvas = defaults.canvas as HTMLCanvasElement;
@@ -6651,6 +7042,23 @@ export const CommercialMapCanvas = memo(function CommercialMapCanvas(props: Comm
           canvasState.current = get;
           markCommercialMapStage('canvas-created');
           canvasCleanup.current?.();
+          const unbind = bindParkCanvas(gl.domElement, parkStore);
+          // The renderer survives Suspense while entering a pavilion. A child's
+          // effect cleanup must not invalidate the canvas's hydrology owner.
+          let disposed = false;
+          let releaseHydrology: (() => void) | undefined;
+          if (management && hydrologyEnabled) {
+            void import("../../utils/hydrologyPreparationResource")
+              .then((module) => {
+                if (!disposed)
+                  releaseHydrology = module.retainHydrologyPreparationOwner(
+                    gl.domElement,
+                  );
+              })
+              .catch(() => {
+                /* The optional layer can still retry on demand. */
+              });
+          }
           const disposeGestureGuard = registerMapGestureGuard(gl.domElement);
           const disposeDiagnostics = registerCommercialMapRuntimeDiagnostics({ gl, scene, camera });
           if (commercialMapDiagnosticsEnabled) gl.debug.onShaderError = (context, program, vertex, fragment) => {
@@ -6671,6 +7079,9 @@ export const CommercialMapCanvas = memo(function CommercialMapCanvas(props: Comm
           canvasCleanup.current = () => {
             gl.shadowMap.render = renderShadows;
             disposeDiagnostics();
+            disposed = true;
+            releaseHydrology?.();
+            unbind();
             disposeGestureGuard();
           };
           gl.outputColorSpace = THREE.SRGBColorSpace;
@@ -6680,17 +7091,22 @@ export const CommercialMapCanvas = memo(function CommercialMapCanvas(props: Comm
       }}
       onPointerMissed={(event) => {
         if (props.replay) return;
-        if (useVisitStore.getState().enabled || isSoyHarvestCameraOwned() || isChristmasCameraOwned()) return;
-        if (!isMapSelectionClick(undefined, event)) return;
-        // Empty-ground orbit/pan must not close parking or reset a close-up camera.
-        const interactionState = useCommercialMapStore.getState();
+          if (
+            useSceneVisitStore.getState().enabled ||
+            sceneSoyHarvestCameraOwned() ||
+            sceneChristmasCameraOwned()
+          )
+            return;
+          if (!isMapSelectionClick(undefined, event)) return;
+          // Empty-ground orbit/pan must not close parking or reset a close-up camera.
+          const interactionState = parkStore.getState();
         if (interactionState.parkingInspectionOpen || interactionState.cameraNavigating) return;
         if (interactionState.hydrologicalModeActive) {
           setSelectedHydrologicalElementId(null);
           return;
         }
         if (interactionState.interiorEntityId) {
-          useCommercialMapStore.getState().setSelectedModuleId(null);
+            parkStore.getState().setSelectedModuleId(null);
           return;
         }
         setSelectedEntityId(null);

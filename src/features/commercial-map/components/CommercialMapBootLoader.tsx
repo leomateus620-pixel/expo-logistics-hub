@@ -41,12 +41,14 @@ export function commercialMapBootProgress(boot: CommercialMapBootSnapshot) {
 
 /** CSS/SVG only. Percentages advance exclusively when the renderer/data report completion. */
 export function CommercialMapBootLoader({
+  mapTitle = "Mapa Comercial",
   force = false,
   active = true,
   error,
   recovering = false,
   onRetry,
 }: {
+  mapTitle?: string;
   force?: boolean;
   active?: boolean;
   error?: string;
@@ -71,7 +73,11 @@ export function CommercialMapBootLoader({
   );
   if (!waiting && !error) return null;
   const canRetry = Boolean(failed || stalled);
-  let phase: string = milestones[current].label;
+  const label = (index: number) =>
+    index === 0 && mapTitle !== "Mapa Comercial"
+      ? "Dados do parque"
+      : milestones[index].label;
+  let phase: string = label(current);
   if (current === 1 && boot.marks["critical-scene:start"] !== undefined)
     phase = "Montando terreno, vias e lotes";
   if (current === 2 && boot.marks["texture-upload:start"] !== undefined)
@@ -83,7 +89,7 @@ export function CommercialMapBootLoader({
       ref={trackLoadingVisibility}
       data-inactive={!active || undefined}
       className="commercial-map-boot"
-      aria-label="Carregamento do Mapa Comercial"
+      aria-label={`Carregamento do ${mapTitle}`}
       data-map-boot={
         failed
           ? "failed"
@@ -123,7 +129,7 @@ export function CommercialMapBootLoader({
         </div>
         <span className="commercial-map-boot__eyebrow">GESTÃO TERRITORIAL</span>
         <h1>
-          {failed ? "Vamos tentar novamente" : "Preparando o Mapa Comercial"}
+          {failed ? "Vamos tentar novamente" : `Preparando o ${mapTitle}`}
         </h1>
         <p role="status" aria-live="polite">
           {failed ||
@@ -160,7 +166,7 @@ export function CommercialMapBootLoader({
               <span aria-hidden="true">
                 {done[index] ? "✓" : current === index ? "●" : "○"}
               </span>
-              {stage.label}
+              {label(index)}
             </li>
           ))}
         </ol>

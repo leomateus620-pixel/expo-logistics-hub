@@ -1,3 +1,4 @@
+import { useParkStore } from "../state/useCommercialMapStore";
 import { useEffect, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { PerspectiveCamera, Vector3 } from 'three';
@@ -25,6 +26,7 @@ function miranteComplexCenter() {
 }
 
 export function LateralDistrictQaPanel() {
+  const parkStore = useParkStore();
   const [shown, setShown] = useState(true);
   const [clean, setClean] = useState(true);
   const night = useCommercialMapStore((state) => state.nightModeActive);
@@ -52,9 +54,23 @@ export function LateralDistrictQaPanel() {
       <button onClick={() => dispatch('mirante-street')}>Mirante rua</button>
       <button onClick={() => dispatch('mirante-arena')}>Mirante arena</button>
       <button onClick={() => dispatch('mirante-stairs')}>Mirante escada norte</button>
-      <button onClick={() => useCommercialMapStore.getState().requestCameraPreset('overview')}>Parque geral</button>
-      <button aria-pressed={night} onClick={() => useCommercialMapStore.getState().toggleNightMode()}>Noite bairro</button>
-      <button aria-pressed={reduced} onClick={() => useCommercialMapStore.getState().setReducedGraphics(!reduced)}>Qualidade reduzida bairro</button>
+        <button
+          onClick={() => parkStore.getState().requestCameraPreset("overview")}
+        >
+          Parque geral
+        </button>
+        <button
+          aria-pressed={night}
+          onClick={() => parkStore.getState().toggleNightMode()}
+        >
+          Noite bairro
+        </button>
+        <button
+          aria-pressed={reduced}
+          onClick={() => parkStore.getState().setReducedGraphics(!reduced)}
+        >
+          Qualidade reduzida bairro
+        </button>
       <button onClick={() => dispatch('sweep')}>Medir bairro 6s</button>
       <button onClick={() => dispatch('snapshot')}>Registrar quadro</button>
       <button aria-pressed={shown} onClick={() => { dispatch('visibility', !shown); setShown(!shown); }}>Exibir bairro</button>
@@ -66,6 +82,7 @@ export function LateralDistrictQaPanel() {
 
 /** Mounted exclusively by the DEV dynamic import in the shared map canvas. */
 export function LateralDistrictQaScene() {
+  const parkStore = useParkStore();
   const { camera, gl, invalidate, scene, size } = useThree();
   const controls = useThree((state) => state.controls) as OrbitControls | null;
   const sweep = useRef<{ started: number; frames: number[]; scheduler: number[]; valid: boolean; observed?: boolean; finished?: boolean } | null>(null);
@@ -73,12 +90,16 @@ export function LateralDistrictQaScene() {
   const hidden = useRef(false);
   const captureRequested = useRef(false);
   const heldMirantePose = useRef<{ position: Vector3; target: Vector3 } | null>(null);
-  useEffect(() => () => {
-    if (sweep.current) useCommercialMapStore.getState().setCameraNavigating(false);
-    if (schedulerFrame.current !== undefined) window.cancelAnimationFrame(schedulerFrame.current);
-    sweep.current = null;
-    setCommercialMapRenderTimingEnabled(false);
-  }, []);
+  useEffect(
+    () => () => {
+      if (sweep.current) parkStore.getState().setCameraNavigating(false);
+      if (schedulerFrame.current !== undefined)
+        window.cancelAnimationFrame(schedulerFrame.current);
+      sweep.current = null;
+      setCommercialMapRenderTimingEnabled(false);
+    },
+    [parkStore],
+  );
   useEffect(() => {
     if (!controls || !(camera instanceof PerspectiveCamera)) return;
     const pose = (event: Event) => {
@@ -91,9 +112,9 @@ export function LateralDistrictQaScene() {
         invalidate();
         return;
       }
-      if (useCommercialMapStore.getState().cameraNavigating) {
-        if (!String(view).startsWith('mirante-')) return;
-        useCommercialMapStore.getState().setCameraNavigating(false);
+      if (parkStore.getState().cameraNavigating) {
+        if (!String(view).startsWith("mirante-")) return;
+        parkStore.getState().setCameraNavigating(false);
       }
       sweep.current = null;
       stopCommercialMapOrbitMotion(camera, controls);
@@ -170,14 +191,14 @@ export function LateralDistrictQaScene() {
         window.__commercialMapRuntimeDiagnostics?.resetSamples();
         setCommercialMapRenderTimingEnabled(true);
         resetCommercialMapRenderTiming();
-        useCommercialMapStore.getState().setCameraNavigating(true);
+        parkStore.getState().setCameraNavigating(true);
         window.dispatchEvent(new CustomEvent(`${EVENT}:report`, { detail: { status: 'running' } }));
       }
       invalidate();
     };
     window.addEventListener(EVENT, pose);
     return () => window.removeEventListener(EVENT, pose);
-  }, [camera, controls, gl, invalidate, scene, size]);
+  }, [camera, controls, gl, invalidate, scene, size, parkStore]);
   useFrame((_state, delta) => {
     const district = scene.getObjectByName('lateral-residential-district');
     if (district && hidden.current) district.visible = false;
@@ -207,7 +228,7 @@ export function LateralDistrictQaScene() {
   useFrame(() => {
     if (captureRequested.current) {
       captureRequested.current = false;
-      const store = useCommercialMapStore.getState();
+      const store = parkStore.getState();
       window.dispatchEvent(new CustomEvent(`${EVENT}:report`, { detail: {
         status: 'snapshot', districtVisible: !hidden.current, night: store.nightModeActive,
         reduced: store.reducedGraphics, view: gl.domElement.dataset.districtQaView,
@@ -232,7 +253,7 @@ export function LateralDistrictQaScene() {
         contextLost: gl.getContext().isContextLost(),
       } }));
       sweep.current = null;
-      useCommercialMapStore.getState().setCameraNavigating(false);
+      parkStore.getState().setCameraNavigating(false);
       controls.update();
     }
   }, 2);
