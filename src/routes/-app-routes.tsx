@@ -135,6 +135,9 @@ const UnsubscribePage = lazyWithRetry(() => import('@/pages/UnsubscribePage'));
 const CommissionVolunteerTeamPage = lazyWithRetry(() => import('@/pages/commissions/CommissionVolunteerTeamPage'));
 const TeamsDirectoryPage = lazyWithRetry(() => import('@/pages/commissions/TeamsDirectoryPage'));
 const CommissionPortalPage = lazyWithRetry(() => import('@/pages/commissions/CommissionPortalPage'));
+const InfrastructurePage = lazyWithRetry(
+  () => import("@/features/infraestrutura/InfrastructurePage"),
+);
 const GastronomiaPage = lazyWithRetry(() => import('@/features/gastronomia/GastronomiaPage'));
 const CommissionDashboardPlaceholder = lazyWithRetry(() => import('@/pages/commissions/CommissionDashboardPlaceholder'));
 const CommissionWorkspacePage = lazyWithRetry(() => import('@/pages/commissions/CommissionWorkspacePage'));
@@ -414,12 +417,22 @@ export function CommissionModuleRoutes() {
 
   // During a client-side transition the wildcard route may still render once
   // with the new pathname. Do not let map.view redirect the team to the map.
-  if (mapPortal && /^\/comissoes\/[^/]+\/equipe\/?$/.test(location.pathname)) {
+  if (
+    (mapPortal || module.slug === "infraestrutura") &&
+    /^\/comissoes\/[^/]+\/equipe\/?$/.test(location.pathname)
+  ) {
     return <CommissionVolunteerTeamRoute />;
   }
 
   // Institutional agenda has a canonical destination even in specialized/legacy portals.
-  if (officialUnit && /^\/comissoes\/[^/]+\/(?:agenda|documentos)(?:\/|$)/.test(location.pathname)) {
+  if (
+    officialUnit &&
+    (/^\/comissoes\/[^/]+\/(?:agenda|documentos)(?:\/|$)/.test(
+      location.pathname,
+    ) ||
+      (module.slug === "infraestrutura" &&
+        /^\/comissoes\/[^/]+\/tarefas(?:\/|$)/.test(location.pathname)))
+  ) {
     const AgendaGuard = module.slug === 'gastronomia' ? GastroAccessGuard : ModuleAccessGuard;
     return <AuthGuard><OrgGuard><AgendaGuard module={module}><Suspended>
       <CommissionWorkspacePage module={module} entry={officialUnit.entry} />
@@ -474,6 +487,27 @@ export function CommissionModuleRoutes() {
                 <Route path="*" element={<CommissionWorkspacePage module={module} entry={officialUnit.entry} />} />
               </Routes> : <CommissionWorkspacePage module={module} entry={officialUnit.entry} />}
             </Suspended>
+          </ModuleAccessGuard>
+        </OrgGuard>
+      </AuthGuard>
+    );
+  }
+
+  if (module.slug === "infraestrutura") {
+    const isMap = /\/mapa-da-infraestrutura\/?$/.test(location.pathname);
+    return (
+      <AuthGuard>
+        <OrgGuard>
+          <ModuleAccessGuard module={module}>
+            <CommissionLayout
+              module={module}
+              variant={isMap ? "map" : "standard"}
+              animateContent={false}
+            >
+              <Suspended>
+                <InfrastructurePage />
+              </Suspended>
+            </CommissionLayout>
           </ModuleAccessGuard>
         </OrgGuard>
       </AuthGuard>

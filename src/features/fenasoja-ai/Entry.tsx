@@ -57,6 +57,9 @@ export function Entry() {
     !session ||
     isLoading ||
     /^\/(?:equipe-ia|admin\/workers)(?:\/|$)/.test(location.pathname) ||
+    /^\/comissoes\/infraestrutura(?:-e-seguranca-do-trabalho)?(?:\/|$)/.test(
+      location.pathname,
+    ) ||
     !isInternalScreen(location.pathname)
   )
     return null;

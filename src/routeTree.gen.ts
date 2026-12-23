@@ -20,6 +20,10 @@ import { Route as InternalEquipesRouteImport } from './routes/_internal.equipes'
 import { Route as InternalMapaComercialRouteImport } from './routes/_internal.mapa-comercial'
 import { Route as InternalPortalRouteImport } from './routes/_internal.portal'
 import { Route as GoogleCalendarCallbackRouteImport } from './routes/google-calendar.callback'
+import { Route as InfraAcompanharRouteImport } from './routes/infra.acompanhar'
+import { Route as InfraDeclararCargaRouteImport } from './routes/infra.declarar-carga'
+import { Route as InfraDocumentoRouteImport } from './routes/infra.documento'
+import { Route as InfraSolicitarRouteImport } from './routes/infra.solicitar'
 import { Route as LoginIndexRouteImport } from './routes/login.index'
 import { Route as LoginModuleSlugRouteImport } from './routes/login.$moduleSlug'
 import { Route as LoginAdminRouteImport } from './routes/login.admin'
@@ -99,6 +103,26 @@ const InternalPortalRoute = InternalPortalRouteImport.update({
 const GoogleCalendarCallbackRoute = GoogleCalendarCallbackRouteImport.update({
   id: '/google-calendar/callback',
   path: '/google-calendar/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InfraAcompanharRoute = InfraAcompanharRouteImport.update({
+  id: '/infra/acompanhar',
+  path: '/infra/acompanhar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InfraDeclararCargaRoute = InfraDeclararCargaRouteImport.update({
+  id: '/infra/declarar-carga',
+  path: '/infra/declarar-carga',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InfraDocumentoRoute = InfraDocumentoRouteImport.update({
+  id: '/infra/documento',
+  path: '/infra/documento',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InfraSolicitarRoute = InfraSolicitarRouteImport.update({
+  id: '/infra/solicitar',
+  path: '/infra/solicitar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginIndexRoute = LoginIndexRouteImport.update({
@@ -259,6 +283,10 @@ export interface FileRoutesByFullPath {
   '/mapa-comercial': typeof InternalMapaComercialRouteWithChildren
   '/portal': typeof InternalPortalRoute
   '/google-calendar/callback': typeof GoogleCalendarCallbackRoute
+  '/infra/acompanhar': typeof InfraAcompanharRoute
+  '/infra/declarar-carga': typeof InfraDeclararCargaRoute
+  '/infra/documento': typeof InfraDocumentoRoute
+  '/infra/solicitar': typeof InfraSolicitarRoute
   '/login/$moduleSlug': typeof LoginModuleSlugRoute
   '/login/admin': typeof LoginAdminRoute
   '/q/$code': typeof QCodeRoute
@@ -295,6 +323,10 @@ export interface FileRoutesByTo {
   '/equipes': typeof InternalEquipesRoute
   '/portal': typeof InternalPortalRoute
   '/google-calendar/callback': typeof GoogleCalendarCallbackRoute
+  '/infra/acompanhar': typeof InfraAcompanharRoute
+  '/infra/declarar-carga': typeof InfraDeclararCargaRoute
+  '/infra/documento': typeof InfraDocumentoRoute
+  '/infra/solicitar': typeof InfraSolicitarRoute
   '/login/$moduleSlug': typeof LoginModuleSlugRoute
   '/login/admin': typeof LoginAdminRoute
   '/q/$code': typeof QCodeRoute
@@ -335,6 +367,10 @@ export interface FileRoutesById {
   '/_internal/mapa-comercial': typeof InternalMapaComercialRouteWithChildren
   '/_internal/portal': typeof InternalPortalRoute
   '/google-calendar/callback': typeof GoogleCalendarCallbackRoute
+  '/infra/acompanhar': typeof InfraAcompanharRoute
+  '/infra/declarar-carga': typeof InfraDeclararCargaRoute
+  '/infra/documento': typeof InfraDocumentoRoute
+  '/infra/solicitar': typeof InfraSolicitarRoute
   '/login/$moduleSlug': typeof LoginModuleSlugRoute
   '/login/admin': typeof LoginAdminRoute
   '/q/$code': typeof QCodeRoute
@@ -376,6 +412,10 @@ export interface FileRouteTypes {
     | '/mapa-comercial'
     | '/portal'
     | '/google-calendar/callback'
+    | '/infra/acompanhar'
+    | '/infra/declarar-carga'
+    | '/infra/documento'
+    | '/infra/solicitar'
     | '/login/$moduleSlug'
     | '/login/admin'
     | '/q/$code'
@@ -412,6 +452,10 @@ export interface FileRouteTypes {
     | '/equipes'
     | '/portal'
     | '/google-calendar/callback'
+    | '/infra/acompanhar'
+    | '/infra/declarar-carga'
+    | '/infra/documento'
+    | '/infra/solicitar'
     | '/login/$moduleSlug'
     | '/login/admin'
     | '/q/$code'
@@ -451,6 +495,10 @@ export interface FileRouteTypes {
     | '/_internal/mapa-comercial'
     | '/_internal/portal'
     | '/google-calendar/callback'
+    | '/infra/acompanhar'
+    | '/infra/declarar-carga'
+    | '/infra/documento'
+    | '/infra/solicitar'
     | '/login/$moduleSlug'
     | '/login/admin'
     | '/q/$code'
@@ -487,6 +535,10 @@ export interface RootRouteChildren {
   _devComissaoAgendaRoute: typeof _devComissaoAgendaRoute
   _devSoySummitRoute: typeof _devSoySummitRoute
   GoogleCalendarCallbackRoute: typeof GoogleCalendarCallbackRoute
+  InfraAcompanharRoute: typeof InfraAcompanharRoute
+  InfraDeclararCargaRoute: typeof InfraDeclararCargaRoute
+  InfraDocumentoRoute: typeof InfraDocumentoRoute
+  InfraSolicitarRoute: typeof InfraSolicitarRoute
   LoginModuleSlugRoute: typeof LoginModuleSlugRoute
   LoginAdminRoute: typeof LoginAdminRoute
   QCodeRoute: typeof QCodeRoute
@@ -572,6 +624,34 @@ declare module '@tanstack/react-router' {
       path: '/google-calendar/callback'
       fullPath: '/google-calendar/callback'
       preLoaderRoute: typeof GoogleCalendarCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/infra/acompanhar': {
+      id: '/infra/acompanhar'
+      path: '/infra/acompanhar'
+      fullPath: '/infra/acompanhar'
+      preLoaderRoute: typeof InfraAcompanharRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/infra/declarar-carga': {
+      id: '/infra/declarar-carga'
+      path: '/infra/declarar-carga'
+      fullPath: '/infra/declarar-carga'
+      preLoaderRoute: typeof InfraDeclararCargaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/infra/documento': {
+      id: '/infra/documento'
+      path: '/infra/documento'
+      fullPath: '/infra/documento'
+      preLoaderRoute: typeof InfraDocumentoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/infra/solicitar': {
+      id: '/infra/solicitar'
+      path: '/infra/solicitar'
+      fullPath: '/infra/solicitar'
+      preLoaderRoute: typeof InfraSolicitarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login/': {
@@ -845,6 +925,10 @@ const rootRouteChildren: RootRouteChildren = {
   _devComissaoAgendaRoute: _devComissaoAgendaRoute,
   _devSoySummitRoute: _devSoySummitRoute,
   GoogleCalendarCallbackRoute: GoogleCalendarCallbackRoute,
+  InfraAcompanharRoute: InfraAcompanharRoute,
+  InfraDeclararCargaRoute: InfraDeclararCargaRoute,
+  InfraDocumentoRoute: InfraDocumentoRoute,
+  InfraSolicitarRoute: InfraSolicitarRoute,
   LoginModuleSlugRoute: LoginModuleSlugRoute,
   LoginAdminRoute: LoginAdminRoute,
   QCodeRoute: QCodeRoute,
