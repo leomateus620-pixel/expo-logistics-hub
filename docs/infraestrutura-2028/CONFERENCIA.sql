@@ -14,7 +14,11 @@ with esperado(arquivo,instante,assinatura) as (values
   ('0067_infra_park',1798002372417::bigint,'b099ca8e54270e9a45f2b61d8984d09e92129862500ba6b34dc8639d33e42e4e'),
   ('0068_infra_reports',1798002372418::bigint,'f1ae77fc943e1c5c576a650a95b712764562c874d14ec9395b0d51e7d7f11503'),
   ('0069_infra_gateway',1798002372419::bigint,'46ebcfbfce6e0937a65da20f14639c520e578f2c6893f2523341a327db801fb7'),
-  ('0070_infra_verify',1798002372420::bigint,'b99ae0985de898075008c5882fbd6e60b3ce903390eed7038af116f527628160')
+  ('0070_infra_verify',1798002372420::bigint,'b99ae0985de898075008c5882fbd6e60b3ce903390eed7038af116f527628160'),
+  ('0071_verify_infra_2028',1798046859053,'2e3fd90b9eb641d7e98343001e3928794e07c67665b8bc91682469545bb6e005'),
+  ('0072_infra_field_roster',1798246499570,'e94f118d82988748bf63355ce6fb0b4a80e4e0ee118f134cb78f6a57434183f1'),
+  ('0073_infra_network_sheets',1798246499571,'eb7d302d348f6d59af07e1e6901ea2a55c964574213d06c05b1f4c65ae57c5c6'),
+  ('0074_infra_admin_rights',1798249234000,'6609631fb00cf6ef2b1e842175d011bbcbaeca4d65bd71ed0080719e8a66279a')
 ), registro as (
   select e.arquivo, e.instante, count(m.id) as aparicoes,
     count(m.id) filter (where m.hash=e.assinatura and m.created_at=e.instante) as corresponde,
@@ -57,6 +61,26 @@ select c.edition,c.enabled,c.intake,p.active_version as map_version,p.reference_
   (select count(*) from infra.files) as files,
  public.infra_public('info',null,null,'{}'::jsonb)->'open' as accepts from infra.contexts c join public.map_projects p on p.id=c.project_id and p.org_id=c.org_id where p.id='0538d132-34dd-4347-a33c-526edac7339c';
 
+-- Após 0073 e a carga privada: verificar a projeção dos cards no parque real.
+-- Uma migração aplicada, por si só, não garante que o desenho está disponível.
+-- Retorna apenas cobertura, sem nomes ou coordenadas.
+with sheets as materialized (
+  select v.network,v.drawing,p.reference_revision,
+    infra.network_sheet(c.id,jsonb_build_object('network',v.network,'drawing',v.drawing)) as sheet
+  from infra.contexts c join public.map_projects p on p.id=c.project_id and p.org_id=c.org_id
+  cross join (values ('water','A0'),('water','A2'),('power','A0')) v(network,drawing)
+  where c.enabled and c.edition=2028 and p.id='0538d132-34dd-4347-a33c-526edac7339c'
+)
+select network,drawing,(sheet->>'reference')=reference_revision as compatible,
+  jsonb_array_length(sheet->'points') as points,jsonb_array_length(sheet->'routes') as water_routes,
+  jsonb_array_length(sheet->'frame') as outlines from sheets order by network,drawing;
+
+-- Conferência agregada da composição da comissão, sem retornar nomes.
+select c.edition, count(r.id) as members, count(r.id) filter (where r.leadership) as leads
+from infra.contexts c left join lateral infra.commission_roster(c.id) r on true
+where c.enabled and c.edition=2028 and c.project_id='0538d132-34dd-4347-a33c-526edac7339c'
+group by c.id,c.edition;
+
 -- Igualdade de identificadores, entidades e estruturas sem expor o operador.
 -- A contagem pode variar. A diferença esperada é zero.
 with scope as materialized (select id,project_id from infra.contexts where edition=2028 and project_id='0538d132-34dd-4347-a33c-526edac7339c'::uuid),
@@ -64,3 +88,16 @@ original as materialized (select p.id,p.entity_id,p.structure_id from scope s jo
 current_points as materialized (select f.id,f.entity_id,f.structure_id,f.anchor,f.position_xz is not null as anchored from scope s cross join lateral infra.food_sites(s.id) f)
 select (select count(*) from original) as source_count, count(*) as received, count(distinct id) as unique_ids,count(distinct structure_id) as structures,count(*) filter(where anchor='marker') as markers,count(*) filter(where anchor='structure') as grouped,count(*) filter(where anchor='unlocated') as unlocated,
   (select count(*) from ((select id,entity_id,structure_id from original except all select id,entity_id,structure_id from current_points) union all (select id,entity_id,structure_id from current_points except all select id,entity_id,structure_id from original)) as diff) as differences from current_points;
+
+-- O administrador ativo deve receber as 14 permissões no seu próprio contexto.
+with effective as (
+  select c.id, m.role::text as role, infra.rights(c.id, m.user_id) as rights
+  from infra.contexts c
+  join public.map_projects p on p.id=c.project_id and p.org_id=c.org_id and not p.is_archived
+  join public.org_members m on m.org_id=c.org_id and m.is_active
+  where c.enabled
+)
+select count(*) filter(where role='admin') as admins,
+  count(*) filter(where role='admin' and not (rights @> array['grant','central','coord','view','field','stock','adjust','technical','safety','cost','office','issue','templates','audit'])) as missing,
+  count(*) filter(where role<>'admin' and 'grant'=any(rights)) as unexpected_grant
+from effective;

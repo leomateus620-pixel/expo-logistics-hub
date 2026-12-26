@@ -10,6 +10,8 @@ export const privateInput =
   process.env.INFRA_PRIVATE_PLAN ||
   join(process.env.T || process.env.INFRA_TEST_SOCKET || ".", "private-input");
 const file = join(privateInput, "park-vectors.json");
+export const isInfraMigration = (name) =>
+  /^\d{4}_(?:infra_|verify_infra_)/.test(name);
 
 export async function installPrivatePlan(db) {
   const [{ database }] = await db`select current_database() as database`;
@@ -35,7 +37,11 @@ export const options = {
   max: 10,
   onnotice: () => {},
 };
-export async function fresh({ inventory = false, until = 9999 } = {}) {
+export async function fresh({
+  inventory = false,
+  until = 9999,
+  installPlan = true,
+} = {}) {
   assert(
     options.host?.startsWith("/") && (await stat(options.host)).mode % 64 === 0,
     "Private Unix socket directory required",
@@ -52,13 +58,13 @@ export async function fresh({ inventory = false, until = 9999 } = {}) {
     );
     if (inventory) await parkData(db, inventory);
     const files = (await readdir("drizzle/migrations"))
-      .filter((f) => /^\d{4}_infra_.*\.sql$/.test(f))
+      .filter((f) => f.endsWith(".sql") && isInfraMigration(f))
       .sort();
     for (const file of files) {
       if (Number(file.slice(0, 4)) > until) break;
       await migrate(db, file);
     }
-    if (until >= 70 && existsSync(file)) {
+    if (installPlan && until >= 70 && existsSync(file)) {
       assert.equal(await installPrivatePlan(db), "registered");
     }
     return db;

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Line } from "@react-three/drei";
+import { registerMapGestureGuard } from "@/features/commercial-map/utils/interaction";
 import * as THREE from "three";
 import type { OrbitControls } from "three-stdlib";
 import {
@@ -79,6 +80,7 @@ function Drawn({
   );
 }
 interface ObjectsProps {
+  active: boolean;
   selected?: string;
   marks: Located[];
   draft?: Draft;
@@ -88,6 +90,7 @@ interface ObjectsProps {
   adjust: (i: number) => void;
 }
 export default function Objects({
+  active,
   marks,
   selected,
   draft,
@@ -130,7 +133,9 @@ export default function Objects({
     invalidate();
   }, [visible, selected, size, invalidate]);
   useEffect(() => {
+    if (!active) return;
     const canvas = gl.domElement;
+    const releaseGestureGuard = registerMapGestureGuard(canvas);
     let initial: { x: number; y: number; id: number } | undefined;
     const down = (ev: PointerEvent) => {
       initial =
@@ -200,12 +205,13 @@ export default function Objects({
     canvas.addEventListener("pointerup", up, true);
     canvas.addEventListener("pointercancel", cancel, true);
     return () => {
+      releaseGestureGuard();
       canvas.removeEventListener("pointerdown", down, true);
       canvas.removeEventListener("pointerup", up, true);
       canvas.removeEventListener("pointercancel", cancel, true);
       canvas.removeEventListener("click", stopClick, true);
     };
-  }, [gl, camera]);
+  }, [active, gl, camera]);
   useFrame(() => {
     const mesh = sprite.current;
     if (!(camera instanceof THREE.PerspectiveCamera)) return;

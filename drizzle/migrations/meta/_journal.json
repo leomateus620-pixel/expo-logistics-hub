@@ -505,6 +505,27 @@
       "when": 1798046859053,
       "tag": "0071_verify_infra_2028",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1798246499570,
+      "tag": "0072_infra_field_roster",
+      "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1798246499571,
+      "tag": "0073_infra_network_sheets",
+      "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1798249234000,
+      "tag": "0074_infra_admin_rights",
+      "breakpoints": true
     }
   ]
 }

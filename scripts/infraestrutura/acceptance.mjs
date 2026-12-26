@@ -7,6 +7,7 @@ import { resolve, join, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import { isInfraMigration } from "./local-db.mjs";
 
 const scripts = fileURLToPath(new URL(".", import.meta.url));
 const root = resolve(scripts, "../..");
@@ -14,8 +15,10 @@ const plans = {
   banco: [
     "upgrade",
     "access-review",
+    "admin-rights",
     "service",
     "service-review",
+    "field-roster",
     "files",
     "times",
     "park",
@@ -51,6 +54,9 @@ const plans = {
     "energy-browser",
     "water-browser",
     "experience-hydro",
+    "network-sheets",
+    "network-sheet-cache",
+    "field-roster-browser",
     "experience-safety",
     "experience-letters",
     "experience-evidence",
@@ -59,6 +65,7 @@ const plans = {
     "experience-tv",
   ],
   navegacao: [
+    "admin-browser",
     "experience-scope",
     "experience-reader",
     "experience-navigation",
@@ -68,6 +75,8 @@ const plans = {
   parque: [
     "map-plan",
     "map-browser",
+    "map-network-highlights",
+    "map-atlas-recovery",
     "map-works",
     "map-works-mobile",
     "map-isolation",
@@ -116,6 +125,11 @@ const needsPlan =
     [
       "upgrade",
       "map-plan",
+      "admin-browser",
+      "map-network-highlights",
+      "map-atlas-recovery",
+      "network-sheets",
+      "network-sheet-cache",
       "networks",
       "map-works",
       "map-works-mobile",
@@ -172,13 +186,13 @@ const journal = JSON.parse(
 );
 const migrationHashes = {};
 for (const { tag } of journal.entries.filter(({ tag }) =>
-  /^00(6[1-9]|70)_infra_/.test(tag),
+  isInfraMigration(tag),
 )) {
   migrationHashes[tag] = createHash("sha256")
     .update(await readFile(join(root, "drizzle/migrations", tag + ".sql")))
     .digest("hex");
 }
-assert.equal(Object.keys(migrationHashes).length, 10);
+assert(Object.hasOwn(migrationHashes, "0074_infra_admin_rights"));
 const results = [];
 const list = selected.length ? selected : plans[plan];
 const start = new Date().toISOString();

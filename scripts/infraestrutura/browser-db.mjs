@@ -63,8 +63,12 @@ function login(person) {
       parts + "." + createHmac("sha256", key).update(parts).digest("base64url"),
   };
 }
-export async function start(inventory, prepareFixture) {
-  const db = await fresh({ inventory });
+export async function start(
+  inventory,
+  prepareFixture,
+  { installPlan = true } = {},
+) {
+  const db = await fresh({ inventory, installPlan });
   if (prepareFixture) await prepareFixture(db);
   const config = await setup(db);
   const { grant, location } = config;

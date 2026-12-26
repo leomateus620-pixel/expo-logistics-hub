@@ -4,7 +4,7 @@ import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { compileCommercialMapPrograms } from '../../utils/sceneShaderWarmup';
 import { disposeInstancedMesh } from '../../utils/instancedMeshDisposal';
-import { scheduleCommercialMapSceneTask } from './DeferredSceneLayer';
+import { scheduleCommercialMapSceneTask, settleSceneMilestone } from './DeferredSceneLayer';
 
 const NO_RAYCAST = () => undefined;
 
@@ -107,7 +107,7 @@ export function CommercialMapInteriorShaderWarmup({ reducedGraphics }: { reduced
       const finish = (error?: unknown) => {
         release();
         if (disposed || controller !== current || currentGeneration !== generation) return;
-        markCommercialMapStage('interior-preparation:end', performance.now() - startedAt, Boolean(error));
+        settleSceneMilestone(gl.domElement, 'interior-preparation:end', performance.now() - startedAt, Boolean(error));
         if (commercialMapDiagnosticsEnabled) {
           gl.domElement.dataset.commercialMapInteriorShaderWarmup = JSON.stringify({
             durationMs: Number((performance.now() - startedAt).toFixed(2)), programsBefore,
@@ -126,7 +126,7 @@ export function CommercialMapInteriorShaderWarmup({ reducedGraphics }: { reduced
       cancelRestoreTask = undefined;
       // Release the optional queue even when the driver's old program can no
       // longer become ready. The critical renderer owns context recovery.
-      markCommercialMapStage('interior-preparation:end', undefined, true);
+      settleSceneMilestone(gl.domElement, 'interior-preparation:end', undefined, true);
     };
     const restored = () => {
       generation += 1;

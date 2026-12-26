@@ -43,13 +43,13 @@ export function networkLayer(
       : "water";
 }
 export function planTarget(
-  p: Pick<Source, "code" | "kind" | "network" | "drawing">,
+  p: Pick<Source, "code" | "kind" | "network" | "drawing" | "historical">,
 ): Filters {
   return {
     tipo: "planta",
     fonte: p.code,
     origem: networkPath(p.network === "power"),
-    camada: networkLayer(p),
+    camada: p.historical ? "legacy" : networkLayer(p),
   };
 }
 export function assetIcon(kind: Node["kind"]) {
@@ -80,6 +80,7 @@ interface Cursor {
   q: string;
   offset: number;
   plan: boolean;
+  historical?: boolean;
   state?: string;
   kind?: string;
   network?: Node["network"];
@@ -129,6 +130,7 @@ export function useNetworkView(area: Area) {
       update({
         q: "",
         plan,
+        historical: false,
         state: undefined,
         kind: undefined,
         network: undefined,

@@ -32,6 +32,7 @@ const strokes: Record<Layer | Stage, string> = {
   wells: "M3 7l9-5 9 5H3ZM6 7v10m12-10v10M3 17h18v5H3zM12 7v5",
   irrigation:
     "M12 22V12m0 0q-3-7-10-6m10 6q3-7 10-6M3 11v1m18-1v1M6 15v1m12-1v1M12 3v1",
+  legacy: "M3 6h18v5H3z M5 11v10h14V11 M9 14h6",
   secondary: "M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5",
   resources: "M12 2 2 7v10l10 5 10-5V7zM2 7l10 5 10-5M12 22V12M7 5l10 5",
   food: "M3 3v6q0 4 7 0V3M6.5 3v18M19 21V3q-5 3-5 11h5",
@@ -46,15 +47,24 @@ export function markIcon(m: Located) {
     ? keys.length + status.indexOf(stage(m))
     : keys.indexOf(m.layer);
 }
-// A cluster can contain the pole and the device on its crossarm.
-// Keep the count legible and identify the transformer in either draw order.
+// Keep the group's count readable while making the technical equipment
+// discoverable, even where multiple objects project onto the same location.
+const clusterPriorities: Layer[] = [
+  "transformers",
+  "hydrants",
+  "wells",
+  "irrigation",
+  "water",
+];
 export function clusterBadge(
   ids: readonly number[],
   marks: readonly Pick<Located, "layer">[],
 ) {
   if (ids.length < 2) return;
-  if (ids.some((i) => marks[i].layer === "transformers"))
-    return keys.indexOf("transformers");
+  const category = clusterPriorities.find((k) =>
+    ids.some((i) => marks[i].layer === k),
+  );
+  if (category) return keys.indexOf(category);
 }
 export const pinDot = endIcon + 2;
 export function markerAtlas() {

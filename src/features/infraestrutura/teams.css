@@ -390,3 +390,26 @@
     width: 100%;
   }
 }
+
+.infra .if-crew-members .if-people {
+  gap: 7px;
+  max-height: min(32svh, 250px);
+  overflow: auto;
+  padding: 3px;
+}
+.infra .if-crew-members .if-check {
+  gap: 9px;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--paper);
+}
+.infra .if-crew-members .if-check:has(:checked) {
+  background: var(--wash);
+  border-color: var(--blue);
+}
+.infra .if-crew-members .if-check small {
+  display: block;
+  font-weight: 500;
+  color: var(--muted-ink);
+}

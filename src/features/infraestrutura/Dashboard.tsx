@@ -186,6 +186,11 @@ function Setup() {
   const s = useScope(),
     settings = useRead<Settings>("settings");
   const [actor, setActor] = useState("");
+  // Only delegated tasks can be revoked here. Organization admins already
+  // inherit the whole edition and do not need permanent per-user grants.
+  const accounts = settings.value?.accounts?.filter(
+    (account) => !account.rights.includes("grant"),
+  );
   return (
     <Resource query={settings}>
       {(v) => (
@@ -256,7 +261,7 @@ function Setup() {
               />
               <Field name="closes_on" label="Último dia" optional type="date" />
             </Action>
-            {v.accounts && (
+            {v.accounts && accounts && accounts.length > 0 && (
               <Action
                 title="Permissões da edição"
                 action="grant"
@@ -264,17 +269,21 @@ function Setup() {
                 review="Conferi a atribuição e a pessoa autorizada."
                 after={s.refresh}
               >
+                <p className="if-span">
+                  Administradores da organização já têm acesso total à
+                  Infraestrutura.
+                </p>
                 <Field
                   label="Pessoa com acesso à comissão"
                   name="actor"
-                  options={v.accounts}
+                  options={accounts}
                   onChange={setActor}
                   wide
                 />
                 {actor && (
                   <p>
                     Funções atuais ·{" "}
-                    {v.accounts
+                    {accounts
                       .find((m) => m.id === actor)
                       ?.rights.map(
                         (k) =>
@@ -282,7 +291,6 @@ function Setup() {
                             ({
                               ...permissions,
                               view: "Consulta",
-                              grant: "Administrador",
                             }) as Record<string, string>
                           )[k],
                       )

@@ -230,7 +230,7 @@ const COMMISSION_READ_ONLY_PERMISSIONS: MapPermissions = {
 };
 
 export default function CommercialMapPage(props: CommercialMapPageProps) {
-  useCommercialMapBootVisit();
+  useCommercialMapBootVisit(!props.suspended);
   return props.president ? <PresidentMapLoader president={props.president} suspended={props.suspended} /> : <StandardMapLoader {...props} />;
 }
 

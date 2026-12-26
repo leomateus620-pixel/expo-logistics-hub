@@ -1,6 +1,8 @@
 import { EXPORURAL_SCENE_CORRECTIONS } from "@/features/commercial-map/data/exporuralSceneCorrections";
 import { type Located, type Layer, midway } from "./model";
 import {
+  confirmedMount,
+  coLocatedHydrant,
   referenceName,
   shortLot,
   poleName,
@@ -26,24 +28,61 @@ export function utilities(
 ): Located[] {
   const bound = new Map(links.map((v) => [v.code, v]));
   const parcels = new Map(lots.map((v) => [v.publicIdentifier, v.id]));
+  const poles = new Set(
+    atlas.points
+      .filter((p) => p.kind === "pole" && p.drawing === "A0")
+      .map((p) => p.code),
+  );
   const points: Located[] = atlas.points.map((p) => {
     const approved = bound.get(p.code);
     const site = grid?.positions.get(p.code);
+    if (
+      p.kind === "transformer" &&
+      (!site || approved?.stale || !confirmedMount(approved?.mount))
+    ) {
+      const hydrant = coLocatedHydrant(p.code);
+      return {
+        id: "plan-" + p.code,
+        layer: hydrant ? "transformers" : "legacy",
+        label: hydrant
+          ? p.label
+          : "Caixa d’água · A3 " + p.code.split("-").at(-1),
+        node_id: hydrant ? approved?.node : undefined,
+        sector: shortLot(p.lot) ?? "Planta A3",
+        anchor: p.xz,
+        // This altitude lifts the 2D glyph for reading, not a physical device.
+        altitude: hydrant ? 1.8 : 0.15,
+        lot_id: p.lot ? parcels.get(p.lot) : undefined,
+        hint: hydrant
+          ? "Transformador identificado pela comissão neste ponto de hidrante. A planta não indica o poste de montagem."
+          : "Reservatório da camada hídrica da A3. Este símbolo já recebeu interpretação elétrica no mapa antigo.",
+        technical: {
+          kind: hydrant ? p.kind : "reservoir",
+          suggestedSupport:
+            hydrant && p.support && poles.has(p.support)
+              ? p.support
+              : undefined,
+          code: p.code,
+          drawing: p.drawing,
+          original: p.xz,
+          lot: p.lot,
+        },
+      };
+    }
     const drawing = p.drawing;
     const layer =
       drawing === "A2" ? "secondary" : (powerLayers[p.kind] ?? "water");
     const support = site?.bracket?.host ?? undefined;
     const mount = approved?.mount;
     const label =
-      approved && approved.label !== p.label
-        ? p.label + " · " + approved.label
-        : p.label;
+      p.kind === "transformer" && approved
+        ? approved.label
+        : approved && approved.label !== p.label
+          ? p.label + " · " + approved.label
+          : p.label;
     const hint = mount
       ? mounts[mount.mode] + (mount.pole ? " · " + poleName(mount.pole) : "")
-      : p.kind === "transformer"
-        ? (support ? poleName(support) : "Suporte do conjunto") +
-          " · representação visual"
-        : undefined;
+      : undefined;
     const anchor = site?.renderPosition ?? p.xz;
     return {
       id: "plan-" + p.code,
@@ -96,7 +135,7 @@ export function utilities(
     points.push({
       id: "plan-" + x.id,
       layer: "transformers",
-      label: "Transformador da ExpoRural",
+      label: "Transformador da Exporural",
       sector: "Quadra R · Lote 34",
       anchor: x.position,
       altitude:

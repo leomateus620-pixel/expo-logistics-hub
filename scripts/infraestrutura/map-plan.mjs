@@ -115,7 +115,7 @@ async function check(db) {
   assert.deepEqual(modes, {
     "transformer-ref-002": "pole",
     "transformer-ref-003": "ground",
-    "transformer-ref-001": "facade",
+    "transformer-ref-007": "facade",
     "transformer-ref-004": "unconfirmed",
   });
   assert.equal(

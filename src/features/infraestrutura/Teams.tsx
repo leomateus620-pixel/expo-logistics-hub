@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
   CalendarPlus,
   ArrowRight,
   CalendarDays,
+  ChevronDown,
+  UserRoundPlus,
   PlayCircle,
   Clock,
   HardHat,
@@ -38,73 +40,173 @@ const norm = (q: string) =>
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
-function TimeFields({ people }: { people: Option[] }) {
+interface MemberOption extends Option {
+  leadership: boolean;
+}
+const externalLead = "external";
+function CrewFields({ team }: { team?: Team }) {
+  const query = useRead<MemberOption[]>("crew_people");
+  const labelId = useId();
+  const [lead, selectLead] = useState(team?.responsible_id || "");
+  return (
+    <Resource query={query}>
+      {(people) => {
+        const manualLead = people.length === 0 || lead === externalLead;
+        return (
+          <>
+            {!team && (
+              <>
+                {people.length > 0 && (
+                  <label className="if-field">
+                    <span id={labelId}>Responsável</span>
+                    <select
+                      required
+                      name="lead_choice"
+                      value={lead}
+                      aria-labelledby={labelId}
+                      onChange={(event) => selectLead(event.target.value)}
+                    >
+                      <option value="">Selecione</option>
+                      <optgroup label="Comissão de Infraestrutura">
+                        {people.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.label}
+                            {p.leadership ? " · Coordenação" : ""}
+                          </option>
+                        ))}
+                      </optgroup>
+                      <optgroup label="Apoio externo">
+                        <option value={externalLead}>
+                          Informar outro nome…
+                        </option>
+                      </optgroup>
+                    </select>
+                  </label>
+                )}
+                {manualLead && (
+                  <Field
+                    name="external_lead"
+                    label="Responsável externo"
+                    maxLength={120}
+                    hint={
+                      people.length === 0
+                        ? "A comissão ainda não tem integrantes disponíveis para a escala."
+                        : undefined
+                    }
+                  />
+                )}
+                <Field name="contractor" label="Empresa prestadora" optional />
+              </>
+            )}
+            <TimeFields people={people} lead={lead} />
+          </>
+        );
+      }}
+    </Resource>
+  );
+}
+function TimeFields({
+  people,
+  lead,
+}: {
+  people: MemberOption[];
+  lead: string;
+}) {
   const [q, search] = useState(""),
     [members, pick] = useState<string[]>([]);
-  const match = people.filter((p) => norm(p.label).includes(norm(q.trim())));
+  const eligible = people.filter((p) => p.id !== lead);
+  const match = eligible.filter((p) => norm(p.label).includes(norm(q.trim())));
   return (
     <>
       <Field label="Início do turno" type="datetime-local" name="starts_at" />
       <Field label="Fim do turno" type="datetime-local" name="ends_at" />
-      <fieldset className="if-lines if-span">
-        <legend>Equipe institucional</legend>
-        <small>O responsável entra no turno automaticamente.</small>
-        {people.length > 6 && (
-          <label className="if-search">
-            <Search size={17} />
-            <input
-              type="search"
-              aria-label="Buscar integrante"
-              placeholder="Buscar integrante"
-              value={q}
-              onChange={(e) => search(e.target.value)}
-            />
-          </label>
-        )}
-        {members.map((id) => (
-          <input type="hidden" key={id} value={id} name="members" />
-        ))}
-        <div className="if-people">
-          {match.map((p) => (
-            <label key={p.id} className="if-check">
+      {eligible.length > 0 && (
+        <fieldset className="if-lines if-span if-crew-members">
+          <legend>Integrantes da Infraestrutura</legend>
+          {eligible.length > 6 && (
+            <label className="if-search">
+              <Search size={17} />
               <input
-                type="checkbox"
-                checked={members.includes(p.id)}
-                onChange={(e) =>
-                  pick(
-                    e.target.checked
-                      ? [...members, p.id]
-                      : members.filter((id) => id !== p.id),
-                  )
-                }
+                type="search"
+                aria-label="Buscar integrante"
+                placeholder="Buscar integrante"
+                value={q}
+                onChange={(e) => search(e.target.value)}
               />
-              {p.label}
             </label>
-          ))}
+          )}
+          {eligible
+            .filter((p) => members.includes(p.id))
+            .map(({ id }) => (
+              <input type="hidden" key={id} value={id} name="members" />
+            ))}
+          <div className="if-people">
+            {match.map((p) => (
+              <label key={p.id} className="if-check">
+                <input
+                  type="checkbox"
+                  checked={members.includes(p.id)}
+                  onChange={(e) =>
+                    pick(
+                      e.target.checked
+                        ? [...members, p.id]
+                        : members.filter((id) => id !== p.id),
+                    )
+                  }
+                />
+                <span>
+                  {p.label}
+                  {p.leadership && <small>Coordenação</small>}
+                </span>
+              </label>
+            ))}
+          </div>
+          {!match.length && <small>Nenhum integrante encontrado.</small>}
+        </fieldset>
+      )}
+      <details className="if-fold if-span if-external-roster">
+        <summary>
+          <UserRoundPlus size={18} /> Incluir apoio externo
+          <ChevronDown className="if-drop" size={18} />
+        </summary>
+        <div className="if-stack">
+          <Field
+            name="guest_names"
+            type="textarea"
+            label="Nomes do apoio externo"
+            rows={3}
+            maxLength={4840}
+            optional
+            hint="Um nome por linha. Os nomes ficam registrados neste turno."
+          />
         </div>
-        {!match.length && (
-          <small>
-            {people.length
-              ? "Nenhum integrante encontrado."
-              : "Sem pessoas disponíveis nesta comissão."}
-          </small>
-        )}
-        {members.length > 0 && (
-          <small role="status">
-            {members.length}{" "}
-            {members.length === 1
-              ? "integrante selecionado"
-              : "integrantes selecionados"}
-          </small>
-        )}
-      </fieldset>
+      </details>
     </>
   );
 }
 function timing(data: Record<string, unknown>, form: HTMLFormElement) {
+  if (!data.starts_at || !data.ends_at)
+    throw Error("Informe o período do turno.");
   if (String(data.ends_at) <= String(data.starts_at))
     throw Error("O turno precisa terminar depois do início.");
-  return { ...data, people: new FormData(form).getAll("members") };
+  const { lead_choice, guest_names, ...fields } = data;
+  delete fields.members;
+  const guests = String(guest_names || "")
+    .split(/\r?\n/)
+    .map((name) => name.trim())
+    .filter(Boolean);
+  if (guests.length > 40 || guests.some((name) => name.length > 120))
+    throw Error(
+      "Use até 40 nomes de apoio externo, com até 120 caracteres cada.",
+    );
+  return {
+    ...fields,
+    ...(lead_choice && lead_choice !== externalLead
+      ? { responsible: lead_choice }
+      : {}),
+    people: new FormData(form).getAll("members"),
+    external_people: guests,
+  };
 }
 const stateOf = (t: Team, serverAt: string) =>
   t.busy || t.request_id
@@ -137,6 +239,9 @@ function ShiftRow({ shift: x }: { shift: Shift }) {
           {stamp(x.starts_at)} – {stamp(x.ends_at)}
         </small>
         {x.people?.length > 0 && <span>{x.people.join(" · ")}</span>}
+        {!!x.external_people?.length && (
+          <span>Apoio externo · {x.external_people.join(" · ")}</span>
+        )}
       </div>
     </div>
   );
@@ -224,13 +329,7 @@ function Assignment({ t }: { t: Team }) {
   );
 }
 
-function Card({
-  t,
-  people,
-}: {
-  t: Team;
-  people: ReturnType<typeof useRead<Option[]>>;
-}) {
+function Card({ t }: { t: Team }) {
   const s = useScope(),
     state = stateOf(t, s.serverAt);
   const current = t.shifts.find((x) => isCurrent(x, s.serverAt));
@@ -276,13 +375,21 @@ function Card({
         {t.responsible && (
           <div className="if-duty-people">
             <div>
-              <small>Responsável</small>
+              <small>
+                {t.external_lead ? "Responsável externo" : "Responsável"}
+              </small>
               <strong>{t.responsible}</strong>
             </div>
             {members.length > 0 && (
               <div>
                 <small>Integrantes</small>
                 <span>{members.join(" · ")}</span>
+              </div>
+            )}
+            {!!featured?.external_people?.length && (
+              <div>
+                <small>Apoio externo</small>
+                <span>{featured.external_people.join(" · ")}</span>
               </div>
             )}
             {t.contractor && (
@@ -325,11 +432,8 @@ function Card({
             action="shift"
             params={{ team_id: t.id }}
             prepare={timing}
-            disabled={!people.value}
           >
-            <Resource query={people}>
-              {(list) => <TimeFields people={list} />}
-            </Resource>
+            <CrewFields team={t} />
           </Action>
         </footer>
       )}
@@ -341,11 +445,10 @@ export default function Teams() {
     manager = s.can("coord");
   const reduce = useReducedMotion();
   const teams = useRead<Team[]>("teams", {
-      ...s.period,
-      specialty: s.filters.especialidade,
-      mine: s.filters.meus === "1" || undefined,
-    }),
-    people = useRead<Option[]>("people", {}, manager);
+    ...s.period,
+    specialty: s.filters.especialidade,
+    mine: s.filters.meus === "1" || undefined,
+  });
   const [status, filter] = useState("");
   const [q, find] = useState("");
   const term = norm(q.trim());
@@ -379,19 +482,7 @@ export default function Teams() {
               label="Especialidade"
               options={specialties}
             />
-            <Resource query={people}>
-              {(list) => (
-                <>
-                  <Field
-                    label="Responsável"
-                    name="responsible"
-                    options={list}
-                  />
-                  <Field name="contractor" label="Prestador externo" optional />
-                  <TimeFields people={list} />
-                </>
-              )}
-            </Resource>
+            <CrewFields />
           </Action>
         )}
       </PageHeader>
@@ -406,7 +497,10 @@ export default function Teams() {
                   t.place,
                   t.protocol,
                   textLabel(specialties, t.specialty),
-                  ...t.shifts.flatMap((x) => x.people ?? []),
+                  ...t.shifts.flatMap((x) => [
+                    ...(x.people ?? []),
+                    ...(x.external_people ?? []),
+                  ]),
                 ].some((value) => value && norm(value).includes(term)),
               )
             : rows;
@@ -510,7 +604,7 @@ export default function Teams() {
               {visible.length ? (
                 <div className="if-crews">
                   {visible.map((t) => (
-                    <Card key={t.id} t={t} people={people} />
+                    <Card key={t.id} t={t} />
                   ))}
                 </div>
               ) : (

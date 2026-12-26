@@ -75,8 +75,9 @@ const apiFor = (api) => {
 };
 export async function check(db) {
   const fixed = await unchanged(db);
-  const { admin: a, c, grant } = await setup(db);
-  await grant(1, "cost");
+  const { c, grant } = await setup(db);
+  const a = actor(db, 6, c); // A revocable cost grant, independent of the administrator.
+  await grant(6, "cost");
   await grant(7, "cost");
   await grant(8, "stock");
   await grant(9, "safety");
@@ -469,7 +470,7 @@ export async function check(db) {
   assert.equal(byMetric.totals.find((x) => x.unit === "un").total, 2);
   assert.equal((await history({ edition: 2028 })).total, 0);
   assert.equal((await history({ limit: 2, offset: 2 })).rows.length, 1);
-  await grant(1, "cost", false);
+  await grant(6, "cost", false);
   await assert.rejects(a.cmd("import", prepared, key), denied);
   await assert.rejects(a.read("history"), denied);
   await assert.rejects(a.read("file", { id: first.file_id }), denied);

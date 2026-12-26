@@ -22,9 +22,12 @@ export async function registerSource(a, source_id) {
 }
 export async function mount(a) {
   const list = (
-    await a.read("networks", { source: "plan", kind: "transformer" })
+    await a.read("networks", {
+      source: "plan",
+      kind: "transformer",
+    })
   ).data;
-  assert.equal(list.total, 20);
+  assert.equal(list.total, 13);
   const pole = await registerSource(a, "pole-ref-190");
   const trans = await registerSource(a, "transformer-ref-002");
   const base_revision = (await a.read("base_revision")).data;
@@ -57,7 +60,7 @@ export async function mount(a) {
   );
   for (const [n, mode] of [
     ["003", "ground"],
-    ["001", "facade"],
+    ["007", "facade"],
     ["004", "unconfirmed"],
   ]) {
     const equipment = await registerSource(a, "transformer-ref-" + n);

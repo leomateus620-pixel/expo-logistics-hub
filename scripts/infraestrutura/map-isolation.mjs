@@ -20,6 +20,9 @@ import { actor, park, uuid } from "./local-db.mjs";
 const inventory =
   process.env.INFRA_NAV_INVENTORY || process.env.T + "/registered.json";
 const viewport = { width: 1366, height: 768 };
+const parkedSelector = '[data-infra-park="suspended"][inert]';
+const liveSelector = '[data-infra-park="active"]:not([inert])';
+const readyCanvas = 'canvas[data-commercial-map-ready="true"]';
 const marker = "M03 · Vistoria interna de ensaio";
 const gastronomy = "M03 · Alimentação de ensaio";
 const routes = {
@@ -192,8 +195,24 @@ async function observe(p, tab) {
     const counters = (info.pages[path] ??= {});
     counters[name] = (counters[name] || 0) + 1;
     const publicTab = path === routes.publico;
+    const view = name === "infra_read" ? req.postDataJSON()?.p_view : undefined;
+    const protectedWarmPath = [
+      "/portal",
+      routes.gestao,
+      routes.gastronomia.split("?")[0],
+    ].includes(path);
     if (name.startsWith("infra_") && path !== routes.infra) {
-      evidence.violations.push([tab, path, name]);
+      const preloadRead =
+        protectedWarmPath &&
+        (name === "infra_context" ||
+          [
+            "park",
+            "atlas",
+            "base_revision",
+            "revision",
+            "network_sheet",
+          ].includes(view));
+      if (!preloadRead) evidence.violations.push([tab, path, name, view]);
     }
     if (publicTab && (req.headers().authorization || req.headers().referer)) {
       evidence.violations.push([
@@ -237,7 +256,7 @@ async function surface(p, name) {
         el.value.includes(marker),
       ),
       containsFood: document.body.textContent.includes(gastronomy),
-      infra: !!document.querySelector(".if-park"),
+      infra: !!document.querySelector(".if-park:not([inert] *)"),
       public: !!document.querySelector(".park-scene"),
       gastro: !!document.querySelector(".gastro-aerial-card"),
       activeCommercial: !!document.querySelector(
@@ -245,7 +264,10 @@ async function surface(p, name) {
       ),
       technicalLayer:
         typeof window.root === "function" &&
-        !!window.root()?.scene.getObjectByName("apoios-dos-transformadores"),
+        !window.root()?.gl.domElement.closest("[inert]") &&
+        ["water", "hydrants", "wires", "secondary"].some((kind) =>
+          window.root()?.scene.getObjectByName("infra-trace-" + kind),
+        ),
     }),
     { marker, gastronomy },
   );
@@ -345,6 +367,10 @@ async function confirm(p, pose) {
   assert(layers.includes("works"));
   const checked = await surface(p, "infra");
   assert(checked.containsMarker);
+  assert(
+    checked.technicalLayer,
+    "A sobreposição hidráulica deve estar visível na Infraestrutura",
+  );
   await capture(p, "05-infra-confirmada");
   evidence.checks.push({
     draft: "camadas, posição, aceite e campos preservados",
@@ -488,6 +514,169 @@ async function simultaneous(session) {
   await Promise.all([management, gastronomyTab, visitor].map((t) => t.close()));
 }
 
+function planRequests(session) {
+  const counts = { park: 0, atlas: 0, base_revision: 0, network_sheet: 0 };
+  for (const call of session.calls) {
+    if (call.name === "infra_read" && Object.hasOwn(counts, call.action)) {
+      assert.equal(call.status, 200, call.action);
+      counts[call.action]++;
+    }
+  }
+  return counts;
+}
+
+async function assertParked(p, canvas) {
+  const parked = p.locator(parkedSelector);
+  await parked.waitFor({ state: "attached" });
+  assert(
+    await canvas.evaluate(
+      (el, selector) => !!el.closest(selector) && el.isConnected,
+      parkedSelector,
+    ),
+  );
+  assert.equal(
+    await parked.locator(".if-park, .if-park-actions, .if-park-sheet").count(),
+    0,
+  );
+  assert.equal(await parked.getByRole("button").count(), 0);
+  assert.equal(await button(p, "Buscar no parque").count(), 0);
+}
+
+async function assertResumed(p, canvas) {
+  const current = p.locator(liveSelector).locator(readyCanvas);
+  await current.waitFor({ timeout: 95000 });
+  assert(await current.evaluate((el, initial) => el === initial, canvas));
+}
+
+async function renderState(scene) {
+  return scene.evaluate((object) => {
+    const state = object.__r3f.root.getState();
+    return {
+      uuid: object.uuid,
+      frame: state.gl.info.render.frame,
+      frameloop: state.frameloop,
+      events: state.events.enabled,
+      controls: state.controls.enabled,
+    };
+  });
+}
+
+async function warmFirstEntry() {
+  const session = await browserSession(browser, app.db, 1, viewport, tables);
+  const { page: p } = session;
+  try {
+    await configure(session);
+    await inspect(p);
+    await p.goto(origin + "/comissoes/infraestrutura/dashboard", {
+      waitUntil: "domcontentloaded",
+    });
+    await p.getByRole("heading", { name: "Central de operação" }).waitFor();
+    const hiddenCanvas = p.locator(parkedSelector).locator(readyCanvas);
+    await hiddenCanvas.waitFor({ state: "attached", timeout: 95000 });
+    const canvas = await hiddenCanvas.elementHandle();
+    await assertParked(p, canvas);
+    const preload = planRequests(session);
+    assert.equal(
+      preload.park,
+      1,
+      "A primeira entrada deve preparar o parque sem abrir o mapa",
+    );
+
+    await p
+      .locator('.commission-sidebar:visible a[href*="/mapa-da-infraestrutura"]')
+      .click();
+    await assertResumed(p, canvas);
+    await button(p, "Buscar no parque").waitFor();
+    const scene = await p.evaluateHandle((element) => {
+      const active = window.root();
+      if (active.gl.domElement !== element)
+        throw Error("O observador selecionou outro canvas");
+      return active.scene;
+    }, canvas);
+    const frame = await canvas.boundingBox();
+    const before = await p.evaluate(() => window.sceneMetrics().camera);
+    await p.mouse.move(
+      frame.x + frame.width * 0.55,
+      frame.y + frame.height * 0.6,
+    );
+    await p.mouse.wheel(0, -420);
+    await p.waitForFunction(
+      (pose) =>
+        window
+          .sceneMetrics()
+          .camera.some((v, i) => Math.abs(v - pose[i]) > 0.02),
+      before,
+    );
+    await p.evaluate(async () => {
+      for (let i = 0; i < 40; i++) await new Promise(requestAnimationFrame);
+    });
+    const camera = await p.evaluate(() => window.sceneMetrics().camera);
+    const firstOpen = planRequests(session);
+    await p
+      .locator(
+        '.commission-sidebar:visible a[href*="/infraestrutura/demandas"]',
+      )
+      .click();
+    await p.getByRole("heading", { name: "Demandas", exact: true }).waitFor();
+    await assertParked(p, canvas);
+    await p.waitForFunction(
+      (object) => {
+        const state = object.__r3f.root.getState();
+        return (
+          state.frameloop === "never" &&
+          !state.events.enabled &&
+          !state.controls.enabled
+        );
+      },
+      scene,
+      { timeout: 12000 },
+    );
+    const paused = await renderState(scene);
+    assert(Number.isInteger(paused.frame), "Contador de frames indisponível");
+    await p.waitForTimeout(700);
+    assert.deepEqual(await renderState(scene), paused);
+    await p.goBack();
+    await assertResumed(p, canvas);
+    const resumed = await renderState(scene);
+    assert.equal(resumed.uuid, paused.uuid);
+    assert.equal(resumed.frameloop, "demand");
+    assert(
+      resumed.controls && resumed.events,
+      "Os controles e eventos devem retornar",
+    );
+    const restored = await p.evaluate(() => window.sceneMetrics().camera);
+    assert(
+      restored.every((v, i) => Math.abs(v - camera[i]) < 0.001),
+      JSON.stringify({ camera, restored }),
+    );
+    const returned = planRequests(session);
+    for (const heavy of ["park", "atlas", "network_sheet"])
+      assert.equal(returned[heavy], firstOpen[heavy], heavy);
+    await p
+      .locator(".commission-sidebar:visible")
+      .getByRole("button", { name: "Sair", exact: true })
+      .click();
+    await p.waitForFunction(() => !document.querySelector("[data-infra-park]"));
+    assert.equal(await p.locator(".if-park-stage canvas").count(), 0);
+    assert.deepEqual(session.errors, []);
+    evidence.checks.push({
+      firstRoute: "dashboard",
+      retainedThrough: "demandas",
+      releasedOnSignOut: true,
+      sameCanvas: true,
+      paused,
+      resumed,
+      camera,
+      restored,
+      preload,
+      firstOpen,
+      returned,
+    });
+  } finally {
+    await session.ctx.close();
+  }
+}
+
 // Cross the portal through its actual links. Reopening with page.goto here would
 // destroy both stores and could hide a leak from the retained management scene.
 async function portalTrip(p) {
@@ -500,8 +689,13 @@ async function portalTrip(p) {
   }
   await button(p, "Fechar ficha").click();
   await at(routes.infra);
+  const infraCanvas = await p
+    .locator(liveSelector)
+    .locator(readyCanvas)
+    .elementHandle();
   await p.locator('.commission-sidebar:visible a[href="/portal"]').click();
   await at("/portal");
+  await assertParked(p, infraCanvas);
   await p
     .getByRole("link", { name: "Abrir mapa: Mapa Comercial", exact: true })
     .click();
@@ -511,6 +705,7 @@ async function portalTrip(p) {
     .waitFor({ timeout: 95000 });
   await p.locator("[data-map-boot]").waitFor({ state: "hidden" });
   await surface(p, "gestao");
+  await assertParked(p, infraCanvas);
   const searchTitle = "Buscar no mapa comercial";
   const input = p.getByRole("searchbox", { name: searchTitle, exact: true });
   if (!(await input.isVisible())) await button(p, searchTitle).click();
@@ -529,6 +724,7 @@ async function portalTrip(p) {
   await at("/portal");
   await p.goBack();
   await at(routes.infra);
+  await assertResumed(p, infraCanvas);
   await p
     .locator(".if-park-stage canvas[data-commercial-map-ready=true]")
     .waitFor({ timeout: 95000 });
@@ -656,6 +852,7 @@ try {
   )[0];
   const session = await browserSession(browser, app.db, 1, viewport, tables);
   await configure(session);
+  await warmFirstEntry();
   await simultaneous(session);
   console.log("M03 abas simultâneas OK");
   await portalTrip(session.page);

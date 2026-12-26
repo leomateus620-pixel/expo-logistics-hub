@@ -118,6 +118,7 @@ export const layers = {
   wires: ["Vãos estimados", "#945A08", "R"],
   wells: ["Poços", "#134EAA", "P"],
   irrigation: ["Irrigação", "#00755E", "I"],
+  legacy: ["Referências antigas", "#605d76", "R"],
   secondary: ["Planta A2", "#5450a0", "A"],
 } as const;
 export type Layer = keyof typeof layers;
@@ -129,6 +130,47 @@ export const profiles: Record<string, Layer[]> = {
   Obras: ["works", "resources", "alerts"],
   "Somente base": [],
 };
+// Network highlights are independent overlays in the same park scene.
+// The complementary A2 survey stays a separate, explicitly selected source.
+export const networkLayers: Record<"electric" | "hydraulic", Layer[]> = {
+  electric: ["transformers", "poles", "wires", "power"],
+  hydraulic: ["water", "hydrants", "wells", "irrigation"],
+};
+export type NetworkHighlight = keyof typeof networkLayers;
+export function networkState(enabled: Layer[], network: NetworkHighlight) {
+  const group = networkLayers[network];
+  if (group.every((layer) => enabled.includes(layer))) return true;
+  if (group.some((layer) => enabled.includes(layer))) return "mixed";
+  return false;
+}
+export function withNetwork(
+  enabled: Layer[],
+  network: NetworkHighlight,
+  on: boolean,
+) {
+  const group = networkLayers[network];
+  return on
+    ? Array.from(new Set([...enabled, ...group]))
+    : enabled.filter((layer) => !group.includes(layer));
+}
+
+export function entryLayers(saved: Layer[], filters: Filters): Layer[] {
+  const origin = filters.origem;
+  const network =
+    origin === "energia"
+      ? "electric"
+      : origin === "hidraulica"
+        ? "hydraulic"
+        : undefined;
+  // Earlier overview links used power/water as shorthand for the entire network.
+  const overview =
+    network &&
+    !filters.tipo &&
+    (!filters.camada ||
+      filters.camada === (network === "electric" ? "power" : "water"));
+  if (overview) return withNetwork(saved, network, true);
+  return filters.camada ? [filters.camada] : saved;
+}
 export const shapes = { point: "Ponto", line: "Trajeto", area: "Área" };
 export const accuracy = {
   visual: "Referência visual",
@@ -178,6 +220,7 @@ export interface Mark {
     kind: StationKind | "route" | "wire" | "assembly";
     drawing: Drawing | "photo";
     support?: string;
+    suggestedSupport?: string;
     mount?: Linkage["mount"];
     lot?: string;
     original?: XZ;

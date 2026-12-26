@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import {
+  Archive,
   ArrowLeft,
   ArrowRight,
   CalendarClock,
@@ -223,7 +224,9 @@ export function Editor({
   const title = node
     ? "Editar equipamento"
     : source
-      ? "Cadastrar na rede"
+      ? source.historical
+        ? "Identificar equipamento"
+        : "Cadastrar na rede"
       : "Novo equipamento";
   const origin = source ?? node;
   return (
@@ -394,20 +397,22 @@ function MountEditor({ node: n }: { node: NodeDetail }) {
       {n.source ? (
         <>
           <SourceReference source={n.source} />
-          {n.source.display_support && (
-            <Link
-              className="if-text"
-              to={s.href("energia", {
-                estado: "net",
-                tipo: "planta",
-                fonte: n.source.display_support,
-              })}
-            >
-              <UtilityPole size={16} />
-              Consultar poste de referência
-              <ArrowRight size={15} />
-            </Link>
-          )}
+          {n.mounts[0]?.mode === "pole" &&
+            !n.mounts[0].stale &&
+            n.mounts[0].pole_source && (
+              <Link
+                className="if-text"
+                to={s.href("energia", {
+                  estado: "net",
+                  tipo: "planta",
+                  fonte: n.mounts[0].pole_source,
+                })}
+              >
+                <UtilityPole size={16} />
+                Consultar poste de referência
+                <ArrowRight size={15} />
+              </Link>
+            )}
         </>
       ) : (
         <Empty title="Sem marcador vigente na planta" />
@@ -785,7 +790,7 @@ export function SourcePage({
               />
             </>
           );
-        const Icon = assetIcon(p.kind);
+        const Icon = p.historical ? Archive : assetIcon(p.kind);
         return (
           <>
             <PageHeader title={p.label} styleName="if-h-head if-h-detail-head">
@@ -810,9 +815,16 @@ export function SourcePage({
               <Back power={power} />
               <span>
                 <Icon size={16} />
-                {kinds[p.kind]}
+                {p.historical ? "Símbolo histórico" : kinds[p.kind]}
               </span>
-              <small>Planta {p.drawing} · Conferir em campo</small>
+              <small>
+                Planta {p.drawing} ·{" "}
+                {p.co_located_hydrant
+                  ? "Identificado pela comissão"
+                  : p.historical
+                    ? "Camada hidráulica"
+                    : "Conferir em campo"}
+              </small>
               <Link className="if-text" to={s.href(mapPath, planTarget(p))}>
                 <MapPinned size={16} />
                 {s.filters.origem === "mapa" && s.filters.estado !== "notices"
@@ -823,7 +835,7 @@ export function SourcePage({
             <div className="if-split if-h-detail">
               <Panel title="Referência da planta" icon={Layers3}>
                 <SourceReference source={p} />
-                {p.display_support && (
+                {p.display_support && !p.historical && (
                   <Link
                     className="if-text"
                     to={s.href("energia", {

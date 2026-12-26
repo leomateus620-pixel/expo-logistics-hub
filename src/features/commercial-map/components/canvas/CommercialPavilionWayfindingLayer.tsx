@@ -24,6 +24,7 @@ import { type DimensionScreenRect } from '../../utils/pavilionDimensions';
 import { layoutPavilionAccess } from '../../utils/pavilionAccessVisibility';
 import { createCommercialPavilionModuleProjectionFrame, projectCommercialPavilionModuleRect, type CommercialPavilionLocalRect } from '../../utils/pavilionPlanGeometry';
 import type { MapEntity } from '../../types';
+import { useCommercialMapPresentationVisible } from './CommercialMapPresentationContext';
 import type { CommercialPavilionLayout } from '../../utils/commercialPavilions';
 import type { CommercialPavilionModulePlan } from '../../utils/pavilionPlanGeometry';
 import {
@@ -449,6 +450,7 @@ export const CommercialPavilionWayfindingLayer = memo(function CommercialPavilio
       },
     ]),
   ) as WayfindingMaterials, []);
+  const presenting = useCommercialMapPresentationVisible();
   const [activeMarkerId, setActiveMarkerId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -458,7 +460,7 @@ export const CommercialPavilionWayfindingLayer = memo(function CommercialPavilio
   // One document listener, registered only while a bubble is pinned, closes
   // it on outside taps (including map pans) and on Escape.
   useEffect(() => {
-    if (!activeMarkerId) return;
+    if (!activeMarkerId || !presenting) return;
     const closeOnOutsidePointer = (event: PointerEvent) => {
       const target = event.target as Element | null;
       if (target?.closest?.('.commercial-pavilion-access-marker')) return;
@@ -473,7 +475,7 @@ export const CommercialPavilionWayfindingLayer = memo(function CommercialPavilio
       document.removeEventListener('pointerdown', closeOnOutsidePointer, true);
       document.removeEventListener('keydown', closeOnEscape);
     };
-  }, [activeMarkerId]);
+  }, [activeMarkerId, presenting]);
 
   useEffect(() => () => {
     geometry.dispose();

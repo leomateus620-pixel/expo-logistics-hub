@@ -52,8 +52,9 @@ async function verify(key) {
   if (key === "mapa-da-infraestrutura") {
     await p.waitForFunction(
       () =>
-        !!document.querySelector("canvas[data-commercial-map-ready=true]") &&
-        !document.querySelector("[data-map-boot]"),
+        !!document.querySelector(
+          "[data-infra-park=active] canvas[data-commercial-map-ready=true]",
+        ) && !document.querySelector("[data-map-boot]"),
       null,
       { timeout: 95000 },
     );
@@ -68,7 +69,7 @@ async function verify(key) {
       () => !document.querySelector(".infra [aria-busy=true]"),
     );
     assert.equal(
-      await p.locator("canvas[data-commercial-map-ready]").count(),
+      await p.locator("canvas[data-commercial-map-ready]:visible").count(),
       0,
     );
   }
@@ -339,22 +340,34 @@ try {
     { code: "42501" },
   );
   console.log("PASS N04 roles and expired session");
-  await p.goto(root + "/relatorios?estado=history");
-  await p
+  await app.grant(6, "cost");
+  const delegated = await browserSession(browser, app.db, 6, viewport);
+  const delegatedPage = delegated.page;
+  await delegatedPage.goto(root + "/relatorios?estado=history");
+  await delegatedPage
     .getByRole("heading", { name: "Histórico da feira", exact: true })
     .waitFor();
-  await app.grant(1, "cost", false);
-  await p.getByRole("heading", { name: "Relatórios", exact: true }).waitFor();
+  await app.grant(6, "cost", false);
+  await delegatedPage
+    .getByRole("heading", { name: "Relatórios", exact: true })
+    .waitFor();
   assert.equal(
-    await p.getByRole("link", { name: "Importar histórico" }).count(),
+    await delegatedPage
+      .getByRole("link", { name: "Importar histórico" })
+      .count(),
     0,
   );
-  await p.reload();
-  await p.getByRole("heading", { name: "Relatórios", exact: true }).waitFor();
+  await delegatedPage.reload();
+  await delegatedPage
+    .getByRole("heading", { name: "Relatórios", exact: true })
+    .waitFor();
   assert.equal(
-    await p.getByRole("link", { name: "Importar histórico" }).count(),
+    await delegatedPage
+      .getByRole("link", { name: "Importar histórico" })
+      .count(),
     0,
   );
+  await delegated.ctx.close();
   report.revoked = "cost removed while history open, unavailable on reload";
   console.log("PASS N06 revoked permission");
   await app.snapshot();

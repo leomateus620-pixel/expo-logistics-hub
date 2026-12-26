@@ -315,7 +315,10 @@ const engine = process.env.INFRA_REPORT_ENGINE === "webkit" ? webkit : chromium;
 const browser = await engine.launch(
   engine === webkit ? {} : { channel: "chrome" },
 );
-const ui = await browserSession(browser, app.db, 1, desktop);
+// Revocation must exercise delegated permissions, not the inherent rights of an administrator.
+for (const task of ["cost", "stock", "technical", "safety", "office", "audit"])
+  await app.grant(6, task);
+const ui = await browserSession(browser, app.db, 6, desktop);
 const p = ui.page;
 const button = (name, scope = p) =>
   scope.getByRole("button", { name, exact: true });
@@ -650,7 +653,7 @@ try {
   await dialogs.locator("select").selectOption("final");
   await click("Baixar PDF", dialogs.last());
   await pending;
-  await app.grant(1, "cost", false);
+  await app.grant(6, "cost", false);
   await p.locator(".ir-history").waitFor({ state: "hidden" });
   await p.locator(".ir-workspace").waitFor();
   assert.equal(before, generated.length);

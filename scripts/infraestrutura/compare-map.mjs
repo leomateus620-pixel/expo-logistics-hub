@@ -10,7 +10,7 @@ const views = {
   geral: "Vista aérea",
   pavilhoes: "Frente dos pavilhões",
   interior: "Interior do pavilhão",
-  rural: "ExpoRural",
+  rural: "Exporural",
   gastronomia: "Pontos de alimentação",
 };
 const keys = Object.keys(views);

@@ -3,7 +3,7 @@
 ## Antes de abrir a sala
 
 1. Entre pelo [Painel](/comissoes/infraestrutura/dashboard) com sua conta. Abra o menu lateral, confirme **Edição 2028** ou a edição de trabalho e confira a última leitura. Se aparecer indicação de desconexão, recupere a rede e confira novamente a fila.
-2. Em **Equipes de campo**, confira quem está livre, a especialidade e o horário de cada equipe. **Novo turno** permite escolher os integrantes pelo cadastro da **Equipe** institucional. Escalas incompatíveis precisam de correção.
+2. Em **Equipes de campo**, confirme a especialidade, quem está livre e o horário do turno. **Nova equipe** oferece as pessoas com vínculo ativo na Infraestrutura. Voluntários passam a aparecer assim que a comissão registra o vínculo em **Equipe**. Para quem vem de fora, informe o responsável externo ou abra **Incluir apoio externo** e digite os nomes do turno. A central registra as visitas de equipes inteiramente externas.
 3. Em **Próximos atendimentos**, confira a espera e as três primeiras demandas. No celular, expanda **Por serviço** para consultar o total de cada fila. Confira **Sem equipe**, bloqueios e materiais em falta. Na sala, use **Modo TV** em dispositivo autenticado. Se a hora da última leitura ficar defasada, confirme o pedido na central antes de despachar.
 4. A coordenação confere a edição, o acesso da central e as condições de abertura em **Painel → Configurar edição e acesso**. O formulário nasce fechado. Só habilite o recebimento depois de validar o canal de urgência e o plantão. Use **QR do formulário** para compartilhar a entrada geral. O link de acompanhamento de um atendimento é privado.
 

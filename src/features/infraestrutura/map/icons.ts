@@ -1,4 +1,5 @@
 import {
+  Archive,
   Truck,
   Users,
   HardHat,
@@ -18,6 +19,7 @@ import {
 } from "lucide-react";
 import type { Layer } from "./model";
 export const icons: Record<Layer, LucideIcon> = {
+  legacy: Archive,
   requests: Truck,
   teams: Users,
   works: HardHat,
