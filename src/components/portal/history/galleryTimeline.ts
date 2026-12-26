@@ -1,7 +1,7 @@
 /** A single track moves rightward at a measured, constant pixel speed. */
-export const GALLERY_SESSION_KEY = 'fenasoja.portal.visual-history.v2';
+export const GALLERY_SESSION_KEY = "fenasoja.portal.visual-history.v2";
 
-export type GalleryPhase = 'waiting' | 'running' | 'paused' | 'empty';
+export type GalleryPhase = "waiting" | "running" | "paused" | "empty";
 
 export interface GallerySnapshot {
   phase: GalleryPhase;
@@ -28,7 +28,7 @@ export interface GallerySession {
   userPaused: boolean;
 }
 
-export type GallerySessionStorage = Pick<Storage, 'getItem' | 'setItem'>;
+export type GallerySessionStorage = Pick<Storage, "getItem" | "setItem">;
 
 export interface GalleryConfiguration {
   artIds: readonly string[];
@@ -51,51 +51,95 @@ export interface GalleryTimeline {
   resume: () => void;
   setUserPaused: (paused: boolean) => void;
   reconfigure: (configuration: GalleryConfiguration) => void;
-  attachAnimation: (animation: Animation | null) => void;
+  attachAnimations: (animations: readonly Animation[]) => void;
   dispose: () => void;
 }
 
 let unavailableStorageSession: GallerySession | null = null;
 
 const browserSessionStorage = (): GallerySessionStorage | null => {
-  try { return typeof window === 'undefined' ? null : window.sessionStorage; }
-  catch { return null; }
+  try {
+    return typeof window === "undefined" ? null : window.sessionStorage;
+  } catch {
+    return null;
+  }
 };
 
-const validArtIds = (ids: readonly string[]) => [...new Set(ids.filter((id) => typeof id === 'string' && id.length > 0))];
-const positive = (value: number, fallback: number) => Number.isFinite(value) && value > 0 ? value : fallback;
+const validArtIds = (ids: readonly string[]) => [
+  ...new Set(ids.filter((id) => typeof id === "string" && id.length > 0)),
+];
+const positive = (value: number, fallback: number) =>
+  Number.isFinite(value) && value > 0 ? value : fallback;
 
 function normalizeUnits(units: number, count: number): number {
   if (!count) return units;
   let result = ((units % count) + count) % count;
   // Floating-point arithmetic at a scheduled stride boundary must not produce
   // an almost-zero timer or report the previous artwork for one extra tick.
-  if (Math.abs(result - Math.round(result)) < 1e-8) result = Math.round(result) % count;
+  if (Math.abs(result - Math.round(result)) < 1e-8)
+    result = Math.round(result) % count;
   return result;
 }
 
-export const getGalleryDuration = (count: number, stepPx: number, speedPxPerSecond: number) => (
-  count > 0 ? count * positive(stepPx, 116) / positive(speedPxPerSecond, 16) * 1_000 : 0
-);
+export const getGalleryDuration = (
+  count: number,
+  stepPx: number,
+  speedPxPerSecond: number,
+) =>
+  count > 0
+    ? ((count * positive(stepPx, 116)) / positive(speedPxPerSecond, 16)) * 1_000
+    : 0;
 
-export function readGallerySession(storage: GallerySessionStorage | null = browserSessionStorage()): GallerySession | null {
+export function readGallerySession(
+  storage: GallerySessionStorage | null = browserSessionStorage(),
+): GallerySession | null {
   try {
     const raw = storage?.getItem(GALLERY_SESSION_KEY);
-    const value: unknown = storage ? (raw ? JSON.parse(raw) : null) : unavailableStorageSession;
-    if (!value || typeof value !== 'object') return null;
+    const value: unknown = storage
+      ? raw
+        ? JSON.parse(raw)
+        : null
+      : unavailableStorageSession;
+    if (!value || typeof value !== "object") return null;
     const session = value as Partial<GallerySession>;
     if (session.version !== 2 || !Array.isArray(session.artIds)) return null;
-    if (typeof session.positionUnits !== 'number' || !Number.isFinite(session.positionUnits) || session.positionUnits < 0) return null;
-    if (typeof session.userPaused !== 'boolean' || typeof session.anchorId !== 'string') return null;
+    if (
+      typeof session.positionUnits !== "number" ||
+      !Number.isFinite(session.positionUnits) ||
+      session.positionUnits < 0
+    )
+      return null;
+    if (
+      typeof session.userPaused !== "boolean" ||
+      typeof session.anchorId !== "string"
+    )
+      return null;
     const artIds = validArtIds(session.artIds);
-    if (!artIds.length || artIds.length !== session.artIds.length || !artIds.includes(session.anchorId)) return null;
+    if (
+      !artIds.length ||
+      artIds.length !== session.artIds.length ||
+      !artIds.includes(session.anchorId)
+    )
+      return null;
     const fraction = session.positionUnits % 1;
-    return { version: 2, artIds, anchorId: session.anchorId, positionUnits: artIds.indexOf(session.anchorId) + fraction, userPaused: session.userPaused };
-  } catch { return unavailableStorageSession; }
+    return {
+      version: 2,
+      artIds,
+      anchorId: session.anchorId,
+      positionUnits: artIds.indexOf(session.anchorId) + fraction,
+      userPaused: session.userPaused,
+    };
+  } catch {
+    return unavailableStorageSession;
+  }
 }
 
 /** Preserve the actual anchor's identity and its fractional left position. */
-function mapPosition(oldIds: readonly string[], units: number, nextIds: readonly string[]): number {
+function mapPosition(
+  oldIds: readonly string[],
+  units: number,
+  nextIds: readonly string[],
+): number {
   if (!nextIds.length || !oldIds.length) return units;
   const current = normalizeUnits(units, oldIds.length);
   const index = Math.floor(current);
@@ -111,18 +155,26 @@ function mapPosition(oldIds: readonly string[], units: number, nextIds: readonly
 
 /**
  * Continuous phase clock, one boundary timer per stride, no React updates per
- * frame. Root owns visibility/release gates and one infinite WAAPI track.
+ * frame. Root owns visibility/release gates and one shared WAAPI playback position.
  * resize changes pixels and speed while preserving the anchor and fraction.
  */
-export function createGalleryTimeline(options: GalleryTimelineOptions): GalleryTimeline {
-  const storage = options.storage === undefined ? browserSessionStorage() : options.storage;
+export function createGalleryTimeline(
+  options: GalleryTimelineOptions,
+): GalleryTimeline {
+  const storage =
+    options.storage === undefined ? browserSessionStorage() : options.storage;
   const now = options.now ?? (() => performance.now());
-  const setTimer = options.setTimer ?? ((callback, delay) => window.setTimeout(callback, delay));
-  const clearTimer = options.clearTimer ?? ((timer) => window.clearTimeout(timer));
+  const setTimer =
+    options.setTimer ??
+    ((callback, delay) => window.setTimeout(callback, delay));
+  const clearTimer =
+    options.clearTimer ?? ((timer) => window.clearTimeout(timer));
   const restored = readGallerySession(storage);
   let artIds = validArtIds(options.artIds);
-  let lastArtIds = artIds.length ? artIds : restored?.artIds ?? [];
-  let units = restored ? mapPosition(restored.artIds, restored.positionUnits, artIds) : 0;
+  let lastArtIds = artIds.length ? artIds : (restored?.artIds ?? []);
+  let units = restored
+    ? mapPosition(restored.artIds, restored.positionUnits, artIds)
+    : 0;
   let stepPx = positive(options.stepPx, 116);
   let speedPxPerSecond = positive(options.speedPxPerSecond, 16);
   let userPaused = restored?.userPaused ?? false;
@@ -134,55 +186,88 @@ export function createGalleryTimeline(options: GalleryTimelineOptions): GalleryT
   let disposed = false;
   let resumedAt = 0;
   let timer: number | null = null;
-  let animation: Animation | null = null;
+  let animations: readonly Animation[] = [];
 
-  const currentUnits = () => normalizeUnits(
-    units + (running ? Math.max(0, now() - resumedAt) * speedPxPerSecond / stepPx / 1_000 : 0),
-    artIds.length || lastArtIds.length,
-  );
+  const currentUnits = () =>
+    normalizeUnits(
+      units +
+        (running
+          ? (Math.max(0, now() - resumedAt) * speedPxPerSecond) / stepPx / 1_000
+          : 0),
+      artIds.length || lastArtIds.length,
+    );
 
   const getSnapshot = (): GallerySnapshot => {
     const positionUnits = artIds.length ? currentUnits() : 0;
     const anchorIndex = artIds.length ? Math.floor(positionUnits) : -1;
     const groupLengthPx = artIds.length * stepPx;
     return {
-      phase: !artIds.length ? 'empty' : !started ? 'waiting' : running ? 'running' : 'paused',
-      artIds, anchorIndex, anchorId: artIds[anchorIndex] ?? null, positionUnits,
+      phase: !artIds.length
+        ? "empty"
+        : !started
+          ? "waiting"
+          : running
+            ? "running"
+            : "paused",
+      artIds,
+      anchorIndex,
+      anchorId: artIds[anchorIndex] ?? null,
+      positionUnits,
       anchorLeftPx: (positionUnits % 1) * stepPx,
-      offsetPx: artIds.length ? -2 * groupLengthPx + stepPx + positionUnits * stepPx : 0,
+      offsetPx: -groupLengthPx + positionUnits * stepPx,
       durationMs: getGalleryDuration(artIds.length, stepPx, speedPxPerSecond),
-      currentTimeMs: artIds.length ? positionUnits * stepPx / speedPxPerSecond * 1_000 : 0,
-      stepPx, groupLengthPx, running, userPaused,
+      currentTimeMs: artIds.length
+        ? ((positionUnits * stepPx) / speedPxPerSecond) * 1_000
+        : 0,
+      stepPx,
+      groupLengthPx,
+      running,
+      userPaused,
     };
   };
 
-  const capture = () => { units = currentUnits(); resumedAt = now(); };
-  const clearBoundary = () => { if (timer !== null) clearTimer(timer); timer = null; };
+  const capture = () => {
+    units = currentUnits();
+    resumedAt = now();
+  };
+  const clearBoundary = () => {
+    if (timer !== null) clearTimer(timer);
+    timer = null;
+  };
 
   const persist = () => {
     if ((!started && !preferenceTouched) || !lastArtIds.length) return;
     const positionUnits = normalizeUnits(units, lastArtIds.length);
     const session: GallerySession = {
-      version: 2, artIds: [...lastArtIds], positionUnits,
-      anchorId: lastArtIds[Math.floor(positionUnits)], userPaused,
+      version: 2,
+      artIds: [...lastArtIds],
+      positionUnits,
+      anchorId: lastArtIds[Math.floor(positionUnits)],
+      userPaused,
     };
     try {
-      if (storage) storage.setItem(GALLERY_SESSION_KEY, JSON.stringify(session));
+      if (storage)
+        storage.setItem(GALLERY_SESSION_KEY, JSON.stringify(session));
       else unavailableStorageSession = session;
-    } catch { unavailableStorageSession = session; }
+    } catch {
+      unavailableStorageSession = session;
+    }
   };
 
   const syncAnimation = () => {
-    if (!animation) return;
-    animation.currentTime = getSnapshot().currentTimeMs;
-    if (running) animation.play(); else animation.pause();
+    const { currentTimeMs } = getSnapshot();
+    for (const animation of animations) {
+      animation.currentTime = currentTimeMs;
+      if (running) animation.play();
+      else animation.pause();
+    }
   };
 
   const scheduleBoundary = () => {
     clearBoundary();
     if (!running || disposed || !artIds.length) return;
     const fraction = currentUnits() % 1;
-    const delay = (1 - fraction) * stepPx / speedPxPerSecond * 1_000;
+    const delay = (((1 - fraction) * stepPx) / speedPxPerSecond) * 1_000;
     timer = setTimer(() => {
       timer = null;
       if (!running || disposed) return;
@@ -219,7 +304,10 @@ export function createGalleryTimeline(options: GalleryTimelineOptions): GalleryT
     if (running) capture();
     preferenceTouched = true;
     userPaused = paused;
-    if (paused) { running = false; clearBoundary(); }
+    if (paused) {
+      running = false;
+      clearBoundary();
+    }
     persist();
     syncAnimation();
     options.onChange(getSnapshot());
@@ -231,8 +319,13 @@ export function createGalleryTimeline(options: GalleryTimelineOptions): GalleryT
     const nextIds = validArtIds(configuration.artIds);
     const nextStep = positive(configuration.stepPx, 116);
     const nextSpeed = positive(configuration.speedPxPerSecond, 16);
-    if (nextStep === stepPx && nextSpeed === speedPxPerSecond
-      && nextIds.length === artIds.length && nextIds.every((id, index) => id === artIds[index])) return;
+    if (
+      nextStep === stepPx &&
+      nextSpeed === speedPxPerSecond &&
+      nextIds.length === artIds.length &&
+      nextIds.every((id, index) => id === artIds[index])
+    )
+      return;
     capture();
     clearBoundary();
     units = mapPosition(lastArtIds, units, nextIds);
@@ -247,12 +340,12 @@ export function createGalleryTimeline(options: GalleryTimelineOptions): GalleryT
     scheduleBoundary();
   };
 
-  const attachAnimation = (next: Animation | null) => {
-    if (next === animation) return;
-    animation?.cancel();
-    animation = disposed ? null : next;
-    if (disposed) next?.cancel();
-    else syncAnimation();
+  const attachAnimations = (next: readonly Animation[]) => {
+    for (const animation of animations) animation.cancel();
+    animations = disposed ? [] : next;
+    if (disposed) {
+      for (const animation of next) animation.cancel();
+    } else syncAnimation();
   };
 
   const dispose = () => {
@@ -262,9 +355,17 @@ export function createGalleryTimeline(options: GalleryTimelineOptions): GalleryT
     disposed = true;
     clearBoundary();
     persist();
-    animation?.cancel();
-    animation = null;
+    attachAnimations([]);
   };
 
-  return { getSnapshot, start: resume, resume, pause, setUserPaused, reconfigure, attachAnimation, dispose };
+  return {
+    getSnapshot,
+    start: resume,
+    resume,
+    pause,
+    setUserPaused,
+    reconfigure,
+    attachAnimations,
+    dispose,
+  };
 }

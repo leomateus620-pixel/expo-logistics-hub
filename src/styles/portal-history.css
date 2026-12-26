@@ -1,27 +1,31 @@
-/* One compact identity card: archive below a fixed, accessible brand lockup. */
-.fenasoja-portal__header:has(.fenasoja-history) {
+/* This gallery and the Commercial Map history panel can coexist in the DOM. */
+.fenasoja-portal__header:has(.fenasoja-portal-history) {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 4px;
-  padding: 0 6px 0 0;
+  grid-template-columns: minmax(0, 1fr) 48px;
+  grid-template-rows: 1fr 1fr;
+  gap: 0;
+  padding: 0;
   min-height: 0;
   border-color: transparent;
   background:
-    linear-gradient(#03152d, #03152d) padding-box,
-    linear-gradient(115deg, #466779, #24394f 32%, #71634a 65%, #254457) border-box;
+    linear-gradient(#04182c, #031225) padding-box,
+    linear-gradient(115deg, #48677a, #364960 28%, #ad8849 50%, #304d65 70%, #335469) border-box;
   box-shadow: 0 16px 44px -34px #000, inset 0 1px 0 rgb(220 237 255 / 7%);
 }
-.fenasoja-portal__header .fenasoja-portal__alvorada-launcher:has(.fenasoja-history) {
+.fenasoja-portal__header .fenasoja-portal__alvorada-launcher:has(.fenasoja-portal-history) {
+  grid-area: 1 / 1 / 3 / 2;
   display: block;
   width: 100%;
   border-radius: inherit;
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
   text-align: center;
   transition: none;
   transform: none;
   filter: none;
 }
-.fenasoja-history {
+.fenasoja-portal-history {
   position: relative;
   display: block;
   height: var(--history-height, 112px);
@@ -29,25 +33,59 @@
   isolation: isolate;
   container-type: inline-size;
   border-radius: inherit;
-  background: radial-gradient(ellipse at 50% 50%, #123146 0%, #071d35 45%, #031326 100%);
+  background:
+    radial-gradient(ellipse 34% 145% at 50% 14%, #14445d, transparent 90%),
+    linear-gradient(#031428, #082239 52%, #031123);
+  box-shadow: inset -1px 0 rgb(147 193 227 / 15%);
   pointer-events: none;
 }
-.fenasoja-history::after {
+.fenasoja-portal-history::after {
   content: '';
   position: absolute;
-  bottom: 0;
-  left: 22%;
-  right: 22%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgb(224 184 91 / 30%), transparent);
+  inset: 0 25%;
+  border-block: 1px solid rgb(245 220 148 / 50%);
+  mask-image: linear-gradient(90deg, transparent 10%, black 50%, transparent 90%);
+}
+.fenasoja-history__ribbon {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: max(0px, calc(50% - var(--history-brand-width) / 2 - var(--history-clearance)));
+  background: url('../assets/brand/history-ribbon.svg') center / 100% 100% no-repeat;
+}
+.fenasoja-history__ribbon::before {
+  position: absolute;
+  content: '';
+  inset: 0 -30% 0 0;
+  background:
+    radial-gradient(ellipse 15% 40% at 77% 50%, #ffc55336, transparent),
+    radial-gradient(ellipse 21% 54% at 77% 50%, #59d1ff47, transparent);
+}
+.fenasoja-history__ribbon--out {
+  left: auto;
+  right: 0;
+  transform: scaleX(-1);
+}
+.fenasoja-history__ribbon::after {
+  position: absolute;
+  content: '';
+  top: 50%;
+  right: 0;
+  transform: translate(50%, -50%);
+  width: min(38px, 32%);
+  height: 20px;
+  background:
+    radial-gradient(ellipse 10% 21%, #fffef7, transparent),
+    radial-gradient(ellipse 50% 9%, #ffe8b7, transparent),
+    radial-gradient(ellipse closest-side, #ffc35391, transparent);
 }
 .fenasoja-history__viewport {
+  --edge-fade: clamp(18px, 3%, 36px);
   position: absolute;
   inset: 0;
   opacity: 0;
-  mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(90deg, transparent, black var(--edge-fade), black calc(100% - var(--edge-fade)), transparent);
 }
-.fenasoja-history[data-revealed="true"] .fenasoja-history__viewport { opacity: 1; }
+.fenasoja-portal-history[data-revealed="true"] .fenasoja-history__viewport { opacity: 1; }
 .fenasoja-history__track {
   position: absolute;
   left: 0;
@@ -55,7 +93,6 @@
   height: 100%;
   display: flex;
   width: max-content;
-  will-change: transform;
 }
 .fenasoja-history__group {
   display: flex;
@@ -69,93 +106,108 @@
   place-items: center;
   flex: 0 0 var(--history-slot);
   width: var(--history-slot);
-  height: var(--history-art-height);
-  border-radius: 4px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: linear-gradient(155deg, #193448, #07172a 85%);
+  box-shadow: 0 0 0 1px #bbd8e55e, 0 4px 9px #01060e9c;
 }
+.fenasoja-history__art:empty { visibility: hidden; }
 .fenasoja-history__art img {
   display: block;
-  width: 100%;
-  height: 100%;
+  width: var(--history-slot);
+  height: var(--history-art-height);
   object-fit: contain;
 }
-.fenasoja-history__shield {
-  position: absolute;
-  z-index: 2;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: min(100%, calc(var(--history-brand-width, 300px) + 120px));
-  transform: translateX(-50%);
-  background: linear-gradient(90deg, transparent,
-    #0d283b max(0px, calc(50% - var(--history-brand-width, 300px) / 2 - 6px)),
-    #102d41 50%,
-    #0d283b min(100%, calc(50% + var(--history-brand-width, 300px) / 2 + 6px)), transparent);
-  mask-image: linear-gradient(0deg, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+.fenasoja-history__art::after {
+  content: attr(data-art);
+  width: 100%;
+  color: #ffdf9e;
+  font-size: 10px;
+  line-height: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .12em;
+  text-indent: .12em;
+  text-align: center;
+  background:
+    linear-gradient(90deg, transparent, #e4ba6fb8) 20% center / 12% 1px no-repeat,
+    linear-gradient(-90deg, transparent, #e4ba6fb8) 80% center / 12% 1px no-repeat,
+    #07192c;
 }
 .fenasoja-history__brand {
   position: absolute;
   display: grid;
   place-items: center;
-  z-index: 3;
   top: 50%;
   left: 50%;
   width: max-content;
-  max-width: calc(100% - 28px);
+  max-width: calc(100% - 18px);
   transform: translate(-50%, -50%);
 }
-.fenasoja-history .fenasoja-brand { max-width: 100%; }
-.fenasoja-history .fenasoja-brand__copy > span { flex-wrap: wrap; justify-content: center; row-gap: 5px; }
-.fenasoja-portal__header .fenasoja-history .fenasoja-brand__wordmark {
+.fenasoja-portal-history .fenasoja-brand { max-width: 100%; }
+.fenasoja-portal-history .fenasoja-brand__copy > span { flex-wrap: wrap; justify-content: center; row-gap: 5px; }
+.fenasoja-portal__header .fenasoja-portal-history .fenasoja-brand__wordmark {
   font-size: clamp(1.25rem, 3cqi, 1.6rem);
   overflow: visible;
   text-overflow: clip;
   white-space: nowrap;
 }
-.fenasoja-portal__header .fenasoja-history .fenasoja-brand__edition { flex-shrink: 0; font-size: clamp(.72rem, 1cqi, .84rem); }
-.fenasoja-portal__history-toggle {
-  position: absolute;
-  z-index: 4;
-  inset-inline-end: 54px;
-  bottom: 5px;
+.fenasoja-portal__header .fenasoja-portal-history .fenasoja-brand__edition {
+  flex-shrink: 0;
+  font-size: clamp(.72rem, 1cqi, .84rem);
+}
+.fenasoja-portal__history-toggle, .fenasoja-portal__sign-out {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid rgb(145 185 207 / 26%);
-  border-radius: 50%;
-  color: #c4d4df;
-  background: rgb(5 22 41 / 85%);
-  cursor: pointer;
-}
-.fenasoja-portal__history-toggle:hover { border-color: #d9bd7d; color: #f2dfb8; }
-.fenasoja-portal__history-toggle:focus-visible { outline: 2px solid #f2d18a; outline-offset: 3px; }
-.fenasoja-portal__history-toggle svg { width: 14px; height: 14px; }
-
-.fenasoja-portal__sign-out {
-  display: grid;
+  justify-self: center;
+  grid-area: 1 / 2;
   width: 44px;
   height: 44px;
-  place-items: center;
-  border-radius: 10px;
-  color: var(--portal-muted);
+  border-radius: 12px;
+  color: #bed1e3;
+  cursor: pointer;
 }
-.fenasoja-portal__sign-out svg { width: 16px; height: 16px; }
+.fenasoja-portal__history-toggle { grid-row: 2; color: #ffdb87; }
+.fenasoja-portal__sign-out { grid-row: 1 / 3; }
+.fenasoja-portal__sign-out:has(+ .fenasoja-portal__history-toggle) { grid-row: 1; }
+.fenasoja-portal__history-toggle svg, .fenasoja-portal__sign-out svg { width: 18px; height: 18px; }
+.fenasoja-portal__history-toggle:focus-visible, .fenasoja-portal__sign-out:focus-visible {
+  outline: 2px solid var(--portal-gold);
+  outline-offset: -3px;
+}
 @media (hover: hover) and (pointer: fine) {
-  .fenasoja-portal__sign-out:hover { color: var(--portal-text); background: rgb(255 255 255 / 7%); }
+  .fenasoja-portal__alvorada-launcher:hover .fenasoja-portal-history::after {
+    border-color: #ffdf9e;
+  }
+  .fenasoja-portal__history-toggle:hover, .fenasoja-portal__sign-out:hover {
+    color: white;
+    background: rgb(255 255 255 / 9%);
+  }
 }
-.fenasoja-portal__sign-out:focus-visible { outline: 2px solid var(--portal-gold); outline-offset: 1px; }
-@container (max-width: 600px) {
-  .fenasoja-history__viewport { mask-image: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 10px), transparent); }
-  .fenasoja-history__shield { width: min(100%, calc(var(--history-brand-width, 240px) + 64px)); }
+.fenasoja-portal-history[data-compact="true"] .fenasoja-history__art::after {
+  font-size: 9px;
+  line-height: 15px;
+  background: #07192c;
+}
+@container (max-width: 500px) {
+  .fenasoja-portal-history .fenasoja-brand { gap: 6px; }
+  .fenasoja-portal-history .fenasoja-brand__copy > span { flex-direction: column; align-items: center; gap: 4px; }
+  .fenasoja-portal__header .fenasoja-portal-history .fenasoja-brand__wordmark {
+    font-size: min(1.08rem, 6cqi);
+    letter-spacing: -.035em;
+  }
+  .fenasoja-portal__header .fenasoja-portal-history .fenasoja-brand__edition {
+    padding: 2px 8px;
+    font-size: min(.68rem, 4cqi);
+  }
+  .fenasoja-history__ribbon { inset-block: 9px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .fenasoja-history__viewport { display: none; }
 }
 @media (forced-colors: active) {
-  .fenasoja-history { background: Canvas; }
-  .fenasoja-history__shield { background: Canvas; }
-  .fenasoja-portal__history-toggle { color: ButtonText; border-color: ButtonText; background: ButtonFace; }
-  .fenasoja-portal__sign-out { color: ButtonText; }
-  .fenasoja-portal__sign-out:focus-visible { outline-color: Highlight; }
-  .fenasoja-portal__header .fenasoja-history .fenasoja-brand__wordmark { background: none; -webkit-text-fill-color: CanvasText; }
+  .fenasoja-portal-history { background: Canvas; }
+  .fenasoja-history__ribbon { display: none; }
+  .fenasoja-portal__history-toggle, .fenasoja-portal__sign-out { color: ButtonText; border: 1px solid ButtonText; }
+  .fenasoja-portal__header .fenasoja-portal-history .fenasoja-brand__wordmark { background: none; -webkit-text-fill-color: CanvasText; }
 }
