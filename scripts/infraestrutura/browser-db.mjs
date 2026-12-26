@@ -133,6 +133,29 @@ export async function start(
   const snapshot = await unchanged(db);
   return { ...config, db, snapshot, close };
 }
+export function withPdfViewer(browser) {
+  // Playwright's blanket worker block reads navigator.serviceWorker inside
+  // Chrome's sandboxed PDF frame, causing a SecurityError before any app code.
+  // Keep the block on the test app. The native viewer has its own local origin.
+  return {
+    async newContext(options) {
+      const ctx = await browser.newContext({
+        ...options,
+        serviceWorkers: "allow",
+      });
+      await ctx.addInitScript((site) => {
+        if (
+          location.protocol !== "blob:" &&
+          location.origin === site &&
+          navigator.serviceWorker
+        )
+          navigator.serviceWorker.register = () => Promise.resolve();
+      }, origin);
+      return ctx;
+    },
+  };
+}
+
 export async function browserSession(
   browser,
   db,

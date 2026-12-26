@@ -41,3 +41,31 @@ describe("Sinal do transformador no suporte", () => {
     expect(clusterBadge([0, 2], marks)).toBeUndefined();
   });
 });
+
+describe("Marcadores de obras", () => {
+  it("combina modalidade e situação sem ocupar os símbolos de rede ou contador", () => {
+    const glyphs = new Set<number>();
+    for (const mode of ["temporary", "permanent", "recurring"] as const) {
+      for (const state of [
+        "planned",
+        "running",
+        "paused",
+        "done",
+        "cancelled",
+      ]) {
+        const n = markIcon({
+          id: "1",
+          label: "Obra",
+          sector: "Parque",
+          layer: "works",
+          mode,
+          state,
+        });
+        expect(n).toBeGreaterThan(countIcon(99));
+        expect(n).toBeLessThan(16 * 16);
+        glyphs.add(n);
+      }
+    }
+    expect(glyphs.size).toBe(15);
+  });
+});

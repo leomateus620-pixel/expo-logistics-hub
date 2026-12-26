@@ -30,7 +30,7 @@ import {
   networkState,
   type NetworkHighlight,
 } from "./model";
-import { pct } from "../works/model";
+import { pct, modes } from "../works/model";
 import { icons } from "./icons";
 import { Pager } from "../ui";
 const profileIcons: Record<string, LucideIcon> = {
@@ -203,6 +203,7 @@ export function WorkList({
   filter,
   apply,
   select,
+  create,
   offset,
   set,
 }: {
@@ -212,6 +213,7 @@ export function WorkList({
   filter?: Stage;
   apply: (v?: Stage) => void;
   select: (m: Located) => void;
+  create?: () => void;
 }) {
   const s = useScope();
   const id = useId(),
@@ -261,7 +263,10 @@ export function WorkList({
                 <strong>{m.work_title ?? m.label}</strong>
                 <small>{m.place ?? m.sector}</small>
                 {m.anchor ? (
-                  <small>{area.label}</small>
+                  <small>
+                    {area.label}
+                    {m.mode && " · " + modes[m.mode]}
+                  </small>
                 ) : (
                   <small className="if-inline">
                     <MapPinOff size={15} />
@@ -284,11 +289,11 @@ export function WorkList({
           <Route size={17} />
           Carteira de obras
         </Link>
-        {s.can("coord") && (
-          <Link className="if-btn" to={s.href("obras", { estado: "new" })}>
+        {create && (
+          <button type="button" className="if-primary" onClick={create}>
             <MapPinned size={17} />
             Nova obra
-          </Link>
+          </button>
         )}
       </div>
     </>

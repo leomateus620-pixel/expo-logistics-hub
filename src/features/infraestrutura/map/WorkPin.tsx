@@ -1,3 +1,4 @@
+import { Checklist, StepEvidence } from "../works/Checklist";
 import {
   ArrowUpRight,
   CalendarCheck,
@@ -18,12 +19,18 @@ import { useRead, useScope } from "../scope";
 import { dateKey, number, stamp, type Team } from "../domain";
 import { Action, Field, Fold, Resource } from "../ui";
 import { EvidenceList } from "../Gallery";
-import { pct, revision, workStates, type WorkDetail } from "../works/model";
-import { Measure } from "../works/Progress";
+import {
+  modes,
+  pct,
+  revision,
+  workStates,
+  type WorkDetail,
+} from "../works/model";
+import { Measure, Change } from "../works/Progress";
 import "../works/works.css";
 import { color, shapes, type Mark } from "./model";
 
-function Checklist({
+function MeasuredPlan({
   w,
   m,
   add,
@@ -112,6 +119,7 @@ function Checklist({
                     : "Sem prazo"}
                 {step.mandatory ? " · obrigatória" : ""}
               </small>
+              <StepEvidence work={w} step={step} />
               {weighted && (
                 <div className="if-measure">
                   <div className="if-meter">
@@ -212,7 +220,7 @@ function WorkInfo({
             ) : (
               <Clock3 size={16} />
             )}
-            {workStates[w.state]}
+            {workStates[w.state]} · {modes[w.mode]}
           </span>
           <h2>{w.title}</h2>
           <small>
@@ -227,7 +235,6 @@ function WorkInfo({
         </strong>
       )}
       {!measured && <small>Sem medição</small>}
-      {w.method === "direct" && <Measure work={w} />}
       {w.action_needed && <p className="if-alert">{w.action_needed}</p>}
       <div className="if-work-people">
         <Users size={18} />
@@ -253,14 +260,23 @@ function WorkInfo({
           </>
         )}
       </div>
-      <Checklist w={w} m={m} add={add} />
-      {s.can("central", "technical", "audit", "coord") && (
+      {w.method === "checklist" ? (
+        <Checklist work={w} />
+      ) : (
+        <MeasuredPlan w={w} m={m} add={add} />
+      )}
+      {s.can("coord") && (
+        <Fold icon={HardHat} title="Gerenciar execução">
+          <Change work={w} />
+        </Fold>
+      )}
+      {(w.can_check || s.can("central", "technical", "audit", "coord")) && (
         <Fold icon={Images} title="Fotos e anexos">
           <EvidenceList
             target={{ work_id: w.id }}
             compact
             kind="work"
-            allow={s.can("central", "technical", "coord")}
+            allow={w.can_check || s.can("central", "technical", "coord")}
           />
         </Fold>
       )}
@@ -269,7 +285,7 @@ function WorkInfo({
           className="if-btn if-primary"
           to={s.href("obras/" + w.id, { origem: "mapa" })}
         >
-          Abrir obra <ExternalLink size={16} />
+          Ver em Obras e serviços <ExternalLink size={16} />
         </Link>
         {s.can("coord") && (
           <button onClick={() => add()}>

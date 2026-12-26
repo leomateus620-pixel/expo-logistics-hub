@@ -16,6 +16,8 @@ export interface Evidence {
   visit_id?: string;
   work_id?: string;
   work_name?: string;
+  milestone_name?: string;
+  milestone_id?: string;
   loan_id?: string;
   letter_id?: string;
   supplier_name?: string;
@@ -65,6 +67,7 @@ export const context = (item: Evidence) =>
   [
     item.protocol,
     item.work_name,
+    item.milestone_name,
     item.location_name,
     item.supplier_name,
     item.loan_code,

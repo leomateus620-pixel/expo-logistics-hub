@@ -20,6 +20,8 @@ O ponto de partida consta em [BASE.md](BASE.md). A instalação é incremental e
 | `0072_infra_field_roster.sql` | Equipes restritas à unidade e nomes externos registrados no turno. |
 | `0073_infra_network_sheets.sql` | Projeções das redes e revisão de montagens independente da fila. |
 | `0074_infra_admin_rights.sql` | Permissões herdadas do cargo de administrador ativo e elegibilidade como revisor na própria organização. |
+| `0075_verify_infra_access.sql` | Conferência de acesso, redes e escala. |
+| `0076_infra_work_checklist.sql` | [Obras e anexos no parque](MAPA.md#obras-no-parque), aceite por etapa, responsável vinculado ou nominal e validação do acesso privado. |
 
 O instalador precisa conseguir criar e proteger o próprio esquema e ler as dependências do portal. O cliente autenticado recebe somente `infra_context(uuid)`, `infra_read(uuid,text,jsonb)` e `infra_command(uuid,text,uuid,jsonb)`. O canal público usa o papel anônimo em `infra_public(text,text,uuid,jsonb)`. Nenhum deles tem acesso direto às relações ou funções privadas. O portal não deve expor `infra` como esquema de API. Um usuário do Comercial com apenas `map.view` não tem acesso operacional.
 
@@ -107,3 +109,9 @@ As verificações acima cobrem as transações e os dados retornados pelos quatr
 Execute `node scripts/infraestrutura/acceptance.mjs banco admin-rights` e `node scripts/infraestrutura/acceptance.mjs navegacao admin-browser` no ambiente de [ensaios](ENSAIOS.md). A primeira verificação atualiza uma base em 0073 com uma concessão já cadastrada. A segunda usa conta sem vínculo institucional nem concessão de tarefa. O último bloco de CONFERENCIA.sql deve indicar zero administradores com permissões faltantes e zero contas não administrativas com permissão de concessão.
 
 Se for necessário retirar o acesso herdado, publique uma migração de compensação que restaure apenas as definições de `infra.rights` da 0061 e `infra.reviewer_list` da 0066 com `create or replace`, mantendo as permissões privadas. Confira a lista de revisores antes de uma nova aprovação. Preserve eventos, versões, matrizes, arquivos e registros do journal.
+
+## Obras e evidências por etapa
+
+Aplique a 0076 pelo journal do projeto antes de liberar o novo formulário. A versão preserva as obras antigas com seus responsáveis, critérios de medição, vínculos e arquivos. Somente os cadastros com o método `checklist` avançam por contagem. O último aceite e a conclusão são gravados na mesma transação. A chave composta do arquivo impede misturar edição, obra e etapa.
+
+Confira as assinaturas e o bloco de consistência em [CONFERENCIA.sql](CONFERENCIA.sql). Em caso de divergência, preserve os arquivos, as autorias e as medições já registradas. Uma correção posterior deve considerar as obras com responsável nominal e o novo método ao restaurar a aplicação.

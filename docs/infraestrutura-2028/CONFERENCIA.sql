@@ -18,7 +18,9 @@ with esperado(arquivo,instante,assinatura) as (values
   ('0071_verify_infra_2028',1798046859053,'2e3fd90b9eb641d7e98343001e3928794e07c67665b8bc91682469545bb6e005'),
   ('0072_infra_field_roster',1798246499570,'e94f118d82988748bf63355ce6fb0b4a80e4e0ee118f134cb78f6a57434183f1'),
   ('0073_infra_network_sheets',1798246499571,'eb7d302d348f6d59af07e1e6901ea2a55c964574213d06c05b1f4c65ae57c5c6'),
-  ('0074_infra_admin_rights',1798249234000,'6609631fb00cf6ef2b1e842175d011bbcbaeca4d65bd71ed0080719e8a66279a')
+  ('0074_infra_admin_rights',1798249234000,'6609631fb00cf6ef2b1e842175d011bbcbaeca4d65bd71ed0080719e8a66279a'),
+  ('0075_verify_infra_access',1798249909826,'b76fa74c83cd68446c87e43ff502d7b556b0f07ad9cc2bf9f287214641daca7f'),
+  ('0076_infra_work_checklist',1798252670576,'0ec5d00a71dea740324c832b150fa7c5a4cd286b5b1cff7ca5d40803bcd638a0')
 ), registro as (
   select e.arquivo, e.instante, count(m.id) as aparicoes,
     count(m.id) filter (where m.hash=e.assinatura and m.created_at=e.instante) as corresponde,
@@ -101,3 +103,15 @@ select count(*) filter(where role='admin') as admins,
   count(*) filter(where role='admin' and not (rights @> array['grant','central','coord','view','field','stock','adjust','technical','safety','cost','office','issue','templates','audit'])) as missing,
   count(*) filter(where role<>'admin' and 'grant'=any(rights)) as unexpected_grant
 from effective;
+
+-- A consulta deve retornar zero desvios. Uma obra reaberta pode ter 100% até a revisão.
+with etapas as (
+  select w.context_id,w.id,w.state,w.progress,count(m.id) as total,count(m.completed_on) as concluidas,
+    count(*) filter (where (m.completed_on is null) <> (m.completed_by is null)) as sem_autoria
+  from infra.works w left join infra.milestones m on m.context_id=w.context_id and m.work_id=w.id
+  where w.method='checklist'
+  group by w.context_id,w.id
+)
+select count(*) filter (where total=0 or progress is distinct from round(100.0*concluidas/nullif(total,0),3)
+  or (state='done' and concluidas<>total) or sem_autoria>0) as desvios
+from etapas;

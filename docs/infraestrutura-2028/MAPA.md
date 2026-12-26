@@ -14,6 +14,17 @@ Use **Camadas** para trocar de perfil ou mostrar só os elementos necessários. 
 
 Para registrar uma intervenção, escolha **Marcar no mapa**, o tipo geométrico e os vértices. Confira o traçado e seu vínculo antes de salvar. A ação de mover cria uma versão. A revisão oficial da planta permanece sob gestão da origem. Se ela mudar, confira a referência e a linhagem antes de reassociar uma marcação. A ferramenta de desenho e a revisão elétrica têm autorizações diferentes.
 
+### Obras no parque
+
+1. Selecione a estrutura ou o lote e toque em **Criar obra aqui**. Outra entrada é **Obras → Nova obra**. Procure o local pelo nome, quadra ou lote. Confira o nome da planta antes de escolher a modalidade.
+2. Preencha setor, disciplina e responsável. A lista usa os vínculos ativos da comissão. **Adicionar nome** registra um responsável local na obra. Para operar o sistema, a pessoa precisa de conta e vínculo próprios.
+3. Em **Checklist por etapas**, ajuste as sugestões ou digite uma descrição por etapa. Enter avança para a próxima linha. Cada etapa vale uma fração igual. Os métodos por quantidade, peso ou medição direta continuam disponíveis.
+4. O ícone flutuante identifica a modalidade por uma barreira, um edifício ou um ciclo. O símbolo menor indica a situação. Abra a ficha pelo ícone, pela porcentagem ou pela lista **Obras**. Em locais compartilhados, o agrupamento permite escolher a obra.
+5. A coordenação ou o responsável vinculado confirma a data de cada etapa. O primeiro aceite verifica a autorização de início. O último encerra a execução. Obras permanentes exigem foto e as provisórias mantêm o controle de recolhimento. Adicionar uma etapa durante a execução recalcula o percentual e conserva os aceites anteriores.
+6. Use o clipe da etapa para anexar ou consultar fotos e PDFs. **Fotos e anexos** reúne os arquivos da obra. **Anexos** na barra do parque abre o acervo da edição. Selecione **Ver obra no mapa** para voltar à ficha. A carteira e o acervo lateral consultam os mesmos registros privados.
+
+Para reproduzir o ensaio no ambiente local de [validação](ENSAIOS.md), use `node scripts/infraestrutura/acceptance.mjs banco work-checklist` e `node scripts/infraestrutura/acceptance.mjs parque map-checklist map-checklist-mobile`. A validação usa o inventário e a planta privados, PostgreSQL e PostgREST locais e identidades de teste. As imagens geradas pelo ensaio ficam fora do repositório.
+
 ### Fontes e limites
 
 | Elemento | Referência | Como interpretar |

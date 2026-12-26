@@ -1,11 +1,19 @@
 import { rowData } from "../forms";
-import { useState } from "react";
+import "./checklist.css";
+import { useState, useRef } from "react";
 import {
   ArrowLeft,
+  Users,
+  UserPlus,
+  ListChecks,
+  X,
+  MapPin,
+  Settings2,
+  ChevronDown,
   CalendarDays,
   ChevronRight,
   Construction,
-  HardHat,
+  Building2,
   Plus,
   Repeat2,
 } from "lucide-react";
@@ -35,35 +43,141 @@ import {
 } from "./model";
 const icons = {
   temporary: Construction,
-  permanent: HardHat,
+  permanent: Building2,
   recurring: Repeat2,
 };
-export function Owner({
-  value,
-  optional = false,
-}: {
-  value?: string;
-  optional?: boolean;
-}) {
-  const people = useRead<Option[]>("people");
+function Owner({ value, external }: { value?: string; external?: string }) {
+  const people = useRead<Option[]>("crew_people");
+  const [manual, setManual] = useState(!!external);
   return (
     <Resource query={people}>
-      {(rows) =>
-        rows.length ? (
-          <Field
-            label="Responsável interno"
-            name="owner_id"
-            options={rows}
-            value={value}
-            optional={optional}
-          />
-        ) : (
-          <Empty title="Sem pessoas vinculadas">
-            Confira a Equipe institucional antes de continuar.
-          </Empty>
-        )
-      }
+      {(rows) => {
+        const custom = manual || !rows.length;
+        return (
+          <div className="if-owner-select">
+            {custom ? (
+              <Field
+                key="external"
+                label="Nome do responsável"
+                name="external_owner"
+                value={external}
+                placeholder="Nome e sobrenome"
+                maxLength={140}
+              />
+            ) : (
+              <Field
+                key="roster"
+                label="Responsável interno"
+                name="owner_id"
+                options={rows}
+                value={value}
+              />
+            )}
+            {rows.length > 0 && (
+              <button
+                className="if-owner-toggle"
+                type="button"
+                onClick={() => setManual(!manual)}
+              >
+                {custom ? <Users size={15} /> : <UserPlus size={15} />}
+                {custom ? "Usar comissão" : "Adicionar nome"}
+              </button>
+            )}
+            {custom && (
+              <small>
+                O nome fica nesta obra, sem criar acesso ao sistema.
+              </small>
+            )}
+          </div>
+        );
+      }}
     </Resource>
+  );
+}
+
+const suggestions = {
+  temporary: ["Preparar o local", "Montar a estrutura", "Conferir a montagem"],
+  permanent: ["Preparar a frente", "Executar o projeto", "Vistoriar a entrega"],
+  recurring: [
+    "Conferir o local",
+    "Executar o serviço",
+    "Verificar o resultado",
+  ],
+};
+function Plan({ mode }: { mode: Work["mode"] }) {
+  const [steps, setSteps] = useState(() =>
+    suggestions[mode].map((title, id) => ({ id, title })),
+  );
+  const next = useRef(steps.length);
+  const inputs = useRef(new Map<number, HTMLInputElement>());
+  function focus(id: number) {
+    requestAnimationFrame(() => inputs.current.get(id)?.focus());
+  }
+  function append() {
+    const id = next.current++;
+    setSteps((rows) => [...rows, { id, title: "" }]);
+    focus(id);
+  }
+  return (
+    <fieldset className="if-plan">
+      <legend>
+        <ListChecks size={18} />
+        Etapas da obra
+      </legend>
+      <div className="if-plan-list">
+        {steps.map(({ id, title }, i) => (
+          <div key={id}>
+            <label>
+              <span>{(i + 1).toString().padStart(2, "0")}</span>
+              <input
+                aria-label={"Etapa " + (i + 1)}
+                name={"step." + id + ".title"}
+                required
+                maxLength={180}
+                ref={(el) => {
+                  if (el) inputs.current.set(id, el);
+                  else inputs.current.delete(id);
+                }}
+                defaultValue={title}
+                placeholder="Descreva a etapa"
+                onKeyDown={(e) => {
+                  if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+                  e.preventDefault();
+                  if (!e.currentTarget.value.trim()) return;
+                  if (i < steps.length - 1) focus(steps[i + 1].id);
+                  else if (steps.length < 100) append();
+                }}
+              />
+            </label>
+            {steps.length > 1 && (
+              <button
+                type="button"
+                aria-label={"Remover etapa " + (i + 1)}
+                title="Remover etapa"
+                onClick={() => {
+                  setSteps((rows) => rows.filter((row) => row.id !== id));
+                  focus((steps[i + 1] ?? steps[i - 1]).id);
+                }}
+              >
+                <X size={16} />
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+      <div className="if-section">
+        {steps.length < 100 && (
+          <button type="button" onClick={append}>
+            <Plus size={16} />
+            Adicionar etapa
+          </button>
+        )}
+        <small aria-live="polite">
+          {steps.length} {steps.length === 1 ? "etapa" : "etapas"} ·{" "}
+          {number(100 / steps.length, 2)}% cada
+        </small>
+      </div>
+    </fieldset>
   );
 }
 export function TeamField({ value }: { value?: string }) {
@@ -191,6 +305,17 @@ function Sections() {
 function plan(d: Params) {
   const steps = rowData(d, "step", ["title", "due", "mandatory", "weight"]),
     sections = rowData(d, "area", ["place", "planned", "id", "carry"]);
+  if (d.method === "checklist") {
+    const titles = steps.map((step) =>
+      String(step.title ?? "")
+        .trim()
+        .toLocaleLowerCase("pt-BR"),
+    );
+    if (!titles.length || titles.some((t) => !t))
+      throw Error("Preencha a descrição das etapas.");
+    if (new Set(titles).size !== titles.length)
+      throw Error("Use uma descrição diferente em cada etapa.");
+  }
   if (steps.length) d.steps = steps;
   if (sections.length) d.sections = sections;
   return d;
@@ -209,24 +334,36 @@ function Create({
   const s = useScope(),
     permanent = mode === "permanent",
     temp = mode === "temporary";
-  const [method, select] = useState<keyof typeof methods>(
-    permanent ? "weighted" : mode === "recurring" ? "quantity" : "direct",
-  );
+  const [method, select] = useState<keyof typeof methods>("checklist");
   const options = useRead<WorkList>("works", { limit: 1 }),
     places = useRead<Place[]>("locations", {}, !origin && !ticket);
   const [place, choose] = useState<Place>();
   return (
     <Form
+      className="if-work-editor"
       action={ticket ? "convert" : "work"}
       submit={ticket ? "Converter em obra" : "Salvar obra ou serviço"}
       after={after}
       prepare={plan}
       params={{ mode, request_id: ticket?.id, entity_id: origin?.id }}
     >
-      {(origin || ticket) && (
+      {ticket && (
         <strong className="if-span">
-          {ticket?.protocol ?? origin?.code} · {ticket?.place ?? origin?.label}
+          {ticket.protocol} · {ticket.place}
         </strong>
+      )}
+      {origin && (
+        <div className="if-execution-site if-span">
+          <MapPin size={21} />
+          <div>
+            <small>Local da execução</small>
+            <strong>{origin.label}</strong>
+          </div>
+          {origin.code && origin.code !== origin.label && (
+            <span>{origin.code}</span>
+          )}
+          <input name="place" type="hidden" value={origin.label} />
+        </div>
       )}
       <Field
         name="title"
@@ -267,73 +404,52 @@ function Create({
         name="sector"
         label="Setor"
         value={
-          ticket?.sector ?? origin?.sector ?? place?.sector ?? s.filters.setor
+          origin
+            ? undefined
+            : (ticket?.sector ?? place?.sector ?? s.filters.setor)
         }
       />
+      {!origin && (
+        <Field
+          key={"site" + place?.id}
+          name="place"
+          label="Local da execução"
+          value={ticket?.place ?? place?.label}
+        />
+      )}
       <Field
-        key={"site" + place?.id}
-        name="place"
-        label="Local da execução"
-        value={ticket?.place ?? origin?.label ?? place?.label}
+        label="Como medir o avanço"
+        name="method"
+        options={methods}
+        value={method}
+        onChange={(v) => {
+          if (v) select(v as keyof typeof methods);
+        }}
+        wide={!origin}
       />
-      <Field
-        name="scope"
-        label="Escopo do serviço"
-        type="textarea"
-        optional={temp}
-        maxLength={3000}
-      />
-      <Field name="executor" label="Executor" optional={!permanent} />
-      <Lookup
-        view="suppliers"
-        name="supplier_id"
-        label="Fornecedor ou prestador"
-        optional
-      />
+      {method === "direct" && (
+        <Field label="Critério da medição" name="criterion" wide />
+      )}
+      {method === "quantity" && <Sections />}
+      {method === "checklist" ? (
+        <Plan mode={mode} />
+      ) : (
+        (permanent || method === "weighted") && (
+          <Steps weighted={method === "weighted"} />
+        )
+      )}
       {!temp && (
         <>
+          {" "}
           <Field
-            name="technician"
-            label="Responsável técnico"
-            optional={!permanent}
+            name="scope"
+            label="Escopo do serviço"
+            type="textarea"
+            optional={temp}
+            maxLength={3000}
           />
-          <Field
-            name="area_m2"
-            label="Área física (m²)"
-            type="number"
-            min={0.001}
-            step={0.001}
-            optional
-          />
-          <Field name="requester" label="Organização solicitante" optional />
         </>
       )}
-      <Resource query={options}>
-        {(v) => (
-          <>
-            <Field
-              name="center_id"
-              label="Centro de custo"
-              options={v.centers ?? []}
-              optional={!permanent}
-            />
-            <Center />
-          </>
-        )}
-      </Resource>
-      <TeamField />
-      <Field
-        name="planned_start"
-        label="Início previsto"
-        type="date"
-        optional={!permanent}
-      />
-      <Field
-        name="due"
-        label="Entrega prevista"
-        type="date"
-        optional={!permanent}
-      />
       {mode === "recurring" && (
         <>
           <Field
@@ -355,28 +471,93 @@ function Create({
           />
         </>
       )}
-      <Field name="impact" label="Impacto crítico" options={risks} optional />
-      <Field name="action_needed" label="Próxima ação" optional />
-      <Field
-        label="Como medir o avanço"
-        name="method"
-        options={methods}
-        value={method}
-        onChange={(v) => {
-          if (v) select(v as keyof typeof methods);
-        }}
-        wide
-      />
-      {method === "direct" && (
-        <Field label="Critério da medição" name="criterion" wide />
-      )}
-      {method === "quantity" && <Sections />}
-      {(permanent || method === "weighted") && (
-        <Steps weighted={method === "weighted"} />
-      )}
-      <small className="if-span">
-        Depois de salvar, abra a ficha para registrar custos, materiais e fotos.
-      </small>
+
+      <details
+        className="if-work-options if-span"
+        open={permanent || undefined}
+      >
+        <summary>
+          <Settings2 size={17} />
+          {permanent ? "Execução e prazos" : "Equipe, prazos e outros dados"}
+          <ChevronDown size={16} className="if-drop" />
+        </summary>
+        <div className="if-form">
+          {temp && (
+            <>
+              {" "}
+              <Field
+                name="scope"
+                label="Escopo do serviço"
+                type="textarea"
+                optional={temp}
+                maxLength={3000}
+              />
+            </>
+          )}
+          <Field name="executor" label="Executor" optional={!permanent} />
+          <Lookup
+            view="suppliers"
+            name="supplier_id"
+            label="Fornecedor ou prestador"
+            optional
+          />
+          {!temp && (
+            <>
+              <Field
+                name="technician"
+                label="Responsável técnico"
+                optional={!permanent}
+              />
+              <Field
+                name="area_m2"
+                label="Área física (m²)"
+                type="number"
+                min={0.001}
+                step={0.001}
+                optional
+              />
+              <Field
+                name="requester"
+                label="Organização solicitante"
+                optional
+              />
+            </>
+          )}
+          <Resource query={options}>
+            {(v) => (
+              <>
+                <Field
+                  name="center_id"
+                  label="Centro de custo"
+                  options={v.centers ?? []}
+                  optional={!permanent}
+                />
+                <Center />
+              </>
+            )}
+          </Resource>
+          <TeamField />
+          <Field
+            name="planned_start"
+            label="Início previsto"
+            type="date"
+            optional={!permanent}
+          />
+          <Field
+            name="due"
+            label="Entrega prevista"
+            type="date"
+            optional={!permanent}
+          />
+          <Field
+            name="impact"
+            label="Impacto crítico"
+            options={risks}
+            optional
+          />
+          <Field name="action_needed" label="Próxima ação" optional />
+        </div>
+      </details>
     </Form>
   );
 }
@@ -384,31 +565,44 @@ export function NewWork({
   ticket,
   title = "Nova obra ou serviço",
   openInitially = false,
+  mapEntity,
+  onCreated,
 }: {
   ticket?: Ticket;
   title?: string;
   openInitially?: boolean;
+  mapEntity?: string;
+  onCreated?: (id: string) => void;
 }) {
   const s = useScope(),
     [open, show] = useState(openInitially),
     [mode, select] = useState<Work["mode"]>();
   const entity =
-    s.filters.tipo === "ponto" && openInitially ? s.filters.id : undefined;
+    mapEntity ??
+    (s.filters.tipo === "ponto" && openInitially ? s.filters.id : undefined);
   const place = useRead<Place>("work_origin", { id: entity }, !!entity && open);
   const finish = (r: Receipt) => {
     show(false);
-    s.navigate(s.href("obras/" + r.id));
+    select(undefined);
+    if (onCreated) onCreated(r.id);
+    else s.navigate(s.href("obras/" + r.id));
   };
   if (!s.can("coord")) return null;
   return (
     <Modal
-      title={ticket ? "Converter em obra" : title}
+      title={
+        ticket
+          ? "Converter em obra"
+          : mapEntity
+            ? "Nova obra ou serviço"
+            : title
+      }
       wide
       open={open}
       onOpenChange={(v) => {
         show(v);
         select(undefined);
-        if (!v && openInitially)
+        if (!v && openInitially && !mapEntity)
           s.update({ estado: undefined, tipo: undefined, id: undefined });
       }}
       trigger={
@@ -419,7 +613,13 @@ export function NewWork({
       }
     >
       {!mode ? (
-        <div className="if-stack">
+        <div className="if-mode-list">
+          {mapEntity && place.value && (
+            <div className="if-site-caption">
+              <MapPin size={17} />
+              {place.value.label}
+            </div>
+          )}
           {(Object.keys(modes) as Work["mode"][]).map((type) => {
             const Icon = icons[type];
             return (
@@ -427,6 +627,7 @@ export function NewWork({
                 type="button"
                 key={type}
                 className="if-row"
+                data-modality={type}
                 onClick={() => select(type)}
               >
                 <Icon size={21} />
@@ -552,7 +753,7 @@ export function Next({ work: w }: { work: WorkDetail }) {
             name="occurrence"
             value={dest.edition}
           />
-          <Owner value={w.owner_id} />
+          <Owner value={w.owner_id} external={w.external_owner} />
           <Field
             label="Escopo revisado"
             name="scope"
@@ -610,7 +811,7 @@ export function Edit({ work: w }: { work: WorkDetail }) {
       action="work"
       params={{ ...revision(w), impact }}
     >
-      <Owner value={w.owner_id} />
+      <Owner value={w.owner_id} external={w.external_owner} />
       <TeamField value={w.team_id} />
       <Field label="Prazo" name="due" value={w.due} type="date" optional />
       <Field label="Técnico" name="technician" value={w.technician} optional />

@@ -34,6 +34,7 @@ export const issues = {
   overdue: "Em atraso",
 };
 export const methods = {
+  checklist: "Checklist por etapas",
   direct: "Percentual medido",
   weighted: "Etapas com peso",
   quantity: "Quantidades por trecho",
@@ -119,6 +120,8 @@ export interface Step {
   weight?: number;
   progress: number;
   completed_on?: string;
+  completed_name?: string;
+  files?: number;
 }
 export interface Area {
   id: string;
@@ -137,7 +140,9 @@ export interface WorkDetail extends Work {
   started_at?: string;
   finished_at?: string;
   technician?: string;
-  owner_id: string;
+  owner_id?: string;
+  external_owner?: string;
+  can_check?: boolean;
   requester?: string;
   team_id?: string;
   center_id?: string;

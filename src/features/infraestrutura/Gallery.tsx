@@ -1,3 +1,4 @@
+import type { Work, WorkDetail } from "./works/model";
 import { useDeferredValue, useEffect, useId, useRef, useState } from "react";
 import {
   ArrowUpRight,
@@ -82,6 +83,31 @@ export function FilePicker({
     </label>
   );
 }
+function WorkOrigin() {
+  const [work, set] = useState<Work>();
+  const q = useRead<WorkDetail>("work", { id: work?.id }, !!work);
+  return (
+    <>
+      <Lookup<Work> view="works" label="Obra" name="work_id" choose={set} />
+      {work && (
+        <Resource query={q}>
+          {(w) =>
+            w.steps.length > 0 ? (
+              <Field
+                key={w.id}
+                name="milestone_id"
+                label="Etapa da obra"
+                optional
+                wide
+                options={w.steps.map((t) => ({ id: t.id, label: t.title }))}
+              />
+            ) : null
+          }
+        </Resource>
+      )}
+    </>
+  );
+}
 function Origin() {
   const [type, change] = useState("request_id"),
     locations = useRead<Place[]>("locations", {}, type === "location_id");
@@ -108,7 +134,7 @@ function Origin() {
           format={(t) => t.protocol + " · " + t.place}
         />
       ) : type === "work_id" ? (
-        <Lookup key="works" view="works" label="Obra" name="work_id" />
+        <WorkOrigin />
       ) : (
         <Resource query={locations}>
           {(rows) => (
@@ -187,7 +213,12 @@ export function Attach({
         prepare={async (d) => {
           if (!file) throw Error("Escolha o arquivo.");
           const source = String(d.source);
-          const origin = needsOrigin ? { [source]: d[source] } : target;
+          const origin = needsOrigin
+            ? {
+                [source]: d[source],
+                milestone_id: source === "work_id" ? d.milestone_id : undefined,
+              }
+            : target;
           if (needsOrigin && !d[source])
             throw Error("Selecione a origem do arquivo.");
           const caption = String(d.caption ?? "").trim();
@@ -202,7 +233,10 @@ export function Attach({
           if (!id) {
             const result = await op.run(
               "file",
-              await prepareFile(file, category, caption, setProgress),
+              {
+                ...(await prepareFile(file, category, caption, setProgress)),
+                ...(category === "work" ? origin : {}),
+              },
               { quiet: true },
             );
             if (!result)
@@ -247,7 +281,11 @@ export function Attach({
 }
 
 type Leave = (id: string) => void;
-function Origins({ item, onLeave }: { item: Evidence; onLeave?: Leave }) {
+function Origins({
+  item,
+  onLeave,
+  onWork,
+}: Pick<InfoProps, "item" | "onLeave" | "onWork">) {
   const s = useScope(),
     links: [string, string][] = [];
   if (item.restricted && item.work_id && s.can("safety"))
@@ -257,7 +295,8 @@ function Origins({ item, onLeave }: { item: Evidence; onLeave?: Leave }) {
     ]);
   if (item.request_id && s.can("central", "field", "technical", "audit"))
     links.push(["Abrir demanda", s.href("demandas/" + item.request_id)]);
-  if (item.work_id) links.push(["Abrir obra", s.href("obras/" + item.work_id)]);
+  if (item.work_id && onWork === undefined)
+    links.push(["Abrir obra", s.href("obras/" + item.work_id)]);
   if (item.location_id && !item.request_id)
     links.push([
       "Local no mapa",
@@ -326,7 +365,8 @@ function Origins({ item, onLeave }: { item: Evidence; onLeave?: Leave }) {
       "Abrir histórico",
       s.href("relatorios", { estado: "history" }),
     ]);
-  if (!links.length && !context(item)) return null;
+  const work = item.work_id;
+  if (!links.length && !context(item) && !(onWork && work)) return null;
   return (
     <div className="if-ev-origins">
       {context(item) && (
@@ -334,6 +374,11 @@ function Origins({ item, onLeave }: { item: Evidence; onLeave?: Leave }) {
           <MapPin size={16} />
           <span>{context(item)}</span>
         </div>
+      )}
+      {onWork && work && (
+        <button type="button" className="if-text" onClick={() => onWork(work)}>
+          <MapPin size={16} /> Ver obra no mapa
+        </button>
       )}
       {links.map(([title, to]) => (
         <Link
@@ -356,6 +401,7 @@ type InfoProps = {
   allow: boolean;
   select: (id: string) => void;
   onLeave?: Leave;
+  onWork?: Leave | false;
 };
 function Versions({ item, allow, select }: InfoProps) {
   const s = useScope();
@@ -434,7 +480,7 @@ function Comments({ item }: { item: Evidence }) {
   );
 }
 
-function Info({ item, allow, select, onLeave }: InfoProps) {
+function Info({ item, allow, select, onLeave, onWork }: InfoProps) {
   const [versions, toggleVersions] = useState(false),
     [comments, toggleComments] = useState(false);
   const versionsId = useId(),
@@ -462,7 +508,7 @@ function Info({ item, allow, select, onLeave }: InfoProps) {
         </small>
       </div>
       <h2>{item.caption}</h2>
-      <Origins item={item} onLeave={onLeave} />
+      <Origins item={item} onLeave={onLeave} onWork={onWork} />
       <div className="if-ev-byline">
         <span>
           <UserRound size={16} />
@@ -772,12 +818,16 @@ export function EvidenceList(props: Parameters<typeof AlbumList>[0]) {
   );
 }
 function AlbumList({
+  embedded = false,
+  onWork,
   target = {},
   allow = true,
   kind = "photo",
   compact = false,
 }: {
   target?: Params;
+  embedded?: boolean;
+  onWork?: Leave;
   allow?: boolean;
   kind?: string;
   compact?: boolean;
@@ -785,12 +835,12 @@ function AlbumList({
   const s = useScope();
   const filters = JSON.stringify(s.period);
   const [saved] = useState(() => {
-    const current = compact ? undefined : returns.get(s.park);
+    const current = compact || embedded ? undefined : returns.get(s.park);
     return current?.filters === filters ? current : undefined;
   });
   useEffect(() => {
-    if (!compact) returns.delete(s.park);
-  }, [s.park, compact]);
+    if (!compact && !embedded) returns.delete(s.park);
+  }, [s.park, compact, embedded]);
   const [q, setQuery] = useState(saved?.q ?? ""),
     [filter, setFilter] = useState(saved?.kind ?? ""),
     [mime, setMime] = useState(saved?.mime ?? "");
@@ -810,7 +860,7 @@ function AlbumList({
   const limit = compact ? 6 : 12,
     needle = useDeferredValue(q.trim());
   const query = useRead<Album>("files", {
-    ...(!compact ? s.period : {}),
+    ...(!compact && !embedded ? s.period : {}),
     kind: filter || undefined,
     mime: mime || undefined,
     ...target,
@@ -831,7 +881,9 @@ function AlbumList({
     q ||
     filter ||
     mime ||
-    (!compact && (s.filters.de || s.filters.ate || s.filters.setor))
+    (!compact &&
+      !embedded &&
+      (s.filters.de || s.filters.ate || s.filters.setor))
   );
   function reset() {
     move({ filters, offset: 0, row: 0 });
@@ -842,7 +894,8 @@ function AlbumList({
     setFilter("");
     setMime("");
     reset();
-    if (!compact) s.update({ setor: undefined, de: undefined, ate: undefined });
+    if (!compact && !embedded)
+      s.update({ setor: undefined, de: undefined, ate: undefined });
   }
   function remember(id: string) {
     returns.set(s.park, {
@@ -857,7 +910,7 @@ function AlbumList({
       grid,
     });
   }
-  const leave = compact ? undefined : remember;
+  const leave = compact || embedded ? undefined : remember;
   const back = useRef(!!saved);
   const toTop = useRef(false),
     nextControl = useRef("");
@@ -928,7 +981,26 @@ function AlbumList({
       );
     }
   }
-  const info = { allow: !compact || allow, select: expand, onLeave: leave };
+  const info = {
+    allow: !compact || allow,
+    select: expand,
+    onLeave: leave,
+    onWork: compact && target.work_id ? (false as const) : onWork,
+  };
+  const search = !compact && (
+    <Finder
+      label="Buscar evidências"
+      placeholder="Local, protocolo, autor ou fornecedor"
+      compact="Buscar evidência"
+      value={q}
+      shortcut={!embedded}
+      busy={query.isFetching}
+      onChange={(v) => {
+        setQuery(v);
+        reset();
+      }}
+    />
+  );
   const canCompare = (page?.photos ?? 0) > 1 || !!ids.length || active;
   const selection = { ids, pick };
   const compare = {
@@ -964,26 +1036,20 @@ function AlbumList({
         )
       ) : (
         <>
-          <PageHeader
-            title="Anexos e evidências"
-            styleName="if-ev-header"
-            search={
-              <Finder
-                label="Buscar evidências"
-                placeholder="Local, protocolo, autor ou fornecedor"
-                compact="Buscar evidência"
-                value={q}
-                shortcut
-                busy={query.isFetching}
-                onChange={(v) => {
-                  setQuery(v);
-                  reset();
-                }}
-              />
-            }
-          >
-            {attach}
-          </PageHeader>
+          {embedded ? (
+            <div className="if-map-ev-find">
+              {search}
+              {attach}
+            </div>
+          ) : (
+            <PageHeader
+              title="Anexos e evidências"
+              styleName="if-ev-header"
+              search={search}
+            >
+              {attach}
+            </PageHeader>
+          )}
           <div className="if-ev-tools">
             <div className="if-ev-count" role="status">
               <Images size={19} />

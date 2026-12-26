@@ -1,3 +1,4 @@
+import { Checklist, StepEvidence } from "./Checklist";
 import { useState } from "react";
 import {
   AlertTriangle,
@@ -224,35 +225,37 @@ export function Change({ work: w }: { work: WorkDetail }) {
       ) : (
         <>
           {w.method === "direct" && <Measure work={w} />}
-          <Action
-            title="Concluir execução"
-            icon={Check}
-            action="work_state"
-            params={{ ...revision(w), state: "done" }}
-            review="Conferi marcos, aceite, materiais, evidências e pendências da execução."
-          >
-            <div className="if-span">
-              <b>
-                {w.title} · {pct(w.progress)}
-              </b>
-              {w.mode === "temporary" && (
-                <p>O recolhimento continua aberto depois desta etapa.</p>
-              )}
-              {w.sections
-                .filter((a) => a.balance > 0)
-                .map((x) => (
-                  <p key={x.id}>
-                    {x.place} · Saldo de {number(x.balance, 3)} {x.unit}
-                  </p>
-                ))}
-            </div>
-            <Field
-              name="result"
-              label="Resultado e referência do aceite"
-              type="textarea"
-              maxLength={1500}
-            />
-          </Action>
+          {(w.method !== "checklist" || w.progress === 100) && (
+            <Action
+              title="Concluir execução"
+              icon={Check}
+              action="work_state"
+              params={{ ...revision(w), state: "done" }}
+              review="Conferi marcos, aceite, materiais, evidências e pendências da execução."
+            >
+              <div className="if-span">
+                <b>
+                  {w.title} · {pct(w.progress)}
+                </b>
+                {w.mode === "temporary" && (
+                  <p>O recolhimento continua aberto depois desta etapa.</p>
+                )}
+                {w.sections
+                  .filter((a) => a.balance > 0)
+                  .map((x) => (
+                    <p key={x.id}>
+                      {x.place} · Saldo de {number(x.balance, 3)} {x.unit}
+                    </p>
+                  ))}
+              </div>
+              <Field
+                name="result"
+                label="Resultado e referência do aceite"
+                type="textarea"
+                maxLength={1500}
+              />
+            </Action>
+          )}
         </>
       )}
       <Action
@@ -340,77 +343,82 @@ export function Schedule({ work: w }: { work: WorkDetail }) {
           ))}
         </Panel>
       )}
-      {(w.steps.length > 0 || edit) && (
-        <Panel
-          title={weighted ? "Etapas ponderadas" : "Marcos da obra"}
-          icon={Milestone}
-          aside={
-            edit &&
-            !weighted && (
-              <Action
-                title="Novo marco"
-                action="milestone"
-                params={revision(w)}
-              >
-                <Field name="title" label="Marco" wide />
-                <Field name="due" label="Prazo" type="date" />
-                <Field
-                  name="mandatory"
-                  label="Obrigatório para concluir"
-                  type="checkbox"
-                  value
-                  optional
-                />
-              </Action>
-            )
-          }
-        >
-          {w.steps.length > 0 ? (
-            <ol className="if-milestones">
-              {w.steps.map((step) => (
-                <li key={step.id} data-complete={!!step.completed_on}>
-                  <div>
-                    <strong>{step.title}</strong>
-                    <small>
-                      {step.completed_on
-                        ? "Concluído em " + stamp(step.completed_on)
-                        : "Entrega · " + stamp(step.due)}{" "}
-                      {step.mandatory ? " · obrigatório" : ""}
-                    </small>
-                    {weighted && (
-                      <>
-                        <p>Peso · {pct(step.weight)}</p>
-                        <Progress value={step.progress} />
-                      </>
+      {w.method === "checklist" ? (
+        <Checklist work={w} />
+      ) : (
+        (w.steps.length > 0 || edit) && (
+          <Panel
+            title={weighted ? "Etapas ponderadas" : "Marcos da obra"}
+            icon={Milestone}
+            aside={
+              edit &&
+              !weighted && (
+                <Action
+                  title="Novo marco"
+                  action="milestone"
+                  params={revision(w)}
+                >
+                  <Field name="title" label="Marco" wide />
+                  <Field name="due" label="Prazo" type="date" />
+                  <Field
+                    name="mandatory"
+                    label="Obrigatório para concluir"
+                    type="checkbox"
+                    value
+                    optional
+                  />
+                </Action>
+              )
+            }
+          >
+            {w.steps.length > 0 ? (
+              <ol className="if-milestones">
+                {w.steps.map((step) => (
+                  <li key={step.id} data-complete={!!step.completed_on}>
+                    <div>
+                      <strong>{step.title}</strong>
+                      <small>
+                        {step.completed_on
+                          ? "Concluído em " + stamp(step.completed_on)
+                          : "Entrega · " + stamp(step.due)}{" "}
+                        {step.mandatory ? " · obrigatório" : ""}
+                      </small>
+                      <StepEvidence work={w} step={step} />
+                      {weighted && (
+                        <>
+                          <p>Peso · {pct(step.weight)}</p>
+                          <Progress value={step.progress} />
+                        </>
+                      )}
+                    </div>
+                    {weighted ? (
+                      <Measure work={w} step={step} />
+                    ) : (
+                      !step.completed_on &&
+                      edit && (
+                        <Action
+                          title="Concluir marco"
+                          action="milestone"
+                          params={{ ...revision(w), milestone_id: step.id }}
+                          review={"Conferi a conclusão de " + step.title + "."}
+                        >
+                          <Field
+                            label="Data"
+                            type="date"
+                            max={dateKey(new Date(s.serverAt))}
+                            name="date"
+                          />
+                        </Action>
+                      )
                     )}
-                  </div>
-                  {weighted ? (
-                    <Measure work={w} step={step} />
-                  ) : (
-                    !step.completed_on &&
-                    edit && (
-                      <Action
-                        title="Concluir marco"
-                        action="milestone"
-                        params={{ ...revision(w), milestone_id: step.id }}
-                        review={"Conferi a conclusão de " + step.title + "."}
-                      >
-                        <Field
-                          label="Data"
-                          type="date"
-                          max={dateKey(new Date(s.serverAt))}
-                          name="date"
-                        />
-                      </Action>
-                    )
-                  )}
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <small>Sem marcos previstos.</small>
-          )}
-        </Panel>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <small>Sem marcos previstos.</small>
+            )}
+          </Panel>
+        )
       )}
       {w.measurements.length > 0 && (
         <Fold title={"Medições (" + w.measurements.length + ")"} icon={Flag}>
