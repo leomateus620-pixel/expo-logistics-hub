@@ -519,6 +519,13 @@
       "when": 1798246499571,
       "tag": "0073_infra_network_sheets",
       "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1798249234000,
+      "tag": "0074_infra_admin_rights",
+      "breakpoints": true
     }
   ]
 }

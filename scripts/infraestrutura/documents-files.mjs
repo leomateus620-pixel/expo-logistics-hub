@@ -126,7 +126,8 @@ export async function check(db) {
   await safety.cmd("file_commit", safetyCommit, linkKey);
   assert.equal((await byTicket(safety)).total, 1);
   assert.equal((await byTicket(field)).total, 1);
-  assert.equal((await byTicket(a)).total, 2);
+  assert.equal((await byTicket(a)).total, 3);
+  assert.equal((await byTicket(actor(db, 6, c))).total, 2);
   for (const user of [field, room, stock, audit]) {
     await assert.rejects(user.read("file", { id: safetyFile.id }), denied);
     assert.equal((await byId(user, safetyFile.id)).total, 0);

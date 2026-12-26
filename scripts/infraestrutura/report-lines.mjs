@@ -557,11 +557,19 @@ async function checkResources(x, supplier_id, location_id) {
   assert.equal(item.cells[9], 6);
   assert.equal(item.cells[13], 2);
   assert.equal(item.cells[15], 2);
-  await grant(1, "safety", false);
-  await assert.rejects(read(a, "prevention", { offset: 1 }), denied);
-  await grant(1, "cost", false);
-  await assert.rejects(read(a, "finance", { offset: 1 }), denied);
-  assert(!("finance" in (await totals(a))));
+  for (const [task, section] of [
+    ["safety", "prevention"],
+    ["cost", "finance"],
+  ]) {
+    await grant(9, task);
+    await read(viewer, section);
+    await grant(9, task, false);
+    await assert.rejects(read(viewer, section, { offset: 1 }), denied);
+    await grant(1, task, false);
+    await read(a, section, { offset: 1 });
+  }
+  assert(!("finance" in (await totals(viewer))));
+  assert("finance" in (await totals(a)));
   console.log(
     "D04 D03 E04 O07 PASS one missing meter, 10/8/2/2 in loan, scope checks per page and revocation",
   );

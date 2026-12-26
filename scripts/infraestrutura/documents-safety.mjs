@@ -32,13 +32,14 @@ export function pdf(kind = "safety", caption = "Arquivo de teste") {
 }
 export async function check(db) {
   const fixed = await unchanged(db);
-  const { admin: a, c, grant } = await setup(db);
+  const { admin, c, grant } = await setup(db);
+  const a = actor(db, 6, c); // A coordinator without the safety role.
   const review = actor(db, 7, c),
     safety = actor(db, 8, c),
     office = actor(db, 9, c),
     guest = actor(db, null, c);
   for (const [id, role] of [
-    [1, "cost"],
+    [6, "cost"],
     [7, "safety"],
     [8, "safety"],
     [9, "office"],
@@ -82,10 +83,12 @@ export async function check(db) {
   const one = async (q) => (await board(q)).rows[0];
   const line = async () => (await one()).requirements[0];
   assert.deepEqual((await board()).reviewers.map((x) => x.id).sort(), [
+    uuid(1),
     uuid(7),
     uuid(8),
   ]);
   assert.equal((await one()).status, "undefined");
+  await admin.read("safety");
   await assert.rejects(a.read("safety"), { code: "42501" });
   await assert.rejects(office.read("safety"), { code: "42501" });
   const rule = {

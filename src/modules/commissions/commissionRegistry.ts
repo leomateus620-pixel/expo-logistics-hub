@@ -264,7 +264,7 @@ const baseCommissionModules: CommissionModule[] = [
     icon: HardHat,
     accentClass: visualThemes.lime.accentGradient,
     visual: visualThemes.lime,
-    status: 'structuring',
+    status: 'active',
     capability: 'infraestrutura_access',
     sensitive: false,
     adminOnly: false,

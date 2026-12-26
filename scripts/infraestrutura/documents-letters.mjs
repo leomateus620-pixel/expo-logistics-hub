@@ -70,7 +70,11 @@ export async function check(db) {
   assert.equal(pending.template, null);
   assert.equal(pending.attachments[0].id, file.id);
   assert.equal(pending.attachments[0].mime, "application/pdf");
-  await assert.rejects(a.read("letter", { id: first.id }), /restrita/);
+  await a.read("letter", { id: first.id });
+  await assert.rejects(
+    actor(db, 6, c).read("letter", { id: first.id }),
+    /restrita/,
+  );
   await assert.rejects(
     office.cmd("issue_letter", { ...first, confirmed: true }),
     { code: "42501" },

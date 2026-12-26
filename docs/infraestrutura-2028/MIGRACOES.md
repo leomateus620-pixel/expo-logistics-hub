@@ -16,6 +16,10 @@ O ponto de partida consta em [BASE.md](BASE.md). A instalação é incremental e
 | `0068_infra_reports.sql` | Indicadores, TV, fechamento e [referências históricas](IMPORTACAO.md). |
 | `0069_infra_gateway.sql` | Únicas quatro funções expostas. Autorização, validação e repetição segura. |
 | `0070_infra_verify.sql` | Verificação do catálogo em leitura. Uma divergência interrompe a etapa. Nenhum dado de negócio é criado para verificação. |
+| `0071_verify_infra_2028.sql` | Conferência da instalação pelo projeto Lovable. |
+| `0072_infra_field_roster.sql` | Equipes restritas à unidade e nomes externos registrados no turno. |
+| `0073_infra_network_sheets.sql` | Projeções das redes e revisão de montagens independente da fila. |
+| `0074_infra_admin_rights.sql` | Permissões herdadas do cargo de administrador ativo e elegibilidade como revisor na própria organização. |
 
 O instalador precisa conseguir criar e proteger o próprio esquema e ler as dependências do portal. O cliente autenticado recebe somente `infra_context(uuid)`, `infra_read(uuid,text,jsonb)` e `infra_command(uuid,text,uuid,jsonb)`. O canal público usa o papel anônimo em `infra_public(text,text,uuid,jsonb)`. Nenhum deles tem acesso direto às relações ou funções privadas. O portal não deve expor `infra` como esquema de API. Um usuário do Comercial com apenas `map.view` não tem acesso operacional.
 
@@ -96,3 +100,10 @@ O [teste de acesso](../../scripts/infraestrutura/access-review.mjs) foi executad
 | D03 | Um anexo enviado por uma pessoa não pode ser confirmado por outra. A consulta pública não inclui a imagem. A soma de envios simultâneos respeita o limite de seis arquivos por convite. Os testes de [arquivos internos](../../scripts/infraestrutura/documents-files.mjs) verificam a leitura por atribuição e a revogação. | Aprovado |
 
 As verificações acima cobrem as transações e os dados retornados pelos quatro gateways. O ensaio de comunicação usa retorno manual registrado apenas no ambiente isolado. A entrega por um provedor real, o carregamento no aparelho e a aplicação no banco do projeto exigem evidências independentes.
+
+
+### Conferência de acesso por cargo
+
+Execute `node scripts/infraestrutura/acceptance.mjs banco admin-rights` e `node scripts/infraestrutura/acceptance.mjs navegacao admin-browser` no ambiente de [ensaios](ENSAIOS.md). A primeira verificação atualiza uma base em 0073 com uma concessão já cadastrada. A segunda usa conta sem vínculo institucional nem concessão de tarefa. O último bloco de CONFERENCIA.sql deve indicar zero administradores com permissões faltantes e zero contas não administrativas com permissão de concessão.
+
+Se for necessário retirar o acesso herdado, publique uma migração de compensação que restaure apenas as definições de `infra.rights` da 0061 e `infra.reviewer_list` da 0066 com `create or replace`, mantendo as permissões privadas. Confira a lista de revisores antes de uma nova aprovação. Preserve eventos, versões, matrizes, arquivos e registros do journal.

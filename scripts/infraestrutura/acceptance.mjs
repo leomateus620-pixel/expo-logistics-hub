@@ -15,6 +15,7 @@ const plans = {
   banco: [
     "upgrade",
     "access-review",
+    "admin-rights",
     "service",
     "service-review",
     "field-roster",
@@ -64,6 +65,7 @@ const plans = {
     "experience-tv",
   ],
   navegacao: [
+    "admin-browser",
     "experience-scope",
     "experience-reader",
     "experience-navigation",
@@ -123,6 +125,7 @@ const needsPlan =
     [
       "upgrade",
       "map-plan",
+      "admin-browser",
       "map-network-highlights",
       "map-atlas-recovery",
       "network-sheets",
@@ -189,7 +192,7 @@ for (const { tag } of journal.entries.filter(({ tag }) =>
     .update(await readFile(join(root, "drizzle/migrations", tag + ".sql")))
     .digest("hex");
 }
-assert(Object.hasOwn(migrationHashes, "0073_infra_network_sheets"));
+assert(Object.hasOwn(migrationHashes, "0074_infra_admin_rights"));
 const results = [];
 const list = selected.length ? selected : plans[plan];
 const start = new Date().toISOString();

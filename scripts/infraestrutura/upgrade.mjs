@@ -29,8 +29,8 @@ const files = (await readdir(path))
   .sort();
 const numbers = files.map((x) => Number(x.slice(0, 4)));
 assert.deepEqual(
-  numbers.slice(0, 13),
-  [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73],
+  numbers.slice(0, 14),
+  [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74],
 );
 const verify = await readFile(checkpoint, "utf8");
 const denied = { code: "42501" };

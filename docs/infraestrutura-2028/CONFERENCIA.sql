@@ -17,7 +17,8 @@ with esperado(arquivo,instante,assinatura) as (values
   ('0070_infra_verify',1798002372420::bigint,'b99ae0985de898075008c5882fbd6e60b3ce903390eed7038af116f527628160'),
   ('0071_verify_infra_2028',1798046859053,'2e3fd90b9eb641d7e98343001e3928794e07c67665b8bc91682469545bb6e005'),
   ('0072_infra_field_roster',1798246499570,'e94f118d82988748bf63355ce6fb0b4a80e4e0ee118f134cb78f6a57434183f1'),
-  ('0073_infra_network_sheets',1798246499571,'eb7d302d348f6d59af07e1e6901ea2a55c964574213d06c05b1f4c65ae57c5c6')
+  ('0073_infra_network_sheets',1798246499571,'eb7d302d348f6d59af07e1e6901ea2a55c964574213d06c05b1f4c65ae57c5c6'),
+  ('0074_infra_admin_rights',1798249234000,'6609631fb00cf6ef2b1e842175d011bbcbaeca4d65bd71ed0080719e8a66279a')
 ), registro as (
   select e.arquivo, e.instante, count(m.id) as aparicoes,
     count(m.id) filter (where m.hash=e.assinatura and m.created_at=e.instante) as corresponde,
@@ -87,3 +88,16 @@ original as materialized (select p.id,p.entity_id,p.structure_id from scope s jo
 current_points as materialized (select f.id,f.entity_id,f.structure_id,f.anchor,f.position_xz is not null as anchored from scope s cross join lateral infra.food_sites(s.id) f)
 select (select count(*) from original) as source_count, count(*) as received, count(distinct id) as unique_ids,count(distinct structure_id) as structures,count(*) filter(where anchor='marker') as markers,count(*) filter(where anchor='structure') as grouped,count(*) filter(where anchor='unlocated') as unlocated,
   (select count(*) from ((select id,entity_id,structure_id from original except all select id,entity_id,structure_id from current_points) union all (select id,entity_id,structure_id from current_points except all select id,entity_id,structure_id from original)) as diff) as differences from current_points;
+
+-- O administrador ativo deve receber as 14 permissões no seu próprio contexto.
+with effective as (
+  select c.id, m.role::text as role, infra.rights(c.id, m.user_id) as rights
+  from infra.contexts c
+  join public.map_projects p on p.id=c.project_id and p.org_id=c.org_id and not p.is_archived
+  join public.org_members m on m.org_id=c.org_id and m.is_active
+  where c.enabled
+)
+select count(*) filter(where role='admin') as admins,
+  count(*) filter(where role='admin' and not (rights @> array['grant','central','coord','view','field','stock','adjust','technical','safety','cost','office','issue','templates','audit'])) as missing,
+  count(*) filter(where role<>'admin' and 'grant'=any(rights)) as unexpected_grant
+from effective;
