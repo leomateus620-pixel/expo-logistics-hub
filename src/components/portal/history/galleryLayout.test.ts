@@ -69,7 +69,7 @@ describe("compact continuous gallery geometry", () => {
     expect(chronological[0]).toBe("1998");
   });
 
-  it.each([248, 318, 844, 1_130, 1_920])(
+  it.each([248, 318, 390, 844, 1_130, 1_366, 1_440, 1_920])(
     "only repeats the visible strip and matches both sides of the seam at %ipx",
     (width) => {
       const ids = ["1998", "2004", "2008", "2014", "2018", "2026"];

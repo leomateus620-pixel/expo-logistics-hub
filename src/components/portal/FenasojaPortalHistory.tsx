@@ -425,11 +425,7 @@ export function FenasojaPortalHistory({
         </span>
       )}
       <span ref={brandRef} className="fenasoja-history__brand">
-        <FenasojaBrand
-          markSrc={officialSymbol}
-          tone="dark"
-          editionLabel={false}
-        />
+        <FenasojaBrand markSrc={officialSymbol} editionLabel={false} />
       </span>
     </span>
   );
