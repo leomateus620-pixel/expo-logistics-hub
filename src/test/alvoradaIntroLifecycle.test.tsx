@@ -305,15 +305,19 @@ describe('ciclo de vida da introdução Alvorada embutida', () => {
 
   it('libera o WebGL quando a colheita cobre o quadro durante a alvorada', async () => {
     const onFinished = vi.fn();
-    render(<AlvoradaIntro onFinished={onFinished} />);
+    const onOrbitReleased = vi.fn();
+    render(<AlvoradaIntro onFinished={onFinished} onOrbitReleased={onOrbitReleased} />);
     const canvas = currentCanvas();
     act(() => canvas.props.onReady());
     act(() => canvas.props.onProgress(ALVORADA_PHASES['brand-reveal'].start));
     const intro = screen.getByTestId('alvorada-intro');
     expect(screen.getByTestId('mock-alvorada-canvas')).toBeInTheDocument();
+    expect(onOrbitReleased).not.toHaveBeenCalled();
 
     await decodeAndCoverHarvest();
 
+    expect(onOrbitReleased).toHaveBeenCalledTimes(1);
+    expect(onFinished).not.toHaveBeenCalled();
     expect(screen.queryByTestId('mock-alvorada-canvas')).not.toBeInTheDocument();
     expect(runtime.canvasUnmounts).toEqual([canvas.id]);
     expect(intro).toHaveAttribute('data-renderer', 'released');
@@ -322,6 +326,7 @@ describe('ciclo de vida da introdução Alvorada embutida', () => {
 
     advance(ALVORADA_INTRO_BRAND_HOLD_MS);
     expect(onFinished).toHaveBeenCalledTimes(1);
+    expect(onOrbitReleased).toHaveBeenCalledTimes(1);
     expect(runtime.canvasMounts).toHaveLength(1);
   });
 

@@ -55,3 +55,36 @@ Execute em outro terminal. O último comando instrumenta o WebGL em uma passagem
 node scripts/measure-alvorada-orbit.mjs http://127.0.0.1:4180 3
 node scripts/measure-alvorada-orbit.mjs http://127.0.0.1:4180 1 --trace
 ```
+
+## Portal completo com acesso ao Mapa Comercial
+
+Na base `16561768`, o Chrome atribuiu os sete quadros longos da viagem ao carregamento da página e do renderizador do Mapa Comercial. O teste isolado do cartão não executava essa preparação. Agora a preparação automática aguarda a colheita cobrir a Terra e o canvas sair da tela. Passar o ponteiro, focar ou tocar no link ainda antecipa a preparação para quem tem acesso. Ao abrir o mapa, o Portal pode iniciar os módulos e a consulta de inventário em paralelo.
+
+O teste abaixo usa uma sessão local simulada, inventário de referência e Chrome 159. A rede tem 65 ms de latência e download de 1,7 MB/s. O perfil de computador usa 1469 × 775, DPR 2 e CPU limitada em 2×. O de celular usa 390 × 844, toque, DPR 3 e CPU limitada em 4×. Cada perfil inicia um navegador e recarrega a página uma vez, sem capturas durante a medição.
+
+| Perfil | Maior intervalo antes | Maior intervalo depois | Quadros longos antes → depois |
+| --- | ---: | ---: | ---: |
+| Computador, primeira abertura | 69,9 ms | 22,4 ms | 1 → 0 |
+| Computador, recarga | 57,7 ms | 18,9 ms | 2 → 0 |
+| Celular emulado, primeira abertura | 113,4 ms | 17,9 ms | 2 → 0 |
+| Celular emulado, recarga | 84,2 ms | 18,8 ms | 2 → 0 |
+
+Os intervalos usam `performance.now()` entre avanços de `data-elapsed` no canvas. O navegador registra os quadros longos com `long-animation-frame`. O teste mede a execução da animação no navegador. A apresentação de cada quadro na tela física pode variar. Na primeira abertura a Terra apareceu 163 ms mais tarde no computador e 178 ms mais tarde no celular emulado. Na recarga apareceu 130 ms e 51 ms mais cedo, respectivamente.
+
+Em uma verificação separada, sem limitação de rede ou CPU, o clique ou toque cerca de meio segundo depois do início da viagem levou 1,95 s e 1,91 s até o mapa utilizável, contra 1,54 s e 1,47 s na base. Após a abertura, os tempos foram de 1,48 s e 1,44 s, contra 1,54 s e 1,48 s. São amostras locais individuais. Ambas as formas de entrada permitiram usar a busca.
+
+No cabeçalho, a diferença entre os centros visíveis do selo e da palavra FENASOJA passou de 5 px para 0 px no Chrome com largura de 1469 px e DPR 2. Em telas estreitas o ano continua abaixo do nome. A verificação automática compara os centros das caixas após a viagem. As capturas para conferir os pixels foram feitas em execuções separadas.
+
+Para reproduzir, compile o projeto e sirva a prévia local.
+
+```sh
+node_modules/.bin/vite build
+node_modules/.bin/vite preview --config scripts/preview.config.mjs --host 127.0.0.1 --port 4899 --strictPort
+```
+
+Em outro terminal, com Playwright e Chrome instalados, execute os comandos abaixo. Use `--baseline` ao final do segundo comando para medir uma prévia da versão anterior sem exigir o novo alinhamento ou o adiamento da carga.
+
+```sh
+node_modules/.bin/tsx scripts/commercial-map-performance/review-inventory.ts /tmp/portal-inventory.json
+node scripts/measure-alvorada-portal.cjs 4899 /tmp/portal-inventory.json
+```

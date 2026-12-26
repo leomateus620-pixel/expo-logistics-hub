@@ -47,6 +47,8 @@ export interface AlvoradaIntroProps {
   brandHoldMs?: number;
   /** Fired exactly once when the sequence is complete; the host restores the countdown. */
   onFinished: () => void;
+  /** The harvest has covered the globe and the WebGL canvas has unmounted. */
+  onOrbitReleased?: () => void;
   onStageChange?: (stage: AlvoradaIntroStage) => void;
 }
 
@@ -129,6 +131,7 @@ function assetProgressRatio(progress: AlvoradaAssetProgress) {
 export function AlvoradaIntro({
   brandHoldMs = ALVORADA_INTRO_BRAND_HOLD_MS,
   onFinished,
+  onOrbitReleased,
   onStageChange,
 }: AlvoradaIntroProps) {
   const [telemetry] = useState(createAlvoradaIntroTelemetry);
@@ -442,6 +445,10 @@ export function AlvoradaIntro({
   const webglReleased = renderer === 'webgl'
     && harvestCovered
     && (stage === 'alvorada' || stage === 'finished');
+  useEffect(() => {
+    if (webglReleased) onOrbitReleased?.();
+  }, [webglReleased, onOrbitReleased]);
+
   const shouldRenderWebGL = renderer === 'webgl'
     && rendererTier !== 'unavailable'
     && hostReady && frame !== null

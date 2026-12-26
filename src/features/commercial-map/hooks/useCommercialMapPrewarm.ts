@@ -3,7 +3,14 @@ import { QueryClientContext } from '@tanstack/react-query';
 import { browserPrewarmEnvironment, commercialMapPrewarmTasks, createCommercialMapPrewarm } from '../utils/commercialMapPrewarm';
 import { commercialMapQueryKey, FULL_COMMERCIAL_MAP_SCOPE } from '../queries/commercialMapQueryKey';
 
-export interface CommercialMapPrewarmAccess { userId?: string | null; orgId?: string | null; authorized: boolean; paused?: boolean }
+export interface CommercialMapPrewarmAccess {
+  userId?: string | null;
+  orgId?: string | null;
+  authorized: boolean;
+  paused?: boolean;
+  /** Defer speculative work while keeping the entry responsive to user intent. */
+  deferIdle?: boolean;
+}
 
 /** Optional portal enhancement. It never renders a map or substitutes a guard. */
 export function useCommercialMapPrewarm(access: CommercialMapPrewarmAccess) {
@@ -15,8 +22,9 @@ export function useCommercialMapPrewarm(access: CommercialMapPrewarmAccess) {
     if (!queryClient || !authorized || !userId || !orgId) return;
     const allowed = () => latest.current.authorized && latest.current.userId === userId && latest.current.orgId === orgId;
     const environment = browserPrewarmEnvironment();
-    const visible = environment.visible;
+    const { visible, constrained } = environment;
     environment.visible = () => visible() && !latest.current.paused;
+    environment.constrained = () => Boolean(latest.current.deferIdle) || constrained();
     const session = createCommercialMapPrewarm({ authorized: allowed, environment,
       tasks: commercialMapPrewarmTasks(queryClient, userId, orgId) });
     controller.current = session;
@@ -34,8 +42,10 @@ export function useCommercialMapPrewarm(access: CommercialMapPrewarmAccess) {
       }
     };
   }, [queryClient, userId, orgId, authorized]);
-  useEffect(() => { if (!access.paused) controller.current?.schedule(); }, [access.paused]);
+  useEffect(() => {
+    if (!access.paused) controller.current?.schedule();
+  }, [access.paused, access.deferIdle]);
   const onIntent = useCallback(() => { controller.current?.promote(); }, []);
-  const onNavigate = useCallback(() => { controller.current?.handoff(); }, []);
+  const onNavigate = useCallback(() => { controller.current?.handoff({ prepareEntry: true }); }, []);
   return { onIntent, onNavigate };
 }
