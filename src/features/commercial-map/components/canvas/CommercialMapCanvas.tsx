@@ -13,6 +13,7 @@ import { ParkAppearanceContext, type ParkQualityPreference } from '../../state/p
 import { EventCenterForecourt } from './EventCenterForecourt';
 import { VisitorGateGrille, VisitorGateFences } from './VisitorGateGrilles';
 import { isVisitorGrilleGate, visitorGateProfile } from '../../utils/visitorGateArchitecture';
+import { LunarLaunchHud } from '../LunarLaunchHud';
 import { InteriorViewControls } from '../InteriorViewControls';
 import { PavilionConnectedComplex } from './pavilions/PavilionConnectedComplex';
 import { PavilionTreePitEdges } from './pavilions/PavilionTreePitEdges';
@@ -183,6 +184,7 @@ import {
   lunarLaunchAltitudeAt,
   lunarLaunchPhaseAt,
   rangeProgress,
+  lunarLaunchFrameTime,
   sampleLunarLaunchMotion,
   smootherstep,
   type LunarLaunchMotionSample,
@@ -478,6 +480,7 @@ const MAP_BACKGROUND_COLOR = new THREE.Color('#dfe8de');
 const AREA_NUMBER = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const STATUS_MARK_LONG_RATIO = 0.34;
 const STATUS_MARK_SHORT_RATIO = 0.09;
+const GATE_3 = PARK_ACCESS_SPATIAL_PLAN.gates.gate3;
 const DETAILED_PARK_ACCESS_GATE_HIT_AREAS = new Map<string, {
   width: number;
   depth: number;
@@ -487,10 +490,10 @@ const DETAILED_PARK_ACCESS_GATE_HIT_AREAS = new Map<string, {
   Object.values(PARK_ACCESS_SPATIAL_PLAN.gates).map((gate) => [
     gate.officialEntityIdentifier,
     {
-      width: gate.width * 1.08,
-      depth: gate.depth * 1.7,
-      height: 1.35,
-      rotationRadians: Math.PI / 2 - gate.approachHeadingRadians,
+      width: gate.width * (gate === GATE_3 ? 1 : 1.08),
+      depth: gate.depth * (gate === GATE_3 ? 1 : 1.7),
+      height: gate === GATE_3 ? .70 : 1.35,
+      rotationRadians: gate === GATE_3 ? GATE_3.facadeRotationRadians : Math.PI / 2 - gate.approachHeadingRadians,
     },
   ]),
 );
@@ -1118,7 +1121,9 @@ const GenericEntityMesh = memo(function GenericEntityMesh({
   );
   const markerCenter = useMemo(() => isRearGate5
     ? REAR_GATE_5_PRESENTATION.center
-    : geometryCentroid(entity.geometry), [entity.geometry, isRearGate5]);
+    : entity.publicIdentifier === GATE_3.officialEntityIdentifier
+      ? GATE_3.roofCenter
+      : geometryCentroid(entity.geometry), [entity.geometry, entity.publicIdentifier, isRearGate5]);
   const gateRotation = useMemo(() => grilleGate ? 0 : isRearGate5 ? REAR_GATE_5_PRESENTATION.rotation : Math.atan2(
     sceneCenter[0] - markerCenter[0],
     sceneCenter[1] - markerCenter[1],
@@ -2035,7 +2040,7 @@ const EntityLabel = memo(function EntityLabel({
   const dimmed = Boolean(lot && filtersActive && !isMatch && !selected);
   const status = lot ? STATUS_CONFIG[toCommercialPhase(lot.status)] : null;
   const lotPresentation = lot && !parkPreview ? resolveLotTooltipPresentation(lot) : null;
-  const parkStatus = lot?.cession ? lot.cession.marker === 'FENASOJA' ? 'Uso Fenasoja' : 'Cedido'
+  const parkStatus = lot?.cession ? lot.cession.marker === 'FENASOJA' ? 'Uso FENASOJA' : 'Cedido'
     : lot?.status === 'SOLD' ? 'Vendido' : lot?.status === 'AVAILABLE' ? 'Disponível' : 'Indisponível';
   const labelHeight = entityLabelHeight(entity, pavilion5ExteriorLift);
 
@@ -2198,13 +2203,15 @@ function writeLunarExteriorPose(
   altitude: number,
   position: THREE.Vector3,
   target: THREE.Vector3,
+  approach = 1,
 ) {
+  const rise = smootherstep(rangeProgress(altitude, 0, path.rocketHeight));
   position.copy(path.anchor)
-    .addScaledVector(path.outward, path.exteriorDistance)
-    .addScaledVector(path.side, path.exteriorSideOffset);
-  position.y = path.anchor.y + path.rocketHeight * path.exteriorHeightRatio + altitude;
+    .addScaledVector(path.outward, path.exteriorDistance + path.rocketHeight * (rise * 0.72 + (1 - approach) * 0.36))
+    .addScaledVector(path.side, path.exteriorSideOffset - (1 - approach) * path.rocketHeight * 0.16);
+  position.y = path.anchor.y + path.rocketHeight * (path.exteriorHeightRatio - rise * 0.72) + altitude;
   target.copy(path.anchor);
-  target.y = path.anchor.y + path.rocketHeight * path.exteriorTargetHeightRatio + altitude;
+  target.y = path.anchor.y + path.rocketHeight * (path.exteriorTargetHeightRatio - rise * 0.055) + altitude;
 }
 
 function writeLunarChasePose(
@@ -2216,9 +2223,9 @@ function writeLunarChasePose(
   position.copy(path.anchor)
     .addScaledVector(path.outward, path.chaseDistance)
     .addScaledVector(path.side, path.chaseSideOffset);
-  position.y = path.anchor.y + altitude + path.rocketHeight * 0.7;
-  target.lerpVectors(path.anchor, path.mapTarget, 0.72);
-  target.y = Math.max(path.mapTarget.y, path.anchor.y + altitude * 0.075);
+  position.y = path.anchor.y + altitude + path.rocketHeight * 2.45;
+  target.copy(path.anchor);
+  target.y += altitude + path.rocketHeight * 0.36;
 }
 
 function setLunarLookQuaternion(
@@ -4045,31 +4052,20 @@ function CameraRig({
       Math.min(1.6, extent.maxHeight * 0.1),
       extent.centerZ,
     );
-    const clearViewPosition = path.active && path.snapshot
-      ? path.snapshot.position
-      : camera.position;
-    path.outward.copy(clearViewPosition).sub(path.anchor);
-    path.outward.y = 0;
-    if (path.outward.lengthSq() < 0.001) {
-      const fallbackYaw = facing + APOLLO_XIV_LAYOUT.displayYaw;
-      path.outward.set(Math.sin(fallbackYaw), 0, Math.cos(fallbackYaw));
-    } else path.outward.normalize();
+    // Face the clearing. A rear approach would put the lunar tree between the
+    // camera and the lettering, particularly on narrow portrait displays.
+    path.outward.set(0.95, 0, 0.31).normalize();
     path.side.set(-path.outward.z, 0, path.outward.x).normalize();
 
     const mobile = Math.min(size.width, size.height) <= 720;
     const portrait = size.height > size.width * 1.04;
-    path.exteriorDistance = Math.max(
-      mobile ? 8.4 : 11.5,
-      path.rocketHeight * (portrait ? 2.4 : mobile ? 2.55 : 3.2),
-    );
-    path.exteriorSideOffset = mobile
-      ? path.rocketHeight * (portrait ? 1.18 : 1.42)
-      : 0;
-    path.exteriorHeightRatio = mobile ? (portrait ? 1.54 : 1.62) : 1.35;
-    path.exteriorTargetHeightRatio = mobile ? (portrait ? 0.58 : 0.62) : 0.5;
-    path.chaseDistance = path.rocketHeight * (portrait ? 1.04 : mobile ? 1.18 : 1.3);
-    path.chaseSideOffset = path.rocketHeight * (portrait ? 0.38 : mobile ? 0.48 : 0.58);
-    path.exteriorFov = portrait ? 43 : mobile ? 40 : 36;
+    path.exteriorDistance = path.rocketHeight * 2.08;
+    path.exteriorSideOffset = -0.32;
+    path.exteriorHeightRatio = 1.03;
+    path.exteriorTargetHeightRatio = 0.51;
+    path.chaseDistance = path.rocketHeight * -0.32;
+    path.chaseSideOffset = path.rocketHeight * 1.32;
+    path.exteriorFov = portrait ? 44 : 41;
     path.chaseFov = portrait ? 45 : mobile ? 42 : 39;
     path.finalFov = portrait ? 42 : mobile ? 40 : 38;
 
@@ -4715,7 +4711,7 @@ function CameraRig({
     path.sequence = lunarLaunchSequence;
     path.startedAt = lunarLaunchStartedAt
       ?? (typeof performance === 'undefined' ? Date.now() : performance.now());
-    path.lastPhase = 'ignition';
+    path.lastPhase = 'countdown';
     animating.current = false;
     pendingResizeRefit.current = false;
     cancelScheduledResizeRefit();
@@ -4948,7 +4944,7 @@ function CameraRig({
         return;
       }
       try {
-        const elapsed = Math.max(0, (now - path.startedAt) / 1000);
+        const elapsed = Math.max(0, (lunarLaunchFrameTime() - path.startedAt) / 1000);
         const sample = sampleLunarLaunchMotion(
           elapsed,
           extent.diagonal,
@@ -4971,7 +4967,7 @@ function CameraRig({
             0,
             LUNAR_CAMERA_INITIAL_SETTLE_END,
           ));
-          writeLunarExteriorPose(path, 0, path.exteriorPosition, path.exteriorTarget);
+          writeLunarExteriorPose(path, 0, path.exteriorPosition, path.exteriorTarget, 0);
           scratch.position.lerpVectors(snapshot.position, path.exteriorPosition, progress);
           scratch.target.lerpVectors(snapshot.target, path.exteriorTarget, progress);
           setLunarLookQuaternion(
@@ -4989,7 +4985,8 @@ function CameraRig({
           nextFov = THREE.MathUtils.lerp(snapshot.fov, path.exteriorFov, progress);
           nextZoom = THREE.MathUtils.lerp(snapshot.zoom, 1, progress);
         } else if (elapsed < LUNAR_LAUNCH_TIMELINE.cameraTransitionStart) {
-          writeLunarExteriorPose(path, sample.altitude, scratch.position, scratch.target);
+          const approach = smootherstep(rangeProgress(elapsed, LUNAR_CAMERA_INITIAL_SETTLE_END, LUNAR_LAUNCH_TIMELINE.liftoffStart));
+          writeLunarExteriorPose(path, sample.altitude, scratch.position, scratch.target, approach);
           setLunarLookQuaternion(
             scratch.quaternion,
             scratch.matrix,
@@ -5005,27 +5002,22 @@ function CameraRig({
           ));
           writeLunarExteriorPose(path, sample.altitude, scratch.fromPosition, scratch.fromTarget);
           writeLunarChasePose(path, sample.altitude, scratch.position, scratch.target);
-          setLunarLookQuaternion(
-            scratch.fromQuaternion,
-            scratch.matrix,
-            scratch.fromPosition,
-            scratch.fromTarget,
-            scratch.up,
+          // Preserve the orbit radius. Linear interpolation alone cuts across
+          // the arc and pushes the nose behind the countdown on the turn.
+          const radius = THREE.MathUtils.lerp(
+            scratch.fromPosition.distanceTo(scratch.fromTarget),
+            scratch.position.distanceTo(scratch.target),
+            progress,
           );
+          scratch.position.lerpVectors(scratch.fromPosition, scratch.position, progress);
+          scratch.target.lerpVectors(scratch.fromTarget, scratch.target, progress);
+          scratch.position.sub(scratch.target).setLength(radius).add(scratch.target);
           setLunarLookQuaternion(
-            scratch.toQuaternion,
+            scratch.quaternion,
             scratch.matrix,
             scratch.position,
             scratch.target,
             scratch.up,
-          );
-          const lookProgress = progress * progress;
-          scratch.position.lerpVectors(scratch.fromPosition, scratch.position, progress);
-          scratch.target.lerpVectors(scratch.fromTarget, scratch.target, lookProgress);
-          scratch.quaternion.slerpQuaternions(
-            scratch.fromQuaternion,
-            scratch.toQuaternion,
-            lookProgress,
           );
           nextFov = THREE.MathUtils.lerp(path.exteriorFov, path.chaseFov, progress);
         } else if (elapsed < LUNAR_LAUNCH_TIMELINE.completionStart) {
@@ -5666,13 +5658,13 @@ export const CommercialParkScene = memo(function Scene({
     for (const [id, points] of gastronomyStructures) {
       const structure = byId.get(id);
       for (const { entity } of points) {
-        const position = resolveGastronomyMarkerAnchor(entity, structure);
+        const position = resolveGastronomyMarkerAnchor(entity, structure, pavilion5ExteriorLift);
         if (position) positioned.set(entity.id, isGastronomyRoofPoint(entity)
           ? { ...entity, metadata: { ...entity.metadata, gastronomyMarkerPosition: position } } : entity);
       }
     }
     return positioned;
-  }, [entities, gastronomyStructures]);
+  }, [entities, gastronomyStructures, pavilion5ExteriorLift]);
   // Consulta pública: o entorno é apenas contexto cartográfico. A verificação
   // acontece aqui, no único ponto por onde passam clique, toque e hover.
   const canInspectEntity = useCallback(
@@ -5923,8 +5915,8 @@ export const CommercialParkScene = memo(function Scene({
     .map((entity) => ({ entity, lot: lotByEntity.get(entity.id) }))
     .filter((entry): entry is LotEntry => Boolean(entry.lot) && !packageByAnchor.has(entry.entity.id)),
   [exteriorRenderedEntities, lotByEntity, packageByAnchor]);
-  const publicCompanyLayerActive = Boolean(publicPolicy && publicCompanyGroups?.length && !interiorEntity && !hydrologicalModeActive);
-  const publicLotNumbersActive = Boolean(publicPolicy && publicLotNumberInventory && !interiorEntity && !hydrologicalModeActive);
+  const publicCompanyLayerActive = Boolean(publicPolicy && publicCompanyGroups?.length && !interiorEntity && !hydrologicalModeActive && !lunarCinematicActive);
+  const publicLotNumbersActive = Boolean(publicPolicy && publicLotNumberInventory && !interiorEntity && !hydrologicalModeActive && !lunarCinematicActive);
   const publicLabelLayout = useMemo(() => publicLotNumbersActive ? new PublicMapLabelLayout() : undefined, [publicLotNumbersActive]);
   const publicLabelsActive = publicCompanyLayerActive || publicLotNumbersActive;
   const publicDisplayedLotEntities = useMemo(() => publicLabelsActive && publicPolicy && interactiveEntityIds
@@ -5993,13 +5985,13 @@ export const CommercialParkScene = memo(function Scene({
         else if (isVisible(entity)) anchors.push({ id: entity.id, position, point: true });
       }
       if (needsStructureMarker) {
-        const position = resolveGastronomyMarkerAnchor(structure);
+        const position = resolveGastronomyMarkerAnchor(structure, undefined, pavilion5ExteriorLift);
         if (position) anchors.push({ id: structure.id, position, selectable: selectableStructure });
       }
     }
     return anchors;
   }, [canInspectEntity, circulationEntities, entityFiltersActive, gastronomyStructures, layerOpacity,
-    layerVisibility, packageByAnchor, positionedGastronomyEntities, presentedMatchingEntityIds, salesModeActive, structuralEntities]);
+    layerVisibility, packageByAnchor, pavilion5ExteriorLift, positionedGastronomyEntities, presentedMatchingEntityIds, salesModeActive, structuralEntities]);
   const cameraFramingEntities = useMemo(() => [
     ...exteriorRenderedEntities,
     ...[...positionedGastronomyEntities.values()].filter(entity => layerVisibility[entity.layerId] !== false),
@@ -6055,9 +6047,9 @@ export const CommercialParkScene = memo(function Scene({
     });
   }, [allowPavilionMarkers, canInspectEntity, entities, entityFiltersActive, layerOpacity, layerVisibility, lots,
     pavilion5ExteriorLift, presentedMatchingEntityIds, structuralEntities]);
-  const pavilionComplexEntities = useMemo(() => publicPolicy?.mode === 'public-external'
-    ? structuralEntities.filter(entity => publicPolicy.activeScope.has(entity.id))
-    : structuralEntities, [publicPolicy, structuralEntities]);
+  // These seams and returns have no raycast. Their owners must already be in
+  // the authorized scene. The enclosing PublicContextGroup keeps them passive.
+  const pavilionComplexEntities = structuralEntities;
   const brigadaWing = useMemo(() => {
     const wing = pavilionComplexEntities.find(entity => entity.publicIdentifier === 'B19');
     return wing ? createBrigadaMilitaryWingLayout(wing,
@@ -6161,7 +6153,7 @@ export const CommercialParkScene = memo(function Scene({
       ] : []),
     ];
   }, [publicPolicy, rearParkingAvailable, entities, circulationEntities]);
-  const selectedLunarTreeEntity = selectedEntity
+  const selectedLunarTreeEntity = lunarCinematicActive ? lunarTreeEntity : selectedEntity
     && resolveStrategicLandmarkKind(selectedEntity) === 'lunar-tree'
     ? selectedEntity
     : null;
@@ -7136,6 +7128,7 @@ export const CommercialMapCanvas = memo(function CommercialMapCanvas(props: Comm
       </ParkAppearanceContext.Provider>
       </CommercialMapPresentation>
     </Canvas>
+    <LunarLaunchHud active={active && presentationVisible} />
     <InteriorViewControls entities={props.parkInterior?.entities ?? entities} active={active && presentationVisible} />
     </>
   );

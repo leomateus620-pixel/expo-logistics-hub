@@ -8,22 +8,37 @@ import {
 } from 'react';
 import { type ThreeEvent, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import { usePublicScenePolicy } from './PublicScenePolicyContext';
 import { useCommercialMapStore } from '../../state/useCommercialMapStore';
 import { isMapSelectionClick } from '../../utils/interaction';
 import { disposeInstancedMesh } from '../../utils/instancedMeshDisposal';
 import {
   LUNAR_LAUNCH_GESTURE,
   LUNAR_LAUNCH_HIT_TARGET,
+  LUNAR_LAUNCH_TIMELINE,
   isDeliberateLunarSecondTap,
   lunarLaunchAltitudeAt,
+  lunarLaunchFrameTime,
   lunarLaunchThrustAt,
   resolveLunarLaunchQuality,
+  rangeProgress,
+  smootherstep,
   sampleLunarLaunchMotion,
   type LunarLaunchMotionSample,
   type LunarTapSample,
 } from '../../utils/lunarLaunch';
 
 const NO_RAYCAST = () => undefined;
+
+// Three raycasts even invisible ancestors. A hidden exterior (e.g. when a
+// pavilion is open) or a rocket in orbit must never intercept a lot click.
+function raycastVisibleRocket(this: THREE.Mesh, ray: THREE.Raycaster, hits: THREE.Intersection[]) {
+  if (!this.visible) return;
+  for (let node = this.parent; node; node = node.parent) {
+    if (!node.visible) return;
+  }
+  THREE.Mesh.prototype.raycast.call(this, ray, hits);
+}
 
 function useDisposableInstancedMeshRef() {
   const mesh = useRef<THREE.InstancedMesh | null>(null);
@@ -67,7 +82,7 @@ const PARTICLE_VERTEX_SHADER = `
   void main() {
     vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
     gl_Position = projectionMatrix * mvPosition;
-    gl_PointSize = clamp(aSize * uPixelRatio * (150.0 / max(1.0, -mvPosition.z)), 1.0, 54.0);
+    gl_PointSize = clamp(aSize * uPixelRatio * (180.0 / max(1.0, -mvPosition.z)), 1.0, 168.0);
     vAlpha = aAlpha;
     vColor = aColor;
     vSeed = aSeed;
@@ -75,7 +90,28 @@ const PARTICLE_VERTEX_SHADER = `
   }
 `;
 
+const TURBULENCE = `
+  float hash21(vec2 value) {
+    value = fract(value * vec2(123.34, 456.21));
+    value += dot(value, value + 45.32);
+    return fract(value.x * value.y);
+  }
+
+  float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+      mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0)), f.x),
+      f.y
+    );
+  }
+`;
+
 const PARTICLE_FRAGMENT_SHADER = `
+  ${TURBULENCE}
+  uniform bool uVapor;
   varying float vAlpha;
   varying float vSeed;
   varying vec3 vColor;
@@ -84,12 +120,19 @@ const PARTICLE_FRAGMENT_SHADER = `
   void main() {
     vec2 centered = gl_PointCoord * 2.0 - 1.0;
     float radius = length(centered);
-    float contour = sin(atan(centered.y, centered.x) * 5.0 + vSeed * 17.0) * 0.035;
-    float softDisc = 1.0 - smoothstep(0.34, 1.0 + contour, radius);
-    float centerGlow = exp(-radius * radius * 5.5);
-    float alpha = vAlpha * max(softDisc, centerGlow * 0.62);
+    float shade = exp(-radius * radius * 5.5);
+    float alpha = vAlpha;
+    vec3 color = vColor * (0.85 + shade * 0.7);
+    if (uVapor) {
+      vec2 p = centered * 2.8 + vSeed * 83.1;
+      float cloud = 0.62 * noise(p) + 0.27 * noise(p * 2.7) + 0.11 * noise(p * 6.5);
+      alpha *= 1.0 - smoothstep(0.12, 0.97, radius + (cloud - 0.5) * 0.65);
+      color = vColor * (0.52 + cloud * 0.88 - centered.y * 0.25);
+    } else {
+      alpha *= 1.0 - smoothstep(0.14, 1.0, radius);
+    }
     if (alpha < 0.004) discard;
-    gl_FragColor = vec4(vColor * (0.82 + centerGlow * 0.7), alpha);
+    gl_FragColor = vec4(color, alpha);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
     #include <fog_fragment>
@@ -110,35 +153,25 @@ const PLUME_FRAGMENT_SHADER = `
   uniform float uTime;
   varying vec2 vUv;
 
-  float hash21(vec2 value) {
-    value = fract(value * vec2(123.34, 456.21));
-    value += dot(value, value + 45.32);
-    return fract(value.x * value.y);
-  }
-
+  ${TURBULENCE}
   void main() {
     float axial = 1.0 - vUv.y;
-    float lateral = abs(vUv.x - 0.5) * 2.0;
-    float lowNoise = sin(axial * 18.0 - uTime * 15.0 + vUv.x * 8.0) * 0.08;
-    float highNoise = sin(axial * 43.0 - uTime * 27.0 - vUv.x * 13.0) * 0.035;
-    float grain = (hash21(floor(vUv * vec2(32.0, 72.0)) + uTime * 0.7) - 0.5) * 0.08;
-    float taper = mix(0.26, 1.0, smoothstep(0.0, 0.72, axial));
-    float boundary = taper + lowNoise + highNoise + grain;
-    float body = 1.0 - smoothstep(boundary * 0.54, boundary, lateral);
-    float breakup = smoothstep(0.08, 0.68, hash21(vUv * vec2(8.0, 19.0) + uTime * 0.18));
-    float dissolve = mix(1.0, breakup, smoothstep(0.48, 1.0, axial));
-    float turbulentBands = 0.7 + 0.3 * sin(axial * 31.0 - uTime * 24.0 + lateral * 9.0);
-    body *= mix(1.0, turbulentBands, smoothstep(0.18, 0.94, axial));
-    float topCore = exp(-lateral * lateral * 8.0) * (1.0 - smoothstep(0.0, 0.7, axial));
-    float alpha = (body * dissolve * 0.29 + topCore * 0.56) * uIntensity;
+    float x = vUv.x * 2.0 - 1.0;
+    // Advect coherent eddies along the engine axis instead of flashing noise.
+    vec2 p = vec2(x * 4.0, axial * 8.0 - uTime * 10.0);
+    float eddies = 0.6 * noise(p) + 0.29 * noise(p * 2.2) + 0.11 * noise(p * 5.6);
+    float cells = sin(axial * 43.0 - uTime * 4.0) * exp(-axial * 3.1);
+    float lateral = abs(x + (eddies - 0.5) * axial * 0.68);
+    float boundary = 0.31 + 0.63 * axial + 0.045 * cells;
+    float edge = lateral / boundary;
+    float jet = 1.0 - smoothstep(0.15, 1.0, edge);
+    float tail = 1.0 - smoothstep(0.38, 1.0, axial + (eddies - 0.4) * 0.57);
+    float core = (1.0 - smoothstep(0.08, 0.78, edge + cells * 0.17))
+                 * (1.0 - smoothstep(0.1, 0.72, axial + (eddies - 0.5) * 0.34));
+    float alpha = uIntensity * tail * (jet * 0.65 + core * 0.32);
     if (alpha < 0.008) discard;
-
-    vec3 outer = vec3(1.0, 0.16, 0.015);
-    vec3 transition = vec3(1.0, 0.56, 0.04);
-    vec3 core = vec3(1.75, 1.5, 0.72);
-    vec3 color = mix(outer, transition, 1.0 - smoothstep(0.18, 0.92, lateral));
-    color = mix(color, core, topCore);
-    color *= 0.74 + uIntensity * 0.58;
+    vec3 color = mix(vec3(1.0, 0.035, 0.006), vec3(1.5, 0.33, 0.018), jet * tail);
+    color = mix(color, vec3(1.9, 1.65, 0.86), core);
     gl_FragColor = vec4(color, alpha);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -233,7 +266,7 @@ function createParticleMaterial(blending: THREE.Blending) {
     transparent: true,
     uniforms: THREE.UniformsUtils.merge([
       THREE.UniformsLib.fog,
-      { uPixelRatio: { value: 1 } },
+      { uPixelRatio: { value: 1 }, uVapor: { value: blending === THREE.NormalBlending } },
     ]),
     vertexShader: PARTICLE_VERTEX_SHADER,
   });
@@ -245,6 +278,7 @@ function createPlumeMaterial() {
     depthTest: true,
     depthWrite: false,
     fragmentShader: PLUME_FRAGMENT_SHADER,
+    forceSinglePass: true,
     side: THREE.DoubleSide,
     transparent: true,
     uniforms: {
@@ -310,8 +344,8 @@ function updateHotParticles(
   sceneDiagonal: number,
   rocketHeight: number,
 ) {
-  const emissionStart = 0.3;
-  const emissionEnd = 6.92;
+  const emissionStart = LUNAR_LAUNCH_TIMELINE.ignitionStart + 0.3;
+  const emissionEnd = LUNAR_LAUNCH_TIMELINE.ignitionStart + 6.92;
   const currentThrust = lunarLaunchThrustAt(elapsed);
   setParticle(
     pool,
@@ -320,7 +354,7 @@ function updateHotParticles(
     lunarLaunchAltitudeAt(elapsed, sceneDiagonal, rocketHeight) + 0.045,
     Math.cos(elapsed * 21.3) * currentThrust * 0.006,
     currentThrust * 0.96,
-    0.22 + currentThrust * 0.16,
+    0.4 + currentThrust * 0.72,
   );
   for (let index = 1; index < pool.alphas.length; index += 1) {
     const seedA = seededValue(index, 11);
@@ -365,8 +399,8 @@ function updateSparks(
   sceneDiagonal: number,
   rocketHeight: number,
 ) {
-  const emissionStart = 0.72;
-  const emissionEnd = 3.82;
+  const emissionStart = LUNAR_LAUNCH_TIMELINE.ignitionStart + 0.72;
+  const emissionEnd = LUNAR_LAUNCH_TIMELINE.ignitionStart + 3.82;
   for (let index = 0; index < pool.alphas.length; index += 1) {
     const seedA = seededValue(index, 31);
     const seedB = seededValue(index, 47);
@@ -401,8 +435,8 @@ function updateSparks(
 }
 
 function updateDust(pool: ParticlePool, elapsed: number) {
-  const emissionStart = 0.42;
-  const emissionEnd = 2.08;
+  const emissionStart = LUNAR_LAUNCH_TIMELINE.ignitionStart + 0.42;
+  const emissionEnd = LUNAR_LAUNCH_TIMELINE.ignitionStart + 2.08;
   for (let index = 0; index < pool.alphas.length; index += 1) {
     const seedA = seededValue(index, 59);
     const seedB = seededValue(index, 71);
@@ -422,8 +456,8 @@ function updateDust(pool: ParticlePool, elapsed: number) {
       Math.cos(angle) * speed * age,
       0.11 + Math.sin(Math.PI * life) * (0.12 + seedA * 0.22),
       Math.sin(angle) * speed * age,
-      Math.sin(Math.PI * life) * (0.14 + seedB * 0.2),
-      (0.38 + seedA * 0.4) * (1 + life * 1.9),
+      Math.sin(Math.PI * life) * (0.28 + seedB * 0.38),
+      (1.2 + seedA * 1.4) * (1 + life * 2.1),
     );
   }
   commitPool(pool);
@@ -435,8 +469,8 @@ function updateSmoke(
   sceneDiagonal: number,
   rocketHeight: number,
 ) {
-  const emissionStart = 0.84;
-  const emissionEnd = 5.35;
+  const emissionStart = LUNAR_LAUNCH_TIMELINE.ignitionStart + 0.84;
+  const emissionEnd = LUNAR_LAUNCH_TIMELINE.ignitionStart + 5.35;
   for (let index = 0; index < pool.alphas.length; index += 1) {
     const seedA = seededValue(index, 83);
     const seedB = seededValue(index, 97);
@@ -463,8 +497,8 @@ function updateSmoke(
       Math.cos(angle) * drift * age + Math.sin(elapsed * 0.8 + index) * 0.035,
       Math.max(0.12, altitude + 0.055 - (0.36 + seedB * 0.42) * age + age * age * 0.13),
       Math.sin(angle) * drift * age,
-      Math.sin(Math.PI * life) * (0.055 + seedA * 0.09),
-      (0.24 + seedB * 0.3) * (1 + life * 2.2),
+      Math.sin(Math.PI * life) * (0.19 + seedA * 0.22),
+      (0.95 + seedB * 1.3) * (1 + life * 2.9),
     );
   }
   commitPool(pool);
@@ -476,6 +510,7 @@ export function LunarRocketLaunchRig({
   sceneDiagonal,
   onSelect,
 }: LunarRocketLaunchRigProps) {
+  const publicPolicy = usePublicScenePolicy();
   const gl = useThree((state) => state.gl);
   const size = useThree((state) => state.size);
   const invalidate = useThree((state) => state.invalidate);
@@ -490,7 +525,6 @@ export function LunarRocketLaunchRig({
   const worldEffects = useRef<THREE.Group>(null);
   const [plume, setPlume] = useDisposableInstancedMeshRef();
   const plumeScale = useRef<THREE.Group>(null);
-  const engineCore = useRef<THREE.Mesh>(null);
   const groundGlow = useRef<THREE.Mesh>(null);
   const engineLight = useRef<THREE.PointLight>(null);
   const lastTap = useRef<LunarTapSample | null>(null);
@@ -537,16 +571,6 @@ export function LunarRocketLaunchRig({
     return geometry;
   }, []);
   const plumeMaterial = useMemo(createPlumeMaterial, []);
-  const engineCoreGeometry = useMemo(() => new THREE.SphereGeometry(0.1, 12, 8), []);
-  const engineCoreMaterial = useMemo(() => new THREE.MeshBasicMaterial({
-    blending: THREE.AdditiveBlending,
-    color: '#fff3ad',
-    depthTest: true,
-    depthWrite: false,
-    opacity: 0,
-    toneMapped: false,
-    transparent: true,
-  }), []);
   const glowGeometry = useMemo(() => new THREE.CircleGeometry(1, 32), []);
   const glowMaterial = useMemo(createGroundGlowMaterial, []);
   const hotPool = useMemo(
@@ -558,11 +582,11 @@ export function LunarRocketLaunchRig({
     [quality.sparks],
   );
   const dustPool = useMemo(
-    () => createParticlePool(quality.dust, ['#b79d79', '#9e8568', '#c3ad8c']),
+    () => createParticlePool(quality.dust, ['#e1ccad', '#c5b49e', '#f5e5c9']),
     [quality.dust],
   );
   const smokePool = useMemo(
-    () => createParticlePool(quality.smoke, ['#b7b3a9', '#9e9c96', '#c1b9ab']),
+    () => createParticlePool(quality.smoke, ['#f4eee6', '#bcbdbb', '#dad9d6']),
     [quality.smoke],
   );
   const hotMaterial = useMemo(() => createParticleMaterial(THREE.AdditiveBlending), []);
@@ -597,15 +621,11 @@ export function LunarRocketLaunchRig({
     hitMaterial.dispose();
     plumeGeometry.dispose();
     plumeMaterial.dispose();
-    engineCoreGeometry.dispose();
-    engineCoreMaterial.dispose();
     glowGeometry.dispose();
     glowMaterial.dispose();
     [hotMaterial, sparkMaterial, dustMaterial, smokeMaterial].forEach((material) => material.dispose());
   }, [
     dustMaterial,
-    engineCoreGeometry,
-    engineCoreMaterial,
     glowGeometry,
     glowMaterial,
     hitMaterial,
@@ -655,9 +675,8 @@ export function LunarRocketLaunchRig({
   useFrame(() => {
     const active = launchPhase !== 'idle' && launchStartedAt !== null;
     const cleanup = launchPhase === 'cleanup';
-    const now = typeof performance === 'undefined' ? Date.now() : performance.now();
     const elapsed = active && launchStartedAt !== null
-      ? Math.max(0, (now - launchStartedAt) / 1000)
+      ? Math.max(0, (lunarLaunchFrameTime() - launchStartedAt) / 1000)
       : 0;
 
     if (!active) {
@@ -667,9 +686,7 @@ export function LunarRocketLaunchRig({
         if (launchRoot.current) launchRoot.current.visible = !hideResetRocket;
         if (worldEffects.current) worldEffects.current.visible = false;
         if (plume.current) plume.current.visible = false;
-        if (engineCore.current) engineCore.current.visible = false;
         if (engineLight.current) engineLight.current.intensity = 0;
-        engineCoreMaterial.opacity = 0;
         glowMaterial.uniforms.uOpacity.value = 0;
         [hotPool, sparkPool, dustPool, smokePool].forEach(clearPool);
         lastShadowRefresh.current = 0;
@@ -680,6 +697,8 @@ export function LunarRocketLaunchRig({
       return;
     }
 
+    // No particle buffer writes or shadow refreshes during the countdown.
+    if (elapsed < LUNAR_LAUNCH_TIMELINE.ignitionStart) return;
     activeLastFrame.current = true;
     if (cleanup !== cleanupLastFrame.current) {
       gl.shadowMap.needsUpdate = true;
@@ -703,34 +722,26 @@ export function LunarRocketLaunchRig({
       );
       launchRoot.current.rotation.set(
         Math.sin(elapsed * 23.0) * vibration * 0.004,
-        0,
+        -1.74 * smootherstep(rangeProgress(elapsed, LUNAR_LAUNCH_TIMELINE.liftoffStart + 1.4, LUNAR_LAUNCH_TIMELINE.cinematicAscentStart + 0.8)),
         Math.cos(elapsed * 19.0) * vibration * 0.0045,
       );
     }
     if (worldEffects.current) worldEffects.current.visible = !skipRequested;
     if (plume.current) plume.current.visible = !cleanup && motion.thrust > 0.008;
-    if (engineCore.current) {
-      engineCore.current.visible = !cleanup && motion.thrust > 0.008;
-      engineCore.current.scale.set(
-        0.72 + motion.thrust * 0.62,
-        0.65 + motion.thrust * 1.5,
-        0.72 + motion.thrust * 0.62,
-      );
-    }
-    engineCoreMaterial.opacity = cleanup ? 0 : motion.thrust * 0.92;
     if (plumeScale.current) {
-      const width = 0.28 + motion.thrust * 0.18 + flameNoise * 0.08;
-      const length = 0.25 + motion.thrust * (1.18 + flameNoise * 2.2);
+      const width = 0.36 + motion.thrust * 0.52 + flameNoise * 0.22;
+      const length = 0.32 + motion.thrust * (2.45 + flameNoise * 2.8);
       plumeScale.current.scale.set(width, Math.max(0.08, length), width);
       plumeScale.current.position.set(
         Math.sin(elapsed * 16.1) * motion.thrust * 0.018,
-        0.22,
+        0.14,
         Math.cos(elapsed * 13.3) * motion.thrust * 0.014,
       );
     }
     plumeMaterial.uniforms.uIntensity.value = cleanup ? 0 : motion.thrust;
     plumeMaterial.uniforms.uTime.value = elapsed;
     if (engineLight.current) {
+      engineLight.current.position.y = motion.altitude + 0.16;
       engineLight.current.intensity = cleanup ? 0 : motion.thrust * (2.4 + motion.groundLight * 2.8);
       engineLight.current.distance = 3.6 + motion.groundLight * 3.2;
     }
@@ -751,7 +762,7 @@ export function LunarRocketLaunchRig({
     updateDust(dustPool, elapsed);
     updateSmoke(smokePool, elapsed, sceneDiagonal, rocketHeight);
 
-    if (!skipRequested && elapsed < 2.8) {
+    if (!skipRequested && elapsed - LUNAR_LAUNCH_TIMELINE.ignitionStart < 2.8) {
       const interval = quality.shadowRefreshDuringIgnition ? 0.1 : quality.tier === 'mobile' ? 0.24 : Infinity;
       if (elapsed - lastShadowRefresh.current >= interval) {
         gl.shadowMap.needsUpdate = true;
@@ -801,12 +812,12 @@ export function LunarRocketLaunchRig({
       event.nativeEvent.preventDefault();
       event.stopPropagation();
       lastTap.current = null;
-      onSelect();
+      if (!publicPolicy) onSelect();
       requestLaunch();
       return;
     }
     lastTap.current = current;
-    onSelect();
+    if (!publicPolicy) onSelect();
   };
 
   const handleClick = (event: ThreeEvent<MouseEvent>) => {
@@ -820,12 +831,12 @@ export function LunarRocketLaunchRig({
       && clickedAt - previousClickAt <= LUNAR_LAUNCH_GESTURE.desktopDoubleClickMaxMs) {
       event.nativeEvent.preventDefault();
       firstDesktopClickAt.current = null;
-      onSelect();
+      if (!publicPolicy) onSelect();
       requestLaunch();
       return;
     }
     firstDesktopClickAt.current = clickedAt;
-    onSelect();
+    if (!publicPolicy) onSelect();
   };
 
   const handleDoubleClick = (event: ThreeEvent<MouseEvent>) => {
@@ -836,6 +847,17 @@ export function LunarRocketLaunchRig({
 
   return (
     <>
+      {/* Keep the light in the scene through cleanup. Hiding the light with
+          the model changes every illuminated material's shader variant. */}
+      <pointLight
+        ref={engineLight}
+        name="iluminacao-motor-apollo-xiv"
+        color="#ff9a43"
+        decay={2}
+        distance={5}
+        intensity={0}
+        position={[0, 0.08, 0]}
+      />
       <group ref={launchRoot} name="apollo-xiv-launch-assembly" dispose={null}>
         {children}
         <group ref={plumeScale} name="pluma-turbulenta-apollo-xiv">
@@ -849,28 +871,12 @@ export function LunarRocketLaunchRig({
             dispose={null}
           />
         </group>
-        <mesh
-          ref={engineCore}
-          name="nucleo-emissivo-motor-apollo-xiv"
-          geometry={engineCoreGeometry}
-          material={engineCoreMaterial}
-          position={[0, 0.17, 0]}
-          raycast={NO_RAYCAST}
-          renderOrder={7}
-          visible={false}
-          dispose={null}
-        />
-        <pointLight
-          ref={engineLight}
-          name="iluminacao-motor-apollo-xiv"
-          color="#ff9a43"
-          decay={2}
-          distance={5}
-          intensity={0}
-          position={[0, 0.08, 0]}
-        />
+        {/* The full public park enables only the non-commercial launch target.
+            The memorial geometry and all scoped area links stay passive. */}
         <mesh
           name={LUNAR_LAUNCH_HIT_TARGET.objectName}
+          userData={{ publicActive: publicPolicy?.mode === 'public-park' }}
+          raycast={raycastVisibleRocket}
           geometry={hitGeometry}
           material={hitMaterial}
           position={[

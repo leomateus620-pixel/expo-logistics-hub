@@ -187,6 +187,19 @@ export function retainPavilionFinish(material: THREE.MeshStandardMaterial, layer
   };
 }
 
+// Relative instance colours recover the original linear albedos exactly,
+// including when the active filters tone the building towards the backdrop.
+export function pavilionFrameTints(palette: PavilionArchitecturePalette, toneDown: number) {
+  const weight = THREE.MathUtils.clamp(toneDown, 0, .9) * .82;
+  const tint = (color: string) => new THREE.Color(color).lerp(BACKGROUND, weight);
+  const frame = tint(palette.trim);
+  const ratio = (color: string) => {
+    const finish = tint(color);
+    return finish.setRGB(finish.r / frame.r, finish.g / frame.g, finish.b / frame.b);
+  };
+  return { metal: ratio(palette.metal), accent: ratio(palette.accent) };
+}
+
 /** Commercial state lives on the existing outline/emissive; it does not recolour brick or graphite. */
 export function applyPavilionMaterialPresentation(
   materials: Partial<Record<PavilionArchitectureMaterialKey, THREE.MeshStandardMaterial>>,
@@ -212,7 +225,10 @@ export function usePavilionArchitectureMaterials<T extends CommercialPavilionMat
     brick: new THREE.MeshStandardMaterial({ color: palette.brick, roughness: 0.95 }),
     cladding: new THREE.MeshStandardMaterial({ color: palette.cladding, roughness: 0.7, metalness: id === 'B4' ? 0.06 : 0.18 }),
   } : null, [id, palette]);
-  const result = useMemo(() => extras ? { ...fallback, ...extras } : fallback, [extras, fallback]);
+  const frameTints = useMemo(() => palette ? pavilionFrameTints(palette, state.toneDown) : undefined,
+    [palette, state.toneDown]);
+  const result = useMemo(() => extras ? { ...fallback, ...extras, frameTints } : fallback,
+    [extras, fallback, frameTints]);
 
   useLayoutEffect(() => {
     if (!extras) return;
@@ -224,8 +240,8 @@ export function usePavilionArchitectureMaterials<T extends CommercialPavilionMat
       [extras.brick, textures.brick, true], [extras.cladding, id === 'B4' ? textures.siding : textures.zinc, true],
     ];
     const releases = targets.map(([item, texture, colour]) => {
-      // P5's gable runs across Z. Other roofs use Z for the transverse axis.
-      installPavilionMetricUV(item, item === fallback.roof, item === fallback.roof && id === 'B8');
+      // Sheets run downhill from the ridge. B3, B8 and B10 have the ridge along X.
+      installPavilionMetricUV(item, item === fallback.roof, item === fallback.roof && (id === 'B3' || id === 'B8' || id === 'B10'));
       return retainPavilionFinish(item, {
         ...(colour ? { map: texture } : {}), bumpMap: texture, bumpScale: item === extras.brick ? .0012 : .0007,
       });

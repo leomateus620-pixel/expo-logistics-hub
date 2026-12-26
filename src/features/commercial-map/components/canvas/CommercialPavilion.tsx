@@ -1,4 +1,4 @@
-import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {
@@ -6,6 +6,7 @@ import {
   resolveCommercialPavilionDefinition,
   type CommercialPavilionLayout,
 } from '../../utils/commercialPavilions';
+import { disposeInstancedMesh } from '../../utils/instancedMeshDisposal';
 import { readPavilionPlan } from '../../utils/loadPavilionPlan';
 import exteriorOpenings from '../../data/pavilionExteriorOpenings.json';
 import type { CommercialPavilionOfficialAccessPlan } from '../../utils/commercialPavilions';
@@ -41,6 +42,7 @@ export interface CommercialPavilionMaterials {
   metal: THREE.MeshStandardMaterial;
   brick?: THREE.MeshStandardMaterial;
   cladding?: THREE.MeshStandardMaterial;
+  frameTints?: { metal: THREE.Color; accent: THREE.Color };
 }
 
 function PavilionInstances({
@@ -54,7 +56,11 @@ function PavilionInstances({
   castShadow?: boolean;
   receiveShadow?: boolean;
 }) {
-  const mesh = useRef<THREE.InstancedMesh>(null);
+  const mesh = useRef<THREE.InstancedMesh | null>(null);
+  const setMesh = useCallback((next: THREE.InstancedMesh | null) => {
+    if (mesh.current && mesh.current !== next) disposeInstancedMesh(mesh.current);
+    mesh.current = next;
+  }, []);
 
   useLayoutEffect(() => {
     if (!mesh.current) return;
@@ -74,7 +80,7 @@ function PavilionInstances({
   if (!items.length) return null;
   return (
     <instancedMesh
-      ref={mesh}
+      ref={setMesh}
       args={[UNIT_BOX, material, items.length]}
       castShadow={castShadow}
       receiveShadow={receiveShadow}
@@ -100,7 +106,12 @@ function createIdentityTexture(pavilionNumber: number, activity: string, photogr
     context.font = '900 104px Arial, sans-serif';
     context.fillText(String(pavilionNumber).padStart(2, '0'), 18, 70);
     context.fillStyle = '#eceee6';
-    if (pavilionNumber === 5) {
+    if (pavilionNumber === 7) {
+      context.font = '700 24px Arial, sans-serif';
+      context.fillText('PAVILHÃO DAS', 158, 35);
+      context.font = '800 34px Arial, sans-serif';
+      context.fillText('AGROINDÚSTRIAS', 158, 84, 339);
+    } else if (pavilionNumber === 5) {
       context.font = '800 43px Arial, sans-serif';
       context.fillText(activity.toLocaleUpperCase('pt-BR'), 152, 59, 340);
       context.font = '600 23px Arial, sans-serif';
@@ -202,7 +213,6 @@ function GableRoofAcrossX({
   ridgeY,
   thickness,
   materials,
-  ridgeVent = false,
 }: {
   centerX: number;
   width: number;
@@ -211,7 +221,6 @@ function GableRoofAcrossX({
   ridgeY: number;
   thickness: number;
   materials: CommercialPavilionMaterials;
-  ridgeVent?: boolean;
 }) {
   const rise = Math.max(0.12, ridgeY - eaveY);
   const halfSpan = width / 2;
@@ -236,185 +245,30 @@ function GableRoofAcrossX({
       <mesh position={[centerX, ridgeY + thickness * 0.45, 0]} material={materials.metal} raycast={NO_RAYCAST} castShadow>
         <boxGeometry args={[0.12, thickness * 1.15, depth + 0.03]} />
       </mesh>
-      {ridgeVent && (
-        <group position={[centerX, ridgeY + 0.13, 0]} raycast={NO_RAYCAST}>
-          <mesh material={materials.dark} castShadow>
-            <boxGeometry args={[Math.min(width * 0.2, 0.62), 0.18, depth * 0.72]} />
-          </mesh>
-          <mesh position={[0, 0.12, 0]} material={materials.roof} castShadow>
-            <boxGeometry args={[Math.min(width * 0.28, 0.78), 0.07, depth * 0.78]} />
-          </mesh>
-        </group>
-      )}
     </>
   );
 }
 
-function GableRoofAcrossZ({
-  width,
-  depth,
-  eaveY,
-  ridgeY,
-  thickness,
-  materials,
-}: {
-  width: number;
-  depth: number;
-  eaveY: number;
-  ridgeY: number;
-  thickness: number;
-  materials: CommercialPavilionMaterials;
-}) {
-  const rise = Math.max(0.12, ridgeY - eaveY);
-  const halfSpan = depth / 2;
-  const slopeLength = Math.hypot(halfSpan, rise);
-  const angle = Math.atan2(rise, halfSpan);
-  const plates = useMemo<InstanceTransform[]>(() => [
-    {
-      position: [0, eaveY + rise / 2, -depth / 4],
-      scale: [width, thickness, slopeLength + 0.06],
-      rotation: [-angle, 0, 0],
-    },
-    {
-      position: [0, eaveY + rise / 2, depth / 4],
-      scale: [width, thickness, slopeLength + 0.06],
-      rotation: [angle, 0, 0],
-    },
-  ], [angle, depth, eaveY, rise, slopeLength, thickness, width]);
-
-  return (
-    <>
-      <PavilionInstances material={materials.roof} items={plates} castShadow receiveShadow />
-      <mesh position={[0, ridgeY + thickness * 0.45, 0]} material={materials.metal} raycast={NO_RAYCAST} castShadow>
-        <boxGeometry args={[width + 0.03, thickness * 1.15, 0.12]} />
-      </mesh>
-    </>
-  );
-}
-
-function PavilionRoof({
-  layout,
-  materials,
-  showDetail,
-}: {
+// B2 is the only remaining plan-only shell. All photographic profiles,
+// including B10, use the same physical slopes across quality levels.
+function PavilionRoof({ layout, materials }: {
   layout: CommercialPavilionLayout;
   materials: CommercialPavilionMaterials;
-  showDetail: boolean;
 }) {
   const { roof } = layout.exterior;
-
-  if (layout.publicIdentifier === 'B1') {
-    return (
-      <>
-        <GableRoofAcrossZ {...roof} materials={materials} />
-        {showDetail && (
-          <mesh position={[0, roof.eaveY + roof.rise * 0.58, 0]} material={materials.glass} raycast={NO_RAYCAST}>
-            <boxGeometry args={[roof.width * 0.42, 0.025, roof.depth * 0.13]} />
-          </mesh>
-        )}
-      </>
-    );
-  }
-
-  if (layout.publicIdentifier === 'B2' || layout.publicIdentifier === 'B6') {
-    const sectionCount = layout.publicIdentifier === 'B2' ? 2 : 3;
-    const sectionWidth = roof.width / sectionCount;
-    return (
-      <>
-        {Array.from({ length: sectionCount }, (_, index) => {
-          const centerX = -roof.width / 2 + sectionWidth * (index + 0.5);
-          return (
-            <group key={centerX}>
-              <GableRoofAcrossX
-                centerX={centerX}
-                width={sectionWidth * 0.96}
-                depth={roof.depth}
-                eaveY={roof.eaveY}
-                ridgeY={roof.ridgeY - (layout.publicIdentifier === 'B2' ? index * 0.035 : 0)}
-                thickness={roof.thickness}
-                materials={materials}
-              />
-            </group>
-          );
-        })}
-      </>
-    );
-  }
-
-  if (layout.publicIdentifier === 'B3') {
-    const sectionCount = 4;
-    const sectionWidth = roof.width / sectionCount;
-    const slopeLength = Math.hypot(sectionWidth, roof.rise);
-    const angle = Math.atan2(roof.rise, sectionWidth);
-    return (
-      <>
-        {Array.from({ length: sectionCount }, (_, index) => {
-          const centerX = -roof.width / 2 + sectionWidth * (index + 0.5);
-          const highEdgeX = centerX + sectionWidth / 2 - 0.035;
-          return (
-            <group key={centerX}>
-              <mesh
-                position={[centerX, roof.eaveY + roof.rise / 2, 0]}
-                rotation={[0, 0, -angle]}
-                material={materials.roof}
-                raycast={NO_RAYCAST}
-                castShadow
-                receiveShadow
-              >
-                <boxGeometry args={[slopeLength + 0.05, roof.thickness, roof.depth]} />
-              </mesh>
-              <mesh
-                position={[highEdgeX, roof.eaveY + roof.rise * 0.54, 0]}
-                material={showDetail ? materials.glass : materials.metal}
-                raycast={NO_RAYCAST}
-              >
-                <boxGeometry args={[0.055, roof.rise * 0.82, roof.depth * 0.94]} />
-              </mesh>
-            </group>
-          );
-        })}
-      </>
-    );
-  }
-
-  if (layout.publicIdentifier === 'B5') {
-    const rise = roof.ridgeY - roof.eaveY;
-    const slopeLength = Math.hypot(roof.width, rise);
-    const angle = Math.atan2(rise, roof.width);
-    return (
-      <>
-        <mesh
-          position={[0, roof.eaveY + rise / 2, 0]}
-          rotation={[0, 0, -angle]}
-          material={materials.roof}
-          raycast={NO_RAYCAST}
-          castShadow
-          receiveShadow
-        >
-          <boxGeometry args={[slopeLength + 0.08, roof.thickness, roof.depth]} />
-        </mesh>
-        <mesh position={[roof.width * 0.44, roof.ridgeY - 0.08, 0]} material={materials.glass} raycast={NO_RAYCAST}>
-          <boxGeometry args={[0.08, 0.28, roof.depth * 0.78]} />
-        </mesh>
-        <mesh position={[roof.width * 0.48, roof.ridgeY + 0.03, 0]} material={materials.metal} raycast={NO_RAYCAST} castShadow>
-          <boxGeometry args={[0.08, 0.1, roof.depth]} />
-        </mesh>
-      </>
-    );
-  }
-
-  return (
+  const sectionWidth = roof.width / roof.sectionCount;
+  return <>{Array.from({ length: roof.sectionCount }, (_, index) => (
     <GableRoofAcrossX
-      centerX={0}
-      width={roof.width}
+      key={index}
+      centerX={-roof.width / 2 + sectionWidth * (index + 0.5)}
+      width={sectionWidth * 0.96}
       depth={roof.depth}
       eaveY={roof.eaveY}
-      ridgeY={roof.ridgeY}
+      ridgeY={roof.ridgeY - index * 0.035}
       thickness={roof.thickness}
       materials={materials}
-      ridgeVent={layout.publicIdentifier === 'B4'}
     />
-  );
+  ))}</>;
 }
 
 function wallSegmentsAroundEntrances(
@@ -700,7 +554,7 @@ function PavilionDetail({
 }) {
   const { shell } = layout.exterior;
   const louvers = useMemo<InstanceTransform[]>(() => {
-    const count = layout.publicIdentifier === 'B4' ? 7 : layout.publicIdentifier === 'B3' ? 8 : 5;
+    const count = 5;
     return Array.from({ length: count }, (_, index) => ({
       position: [
         -shell.width * 0.34 + (shell.width * 0.68 * index) / Math.max(1, count - 1),
@@ -709,7 +563,7 @@ function PavilionDetail({
       ] as Vector3Tuple,
       scale: [Math.max(0.12, shell.width * 0.045), 0.04, 0.035] as Vector3Tuple,
     }));
-  }, [layout.publicIdentifier, shell]);
+  }, [shell]);
   return <PavilionInstances material={materials.dark} items={louvers} />;
 }
 
@@ -797,7 +651,7 @@ export const CommercialPavilion = memo(function CommercialPavilion({
           cutaway={showFocusDetail}
         />}
       {architecture && <PhotoReferencedPavilion layout={layout} materials={materials} showDetail={showDetail} cutaway={showFocusDetail} foundationDepth={exteriorLift} />}
-      {!architecture && !showFocusDetail && <PavilionRoof layout={layout} materials={materials} showDetail={showDetail} />}
+      {!architecture && !showFocusDetail && <PavilionRoof layout={layout} materials={materials} />}
       {!architecture && showDetail && !showFocusDetail && <PavilionDetail layout={layout} materials={materials} />}
       {showFocusDetail && modulePlan && (
         <CommercialPavilionModuleLayer

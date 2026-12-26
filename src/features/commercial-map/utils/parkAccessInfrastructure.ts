@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 import { ACCESS_JUNCTION_CIRCLE_SEGMENTS, accessPavementGeometry, unionAccessPavement } from './accessJunctionGeometry';
 import { ACCESS_JUNCTION } from '../data/accessJunctionReconstruction';
+import { gate3Paint, quadraAWalkEdges, quadraAWalkGeometry, tintAccessSurfaces, tuparendiPaint } from './parkAccessFinishes';
 import { mergeBufferGeometries } from 'three-stdlib';
 import {
   PARK_ACCESS_ROAD_CURB_WIDTH_METERS,
+  QUADRA_A_WALK,
   parkAccessMetersToLocal,
 } from '../data/parkAccessSpatialPlan';
 import {
@@ -131,7 +133,7 @@ export const PARK_ACCESS_INFRASTRUCTURE_PROFILE = {
   markingElevation: 0.082,
   parkingMarkingWidth: 0.032,
   curbWidth: parkAccessMetersToLocal(PARK_ACCESS_ROAD_CURB_WIDTH_METERS),
-  curbRise: 0.043,
+  curbRise: ACCESS_JUNCTION.curbRise,
   dashLength: 0.44,
   dashGap: 0.3,
   minimumSegmentLength: 0.012,
@@ -372,8 +374,21 @@ function createSupportAwareRibbonGeometry(
   const positions: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];
-  stations.slice(0, -1).forEach((station, index) => {
-    const next = stations[index + 1];
+  // Preserve every support sample during the slope solve. Straight runs only
+  // need end vertices if both edges, UV distance and skirt follow one plane.
+  const meshStations = stations.filter((station, index) => {
+    if (index === 0 || index === stations.length - 1) return true;
+    const a = stations[index - 1], b = stations[index + 1];
+    const t = (station.distance - a.distance) / (b.distance - a.distance);
+    const bends = (start: number, value: number, end: number) =>
+      Math.abs(value - THREE.MathUtils.lerp(start, end, t)) > EPSILON;
+    return bends(a.elevation, station.elevation, b.elevation)
+      || bends(skirtBase(a), skirtBase(station), skirtBase(b))
+      || bends(a.left[0], station.left[0], b.left[0]) || bends(a.left[1], station.left[1], b.left[1])
+      || bends(a.right[0], station.right[0], b.right[0]) || bends(a.right[1], station.right[1], b.right[1]);
+  });
+  meshStations.slice(0, -1).forEach((station, index) => {
+    const next = meshStations[index + 1];
     const leftBottom = skirtBase(station);
     const nextLeftBottom = skirtBase(next);
     appendRibbonQuad(positions, uvs, indices, [
@@ -506,6 +521,39 @@ function createCurbSegmentGeometry(
   return omitCurbUndersides(geometry);
 }
 
+/** Swept curb without hidden end caps or overlapping top faces at corners.
+ * Bounded mitres keep acute splitter tips inside the painted shoulder. */
+function perimeterCurb(points: readonly ParkAccessPoint[], base: number,
+  width: number = PARK_ACCESS_INFRASTRUCTURE_PROFILE.curbWidth) {
+  const ring = openPolygon(points);
+  if (ring.length < 3) return null;
+  const normals = ring.map(([x,z],i) => {
+    const [a,b] = ring[(i+1)%ring.length];
+    const length = Math.hypot(a-x,b-z) || 1;
+    return [(z-b)/length,(a-x)/length];
+  });
+  const top = base + PARK_ACCESS_INFRASTRUCTURE_PROFILE.curbRise;
+  const sections = ring.map(([x,z],i) => {
+    const a = normals[(i+ring.length-1)%ring.length], b = normals[i];
+    const factor = width / (2 * Math.max(.5, 1 + a[0]*b[0] + a[1]*b[1]));
+    const u = factor*(a[0]+b[0]), v = factor*(a[1]+b[1]);
+    return [[x+u,base,z+v], [x+u,top,z+v], [x-u,top,z-v], [x-u,base,z-v]] as const;
+  });
+  const positions:number[] = [], uvs:number[] = [], indices:number[] = [];
+  sections.forEach((a,i) => {
+    const b = sections[(i+1)%sections.length];
+    for (let j=0;j<3;j++) {
+      appendRibbonQuad(positions, uvs, indices, [a[j], b[j], b[j+1], a[j+1]], [[0,0],[1,0],[1,1],[0,1]]);
+    }
+  });
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions,3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs,2));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 function mergeAndDispose(geometries: Array<THREE.BufferGeometry | null>) {
   const valid = geometries.filter((geometry): geometry is THREE.BufferGeometry => Boolean(geometry));
   if (!valid.length) return null;
@@ -537,25 +585,47 @@ function pointAlong(
   ];
 }
 
-function markingGeometries(marking: ParkAccessMarkingVisual) {
+/** Lay the five straight strokes over the six registered stations. Piece
+ * boundaries pass through both sides of a bend, retaining the dash phase.
+ * Both graphics modes use this same pavement, including Ultra. */
+function markingGeometries(marking: ParkAccessMarkingVisual, avenue?: readonly ParkAccessPoint[],
+  axis?: ParkAccessMarkingVisual) {
   const elevation = marking.elevation ?? PARK_ACCESS_INFRASTRUCTURE_PROFILE.markingElevation;
   const style = marking.style.toLocaleLowerCase('en-US');
   const length = Math.hypot(
     marking.to[0] - marking.from[0],
     marking.to[1] - marking.from[1],
   );
+  function strip(from: ParkAccessPoint, to: ParkAccessPoint) {
+    if (!avenue || !axis || !marking.id.startsWith('benvenuto-')) {
+      return [createHorizontalStripGeometry(from, to, marking.width, elevation)];
+    }
+    const offset = from[1] - axis.from[1]
+      - (from[0]-axis.from[0]) * (axis.to[1]-axis.from[1]) / (axis.to[0]-axis.from[0]);
+    // Inset the outer white lines 18 cm, clear of the gutter.
+    const lateral = offset - (Math.abs(offset) > .9 ? Math.sign(offset)*.027 : 0);
+    const parts = [];
+    for (let i = 1; i < avenue.length; i++) {
+      const a = avenue[i-1], b = avenue[i];
+      const start = Math.max(a[0], from[0]), end = Math.min(b[0], to[0]);
+      if (end <= start) continue;
+      const fit = (x: number): ParkAccessPoint =>
+        [x, a[1] + (x-a[0])*(b[1]-a[1])/(b[0]-a[0]) + lateral];
+      parts.push(createHorizontalStripGeometry(fit(start), fit(end), marking.width,
+        ACCESS_JUNCTION.elevation + .0012));
+    }
+    return parts;
+  }
   if (style.includes('double') && length > EPSILON) {
     const normalX = (-(marking.to[1] - marking.from[1]) / length) * marking.width * 1.15;
     const normalZ = ((marking.to[0] - marking.from[0]) / length) * marking.width * 1.15;
-    return [-1, 1].map((direction) => createHorizontalStripGeometry(
+    return [-1, 1].flatMap((direction) => strip(
       [marking.from[0] + normalX * direction, marking.from[1] + normalZ * direction],
       [marking.to[0] + normalX * direction, marking.to[1] + normalZ * direction],
-      marking.width,
-      elevation,
     ));
   }
   if (!style.includes('dash')) {
-    return [createHorizontalStripGeometry(marking.from, marking.to, marking.width, elevation)];
+    return strip(marking.from, marking.to);
   }
   const result: Array<THREE.BufferGeometry | null> = [];
   const dashLength = Math.max(
@@ -568,11 +638,9 @@ function markingGeometries(marking: ParkAccessMarkingVisual) {
   );
   for (let cursor = 0; cursor < length - EPSILON; cursor += dashLength + gap) {
     const end = Math.min(length, cursor + dashLength);
-    result.push(createHorizontalStripGeometry(
+    result.push(...strip(
       pointAlong(marking.from, marking.to, cursor, length),
       pointAlong(marking.from, marking.to, end, length),
-      marking.width,
-      elevation,
     ));
   }
   return result;
@@ -691,23 +759,18 @@ export function buildParkAccessRenderModel(
     else asphaltParts.push(geometry);
   });
 
-  const sidewalkParts = input.sidewalkSurfaces.map((surface) => createHorizontalPolygonGeometry(
+  const sidewalkParts = input.sidewalkSurfaces.map((surface) => surface.id === QUADRA_A_WALK.id
+    ? quadraAWalkGeometry() : createHorizontalPolygonGeometry(
     surface.polygon,
     surface.elevation ?? PARK_ACCESS_INFRASTRUCTURE_PROFILE.sidewalkElevation,
     surface.holes,
   ));
   const curbParts: Array<THREE.BufferGeometry | null> = [];
   input.sidewalkSurfaces.forEach((surface) => {
+    if (surface.id === QUADRA_A_WALK.id) curbParts.push(quadraAWalkEdges(reducedGraphics));
     if (surface.omitPerimeterCurbs) return;
-    const polygon = openPolygon(surface.polygon);
-    polygon.forEach((from, index) => {
-      const to = polygon[(index + 1) % polygon.length];
-      curbParts.push(createCurbSegmentGeometry(
-        from,
-        to,
-        surface.elevation ?? PARK_ACCESS_INFRASTRUCTURE_PROFILE.sidewalkElevation,
-      ));
-    });
+    curbParts.push(perimeterCurb(surface.polygon,
+      surface.elevation ?? PARK_ACCESS_INFRASTRUCTURE_PROFILE.sidewalkElevation));
   });
   input.curbSegments?.forEach((segment) => {
     curbParts.push(createCurbSegmentGeometry(
@@ -719,9 +782,16 @@ export function buildParkAccessRenderModel(
 
   const whiteMarkingParts: Array<THREE.BufferGeometry | null> = [];
   const yellowMarkingParts: Array<THREE.BufferGeometry | null> = [];
-  input.markingSegments.forEach((marking) => {
+  const hasJunction = input.roundabouts.some(r =>
+    Math.hypot(r.center[0] - ACCESS_JUNCTION.center[0], r.center[1] - ACCESS_JUNCTION.center[1]) < .001);
+  const markings = [...input.markingSegments];
+  if (hasJunction) markings.push(...tuparendiPaint());
+  if (junctionSurfaces.some(surface => surface.id === 'gate-3-arrival')) markings.push(...gate3Paint());
+  const avenue = junctionSurfaces.find(s => s.id === 'benvenuto-four-lane-axis')?.centerline;
+  const axis = markings.find(m => m.id === 'benvenuto-centerline');
+  markings.forEach((marking) => {
     const target = marking.color === 'yellow' ? yellowMarkingParts : whiteMarkingParts;
-    target.push(...markingGeometries(marking));
+    target.push(...markingGeometries(marking, avenue, axis));
   });
   // Adjacent angled bays share part of a divider: triangulate the union once,
   // without coplanar duplicate strips or a draw call per marking.
@@ -753,19 +823,14 @@ export function buildParkAccessRenderModel(
       islandRadius,
       circleSegments,
       roundabout.center,
-      roundaboutElevation + PARK_ACCESS_INFRASTRUCTURE_PROFILE.curbRise + 0.005,
+      roundaboutElevation + PARK_ACCESS_INFRASTRUCTURE_PROFILE.curbRise + ACCESS_JUNCTION.sodThickness,
     ));
     roundabout.splitterIslands?.forEach((polygon) => {
       landscapeParts.push(createHorizontalPolygonGeometry(
         polygon,
-        roundaboutElevation + PARK_ACCESS_INFRASTRUCTURE_PROFILE.curbRise + 0.005,
+        roundaboutElevation + PARK_ACCESS_INFRASTRUCTURE_PROFILE.curbRise + ACCESS_JUNCTION.sodThickness,
       ));
-      const open = openPolygon(polygon);
-      open.forEach((from, index) => roundaboutCurbParts.push(createCurbSegmentGeometry(
-        from,
-        open[(index + 1) % open.length],
-        roundaboutElevation,
-      )));
+      roundaboutCurbParts.push(perimeterCurb(polygon, roundaboutElevation, .034));
     });
     roundaboutCurbParts.push(raisedRingGeometry(
       islandRadius,
@@ -790,18 +855,20 @@ export function buildParkAccessRenderModel(
     landscape: mergeAndDispose(landscapeParts),
     roundaboutCurb: null,
   };
+  tintAccessSurfaces(geometries.landscape, true);
+  tintAccessSurfaces(geometries.curbs, false);
   const architecture = buildParkAccessArchitectureModel(
     input.gates,
     input.costeiros,
-    { reducedGraphics },
+    { reducedGraphics, junctionGround: hasJunction
+      ? ACCESS_JUNCTION.elevation + PARK_ACCESS_INFRASTRUCTURE_PROFILE.curbRise + ACCESS_JUNCTION.sodThickness : undefined },
   );
   const surfaceTriangleCount = Object.values(geometries)
     .reduce((total, geometry) => total + triangleCount(geometry), triangleCount(architecture.gables));
   const instancedTriangleCount = (
     architecture.diagnostics.opaqueInstanceCount
-    + architecture.diagnostics.glassInstanceCount
     + architecture.diagnostics.metalInstanceCount
-  ) * 12;
+  ) * 12 + architecture.diagnostics.glassInstanceCount * 4;
   const estimatedPrimaryDrawCalls = countGeometryDrawCalls(geometries)
     + architecture.diagnostics.estimatedDrawCalls;
   const estimatedShadowDrawCalls = [
@@ -817,7 +884,7 @@ export function buildParkAccessRenderModel(
       sidewalkSurfaceCount: input.sidewalkSurfaces.length,
       curbSegmentCount: input.curbSegments?.length ?? 0,
       parkingBayCount: input.parkingBays.length,
-      markingSegmentCount: input.markingSegments.length,
+      markingSegmentCount: markings.length,
       roundaboutCount: input.roundabouts.length,
       surfaceTriangleCount,
       instancedTriangleCount,

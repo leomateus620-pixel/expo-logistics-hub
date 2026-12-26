@@ -20,17 +20,14 @@ import { useAuth } from '@/hooks/useAuth';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   AlertTriangle,
-  ArrowLeft,
   BadgeCheck,
   Box,
   DatabaseZap,
   MapPinPlus,
   MousePointer2,
   RefreshCw,
-  Rocket,
   Ruler,
   Send,
-  SkipForward,
   Sparkles,
 } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
@@ -97,7 +94,6 @@ import {
   type CommercialMapAreaScope,
 } from './utils/areaScope';
 import { canUseTechnicalValidationOverlay } from './utils/technicalValidation';
-import { lunarLaunchPhaseLabel } from './utils/lunarLaunch';
 import { recordCommercialMapProfiler } from './utils/profilerDiagnostics';
 import { getCommercialMapBootSnapshot, markCommercialMapStage, subscribeCommercialMapBoot } from './utils/performanceDiagnostics';
 import { canHandleCommercialDashboardEscape, canHandleCommercialMapEscape, getCommercialDashboardFocusableElements } from './utils/contextualNavigation';
@@ -307,8 +303,6 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
   const lunarLaunchReturning = useCommercialMapStore((state) => state.lunarLaunchReturning);
   const lunarLaunchReturnAvailable = useCommercialMapStore((state) => state.lunarLaunchReturnAvailable);
   const lunarLaunchPreviousPanel = useCommercialMapStore((state) => state.lunarLaunchPreviousPanel);
-  const requestLunarLaunchSkip = useCommercialMapStore((state) => state.requestLunarLaunchSkip);
-  const requestLunarLaunchReturn = useCommercialMapStore((state) => state.requestLunarLaunchReturn);
   const lastInteriorEntityId = useRef<string | null>(null);
   const [publishReason, setPublishReason] = useState('Publicação após revisão cartográfica e comercial');
   const [internalDashboardOpen, setDashboardOpen] = useState(false);
@@ -686,11 +680,7 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
         )?.click();
       }
       if (canHandleCommercialMapEscape(event)) {
-        if (lunarLaunchActive) {
-          event.preventDefault();
-          event.stopPropagation();
-          requestLunarLaunchSkip();
-        } else if (interiorEntityId) exitInterior();
+        if (interiorEntityId) exitInterior();
         else if (parkingInspectionOpen) closeParkingInspection();
         else setActivePanel(null);
       }
@@ -707,9 +697,7 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
     exitInterior,
     interiorEntityId,
     parkingInspectionOpen,
-    lunarLaunchActive,
     lunarCinematicUiActive,
-    requestLunarLaunchSkip,
     setActivePanel,
     suspended,
     workspaceMode,
@@ -1091,50 +1079,6 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
               <VisitOverlay headquartersInterior={interiorKind === 'fenasoja-headquarters'} />
               {soyHarvestAvailable && <SoyHarvestOverlay />}
               <MapSourceCredit />
-              <div
-                className="commercial-map-lunar-launch-hud"
-                data-phase={lunarLaunchPhase}
-                aria-label={`Lançamento do Foguete Lunar: ${lunarLaunchPhaseLabel(lunarLaunchPhase)}`}
-                hidden={!lunarLaunchActive}
-              >
-                  <div className="commercial-map-lunar-launch-status" role="status" aria-live="polite">
-                    <span className="commercial-map-lunar-launch-mark" aria-hidden="true"><Rocket /></span>
-                    <span>
-                      <small>Foguete Lunar · experiência histórica</small>
-                      <strong>{lunarLaunchPhaseLabel(lunarLaunchPhase)}</strong>
-                    </span>
-                  </div>
-                  <div className="commercial-map-lunar-launch-progress" aria-hidden="true">
-                    <i />
-                  </div>
-                  <button
-                    type="button"
-                    className="commercial-map-lunar-launch-skip"
-                    onClick={requestLunarLaunchSkip}
-                    aria-label="Pular animação e restaurar a vista anterior"
-                    data-lunar-launch-skip
-                  >
-                    <SkipForward aria-hidden="true" />
-                    <span>Pular animação</span>
-                    <kbd>Esc</kbd>
-                  </button>
-              </div>
-              {lunarLaunchReturning && (
-                <div className="commercial-map-lunar-return-status" role="status" aria-live="polite">
-                  Restaurando a vista anterior…
-                </div>
-              )}
-              {lunarLaunchReturnAvailable && !lunarCinematicUiActive && !visitEnabled && !christmasPlaying && (
-                <button
-                  type="button"
-                  className="commercial-map-lunar-return"
-                  onClick={requestLunarLaunchReturn}
-                  data-lunar-launch-return
-                >
-                  <ArrowLeft aria-hidden="true" />
-                  Voltar à vista anterior
-                </button>
-              )}
               {(soyHarvestActive || christmasPlaying || lunarCinematicUiActive) && (
                 <span className="sr-only" role="status">Relógio de luz indisponível durante a apresentação.</span>
               )}
@@ -1238,7 +1182,7 @@ function MapWorkspace({ scope = FULL_COMMERCIAL_MAP_SCOPE, previewData, previewW
             <MapFeatureBoundary id="list"><MapListView explorer={mapFilter} permissions={permissions}
               sceneAvailable={webglAvailable} canRetry3D={canRetryWebGL}
               onRequest3D={() => { if (webglAvailable || retryWebGL()) setWorkspaceMode('3d'); }}
-              contextTitle={interiorEntity?.name ?? getCommercialMapSegment(activeSegmentId)?.name ?? 'Parque Fenasoja'} /></MapFeatureBoundary>
+              contextTitle={interiorEntity?.name ?? getCommercialMapSegment(activeSegmentId)?.name ?? 'Parque FENASOJA'} /></MapFeatureBoundary>
           </div>
         )}
 

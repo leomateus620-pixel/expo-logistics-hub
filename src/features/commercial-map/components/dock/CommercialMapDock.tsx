@@ -140,7 +140,7 @@ export function CommercialMapDock({ entities, lots, activeSegmentId, onSegmentSe
     data-sheet-state={sheet} data-commercial-map-camera-obstruction hidden={Boolean(obscuredByDetails)} aria-label="Controles e resumo do mapa comercial"
     onPointerDown={(event) => event.stopPropagation()} onWheel={(event) => event.stopPropagation()}>
     <div className="commercial-map-dock__head">
-      {returnButton || <span className="commercial-map-dock__brand"><Layers3 aria-hidden="true" /><span>{compact && sheet === 'collapsed' ? activeSegment?.name ?? 'Segmentos e legenda' : 'Parque Fenasoja'}</span></span>}
+      {returnButton || <span className="commercial-map-dock__brand"><Layers3 aria-hidden="true" /><span>{compact && sheet === 'collapsed' ? activeSegment?.name ?? 'Segmentos e legenda' : 'Parque FENASOJA'}</span></span>}
       {compact && sheet !== 'collapsed' && <button type="button" className="commercial-map-dock__toggle" aria-label="Recolher painel do mapa" onClick={() => setSheet('collapsed')}><ChevronDown aria-hidden="true" /></button>}
       <button ref={toggleRef} type="button" className="commercial-map-dock__toggle" data-commercial-map-dock-toggle onClick={toggle}
         aria-label={compact ? sheet === 'expanded' ? 'Resumir painel do mapa' : 'Expandir painel do mapa' : expanded ? 'Recolher painel do mapa' : 'Expandir painel do mapa'}

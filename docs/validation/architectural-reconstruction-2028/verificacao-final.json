@@ -1,0 +1,429 @@
+[
+  {
+    "name": "detail",
+    "browser": "159.0.8154.113",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "open": {
+      "shell": 559,
+      "prepared": 2425,
+      "interactive": 2521,
+      "firstDraw": 2391,
+      "compileDirect": 338,
+      "linkToPrepared": 440,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "bytes": 2989874
+    },
+    "motion": {
+      "frames": 180,
+      "fps": 60,
+      "min30": 59.7,
+      "p95": 18.1,
+      "calls": 709,
+      "triangles": 823622
+    },
+    "scene": {
+      "tier": "HIGH",
+      "path": "post",
+      "resolution": [
+        1440,
+        831
+      ],
+      "dpr": 1,
+      "geometries": 662,
+      "textures": 145,
+      "materials": 768,
+      "programs": 317,
+      "estimateMiB": 92.7,
+      "pose": [
+        4.2448,
+        117.7339,
+        111.7322,
+        -2.2546,
+        0.744,
+        -0.3832
+      ],
+      "losses": 0
+    },
+    "heapMiB": 105.9,
+    "bytes": 4131032
+  },
+  {
+    "name": "park",
+    "browser": "159.0.8154.113",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "open": {
+      "shell": 764,
+      "prepared": 1888,
+      "interactive": 1889,
+      "firstDraw": 1857,
+      "compileDirect": 278,
+      "linkToPrepared": 358,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "bytes": 4868364
+    },
+    "motion": {
+      "frames": 180,
+      "fps": 60,
+      "min30": 59.7,
+      "p95": 17.6,
+      "calls": 689,
+      "triangles": 663674
+    },
+    "scene": {
+      "tier": "HIGH",
+      "path": "direct",
+      "resolution": [
+        1440,
+        809
+      ],
+      "dpr": 1,
+      "geometries": 641,
+      "textures": 115,
+      "materials": 734,
+      "programs": 177,
+      "estimateMiB": 90.7,
+      "pose": [
+        2.8385,
+        92.4197,
+        87.4727,
+        -2.2546,
+        0.744,
+        -0.3832
+      ],
+      "losses": 0
+    },
+    "heapMiB": 74.1,
+    "bytes": 5399311,
+    "interior": {
+      "entry": 108,
+      "back": 86,
+      "sameCanvas": true,
+      "after": {
+        "tier": "HIGH",
+        "path": "direct",
+        "resolution": [
+          1440,
+          809
+        ],
+        "dpr": 1,
+        "geometries": 640,
+        "textures": 115,
+        "materials": 734,
+        "programs": 184,
+        "estimateMiB": 87.6,
+        "pose": [
+          2.8385,
+          92.4197,
+          87.4727,
+          -2.2546,
+          0.744,
+          -0.3832
+        ],
+        "losses": 0
+      }
+    }
+  },
+  {
+    "name": "fluidity-mobile",
+    "browser": "159.0.8154.113",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "open": {
+      "shell": 556,
+      "prepared": 2371,
+      "interactive": 2521,
+      "firstDraw": 2340,
+      "compileDirect": 315,
+      "linkToPrepared": 404,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "bytes": 2989880
+    },
+    "motion": {
+      "frames": 180,
+      "fps": 60,
+      "min30": 59.7,
+      "p95": 18,
+      "calls": 353,
+      "triangles": 600061
+    },
+    "scene": {
+      "tier": "LOW",
+      "path": "direct",
+      "resolution": [
+        390,
+        748
+      ],
+      "dpr": 1,
+      "geometries": 647,
+      "textures": 115,
+      "materials": 768,
+      "programs": 308,
+      "estimateMiB": 92.4,
+      "pose": [
+        17.3383,
+        353.417,
+        337.5951,
+        -2.2546,
+        0.744,
+        -0.3832
+      ],
+      "losses": 0
+    },
+    "heapMiB": 93.6,
+    "bytes": 4131038
+  },
+  {
+    "name": "park-mobile",
+    "browser": "159.0.8154.113",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "open": {
+      "shell": 732,
+      "prepared": 1806,
+      "interactive": 1807,
+      "firstDraw": 1763,
+      "compileDirect": 246,
+      "linkToPrepared": 310,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "bytes": 4868364
+    },
+    "motion": {
+      "frames": 180,
+      "fps": 60,
+      "min30": 59.7,
+      "p95": 17.6,
+      "calls": 324,
+      "triangles": 463927
+    },
+    "scene": {
+      "tier": "HIGH",
+      "path": "direct",
+      "resolution": [
+        390,
+        738
+      ],
+      "dpr": 1,
+      "geometries": 630,
+      "textures": 114,
+      "materials": 734,
+      "programs": 166,
+      "estimateMiB": 90.4,
+      "pose": [
+        13.5459,
+        285.1535,
+        272.1759,
+        -2.2546,
+        0.744,
+        -0.3832
+      ],
+      "losses": 0
+    },
+    "heapMiB": 62.2,
+    "bytes": 5399311,
+    "interior": {
+      "entry": 577,
+      "back": 77,
+      "sameCanvas": true,
+      "after": {
+        "tier": "HIGH",
+        "path": "direct",
+        "resolution": [
+          390,
+          738
+        ],
+        "dpr": 1,
+        "geometries": 629,
+        "textures": 114,
+        "materials": 734,
+        "programs": 166,
+        "estimateMiB": 87.3,
+        "pose": [
+          13.5459,
+          285.1535,
+          272.1759,
+          -2.2546,
+          0.744,
+          -0.3832
+        ],
+        "losses": 0
+      }
+    }
+  },
+  {
+    "name": "ultra",
+    "browser": "159.0.8154.113",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "open": {
+      "shell": 545,
+      "prepared": 2370,
+      "interactive": 2504,
+      "firstDraw": 2340,
+      "compileDirect": 313,
+      "linkToPrepared": 400,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "bytes": 2989875
+    },
+    "motion": {
+      "frames": 180,
+      "fps": 60,
+      "min30": 59.4,
+      "p95": 17.8,
+      "calls": 817,
+      "triangles": 2201685
+    },
+    "scene": {
+      "tier": "HIGH",
+      "path": "post",
+      "ultra": "active",
+      "resolution": [
+        1440,
+        831
+      ],
+      "dpr": 1,
+      "geometries": 875,
+      "textures": 169,
+      "materials": 783,
+      "programs": 359,
+      "estimateMiB": 165.7,
+      "pose": [
+        4.2448,
+        117.7339,
+        111.7322,
+        -2.2546,
+        0.744,
+        -0.3832
+      ],
+      "losses": 0
+    },
+    "heapMiB": 122.7,
+    "bytes": 12248307
+  },
+  {
+    "name": "exporural",
+    "browser": "159.0.8154.113",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "open": {
+      "shell": 585,
+      "prepared": 1843,
+      "interactive": 1844,
+      "firstDraw": 1803,
+      "compileDirect": 206,
+      "linkToPrepared": 276,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "bytes": 6628645
+    },
+    "motion": {
+      "frames": 180,
+      "fps": 60,
+      "min30": 59.8,
+      "p95": 17.4,
+      "calls": 1010,
+      "triangles": 438345
+    },
+    "scene": {
+      "tier": "HIGH",
+      "path": "direct",
+      "resolution": [
+        1440,
+        730
+      ],
+      "dpr": 1,
+      "geometries": 925,
+      "textures": 98,
+      "materials": 1042,
+      "programs": 142,
+      "estimateMiB": 77.6,
+      "pose": [
+        80.4777,
+        66.0857,
+        32.5417,
+        27.3709,
+        0.16,
+        -22.3964
+      ],
+      "losses": 0
+    },
+    "heapMiB": 67.1,
+    "bytes": 6873574
+  },
+  {
+    "name": "pavilhao-13",
+    "browser": "159.0.8154.113",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "open": {
+      "shell": 560,
+      "prepared": 1373,
+      "interactive": 1374,
+      "firstDraw": 1327,
+      "compileDirect": 42,
+      "linkToPrepared": 96,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "bytes": 5689070
+    }
+  },
+  {
+    "name": "gastronomy",
+    "browser": "159.0.8154.113",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "still": {
+      "camera": "0.00000,180.00000,0.00000,-0.70711,0.00000,0.00000,0.70711,-60.03014,60.03014,45.27273,-45.27273",
+      "width": 960,
+      "height": 724,
+      "bufferWidth": 960,
+      "bufferHeight": 724,
+      "modelCount": 38,
+      "triangles": 736457,
+      "positions": [
+        {
+          "id": "B3",
+          "x": 0.4308529119937103,
+          "y": 0.7368674698795186
+        },
+        {
+          "id": "B10",
+          "x": 0.28029216977764976,
+          "y": 0.341084337349398
+        },
+        {
+          "id": "B11",
+          "x": 0.5792783630558315,
+          "y": 0.7469879518072293
+        },
+        {
+          "id": "C1",
+          "x": 0.6681354977107252,
+          "y": 0.5800941586398807
+        },
+        {
+          "id": "B28",
+          "x": 0.45638554238762274,
+          "y": 0.3915662650602414
+        }
+      ],
+      "calls": 1361,
+      "ms": 2283
+    }
+  }
+]

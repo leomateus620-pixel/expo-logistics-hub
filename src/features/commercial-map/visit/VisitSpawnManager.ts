@@ -22,7 +22,7 @@ export const VISIT_SPAWN_POINTS = {
 export type VisitSpawnId = keyof typeof VISIT_SPAWN_POINTS;
 export const VISIT_SPAWN_LABELS: Record<VisitSpawnId, string> = {
   entrance: 'Entrada · Portão 1', brasilia: 'Rua Brasília', exporural: 'Exporural · R-02',
-  ics: 'ICS · Quadra E', pavilion: 'Pavilhão 1', headquarters: 'Casa Fenasoja',
+  ics: 'ICS · Quadra E', pavilion: 'Pavilhão 1', headquarters: 'Casa FENASOJA',
   restaurant: 'Restaurante', arena: 'Arena Sicredi - Icatu', exterior: 'Exterior · Avenida dos Imigrantes',
   livestockPavilion: 'Pavilhão 09', stage: 'Palco Cultural Lactalis',
 };

@@ -1,6 +1,15 @@
 import { PAVILION_COURTYARD } from "@/features/commercial-map/data/pavilionCourtyard";
 import { describe, expect, it } from "vitest";
-import { Box3, Euler, Matrix4, Quaternion, Ray, Vector3 } from "three";
+import {
+  Box3,
+  Color,
+  Euler,
+  Matrix4,
+  MeshStandardMaterial,
+  Quaternion,
+  Ray,
+  Vector3,
+} from "three";
 import { OFFICIAL_REFERENCE_ENTITIES } from "@/features/commercial-map/data/officialReference2026";
 import {
   PAVILION_ARCHITECTURE_RENDER_BUDGET,
@@ -22,6 +31,15 @@ import { resolveCommercialPavilionModulePlan } from "@/features/commercial-map/u
 import { strategicLandmarkBounds } from "@/features/commercial-map/utils/landmarks";
 import { pavilion5ExteriorSection } from "@/features/commercial-map/utils/pavilion5Architecture";
 import { exporuralPavilion5ExteriorLift } from "@/features/commercial-map/utils/exporuralLandscape";
+import { buildPavilionConnectedComplex } from "@/features/commercial-map/utils/pavilionConnectedComplex";
+import { buildBrigadaMilitaryWingPresentation } from "@/features/commercial-map/utils/brigadaMilitaryWingConnection";
+import { createPavilionJoinGeometry } from "@/features/commercial-map/components/canvas/pavilions/PavilionConnectedComplex";
+import { createPavilion3SheetMap } from "@/features/commercial-map/components/canvas/pavilions/pavilionRoofDetails";
+import {
+  applyPavilionMaterialPresentation,
+  pavilionFrameTints,
+} from "@/features/commercial-map/components/canvas/pavilions/PavilionArchitectureMaterials";
+import { PAVILION_ARCHITECTURE_PALETTES } from "@/features/commercial-map/data/pavilionArchitecturePalettes";
 
 function officialLayout(id: (typeof PHOTOGRAPHED_PAVILION_IDS)[number]) {
   const entity = OFFICIAL_REFERENCE_ENTITIES.find(
@@ -54,8 +72,9 @@ describe("arquitetura fotográfica dos pavilhões", () => {
       ["B5", 13],
       ["B6", 3],
       ["B8", 5],
+      ["B10", 7],
     ]);
-    for (const id of ["B2", "B10", "B12", "B13", "B1-extra"])
+    for (const id of ["B2", "B12", "B13", "B1-extra"])
       expect(resolvePavilionArchitecture2026(id)).toBeNull();
     expect(
       Object.values(PHOTOGRAPHED_PAVILION_IDS).every(
@@ -84,6 +103,7 @@ describe("arquitetura fotográfica dos pavilhões", () => {
       expect(detailed.frontZ).toBe(layout.exterior.shell.frontZ);
       expect(detailed.eaveY).toBe(pavilionArchitectureEaveY(layout));
       expect(reduced.batches.roof).toEqual(detailed.batches.roof);
+      expect(reduced.ventilators).toEqual(detailed.ventilators);
       expect(reduced.batches.wall).toEqual(detailed.batches.wall);
       expect(reduced.batches.cladding).toEqual(detailed.batches.cladding);
       const exteriorSilhouette = (profile: typeof reduced) =>
@@ -302,7 +322,9 @@ describe("arquitetura fotográfica dos pavilhões", () => {
     },
   );
 
-  it.each(PHOTOGRAPHED_PAVILION_IDS.filter((id) => id !== "B8"))(
+  it.each(
+    PHOTOGRAPHED_PAVILION_IDS.filter((id) => id !== "B8" && id !== "B10"),
+  )(
     "%s mantém nervuras e travessas dos portões na família escura opaca",
     (id) => {
       const architecture = createPavilionArchitectureLayout(
@@ -483,8 +505,28 @@ it("contabiliza a geometria de cada acabamento uma vez na cena externa", async (
         officialLayout(id),
         detail,
       )!;
-      const { boxes, surfaces } = pavilionSurfaceBatches(architecture, box);
-      calls += Object.keys(boxes).length + surfaces.length;
+      const { boxes, surfaces, frameRanges, floor } = pavilionSurfaceBatches(
+        architecture,
+        box,
+      );
+      if (id === "B1" || id === "B6") {
+        expect(boxes.platform).toBeUndefined();
+        expect(floor).toBe(architecture.batches.platform![0]);
+      }
+      if (frameRanges) {
+        expect(boxes.trim).toEqual([
+          ...architecture.batches.trim!,
+          ...architecture.batches.metal!,
+          ...(architecture.batches.accent ?? []),
+        ]);
+      }
+      // Include the separately instanced exhausts and the P7 path. B1 and
+      // B6 reuse their existing threshold draw for the matching slab.
+      calls +=
+        Object.keys(boxes).length +
+        surfaces.length +
+        Number(!!architecture.ventilators?.length) +
+        Number(id === "B10");
       for (const { key, geometry } of surfaces) {
         expect(boxes[key]).toBeUndefined();
         const triangles = architecture.triangles.filter(
@@ -679,5 +721,185 @@ describe("Marcos das fotos F06 a F08 e F11", () => {
           (p.scale[0] + hole.width) / 2,
         );
     }
+  });
+});
+
+describe("coberturas da Rua Argentina e Agroindústrias", () => {
+  it.each(["B3", "B4", "B5", "B6", "B10"] as const)(
+    "%s faz cada água chegar à cumeeira e ao beiral no mesmo eixo lido pelo Ultra",
+    (id) => {
+      const layout = officialLayout(id);
+      const arch = createPavilionArchitectureLayout(layout)!;
+      const longitudinal = id === "B3" || id === "B10";
+      const axis = longitudinal ? "z" : "x";
+      const { width, depth } = layout.exterior.shell;
+      const spans = id === "B6" ? 3 : 1;
+      const span = (longitudinal ? depth : width) / spans;
+      const slopes = arch.batches.roof!.filter(({ scale }) => scale[2] >= 1.1);
+      expect(slopes).toHaveLength(spans * 2);
+      for (const [index, slope] of slopes.entries()) {
+        const sign = index % 2 ? 1 : -1;
+        const middle = (Math.floor(index / 2) - (spans - 1) / 2) * span;
+        const end = (side: number) =>
+          new Vector3((side * slope.scale[0]) / 2, 0, 0)
+            .applyEuler(new Euler(...slope.rotation!))
+            .add(new Vector3(...slope.position));
+        const apex = end(-sign),
+          eave = end(sign);
+        expect(apex.y).toBeCloseTo(arch.ridgeY, 8);
+        expect(eave.y).toBeCloseTo(arch.eaveY, 8);
+        expect(eave[axis]).toBeCloseTo(middle + (sign * span) / 2, 8);
+        const peak = arch.triangles[Math.floor(index / 2) * 2].vertices[2];
+        expect(apex[axis]).toBeCloseTo(peak[longitudinal ? 2 : 0], 8);
+        if (id === "B5") expect(apex.x).toBeLessThan(0);
+        else expect(apex[axis]).toBeCloseTo(middle, 8);
+      }
+    },
+  );
+
+  it("alterna os sete exaustores do 8 e mantém três eixos e dois vales no 3", () => {
+    const vents = createPavilionArchitectureLayout(
+      officialLayout("B4"),
+    )!.ventilators!;
+    expect(vents).toHaveLength(7);
+    for (let i = 1; i < vents.length; i++) {
+      expect(vents[i].position[0] * vents[i - 1].position[0]).toBeLessThan(0);
+      expect(vents[i].position[2]).toBeLessThan(vents[i - 1].position[2]);
+    }
+    const layout = officialLayout("B6");
+    const arch = createPavilionArchitectureLayout(layout, false)!;
+    const span = layout.exterior.shell.width / 3;
+    expect([...new Set(arch.ventilators!.map((v) => v.position[0]))]).toEqual([
+      -span,
+      0,
+      span,
+    ]);
+    for (const side of [-1, 1]) {
+      expect(
+        arch.batches.metal!.some(
+          ({ position, scale }) =>
+            Math.abs(position[0] - (side * span) / 2) < 1e-6 &&
+            Math.abs(position[1] - arch.eaveY) < 0.01 &&
+            scale[2] === layout.exterior.shell.depth,
+        ),
+      ).toBe(true);
+    }
+  });
+
+  it("mantém a chapa cinza voltada à Brigada e oxidação localizada nas outras duas naves", () => {
+    const { width, depth } = officialLayout("B6").exterior.shell;
+    const { map, tileMetres } = createPavilion3SheetMap(width, depth);
+    const { width: size } = map.image;
+    const data = map.image.data!;
+    const intensity = (x: number) => {
+      const y = Math.floor(((x / (0.15 * tileMetres) + 1) % 1) * size);
+      let sum = 0;
+      for (let i = 0; i < size; i++) {
+        const k = (y * size + i) * 4;
+        sum += data[k] - data[k + 2];
+      }
+      return sum / size;
+    };
+    expect(intensity(-width / 3)).toBe(0);
+    expect(intensity(0)).toBeGreaterThan(10);
+    expect(intensity(width / 3)).toBeGreaterThan(10);
+    expect(map.generateMipmaps).toBe(true);
+    map.dispose();
+  });
+
+  it("fecha as juntas só entre vizinhos ativos do mesmo projeto e acompanha o caimento de B19", () => {
+    const entities = OFFICIAL_REFERENCE_ENTITIES;
+    const joints = buildPavilionConnectedComplex(entities);
+    expect(joints.map((j) => j.identifiers)).toEqual([
+      ["B4", "B5"],
+      ["B5", "B6"],
+    ]);
+    const scoped = entities.filter((e) => e.publicIdentifier !== "B5");
+    expect(buildPavilionConnectedComplex(scoped)).toHaveLength(0);
+    const other = entities.map((e) =>
+      e.publicIdentifier === "B5" ? { ...e, projectId: "other" } : e,
+    );
+    expect(buildPavilionConnectedComplex(other)).toHaveLength(0);
+    const annex = buildBrigadaMilitaryWingPresentation(entities)!;
+    expect(annex.join.eastRearEaveY!).toBeLessThan(annex.join.eastEaveY);
+    expect(annex.join.westEaveY).toBeCloseTo(joints[1].eastEaveY, 8);
+    for (const joint of [...joints, annex.join]) {
+      const { walls, roof } = createPavilionJoinGeometry(joint);
+      const point = roof.attributes.position;
+      expect(roof.attributes.color.count).toBe(point.count);
+      const corners = new Map<number, number>();
+      for (let i = 0; i < point.count; i++) {
+        if (roof.attributes.normal.getY(i) <= 0) continue;
+        const x = point.getX(i);
+        expect(x).toBeGreaterThanOrEqual(joint.minX - 1e-5);
+        expect(x).toBeLessThanOrEqual(joint.maxX + 1e-5);
+        if (Math.abs(point.getZ(i) - joint.minZ) < 1e-5)
+          corners.set(x, point.getY(i));
+      }
+      const heights = [...corners.values()];
+      expect(heights[0]).toBeCloseTo(joint.westEaveY, 5);
+      expect(heights.at(-1)).toBeCloseTo(joint.eastEaveY, 5);
+      if (joint !== annex.join) {
+        expect(heights).toHaveLength(4);
+        expect(heights[1]).toBeLessThan(
+          Math.min(joint.westEaveY, joint.eastEaveY),
+        );
+      }
+      walls.dispose();
+      roof.dispose();
+    }
+  });
+
+  it("preserva os 57 boxes e os quatro acessos do 7, inclusive o vão de 3 × 3,5 m", () => {
+    const layout = officialLayout("B10");
+    const plan = resolveCommercialPavilionModulePlan({
+      publicIdentifier: "B10",
+    })!;
+    expect(plan.cells).toHaveLength(57);
+    const arch = createPavilionArchitectureLayout(layout)!;
+    const gate = arch.facadeOpenings.find(
+      (opening) => opening.kind === "gate",
+    )!;
+    const { entrances, rearEntrances, rightEntrances } = layout.exterior.facade;
+    expect(gate.x).toBe(entrances[0].centerX);
+    expect(gate.width).toBe(entrances[0].width);
+    expect(gate.height / gate.width).toBeCloseTo(3.5 / 3, 8);
+    const doors = arch.batches.dark!;
+    expect(doors).toHaveLength(4);
+    for (const door of [...entrances, ...rearEntrances, ...rightEntrances]) {
+      const side = door.edge === "right";
+      const axis = side ? 2 : 0;
+      const center = side ? door.centerZ : door.centerX;
+      const width = side ? door.depth : door.width;
+      expect(
+        doors.some(
+          ({ position, scale }) =>
+            position[axis] === center &&
+            scale[axis] === width &&
+            Math.abs(position[1] - scale[1] / 2 - layout.exterior.slab.height) <
+              1e-8,
+        ),
+      ).toBe(true);
+    }
+  });
+
+  it("preserva a cor linear do metal e das faixas quando um filtro atenua a estrutura", () => {
+    const item = new MeshStandardMaterial();
+    for (const palette of Object.values(PAVILION_ARCHITECTURE_PALETTES)) {
+      for (const toneDown of [0, 0.42, 1]) {
+        const state = { toneDown, selected: false, hovered: false };
+        applyPavilionMaterialPresentation({ trim: item }, palette, state);
+        const tint = pavilionFrameTints(palette, toneDown);
+        const frame = new Color().copy(item.color);
+        for (const key of ["metal", "accent"] as const) {
+          applyPavilionMaterialPresentation({ [key]: item }, palette, state);
+          const actual = frame.clone().multiply(tint[key]);
+          expect(actual.r).toBeCloseTo(item.color.r, 8);
+          expect(actual.g).toBeCloseTo(item.color.g, 8);
+          expect(actual.b).toBeCloseTo(item.color.b, 8);
+        }
+      }
+    }
+    item.dispose();
   });
 });

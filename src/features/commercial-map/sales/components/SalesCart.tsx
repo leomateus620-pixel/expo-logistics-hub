@@ -100,7 +100,7 @@ export function SalesCart({ summary, loading, onCession }: { summary: SalesCartS
       <header className="sales-cart__header">
         <div>
           <strong>VENDAS</strong>
-          <span className="sales-cart__subtitle">Mapa Comercial • Fenasoja 2028</span>
+          <span className="sales-cart__subtitle">Mapa Comercial • FENASOJA 2028</span>
           <span className="sales-cart__count">
             {summary.lines.length} espaço{summary.lines.length === 1 ? '' : 's'} selecionado{summary.lines.length === 1 ? '' : 's'}
           </span>

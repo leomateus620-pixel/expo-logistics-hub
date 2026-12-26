@@ -29,7 +29,7 @@ export function buildPavilionConnectedComplex(entities: readonly MapEntity[]): P
   const byIdentifier = new Map(entities.filter(entity => !entity.isArchived).map(entity => [entity.publicIdentifier, entity]));
   return PAVILION_CONNECTED_COMPLEX.pairs.flatMap(pair => {
     const west = byIdentifier.get(pair.west), east = byIdentifier.get(pair.east);
-    if (!west || !east) return [];
+    if (!west || !east || west.projectId !== east.projectId) return [];
     const westDefinition = resolveCommercialPavilionDefinition(west), eastDefinition = resolveCommercialPavilionDefinition(east);
     if (!westDefinition || !eastDefinition) return [];
     // This source family faces local +Z toward Argentina after yaw PI.

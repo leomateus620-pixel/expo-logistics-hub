@@ -18,7 +18,7 @@ export type EventCenterVector = [number, number, number];
 export interface EventCenterPart {
   id: string;
   surface: EventCenterSurface;
-  shape: 'box' | 'gable' | 'plant' | 'plane' | 'leaf';
+  shape: 'box' | 'hip' | 'gable' | 'plant' | 'plane' | 'leaf';
   color?: string;
   position: EventCenterVector;
   size: EventCenterVector;
@@ -28,9 +28,8 @@ export interface EventCenterPart {
 
 /** All dimensions are scene units, never survey metres. Local +Z is the entry.
  * The supplied footprint has ALREADY been exchanged by eventCenterModelBounds.
- * Photos 5–8 were unavailable for this revision; the lateral openings follow
- * the user's written description. Bay rhythm and monitor proportions are design
- * interpretation inside the unchanged registered envelope, not as-built data.
+ * DJI_0492 and DJI_0503 show hips, a compact raised vent and smaller cross
+ * gables. Proportions and replacement sheets are visual estimates.
  */
 export function eventCenterArchitectureDimensions(footprint: EventCenterFootprint, height: number) {
   const envelope = eventCenterEnvelope(footprint);
@@ -56,16 +55,16 @@ export function eventCenterArchitectureDimensions(footprint: EventCenterFootprin
   const entry = {
     width: envelope.entranceWidth,
     front: apronFront - 0.6,
-    rear: front - 0.65,
+    rear: front - 0.45,
     eaveY: wallTop * 1.035,
     rise: height * 0.23,
   };
   const monitor = {
-    width: w * 0.49,
-    depth: d * 0.067,
-    bottom: roof.ridgeY - 0.13,
-    eaveY: roof.ridgeY + 0.17,
-    rise: height * 0.075,
+    width: w * .236,
+    depth: roof.depth * .222,
+    bottom: roof.ridgeY - .22,
+    eaveY: roof.ridgeY + .038,
+    rise: height * .069,
     z: hall.z,
   };
   const marker: EventCenterVector = [
@@ -127,7 +126,7 @@ export function createEventCenterArchitecture(footprint: EventCenterFootprint, h
     thickness: number,
     lod: EventCenterDetail = 'base',
   ) => {
-    // Beams lie in local XY or YZ (no diagonal in plan).
+    // The YXZ rotation in the batch compiler also supports diagonal hip caps.
     const dx = b[0] - a[0],
       dy = b[1] - a[1],
       dz = b[2] - a[2];
@@ -282,16 +281,6 @@ export function createEventCenterArchitecture(footprint: EventCenterFootprint, h
       }
     }
     add(`side-final-pier-${sign}`, 'wall', [x, (wallTop + floor) / 2, front], [0.15, wallTop - floor, 0.12]);
-    // The visible transverse gables stay aligned to the original roof axis.
-    add(
-      `side-gable-${sign}`,
-      'accent',
-      [x, wallTop, hall.z],
-      [roof.depth, roofRise, 0.035],
-      'base',
-      [0, (sign * Math.PI) / 2, 0],
-      'gable',
-    );
     add(`side-lower-eave-${sign}`, 'metal', [x + sign * 0.055, 1.09, hall.z], [0.22, 0.025, hall.depth]);
     add(
       `side-curb-${sign}`,
@@ -301,8 +290,7 @@ export function createEventCenterArchitecture(footprint: EventCenterFootprint, h
       'detail',
     );
   }
-  // Two sloped metal sheets with real thickness. Ridge runs along local X;
-  // the smaller entrance gable runs along Z. This is not a second building.
+  // The cross gables sit on the lower perimeter of the hipped roof.
   const pitchedRoof = (
     id: string,
     width: number,
@@ -311,12 +299,13 @@ export function createEventCenterArchitecture(footprint: EventCenterFootprint, h
     rise: number,
     z: number,
     yaw = 0,
+    offsetX = 0,
   ) => {
     const half = depth / 2,
       angle = Math.atan2(rise, half),
       slope = Math.hypot(half, rise);
     const point = (x: number, y: number, zz: number): EventCenterVector => [
-      x * Math.cos(yaw) + zz * Math.sin(yaw),
+      offsetX + x * Math.cos(yaw) + zz * Math.sin(yaw),
       y,
       z - x * Math.sin(yaw) + zz * Math.cos(yaw),
     ];
@@ -366,7 +355,33 @@ export function createEventCenterArchitecture(footprint: EventCenterFootprint, h
       roof.ridgeCapThickness,
     );
   };
-  pitchedRoof('main-roof', roof.width, roof.depth, roof.eaveY, roofRise, roof.z);
+  const hip = (id: string, width:number, depth:number, eave:number, rise:number) => {
+    add(id,'roof',[0,eave,roof.z],[width,rise,depth],'base',undefined,'hip');
+    for (const x of [-1,1]) {
+      for (const z of [-1,1]) {
+        beam(`${id}-hip-${x}-${z}`, 'trim', [x*width/2,eave+.008,roof.z+z*depth/2],
+          [0,eave+rise+.008,roof.z], id==='main-roof'?.049:.031);
+      }
+      add(`${id}-eave-x-${x}`,'metal',[x*width/2,eave-.024,roof.z],[.038,.065,depth]);
+      add(`${id}-eave-z-${x}`,'metal',[0,eave-.024,roof.z+x*depth/2],[width,.065,.038]);
+    }
+  };
+  hip('main-roof', roof.width,roof.depth,roof.eaveY,roofRise);
+  // Front and rear edge of the hall beyond the hips.
+  for(const side of [-1,1]){
+    const x=side*roof.width/2, span=roof.depth*.158, rise=roofRise*.385;
+    pitchedRoof(`side-cross-${side}`,roof.width*.19,span,roof.eaveY,rise,roof.z,0,x*.83);
+    add(`side-fronton-${side}`,'dark',[x,roof.eaveY,roof.z],[span,rise,.025],'base',[0,side*Math.PI/2,0],'gable');
+  }
+  // The rear elevation is a service wall, with a high line of steel lights.
+  for(let i=0;i<5;i++){
+    const x=hall.width*(i-2)*.191;
+    add(`rear-bay-${i}`,'dark',[x,wallTop*.76,rear-.058],[hall.width*.145,.302,.036]);
+    add(`rear-light-${i}`,'glass',[x,wallTop*.76,rear-.08],[hall.width*.14,.26,.014]);
+    add(`rear-sill-${i}`,'trim',[x,wallTop*.76-.157,rear-.075],[hall.width*.15,.026,.089]);
+    add(`rear-mullion-${i}`,'metal',[x,wallTop*.76,rear-.093],[.022,.284,.015],'detail');
+    add(`rear-pier-${i}`,'dark',[x+hall.width*.09,wallTop/2,rear-.055],[.066,wallTop,.066]);
+  }
   pitchedRoof(
     'entry-roof',
     entry.front - entry.rear + 0.12,
@@ -376,7 +391,7 @@ export function createEventCenterArchitecture(footprint: EventCenterFootprint, h
     (entry.front + entry.rear) / 2,
     Math.PI / 2,
   );
-  // A timber pediment supported by substantial stone piers. Glazing is set
+  // The ribbed graphite header in 2H5A2675. Glazing is set
   // back .20 units from the front face, creating a readable sheltered threshold.
   add(
     'entry-gable',
@@ -472,14 +487,7 @@ export function createEventCenterArchitecture(footprint: EventCenterFootprint, h
     [0, (monitor.bottom + monitor.eaveY) / 2, monitor.z],
     [monitor.width, monitor.eaveY - monitor.bottom, monitor.depth],
   );
-  pitchedRoof(
-    'monitor-roof',
-    monitor.width + 0.12,
-    monitor.depth + 0.13,
-    monitor.eaveY,
-    monitor.rise,
-    monitor.z,
-  );
+  hip('monitor-roof',monitor.width+.095,monitor.depth+.095,monitor.eaveY,monitor.rise);
   for (const side of [-1, 1]) {
     add(
       `monitor-slot-${side}`,
@@ -495,15 +503,8 @@ export function createEventCenterArchitecture(footprint: EventCenterFootprint, h
         [monitor.width, 0.014, 0.04],
         'detail',
       );
-    add(
-      `monitor-end-${side}`,
-      'accent',
-      [(side * monitor.width) / 2, monitor.eaveY, monitor.z],
-      [monitor.depth, monitor.rise, 0.025],
-      'base',
-      [0, (side * Math.PI) / 2, 0],
-      'gable',
-    );
+    for(let i=0;i<3;i++) add(`monitor-side-louver-${side}-${i}`, 'trim',
+      [side*(monitor.width/2+.012), monitor.eaveY-.133+i*.041,monitor.z],[.028,.016,monitor.depth],'detail');
   }
   // Connected roof/soffit/beam hierarchy inside C1 only. The wings are
   // supported by the entrance piers and paired outer columns, not thin poles.
@@ -621,7 +622,8 @@ export function createEventCenterArchitecture(footprint: EventCenterFootprint, h
   // Vertex tints keep timber, stone courses and botanical variation in the
   // existing material batches. No per-slat materials or extra texture downloads.
   for (const part of parts) {
-    if (
+    if (part.id.startsWith('canopy-') && part.surface==='roof') part.color='#a4afb0';
+    else if (
       part.id === 'entry-gable' ||
       part.id === 'entry-header' ||
       part.id.startsWith('entry-batten-') ||
@@ -630,15 +632,15 @@ export function createEventCenterArchitecture(footprint: EventCenterFootprint, h
       part.id.startsWith('bench-seat-') ||
       part.id.startsWith('bench-back-')
     ) {
-      part.color = part.id.startsWith('entry-batten-') ? '#a0744a' : '#885d36';
+      part.color = part.id.startsWith('entry-batten-') ? '#37444a' : '#273239';
     } else if (part.id.startsWith('stone-course-')) {
       const course = Number(part.id.split('-').at(-2));
-      part.color = ['#b5ae9a', '#c9bea9', '#aaa58f'][course % 3];
+      part.color = ['#4e5657', '#525959', '#48504f'][course % 3];
     } else if (part.id.startsWith('entry-column-') || part.id.startsWith('canopy-post-'))
-      part.color = '#c1b8a1';
+      part.color = '#434d50';
     else if (part.id.startsWith('flower-')) part.color = '#f5eed3';
     else if (part.id.startsWith('grass-')) part.color = '#b7bd86';
-    else if (part.id.startsWith('entry-roof-')) part.color = '#90978f';
+    else if (part.id.startsWith('entry-roof-')) part.color = '#c1bcb4';
   }
   return {
     envelope,

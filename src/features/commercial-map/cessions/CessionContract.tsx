@@ -78,7 +78,7 @@ export function CessionContract({
         <DialogHeader>
           <DialogTitle>{detail?.purpose ?? 'Contrato de cessão'}</DialogTitle>
           <DialogDescription>
-            {detail?.beneficiary ?? 'Venda não comercializável'} · Fenasoja 2028
+            {detail?.beneficiary ?? 'Venda não comercializável'} · FENASOJA 2028
           </DialogDescription>
         </DialogHeader>
         {query.isLoading && <p role="status">Carregando a operação…</p>}

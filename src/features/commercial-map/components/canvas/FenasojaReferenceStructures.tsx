@@ -6,20 +6,13 @@ import {
 } from '../../utils/fenasojaReferenceStructures';
 import { disposeInstancedMesh } from '../../utils/instancedMeshDisposal';
 import type { StrategicLandmarkBounds } from '../../utils/landmarks';
+import { BuildingShell } from './BuildingShell';
+import { cooperativismShell } from './cooperativismShell';
 import { CooperativismWaterTanks } from './CooperativismWaterTanks';
 
 const NO_RAYCAST = () => undefined;
 const UNIT_BOX = new THREE.BoxGeometry(1, 1, 1);
 const UNIT_CYLINDER = new THREE.CylinderGeometry(0.5, 0.5, 1, 8);
-const UNIT_TRIANGLE = new THREE.BufferGeometry();
-UNIT_TRIANGLE.setAttribute('position', new THREE.Float32BufferAttribute([
-  -1, 0, 0,
-  1, 0, 0,
-  0, 1, 0,
-], 3));
-UNIT_TRIANGLE.setIndex([0, 1, 2]);
-UNIT_TRIANGLE.computeVertexNormals();
-
 type Vector3Tuple = [number, number, number];
 
 interface StructureMaterials {
@@ -80,7 +73,7 @@ function ScaledInstances({
   useLayoutEffect(() => {
     const mesh = ref.current;
     return () => disposeInstancedMesh(mesh);
-  }, []);
+  }, [geometry, material, items.length]);
 
   if (!items.length) return null;
   return (
@@ -131,183 +124,10 @@ function CooperativismArchitecture({
   reducedGraphics: boolean;
 }) {
   const layout = useMemo(() => createCooperativismLayout(bounds, height), [bounds, height]);
-  const roofCenterY = (layout.roof.eaveY + layout.roof.ridgeY) / 2;
-  const facadeZ = layout.wall.frontZ + 0.012;
-  const windows = useMemo<InstanceTransform[]>(() => {
-    const items: InstanceTransform[] = [];
-    const sideSpan = (layout.wall.width - layout.facade.entranceWidth) / 2;
-    const windowWidth = Math.min(0.28, sideSpan * 0.23);
-    [-1, 1].forEach((side) => {
-      for (let index = 0; index < layout.facade.sideWindowCount; index += 1) {
-        const local = (index + 1) / (layout.facade.sideWindowCount + 1);
-        const x = side * (
-          layout.facade.entranceWidth / 2
-          + sideSpan * local
-        );
-        items.push({
-          position: [x, layout.foundation.topY + layout.wall.height * 0.42, facadeZ + 0.018],
-          scale: [windowWidth, layout.wall.height * 0.28, 0.026],
-        });
-      }
-    });
-    return items;
-  }, [facadeZ, layout]);
-  const roofRibs = useMemo<InstanceTransform[]>(() => {
-    if (!showDetail) return [];
-    const ribs: InstanceTransform[] = [];
-    for (let index = 0; index < layout.roof.ribCount; index += 1) {
-      const z = -layout.roof.depth / 2
-        + layout.roof.depth * (index / Math.max(1, layout.roof.ribCount - 1));
-      ribs.push(
-        beamBetween([0, layout.roof.ridgeY + 0.012, z], [layout.roof.halfSpan, layout.roof.eaveY + 0.012, z], 0.018),
-        beamBetween([0, layout.roof.ridgeY + 0.012, z], [-layout.roof.halfSpan, layout.roof.eaveY + 0.012, z], 0.018),
-      );
-    }
-    return ribs;
-  }, [layout, showDetail]);
-  const entranceSideX = layout.facade.entranceWidth / 2 + 0.055;
-
+  const parts = useMemo(() => cooperativismShell(layout), [layout]);
   return (
     <group name="arquitetura-b28-espaco-cooperativismo" raycast={NO_RAYCAST} dispose={null}>
-      <mesh
-        geometry={UNIT_BOX}
-        material={materials.platform}
-        position={[0, layout.foundation.height / 2, layout.foundation.frontApronDepth * 0.1]}
-        scale={[layout.foundation.width, layout.foundation.height, layout.foundation.depth]}
-        receiveShadow
-        raycast={NO_RAYCAST}
-      />
-      <mesh
-        geometry={UNIT_BOX}
-        material={materials.trim}
-        position={[0, layout.foundation.height * 0.58, layout.depth / 2 + layout.foundation.frontApronDepth / 2]}
-        scale={[layout.wall.width * 0.76, layout.foundation.height * 0.32, layout.foundation.frontApronDepth]}
-        receiveShadow
-        raycast={NO_RAYCAST}
-      />
-      <mesh
-        geometry={UNIT_BOX}
-        material={materials.wall}
-        position={[0, layout.wall.centerY, 0]}
-        scale={[layout.wall.width, layout.wall.height, layout.wall.depth]}
-        castShadow={!reducedGraphics}
-        receiveShadow
-        raycast={NO_RAYCAST}
-      />
-      {[-1, 1].map((side) => (
-        <mesh
-          key={`cooperativism-low-wing-${side}`}
-          geometry={UNIT_BOX}
-          material={materials.dark}
-          position={[side * layout.width * 0.425, layout.foundation.topY + layout.wall.height * 0.22, -layout.depth * 0.03]}
-          scale={[layout.width * 0.13, layout.wall.height * 0.42, layout.depth * 0.72]}
-          castShadow={!reducedGraphics}
-          receiveShadow
-          raycast={NO_RAYCAST}
-        />
-      ))}
-
-      <mesh
-        geometry={UNIT_BOX}
-        material={materials.roof}
-        position={[layout.roof.halfSpan / 2, roofCenterY, 0]}
-        rotation={[0, 0, -layout.roof.angle]}
-        scale={[layout.roof.slopeLength, layout.roof.thickness, layout.roof.depth]}
-        castShadow={!reducedGraphics}
-        receiveShadow
-        raycast={NO_RAYCAST}
-      />
-      <mesh
-        geometry={UNIT_BOX}
-        material={materials.roof}
-        position={[-layout.roof.halfSpan / 2, roofCenterY, 0]}
-        rotation={[0, 0, layout.roof.angle]}
-        scale={[layout.roof.slopeLength, layout.roof.thickness, layout.roof.depth]}
-        castShadow={!reducedGraphics}
-        receiveShadow
-        raycast={NO_RAYCAST}
-      />
-      <mesh
-        geometry={UNIT_BOX}
-        material={materials.metal}
-        position={[0, layout.roof.ridgeY + layout.roof.thickness * 0.2, 0]}
-        scale={[0.08, layout.roof.thickness * 0.72, layout.roof.depth]}
-        raycast={NO_RAYCAST}
-      />
-      <ScaledInstances material={materials.trim} items={roofRibs} />
-
-      <mesh
-        geometry={UNIT_TRIANGLE}
-        material={materials.wall}
-        position={[0, layout.roof.eaveY, facadeZ]}
-        scale={[layout.wall.width / 2, layout.roof.rise * 0.88, 1]}
-        castShadow={!reducedGraphics}
-        raycast={NO_RAYCAST}
-      />
-      <mesh
-        geometry={UNIT_BOX}
-        material={materials.dark}
-        position={[0, layout.facade.entranceCenterY, facadeZ + layout.facade.recessDepth * 0.22]}
-        scale={[
-          layout.facade.entranceWidth + 0.12,
-          layout.facade.entranceHeight + 0.12,
-          layout.facade.recessDepth,
-        ]}
-        raycast={NO_RAYCAST}
-      />
-      <mesh
-        geometry={UNIT_BOX}
-        material={materials.glass}
-        position={[0, layout.facade.entranceCenterY, facadeZ + layout.facade.recessDepth * 0.82]}
-        scale={[layout.facade.entranceWidth, layout.facade.entranceHeight, 0.035]}
-        raycast={NO_RAYCAST}
-      />
-      <mesh
-        geometry={UNIT_BOX}
-        material={materials.metal}
-        position={[0, layout.facade.entranceCenterY, facadeZ + layout.facade.recessDepth]}
-        scale={[0.026, layout.facade.entranceHeight, 0.022]}
-        raycast={NO_RAYCAST}
-      />
-      {[-1, 1].map((side) => (
-        <mesh
-          key={`cooperativism-entrance-pilaster-${side}`}
-          geometry={UNIT_BOX}
-          material={materials.trim}
-          position={[side * entranceSideX, layout.facade.entranceCenterY, facadeZ + 0.035]}
-          scale={[0.095, layout.facade.entranceHeight + 0.18, 0.08]}
-          castShadow={!reducedGraphics}
-          raycast={NO_RAYCAST}
-        />
-      ))}
-      <mesh
-        geometry={UNIT_BOX}
-        material={materials.green}
-        position={[0, layout.facade.signCenterY, facadeZ + 0.026]}
-        scale={[layout.facade.signWidth, layout.facade.signHeight, 0.045]}
-        raycast={NO_RAYCAST}
-      />
-      <ScaledInstances material={materials.glass} items={windows} />
-
-      {showDetail && (
-        <>
-          <ScaledInstances
-            material={materials.dark}
-            items={[
-              beamBetween([-layout.roof.halfSpan, layout.roof.eaveY, facadeZ + 0.035], [0, layout.roof.ridgeY, facadeZ + 0.035], 0.052),
-              beamBetween([0, layout.roof.ridgeY, facadeZ + 0.035], [layout.roof.halfSpan, layout.roof.eaveY, facadeZ + 0.035], 0.052),
-            ]}
-          />
-          <mesh
-            geometry={UNIT_BOX}
-            material={materials.trim}
-            position={[0, layout.foundation.topY + 0.025, facadeZ + layout.facade.recessDepth * 1.18]}
-            scale={[layout.facade.entranceWidth * 1.12, 0.05, 0.16]}
-            receiveShadow
-            raycast={NO_RAYCAST}
-          />
-        </>
-      )}
+      <BuildingShell parts={parts} materials={materials} detail={showDetail} ribsAcrossX={false} wallFinish="brick" shadows={!reducedGraphics} />
     </group>
   );
 }

@@ -195,10 +195,10 @@ export function createCooperativismLayout(
   const wallHeight = clamp(height * 0.46, 1.08, 1.24);
   const eaveY = foundationTopY + clamp(height * 0.245, 0.58, 0.68);
   const ridgeY = height;
-  const halfSpan = width / 2 + clamp(width * 0.045, 0.18, 0.24);
+  const halfSpan = width * .49;
   const rise = ridgeY - eaveY;
-  const roofDepth = depth + clamp(depth * 0.14, 0.2, 0.3);
-  const wallDepth = depth * 0.82;
+  const roofDepth = depth * .972;
+  const wallDepth = depth * .72;
   const frontZ = wallDepth / 2;
   const entranceHeight = clamp(wallHeight * 0.7, 0.75, 0.88);
 
@@ -207,14 +207,14 @@ export function createCooperativismLayout(
     depth,
     height,
     foundation: {
-      width: width * 1.025,
-      depth: depth * 1.16,
+      width: width * .975,
+      depth: wallDepth + .135,
       height: foundationHeight,
       topY: foundationTopY,
-      frontApronDepth: depth * 0.22,
+      frontApronDepth: depth * .14,
     },
     wall: {
-      width: width * 0.72,
+      width: 2 * halfSpan * (ridgeY - foundationTopY - wallHeight - .026) / rise,
       depth: wallDepth,
       height: wallHeight,
       centerY: foundationTopY + wallHeight / 2,

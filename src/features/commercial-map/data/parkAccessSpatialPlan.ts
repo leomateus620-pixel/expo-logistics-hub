@@ -27,6 +27,8 @@ export type ParkAccessSourceId =
   | 'annex-2-satellite'
   | 'annex-3-street-context'
   | 'gate-composite-upper-gate-3'
+  | 'gate-3-and-brasilia-photos'
+  | 'tuparendi-photos'
   | 'gate-composite-lower-gate-2'
   | 'annex-5-woodland-path'
   | 'annex-6-costeiros'
@@ -188,6 +190,8 @@ export interface ParkAccessGateDefinition extends ParkAccessEvidence {
   id: 'gate-1' | 'gate-2' | 'gate-3';
   officialEntityIdentifier: 'A1' | 'A2' | 'A3';
   anchor: ParkAccessPoint;
+  /** Optional centre of the physical roof. Never replaces the registered anchor. */
+  roofCenter?: ParkAccessPoint;
   sourcePdfAnchor: ParkAccessSourcePoint;
   /** Heading of the arrival flow: 0 is local +x and PI/2 is local +z. */
   approachHeadingRadians: number;
@@ -597,8 +601,11 @@ const GATE_3_APRON_SOURCE = closeSourcePolygon([
   [3863, 4158],
   [3958, 4158],
   [4010, 4170],
-  [4030, 4290],
-  [3848, 4280],
+  [4030, 4280],
+  [3980, 4305],
+  [3880, 4305],
+  [3834, 4286],
+  [3834, 4258],
 ]);
 
 function makeRoadSurface(
@@ -902,6 +909,18 @@ function makeSidewalk(
   };
 }
 
+// Occupy only the service strip between Brasília and A. The remaining green
+// margin (X 4005..4020) carries the original utility line clear of the slab.
+export const QUADRA_A_WALK = {
+  ...makeSidewalk('brasilia-quadra-a', [[3996.5, 3780], [3996.5, 4165]], 2.47, 'CONCRETE', {
+    sourceIds: ['official-2026-park-map', 'gate-3-and-brasilia-photos'],
+    confidence: 'DIMENSIONALLY_INFERRED',
+    notes: 'Passeio ao longo da Rua Brasília, entre Argentina e Imigrantes. A faixa de postes permanece gramada.',
+  }, { adjacentOfficialIdentifiers: ['RUA-BRASILIA', 'QUADRA-A', 'B14', 'B30'] }),
+  omitPerimeterCurbs: true,
+  elevation: 0.054,
+};
+
 const SIDEWALK_SURFACES = [
   makeSidewalk(
     'benvenuto-north-sidewalk',
@@ -938,7 +957,7 @@ const SIDEWALK_SURFACES = [
   }),
   makeSidewalk(
     'benvenuto-south-sidewalk',
-    [[1240, 4270], [2300, 4270], [3000, 4272], [3915, 4280]],
+    [[1240, 4270], [2300, 4270], [3000, 4272], [3834, 4279]],
     1.8,
     'INTERLOCKING_PAVER',
     {
@@ -963,6 +982,7 @@ const SIDEWALK_SURFACES = [
       notes: 'Faixa pedonal acompanha somente o acesso local entre a mini-rotatória e A1; posição exata de meio-fio, continuidade e drenagem requerem conferência local.',
     },
   ),
+  QUADRA_A_WALK,
 ] as const satisfies readonly ParkAccessSidewalkSurface[];
 
 function localSegment(
@@ -989,11 +1009,11 @@ function localSegment(
 }
 
 const MARKING_SEGMENTS = [
-  localSegment('benvenuto-centerline', 'CENTER_DOUBLE_YELLOW', [1280, 4200], [3890, 4216], 0.2, null),
-  localSegment('benvenuto-north-lane-divider', 'LANE_DASH_WHITE', [1280, 4176], [3890, 4192], 0.12, [3, 5]),
-  localSegment('benvenuto-south-lane-divider', 'LANE_DASH_WHITE', [1280, 4224], [3890, 4240], 0.12, [3, 5]),
-  localSegment('benvenuto-north-edge', 'EDGE_WHITE', [1280, 4152], [3890, 4168], 0.12, null),
-  localSegment('benvenuto-south-edge', 'EDGE_WHITE', [1280, 4248], [3890, 4264], 0.12, null),
+  localSegment('benvenuto-centerline', 'CENTER_DOUBLE_YELLOW', [1280, 4200], [3815, 4214], 0.2, null),
+  localSegment('benvenuto-north-lane-divider', 'LANE_DASH_WHITE', [1280, 4176], [3815, 4190], 0.12, [3, 5]),
+  localSegment('benvenuto-south-lane-divider', 'LANE_DASH_WHITE', [1280, 4224], [3815, 4238], 0.12, [3, 5]),
+  localSegment('benvenuto-north-edge', 'EDGE_WHITE', [1280, 4152], [3815, 4166], 0.12, null),
+  localSegment('benvenuto-south-edge', 'EDGE_WHITE', [1280, 4248], [3815, 4262], 0.12, null),
 ] as const satisfies readonly ParkAccessMarkingSegment[];
 
 /**
@@ -1090,6 +1110,14 @@ const BENVENUTO_TREE_BAND_SEGMENTS_SOURCE = [
   notes: string;
 }[];
 
+// DJI_0622. The western wedge follows the empty divider between the
+// two registered lanes. The southeast tip stops before the crossing.
+function splitter(id: string, local: ParkAccessPoint[]) {
+  const polygon = local.map(([x,z]): ParkAccessPoint =>
+    [ACCESS_JUNCTION.center[0] + x, ACCESS_JUNCTION.center[1] + z]);
+  return { id, polygon, sourcePdfPolygon: polygon.map(accessWorldToSource) };
+}
+
 const ROUNDABOUTS = [
   {
     id: 'roundabout-tupareendi',
@@ -1102,12 +1130,13 @@ const ROUNDABOUTS = [
     circulatingWidth: 1.52,
     circulatingWidthMeters: 1.52 / PARK_ACCESS_WORKING_MAP_UNITS_PER_METER,
     elevation: ACCESS_JUNCTION.elevation,
-    // The west splitter is the hole enclosed by the registered divided
-    // approaches. The former detached triangles had no supporting road.
-    splitterIslands: [] as { id: string; polygon: ParkAccessPolygon; sourcePdfPolygon: ParkAccessSourcePolygon }[],
+    splitterIslands: [
+      splitter('west', [[-4.78,-1.92],[-3.04,-.55],[-2.99,-.8],[-2.86,-1.18],[-2.68,-1.54]]),
+      splitter('southeast', [[1.92,2.68],[2.16,2.44],[2.53,2.806],[2.48,2.852]]),
+    ],
     approachRoadIds: ['benvenuto-four-lane-axis'] as const,
     connects: ['benvenuto-four-lane-axis', 'AV-TUPARENDI'] as const,
-    sourceIds: ['annex-1-implantation', 'annex-2-satellite', 'annex-14-satellite-a1-a10-b22'] as const,
+    sourceIds: ['annex-1-implantation', 'annex-2-satellite', 'annex-14-satellite-a1-a10-b22', 'tuparendi-photos'] as const,
     confidence: 'DIMENSIONALLY_INFERRED' as const,
     notes: 'IMG_0956 confirma a ilha circular e os acessos divididos; o centro deriva do anel OSM registrado. O antigo controle [1110,4185] era um ponto da pista. As dimensões continuam estimadas.',
   },
@@ -1176,6 +1205,20 @@ export const PARK_ACCESS_SOURCE_MANIFEST: readonly ParkAccessSourceManifestEntry
     role: 'Seção visual da Av. Benvenuto de Conti, arborização linear, cercamento e presença dos pavilhões.',
     metricUse: 'VISUAL_ONLY',
     interpretation: 'Perspectiva de rua confirma quatro faixas e hierarquia vertical, sem fornecer medidas cartográficas.',
+  },
+  {
+    id: 'gate-3-and-brasilia-photos',
+    file: '2H5A2651.jpg, 2H5A2658.jpg, 2H5A2661.jpg, DJI_0503.jpg, DJI_0490.jpg, DJI_0712.jpg',
+    role: 'Portão 3 e passeio da Quadra A.',
+    metricUse: 'RELATIVE_ONLY',
+    interpretation: 'A sala lateral e três módulos claros formam dois vãos sob a laje. A saída de veículos pesados passa por fora.',
+  },
+  {
+    id: 'tuparendi-photos',
+    file: 'DJI_0622.jpg, 2H5A2644.jpg, 2H5A2648.jpg',
+    role: 'Rótula da Tuparendi, letreiro e marco.',
+    metricUse: 'RELATIVE_ONLY',
+    interpretation: 'Letras brancas em relevo voltadas para a Tuparendi e marco dourado sobre o canteiro.',
   },
   {
     id: 'gate-composite-upper-gate-3',
@@ -1605,22 +1648,24 @@ export const PARK_ACCESS_SPATIAL_PLAN = {
       officialEntityIdentifier: 'A3',
       anchor: parkAccessSourcePointToLocal(A3_SOURCE),
       sourcePdfAnchor: A3_SOURCE,
+      roofCenter: parkAccessSourcePointToLocal([3914, 4215]),
+      facadeRotationRadians: -Math.PI / 2,
       approachHeadingRadians: parkAccessHeadingBetween(
         BENVENUTO_FOUR_LANE_SOURCE[BENVENUTO_FOUR_LANE_SOURCE.length - 2],
         A3_SOURCE,
       ),
-      width: parkAccessMetersToLocal(30),
-      depth: parkAccessMetersToLocal(6.5),
-      widthMeters: 30,
-      depthMeters: 6.5,
+      width: parkAccessMetersToLocal(16.2),
+      depth: parkAccessMetersToLocal(5),
+      widthMeters: 16.2,
+      depthMeters: 5,
       lanes: 4,
-      vehiclePortalCount: 3,
-      pedestrianPortalCount: 1,
+      vehiclePortalCount: 1,
+      pedestrianPortalCount: 2,
       architecture: 'VEHICLE_CHECKPOINT_CANOPY',
       approachRoadIds: ['benvenuto-four-lane-axis', 'gate-3-arrival'],
-      sourceIds: ['official-2026-park-map', 'gate-composite-upper-gate-3'],
+      sourceIds: ['official-2026-park-map', 'gate-composite-upper-gate-3', 'gate-3-and-brasilia-photos'],
       confidence: 'DIMENSIONALLY_INFERRED',
-      notes: 'Painel superior confirma cobertura horizontal contínua, duas guaritas e múltiplos vãos; largura é envelope visual, não medição de fachada.',
+      notes: 'Edificação recuada antes da Rua Brasília, com sala lateral, três guaritas e duas passagens. A faixa veicular descoberta fica à direita de quem chega.',
     },
   } satisfies Record<'gate1' | 'gate2' | 'gate3', ParkAccessGateDefinition>,
   woodlandPath: {
@@ -1839,7 +1884,7 @@ export const PARK_ACCESS_SPATIAL_PLAN = {
   },
   openQuestions: [
     'Confirmar separadamente em vistoria o raio externo, o raio da ilha, o centro e a altimetria da mini-rotatória do Portão 1; [341,3718], 14 m e 7,5 m são parâmetros cartográficos de trabalho.',
-    'Confirmar em vistoria os raios e ilhas separadoras da rotatória principal Tupareendi/Benvenuto, sem reintroduzir ligação viária direta com A1.',
+    'Confirmar em vistoria os raios e ilhas separadoras da rotatória principal Tuparendi/Benvenuto, sem reintroduzir ligação viária direta com A1.',
     'Confirmar larguras as-built, drenagem e cotas de meio-fio do acesso asfaltado local A1 e da Avenida Benvenuto de Conti.',
     'Confirmar a largura as-built entre 5,5 m e 7 m, drenagem lateral e composição do asfalto no eixo A1/A10/Rua Brasil.',
     'Confirmar o threshold, a largura livre do acesso e a solução de acessibilidade na fachada oeste do Pavilhão Terceira Idade B22.',
@@ -1857,6 +1902,17 @@ export const PARK_ACCESS_SPATIAL_PLAN = {
 /** Stable convenience aliases for renderers that should not duplicate coordinates. */
 export const PARK_ACCESS_ROAD_SURFACES = PARK_ACCESS_SPATIAL_PLAN.roadSurfaces;
 export const PARK_ACCESS_SIDEWALK_SURFACES = PARK_ACCESS_SPATIAL_PLAN.sidewalkSurfaces;
+
+// The source marker is a small diamond. The pole solver must protect the
+// actual roof and both inclined eaves even when the gate is displayed alone.
+const gate3 = PARK_ACCESS_SPATIAL_PLAN.gates.gate3;
+export const GATE_3_ROOF_PROJECTION: ParkAccessPolygon = [
+  [-1, -1], [1, -1], [1, 1], [-1, 1],
+].map(([u, v]) => {
+  const x = u * gate3.width / 2, z = v * gate3.depth / 2;
+  const c = Math.cos(gate3.facadeRotationRadians), s = Math.sin(gate3.facadeRotationRadians);
+  return [gate3.roofCenter[0] + c * x + s * z, gate3.roofCenter[1] - s * x + c * z];
+});
 export const PARK_ACCESS_MARKING_SEGMENTS = PARK_ACCESS_SPATIAL_PLAN.markingSegments;
 export const PARK_ACCESS_PARKING_BAYS = PARK_ACCESS_SPATIAL_PLAN.parkingBays;
 export const PARK_ACCESS_GATES = PARK_ACCESS_SPATIAL_PLAN.gates;

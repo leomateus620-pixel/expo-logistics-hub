@@ -138,7 +138,7 @@ export function adaptParkAccessSpatialPlan(
       size: bay.size,
       rotationRadians: bay.rotation,
       endDivider: plan.parkingBays[index + 1]?.runId !== bay.runId,
-      elevation: plan.roadSurfaces.find(s => s.id === 'benvenuto-four-lane-axis')!.elevation + 0.002,
+      elevation: ACCESS_JUNCTION.elevation + .0012,
     })),
     markingSegments: plan.markingSegments.map((marking) => ({
       id: marking.id,
@@ -163,7 +163,8 @@ export function adaptParkAccessSpatialPlan(
       const gate = plan.gates[key];
       return {
         key,
-        anchor: gate.anchor,
+        anchor: 'roofCenter' in gate ? gate.roofCenter : gate.anchor,
+        ...(key === 'gate3' ? { elevation: ACCESS_JUNCTION.elevation } : {}),
         rotationRadians: ('facadeRotationRadians' in gate ? gate.facadeRotationRadians : undefined)
           ?? gateRotationFromArrivalHeading(gate.approachHeadingRadians),
         width: gate.width,

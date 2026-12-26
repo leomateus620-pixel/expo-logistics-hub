@@ -2,6 +2,7 @@ import { PAVILION_COURT_ELEVATION } from '../constants';
 import { Euler, Quaternion, Vector3 } from 'three';
 import { resolvePavilionArchitecture2026, type PavilionArchitectureProfile } from '../data/pavilionArchitecture2026';
 import type { CommercialPavilionLayout } from './commercialPavilions';
+import { createAgroindustryElevation, marketSignPose } from './agroindustryElevation';
 import { createPavilion5ArchitectureLayout, pavilion5ExteriorSection, pavilion5IdentityPose } from './pavilion5Architecture';
 
 export type PavilionArchitectureMaterial = 'wall' | 'trim' | 'roof' | 'dark' | 'glass' | 'green' | 'white' | 'platform' | 'metal' | 'accent' | 'brick' | 'cladding';
@@ -19,6 +20,7 @@ export interface PavilionArchitectureLayout {
   profile: PavilionArchitectureProfile;
   batches: Partial<Record<PavilionArchitectureMaterial, PavilionArchitectureInstance[]>>;
   triangles: PavilionArchitectureTriangle[];
+  ventilators?: PavilionArchitectureInstance[];
   /** Same datum as the official floor; exterior reconstruction never lifts modules. */
   floorY: number;
   frontZ: number;
@@ -38,10 +40,11 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
 export function pavilionArchitectureEaveY(layout: CommercialPavilionLayout): number {
   const height = pavilionArchitectureHeight(layout);
   if (layout.publicIdentifier === 'B1') return height * 0.96;
-  if (layout.publicIdentifier === 'B3') return height * layout.exterior.roof.eaveY / layout.height;
+  if (layout.publicIdentifier === 'B3') return height * .81;
+  if (layout.publicIdentifier === 'B10') return height * .803;
   if (layout.publicIdentifier === 'B4') return height * .746;
   if (layout.publicIdentifier === 'B5') return height * .76;
-  if (layout.publicIdentifier === 'B6') return height * 0.82;
+  if (layout.publicIdentifier === 'B6') return height * .871;
   if (layout.publicIdentifier === 'B8') return pavilion5ExteriorSection(layout, height).eaveY;
   return height * 0.79;
 }
@@ -97,6 +100,7 @@ export function pavilionArchitectureSignPose(layout: CommercialPavilionLayout): 
   const width = layout.exterior.shell.width, depth = layout.exterior.shell.depth;
   const h = pavilionArchitectureHeight(layout), front = layout.exterior.shell.frontZ;
   if (layout.publicIdentifier === 'B8') return pavilion5IdentityPose(layout, h);
+  if (layout.publicIdentifier === 'B10') return marketSignPose(layout, h);
   const thickness = clamp(Math.min(width, depth) * 0.018, 0.045, 0.095);
   const frame = clamp(Math.min(width, depth) * 0.028, 0.055, 0.15);
   const canopyFront = front + pavilionArchitectureCanopyProjection(layout);
@@ -127,8 +131,8 @@ export function pavilionArchitectureSignPose(layout: CommercialPavilionLayout): 
 
 /**
  * Static photo-derived presentation geometry, in the existing local coordinate
- * system. No lot, reference projection, official wall-access flag or selection
- * identifier is read or rewritten here.
+ * system. The projected accesses remain authoritative in B10. No commercial
+ * geometry or selection identifier is rewritten.
  */
 export function createPavilionArchitectureLayout(layout: CommercialPavilionLayout, detail = true, foundationDepth = 0): PavilionArchitectureLayout | null {
   const profile = resolvePavilionArchitecture2026(layout.publicIdentifier);
@@ -137,6 +141,7 @@ export function createPavilionArchitectureLayout(layout: CommercialPavilionLayou
   if (profile.id === 'B8') return createPavilion5ArchitectureLayout(layout, profile, h, detail, foundationDepth);
   const batches: PavilionArchitectureLayout['batches'] = {};
   const triangles: PavilionArchitectureTriangle[] = [];
+  const ventilators: PavilionArchitectureInstance[] = [];
   const { shell, slab } = layout.exterior;
   const w = shell.width, d = shell.depth;
   const base = slab.height;
@@ -155,26 +160,55 @@ export function createPavilionArchitectureLayout(layout: CommercialPavilionLayou
     box(material, from.map((value, i) => (value + to[i]) / 2) as ArchitecturePoint,
       [length, size, size], [rotation.x, rotation.y, rotation.z]);
   };
-  const gable = (centerX: number, span: number, eave: number, ridge: number, depth: number, centerZ = 0, fill = false) => {
-    const rise = ridge - eave;
-    const half = span / 2;
-    const pitch = Math.atan2(rise, half);
+  // Keep the downslope direction on the local X axis of every roof box.
+  // Ultra reads those same transforms for its rake, gutters and downpipes.
+  const gable = (centerX: number, span: number, eave: number, ridge: number, depth: number, centerZ = 0, fill = false, offset = 0) => {
+    const rise = ridge - eave, half = span / 2, ridgeX = centerX + offset;
     for (const side of [-1, 1]) {
-      box('roof', [centerX + side * span / 4, eave + rise / 2, centerZ],
-        [Math.hypot(half, rise), h * 0.015, depth], [0, 0, -side * pitch]);
+      const run = half - side * offset;
+      box('roof', [ridgeX + side * run / 2, eave + rise / 2, centerZ],
+        [Math.hypot(run, rise), h * .015, depth], [0, 0, -side * Math.atan2(rise, run)]);
     }
-    box('metal', [centerX, ridge + h * 0.008, centerZ], [frame * 0.8, h * 0.018, depth]);
-    if (fill) {
-      for (const side of [-1, 1]) {
-        const z = side * (depth / 2 - thickness * 0.45);
-        triangles.push({ material: 'cladding', vertices: side > 0
-          ? [[centerX - half, eave, z], [centerX + half, eave, z], [centerX, ridge, z]]
-          : [[centerX + half, eave, z], [centerX - half, eave, z], [centerX, ridge, z]] });
-        beam('trim', [centerX - half, eave, z + side * thickness], [centerX, ridge, z + side * thickness], frame * 0.75);
-        beam('trim', [centerX, ridge, z + side * thickness], [centerX + half, eave, z + side * thickness], frame * 0.75);
-      }
+    const cap = profile.id === 'B6' ? frame * .236 : frame * .52;
+    box('metal', [ridgeX, ridge + h * .008, centerZ], [cap, h * .018, depth]);
+    if (!fill) return;
+    for (const side of [-1, 1]) {
+      const z = side * (depth / 2 - thickness * .45);
+      triangles.push({ material: 'cladding', vertices: [
+        [centerX - side * half, eave, z], [centerX + side * half, eave, z], [ridgeX, ridge, z],
+      ] });
+      const face = z + side * thickness;
+      const gauge = frame * (profile.id === 'B6' ? .27 : .61);
+      beam('trim', [centerX - half, eave, face], [ridgeX, ridge, face], gauge);
+      beam('trim', [ridgeX, ridge, face], [centerX + half, eave, face], gauge);
     }
   };
+  const longitudinalGable = (eave: number, ridge: number) => {
+    const rise = ridge - eave;
+    const overhang = Math.min((layout.width - w) / 2, .09);
+    const length = w + 2 * overhang;
+    for (const side of [-1, 1]) {
+      box('roof', [0, eave + rise / 2, side * d / 4], [Math.hypot(front, rise), h * .014, length],
+        [side * Math.atan2(rise, front), -Math.PI / 2, 0]);
+      const x = side * (w / 2 - thickness * .3);
+      triangles.push({ material: 'wall', vertices: [
+        [x, eave, side * front], [x, eave, -side * front], [x, ridge, 0],
+      ] });
+      for (const end of [-1, 1]) {
+        const edge = side * length / 2;
+        beam('metal', [edge, eave, end * front], [edge, ridge, 0], frame * .25);
+      }
+    }
+    box('metal', [0, ridge + h * .007, 0], [length, h * .014, frame * .55]);
+  };
+  const vent = (x: number, y: number, z: number, height: number, diameter: number) => {
+    ventilators.push({ position: [x, y, z], scale: [diameter, height, diameter] });
+  };
+  const eave = pavilionArchitectureEaveY(layout);
+  if (profile.id === 'B10') {
+    longitudinalGable(eave, h);
+    return createAgroindustryElevation(layout, profile, eave, h, detail, batches, triangles);
+  }
   const gateHeightBasis = (h - base) * 0.99;
   const openings: ElevationOpening[] = profile.gates.map(gate => ({
     x: gate.x * w, y: base + gate.height * gateHeightBasis / 2,
@@ -183,15 +217,15 @@ export function createPavilionArchitectureLayout(layout: CommercialPavilionLayou
   const window = (x: number, width: number, bottom: number, height: number) => {
     openings.push({ x: x * w, y: base + (bottom + height / 2) * (h - base), width: width * w, height: height * (h - base), kind: 'window' });
   };
-  let eave = pavilionArchitectureEaveY(layout), ridge = h * 0.99;
-  if (profile.id === 'B1') { eave = h * 0.96; ridge = h * 0.985; }
+  let ridge = h * .99;
+  if (profile.id === 'B1') ridge = h * .985;
   if (profile.id === 'B3') {
-    eave = pavilionArchitectureEaveY(layout); ridge = h;
+    ridge = h;
     for (const x of [-0.42, -0.285, -0.15, -0.015, 0.09, 0.40]) window(x, x === 0.09 ? 0.06 : 0.106, 0.39, 0.28);
   }
   if (profile.id === 'B4') for (let i = 0; i < 6; i++) window((i - 2.5) * .151, .14, .52, .121);
   if (profile.id === 'B6') {
-    eave = h * 0.82; ridge = h * 0.98;
+    ridge = h * .967;
     window(-0.365, 0.22, 0.23, 0.40);
     window(-0.155, 0.15, 0.25, 0.36);
     window(0.435, 0.09, 0.28, 0.31);
@@ -313,22 +347,20 @@ export function createPavilionArchitectureLayout(layout: CommercialPavilionLayou
     gable(0, w, eave, ridge, d, 0, false);
     for (const side of [-1, 1]) box('trim', [side * w / 2, h * 0.98, 0], [thickness, h * 0.14, d]);
   } else if (profile.id === 'B3') {
-    const count = 4;
-    const span = w / count;
-    const rise = ridge - eave;
-    for (let i = 0; i < count; i++) {
-      const x = -w / 2 + span * (i + 0.5);
-      box('roof', [x, eave + rise / 2, 0], [Math.hypot(span, rise), h * 0.015, d], [0, 0, -Math.atan2(rise, span)]);
-      // Opaque, inherited roof return: no invented clerestory glass or new northlights.
-      box('cladding', [x - span / 2 + thickness / 2, eave + rise / 2, 0], [thickness, rise, d]);
-      for (const side of [-1, 1]) triangles.push({ material: 'cladding', vertices: side > 0
-        ? [[x - span / 2, eave, front], [x + span / 2, eave, front], [x - span / 2, ridge, front]]
-        : [[x + span / 2, eave, -front], [x - span / 2, eave, -front], [x - span / 2, ridge, -front]] });
+    // DJI_0027 shows the end gable looking towards P8. A continuous
+    // longitudinal ridge replaces all four assumed northlights.
+    longitudinalGable(eave, ridge);
+    for (const side of [-1, 1]) {
+      box('accent', [side * (w / 2 + .002), h * .755, 0], [.008, h * .06, d]);
+      box('wall', [side * w / 2, eave - h * .023, 0], [thickness * .3, h * .114, d * .18]);
+      box('metal', [0, eave - h * .011, side * front], [w, h * .022, frame * .44]);
     }
     const projection = pavilionArchitectureCanopyProjection(layout);
     canopyFront = front + projection;
-    const canopyY = eave + h * 0.015;
-    box('roof', [0, canopyY, front + projection / 2], [w + thickness * 2, h * 0.022, projection]);
+    const canopyY = eave;
+    const fall = h * .025;
+    box('roof', [0, canopyY - fall / 2, front + projection / 2],
+      [w + thickness * 2, h * .022, Math.hypot(projection, fall)], [Math.atan2(fall, projection), 0, 0]);
     box('trim', [0, canopyY - h * 0.055, canopyFront], [w, h * 0.09, frame * 0.8]);
     box('accent', [0, h * 0.755, front + thickness * 0.1], [w, h * 0.06, thickness * 0.9]);
     for (const x of [-0.49, -0.345, -0.21, -0.075, 0.06, 0.345, 0.49]) {
@@ -337,10 +369,29 @@ export function createPavilionArchitectureLayout(layout: CommercialPavilionLayou
       if (detail) beam('trim', [x * w, h * 0.68, front], [x * w, canopyY - h * 0.025, canopyFront - projection * 0.18], frame * 0.32);
     }
   } else if (profile.id === 'B4' || profile.id === 'B5') {
-    gable(0, w, eave, ridge, d, 0, true);
-    for (const x of [-0.25, 0, 0.25]) {
-      const top = ridge - Math.abs(x * 2) * (ridge - eave);
-      box('trim', [x * w, (eave + top) / 2, front + thickness * 0.8], [frame * 0.45, top - eave, thickness * 0.6]);
+    // DJI_0712 and DJI_0010 show the ridge of 13 left of centre and
+    // the canopy peak to its right. Their axes must stay independent.
+    const offset = profile.id === 'B5' ? -.075 : 0;
+    gable(0, w, eave, ridge, d, 0, true, w * offset);
+    const topAt = (x: number) =>
+      ridge - Math.abs(x - offset) / (.5 - Math.sign(x - offset) * offset) * (ridge - eave);
+    if (profile.id === 'B4') {
+      for (const x of [-.167, .167]) {
+        const top = topAt(x);
+        box('trim', [x * w, (eave + top) / 2, front + thickness * .8], [frame * .37, top - eave, thickness * .6]);
+      }
+      // All seven units are visible in DJI_0027, on staggered seats.
+      for (let i = 0; i < 7; i++) {
+        const x = (i % 2 ? .029 : -.029);
+        vent(w * x, topAt(x) - .012, d * (.44 - i * .145), .139, .088);
+      }
+    } else {
+      const low = h * .679;
+      for (const x of [-.42, -.26, -.13, .044, .21, .365]) {
+        const high = Math.min(topAt(x - .026), topAt(x + .026)) - h * .035;
+        box('accent', [x * w, (low + high) / 2, front + thickness * .58],
+          [w * .052, high - low, thickness * .08]);
+      }
     }
     const upperBandBottom = profile.id === 'B4' ? h * .717 : h * .665;
     box('cladding', [0, (eave + upperBandBottom) / 2, front + thickness * 0.2], [w - frame, eave - upperBandBottom, thickness * 0.65]);
@@ -434,15 +485,24 @@ export function createPavilionArchitectureLayout(layout: CommercialPavilionLayou
         beam('metal', [x, i % 2 ? canopyEave : chordY, z0], [x, i % 2 ? chordY : canopyEave, z1], steel * 0.72);
       }
     }
-    // Sparse small vents where visible in P8, not a continuous monitor.
-    if (profile.id === 'B4') for (const z of [-d * 0.24, d * 0.15]) {
-      box('metal', [0, ridge + h * 0.035, z], [frame, h * 0.065, frame]);
-      box('metal', [0, ridge + h * 0.075, z], [frame * 1.7, h * 0.025, frame * 1.7]);
-    }
   } else {
-    // The inherited upper roof is conservative. The photographed identity is
-    // the single long front and its folded metal fascia, not three entrances.
-    for (let i = 0; i < 3; i++) gable(-w / 2 + w / 3 * (i + 0.5), w / 3, eave, ridge, d, 0, true);
+    // DJI_0487: shallow valleys with capped and rotary vents alternating.
+    // The third span on the B19 side uses a different generation of sheets.
+    const span = w / 3;
+    for (let i = 0; i < 3; i++) {
+      const center = (i - 1) * span;
+      gable(center, span, eave, ridge, d, 0, true);
+      if (i < 2) {
+        const valley = center + span / 2;
+        box('metal', [valley, eave + .006, 0], [.045, .014, d]);
+        if (detail) for (const side of [-1, 1])
+          box('metal', [valley + side * .02, eave + .014, 0], [.005, .018, d]);
+      }
+      for (let j = 0; j < 7; j++) {
+        const capped = (j + i) % 2 === 0;
+        vent(center, ridge + .009, d * (.406 - j * .134), capped ? .052 : .105, capped ? .064 : .084);
+      }
+    }
     const projection = pavilionArchitectureCanopyProjection(layout);
     canopyFront = front + projection;
     const nodes = [-0.5, -0.29, -0.06, 0.15, 0.32, 0.5];
@@ -469,6 +529,6 @@ export function createPavilionArchitectureLayout(layout: CommercialPavilionLayou
     for (const side of [-1, 1]) box('metal', [side * (w / 2 - frame * 0.45), (base + eave) / 2, front + thickness],
       [frame * 0.22, eave - base, frame * 0.22]);
   }
-  return { profile, batches, triangles, floorY: layout.interior.floorY, frontZ: front, eaveY: eave, ridgeY: ridge,
+  return { profile, batches, triangles, ventilators, floorY: layout.interior.floorY, frontZ: front, eaveY: eave, ridgeY: ridge,
     canopyFrontZ: canopyFront, facadeOpenings: openings, boxCount: Object.values(batches).reduce((count, items) => count + items.length, 0) };
 }

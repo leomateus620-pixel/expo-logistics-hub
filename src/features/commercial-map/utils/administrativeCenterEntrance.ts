@@ -11,6 +11,10 @@ export interface AdministrativeCenterEntranceLayout {
   canopy: { minX: number; maxX: number; minZ: number; maxZ: number; eaveY: number; ridgeY: number };
   walkway: AdministrativeEntranceRect;
   lawn: AdministrativeEntranceRect;
+  verge: AdministrativeEntranceRect;
+  ridgeY: number;
+  promenade: AdministrativeEntranceRect[];
+  palms: {x:number; z:number; rotation:number; scale:number; lean:number}[];
   hedgeRows: AdministrativeEntranceRect[];
   steps: AdministrativeEntranceRect[];
   posts: [number, number][];
@@ -28,7 +32,7 @@ const STREET_EDGE_Z = Math.max(...argentina.geometry.coordinates[0].map(point =>
  * rather than sideways onto the long window elevation or toward the rear. */
 export function createAdministrativeCenterEntranceLayout(bounds: StrategicLandmarkBounds, height: number): AdministrativeCenterEntranceLayout {
   const width = bounds.width * .96, depth = bounds.depth * .9;
-  const body = { width: width * .94, depth: depth * .66, centerZ: -depth * .1, endX: width * .94 / 2 };
+  const body = { width: width * .884, depth: depth * .66, centerZ: -depth * .1, endX: width * .884 / 2 };
   const centerZ = body.centerZ + body.depth * .174;
   const streetX = Math.max(body.endX + .3, bounds.centerZ - STREET_EDGE_Z);
   const canopyEndX = Math.min(body.endX + 1.5, streetX - .14);
@@ -45,8 +49,29 @@ export function createAdministrativeCenterEntranceLayout(bounds: StrategicLandma
   const canopyMinX = body.endX - .012;
   const posts: [number, number][] = [canopyMinX + .02, (canopyMinX + canopyEndX) / 2, canopyEndX - .045]
     .flatMap(x => [centerZ - canopyWidth / 2 + .02, centerZ + canopyWidth / 2 - .02].map(z => [x, z] as [number, number]));
+  // Local -X faces the avenue, +Z faces Brasília. Keep the side exit
+  // clear of B42-02 and the rear strip west of the cadastral wall.
+  const face = body.centerZ + body.depth / 2, rear = face - body.depth;
+  const south = -body.endX, north = body.endX;
+  const brasilia = OFFICIAL_EXTERIOR_ENTITIES.find(e => e.publicIdentifier === 'RUA-BRASILIA')!;
+  const streetZ = Math.min(...brasilia.geometry.coordinates[0].map(p => p[0])) - bounds.centerX;
+  const path = (minX:number,maxX:number,minZ:number,maxZ:number): AdministrativeEntranceRect =>
+    ({minX,maxX,minZ,maxZ,elevation:.049,height:.049-COMMERCIAL_MAP_GROUND_ELEVATION});
+  const promenade = [
+    path(south,north,face,face+.41),
+    path(south-.39,south,rear-.18,face+.41),
+    path(south,north,rear-.18,rear),
+    path(.02,.38,face+.41,streetZ),
+    path(north,streetX,face+.12,face+.36),
+  ];
+  const palms = [
+    {x:-body.width*.225,z:face+.89,scale:1.12,rotation:.37,lean:.025},
+    {x:-body.width*.043,z:face+.96,scale:1.055,rotation:1.1,lean:-.038},
+    {x:body.width*.46,z:face+.69,scale:.77,rotation:2.04,lean:.031},
+  ];
   return {
-    body,
+    body, promenade, palms, ridgeY: .09 + height * (.76 + .088) + .0305,
+    verge: {minX:south,maxX:north,minZ:face+.41,maxZ:face+1.36,elevation:.03,height:.03-COMMERCIAL_MAP_GROUND_ELEVATION},
     canopy: { minX: body.endX - .012, maxX: canopyEndX, minZ: centerZ - canopyWidth / 2, maxZ: centerZ + canopyWidth / 2, eaveY, ridgeY: eaveY + canopyWidth * .075 },
     walkway, lawn: { minX: body.endX, maxX: streetX, minZ: -bounds.depth / 2, maxZ: bounds.depth / 2,
       elevation: .03, height: .03 - COMMERCIAL_MAP_GROUND_ELEVATION },
@@ -59,7 +84,12 @@ export function createAdministrativeCenterEntranceLayout(bounds: StrategicLandma
   };
 }
 
-export function administrativeEntranceLawnHeight(layout: AdministrativeCenterEntranceLayout, _x: number, z: number): number {
-  const edge = Math.max(0, Math.min(1, Math.min(z - layout.lawn.minZ, layout.lawn.maxZ - z) / .14));
-  return COMMERCIAL_MAP_GROUND_ELEVATION + (layout.lawn.elevation - COMMERCIAL_MAP_GROUND_ELEVATION) * edge;
+export function administrativeEntranceLawnHeight(layout: AdministrativeCenterEntranceLayout, x: number, z: number): number {
+  const onVerge = x <= layout.body.endX && z >= layout.verge.minZ;
+  const lawn = onVerge ? layout.verge : layout.lawn;
+  const edge = onVerge
+    ? Math.min(x-lawn.minX,lawn.maxX-x,lawn.maxZ-z)
+    : Math.min(z-lawn.minZ,lawn.maxZ-z);
+  const blend = Math.max(0, Math.min(1, edge / .14));
+  return COMMERCIAL_MAP_GROUND_ELEVATION + (lawn.elevation - COMMERCIAL_MAP_GROUND_ELEVATION) * blend;
 }

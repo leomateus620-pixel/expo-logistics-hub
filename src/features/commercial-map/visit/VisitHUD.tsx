@@ -79,7 +79,7 @@ const VisitContextCard = memo(function VisitContextCard({ poi, visible }: { poi:
     <small className="visit-poi__identifier">{poi.entity.publicIdentifier}</small>
     <h2>{title}</h2>
     {poi.lot ? <VisitLotInformation poi={poi} expanded={expanded} />
-      : <p className={`visit-poi__description${expanded ? ' is-expanded' : ''}`}>{poi.description || 'Estrutura do Parque de Exposições da Fenasoja.'}</p>}
+      : <p className={`visit-poi__description${expanded ? ' is-expanded' : ''}`}>{poi.description || 'Estrutura do Parque de Exposições da FENASOJA.'}</p>}
     <div className="visit-poi__actions">
       <button type="button" onClick={() => setExpanded(value => !value)} aria-expanded={expanded} tabIndex={visible ? 0 : -1}>
         {expanded ? 'Resumir' : poi.lot ? 'Valores e detalhes' : 'Conhecer'}
@@ -210,9 +210,9 @@ export function VisitHUD({ headquartersInterior = false }: { headquartersInterio
         <button type="button" className="visit-hud__icon" aria-label="Caminhada" aria-pressed={mobilityPhase === 'walk'}
           disabled={helicopterOccupied && mobilityPhase !== 'helicopter-grounded'}
           onClick={() => { if (mobilityPhase === 'helicopter-landed' || mobilityPhase === 'helicopter-arriving' || mobilityPhase === 'helicopter-requested') cancelHelicopter(); else exitVehicle(); }}><Footprints /></button>
-        <button type="button" className="visit-hud__icon" aria-label="Carrinho elétrico Fenasoja" aria-pressed={mobilityMode === 'cart'}
+        <button type="button" className="visit-hud__icon" aria-label="Carrinho elétrico FENASOJA" aria-pressed={mobilityMode === 'cart'}
           disabled={mobilityPhase !== 'walk' || phase !== 'active'} onClick={requestCart}><CarFront /></button>
-        <button type="button" className="visit-hud__icon" aria-label="Helicóptero Fenasoja" aria-pressed={mobilityMode === 'helicopter'}
+        <button type="button" className="visit-hud__icon" aria-label="Helicóptero FENASOJA" aria-pressed={mobilityMode === 'helicopter'}
           disabled={mobilityPhase !== 'walk' || phase !== 'active'} onClick={requestHelicopter}><HelicopterGlyph /></button>
       </div>}
       {!interior && <div className="visit-hud__cameras" role="group" aria-label="Câmera da visita">
