@@ -8,7 +8,6 @@ import { FenasojaPortalHero } from '../src/components/portal/FenasojaPortalHero'
 import { collectAlvoradaDiagnostic } from '../src/features/alvorada/diagnostics';
 import { getAlvoradaQualityProfile } from '../src/features/alvorada/capabilities';
 import { getEarthTextureUrls } from '../src/features/alvorada/earthAssets';
-import { loadAlvoradaText, ALVORADA_CRITICAL_GEODATA } from '../src/features/alvorada/alvoradaAssets';
 import { versionAlvoradaAsset } from '../src/features/alvorada/assetVersion';
 import '../src/styles.css';
 import '../src/styles/commission-portal.css';
@@ -18,7 +17,6 @@ async function warmVisualAssets() {
   await import('../src/features/alvorada/AlvoradaIntro');
   await Promise.all([
     ...getEarthTextureUrls(getAlvoradaQualityProfile().textureTier === 'mobile').map(url => loadAlvoradaTexture(url)),
-    ...ALVORADA_CRITICAL_GEODATA.map(url => loadAlvoradaText(url)),
     ...['soy-harvest-dawn.webp', 'soy-harvest-dawn-mobile.webp', 'fenasoja-symbol-official.png'].map(async file => {
       const image = new Image(); image.src = versionAlvoradaAsset(`/alvorada/${file}`); await image.decode();
     }),

@@ -148,3 +148,69 @@
     border: 1px solid CanvasText;
   }
 }
+
+/* The light sits on the city's projected location. Only opacity and transform
+   change during the approach. A local penumbra keeps the type clear over clouds. */
+.alvorada-arrival {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  color: #fff;
+  text-align: center;
+}
+
+.alvorada-arrival__caption {
+  position: absolute;
+  bottom: calc(50% + clamp(14px, 4.7cqh, 26px));
+  left: 50%;
+  transform: translateX(-50%);
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  gap: clamp(3px, 1.15cqh, 7px);
+  white-space: nowrap;
+  text-shadow: 0 2px 5px rgb(0 5 14 / 70%);
+}
+
+.alvorada-arrival__caption::before {
+  content: "";
+  position: absolute;
+  inset: -85% -50% -80%;
+  z-index: -1;
+  background: radial-gradient(ellipse, rgb(1 10 22 / 88%), rgb(2 13 24 / 62%) 36%, transparent 72%);
+}
+
+.alvorada-arrival__caption strong {
+  font-weight: 780;
+  font-size: clamp(19px, min(6.45cqw, 7.5cqh), 36px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.alvorada-arrival__caption > span {
+  font-size: clamp(10.5px, min(2.9cqw, 2.98cqh), 14px);
+  line-height: 1.16;
+  font-weight: 620;
+  letter-spacing: 0.028em;
+  color: #ffe5a3;
+}
+
+.alvorada-arrival__light {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  border-radius: 50%;
+  width: clamp(5px, 1.65cqh, 9px);
+  aspect-ratio: 1;
+  background: #fffde3;
+  box-shadow: 0 0 5px 2px #ffdc79, 0 0 11px 3px #ffac34, 0 0 30px 8px rgb(255 149 48 / 66%);
+}
+
+.alvorada-arrival__light::after {
+  content: "";
+  position: absolute;
+  inset: 30% -480%;
+  background: radial-gradient(ellipse, #fffce4 5%, #ffda78 25%, transparent 70%);
+}

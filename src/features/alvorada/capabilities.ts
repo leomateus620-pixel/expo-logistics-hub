@@ -31,7 +31,7 @@ interface NavigatorPerformanceHints extends Navigator {
  * The scene consumes the same downloads later, so nothing is requested twice.
  */
 export function warmAlvoradaAssets() {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || typeof window.WebGL2RenderingContext === 'undefined') return;
   warmAlvoradaIntroAssets(getAlvoradaQualityProfile('hardware').mobile);
 }
 
@@ -92,18 +92,18 @@ export function getAlvoradaQualityProfile(
   return {
     antialias: !compatibleRenderer && !mobile,
     buildingCount: compatibleRenderer ? 1800 : mobile ? 3000 : reduced ? 4200 : 9000,
-    bloom: !compatibleRenderer && !mobile && !reduced,
+    bloom: false,
     cloudCount: compatibleRenderer ? 4 : mobile ? 5 : reduced ? 7 : 13,
     dpr: compatibleRenderer
       ? [0.75, 1]
       : mobile
         ? [0.85, 1.25]
         : reduced
-          ? [0.9, 1.4]
-          : [1, 1.85],
+          ? [0.9, 1.25]
+          : [1, 1.55],
     level,
     mobile,
-    postprocessing: !compatibleRenderer && !mobile,
+    postprocessing: false,
     shadowMapSize: compatibleRenderer ? 512 : reduced ? 1024 : 2048,
     shadows: !compatibleRenderer && !mobile && !lowMemory,
     terrainSegments: compatibleRenderer ? 56 : mobile ? 72 : reduced ? 96 : 128,
@@ -113,7 +113,7 @@ export function getAlvoradaQualityProfile(
 }
 
 /**
- * Applies one durable runtime downgrade. PerformanceMonitor calls this only
+ * Applies one durable runtime downgrade. Renderer telemetry calls this only
  * when a sustained decline is detected, so React work is limited to at most
  * two scene rebuilds (high -> medium -> low), never one update per frame.
  */
@@ -129,9 +129,9 @@ export function degradeAlvoradaQualityProfile(
       bloom: false,
       buildingCount: Math.min(current.buildingCount, current.mobile ? 2400 : 5400),
       cloudCount: Math.min(current.cloudCount, current.mobile ? 5 : 7),
-      dpr: current.mobile ? [0.8, 1.1] : [0.85, 1.45],
+      dpr: current.mobile ? [0.8, 1.1] : [0.85, 1.25],
       level: 'medium',
-      postprocessing: !current.mobile,
+      postprocessing: false,
       shadowMapSize: Math.min(current.shadowMapSize, 1024),
       shadows: false,
       terrainSegments: Math.min(current.terrainSegments, current.mobile ? 64 : 96),
