@@ -79,8 +79,7 @@ export function FenasojaEcosystemExperienceView({
   }, [navigation.view]);
 
   useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    // CommissionPortalPage owns the scroll lock from the loading fallback through dismissal.
     const focusFrame = window.requestAnimationFrame(() => {
       if (navigationRef.current.view === 'organization') closeButton.current?.focus({ preventScroll: true });
     });
@@ -136,7 +135,6 @@ export function FenasojaEcosystemExperienceView({
     window.addEventListener('keydown', containKeyboard, true);
 
     return () => {
-      document.body.style.overflow = previousOverflow;
       window.cancelAnimationFrame(focusFrame);
       window.removeEventListener('keydown', containKeyboard, true);
       if (exitTimer.current !== null) window.clearTimeout(exitTimer.current);
