@@ -145,9 +145,15 @@
   transform: translate(-50%, -50%);
 }
 .fenasoja-portal-history .fenasoja-brand { max-width: 100%; }
-.fenasoja-portal-history .fenasoja-brand__copy > span { flex-wrap: wrap; justify-content: center; row-gap: 5px; }
+.fenasoja-portal-history .fenasoja-brand__copy > span {
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  row-gap: 5px;
+}
 .fenasoja-portal__header .fenasoja-portal-history .fenasoja-brand__wordmark {
   font-size: clamp(1.25rem, 3cqi, 1.6rem);
+  line-height: 1;
   overflow: visible;
   text-overflow: clip;
   white-space: nowrap;
@@ -191,7 +197,7 @@
 }
 @container (max-width: 500px) {
   .fenasoja-portal-history .fenasoja-brand { gap: 6px; }
-  .fenasoja-portal-history .fenasoja-brand__copy > span { flex-direction: column; align-items: center; gap: 4px; }
+  .fenasoja-portal-history .fenasoja-brand__copy > span { flex-direction: column; gap: 4px; }
   .fenasoja-portal__header .fenasoja-portal-history .fenasoja-brand__wordmark {
     font-size: min(1.08rem, 6cqi);
     letter-spacing: -.035em;

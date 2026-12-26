@@ -4,7 +4,7 @@ import { throwIfMapRequestAborted } from './commercialMapOperation';
 
 export type CommercialMapPrewarmStage = 'modules' | 'data' | 'cpu' | 'assets';
 export interface CommercialMapPrewarmTasks {
-  modules: (record: CommercialMapStageRecorder, signal: AbortSignal) => Promise<unknown>;
+  modules: (record: CommercialMapStageRecorder, signal: AbortSignal, urgent?: boolean) => Promise<unknown>;
   data: (record: CommercialMapStageRecorder, signal: AbortSignal) => Promise<unknown>;
   cpu: (record: CommercialMapStageRecorder, signal: AbortSignal) => Promise<unknown>;
   assets: (record: CommercialMapStageRecorder, signal: AbortSignal) => Promise<unknown>;
@@ -38,6 +38,26 @@ export function createCommercialMapPrewarm({ authorized, tasks, environment = br
   let cancel: (() => void) | undefined;
   let running = false, started = false, complete = false;
   const eligible = () => !state.disposed && !state.handedOff && authorized() && environment.visible();
+  const runStage = async (stage: CommercialMapPrewarmStage) => {
+    state.stages[stage] = 'running';
+    if (!started) { started = true; record('start'); }
+    const at = performance.now();
+    record(`${stage}:start`);
+    try {
+      throwIfMapRequestAborted(abort.signal);
+      if (!authorized()) throw new DOMException('Map access changed', 'AbortError');
+      if (stage === 'modules') await tasks.modules(record, abort.signal, state.promoted || state.handedOff);
+      else await tasks[stage](record, abort.signal);
+      state.stages[stage] = 'complete';
+      record(stage, { duration: performance.now() - at });
+    } catch (error) {
+      state.stages[stage] = 'failed';
+      record(`${stage}:failed`, {
+        duration: performance.now() - at,
+        aborted: abort.signal.aborted || (error as { name?: string } | null)?.name === 'AbortError',
+      });
+    }
+  };
   const admit = () => {
     if (!eligible() || running || cancel || (environment.constrained() && !state.promoted)) return;
     const stage = STAGES.find(name => state.stages[name] !== 'complete');
@@ -45,20 +65,8 @@ export function createCommercialMapPrewarm({ authorized, tasks, environment = br
     cancel = environment.schedule(() => {
       cancel = undefined;
       if (!eligible() || running) return;
-      running = true; state.stages[stage] = 'running';
-      if (!started) { started = true; record('start'); }
-      const at = performance.now(); record(`${stage}:start`);
-      void Promise.resolve().then(() => {
-        throwIfMapRequestAborted(abort.signal);
-        if (!authorized()) throw new DOMException('Map access changed', 'AbortError');
-        return tasks[stage](record, abort.signal);
-      }).then(() => {
-        state.stages[stage] = 'complete';
-        record(stage, { duration: performance.now() - at });
-      }, error => {
-        state.stages[stage] = 'failed';
-        record(`${stage}:failed`, { duration: performance.now() - at, aborted: abort.signal.aborted || error?.name === 'AbortError' });
-      }).finally(() => {
+      running = true;
+      void runStage(stage).finally(() => {
         running = false;
         if (STAGES.every(name => state.stages[name] === 'complete') && !complete) { complete = true; record('complete'); }
         admit();
@@ -75,9 +83,18 @@ export function createCommercialMapPrewarm({ authorized, tasks, environment = br
       cancel?.(); cancel = undefined;
       admit();
     },
-    /** A click keeps already-started imports/query/worker reusable by the route;
-     * its own preload admits any stages not yet started. */
-    handoff() { state.handedOff = true; cancel?.(); cancel = undefined; unsubscribe(); record('handoff'); },
+    /** Only a confirmed entry may overlap imports and the shared inventory query.
+     * The route reuses both promises and owns geometry and renderer startup. */
+    handoff({ prepareEntry = false } = {}) {
+      if (state.handedOff || state.disposed) return;
+      const start = prepareEntry && eligible();
+      state.handedOff = true;
+      cancel?.(); cancel = undefined; unsubscribe(); record('handoff');
+      if (start) {
+        if (state.stages.modules === 'pending') void runStage('modules');
+        if (state.stages.data === 'pending') void runStage('data');
+      }
+    },
     dispose({ abortRunning = true }: { abortRunning?: boolean } = {}) {
       if (state.disposed) return;
       state.disposed = true; cancel?.(); cancel = undefined; unsubscribe();
@@ -144,12 +161,22 @@ function preloadCommercialMapArtwork() {
 /** No static renderer/service import enters the Portal's initial bundle. */
 export function commercialMapPrewarmTasks(queryClient: QueryClient, userId: string, orgId: string): CommercialMapPrewarmTasks {
   return {
-    async modules(record, signal) {
+    async modules(record, signal, urgent) {
       const route = await import('./loadCommercialMapRouteModule');
+      throwIfMapRequestAborted(signal);
       record('modules:resource', { source: route.commercialMapRouteModuleState() });
-      await route.loadCommercialMapRouteModule(); throwIfMapRequestAborted(signal);
-      const canvas = await import('./preloadCanvas');
-      await canvas.preloadCommercialMapCanvas({ prepareHeadquarters: false, recordStage: record });
+      const loadCanvas = async () => {
+        const canvas = await import('./preloadCanvas');
+        throwIfMapRequestAborted(signal);
+        await canvas.preloadCommercialMapCanvas({ prepareHeadquarters: false, recordStage: record });
+      };
+      const page = route.loadCommercialMapRouteModule();
+      if (urgent) await Promise.all([page, loadCanvas()]);
+      else {
+        await page;
+        throwIfMapRequestAborted(signal);
+        await loadCanvas();
+      }
     },
     async data(record, signal) {
       const query = await import('../queries/commercialMapQuery'); throwIfMapRequestAborted(signal);

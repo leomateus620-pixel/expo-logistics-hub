@@ -23,6 +23,8 @@ const integrationMocks = vi.hoisted(() => ({
   rendererTier: 'unavailable' as 'hardware' | 'compatible' | 'unavailable',
   warmAssets: vi.fn(),
   prepareGallery: vi.fn(),
+  mapModules: vi.fn(async () => undefined),
+  mapData: vi.fn(async () => undefined),
 }));
 
 let updateGalleryIntersection: ((visible: boolean) => void) | null = null;
@@ -104,8 +106,15 @@ vi.mock('@/features/gastronomia/context', () => ({
   useGastroContext: () => ({ data: { edition: 2028 }, isPending: false, isError: false, isFetchedAfterMount: true }),
 }));
 
-vi.mock('@/features/commercial-map/hooks/useCommercialMapPrewarm', () => ({
-  useCommercialMapPrewarm: () => ({ onNavigate: vi.fn(), onIntent: vi.fn() }),
+// Exercise the real access checks and scheduler without loading Three or fetching inventory.
+vi.mock('@/features/commercial-map/utils/commercialMapPrewarm', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@/features/commercial-map/utils/commercialMapPrewarm')>(),
+  commercialMapPrewarmTasks: () => ({
+    modules: integrationMocks.mapModules,
+    data: integrationMocks.mapData,
+    cpu: async () => undefined,
+    assets: async () => undefined,
+  }),
 }));
 
 vi.mock('@/features/alvorada/capabilities', () => ({
@@ -198,6 +207,8 @@ describe('integração do portal: ecossistema direto e introdução embutida na 
     integrationMocks.orgLoading = false;
     integrationMocks.rendererTier = 'unavailable';
     integrationMocks.warmAssets.mockClear();
+    integrationMocks.mapModules.mockClear();
+    integrationMocks.mapData.mockClear();
     integrationMocks.prepareGallery.mockReset();
     integrationMocks.prepareGallery.mockImplementation((arts: readonly FenasojaHistoryArt[]) => Promise.resolve(arts));
     updateGalleryIntersection = null;
@@ -407,6 +418,74 @@ describe('integração do portal: ecossistema direto e introdução embutida na 
     expect(countdownSection()).not.toHaveAttribute('data-concealed');
     expect(screen.getByRole('button', { name: 'Abrir contagem oficial da Fenasoja 2028' })).toBeVisible();
   });
+
+  it('adia a preparação automática durante a viagem e libera o mapa ao pular', async () => {
+    vi.useFakeTimers();
+    try {
+      renderPortal();
+      act(() => {
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(650);
+      });
+      expect(integrationMocks.mapModules).not.toHaveBeenCalled();
+      expect(integrationMocks.mapData).not.toHaveBeenCalled();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Pular animação e mostrar a contagem oficial' }));
+      act(() => vi.advanceTimersByTime(ALVORADA_INTRO_EXIT_DURATION_MS));
+      // Allow both idle steps on devices with the 500 ms timer fallback.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1300);
+      });
+      expect(integrationMocks.mapModules).toHaveBeenCalledTimes(1);
+      expect(integrationMocks.mapData).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('inicia a consulta ao clicar durante a abertura mesmo se o módulo ainda estiver carregando', async () => {
+    let finishImport!: () => void;
+    const loading = new Promise<undefined>((resolve) => {
+      finishImport = () => resolve(undefined);
+    });
+    integrationMocks.mapModules.mockReturnValueOnce(loading);
+    renderPortal();
+    const link = screen.getByRole('link', { name: /Mapa Comercial/ });
+    fireEvent.click(link);
+    expect(integrationMocks.mapModules).toHaveBeenCalledTimes(1);
+    expect(integrationMocks.mapData).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      finishImport();
+      await loading;
+    });
+    expect(integrationMocks.mapData).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('alvorada-location')).toHaveTextContent('/mapa-comercial');
+  });
+
+  it.each(['focus', 'pointerEnter', 'touchStart'] as const)(
+    'preserva a intenção de abrir o mapa por %s durante a viagem',
+    async (event) => {
+      vi.useFakeTimers();
+      try {
+        renderPortal();
+        const link = screen.getByRole('link', { name: /Mapa Comercial/ });
+        fireEvent[event](link);
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(20);
+        });
+        expect(screen.getByTestId('portal-alvorada-intro')).toBeInTheDocument();
+        expect(integrationMocks.mapModules).toHaveBeenCalledTimes(1);
+        fireEvent.click(link);
+        expect(integrationMocks.mapModules).toHaveBeenCalledTimes(1);
+        expect(integrationMocks.mapData).toHaveBeenCalledTimes(1);
+        expect(screen.getByTestId('alvorada-location')).toHaveTextContent('/mapa-comercial');
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+  );
 
   it('pular animação revela a contagem imediatamente', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });

@@ -136,6 +136,8 @@ export default function CommissionPortalPage() {
   const ecosystemLocation = readEcosystemLocation(ecosystemParams);
   const ecosystemOpen = ecosystemLocation !== null;
   const [historyReleased, setHistoryReleased] = useState(false);
+  const [orbitReleased, setOrbitReleased] = useState(false);
+  const releaseOrbit = useCallback(() => setOrbitReleased(true), []);
   const [historyUserPaused, setHistoryUserPaused] = useState(() => readGallerySession()?.userPaused ?? false);
   const [historyMotionAvailable, setHistoryMotionAvailable] = useState(false);
   const releaseHistory = useCallback(() => setHistoryReleased(true), []);
@@ -149,7 +151,7 @@ export default function CommissionPortalPage() {
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
   const accessLoading = authLoading || capabilitiesLoading || orgLoading;
   const modulesLoading = hasOrg && (directoryLoading || financialAccess.isLoading || gastronomyAccess.isPending || presidentChecking);
-  // The hero releases both the gallery and the greeting, including when skipped.
+  // The gallery and greeting wait for the full exit, including when skipped.
   usePortalReady(!accessLoading && !ecosystemOpen && (Boolean(orgError || capabilitiesError) || (historyReleased && !modulesLoading)));
   const moduleAccessContext = { capSet, hasFullAccess, myRole, memberUnitSlugs, financialAccess: financialAccess.canAccess };
 
@@ -215,7 +217,11 @@ export default function CommissionPortalPage() {
   const mapPrewarm = useCommercialMapPrewarm({ userId: user?.id, orgId,
     authorized: !accessLoading && !presidentChecking && president.isSuccess && !presidentScopes.length
       && Boolean(user && orgId && hasOrg) && fullMapAccess.state === 'allowed',
-    paused: ecosystemOpen });
+    paused: ecosystemOpen,
+    // Use the static harvest hold for background work. Skip, fallback and
+    // reduced motion can finish without ever mounting or releasing WebGL.
+    deferIdle: !orbitReleased && !historyReleased,
+  });
   const showPublicMapShortcut = !accessLoading && hasOrg && canShowPublicMapShortcut(capSet);
   const financeAccess = resolveCommissionAccess(financePortalModule);
   const adminAccess = resolveAdminAccess();
@@ -463,7 +469,7 @@ export default function CommissionPortalPage() {
           </button>}
         </header>
 
-        <FenasojaPortalHero onIntroReleased={releaseHistory} introSuppressed={ecosystemOpen}
+        <FenasojaPortalHero onIntroReleased={releaseHistory} onOrbitReleased={releaseOrbit} introSuppressed={ecosystemOpen}
           canOpenCountdown={agendaFenasojaAccess.state === 'allowed'} />
         {!modulesLoading && !directory.error && !visibleEntries.length && !sectorMaps.length && !presidentScopes.length && !showPublicMapShortcut && <p className="rounded-lg bg-black/50 p-4 text-white">
           {hasOrg ? 'Sua conta ainda não tem módulos disponíveis neste portal.' : 'Nenhum acesso foi liberado para sua conta na organização.'}
