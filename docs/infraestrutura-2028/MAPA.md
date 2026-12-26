@@ -2,6 +2,10 @@
 
 ## Como conferir pelo mapa
 
+No cabeçalho, **Elétrica** destaca postes, transformadores e vãos indicativos. **Hidráulica** destaca os pontos e diferencia distribuição de água e alimentação dos hidrantes. Os dois controles funcionam em conjunto e preservam o enquadramento do parque.
+
+Em **Água e hidrantes** ou em **Energia e pontos → Rede elétrica**, a prévia exibe a planta sobre os contornos do parque. Use **Expandir planta** para aproximar e percorrer o desenho. **Ver mapa** abre a mesma rede na cena 3D. Na hidráulica, **A0** e **A2** permitem consultar separadamente as duas fontes.
+
 Use **Camadas** para trocar de perfil ou mostrar só os elementos necessários. **Somente base** isola a geometria para conferência. A busca aceita um código técnico, nome de local, protocolo, identificação de quadra ou lote. A seleção de um grupo abre a escolha dos itens. O botão de retorno leva à posição anterior da lista. Na ficha da obra, confira responsável, última medida, checklist, trechos e evidências. **Enquadrar** abrange o conjunto de geometrias. Fechar a ficha preserva a câmera.
 
 Para registrar uma intervenção, escolha **Marcar no mapa**, o tipo geométrico e os vértices. Confira o traçado e seu vínculo antes de salvar. A ação de mover cria uma versão. A revisão oficial da planta permanece sob gestão da origem. Se ela mudar, confira a referência e a linhagem antes de reassociar uma marcação. A ferramenta de desenho e a revisão elétrica têm autorizações diferentes.

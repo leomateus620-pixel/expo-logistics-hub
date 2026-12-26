@@ -46,15 +46,24 @@ export function markIcon(m: Located) {
     ? keys.length + status.indexOf(stage(m))
     : keys.indexOf(m.layer);
 }
-// A cluster can contain the pole and the device on its crossarm.
-// Keep the count legible and identify the transformer in either draw order.
+// Keep the group's count readable while making the technical equipment
+// discoverable, even where multiple objects project onto the same location.
+const clusterPriorities: Layer[] = [
+  "transformers",
+  "hydrants",
+  "wells",
+  "irrigation",
+  "water",
+];
 export function clusterBadge(
   ids: readonly number[],
   marks: readonly Pick<Located, "layer">[],
 ) {
   if (ids.length < 2) return;
-  if (ids.some((i) => marks[i].layer === "transformers"))
-    return keys.indexOf("transformers");
+  const category = clusterPriorities.find((k) =>
+    ids.some((i) => marks[i].layer === k),
+  );
+  if (category) return keys.indexOf(category);
 }
 export const pinDot = endIcon + 2;
 export function markerAtlas() {

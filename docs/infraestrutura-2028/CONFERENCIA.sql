@@ -57,6 +57,20 @@ select c.edition,c.enabled,c.intake,p.active_version as map_version,p.reference_
   (select count(*) from infra.files) as files,
  public.infra_public('info',null,null,'{}'::jsonb)->'open' as accepts from infra.contexts c join public.map_projects p on p.id=c.project_id and p.org_id=c.org_id where p.id='0538d132-34dd-4347-a33c-526edac7339c';
 
+-- Após 0073 e a carga privada: verificar a projeção dos cards no parque real.
+-- Uma migração aplicada, por si só, não garante que o desenho está disponível.
+-- Retorna apenas cobertura, sem nomes ou coordenadas.
+with sheets as materialized (
+  select v.network,v.drawing,p.reference_revision,
+    infra.network_sheet(c.id,jsonb_build_object('network',v.network,'drawing',v.drawing)) as sheet
+  from infra.contexts c join public.map_projects p on p.id=c.project_id and p.org_id=c.org_id
+  cross join (values ('water','A0'),('water','A2'),('power','A0')) v(network,drawing)
+  where c.enabled and c.edition=2028 and p.id='0538d132-34dd-4347-a33c-526edac7339c'
+)
+select network,drawing,(sheet->>'reference')=reference_revision as compatible,
+  jsonb_array_length(sheet->'points') as points,jsonb_array_length(sheet->'routes') as water_routes,
+  jsonb_array_length(sheet->'frame') as outlines from sheets order by network,drawing;
+
 -- Igualdade de identificadores, entidades e estruturas sem expor o operador.
 -- A contagem pode variar. A diferença esperada é zero.
 with scope as materialized (select id,project_id from infra.contexts where edition=2028 and project_id='0538d132-34dd-4347-a33c-526edac7339c'::uuid),

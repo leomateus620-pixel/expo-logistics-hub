@@ -1,12 +1,7 @@
-import {
-  useId,
-  useMemo,
-  useState,
-  type KeyboardEvent,
-  type MouseEvent,
-} from "react";
+import { useMemo, useState } from "react";
 import {
   ArrowUpRight,
+  Expand,
   Layers3,
   MapPinned,
   RefreshCw,
@@ -18,8 +13,9 @@ import {
 import { Link } from "@/lib/app-router";
 import { HYDROLOGICAL_PRESENTATION_PALETTE as palette } from "@/features/commercial-map/data/hydrologicalPresentation";
 import { mapPath, number, type Filters } from "../domain";
+import { Modal } from "../ui";
 import { useRead, useScope } from "../scope";
-import { type Atlas, type Station, type WaterRoute } from "../map/atlas";
+import { type Station } from "../map/atlas";
 import { type Source } from "./model";
 import {
   assetIcon,
@@ -28,252 +24,10 @@ import {
   planTarget,
   type NetworkView,
 } from "./HydroView";
+import { PlanDrawing } from "./PlanDrawing";
+import { type NetworkSheet, placePlanStations } from "./networkSheet";
 
-type Feature = Station | WaterRoute;
 type Kind = Station["kind"] | "pipe";
-const colorOf = (r: WaterRoute) =>
-  r.network === "hydrant_supply"
-    ? palette.pipes.hydrantSupply
-    : palette.pipes.distribution;
-
-// Origin, all bends and endpoints are from the same registered XZ projection.
-// No snapping to other equipment and no interpolated wires or pipe connections.
-function viewBoxOf(points: Station[], routes: WaterRoute[], focus?: Feature) {
-  const coords = focus
-    ? "path" in focus
-      ? focus.path
-      : [focus.xz]
-    : [...points.map((p) => p.xz), ...routes.flatMap((r) => r.path)];
-  const x = coords.map((p) => p[0]),
-    y = coords.map((p) => p[1]);
-  const [x0, x1, y0, y1] = [
-    Math.min(...x),
-    Math.max(...x),
-    Math.min(...y),
-    Math.max(...y),
-  ];
-  const width = Math.max(focus ? 36 : 60, x1 - x0 + 9),
-    height = Math.max(focus ? 24 : 40, y1 - y0 + 8);
-  return [(x0 + x1 - width) / 2, (y0 + y1 - height) / 2, width, height].join(
-    " ",
-  );
-}
-function Symbols({ id }: { id: string }) {
-  return (
-    <defs>
-      <g
-        id={id + "hydrant"}
-        stroke="#fff"
-        strokeWidth=".32"
-        fill={palette.nodes.HYDRANT.top}
-      >
-        <path d="M-1.4 1.9H1.4M-.95 1.8v-3.05a1 1 0 0 1 1.9 0V1.8M-1.35-1.1h2.7M-1 .5h-1v-1h1M1-.5h1v1H1" />
-        <circle r=".46" fill={palette.nodes.HYDRANT.body} />
-      </g>
-      <g id={id + "well"}>
-        <circle r="1.95" fill="#0c3450" stroke="#e2f5ff" strokeWidth=".4" />
-        <circle
-          r="1"
-          fill="#8eeaff"
-          stroke={palette.nodes.WELL.ring}
-          strokeWidth=".25"
-        />
-      </g>
-      <g
-        id={id + "reservoir"}
-        stroke="#eaf8ff"
-        strokeWidth=".31"
-        fill={palette.nodes.RESERVOIR.body}
-      >
-        <path d="M-1.7-1.25Q0-2.5 1.7-1.25V.7Q0 1.7-1.7.7ZM-1 1v1m2-1v1" />
-        <path d="M-1.7-1.25Q0-.25 1.7-1.25" fill="none" />
-      </g>
-      <g
-        id={id + "irrigation"}
-        stroke="#83edd6"
-        strokeWidth=".3"
-        fill="none"
-        strokeLinecap="round"
-      >
-        <path d="M0 1V0m0-.4-.7-.9m.7.9.7-.9M0-.85v-1" />
-        <circle r=".45" fill="#0c5364" />
-      </g>
-      <path
-        id={id + "supply"}
-        d="M0-1.8 1.8 0 0 1.8-1.8 0Z"
-        fill={palette.nodes.SUPPLY_ENTRY.body}
-        stroke="#e8f7fb"
-        strokeWidth=".42"
-      />
-      <circle
-        id={id + "tap"}
-        r=".67"
-        fill="#83dbff"
-        stroke="#0a344e"
-        strokeWidth=".2"
-      />
-      <path
-        id={id + "valve"}
-        d="M-1 1V-1l2 2v-2Z"
-        fill={palette.nodes.VALVE.body}
-        stroke="#fff0ce"
-        strokeWidth=".19"
-      />
-      <circle
-        id={id + "connection"}
-        r=".46"
-        fill="#eaf7ff"
-        stroke="#034c73"
-        strokeWidth=".16"
-      />
-      <circle id={id + "other"} r=".8" fill="#e4edf2" />
-      <g id={id + "transformer"}>
-        <circle r="2.14" fill="#ffdc88" stroke="#092343" strokeWidth=".35" />
-        <path d="M.3-1.6-1 .15h.82L-.35 1.6 1-.2H.13Z" fill="#153458" />
-      </g>
-      <g
-        id={id + "pole"}
-        stroke="#ade3ff"
-        strokeWidth=".29"
-        strokeLinecap="round"
-      >
-        <path d="M-.71-.48H.71M0-.9V.75M-.47.75H.47" />
-      </g>
-    </defs>
-  );
-}
-function Drawing({
-  points,
-  routes,
-  focus,
-  open,
-  selected,
-}: {
-  points: Station[];
-  routes: WaterRoute[];
-  focus?: Feature;
-  open: (code: string) => void;
-  selected?: string;
-}) {
-  const id = useId(),
-    [peek, set] = useState(""),
-    [index, step] = useState<number>();
-  const items = useMemo(() => [...points, ...routes], [points, routes]);
-  const hot =
-    items.find((p) => p.code === peek) ??
-    (index != null ? items[index] : undefined) ??
-    focus;
-  const center = focus && index != null ? items[index] : focus;
-  const viewBox = useMemo(
-    () => viewBoxOf(points, routes, center),
-    [points, routes, center],
-  );
-  const target = (e: MouseEvent) =>
-    e.target instanceof Element
-      ? (e.target.closest("[data-code]")?.getAttribute("data-code") ?? "")
-      : "";
-  function keys(e: KeyboardEvent) {
-    if (e.key === "Escape") {
-      set("");
-      step(undefined);
-      return;
-    }
-    const d =
-      e.key === "ArrowLeft" || e.key === "ArrowUp"
-        ? -1
-        : e.key === "ArrowRight" || e.key === "ArrowDown"
-          ? 1
-          : 0;
-    if (!d) return;
-    e.preventDefault();
-    set("");
-    step(((index ?? (d > 0 ? -1 : 0)) + d + items.length) % items.length);
-  }
-  const active = hot?.code ?? selected;
-  const current =
-    hot && "kind" in hot && hot.kind === "connection"
-      ? hot.label + " · " + hot.code
-      : hot?.label;
-  const title =
-    number(points.length) +
-    " pontos e " +
-    number(routes.length) +
-    " trechos. Use as setas para explorar e Enter para abrir a referência.";
-  return (
-    <div className="if-h-plot">
-      <button
-        type="button"
-        aria-label={"Prévia da planta. " + title}
-        aria-describedby={id + "caption"}
-        onPointerMove={(e) => set(target(e))}
-        onPointerLeave={() => set("")}
-        onKeyDown={keys}
-        onBlur={() => {
-          set("");
-          step(undefined);
-        }}
-        onClick={(e) => {
-          const hit =
-            target(e) || (e.detail === 0 ? (hot ?? items[0])?.code : undefined);
-          if (hit) open(hit);
-        }}
-      >
-        <svg
-          viewBox={viewBox}
-          aria-hidden="true"
-          preserveAspectRatio="xMidYMid meet"
-        >
-          <Symbols id={id} />
-          {routes.map((r) => (
-            <g
-              key={r.code}
-              data-code={r.code}
-              fill="none"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <polyline
-                points={r.path.map((x) => x.join(",")).join(" ")}
-                stroke="transparent"
-                strokeWidth="2.7"
-              />
-              <polyline
-                points={r.path.map((x) => x.join(",")).join(" ")}
-                stroke={active === r.code ? "#fff" : colorOf(r)}
-                strokeWidth={active === r.code ? 0.94 : 0.54}
-              />
-            </g>
-          ))}
-          {points.map((p) => (
-            <g
-              key={p.code}
-              data-code={p.code}
-              transform={"translate(" + p.xz.join(" ") + ")"}
-            >
-              {active === p.code && (
-                <circle
-                  r="3.35"
-                  fill="#d9f5ff30"
-                  stroke="#fff"
-                  strokeWidth=".4"
-                  strokeDasharray=".8 .42"
-                />
-              )}
-              <circle
-                r={p.kind === "pole" || p.kind === "connection" ? 1.16 : 2.35}
-                fill="transparent"
-              />
-              <use href={"#" + id + p.kind} />
-            </g>
-          ))}
-        </svg>
-      </button>
-      <span aria-live="polite" id={id + "caption"}>
-        {current ?? ""}
-      </span>
-    </div>
-  );
-}
 type Layer = { kind: Kind; label: string; icon?: LucideIcon };
 const main: Layer[] = [
   { kind: "hydrant", label: "Hidrantes" },
@@ -305,25 +59,27 @@ export function HydroAtlas({
   const s = useScope(),
     small = !!source;
   const sheet = source?.drawing === "A2" || v?.drawing === "A2" ? "A2" : "A0";
-  const q = useRead<Atlas>("atlas", { drawing: sheet });
+  const [expanded, setExpanded] = useState(false);
+  const q = useRead<NetworkSheet>("network_sheet", {
+    drawing: sheet,
+    network: power ? "power" : "water",
+  });
   const { points, routes } = useMemo(() => {
-    const pts =
-      q.value?.points.filter((p) => (p.network === "power") === power) ?? [];
-    return { points: pts, routes: power ? [] : (q.value?.routes ?? []) };
-  }, [q.value, power]);
+    if (!q.value) return { points: [], routes: [] };
+    return { points: placePlanStations(q.value), routes: q.value.routes };
+  }, [q.value]);
   const active = source?.code ?? v?.expanded;
   const focus = source
     ? [...points, ...routes].find((x) => x.code === source.code)
     : undefined;
   const layers = power ? electric : sheet === "A2" ? secondary : main;
   const shown = v?.plan && layers.find((l) => l.kind === v.kind);
-  const visible = shown ? points.filter((p) => p.kind === shown.kind) : points;
+  const visible = useMemo(
+    () => (shown ? points.filter((p) => p.kind === shown.kind) : points),
+    [points, shown],
+  );
   const path = networkPath(power);
-  const layer: Filters["camada"] = power
-    ? "power"
-    : sheet === "A2"
-      ? "secondary"
-      : "water";
+  const layer: Filters["camada"] = sheet === "A2" ? "secondary" : undefined;
   const target: Filters = source
     ? planTarget(source)
     : {
@@ -341,6 +97,7 @@ export function HydroAtlas({
           : layer,
       };
   const open = (code: string) => {
+    setExpanded(false);
     v?.returnTo("plan");
     s.navigate(
       s.href(path, {
@@ -354,6 +111,19 @@ export function HydroAtlas({
   const unavailable = !points.length && !routes.length;
   const empty = (!visible.length && !routes.length) || (!!source && !focus);
   const current = power ? "A0 + A3" : sheet;
+  const draw = (interactive: boolean) => (
+    <PlanDrawing
+      key={[current, shown && shown.kind, focus?.code].join("/")}
+      points={visible}
+      routes={routes}
+      frame={q.value?.frame}
+      powerStations={power ? points : undefined}
+      focus={focus}
+      selected={active}
+      open={open}
+      expanded={interactive}
+    />
+  );
   return (
     <section
       className="if-h-atlas"
@@ -408,16 +178,13 @@ export function HydroAtlas({
               Carregando planta…
             </div>
           ) : empty ? (
-            <div className="if-h-no-drawing">Sem referência nesta planta</div>
+            <div className="if-h-no-drawing" role="status">
+              {unavailable
+                ? "Planta ainda não vinculada a esta referência."
+                : "Nenhum elemento nesta camada."}
+            </div>
           ) : (
-            <Drawing
-              key={current + (shown ? shown.kind : "")}
-              points={visible}
-              routes={routes}
-              focus={focus}
-              selected={active}
-              open={open}
-            />
+            draw(false)
           )}
           {v && q.value && !unavailable && (
             <div
@@ -464,7 +231,7 @@ export function HydroAtlas({
         </div>
         <footer>
           {power ? (
-            <span>Referência visual</span>
+            <span className="if-h-wire-note">Vãos indicativos · A3</span>
           ) : routes.length ? (
             <div className="if-h-legend">
               <span>
@@ -479,16 +246,59 @@ export function HydroAtlas({
           ) : (
             <span>Conferir em campo</span>
           )}
-          <Link
-            id={v ? "if-h-plan" : undefined}
-            className="if-btn"
-            onClick={() => v?.returnTo("plan")}
-            to={s.href(mapPath, target)}
-          >
-            <MapPinned size={16} />
-            Ver mapa
-            <ArrowUpRight size={14} />
-          </Link>
+          <div className="if-h-plan-actions">
+            {!empty && q.value && (
+              <Modal
+                wide
+                open={expanded}
+                onOpenChange={setExpanded}
+                title={
+                  power
+                    ? "Planta da rede elétrica"
+                    : "Planta da rede hidráulica"
+                }
+                trigger={
+                  <button className="if-btn if-plan-expand" type="button">
+                    <Expand size={16} />
+                    Expandir planta
+                  </button>
+                }
+              >
+                <div className="if-sheet-expanded">
+                  <div className="if-sheet-caption">
+                    <span>
+                      <Layers3 size={16} />
+                      {current}
+                    </span>
+                    <span>
+                      {power
+                        ? "Vãos indicativos por alinhamento"
+                        : "Abastecimento e hidrantes"}
+                    </span>
+                  </div>
+                  {draw(true)}
+                  <Link
+                    className="if-btn"
+                    onClick={() => v?.returnTo("plan")}
+                    to={s.href(mapPath, target)}
+                  >
+                    <MapPinned size={16} /> Abrir no mapa 3D{" "}
+                    <ArrowUpRight size={14} />
+                  </Link>
+                </div>
+              </Modal>
+            )}
+            <Link
+              id={v ? "if-h-plan" : undefined}
+              className="if-btn"
+              onClick={() => v?.returnTo("plan")}
+              to={s.href(mapPath, target)}
+            >
+              <MapPinned size={16} />
+              Ver mapa
+              <ArrowUpRight size={14} />
+            </Link>
+          </div>
         </footer>
       </div>
     </section>

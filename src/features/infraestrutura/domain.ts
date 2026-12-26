@@ -283,12 +283,15 @@ export interface Shift {
   active: boolean;
   mine: boolean;
   people: string[];
+  external_people?: string[];
 }
 export interface Team {
   id: string;
   name: string;
   specialty: string;
   responsible: string;
+  responsible_id?: string | null;
+  external_lead?: boolean;
   contractor?: string;
   available: boolean;
   version: number;

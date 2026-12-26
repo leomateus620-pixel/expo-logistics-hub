@@ -1378,3 +1378,77 @@
     font-size: 0.734rem;
   }
 }
+
+.infra .if-plan-canvas {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+.infra .if-plan-base path {
+  fill: #96badb12;
+  stroke: #a4c9e459;
+  stroke-width: .13;
+}
+.infra .if-plan-base [data-type="ROAD"],
+.infra .if-plan-base [data-type="PEDESTRIAN_PATH"] {
+  fill: #8dbede36;
+  stroke-width: .09;
+}
+.infra .if-plan-base [data-type="QUADRA"] { fill: #70a2a112; }
+.infra .if-plan-wires { stroke: #fed881; stroke-width: .22; stroke-dasharray: 1.1 .3; }
+.infra .if-h-plan-actions, .infra .if-sheet-caption, .infra .if-sheet-caption span, .infra .if-sheet-tools {
+  display: flex; align-items: center; gap: .4rem;
+}
+.infra .if-h-plan-actions { margin-inline-start: auto; }
+.infra .if-h-atlas footer .if-plan-expand {
+  color: #f5faff; background: #ffffff0f; border: 1px solid #a9d1f344;
+}
+.infra .if-h-atlas footer .if-plan-expand:hover { background: #ffffff1f; }
+.infra.if-modal:has(.if-sheet-expanded) {
+  width: min(1320px, 97vw);
+  max-height: 95dvh;
+}
+.infra.if-modal:has(.if-sheet-expanded) .if-modal-content { padding: 0; }
+.infra .if-sheet-expanded {
+  color: #e3f4ff;
+  background-color: #102c49;
+  background-image: linear-gradient(#a8dfff0c 1px, transparent 1px), linear-gradient(90deg, #a8dfff0c 1px, transparent 1px);
+  background-size: 26px 26px;
+  padding: 0 clamp(8px, 2vw, 24px) 10px;
+  border-radius: 0 0 16px 16px;
+}
+.infra .if-sheet-caption { justify-content: space-between; min-height: 44px; gap: .8em; font-size: .88rem; }
+.infra .if-sheet-caption span:first-child { font-weight: 700; color: #c0e2fa; }
+.infra .if-plan-canvas[data-expanded="true"] { height: min(68dvh, 760px); min-height: 160px; }
+.infra .if-sheet-expanded .if-h-plot { min-height: 0; }
+.infra .if-h-plot[data-zoomed="true"] > button { cursor: grab; touch-action: none; }
+.infra .if-h-plot[data-zoomed="true"] > button:active { cursor: grabbing; }
+.infra .if-sheet-expanded .if-h-plot > button:focus-visible,
+.infra .if-sheet-tools button:focus-visible { outline: 2px solid #ffde8d; outline-offset: -3px; }
+.infra .if-sheet-tools {
+  position: absolute; bottom: 4px; inset-inline-end: 0; gap: 0;
+  padding: 2px; background: #092039f5; border: 1px solid #709ab2; border-radius: 12px;
+}
+.infra .if-sheet-tools > button {
+  width: 44px; height: 44px; padding: 0; border: 0; color: #eaf8ff; background: transparent;
+}
+.infra .if-sheet-tools > button:hover:not(:disabled) { background: #274763; }
+.infra .if-sheet-tools > button:last-child { border-inline-start: 1px solid #709ab278; border-radius: 0 9px 9px 0; }
+.infra .if-sheet-tools > output { min-width: 4ch; text-align: center; font-variant-numeric: tabular-nums; font-size: .85rem; }
+.infra .if-sheet-expanded > .if-btn { background: none; color: #ffde8d; border: 0; }
+@media (max-width: 700px) {
+  .infra .if-h-overview .if-plan-canvas { width: 100%; }
+  .infra .if-h-atlas footer { flex-wrap: wrap; gap: 0 4px; }
+  .infra .if-sheet-expanded { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .infra.if-modal:has(.if-sheet-expanded) { width: 100vw; }
+  .infra .if-h-plan-actions { gap: 2px; }
+  .infra .if-h-atlas footer .if-plan-expand { font-size: .8rem; }
+  .infra .if-sheet-expanded .if-h-plot > span:not(:empty) { bottom: 58px; }
+}
+.infra .if-plan-station { transform: scale(var(--plan-marker-scale, 1)); }
+.infra .if-sheet-expanded :is(.if-plan-base path, .if-plan-wires, polyline) { vector-effect: non-scaling-stroke; }
+.infra .if-sheet-expanded .if-plan-base path { stroke-width: .9px; }
+.infra .if-sheet-expanded .if-plan-wires { stroke-width: 1.4px; stroke-dasharray: 5 2; }
+.infra .if-sheet-expanded polyline { stroke-width: 2.5px; }
+.infra .if-sheet-expanded polyline[stroke="transparent"] { stroke-width: 10px; }

@@ -108,6 +108,7 @@ const TraceBatch = memo(function TraceBatch({
         points={points}
         segments
         raycast={noHit}
+        name={"infra-trace-" + kind}
         color={tones[kind]}
         depthTest={false}
         depthWrite={false}

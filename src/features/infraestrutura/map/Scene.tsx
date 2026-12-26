@@ -24,6 +24,7 @@ import {
 import type { PublicNavigation } from "@/features/commercial-map/public/publicNavigation";
 import type { MapEntity } from "@/features/commercial-map/types";
 import {
+  color,
   physicalLot,
   type Draft,
   type Located,
@@ -98,15 +99,36 @@ function Support({
         ))}
       {markers
         .filter((m) => m.anchor)
-        .map((m, i) => (
-          <circle
-            key={i}
-            r=".65"
-            cx={m.anchor![0]}
-            cy={m.anchor![1]}
-            fill="#242cb0"
-          />
-        ))}
+        .map((m) => {
+          const key = m.id + "-" + (m.fromEdition ?? "");
+          return m.path && m.path.length > 1 ? (
+            <path
+              key={key}
+              fill={m.shape === "area" ? color(m) : "none"}
+              fillOpacity={0.16}
+              stroke={color(m)}
+              strokeWidth="2"
+              strokeDasharray={m.layer === "wires" ? "5 2" : undefined}
+              vectorEffect="non-scaling-stroke"
+              d={
+                "M" +
+                m.path.map((p) => p.join(",")).join("L") +
+                (m.shape === "area" ? "Z" : "")
+              }
+            />
+          ) : (
+            <circle
+              key={key}
+              r={m.layer === "poles" ? ".24" : ".65"}
+              cx={m.anchor![0]}
+              cy={m.anchor![1]}
+              fill={color(m)}
+              stroke="white"
+              strokeWidth="1"
+              vectorEffect="non-scaling-stroke"
+            />
+          );
+        })}
     </svg>
   );
 }

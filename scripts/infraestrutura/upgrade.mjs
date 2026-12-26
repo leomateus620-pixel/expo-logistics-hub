@@ -15,6 +15,7 @@ import {
   migrate,
   unchanged,
   installPrivatePlan,
+  isInfraMigration,
   uuid,
 } from "./local-db.mjs";
 import { previousSchema, checkpoint } from "./upgrade-contracts.mjs";
@@ -24,10 +25,13 @@ import { work } from "./works.mjs";
 
 const path = "drizzle/migrations/";
 const files = (await readdir(path))
-  .filter((x) => /^\d{4}_infra_.+\.sql$/.test(x))
+  .filter((x) => x.endsWith(".sql") && isInfraMigration(x))
   .sort();
 const numbers = files.map((x) => Number(x.slice(0, 4)));
-assert.deepEqual(numbers, [61, 62, 63, 64, 65, 66, 67, 68, 69, 70]);
+assert.deepEqual(
+  numbers.slice(0, 13),
+  [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73],
+);
 const verify = await readFile(checkpoint, "utf8");
 const denied = { code: "42501" };
 
@@ -446,7 +450,7 @@ async function upgrade() {
     console.log(
       "D06 PASS residual data unchanged in all",
       Object.keys(before).length,
-      "pre-0064 tables through six interrupted migrations and retries",
+      "pre-0064 tables through interrupted migrations and retries",
     );
     const { c, ticket, key, data, file, project } = previous;
     const admin = actor(db, 1, c);

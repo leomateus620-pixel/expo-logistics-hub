@@ -27,6 +27,8 @@ import {
   stages,
   stage,
   inLayer,
+  networkState,
+  type NetworkHighlight,
 } from "./model";
 import { pct } from "../works/model";
 import { icons } from "./icons";
@@ -45,6 +47,42 @@ const stateIcons: Record<Stage, LucideIcon> = {
   blocked: TriangleAlert,
   cancelled: CirclePause,
 };
+export function NetworkSwitches({
+  enabled,
+  toggle,
+}: {
+  enabled: Layer[];
+  toggle: (network: NetworkHighlight) => void;
+}) {
+  return (
+    <div
+      className="if-network-switches"
+      role="group"
+      aria-label="Redes no parque"
+    >
+      <button
+        type="button"
+        data-network="electric"
+        aria-label="Rede elétrica"
+        aria-pressed={networkState(enabled, "electric")}
+        title="Rede elétrica"
+        onClick={() => toggle("electric")}
+      >
+        <Zap size={17} aria-hidden="true" /> Elétrica
+      </button>
+      <button
+        type="button"
+        data-network="hydraulic"
+        aria-label="Rede hidráulica"
+        aria-pressed={networkState(enabled, "hydraulic")}
+        title="Rede hidráulica"
+        onClick={() => toggle("hydraulic")}
+      >
+        <Droplets size={17} aria-hidden="true" /> Hidráulica
+      </button>
+    </div>
+  );
+}
 export function LayerChoice({
   profile,
   enabled,
@@ -52,7 +90,7 @@ export function LayerChoice({
   change,
   save,
 }: {
-  profile: string;
+  profile?: string;
   enabled: Layer[];
   items: Located[];
   change: (name: string) => void;

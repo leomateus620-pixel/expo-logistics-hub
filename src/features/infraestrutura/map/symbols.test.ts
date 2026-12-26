@@ -26,6 +26,16 @@ describe("Sinal do transformador no suporte", () => {
       expect(ids).toEqual(order);
     }
   });
+  it("identifica os hidrantes nos grupos de água em qualquer ordem", () => {
+    const sites: Located[] = [
+      { ...marks[0], layer: "water" },
+      { ...marks[1], layer: "hydrants" },
+      { ...marks[2], layer: "wells" },
+    ];
+    expect(clusterBadge([0, 1, 2], sites)).toBe(markIcon(sites[1]));
+    expect(clusterBadge([2, 0, 1], sites)).toBe(markIcon(sites[1]));
+    expect(clusterBadge([0, 2], sites)).toBe(markIcon(sites[2]));
+  });
   it("não duplica o ícone isolado nem sinaliza um poste sem transformador", () => {
     expect(clusterBadge([1], marks)).toBeUndefined();
     expect(clusterBadge([0, 2], marks)).toBeUndefined();

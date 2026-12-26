@@ -105,9 +105,21 @@ export function useRead<T>(view: string, params: Params = {}, enabled = true) {
     queryKey: [...identity(s), view, params],
     queryFn: ({ signal }) => read<T>(s.id, view, params, signal),
     enabled,
-    refetchOnWindowFocus: view !== "park" && view !== "atlas",
-    refetchOnReconnect: view !== "park" && view !== "atlas",
-    staleTime: ["park", "atlas"].includes(view) ? Infinity : 0,
+    refetchOnWindowFocus: view !== "park",
+    refetchOnReconnect: view !== "park",
+    staleTime: (q) => {
+      if (view === "park") return Infinity;
+      // A valid edition drawing is immutable. An empty projection may predate
+      // the private import, even when the underlying park revision is current.
+      const data = q.state.data?.data;
+      return view === "atlas" &&
+        data &&
+        typeof data === "object" &&
+        "reference" in data &&
+        typeof data.reference === "string"
+        ? Infinity
+        : 0;
+    },
   });
   const denied =
     query.error instanceof InfraError &&

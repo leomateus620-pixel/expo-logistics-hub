@@ -42,6 +42,10 @@ import {
   frame,
   isTarget,
   inView,
+  entryLayers,
+  networkState,
+  withNetwork,
+  type NetworkHighlight,
   stage,
   type Stage,
   layers,
@@ -58,7 +62,7 @@ import {
   type XZ,
 } from "./model";
 import { Drawing, ObjectInfo, SceneSettings } from "./Tools";
-import { LayerChoice, Legend, WorkList } from "./Controls";
+import { LayerChoice, Legend, NetworkSwitches, WorkList } from "./Controls";
 import Scene from "./Scene";
 import { parkReturn } from "./return";
 import { linkElectricalGrid, prepareElectricalGrid } from "./grid";
@@ -108,7 +112,6 @@ function Viewer({ base, reload }: { base: ParkData; reload: () => void }) {
   const [ultra] = useState(createUltraSession);
   const useStore = store;
   const inside = useStore((x) => x.interiorEntityId);
-  const hydrology = useStore((x) => x.hydrologicalModeActive);
   const [pose, setPose] = useState(memo.pose);
   const [limited, setLimited] = useState(false),
     [draft, setDraft] = useState<Draft>();
@@ -125,8 +128,11 @@ function Viewer({ base, reload }: { base: ParkData; reload: () => void }) {
   );
   const [status, filter] = useState<Stage>();
   const [enabled, setEnabled] = useState<Layer[]>(() =>
-    s.filters.camada ? [s.filters.camada] : optionsFrom(key, profile),
+    entryLayers(optionsFrom(key, profile), s.filters),
   );
+  const neutralBase = profile === "Somente base" && !enabled.length;
+  const activeProfile =
+    profile === "Somente base" && !neutralBase ? undefined : profile;
   const [panel, setPanel] = useState<PanelName>();
   const [entityId, setEntity] = useState<string>();
   const [parent, setParent] = useState<
@@ -229,7 +235,13 @@ function Viewer({ base, reload }: { base: ParkData; reload: () => void }) {
       s.filters.tipo === "rede",
   );
   const activeSheet =
-    primary.value?.reference === data.reference ? primary.value : undefined;
+    primary.value?.reference && primary.value.reference === data.reference
+      ? primary.value
+      : undefined;
+  const technicalVisible =
+    networkState(enabled, "electric") !== false ||
+    networkState(enabled, "hydraulic") !== false ||
+    enabled.includes("secondary");
   const links = q.value?.links ?? noLinks;
   const layout = useMemo(
     () =>
@@ -259,12 +271,11 @@ function Viewer({ base, reload }: { base: ParkData; reload: () => void }) {
             .map((x) => ({ ...x, fromEdition: compare?.edition }))
         : []
       : [];
-    return q.value
-      ? [
-          ...[...objects(q.value), ...previous].map((x) => anchor(x, entities)),
-          ...technical,
-        ]
-      : none;
+    const operational = q.value ? objects(q.value) : none;
+    return [
+      ...[...operational, ...previous].map((x) => anchor(x, entities)),
+      ...technical,
+    ];
   }, [q.value, entities, other.data, comparable, compare, technical]);
   const works = useMemo(() => {
     const groups = new Map<string, Located[]>();
@@ -277,7 +288,7 @@ function Viewer({ base, reload }: { base: ParkData; reload: () => void }) {
     () =>
       located.flatMap((x) => {
         if (
-          (hydrology && x.technical) ||
+          (outdated && x.technical) ||
           x.outdated ||
           !x.anchor ||
           (inside ? x.interior_id !== inside : !!x.interior_id) ||
@@ -287,7 +298,7 @@ function Viewer({ base, reload }: { base: ParkData; reload: () => void }) {
         const found = inView(x, enabled);
         return found ? [found] : [];
       }),
-    [located, inside, enabled, status, hydrology],
+    [located, inside, enabled, status, outdated],
   );
   const kind = s.filters.tipo,
     id = kind === "planta" ? s.filters.fonte : s.filters.id;
@@ -601,25 +612,29 @@ function Viewer({ base, reload }: { base: ParkData; reload: () => void }) {
       /* local preferences are optional */
     }
   }
+  function toggleNetwork(network: NetworkHighlight) {
+    const on = networkState(enabled, network) !== true;
+    // Shortcuts temporarily highlight the selected networks. Personal layer
+    // presets are only overwritten from the layer editor itself.
+    setEnabled(withNetwork(enabled, network, on));
+  }
   function changeProfile(name: string) {
     memo.profile = name;
     setProfile(name);
     setEnabled(optionsFrom(key, name));
     filter(undefined);
-    if (hydrology) store.getState().setHydrologicalModeActive(false);
     if (name === "Somente base") {
       close();
-      store.getState().setHydrologicalModeActive(false);
     }
   }
   return (
     <UltraSession.Provider value={ultra}>
       <ParkStoreContext.Provider value={store}>
-        <div ref={canvas} className="if-park" data-profile={profile}>
+        <div ref={canvas} className="if-park" data-profile={activeProfile}>
           <Scene
             {...{
               data,
-              grid: profile === "Somente base" || outdated ? undefined : grid,
+              grid: neutralBase || outdated ? undefined : grid,
               selected: chosen?.id,
               memory: memo,
               store,
@@ -656,6 +671,7 @@ function Viewer({ base, reload }: { base: ParkData; reload: () => void }) {
               <Search size={19} />
               <span>Buscar no parque</span>
             </button>
+            <NetworkSwitches enabled={enabled} toggle={toggleNetwork} />
             <button
               className="if-layers-btn"
               aria-label="Camadas"
@@ -727,7 +743,7 @@ function Viewer({ base, reload }: { base: ParkData; reload: () => void }) {
               <Failure error={q.error} retry={q.refetch} />
             </div>
           )}
-          {profile !== "Somente base" &&
+          {!neutralBase &&
             (primary.error ||
               (enabled.includes("secondary") && secondary.error)) && (
               <div className="if-map-alert">
@@ -740,11 +756,21 @@ function Viewer({ base, reload }: { base: ParkData; reload: () => void }) {
                 />
               </div>
             )}
-          {profile !== "Somente base" && primary.value && !activeSheet && (
-            <p className="if-map-alert" role="status">
-              A referência atual não tem planta de redes compatível.
-            </p>
-          )}
+          {technicalVisible &&
+            !primary.error &&
+            !activeSheet &&
+            primary.value && (
+              <div className="if-map-alert" role="status">
+                <p>
+                  {primary.value.reference
+                    ? `Planta das redes na referência ${primary.value.reference}. O parque está na referência ${data.reference}.`
+                    : `A planta das redes ainda não foi carregada para a referência ${data.reference}.`}
+                </p>
+                <button onClick={() => void primary.refetch()}>
+                  <RefreshCw size={16} /> Consultar novamente
+                </button>
+              </div>
+            )}
           {(notice || outdated || revision.error || s.stale) && (
             <div className="if-map-alert if-alert" role="status">
               {outdated
@@ -867,22 +893,12 @@ function Viewer({ base, reload }: { base: ParkData; reload: () => void }) {
                 {panel === "layers" && (
                   <>
                     <LayerChoice
-                      profile={profile}
+                      profile={activeProfile}
                       enabled={enabled}
                       items={located}
                       change={changeProfile}
                       save={saveEnabled}
                     />
-                    <button
-                      className="if-original-hydro"
-                      aria-pressed={hydrology}
-                      onClick={() => store.getState().toggleHydrologicalMode()}
-                    >
-                      <Layers3 size={17} />
-                      {hydrology
-                        ? "Voltar à cena do parque"
-                        : "Inspecionar rede original em 3D"}
-                    </button>
                     <EditionCompare select={setCompare} />
                     {otherRevision.error || other.error ? (
                       <Failure error={otherRevision.error ?? other.error} />
