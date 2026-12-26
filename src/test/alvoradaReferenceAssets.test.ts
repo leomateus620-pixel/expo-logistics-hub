@@ -134,7 +134,17 @@ describe('assets oficiais e panoramas da Alvorada', () => {
     expect(brandHero).toContain('<FenasojaBrand');
   });
 
-  it('aquece somente os assets geográficos ainda presentes na jornada', async () => {
+  it('evita downloads 3D se a API WebGL2 não estiver disponível', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    vi.stubGlobal('WebGL2RenderingContext', undefined);
+    const { warmAlvoradaAssets } = await import('@/features/alvorada/capabilities');
+    warmAlvoradaAssets();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('aquece somente as texturas da jornada em WebGL', async () => {
+    vi.stubGlobal('WebGL2RenderingContext', class {});
     const fetchMock = vi.fn().mockResolvedValue({ ok: true });
     vi.stubGlobal('fetch', fetchMock);
     vi.resetModules();
@@ -142,27 +152,25 @@ describe('assets oficiais e panoramas da Alvorada', () => {
     const { warmAlvoradaAssets } = await import('@/features/alvorada/capabilities');
     warmAlvoradaAssets();
 
-    // Critical first (the globe cannot appear without its base albedo and the
-    // boundaries), then the maps that fade in whenever they arrive; the desktop
-    // detail albedo is the last and never gates the first frame.
+    // Only the base globe gates the first frame. No cartographic overlays
+    // or full 4K texture compete with the sky and the approach crop.
     expect(fetchMock.mock.calls.map(([url]) => String(url).split('?')[0])).toEqual([
       '/alvorada/earth-surface-2048.webp',
-      '/alvorada/brazil-min.geojson',
-      '/alvorada/rio-grande-do-sul-min.geojson',
-      '/alvorada/earth-night-lights-2048.png',
-      '/alvorada/earth-normal-2048.jpg',
+      '/alvorada/milky-way.webp',
+      '/alvorada/night-lights.webp',
       '/alvorada/earth-clouds-2048.webp',
-      '/alvorada/earth-surface-4096.webp',
+      '/alvorada/earth-normal-2048.jpg',
+      '/alvorada/south-america-detail.webp',
     ]);
     expect(fetchMock.mock.calls.every(([, options]) => (
       (options as RequestInit).cache === 'force-cache'
     ))).toBe(true);
     expect(fetchMock.mock.calls.map(([, options]) => (options as { priority?: string }).priority)).toEqual([
-      'high', 'high', 'high', 'low', 'low', 'low', 'low',
+      'high', 'low', 'low', 'low', 'low', 'low',
     ]);
 
     // Warming is idempotent: the embedded intro and its host both call it.
     warmAlvoradaAssets();
-    expect(fetchMock).toHaveBeenCalledTimes(7);
+    expect(fetchMock).toHaveBeenCalledTimes(6);
   });
 });

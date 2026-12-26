@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -11,6 +12,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { AlvoradaQualityProfile } from './capabilities';
 import { CinematicCamera } from './CinematicCamera';
+import { primeArrivalLayers } from './primeArrivalLayers';
 import {
   AlvoradaReadinessContext,
   AlvoradaTimelineContext,
@@ -73,27 +75,27 @@ function MasterTimeline({
     let active = true;
     let generation = 0;
     const compile = () => {
-    const attempt = ++generation;
-    const compileStarted = performance.now();
-    gl.domElement.dataset.preparation = 'shaders';
-    readiness.current.report({ kind: 'shader-compile-start' });
-    const finish = (mode: 'async' | 'direct-render') => {
-      if (!active || attempt !== generation || gl.getContext().isContextLost()) return;
-      const shaderPreparationMs = performance.now() - compileStarted;
-      gl.domElement.dataset.shaderPreparationMs = shaderPreparationMs.toFixed(1);
-      gl.domElement.dataset.preparation = mode === 'async' ? 'ready' : 'direct-render';
-      shadersReady.current = true;
-      readiness.current.report({
-        kind: 'shader-compile-end',
-        detail: { mode, shaderPreparationMs: Math.round(shaderPreparationMs) },
-      });
-    };
-    // Every scene material is compiled before the clock starts; browsers with
-    // KHR_parallel_shader_compile keep the portal responsive meanwhile.
-    void gl.compileAsync(scene, camera)
-      .then(() => finish('async'))
-      // Direct rendering remains the recovery path on drivers without async compilation.
-      .catch(() => finish('direct-render'));
+      const attempt = ++generation;
+      const compileStarted = performance.now();
+      gl.domElement.dataset.preparation = 'shaders';
+      readiness.current.report({ kind: 'shader-compile-start' });
+      const finish = (mode: 'async' | 'direct-render') => {
+        if (!active || attempt !== generation || gl.getContext().isContextLost()) return;
+        const shaderPreparationMs = performance.now() - compileStarted;
+        gl.domElement.dataset.shaderPreparationMs = shaderPreparationMs.toFixed(1);
+        gl.domElement.dataset.preparation = mode === 'async' ? 'ready' : 'direct-render';
+        shadersReady.current = true;
+        readiness.current.report({
+          kind: 'shader-compile-end',
+          detail: { mode, shaderPreparationMs: Math.round(shaderPreparationMs) },
+        });
+      };
+      // Every scene material is compiled before the clock starts; browsers with
+      // KHR_parallel_shader_compile keep the portal responsive meanwhile.
+      void gl.compileAsync(scene, camera)
+        .then(() => finish('async'))
+        // Direct rendering remains the recovery path on drivers without async compilation.
+        .catch(() => finish('direct-render'));
     };
     const lost = () => {
       generation += 1;
@@ -134,7 +136,24 @@ function MasterTimeline({
       readiness.current.report({ kind: 'context-restored' });
     }
     presentedFrames.current += 1;
-    if (presentedFrames.current < 2) return;
+    if (presentedFrames.current === 1) {
+      // The host still covers this frame. Fiber restores the full globe in
+      // the same animation frame before the canvas reaches the compositor.
+      try {
+        if (initialElapsed === 0) primeArrivalLayers(gl, scene, camera);
+      } catch {
+        // Frame callbacks run outside React's error boundaries. Preserve the
+        // existing recovery path for context loss and report other failures.
+        if (!gl.getContext().isContextLost()) {
+          shadersReady.current = false;
+          readiness.current.report({
+            kind: 'render-error',
+            detail: { reason: 'arrival-warmup-failed' },
+          });
+        }
+      }
+      return;
+    }
 
     const now = performance.now();
     const step = advanceAlvoradaClock(
@@ -214,7 +233,9 @@ function SceneAtmosphere() {
   const originalFog = useRef(scene.fog);
   const originalBackground = useRef(scene.background);
 
-  useEffect(() => {
+  // Fog participates in Three's program cache key. Install it before the
+  // master clock's compileAsync effect so the first draw reuses its programs.
+  useLayoutEffect(() => {
     const previousFog = originalFog.current;
     const previousBackground = originalBackground.current;
     scene.fog = fog;

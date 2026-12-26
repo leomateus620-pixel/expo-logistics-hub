@@ -1,6 +1,5 @@
 import { retryFailedAlvoradaAsset } from '../alvoradaAssets';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Stars } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import {
@@ -9,14 +8,19 @@ import {
   releaseAlvoradaTexture,
 } from '../alvoradaTextures';
 import type { AlvoradaQualityProfile } from '../capabilities';
-import { getEarthTextureSet } from '../earthAssets';
+import { getEarthTextureSet, ORBITAL_SKY_URL } from '../earthAssets';
 import { EARTH_RADIUS, latitudeLongitudeToVector3 } from '../geo';
 import { useAlvoradaReadiness, useAlvoradaTimeline } from '../TimelineContext';
+import { SANTA_ROSA_ATMOSPHERIC_HANDOFF } from '../orbitalCamera';
 import { deriveAlvoradaVisualState } from '../timeline';
-import { BrazilLayer, RioGrandeDoSulLayer, SantaRosaMarker } from './GeographicLayers';
+import { placeOrbitalRocket } from '../orbitalFlight';
+import { OrbitalRocket } from './OrbitalRocket';
+import { skyFragmentShader, skyVertexShader } from './orbitalSky';
 
 /** Secondary maps fade in over this many seconds of authored time once decoded. */
-const SECONDARY_ARRIVAL_SECONDS = 0.9;
+const SECONDARY_ARRIVAL_SECONDS = 0.62;
+const layers = ['field', 'cloud', 'night', 'normal', 'detail'] as const;
+type Layer = typeof layers[number];
 
 const earthVertexShader = `
   varying vec2 vUv;
@@ -49,7 +53,12 @@ const earthFragmentShader = `
   varying vec3 vWorldPosition;
   void main() {
     // The base albedo presents the globe; the detail tier crossfades in later.
-    vec3 albedo = mix(texture2D(dayMap, vUv).rgb, texture2D(dayDetailMap, vUv).rgb, detailMix);
+    // A 1024² window of the 4096×2048 satellite map. Atlas rows run from
+    // north to south, texture v runs from south to north. Feather the join.
+    vec2 patchUv = vUv * vec2(4.0, 2.0) - vec2(0.875, 0.25);
+    vec2 edge = min(patchUv, 1.0 - patchUv);
+    float coverage = smoothstep(0.0, 0.05, min(edge.x, edge.y));
+    vec3 albedo = mix(texture2D(dayMap, vUv).rgb, texture2D(dayDetailMap, patchUv).rgb, coverage * detailMix);
     vec3 cities = texture2D(nightMap, vUv).rgb * nightMix;
     vec3 normal = normalize(vWorldNormal);
     // Transform the tangent-space normal into the globe frame; R alone is not height.
@@ -68,11 +77,18 @@ const earthFragmentShader = `
     float reflection = pow(max(dot(surfaceNormal, halfVector), 0.0), 100.0) * water * day;
     vec2 cloudUv = vec2(fract(vUv.x + cloudOffset + 0.0015), vUv.y);
     float cloudShadow = texture2D(cloudMap, cloudUv).r * day * cloudMix;
-    vec3 surface = albedo * (0.07 + day * 0.17 + diffuse * 1.12);
+    vec3 surface = albedo * (0.045 + day * 0.2 + diffuse * 1.26);
+    surface += vec3(0.001, 0.018, 0.062) * water * day;
     surface *= 1.0 - cloudShadow * 0.15;
     // One geographically registered emission term, suppressed across the terminator.
     surface += cities * vec3(1.0, 0.68, 0.32) * night * 1.55;
     surface += vec3(1.0, 0.86, 0.64) * reflection * 0.38;
+    // Increased optical path at grazing angles gives a blue horizon on the
+    // sunlit side. Keep the night side deep enough to resolve the city lights.
+    float grazing = 1.0 - clamp(dot(normal, viewDirection), 0.0, 1.0);
+    float scatter = pow(grazing, 3.0) * (0.045 + 0.955 * day);
+    surface += scatter * vec3(0.10, 0.39, 1.05);
+    surface += pow(grazing, 10.0) * day * vec3(0.42, 0.68, 0.96);
     gl_FragColor = vec4(surface, opacity);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -100,31 +116,16 @@ const cloudFragmentShader = `
   }
 `;
 
-const atmosphereFragmentShader = `
-  uniform vec3 sunDirection;
-  uniform float opacity;
-  varying vec3 vWorldNormal;
-  varying vec3 vWorldPosition;
-  void main() {
-    vec3 normal = normalize(vWorldNormal);
-    vec3 viewDirection = normalize(cameraPosition - vWorldPosition);
-    // abs prevents the back-face shell from painting a solid blue limb.
-    float rim = pow(1.0 - abs(dot(viewDirection, normal)), 5.0);
-    float daylight = smoothstep(-0.3, 0.55, dot(normal, sunDirection));
-    vec3 color = mix(vec3(0.025, 0.12, 0.32), vec3(0.22, 0.48, 0.8), daylight);
-    gl_FragColor = vec4(color, rim * opacity * (0.35 + daylight * 0.65));
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
-  }
-`;
-
 export function EarthScene({ quality }: { quality: AlvoradaQualityProfile }) {
   const timeline = useAlvoradaTimeline();
   const readiness = useAlvoradaReadiness();
   const { gl } = useThree();
   const root = useRef<THREE.Group>(null);
   const cloudMesh = useRef<THREE.Mesh>(null);
-  const stars = useRef<THREE.Points>(null);
+  const field = useRef<THREE.Mesh>(null);
+  const rocket = useRef<THREE.Group>(null);
+  // Keep network/decode asynchronous and stagger texture uploads across frames.
+  const pending = useRef<Partial<Record<Layer, () => void>>>({});
   // The texture tier is fixed by the device profile and matches what the host
   // warmed; a narrow-container framing or a quality decline never reloads it.
   const [textures] = useState(() => getEarthTextureSet(quality.textureTier === 'mobile'));
@@ -136,9 +137,9 @@ export function EarthScene({ quality }: { quality: AlvoradaQualityProfile }) {
     cloud: createPlaceholderTexture([0, 0, 0, 0]),
   }), []);
   // Per-map arrival ramps (0 → 1) advanced by the authored clock.
-  const arrival = useRef({ night: 0, normal: 0, cloud: 0, detail: 0 });
-  const arrived = useRef({ night: false, normal: false, cloud: false, detail: false });
-  const sunDirection = useMemo(() => latitudeLongitudeToVector3(8, 6, 1).normalize(), []);
+  const arrival = useRef({ field: 0, night: 0, normal: 0, cloud: 0, detail: 0 });
+  const arrived = useRef({ field: false, night: false, normal: false, cloud: false, detail: false });
+  const sunDirection = useMemo(() => latitudeLongitudeToVector3(18, -9, 1).normalize(), []);
   const earthDefaults = useMemo(() => ({
     dayMap: { value: placeholders.day as THREE.Texture },
     dayDetailMap: { value: placeholders.day as THREE.Texture },
@@ -158,20 +159,26 @@ export function EarthScene({ quality }: { quality: AlvoradaQualityProfile }) {
     opacity: { value: 0 },
     sunDirection: { value: sunDirection },
   }), [placeholders, sunDirection]);
-  const atmosphereDefaults = useMemo(() => ({
-    opacity: { value: 0.28 }, sunDirection: { value: sunDirection },
-  }), [sunDirection]);
+  const skyDefaults = useMemo(() => ({
+    starField: { value: placeholders.night as THREE.Texture },
+    sunDirection: { value: sunDirection },
+    earthRadius: { value: EARTH_RADIUS },
+    travel: { value: 0 },
+    fieldMix: { value: 0 },
+    opacity: { value: 1 },
+  }), [placeholders, sunDirection]);
 
   // Fiber 9 copies the JSX uniforms. Only the mounted materials own the live samplers.
   const earthMaterial = useRef<THREE.ShaderMaterial>(null);
   const cloudMaterial = useRef<THREE.ShaderMaterial>(null);
-  const atmosphereMaterial = useRef<THREE.ShaderMaterial>(null);
+  const skyMaterial = useRef<THREE.ShaderMaterial>(null);
   const decodedSurface = useRef<THREE.Texture | null>(null);
 
   useEffect(() => {
     const earthUniforms = earthMaterial.current?.uniforms;
     const cloudUniforms = cloudMaterial.current?.uniforms;
-    if (!earthUniforms || !cloudUniforms) return;
+    const skyUniforms = skyMaterial.current?.uniforms;
+    if (!earthUniforms || !cloudUniforms || !skyUniforms) return;
     let active = true;
     const dayUrl = textures.surface;
     const configure = (texture: THREE.Texture, color: boolean) => {
@@ -204,6 +211,11 @@ export function EarthScene({ quality }: { quality: AlvoradaQualityProfile }) {
     });
 
     const secondary: Array<[string, keyof typeof arrived.current, boolean, (texture: THREE.Texture) => void]> = [
+      [ORBITAL_SKY_URL, 'field', true, (texture) => {
+        texture.anisotropy = 1;
+        texture.wrapS = THREE.ClampToEdgeWrapping;
+        skyUniforms.starField.value = texture;
+      }],
       [textures.nightLights, 'night', true, (texture) => { earthUniforms.nightMap.value = texture; }],
       [textures.normal, 'normal', false, (texture) => { earthUniforms.normalMap.value = texture; }],
       [textures.clouds, 'cloud', false, (texture) => {
@@ -213,14 +225,17 @@ export function EarthScene({ quality }: { quality: AlvoradaQualityProfile }) {
     ];
     if (textures.detail) {
       secondary.push([textures.detail, 'detail', true, (texture) => {
+        texture.wrapS = THREE.ClampToEdgeWrapping;
         earthUniforms.dayDetailMap.value = texture;
       }]);
     }
     secondary.forEach(([url, key, color, bind]) => {
       loadAlvoradaTexture(url).then((texture) => {
         if (!active) return;
-        bind(configure(texture, color));
-        arrived.current[key] = true;
+        pending.current[key] = () => {
+          bind(configure(texture, color));
+          arrived.current[key] = true;
+        };
       }).catch((error: unknown) => {
         if (!active) return;
         // The globe stays presentable without a secondary map.
@@ -233,29 +248,41 @@ export function EarthScene({ quality }: { quality: AlvoradaQualityProfile }) {
 
     return () => {
       active = false;
+      pending.current = {};
       decodedSurface.current = null;
       [dayUrl, ...secondary.map(([url]) => url)].forEach(releaseAlvoradaTexture);
       Object.values(placeholders).forEach((texture) => texture.dispose());
     };
   }, [anisotropy, placeholders, readiness, textures]);
 
-  useFrame(() => {
+  useFrame(({ camera }) => {
     const fade = deriveAlvoradaVisualState(timeline.current.elapsed).earthOpacity;
     if (root.current) root.current.visible = fade > 0.001;
     if (fade <= 0.001) return;
     const earthUniforms = earthMaterial.current?.uniforms;
     const cloudUniforms = cloudMaterial.current?.uniforms;
-    const atmosphereUniforms = atmosphereMaterial.current?.uniforms;
-    if (!earthUniforms || !cloudUniforms || !atmosphereUniforms) return;
+    const skyUniforms = skyMaterial.current?.uniforms;
+    if (!earthUniforms || !cloudUniforms || !skyUniforms) return;
+    // Stagger uploads behind the preparation veil too. Leave the first
+    // albedo frame to the albedo alone, even on a warm cache.
+    if (!decodedSurface.current || readiness.current.canonicalGlobeRendered) {
+      for (const key of layers) {
+        const upload = pending.current[key];
+        if (!upload) continue;
+        delete pending.current[key];
+        upload();
+        break;
+      }
+    }
     const step = timeline.current.delta / SECONDARY_ARRIVAL_SECONDS;
-    (Object.keys(arrival.current) as Array<keyof typeof arrival.current>).forEach((key) => {
+    for (const key of layers) {
       if (arrived.current[key] && arrival.current[key] < 1) {
         // Maps decoded before the first frame appear complete; later ones fade in.
         arrival.current[key] = timeline.current.elapsed === 0
           ? 1
           : Math.min(1, arrival.current[key] + step);
       }
-    });
+    }
     const cloudRotation = timeline.current.ambientElapsed * 0.002;
     if (cloudMesh.current) cloudMesh.current.rotation.y = cloudRotation;
     earthUniforms.cloudOffset.value = cloudRotation / (Math.PI * 2);
@@ -265,8 +292,14 @@ export function EarthScene({ quality }: { quality: AlvoradaQualityProfile }) {
     earthUniforms.normalMix.value = arrival.current.normal;
     earthUniforms.cloudMix.value = arrival.current.cloud;
     cloudUniforms.opacity.value = fade * 0.57 * arrival.current.cloud;
-    atmosphereUniforms.opacity.value = fade * 0.28;
-    if (stars.current) (stars.current.material as THREE.PointsMaterial).opacity = fade * 0.45;
+    if (rocket.current) placeOrbitalRocket(rocket.current, camera, timeline.current.elapsed);
+    skyUniforms.opacity.value = fade;
+    skyUniforms.fieldMix.value = arrival.current.field;
+    skyUniforms.travel.value = timeline.current.elapsed / SANTA_ROSA_ATMOSPHERIC_HANDOFF;
+    // The disc covers the corners when its angular radius reaches the diagonal.
+    const projection = camera.projectionMatrix.elements;
+    const tangentSquared = camera.position.lengthSq() / (EARTH_RADIUS * EARTH_RADIUS) - 1;
+    if (field.current) field.current.visible = tangentSquared * (1 / projection[0] ** 2 + 1 / projection[5] ** 2) > 0.99;
   });
 
   const segments = quality.mobile ? 80 : 112;
@@ -294,17 +327,14 @@ export function EarthScene({ quality }: { quality: AlvoradaQualityProfile }) {
         <shaderMaterial ref={cloudMaterial} fragmentShader={cloudFragmentShader} vertexShader={earthVertexShader}
           uniforms={cloudDefaults} transparent depthWrite={false} />
       </mesh>
-      <mesh scale={1.006}>
-        <sphereGeometry args={[EARTH_RADIUS, 80, 48]} />
-        <shaderMaterial ref={atmosphereMaterial} fragmentShader={atmosphereFragmentShader} vertexShader={earthVertexShader}
-          uniforms={atmosphereDefaults} blending={THREE.AdditiveBlending}
-          side={THREE.BackSide} transparent depthWrite={false} />
+      <group ref={rocket} name="AlvoradaFlyby" visible={false}>
+        <OrbitalRocket />
+      </group>
+      <mesh ref={field} name="AlvoradaSky" frustumCulled={false} renderOrder={-200}>
+        <planeGeometry args={[2, 2]} />
+        <shaderMaterial ref={skyMaterial} fragmentShader={skyFragmentShader} vertexShader={skyVertexShader}
+          uniforms={skyDefaults} toneMapped={false} depthWrite={false} depthTest={false} />
       </mesh>
-      <BrazilLayer />
-      <RioGrandeDoSulLayer />
-      <SantaRosaMarker />
-      <Stars ref={stars} radius={68} depth={32} count={quality.mobile ? 300 : 560}
-        factor={1.15} saturation={0} fade speed={0} />
     </group>
   );
 }

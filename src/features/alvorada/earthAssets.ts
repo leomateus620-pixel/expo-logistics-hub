@@ -1,7 +1,9 @@
 /** The globe can be presented as soon as this albedo is decoded; every device starts with it. */
 export const EARTH_BASE_SURFACE_URL = '/alvorada/earth-surface-2048.webp';
 /** Desktop-only detail albedo, crossfaded in when it arrives; it never gates the first frame. */
-export const EARTH_DETAIL_SURFACE_URL = '/alvorada/earth-surface-4096.webp';
+export const EARTH_DETAIL_SURFACE_URL = '/alvorada/south-america-detail.webp';
+
+export const ORBITAL_SKY_URL = '/alvorada/milky-way.webp';
 
 export interface EarthTextureSet {
   /** Optional higher-resolution albedo that replaces `surface` progressively. */
@@ -16,9 +18,9 @@ export interface EarthTextureSet {
 export function getEarthTextureSet(mobile: boolean): EarthTextureSet {
   return {
     surface: EARTH_BASE_SURFACE_URL,
-    nightLights: '/alvorada/earth-night-lights-2048.png',
-    normal: '/alvorada/earth-normal-2048.jpg',
-    clouds: '/alvorada/earth-clouds-2048.webp',
+    nightLights: '/alvorada/night-lights.webp',
+    normal: mobile ? '/alvorada/earth-normal-1024.webp' : '/alvorada/earth-normal-2048.jpg',
+    clouds: mobile ? '/alvorada/earth-clouds-1280.webp' : '/alvorada/earth-clouds-2048.webp',
     detail: mobile ? null : EARTH_DETAIL_SURFACE_URL,
   };
 }
@@ -29,7 +31,7 @@ export function getEarthTextureSet(mobile: boolean): EarthTextureSet {
  */
 export function getEarthTextureUrls(mobile: boolean) {
   const set = getEarthTextureSet(mobile);
-  const urls = [set.surface, set.nightLights, set.normal, set.clouds];
+  const urls = [set.surface, ORBITAL_SKY_URL, set.nightLights, set.clouds, set.normal];
   if (set.detail) urls.push(set.detail);
   return urls;
 }

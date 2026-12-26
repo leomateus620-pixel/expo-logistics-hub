@@ -152,7 +152,7 @@ export const FenasojaPortalHero = memo(function FenasojaPortalHero({ onIntroRele
           data-alvorada-motion={ALVORADA_MOTION_MODE}
           data-presentation={presentation}
           role="group"
-          aria-label="Introdução: a Alvorada de Santa Rosa e a marca FENASOJA 2028"
+          aria-label="FENASOJA 2028, da Terra ao amanhecer em Santa Rosa, Berço Nacional da Soja"
         >
           <div className="fenasoja-portal__intro-stage" aria-hidden="true">
             {presentation === 'waiting' ? (

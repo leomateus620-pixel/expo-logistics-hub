@@ -39,6 +39,28 @@ and the runtime filenames produced by `scripts/build_alvorada_reference_assets.p
 | ImageGen Santa Rosa environmental panorama | `89c25b44bc3afaf9b49e688b3214c13f9da613de4371e3145915e822b4808ecd` | `santa-rosa-horizon.webp`, `santa-rosa-horizon-portrait.webp` |
 | Requester-approved official FENASOJA symbol | `cafa3155fc8f7e7d060dafc2ab5ff619e4c953565bc57821133b39a011b23811` | `fenasoja-symbol-official.png` |
 
+## Milky Way and orbital sequence
+
+`milky-way.webp` uses the galactic-coordinate star field from
+[NASA Scientific Visualization Studio, Deep Star Maps 2020](https://science.nasa.gov/svs/deep-star-maps-2020/),
+visualization by Ernie Wright (USRA). It includes Hipparcos, Tycho-2, UCAC3
+and Gaia DR2 (Gaia team/ESA). The local texture is a rotated, cropped and
+tone-mapped view of the [4096 × 2048 EXR](https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004800/a004851/starmap_2020_4k_gal.exr).
+The viewpoint and motion are artistic choices for the intro.
+
+Run `node scripts/prepare-alvorada-orbit.mjs [local-exr]` with Sharp available
+to reproduce the star field, the satellite crop, and WebP versions of the
+registered night, normal and cloud textures below. `night-lights.webp` keeps
+the original dimensions. The small-screen variants `earth-normal-1024.webp`
+and `earth-clouds-1280.webp` retain the full geographic extent.
+
+`globe-fallback.webp` (896 × 896) and `flyby-fallback.webp` (480 × 115)
+are transparent renders of this project's EarthScene and OrbitalRocket meshes
+for browsers where WebGL cannot complete the intro. The globe is framed from
+12° S, 66° W, at distance 10.86 with a 46° field of view. The orbital vehicle
+is a stylized replica of the FENASOJA lunar memorial with original livery.
+The full WebGL intro uses the meshes directly.
+
 ## NASA Blue Marble cloud-free surface
 
 `earth-surface-2048.webp` and `earth-surface-4096.webp` are optimized, geographically
@@ -48,8 +70,9 @@ The [5400 x 2700 source JPEG](https://assets.science.nasa.gov/content/dam/scienc
 is credited to NASA Earth Observatory. Source SHA-256, dimensions and packaging
 parameters are recorded in `earth-surface-provenance.json`. Packaging uses Lanczos
 resampling and WebP quality 88; it does not invent terrain or change coordinates.
-Only the land/ocean albedo uses a larger desktop variant. The existing registered
-night and normal layers retain their original resolutions and provenance.
+The desktop intro samples the 2048-pixel surface and a 1024 × 1024 crop of
+the 4096-pixel surface (`south-america-detail.webp`, origin 896, 768 in the
+source image). The mobile intro keeps the 2048-pixel surface.
 These historical satellite composites are visual geographic context, not live
 weather, current city-light observations or a simulation of a specific event date.
 

@@ -45,11 +45,6 @@ const PROGRESS_EMIT_INTERVAL_MS = 120;
 let lastEmit = 0;
 let emitTimer: number | null = null;
 
-export const ALVORADA_CRITICAL_GEODATA = [
-  '/alvorada/brazil-min.geojson',
-  '/alvorada/rio-grande-do-sul-min.geojson',
-] as const;
-
 /**
  * The globe cannot be presented without its albedo. Every tier starts from the
  * same base resolution so the first frame never waits for the desktop detail.
@@ -175,18 +170,13 @@ export function loadAlvoradaAsset(url: string, priority: AlvoradaAssetPriority =
   return entry.blob;
 }
 
-/** Text assets (GeoJSON) decoded from the shared pipeline. */
-export function loadAlvoradaText(url: string): Promise<string> {
-  return loadAlvoradaAsset(url).then((blob) => blob.text());
-}
-
 export function isAlvoradaAssetWarm(url: string) {
   return entries.has(url);
 }
 
 /**
- * Kicks off every download the intro needs, ordered by criticality: albedo and
- * boundaries first, the secondary textures right after. Idempotent.
+ * Kicks off every download the intro needs, ordered by criticality: albedo
+ * first, the secondary textures right after. Idempotent.
  */
 export function warmAlvoradaIntroAssets(mobile: boolean) {
   if (typeof window === 'undefined' || typeof fetch === 'undefined') return;
@@ -195,7 +185,6 @@ export function warmAlvoradaIntroAssets(mobile: boolean) {
     loadAlvoradaAsset(url, priority).catch(() => undefined);
   };
   start(getAlvoradaCriticalTextureUrl(), 'high');
-  ALVORADA_CRITICAL_GEODATA.forEach((url) => start(url, 'high'));
   getAlvoradaSecondaryTextureUrls(mobile).forEach((url) => start(url, 'low'));
 }
 

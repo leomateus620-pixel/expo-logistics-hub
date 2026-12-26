@@ -5,7 +5,8 @@
  * transitions here only smooth the hand-offs between those stages.
  */
 .alvorada-narrative {
-  --alvorada-planet-size: min(66cqh, 48cqw);
+  --alvorada-planet-size: min(76cqh, 58cqw);
+  --alvorada-approach: 2400ms cubic-bezier(0.32, 0.08, 0.24, 1);
 
   position: absolute;
   inset: 0;
@@ -17,21 +18,26 @@
 
 .alvorada-narrative__stars {
   position: absolute;
-  inset: -10%;
-  background-image:
-    radial-gradient(1px 1px at 12% 18%, rgb(255 255 255 / 70%), transparent 60%),
-    radial-gradient(1px 1px at 28% 62%, rgb(255 255 255 / 55%), transparent 60%),
-    radial-gradient(1.5px 1.5px at 44% 30%, rgb(214 230 255 / 80%), transparent 60%),
-    radial-gradient(1px 1px at 61% 74%, rgb(255 255 255 / 50%), transparent 60%),
-    radial-gradient(1px 1px at 73% 22%, rgb(255 255 255 / 65%), transparent 60%),
-    radial-gradient(1.5px 1.5px at 86% 48%, rgb(255 236 200 / 75%), transparent 60%),
-    radial-gradient(1px 1px at 92% 86%, rgb(255 255 255 / 45%), transparent 60%),
-    radial-gradient(1px 1px at 8% 88%, rgb(255 255 255 / 55%), transparent 60%),
-    radial-gradient(1px 1px at 52% 8%, rgb(255 255 255 / 60%), transparent 60%),
-    radial-gradient(1px 1px at 36% 92%, rgb(255 255 255 / 40%), transparent 60%);
-  background-size: 50% 50%;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 24% 50%;
   opacity: 0.85;
   transition: opacity 1600ms ease;
+}
+
+.alvorada-narrative__rocket {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: min(52cqh, 34cqw);
+  animation: alvorada-flyby 2150ms 400ms cubic-bezier(0.42, 0.3, 0.58, 0.7) both;
+}
+
+@keyframes alvorada-flyby {
+  from { transform: translate3d(-106%, 14cqh, 0) rotate(-18deg); }
+  to { transform: translate3d(100cqw, -38cqh, 0) rotate(-9deg) scale(0.74); }
 }
 
 .alvorada-narrative__planet {
@@ -40,99 +46,46 @@
   left: 50%;
   width: var(--alvorada-planet-size);
   aspect-ratio: 1;
-  border-radius: 50%;
-  transform: translate(-46%, -48%) scale(1);
-  /* Santa Rosa on the equirectangular albedo framed below (≈27.9°S, 54.5°W). */
-  transform-origin: 55% 59%;
-  box-shadow:
-    0 0 clamp(14px, 6cqh, 40px) rgb(80 150 255 / 32%),
-    0 0 clamp(30px, 14cqh, 90px) rgb(40 110 220 / 18%),
-    inset 0 0 clamp(10px, 4cqh, 26px) rgb(120 190 255 / 30%);
-  transition:
-    transform 2600ms cubic-bezier(0.32, 0.08, 0.24, 1),
-    opacity 1200ms ease;
-  animation: alvorada-narrative-drift 9s ease-in-out infinite alternate;
+  transform: translate(-50%, -50%);
+  /* The fallback is rendered from the real globe at 12°S, 66°W. Santa Rosa
+     projects to this pixel fraction on that square, including its padding. */
+  transform-origin: 61.74% 68.44%;
+  transition: transform var(--alvorada-approach), opacity 1200ms ease;
 }
 
-.alvorada-narrative__planet-surface {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 36% 30%, #7cc4ff 0%, #2f7fd6 22%, #163e8a 52%, #0b1f4d 78%, #050f2a 100%);
+.alvorada-narrative[data-stage="globe"] .alvorada-narrative__planet {
+  animation: alvorada-approach-orbit 2600ms linear both;
 }
 
-.alvorada-narrative__planet-surface img {
-  position: absolute;
-  top: -14%;
-  left: -23.3%;
-  width: 220%;
-  height: 110%;
-  max-width: none;
-  object-fit: fill;
-  filter: saturate(1.05) brightness(0.98);
+@keyframes alvorada-approach-orbit {
+  from { scale: 0.9; }
+  to { scale: 1; }
 }
 
-.alvorada-narrative__planet-surface::before,
-.alvorada-narrative__planet-surface::after {
+.alvorada-narrative__planet::before {
   content: "";
   position: absolute;
+  inset: 3.65%;
   border-radius: 50%;
-  filter: blur(0.6px);
+  background: radial-gradient(circle at 82% 25%, #245998, #061124 68%);
+  box-shadow:
+    1cqh 0 2cqh rgb(52 131 255 / 52%),
+    0.4cqh 0 0.7cqh rgb(145 201 255 / 96%);
 }
 
-/* The stylised land masses only stand in while the real albedo is unavailable. */
-.alvorada-narrative[data-textured] .alvorada-narrative__planet-surface::before,
-.alvorada-narrative[data-textured] .alvorada-narrative__planet-surface::after {
-  display: none;
-}
-
-/* Stylised land masses, warm-lit like the reference dawn palette. */
-.alvorada-narrative__planet-surface::before {
-  top: 30%;
-  left: 40%;
-  width: 34%;
-  height: 46%;
-  background: radial-gradient(ellipse at 40% 35%, #8ea85c 0%, #587a3f 55%, transparent 72%);
-  transform: rotate(-18deg);
-}
-
-.alvorada-narrative__planet-surface::after {
-  top: 14%;
-  left: 12%;
-  width: 26%;
-  height: 30%;
-  background: radial-gradient(ellipse at 50% 50%, #96a961 0%, #5f7d43 60%, transparent 76%);
-  transform: rotate(24deg);
-}
-
-.alvorada-narrative__planet-terminator {
+.alvorada-narrative__planet img {
   position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 34% 28%, rgb(255 255 255 / 16%) 0%, transparent 42%),
-    linear-gradient(115deg, transparent 38%, rgb(1 7 19 / 55%) 62%, rgb(1 7 19 / 92%) 100%);
-  box-shadow: inset 0 0 clamp(8px, 3cqh, 20px) rgb(2 10 30 / 70%);
+  width: 100%;
+  height: 100%;
 }
 
-/*
- * The marker sits at the planet's transform origin, so its screen position is
- * invariant while the planet scales up during the approach.
- */
-.alvorada-narrative__marker {
-  position: absolute;
-  top: calc(50% + 0.11 * var(--alvorada-planet-size));
-  left: calc(50% + 0.09 * var(--alvorada-planet-size));
-  width: clamp(6px, 2.6cqh, 12px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #ffb24d;
-  box-shadow: 0 0 0 3px rgb(255 178 77 / 24%), 0 0 12px rgb(255 178 77 / 80%);
-  translate: -50% -50%;
-  opacity: 0;
-  transition: opacity 700ms ease;
+.alvorada-narrative .alvorada-arrival {
+  transform: translate(calc(var(--alvorada-planet-size) * 0.1174), calc(var(--alvorada-planet-size) * 0.1844));
+  transition: transform var(--alvorada-approach), opacity 500ms ease;
+}
+
+.alvorada-narrative[data-stage="approach"] .alvorada-arrival {
+  transform: translate(0, 0);
 }
 
 .alvorada-narrative__veil {
@@ -162,24 +115,12 @@
   background: linear-gradient(180deg, transparent, rgb(1 12 25 / 84%));
 }
 
-.alvorada-narrative__sun {
-  position: absolute;
-  top: 60%;
-  left: 68%;
-  width: clamp(6px, 3cqh, 14px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #fffbe6;
-  box-shadow: 0 0 clamp(20px, 8cqh, 50px) clamp(8px, 3cqh, 16px) rgb(255 187 67 / 58%), 0 0 clamp(60px, 22cqh, 140px) clamp(20px, 8cqh, 50px) rgb(255 116 31 / 26%);
-}
-
 /* Stage choreography. */
 .alvorada-narrative[data-stage="approach"] .alvorada-narrative__planet {
-  transform: translate(-46%, -48%) scale(3.4);
-  animation: none;
+  transform: translate(-61.74%, -68.44%) scale(3.4);
 }
 
-.alvorada-narrative[data-phase="territory"] .alvorada-narrative__marker {
+.alvorada-narrative[data-phase="territory"] .alvorada-arrival {
   opacity: 1;
 }
 
@@ -205,11 +146,6 @@
 .alvorada-narrative[data-phase="santa-rosa"] .alvorada-narrative__horizon,
 .alvorada-narrative[data-stage="alvorada"] .alvorada-narrative__horizon {
   opacity: 1;
-}
-
-@keyframes alvorada-narrative-drift {
-  from { rotate: -1.5deg; }
-  to { rotate: 1.5deg; }
 }
 
 @media (forced-colors: active) {

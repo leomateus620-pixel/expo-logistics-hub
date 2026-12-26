@@ -39,8 +39,12 @@ describe('viagem contínua até Santa Rosa', () => {
   it('todo tier começa pelo albedo base; a resolução extra é só desktop e chega depois', () => {
     expect(getEarthTextureUrls(false)[0]).toBe('/alvorada/earth-surface-2048.webp');
     expect(getEarthTextureUrls(true)[0]).toBe('/alvorada/earth-surface-2048.webp');
-    expect(getEarthTextureUrls(false).at(-1)).toBe('/alvorada/earth-surface-4096.webp');
-    expect(getEarthTextureUrls(true)).not.toContain('/alvorada/earth-surface-4096.webp');
-    expect(getEarthTextureUrls(false).slice(0, -1)).toEqual(getEarthTextureUrls(true));
+    expect(getEarthTextureUrls(false).at(-1)).toBe('/alvorada/south-america-detail.webp');
+    expect(getEarthTextureUrls(true)).not.toContain('/alvorada/south-america-detail.webp');
+    expect(getEarthTextureUrls(true)).toEqual([
+      '/alvorada/earth-surface-2048.webp', '/alvorada/milky-way.webp',
+      '/alvorada/night-lights.webp', '/alvorada/earth-clouds-1280.webp',
+      '/alvorada/earth-normal-1024.webp',
+    ]);
   });
 });

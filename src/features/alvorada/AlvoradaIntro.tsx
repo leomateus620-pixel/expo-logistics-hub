@@ -97,8 +97,8 @@ function frameVariant(frame: ContainerFrame | null): HarvestBackdropVariant {
 
 /**
  * Only the framing (`mobile`) follows the container: a narrow card inside a
- * wide window keeps the globe whole. The render budget (dpr, post-processing,
- * texture tier) is fixed at mount and changes only through a runtime decline,
+ * wide window keeps the globe whole. The render budget (DPR, texture tier) is fixed
+ * at mount and changes only through a runtime decline,
  * so a resize or rotation never recompiles or rebuilds the scene.
  */
 function adaptQualityToFrame(

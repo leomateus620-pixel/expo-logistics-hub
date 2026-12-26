@@ -69,7 +69,7 @@ export function CinematicCamera({ quality }: CinematicCameraProps) {
     let fov = quality.mobile ? 48 : 44;
 
     if (elapsed < SANTA_ROSA_ATMOSPHERIC_CUT) {
-      fov = sampleOrbitalCamera(elapsed, quality.mobile, position, lookAt);
+      fov = sampleOrbitalCamera(elapsed, quality.mobile, position, lookAt, (camera as THREE.PerspectiveCamera).aspect);
       bank = Math.sin(smoothRange(elapsed, 0, SANTA_ROSA_ATMOSPHERIC_CUT) * Math.PI) * -0.008;
     } else if (elapsed < ALVORADA_PHASES['brand-reveal'].end) {
       const progress = smoothRange(

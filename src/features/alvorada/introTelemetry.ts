@@ -12,7 +12,7 @@
 
 import { ALVORADA_MOTION_MODE } from './motionPolicy';
 
-export const ALVORADA_RUNTIME_VERSION = 'portal-canonical-motion-v3';
+export const ALVORADA_RUNTIME_VERSION = 'portal-orbit-v4';
 
 export type AlvoradaIntroTelemetryEvent =
   | 'intro-mounted'
