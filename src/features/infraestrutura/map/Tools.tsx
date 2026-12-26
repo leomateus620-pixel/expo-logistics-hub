@@ -4,6 +4,7 @@ import {
   Archive,
   Camera,
   Check,
+  Droplets,
   History,
   LocateFixed,
   MapPin,
@@ -25,7 +26,7 @@ import { TicketSheet } from "../Dispatch";
 import { CheckLot } from "../network/EnergyAccess";
 import { WorkPin } from "./WorkPin";
 import { icons } from "./icons";
-import { referenceName, shortLot } from "./atlas";
+import { coLocatedHydrant, poleName, referenceName, shortLot } from "./atlas";
 import { Lookup } from "../rows";
 import type { Work, WorkDetail } from "../works/model";
 import {
@@ -55,7 +56,7 @@ export function SceneSettings({ store: useStore }: { store: ParkStore }) {
             top: "Vista superior",
             isometric: "Isométrica",
             pavilions: "Pavilhões",
-            exporural: "ExpoRural",
+            exporural: "Exporural",
             parking: "Estacionamento",
             gates: "Portões",
             semear: "Semear",
@@ -424,12 +425,17 @@ function TechnicalPin({ mark: m }: { mark: Mark }) {
   const s = useScope(),
     item = m.technical!;
   const Icon = icons[m.layer];
+  const hydrant =
+    item.kind === "transformer" ? coLocatedHydrant(item.code) : undefined;
   const raw = item.original;
   const pos = (m as { anchor?: [number, number] }).anchor;
   const offset =
     raw && pos && Math.hypot(raw[0] - pos[0], raw[1] - pos[1]) > 0.00001;
   const power = item.kind === "pole" || item.kind === "transformer";
-  const title = referenceName(item.drawing === "photo" ? "A0" : item.drawing);
+  const title =
+    m.layer === "legacy"
+      ? "A3 · caixas d’água e hidrantes"
+      : referenceName(item.drawing === "photo" ? "A0" : item.drawing);
   const coord = (v: readonly number[]) =>
     v
       .map((x) => x.toLocaleString("pt-BR", { maximumFractionDigits: 4 }))
@@ -441,7 +447,7 @@ function TechnicalPin({ mark: m }: { mark: Mark }) {
         <div>
           <small>
             {layers[m.layer][0]} ·{" "}
-            {item.drawing === "photo" ? "ExpoRural" : item.drawing}
+            {item.drawing === "photo" ? "Exporural" : item.drawing}
           </small>
           <h2>{m.label}</h2>
           <small>{shortLot(item.lot) ?? m.sector}</small>
@@ -459,6 +465,12 @@ function TechnicalPin({ mark: m }: { mark: Mark }) {
             <dt>Código</dt>
             <dd>{item.code}</dd>
           </div>
+          {item.suggestedSupport && (
+            <div>
+              <dt>Poste sugerido pelo modelo anterior</dt>
+              <dd>{poleName(item.suggestedSupport)}</dd>
+            </div>
+          )}
           {raw && (
             <div>
               <dt>Planta XZ</dt>
@@ -485,7 +497,20 @@ function TechnicalPin({ mark: m }: { mark: Mark }) {
           )}
         </dl>
       )}
-      {details && !m.node_id && (
+      {hydrant && (
+        <Link
+          className="if-btn"
+          to={s.href("hidraulica", {
+            estado: "net",
+            tipo: "planta",
+            fonte: hydrant,
+            origem: "mapa",
+          })}
+        >
+          <Droplets size={17} /> Consultar hidrante deste ponto
+        </Link>
+      )}
+      {details && !m.node_id && m.layer !== "legacy" && (
         <Link
           className="if-btn if-primary"
           to={s.href(power ? "energia" : "hidraulica", {

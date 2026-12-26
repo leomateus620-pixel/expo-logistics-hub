@@ -69,6 +69,10 @@ export function PlanSymbols({ id }: { id: string }) {
         strokeWidth=".16"
       />
       <circle id={id + "other"} r=".8" fill="#e4edf2" />
+      <g id={id + "legacy"} stroke="#d8dbe7" strokeWidth=".38" fill="#556074">
+        <path d="M0 -1.65 1.65 0 0 1.65 -1.65 0Z" />
+        <circle r=".35" fill="#fff" />
+      </g>
       <g id={id + "transformer"}>
         <circle r="2.14" fill="#ffdc88" stroke="#092343" strokeWidth=".35" />
         <path d="M.3-1.6-1 .15h.82L-.35 1.6 1-.2H.13Z" fill="#153458" />

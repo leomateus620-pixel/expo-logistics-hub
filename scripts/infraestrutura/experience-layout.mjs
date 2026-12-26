@@ -119,8 +119,8 @@ try {
   const session = await browserSession(browser, app.db, 1, view(sizes[0])),
     p = session.page;
   active = session;
-  // The app router imports a small worker *factory*. Assert no engine, worker,
-  // geometry implementation, scene or 3D model actually downloads.
+  // Authorized internal sessions can prewarm WebGL. The public intake form
+  // must still be free of the renderer, its workers and models.
   const three = [],
     loaders = [];
   function record(req) {
@@ -136,7 +136,7 @@ try {
     )
       three.push(path);
   }
-  p.on("request", record);
+
   for (let n = 1; n <= 5; n++) {
     const a = await app.admin.cmd("open", {
       ...contact,
@@ -324,6 +324,10 @@ try {
     assert.deepEqual(session.errors, []);
     assert.deepEqual(session.unexpected, []);
   }
+  assert.equal(
+    await p.locator("[data-infra-park=active], .if-park-actions").count(),
+    0,
+  );
   const guest = await browserSession(browser, app.db, 0, view([375, 812]));
   active = guest;
   const u = guest.page;
@@ -359,7 +363,9 @@ try {
       .map((r) => [r.page, r.width]),
     [],
   );
-  console.log("PASS layout, scoped axe, touch targets and no 3D");
+  console.log(
+    "PASS layout, scoped axe, touch targets and public page without 3D",
+  );
 } catch (e) {
   if (active) await active.shot(prefix + "falha-layout");
   throw e;

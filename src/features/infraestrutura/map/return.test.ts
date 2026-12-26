@@ -4,6 +4,16 @@ import { mapOrigin, parkReturn } from "./return";
 const id = "96dba131-8d0a-43b4-a811-928948309ebd";
 const edicao = "2028";
 describe("Retorno do parque", () => {
+  it("retorna à rede elétrica para o conjunto fotográfico da Exporural", () => {
+    expect(
+      parkReturn({
+        edicao,
+        origem: "energia",
+        tipo: "planta",
+        fonte: "exporural-r34-transformer-assembly",
+      }),
+    ).toBe(address("energia", { edicao, estado: "net" }));
+  });
   it("não interpreta o lote de alimentação como identificação do plano elétrico", () => {
     const url = parkReturn({
       origem: "energia",

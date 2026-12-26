@@ -94,7 +94,7 @@ import { PavilionSalesProgressMarkers } from './PavilionSalesProgressMarkers';
 import { countPavilionSalesProgress, pavilionSalesProgressAnchor } from './pavilionSalesProgress';
 import { COMMERCIAL_MAP_PRESENTATION_EVENT, isCommercialMapPresentationVisible } from '../../utils/frameActivity';
 import { readPreparedHeadquartersGeometry } from './headquarters/headquartersPreparationResource';
-import { CommercialMapInteractiveBoot, DeferredSceneLayer } from './DeferredSceneLayer';
+import { CommercialMapInteractiveBoot, DeferredSceneLayer, settleSceneMilestone } from './DeferredSceneLayer';
 import { COMMERCIAL_MAP_CANONICAL_CONTENT, readCommercialMapQaQualityTier } from '../../utils/executionPolicy';
 import { EssentialSceneLayer } from './EssentialSceneLayer';
 import { commercialMapNavigationExtent } from '../../data/commercialMapSpatialBounds';
@@ -337,13 +337,14 @@ class VisitFeatureBoundary extends Component<{ children: ReactNode }, { failed: 
 }
 
 function DeferredPhysicsPreload() {
+  const canvas = useThree((state) => state.gl.domElement);
   useEffect(() => {
     markCommercialMapStage('physics-preparation:start');
     void preloadBumperPhysics().then(
-      () => markCommercialMapStage('physics-preparation:end'),
-      () => markCommercialMapStage('physics-preparation:end', undefined, true),
+      () => settleSceneMilestone(canvas, 'physics-preparation:end'),
+      () => settleSceneMilestone(canvas, 'physics-preparation:end', undefined, true),
     );
-  }, []);
+  }, [canvas]);
   return null;
 }
 
@@ -2271,7 +2272,9 @@ function CameraRig({
   initialPublicView,
   hydrologicalModeActive,
   pavilion5ExteriorLift,
+  inputEnabled,
 }: {
+  inputEnabled: boolean;
   replay?: ReplaySession | null;
   timelineViewReader?: TimelineViewReader;
   christmasEnabled: boolean;
@@ -3910,12 +3913,15 @@ function CameraRig({
     }
     return () => listeners.abort();
   }, [presenting, getScene, gl, invalidate]);
-  useEffect(() => registerCommercialMapNavigationCancellation({
-    canvas: gl.domElement,
-    controlsElement: controlsRef.current?.domElement ?? gl.domElement,
-    // Keep the pointer registry through DPR/viewport and camera-limit updates.
-    onCancel: () => cancelTransientNavigationRef.current(),
-  }), [gl]);
+  useEffect(() => {
+    if (!inputEnabled) return;
+    return registerCommercialMapNavigationCancellation({
+      canvas: gl.domElement,
+      controlsElement: controlsRef.current?.domElement ?? gl.domElement,
+      // Keep the pointer registry through DPR/viewport and camera-limit updates.
+      onCancel: () => cancelTransientNavigationRef.current(),
+    });
+  }, [gl, inputEnabled]);
 
   const captureLunarCamera = useCallback((): LunarCameraSnapshot | null => {
     const controls = controlsRef.current;
@@ -5284,7 +5290,7 @@ function CameraRig({
     <OrbitControls
       ref={controlsRef}
       makeDefault
-      enabled={presenting && !soyEnabled && !(visitEnabled && !interiorEntity) && !lunarCameraLocked && !transitionControlsLocked && !christmasActive}
+      enabled={inputEnabled && presenting && !soyEnabled && !(visitEnabled && !interiorEntity) && !lunarCameraLocked && !transitionControlsLocked && !christmasActive}
       enableDamping={!soyEnabled && !lunarCameraLocked && !transitionControlsLocked && !christmasActive}
       dampingFactor={interiorFrame?.dampingFactor ?? (interiorEntity ? 0.11 : 0.14)}
       enablePan={!lunarCameraLocked && !transitionControlsLocked && (interiorFrame?.enablePan ?? true)}
@@ -5427,6 +5433,7 @@ function useStableMembers<T>(members: T[]): T[] {
 }
 
 export const CommercialParkScene = memo(function Scene({
+  active = true,
   fixedOverview = false,
   timelineViewReader,
   replay,
@@ -6791,6 +6798,7 @@ export const CommercialParkScene = memo(function Scene({
         </group></PublicContextGroup>}
       </InteriorCameraRequestContext.Provider>
       {!fixedOverview && <CameraRig
+        inputEnabled={!parkObjects || active}
         replay={replay}
         timelineViewReader={timelineViewReader}
         christmasEnabled={christmasEnabled}
@@ -6843,7 +6851,7 @@ export const CommercialParkScene = memo(function Scene({
         <DeferredPhysicsPreload />
       </DeferredSceneLayer></>}
       <CommercialMapSceneShaderWarmup preparePost={!publicPolicy && !publicPavilion} />
-      <CommercialMapInteractiveBoot /></>}
+      <CommercialMapInteractiveBoot pauseHydrationWhenHidden={Boolean(parkObjects)} /></>}
     </>
   );
 });
@@ -6904,7 +6912,7 @@ export const CommercialMapCanvas = memo(function CommercialMapCanvas(props: Comm
     bootSessionInitialized.current = true;
     // A lazy page factory runs only once in an SPA. A new Canvas still needs
     // its own readiness session after leaving and returning to the map.
-    if (getCommercialMapBootSnapshot().interactive) beginCommercialMapBoot();
+    if (props.active !== false && getCommercialMapBootSnapshot().interactive) beginCommercialMapBoot();
   }
   const {
     entities,
@@ -7059,7 +7067,8 @@ export const CommercialMapCanvas = memo(function CommercialMapCanvas(props: Comm
                 /* The optional layer can still retry on demand. */
               });
           }
-          const disposeGestureGuard = registerMapGestureGuard(gl.domElement);
+          // Infrastructure owns this guard only while its retained overlay accepts input.
+          const disposeGestureGuard = props.parkObjects ? undefined : registerMapGestureGuard(gl.domElement);
           const disposeDiagnostics = registerCommercialMapRuntimeDiagnostics({ gl, scene, camera });
           if (commercialMapDiagnosticsEnabled) gl.debug.onShaderError = (context, program, vertex, fragment) => {
             gl.domElement.dataset.commercialMapShaderError = JSON.stringify({ program: context.getProgramInfoLog(program), vertex: context.getShaderInfoLog(vertex), fragment: context.getShaderInfoLog(fragment) });
@@ -7082,7 +7091,7 @@ export const CommercialMapCanvas = memo(function CommercialMapCanvas(props: Comm
             disposed = true;
             releaseHydrology?.();
             unbind();
-            disposeGestureGuard();
+            disposeGestureGuard?.();
           };
           gl.outputColorSpace = THREE.SRGBColorSpace;
           gl.toneMapping = THREE.ACESFilmicToneMapping;

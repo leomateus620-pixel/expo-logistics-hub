@@ -201,7 +201,9 @@ export function Modal({
             }
           }}
           onCloseAutoFocus={(event) => {
-            if (returnTo.current?.isConnected) {
+            // Safari may keep body focused after a touch/click. When this
+            // dialog has a trigger, Radix restores that exact control.
+            if (!trigger && returnTo.current?.isConnected) {
               event.preventDefault();
               returnTo.current.focus({ preventScroll: true });
             }

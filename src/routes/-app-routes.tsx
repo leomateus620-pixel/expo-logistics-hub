@@ -3,6 +3,7 @@ import "@/styles/cronograma-operational-overrides.css";
 import "@/styles/cronograma-mobile.css";
 import "@/styles/cronograma-mobile-overlays.css";
 import "@/components/loading/loading.css";
+import { InfrastructureMapSession } from '@/features/infraestrutura/map/retention';
 import { InstitutionalPeopleProvider } from '@/features/volunteers/InstitutionalPeopleProvider';
 import { useMapDocument, useRetainedMap } from '@/features/commercial-map/hooks/useMapPresence';
 import { Fragment, lazy, Suspense, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
@@ -195,7 +196,7 @@ export function RootRoute() {
 }
 
 export function InternalRoutesBoundary() {
-  return <AuthGuard><InternalMapHost /><Outlet /><FenasojaAIEntry /></AuthGuard>;
+  return <AuthGuard><InternalMapHost /><InfrastructureMapSession><Outlet /></InfrastructureMapSession><FenasojaAIEntry /></AuthGuard>;
 }
 
 export function LoginResumeNotFound() {

@@ -64,6 +64,9 @@ export const localTime = (iso?: string) =>
     ? new Date(Date.parse(iso) - 3 * 3600000).toISOString().slice(0, 16)
     : undefined;
 export interface Source {
+  historical?: boolean;
+  co_located_hydrant?: string;
+  mount_reviewed?: boolean;
   drawing: "A0" | "A2" | "A3";
   cad_layer?: string;
   lot_ref?: string;

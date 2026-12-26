@@ -14,11 +14,12 @@ import {
 import { Scan, Minus, Plus } from "lucide-react";
 import { HYDROLOGICAL_PRESENTATION_PALETTE as palette } from "@/features/commercial-map/data/hydrologicalPresentation";
 import { number } from "../domain";
-import type { Station, WaterRoute } from "../map/atlas";
+import type { WaterRoute } from "../map/atlas";
 import {
   clampCenter,
   drawingBounds,
   type PlanFeature,
+  type PlanStation,
   type PlanOutline,
 } from "./networkSheet";
 import { PlanSymbols } from "./PlanSymbols";
@@ -45,7 +46,7 @@ const Geometry = memo(function Geometry({
   routes,
   id,
 }: {
-  points: Station[];
+  points: PlanStation[];
   routes: WaterRoute[];
   id: string;
 }) {
@@ -86,7 +87,7 @@ const Geometry = memo(function Geometry({
               r={p.kind === "pole" || p.kind === "connection" ? 1.16 : 2.35}
               fill="transparent"
             />
-            <use href={"#" + id + p.kind} />
+            <use href={"#" + id + (p.historical ? "legacy" : p.kind)} />
           </g>
         </g>
       ))}
@@ -107,13 +108,13 @@ export function PlanDrawing({
   powerStations,
   expanded,
 }: {
-  points: Station[];
+  points: PlanStation[];
   routes: WaterRoute[];
   frame?: PlanOutline[];
   focus?: PlanFeature;
   open: (code: string) => void;
   selected?: string;
-  powerStations?: Station[];
+  powerStations?: PlanStation[];
   expanded: boolean;
 }) {
   const id = useId();

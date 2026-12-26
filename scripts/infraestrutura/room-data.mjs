@@ -153,7 +153,7 @@ export async function prepare(app) {
   });
   for (const [file, caption] of [
     ["pavilhoes", "Pavilhões · Frente de pintura"],
-    ["rural", "ExpoRural · Acessos"],
+    ["rural", "Exporural · Acessos"],
   ]) {
     const bytes = (
       await readFile("docs/infraestrutura-2028/antes/" + file + ".jpg")

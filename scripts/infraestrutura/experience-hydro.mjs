@@ -367,7 +367,7 @@ try {
   await results(4);
   await verify(desk, "rede-eletrica", true);
   await button("Conferir transformadores").click();
-  await results(20);
+  await results(13);
   await p.getByRole("searchbox").fill("transformer-ref-002");
   await results(1);
   await first.getByRole("link", { name: "Abrir ficha" }).click();

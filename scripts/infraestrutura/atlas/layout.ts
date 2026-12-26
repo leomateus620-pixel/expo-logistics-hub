@@ -16,15 +16,10 @@ import {
   linkElectricalGrid,
 } from "../../../src/features/infraestrutura/map/grid";
 import {
-  buildElectricalPoleConstraints,
-  resolveElectricalPoleClearance,
-} from "../../../src/features/commercial-map/utils/electricalPolePlacement";
-import {
   buildElectricalWirePositions,
   indexElectricalSurfaces,
   groundElevationAtPosition,
 } from "../../../src/features/commercial-map/utils/electricalInfrastructure";
-import { pointInPolygon } from "../../../src/features/commercial-map/utils/spatialSurface";
 import type {
   MapEntity,
   Coordinate,
@@ -80,74 +75,22 @@ function verify(entities: MapEntity[], canonical: boolean) {
   const equipment = grid.layout.placements.filter(
     (p) => p.node.type === "TRANSFORMER",
   );
-  const obstacles = buildElectricalPoleConstraints(entities, true);
-  const overRoad = grid.layout.placements.filter((p) =>
-    obstacles.some(
-      (v) => v.road && pointInPolygon(p.renderPosition, v.polygon),
-    ),
-  );
-  if (canonical)
-    for (const p of rods.filter((v) => !v.poleAudit?.resolved))
-      console.log(
-        "unresolved",
-        p.node.sourceMarkerId,
-        p.node.position,
-        p.poleAudit,
-      );
-  if (canonical)
-    console.log(
-      "canonical",
-      canonical,
-      "ms",
-      ms.toFixed(0),
-      "pole models",
-      rods.length,
-      "offset",
-      rods.filter((p) => p.placementStatus !== "DIRECT").length,
-      "road",
-      overRoad.map((p) => p.node.sourceMarkerId),
-      "unresolved",
-      rods
-        .filter((p) => !p.poleAudit?.resolved)
-        .map((p) => p.node.sourceMarkerId),
-    );
-  const outside = drawing.points.filter(
-    (p) =>
-      p.kind === "pole" &&
-      p.lot &&
-      !pointInPolygon(
-        grid.positions.get(p.code)!.renderPosition,
-        rings[p.lot].coordinates[0],
-      ),
-  );
-  if (canonical)
-    console.log(
-      "assembly",
-      grid.layout.independentAssemblyY,
-      "outside",
-      outside.map((v) => [v.code, v.lot]).slice(0, 12),
-    );
-  if (canonical) {
-    assert.equal(outside.length, 0);
-    assert.equal(overRoad.length, 0);
-    assert(rods.every((p) => p.poleAudit?.resolved));
-    assert(grid.layout.independentAssemblyY != null);
-  }
+  if (canonical) assert(grid.layout.independentAssemblyY != null);
   assert.equal(rods.length, 406);
-  assert.equal(equipment.length, 20);
-  assert.equal(equipment.filter((p) => p.bracket?.integrated).length, 5);
-  assert(
-    equipment.every(
-      (p) => p.bracket && p.groundElevation > p.bracket.ground + 0.8,
-    ),
-  );
+  assert.equal(equipment.length, 0);
   assert.equal(
     grid.connections.filter((x) => x.kind === "TRANSFORMER_SERVICE_DROP")
       .length,
-    15,
+    0,
   );
-  // Cross-check the broad phase against the complete source geometry.
-  const byIdentifier = new Map(entities.map((e) => [e.publicIdentifier, e]));
+  const originalPoles = new Map(
+    drawing.points.filter((p) => p.kind === "pole").map((p) => [p.code, p.xz]),
+  );
+  console.log("A0 layout", {
+    canonical,
+    poles: rods.length,
+    elapsedMs: Math.round(ms),
+  });
   const surfaces = indexElectricalSurfaces(entities).filter(
     (s) =>
       s.entity.geometry.extrusionHeight < 0.3 ||
@@ -155,25 +98,16 @@ function verify(entities: MapEntity[], canonical: boolean) {
   );
   for (const p of rods) {
     const { node, renderPosition } = p;
-    const full = resolveElectricalPoleClearance(
-      node,
-      node.position,
-      byIdentifier,
-      obstacles,
-      p.poleAudit?.sourceLotIdentifier ?? null,
+    assert.deepEqual(
+      renderPosition,
+      originalPoles.get(node.sourceMarkerId),
+      node.sourceMarkerId,
     );
+    assert.equal(p.placementStatus, "DIRECT");
     assert.equal(
       p.groundElevation,
       groundElevationAtPosition(node, renderPosition, surfaces),
     );
-    if (full.resolved) {
-      assert.deepEqual(renderPosition, full.position, node.sourceMarkerId);
-      assert.deepEqual(
-        p.poleAudit?.conflicts,
-        full.conflicts,
-        node.sourceMarkerId,
-      );
-    }
   }
   // A support review may replace a transformer and its service drop. No
   // mutation of earlier results or of the original pole layout is allowed.
@@ -213,25 +147,26 @@ function verify(entities: MapEntity[], canonical: boolean) {
     undefined,
   );
   assert.equal(
-    changed.positions.get("transformer-ref-001")!.bracket,
+    changed.positions.get("transformer-ref-007")!.bracket,
     undefined,
   );
-  assert.equal(
-    changed.positions.get("transformer-ref-004")!.bracket,
-    undefined,
+  assert.equal(changed.positions.get("transformer-ref-004"), undefined);
+  const reviewedDrops = changed.connections.filter(
+    (span) => span.kind === "TRANSFORMER_SERVICE_DROP",
   );
-  for (const span of grid.connections.filter(
-    (s) => s.kind === "TRANSFORMER_SERVICE_DROP",
-  )) {
+  assert.equal(reviewedDrops.length, 1);
+  for (const span of reviewedDrops) {
     const conductor = buildElectricalWirePositions(
-      grid.nodes,
+      changed.nodes,
       [span],
       entities,
       false,
-      grid.layout.placements,
-      grid.layout.crossarms,
+      changed.layout.placements,
+      changed.layout.crossarms,
     );
-    const placement = equipment.find((p) => p.node.id === span.toNodeId)!;
+    const placement = changed.layout.placements.find(
+      (p) => p.node.id === span.toNodeId,
+    )!;
     const [[x, z], angle] = [
       placement.renderPosition,
       placement.rotationRadians,

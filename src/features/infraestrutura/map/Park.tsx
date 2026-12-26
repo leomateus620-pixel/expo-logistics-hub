@@ -1,6 +1,13 @@
 import { roadPreparation } from "@/features/commercial-map/utils/territoryRoadPreparation";
 import { preloadCommercialMapCanvas } from "@/features/commercial-map/utils/preloadCanvas";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
@@ -19,7 +26,8 @@ import {
   Search,
   X,
 } from "lucide-react";
-import { Link } from "@/lib/app-router";
+import { Link, useLocation } from "@/lib/app-router";
+import { useSheetBase } from "../network/networkSheetQuery";
 import {
   UltraSession,
   createUltraSession,
@@ -33,7 +41,13 @@ import { resolveStrategicLandmarkKind } from "@/features/commercial-map/utils/la
 import type { MapEntity } from "@/features/commercial-map/types";
 import { read } from "../api";
 import { useScope, useRead, identity, volatile } from "../scope";
-import { number, type Place, type Scope } from "../domain";
+import {
+  number,
+  period,
+  type Filters,
+  type Place,
+  type Scope,
+} from "../domain";
 import { Action, Empty, Failure, Field, Loading, Pager, Resource } from "../ui";
 import { OpenRequest } from "../TicketParts";
 import {
@@ -65,7 +79,11 @@ import { Drawing, ObjectInfo, SceneSettings } from "./Tools";
 import { LayerChoice, Legend, NetworkSwitches, WorkList } from "./Controls";
 import Scene from "./Scene";
 import { parkReturn } from "./return";
-import { linkElectricalGrid, prepareElectricalGrid } from "./grid";
+import {
+  emptyParkGrid,
+  linkElectricalGrid,
+  prepareElectricalGrid,
+} from "./grid";
 import { utilities } from "./utilities";
 import type { Atlas, Linkage } from "./atlas";
 import "./map.css";
@@ -93,10 +111,26 @@ function EditionCompare({ select }: { select: (scope?: Scope) => void }) {
     />
   );
 }
-function Viewer({ base, reload }: { base: ParkData; reload: () => void }) {
+interface Presence {
+  active: boolean;
+  warmWhenHidden: boolean;
+}
+function Viewer({
+  base,
+  reload,
+  active,
+  warmWhenHidden,
+}: Presence & { base: ParkData; reload: () => void }) {
   const data = useMemo(() => physicalPresentation(base), [base]);
   const s = useScope(),
     memo = s.park;
+  // Hidden routes have their own filters and targets. Keep the last map
+  // selection without treating an unrelated menu URL as a map command.
+  const previousFilters = useRef<Filters>({});
+  const filters = active ? s.filters : previousFilters.current;
+  useLayoutEffect(() => {
+    if (active) previousFilters.current = filters;
+  }, [active, filters]);
   const key = identity(s).join(":");
   const [store] = useState(() => {
     if (memo.revision !== data.revision) {
@@ -116,11 +150,11 @@ function Viewer({ base, reload }: { base: ParkData; reload: () => void }) {
   const [limited, setLimited] = useState(false),
     [draft, setDraft] = useState<Draft>();
   const targetProfile =
-    s.filters.tipo === "obra"
+    filters.tipo === "obra"
       ? "Obras"
-      : s.filters.origem === "energia"
+      : filters.origem === "energia"
         ? "Elétrica"
-        : s.filters.origem === "hidraulica"
+        : filters.origem === "hidraulica"
           ? "Hidráulica"
           : undefined;
   const [profile, setProfile] = useState(
@@ -128,7 +162,7 @@ function Viewer({ base, reload }: { base: ParkData; reload: () => void }) {
   );
   const [status, filter] = useState<Stage>();
   const [enabled, setEnabled] = useState<Layer[]>(() =>
-    entryLayers(optionsFrom(key, profile), s.filters),
+    entryLayers(optionsFrom(key, profile), filters),
   );
   const neutralBase = profile === "Somente base" && !enabled.length;
   const activeProfile =
@@ -187,29 +221,27 @@ function Viewer({ base, reload }: { base: ParkData; reload: () => void }) {
   const existing = useRead<Place[]>(
     "locations",
     {},
-    panel === "entity" && !!lot && s.can("central", "technical", "coord"),
+    active &&
+      panel === "entity" &&
+      !!lot &&
+      s.can("central", "technical", "coord"),
   );
   const registered = existing.value?.find((p) => p.lot_id === lot?.id);
-  const workContext = s.filters.tipo === "obra";
+  const workContext = filters.tipo === "obra";
   const q = useRead<Layers>("layers", {
-    ...s.period,
-    focus_id: s.filters.id,
-    mode: s.filters.modo,
-    discipline_id: s.filters.disciplina,
+    ...period(filters),
+    focus_id: filters.id,
+    mode: filters.modo,
+    discipline_id: filters.disciplina,
     ...(workContext
-      ? { work_state: s.filters.estado }
-      : { state: s.filters.tipo === "demanda" ? s.filters.estado : undefined }),
+      ? { work_state: filters.estado }
+      : { state: filters.tipo === "demanda" ? filters.estado : undefined }),
   });
-  const revision = useQuery({
-    ...volatile,
-    queryKey: [...identity(s), "base_revision"],
-    queryFn: ({ signal }) => read<string>(s.id, "base_revision", {}, signal),
-    refetchInterval: 30000,
-  });
+  const revision = useSheetBase(s, false);
   const outdated = revision.data && revision.data.data !== data.revision;
   const otherRevision = useQuery({
     ...volatile,
-    enabled: !!compare,
+    enabled: active && !!compare,
     queryKey: [...identity(s), "comparison", compare?.id],
     queryFn: ({ signal }) =>
       read<string>(compare!.id, "base_revision", {}, signal),
@@ -217,23 +249,24 @@ function Viewer({ base, reload }: { base: ParkData; reload: () => void }) {
   const comparable = !!compare && otherRevision.data?.data === data.revision;
   const other = useQuery({
     ...volatile,
-    enabled: comparable,
-    queryKey: [...identity(s), "comparison-layers", compare?.id, s.period],
+    enabled: active && comparable,
+    queryKey: [
+      ...identity(s),
+      "comparison-layers",
+      compare?.id,
+      period(filters),
+    ],
     queryFn: ({ signal }) =>
-      read<Layers>(compare!.id, "layers", s.period, signal),
+      read<Layers>(compare!.id, "layers", period(filters), signal),
   });
   const primary = useRead<Atlas>("atlas", {
     drawing: "A0",
     base: data.revision,
   });
-  const secondary = useRead<Atlas>(
-    "atlas",
-    { drawing: "A2", base: data.revision },
-    enabled.includes("secondary") ||
-      panel === "search" ||
-      s.filters.tipo === "planta" ||
-      s.filters.tipo === "rede",
-  );
+  const secondary = useRead<Atlas>("atlas", {
+    drawing: "A2",
+    base: data.revision,
+  });
   const activeSheet =
     primary.value?.reference && primary.value.reference === data.reference
       ? primary.value
@@ -300,9 +333,35 @@ function Viewer({ base, reload }: { base: ParkData; reload: () => void }) {
       }),
     [located, inside, enabled, status, outdated],
   );
-  const kind = s.filters.tipo,
-    id = kind === "planta" ? s.filters.fonte : s.filters.id;
+  const kind = filters.tipo,
+    id = kind === "planta" ? filters.fonte : filters.id;
   const targetKey = useRef<string | undefined>(undefined);
+  const { key: entry } = useLocation();
+  const previousEntry = useRef<string | undefined>(undefined);
+  const origin = filters.origem;
+  const layer = filters.camada;
+  useLayoutEffect(() => {
+    if (!active || entry === previousEntry.current) return;
+    previousEntry.current = entry;
+    targetKey.current = undefined;
+    if (!targetProfile && !layer) return;
+    const name = targetProfile ?? memo.profile ?? "Montagem";
+    setProfile(name);
+    setEnabled(
+      entryLayers(optionsFrom(key, name), {
+        origem: origin,
+        tipo: kind,
+        camada: layer,
+      }),
+    );
+    filter(undefined);
+    if (!id) {
+      setPanel(undefined);
+      select(undefined);
+      setGroup([]);
+      setEntity(undefined);
+    }
+  }, [active, entry, targetProfile, origin, kind, layer, key, id, memo]);
   const show = (p: PanelName) => {
     if (!panel)
       returnFocus.current = document.activeElement as HTMLElement | null;
@@ -425,7 +484,8 @@ function Viewer({ base, reload }: { base: ParkData; reload: () => void }) {
     [store, entities],
   );
   useEffect(() => {
-    if (!q.value || !id || targetKey.current === kind + String(id)) return;
+    if (!active || !q.value || !id || targetKey.current === kind + String(id))
+      return;
     if (
       (kind === "rede" || kind === "planta") &&
       (primary.isPending || secondary.isPending)
@@ -452,6 +512,8 @@ function Viewer({ base, reload }: { base: ParkData; reload: () => void }) {
       setPanel("search");
     }
   }, [
+    active,
+    entry,
     id,
     kind,
     located,
@@ -489,7 +551,7 @@ function Viewer({ base, reload }: { base: ParkData; reload: () => void }) {
     [store, data, entities, draft, focusEntity],
   );
   useEffect(() => {
-    if (!panel) return;
+    if (!active || !panel) return;
     const el = panelRef.current;
     el?.scrollTo(0, 0);
     const item =
@@ -510,25 +572,27 @@ function Viewer({ base, reload }: { base: ParkData; reload: () => void }) {
     };
     window.addEventListener("keydown", escape);
     return () => window.removeEventListener("keydown", escape);
-  }, [panel, close]);
+  }, [active, panel, close]);
   const lookup = useMemo(() => {
     if (panel !== "search") return [];
     const needle = match(search.trim());
     const list = [
-      ...located.map((m) => ({
-        label: m.label,
-        code: [
-          m.sector,
-          m.technical?.code,
-          m.technical?.support,
-          m.work_title,
-          m.team,
-        ]
-          .filter(Boolean)
-          .join(" · "),
-        mark: m,
-        entity: undefined,
-      })),
+      ...located
+        .filter((m) => m.layer !== "legacy" || enabled.includes("legacy"))
+        .map((m) => ({
+          label: m.label,
+          code: [
+            m.sector,
+            m.technical?.code,
+            m.technical?.support,
+            m.work_title,
+            m.team,
+          ]
+            .filter(Boolean)
+            .join(" · "),
+          mark: m,
+          entity: undefined,
+        })),
       ...data.entities.map((e) => {
         const l = lots.get(e.id);
         return {
@@ -558,7 +622,7 @@ function Viewer({ base, reload }: { base: ParkData; reload: () => void }) {
     return list
       .filter((x) => !needle || match(x.label + " " + x.code).includes(needle))
       .sort((a, b) => ranked(b) - ranked(a));
-  }, [search, located, data, lots, panel]);
+  }, [search, located, data, lots, panel, enabled]);
   const chosen =
     selected &&
     located.find(
@@ -630,11 +694,17 @@ function Viewer({ base, reload }: { base: ParkData; reload: () => void }) {
   return (
     <UltraSession.Provider value={ultra}>
       <ParkStoreContext.Provider value={store}>
-        <div ref={canvas} className="if-park" data-profile={activeProfile}>
+        <div
+          ref={canvas}
+          className={active ? "if-park" : "if-park-paused"}
+          data-profile={activeProfile}
+        >
           <Scene
+            active={active}
+            warmWhenHidden={warmWhenHidden}
             {...{
               data,
-              grid: neutralBase || outdated ? undefined : grid,
+              grid: outdated ? emptyParkGrid : (grid ?? emptyParkGrid),
               selected: chosen?.id,
               memory: memo,
               store,
@@ -648,566 +718,584 @@ function Viewer({ base, reload }: { base: ParkData; reload: () => void }) {
               onLimited: setLimited,
             }}
           />
-          <div className="if-park-actions">
-            <Link
-              className="if-btn if-icon"
-              data-origin={s.filters.origem}
-              title={s.filters.origem ? "Voltar à origem" : "Voltar ao painel"}
-              aria-label={
-                s.filters.origem ? "Voltar à origem" : "Voltar ao painel"
-              }
-              to={parkReturn(
-                { ...s.filters, edicao: String(s.edition) },
-                memo.origin,
+          {active && (
+            <>
+              <div className="if-park-actions">
+                <Link
+                  className="if-btn if-icon"
+                  data-origin={filters.origem}
+                  title={
+                    filters.origem ? "Voltar à origem" : "Voltar ao painel"
+                  }
+                  aria-label={
+                    filters.origem ? "Voltar à origem" : "Voltar ao painel"
+                  }
+                  to={parkReturn(
+                    { ...filters, edicao: String(s.edition) },
+                    memo.origin,
+                  )}
+                >
+                  <ArrowLeft size={20} />
+                </Link>
+                <button
+                  className="if-find"
+                  aria-label="Buscar no parque"
+                  onClick={() => show("search")}
+                >
+                  <Search size={19} />
+                  <span>Buscar no parque</span>
+                </button>
+                <NetworkSwitches enabled={enabled} toggle={toggleNetwork} />
+                <button
+                  className="if-layers-btn"
+                  aria-label="Camadas"
+                  title="Camadas"
+                  aria-expanded={panel === "layers"}
+                  onClick={() =>
+                    panel === "layers" ? close() : show("layers")
+                  }
+                >
+                  <Layers3 size={19} />
+                  <span>Camadas</span>
+                </button>
+                <button
+                  className="if-icon"
+                  aria-label="Câmera e luz"
+                  title="Câmera e luz"
+                  onClick={() => show("settings")}
+                >
+                  <Camera size={20} />
+                </button>
+                {!draft && (
+                  <button
+                    className="if-map-works"
+                    aria-expanded={panel === "works"}
+                    onClick={() =>
+                      panel === "works" ? close() : show("works")
+                    }
+                    aria-label="Obras no parque"
+                  >
+                    <HardHat size={19} />
+                    <span>Obras</span>
+                    {q.value && <b>{works.size}</b>}
+                  </button>
+                )}
+                {editable && !draft && (
+                  <button
+                    className="if-primary if-pin"
+                    aria-label="Marcar no mapa"
+                    onClick={() => edit()}
+                  >
+                    <MapPin size={19} />
+                    <span>Marcar no mapa</span>
+                  </button>
+                )}
+              </div>
+              {!draft && (
+                <Legend
+                  enabled={enabled}
+                  items={visible}
+                  open={() => show("layers")}
+                />
               )}
-            >
-              <ArrowLeft size={20} />
-            </Link>
-            <button
-              className="if-find"
-              aria-label="Buscar no parque"
-              onClick={() => show("search")}
-            >
-              <Search size={19} />
-              <span>Buscar no parque</span>
-            </button>
-            <NetworkSwitches enabled={enabled} toggle={toggleNetwork} />
-            <button
-              className="if-layers-btn"
-              aria-label="Camadas"
-              title="Camadas"
-              aria-expanded={panel === "layers"}
-              onClick={() => (panel === "layers" ? close() : show("layers"))}
-            >
-              <Layers3 size={19} />
-              <span>Camadas</span>
-            </button>
-            <button
-              className="if-icon"
-              aria-label="Câmera e luz"
-              title="Câmera e luz"
-              onClick={() => show("settings")}
-            >
-              <Camera size={20} />
-            </button>
-            {!draft && (
-              <button
-                className="if-map-works"
-                aria-expanded={panel === "works"}
-                onClick={() => (panel === "works" ? close() : show("works"))}
-                aria-label="Obras no parque"
-              >
-                <HardHat size={19} />
-                <span>Obras</span>
-                {q.value && <b>{works.size}</b>}
-              </button>
-            )}
-            {editable && !draft && (
-              <button
-                className="if-primary if-pin"
-                aria-label="Marcar no mapa"
-                onClick={() => edit()}
-              >
-                <MapPin size={19} />
-                <span>Marcar no mapa</span>
-              </button>
-            )}
-          </div>
-          {!draft && (
-            <Legend
-              enabled={enabled}
-              items={visible}
-              open={() => show("layers")}
-            />
-          )}
-          {inside && (
-            <div className="if-interior" data-origin={s.filters.origem}>
-              <button
-                onClick={() => {
-                  store.getState().exitInterior();
-                  setPanel(undefined);
-                }}
-              >
-                <DoorOpen size={18} />
-                Sair do interior
-              </button>
-            </div>
-          )}
-          {q.isPending && (
-            <div className="if-map-alert">
-              <Loading>Consultando as camadas…</Loading>
-            </div>
-          )}
-          {q.error && (
-            <div className="if-map-alert">
-              <Failure error={q.error} retry={q.refetch} />
-            </div>
-          )}
-          {!neutralBase &&
-            (primary.error ||
-              (enabled.includes("secondary") && secondary.error)) && (
-              <div className="if-map-alert">
-                <Failure
-                  error={primary.error || secondary.error}
-                  retry={() => {
-                    void primary.refetch();
-                    if (enabled.includes("secondary")) void secondary.refetch();
+              {inside && (
+                <div className="if-interior" data-origin={filters.origem}>
+                  <button
+                    onClick={() => {
+                      store.getState().exitInterior();
+                      setPanel(undefined);
+                    }}
+                  >
+                    <DoorOpen size={18} />
+                    Sair do interior
+                  </button>
+                </div>
+              )}
+              {q.isPending && (
+                <div className="if-map-alert">
+                  <Loading>Consultando as camadas…</Loading>
+                </div>
+              )}
+              {q.error && (
+                <div className="if-map-alert">
+                  <Failure error={q.error} retry={q.refetch} />
+                </div>
+              )}
+              {!neutralBase &&
+                (primary.error ||
+                  (enabled.includes("secondary") && secondary.error)) && (
+                  <div className="if-map-alert">
+                    <Failure
+                      error={primary.error || secondary.error}
+                      retry={() => {
+                        void primary.refetch();
+                        if (enabled.includes("secondary"))
+                          void secondary.refetch();
+                      }}
+                    />
+                  </div>
+                )}
+              {technicalVisible &&
+                !primary.error &&
+                !activeSheet &&
+                primary.value && (
+                  <div className="if-map-alert" role="status">
+                    <p>
+                      {primary.value.reference
+                        ? `Planta das redes na referência ${primary.value.reference}. O parque está na referência ${data.reference}.`
+                        : `A planta das redes ainda não foi carregada para a referência ${data.reference}.`}
+                    </p>
+                    <button onClick={() => void primary.refetch()}>
+                      <RefreshCw size={16} /> Consultar novamente
+                    </button>
+                  </div>
+                )}
+              {(notice || outdated || revision.error || s.stale) && (
+                <div className="if-map-alert if-alert" role="status">
+                  {outdated
+                    ? "A base mudou. Revise os vínculos antes de sobrepor."
+                    : revision.error || s.stale
+                      ? "Sem sincronização. Confira a conexão."
+                      : notice}
+                  {outdated ? (
+                    <button onClick={reload}>
+                      <RefreshCw size={16} />
+                      Atualizar base
+                    </button>
+                  ) : (
+                    notice && (
+                      <button
+                        aria-label="Dispensar aviso"
+                        onClick={() => message("")}
+                      >
+                        <X size={16} />
+                      </button>
+                    )
+                  )}
+                </div>
+              )}
+              {draft && (
+                <Drawing
+                  draft={draft}
+                  setDraft={setDraft}
+                  data={data}
+                  interior={inside}
+                  done={async (fid, layer) => {
+                    setDraft(undefined);
+                    saveEnabled(Array.from(new Set([...enabled, layer])));
+                    const updated = await q.refetch(),
+                      m = updated.data?.data.features.find((x) => x.id === fid);
+                    if (m) pick([anchor(m, entities)]);
                   }}
                 />
-              </div>
-            )}
-          {technicalVisible &&
-            !primary.error &&
-            !activeSheet &&
-            primary.value && (
-              <div className="if-map-alert" role="status">
-                <p>
-                  {primary.value.reference
-                    ? `Planta das redes na referência ${primary.value.reference}. O parque está na referência ${data.reference}.`
-                    : `A planta das redes ainda não foi carregada para a referência ${data.reference}.`}
-                </p>
-                <button onClick={() => void primary.refetch()}>
-                  <RefreshCw size={16} /> Consultar novamente
-                </button>
-              </div>
-            )}
-          {(notice || outdated || revision.error || s.stale) && (
-            <div className="if-map-alert if-alert" role="status">
-              {outdated
-                ? "A base mudou. Revise os vínculos antes de sobrepor."
-                : revision.error || s.stale
-                  ? "Sem sincronização. Confira a conexão."
-                  : notice}
-              {outdated ? (
-                <button onClick={reload}>
-                  <RefreshCw size={16} />
-                  Atualizar base
-                </button>
-              ) : (
-                notice && (
-                  <button
-                    aria-label="Dispensar aviso"
-                    onClick={() => message("")}
-                  >
-                    <X size={16} />
-                  </button>
-                )
               )}
-            </div>
-          )}
-          {draft && (
-            <Drawing
-              draft={draft}
-              setDraft={setDraft}
-              data={data}
-              interior={inside}
-              done={async (fid, layer) => {
-                setDraft(undefined);
-                saveEnabled(Array.from(new Set([...enabled, layer])));
-                const updated = await q.refetch(),
-                  m = updated.data?.data.features.find((x) => x.id === fid);
-                if (m) pick([anchor(m, entities)]);
-              }}
-            />
-          )}
-          {panel && !draft && (
-            <aside
-              className="if-park-sheet"
-              data-large={large}
-              tabIndex={-1}
-              ref={panelRef}
-              aria-label="Ficha no mapa"
-            >
-              <header className="if-section">
-                <div className="if-park-sheet-title">
-                  {parent && (
-                    <button
-                      className="if-icon"
-                      onClick={returnToList}
-                      aria-label={
-                        {
-                          works: "Voltar às obras",
-                          search: "Voltar à busca",
-                          group: "Voltar ao grupo",
-                          entity: "Voltar ao local",
-                        }[parent]
-                      }
-                    >
-                      <ArrowLeft size={18} />
-                    </button>
-                  )}
-                  <h2>
-                    {
-                      {
-                        works: "Obras no parque",
-                        layers: "Camadas",
-                        settings: "Câmera e luz",
-                        search: "Busca no parque",
-                        mark: chosen?.work_id
-                          ? "Obra no parque"
-                          : "Ficha da operação",
-                        entity: "Local no parque",
-                        group: group.length + " pontos próximos",
-                      }[panel]
-                    }
-                  </h2>
-                </div>
-                <div className="if-inline">
-                  <button
-                    className="if-enlarge"
-                    aria-expanded={large}
-                    onClick={() => grow(!large)}
-                  >
-                    {large ? (
-                      <ChevronDown size={17} />
-                    ) : (
-                      <ChevronUp size={17} />
-                    )}
-                    {large ? "Recolher" : "Expandir"}
-                  </button>
-                  <button
-                    className="if-icon"
-                    aria-label="Fechar ficha"
-                    onClick={close}
-                  >
-                    <X size={18} />
-                  </button>
-                </div>
-              </header>
-              <div className="if-stack">
-                {panel === "works" && (
-                  <WorkList
-                    offset={workPage}
-                    set={setWorkPage}
-                    items={Array.from(works.values(), (g) => g[0])}
-                    filter={status}
-                    apply={(k) => {
-                      filter(k);
-                      if (!enabled.includes("works"))
-                        saveEnabled([...enabled, "works"]);
-                    }}
-                    select={openWork}
-                  />
-                )}
-                {panel === "settings" && <SceneSettings store={store} />}
-                {panel === "layers" && (
-                  <>
-                    <LayerChoice
-                      profile={activeProfile}
-                      enabled={enabled}
-                      items={located}
-                      change={changeProfile}
-                      save={saveEnabled}
-                    />
-                    <EditionCompare select={setCompare} />
-                    {otherRevision.error || other.error ? (
-                      <Failure error={otherRevision.error ?? other.error} />
-                    ) : compare && otherRevision.data && !comparable ? (
-                      <p className="if-alert">
-                        Plantas incompatíveis. Confira as revisões antes de
-                        comparar.
-                      </p>
-                    ) : (
-                      comparable && (
-                        <p>
-                          Traçados anteriores em violeta. Intervenções sem
-                          vínculo atual ficam fora da sobreposição.
-                        </p>
-                      )
-                    )}
-                    <small>
-                      Base {data.reference} · revisão {data.version} ·{" "}
-                      {data.entities.length} entidades
-                    </small>
-                  </>
-                )}
-                {panel === "search" && (
-                  <>
-                    <input
-                      aria-label="Buscar por local, serviço ou patrimônio"
-                      type="search"
-                      value={search}
-                      placeholder="Protocolo, setor, pavilhão, lote…"
-                      onChange={(e) => {
-                        go(0);
-                        memo.query = e.target.value;
-                        setSearch(e.target.value);
-                      }}
-                    />
-                    <p>{lookup.length} resultados</p>
-                    {lookup.slice(page, page + 20).map((x) => (
-                      <button
-                        className="if-row"
-                        key={
-                          x.entity?.id ?? x.mark?.id + "-" + x.mark?.fromEdition
-                        }
-                        data-park-row={x.entity?.id ?? x.mark?.id}
-                        onClick={() => {
-                          remember("search", x.entity?.id ?? x.mark!.id);
-                          if (x.entity) focusEntity(x.entity);
-                          if (x.mark) {
-                            if (!enabled.includes(x.mark.layer))
-                              saveEnabled([...enabled, x.mark.layer]);
-                            locate([x.mark]);
-                            pick([x.mark]);
+              {panel && !draft && (
+                <aside
+                  className="if-park-sheet"
+                  data-large={large}
+                  tabIndex={-1}
+                  ref={panelRef}
+                  aria-label="Ficha no mapa"
+                >
+                  <header className="if-section">
+                    <div className="if-park-sheet-title">
+                      {parent && (
+                        <button
+                          className="if-icon"
+                          onClick={returnToList}
+                          aria-label={
+                            {
+                              works: "Voltar às obras",
+                              search: "Voltar à busca",
+                              group: "Voltar ao grupo",
+                              entity: "Voltar ao local",
+                            }[parent]
                           }
-                        }}
-                      >
-                        <div>
-                          <strong>{x.label}</strong>
-                          <small>
-                            {x.code}
-                            {x.mark && !x.mark.anchor
-                              ? " · Localização a conferir"
-                              : ""}
-                          </small>
-                        </div>
-                        <ChevronRight size={17} />
-                      </button>
-                    ))}
-                    {!lookup.length && (
-                      <button
-                        onClick={() => {
-                          setSearch("");
-                          go(0);
-                          memo.query = "";
-                        }}
-                      >
-                        Limpar filtros
-                      </button>
-                    )}
-                    <Pager
-                      set={go}
-                      offset={page}
-                      limit={20}
-                      total={lookup.length}
-                    />
-                  </>
-                )}
-                {panel === "group" &&
-                  group.map((m) => (
-                    <button
-                      className="if-row"
-                      key={m.id + "-" + m.fromEdition}
-                      data-park-row={m.id}
-                      onClick={() => {
-                        remember("group", m.id);
-                        pick([m]);
-                      }}
-                    >
-                      <div>
-                        <strong>{m.label}</strong>
-                        <small>
-                          {layers[m.layer][0]} · {m.sector}
-                        </small>
-                      </div>
-                      <ChevronRight size={17} />
-                    </button>
-                  ))}
-                {panel === "mark" && chosen && (
-                  <>
-                    {chosen.work_id &&
-                      (works.get(chosen.work_id)?.length ?? 0) > 1 && (
-                        <div className="if-inline">
-                          {works.get(chosen.work_id)?.map((m, i) => (
-                            <button
-                              key={m.id}
-                              aria-pressed={m.id === chosen.id}
-                              onClick={() => {
-                                pick([m]);
-                                locate([m]);
-                              }}
-                            >
-                              Trecho {i + 1}
-                            </button>
-                          ))}
-                        </div>
+                        >
+                          <ArrowLeft size={18} />
+                        </button>
                       )}
-                    <ObjectInfo
-                      mark={chosen}
-                      edit={() => edit(chosen)}
-                      limited={limited || !!outdated}
-                      close={close}
-                      locate={() =>
-                        locate(
-                          chosen.work_id
-                            ? (works.get(chosen.work_id) ?? [chosen])
-                            : [chosen],
-                        )
-                      }
-                      add={(section) => addToWork(chosen, section)}
-                    />
-                  </>
-                )}
-                {panel === "mark" && !chosen && (
-                  <p role="status">
-                    Este item saiu da consulta. Refaça a busca para conferir a
-                    posição.
-                  </p>
-                )}
-                {panel === "entity" && current && (
-                  <>
-                    {lot ? (
-                      <div className="if-parcel">
-                        <div>
-                          <MapPin size={18} />
-                          <strong>
-                            {lot.block ? "Quadra " + lot.block : current.name}
-                          </strong>
-                        </div>
-                        <h2>
-                          {lot.lotNumber != null
-                            ? "Lote " + lot.lotNumber
-                            : lot.displayName || current.name}
-                        </h2>
-                        <small>{current.publicIdentifier}</small>
-                        {(lot.officialAreaSqm != null ||
-                          lot.frontageMeters != null ||
-                          lot.depthMeters != null) && (
-                          <dl>
-                            {lot.officialAreaSqm != null && (
-                              <div>
-                                <dt>Área oficial</dt>
-                                <dd>{number(lot.officialAreaSqm)} m²</dd>
-                              </div>
-                            )}
-                            {lot.frontageMeters != null && (
-                              <div>
-                                <dt>Frente</dt>
-                                <dd>{number(lot.frontageMeters)} m</dd>
-                              </div>
-                            )}
-                            {lot.depthMeters != null && (
-                              <div>
-                                <dt>Profundidade</dt>
-                                <dd>{number(lot.depthMeters)} m</dd>
-                              </div>
-                            )}
-                          </dl>
-                        )}
-                      </div>
-                    ) : (
-                      <div>
-                        <small>{current.publicIdentifier}</small>
-                        <h2>{current.name}</h2>
-                      </div>
-                    )}
+                      <h2>
+                        {
+                          {
+                            works: "Obras no parque",
+                            layers: "Camadas",
+                            settings: "Câmera e luz",
+                            search: "Busca no parque",
+                            mark: chosen?.work_id
+                              ? "Obra no parque"
+                              : "Ficha da operação",
+                            entity: "Local no parque",
+                            group: group.length + " pontos próximos",
+                          }[panel]
+                        }
+                      </h2>
+                    </div>
                     <div className="if-inline">
-                      {canEnter(current) &&
-                        inside !== current.id &&
-                        !limited && (
+                      <button
+                        className="if-enlarge"
+                        aria-expanded={large}
+                        onClick={() => grow(!large)}
+                      >
+                        {large ? (
+                          <ChevronDown size={17} />
+                        ) : (
+                          <ChevronUp size={17} />
+                        )}
+                        {large ? "Recolher" : "Expandir"}
+                      </button>
+                      <button
+                        className="if-icon"
+                        aria-label="Fechar ficha"
+                        onClick={close}
+                      >
+                        <X size={18} />
+                      </button>
+                    </div>
+                  </header>
+                  <div className="if-stack">
+                    {panel === "works" && (
+                      <WorkList
+                        offset={workPage}
+                        set={setWorkPage}
+                        items={Array.from(works.values(), (g) => g[0])}
+                        filter={status}
+                        apply={(k) => {
+                          filter(k);
+                          if (!enabled.includes("works"))
+                            saveEnabled([...enabled, "works"]);
+                        }}
+                        select={openWork}
+                      />
+                    )}
+                    {panel === "settings" && <SceneSettings store={store} />}
+                    {panel === "layers" && (
+                      <>
+                        <LayerChoice
+                          profile={activeProfile}
+                          enabled={enabled}
+                          items={located}
+                          change={changeProfile}
+                          save={saveEnabled}
+                        />
+                        <EditionCompare select={setCompare} />
+                        {otherRevision.error || other.error ? (
+                          <Failure error={otherRevision.error ?? other.error} />
+                        ) : compare && otherRevision.data && !comparable ? (
+                          <p className="if-alert">
+                            Plantas incompatíveis. Confira as revisões antes de
+                            comparar.
+                          </p>
+                        ) : (
+                          comparable && (
+                            <p>
+                              Traçados anteriores em violeta. Intervenções sem
+                              vínculo atual ficam fora da sobreposição.
+                            </p>
+                          )
+                        )}
+                        <small>
+                          Base {data.reference} · revisão {data.version} ·{" "}
+                          {data.entities.length} entidades
+                        </small>
+                      </>
+                    )}
+                    {panel === "search" && (
+                      <>
+                        <input
+                          aria-label="Buscar por local, serviço ou patrimônio"
+                          type="search"
+                          value={search}
+                          placeholder="Protocolo, setor, pavilhão, lote…"
+                          onChange={(e) => {
+                            go(0);
+                            memo.query = e.target.value;
+                            setSearch(e.target.value);
+                          }}
+                        />
+                        <p>{lookup.length} resultados</p>
+                        {lookup.slice(page, page + 20).map((x) => (
                           <button
-                            className="if-primary"
+                            className="if-row"
+                            key={
+                              x.entity?.id ??
+                              x.mark?.id + "-" + x.mark?.fromEdition
+                            }
+                            data-park-row={x.entity?.id ?? x.mark?.id}
                             onClick={() => {
-                              store.getState().enterInterior(current.id);
-                              setPanel(undefined);
+                              remember("search", x.entity?.id ?? x.mark!.id);
+                              if (x.entity) focusEntity(x.entity);
+                              if (x.mark) {
+                                if (!enabled.includes(x.mark.layer))
+                                  saveEnabled([...enabled, x.mark.layer]);
+                                locate([x.mark]);
+                                pick([x.mark]);
+                              }
                             }}
                           >
-                            <DoorOpen size={17} />
-                            Entrar na estrutura
+                            <div>
+                              <strong>{x.label}</strong>
+                              <small>
+                                {x.code}
+                                {x.mark && !x.mark.anchor
+                                  ? " · Localização a conferir"
+                                  : ""}
+                              </small>
+                            </div>
+                            <ChevronRight size={17} />
+                          </button>
+                        ))}
+                        {!lookup.length && (
+                          <button
+                            onClick={() => {
+                              setSearch("");
+                              go(0);
+                              memo.query = "";
+                            }}
+                          >
+                            Limpar filtros
                           </button>
                         )}
-                      {editable && (
-                        <button onClick={() => edit()}>
-                          <MapPin size={17} />
-                          Marcar aqui
-                        </button>
-                      )}
-                      {s.can("technical") && lot && (
-                        <Link
-                          className="if-btn"
-                          to={s.href("hidraulica", {
-                            estado: "notices",
-                            tipo: "lote",
-                            id: lot.id,
-                            origem: "mapa",
-                          })}
-                        >
-                          <Droplets size={18} />
-                          Ver interferências
-                        </Link>
-                      )}
-                      {s.can("central") && lot && !registered && (
-                        <Action
-                          title="Registrar local"
-                          action="location"
-                          params={{ lot_id: lot.id }}
-                          review="Conferi a identificação vigente deste local."
-                        >
-                          <Field
-                            name="sector"
-                            label="Setor"
-                            value={s.filters.setor ?? lot.block}
-                            wide
-                          />
-                        </Action>
-                      )}
-                      {registered && (
-                        <>
-                          <OpenRequest place={registered} />
-                          <Link
-                            className="if-btn"
-                            to={s.href("energia", {
-                              tipo: "local",
-                              id: registered.id,
-                            })}
-                          >
-                            Entradas e medidores
-                          </Link>
-                        </>
-                      )}
-                      {s.can("coord") && (
-                        <Link
-                          className="if-btn"
-                          to={s.href("obras", {
-                            tipo: "ponto",
-                            id: current.id,
-                            estado: "new",
-                          })}
-                        >
-                          <Plus size={17} />
-                          Criar obra aqui
-                        </Link>
-                      )}
-                    </div>
-                    {located
-                      .filter(
-                        (x) =>
-                          x.entity_id === current.id ||
-                          (lot && x.lot_id === lot.id) ||
-                          (x.entity_id &&
-                            entities.get(x.entity_id)?.parentEntityId ===
-                              current.id),
-                      )
-                      .map((x) => (
+                        <Pager
+                          set={go}
+                          offset={page}
+                          limit={20}
+                          total={lookup.length}
+                        />
+                      </>
+                    )}
+                    {panel === "group" &&
+                      group.map((m) => (
                         <button
-                          key={x.id + "-" + x.fromEdition}
-                          data-park-row={x.id}
                           className="if-row"
+                          key={m.id + "-" + m.fromEdition}
+                          data-park-row={m.id}
                           onClick={() => {
-                            remember("entity", x.id);
-                            pick([x]);
+                            remember("group", m.id);
+                            pick([m]);
                           }}
                         >
-                          {x.label}
-                          <ArrowUpRight size={17} />
+                          <div>
+                            <strong>{m.label}</strong>
+                            <small>
+                              {layers[m.layer][0]} · {m.sector}
+                            </small>
+                          </div>
+                          <ChevronRight size={17} />
                         </button>
                       ))}
-                  </>
-                )}
-              </div>
-            </aside>
+                    {panel === "mark" && chosen && (
+                      <>
+                        {chosen.work_id &&
+                          (works.get(chosen.work_id)?.length ?? 0) > 1 && (
+                            <div className="if-inline">
+                              {works.get(chosen.work_id)?.map((m, i) => (
+                                <button
+                                  key={m.id}
+                                  aria-pressed={m.id === chosen.id}
+                                  onClick={() => {
+                                    pick([m]);
+                                    locate([m]);
+                                  }}
+                                >
+                                  Trecho {i + 1}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        <ObjectInfo
+                          mark={chosen}
+                          edit={() => edit(chosen)}
+                          limited={limited || !!outdated}
+                          close={close}
+                          locate={() =>
+                            locate(
+                              chosen.work_id
+                                ? (works.get(chosen.work_id) ?? [chosen])
+                                : [chosen],
+                            )
+                          }
+                          add={(section) => addToWork(chosen, section)}
+                        />
+                      </>
+                    )}
+                    {panel === "mark" && !chosen && (
+                      <p role="status">
+                        Este item saiu da consulta. Refaça a busca para conferir
+                        a posição.
+                      </p>
+                    )}
+                    {panel === "entity" && current && (
+                      <>
+                        {lot ? (
+                          <div className="if-parcel">
+                            <div>
+                              <MapPin size={18} />
+                              <strong>
+                                {lot.block
+                                  ? "Quadra " + lot.block
+                                  : current.name}
+                              </strong>
+                            </div>
+                            <h2>
+                              {lot.lotNumber != null
+                                ? "Lote " + lot.lotNumber
+                                : lot.displayName || current.name}
+                            </h2>
+                            <small>{current.publicIdentifier}</small>
+                            {(lot.officialAreaSqm != null ||
+                              lot.frontageMeters != null ||
+                              lot.depthMeters != null) && (
+                              <dl>
+                                {lot.officialAreaSqm != null && (
+                                  <div>
+                                    <dt>Área oficial</dt>
+                                    <dd>{number(lot.officialAreaSqm)} m²</dd>
+                                  </div>
+                                )}
+                                {lot.frontageMeters != null && (
+                                  <div>
+                                    <dt>Frente</dt>
+                                    <dd>{number(lot.frontageMeters)} m</dd>
+                                  </div>
+                                )}
+                                {lot.depthMeters != null && (
+                                  <div>
+                                    <dt>Profundidade</dt>
+                                    <dd>{number(lot.depthMeters)} m</dd>
+                                  </div>
+                                )}
+                              </dl>
+                            )}
+                          </div>
+                        ) : (
+                          <div>
+                            <small>{current.publicIdentifier}</small>
+                            <h2>{current.name}</h2>
+                          </div>
+                        )}
+                        <div className="if-inline">
+                          {canEnter(current) &&
+                            inside !== current.id &&
+                            !limited && (
+                              <button
+                                className="if-primary"
+                                onClick={() => {
+                                  store.getState().enterInterior(current.id);
+                                  setPanel(undefined);
+                                }}
+                              >
+                                <DoorOpen size={17} />
+                                Entrar na estrutura
+                              </button>
+                            )}
+                          {editable && (
+                            <button onClick={() => edit()}>
+                              <MapPin size={17} />
+                              Marcar aqui
+                            </button>
+                          )}
+                          {s.can("technical") && lot && (
+                            <Link
+                              className="if-btn"
+                              to={s.href("hidraulica", {
+                                estado: "notices",
+                                tipo: "lote",
+                                id: lot.id,
+                                origem: "mapa",
+                              })}
+                            >
+                              <Droplets size={18} />
+                              Ver interferências
+                            </Link>
+                          )}
+                          {s.can("central") && lot && !registered && (
+                            <Action
+                              title="Registrar local"
+                              action="location"
+                              params={{ lot_id: lot.id }}
+                              review="Conferi a identificação vigente deste local."
+                            >
+                              <Field
+                                name="sector"
+                                label="Setor"
+                                value={filters.setor ?? lot.block}
+                                wide
+                              />
+                            </Action>
+                          )}
+                          {registered && (
+                            <>
+                              <OpenRequest place={registered} />
+                              <Link
+                                className="if-btn"
+                                to={s.href("energia", {
+                                  tipo: "local",
+                                  id: registered.id,
+                                })}
+                              >
+                                Entradas e medidores
+                              </Link>
+                            </>
+                          )}
+                          {s.can("coord") && (
+                            <Link
+                              className="if-btn"
+                              to={s.href("obras", {
+                                tipo: "ponto",
+                                id: current.id,
+                                estado: "new",
+                              })}
+                            >
+                              <Plus size={17} />
+                              Criar obra aqui
+                            </Link>
+                          )}
+                        </div>
+                        {located
+                          .filter(
+                            (x) =>
+                              x.layer !== "legacy" ||
+                              enabled.includes("legacy"),
+                          )
+                          .filter(
+                            (x) =>
+                              x.entity_id === current.id ||
+                              (lot && x.lot_id === lot.id) ||
+                              (x.entity_id &&
+                                entities.get(x.entity_id)?.parentEntityId ===
+                                  current.id),
+                          )
+                          .map((x) => (
+                            <button
+                              key={x.id + "-" + x.fromEdition}
+                              data-park-row={x.id}
+                              className="if-row"
+                              onClick={() => {
+                                remember("entity", x.id);
+                                pick([x]);
+                              }}
+                            >
+                              {x.label}
+                              <ArrowUpRight size={17} />
+                            </button>
+                          ))}
+                      </>
+                    )}
+                  </div>
+                </aside>
+              )}
+            </>
           )}
         </div>
       </ParkStoreContext.Provider>
     </UltraSession.Provider>
   );
 }
-export default function Park() {
+export default function Park(presence: Presence) {
   const data = useRead<ParkData>("park");
   useEffect(() => {
-    // Only this route needs the renderer. Resolve its code alongside the
-    // scoped park read. The mounted scene still owns WebGL and error UI.
+    // Fetch the renderer alongside the authorized park, once per session.
     if (typeof WebGL2RenderingContext !== "undefined") {
       const release = roadPreparation.retain();
       void preloadCommercialMapCanvas({ recordStage: () => undefined }).catch(
@@ -1220,7 +1308,12 @@ export default function Park() {
     <Resource query={data}>
       {(v) =>
         v.entities.length ? (
-          <Viewer key={v.revision} base={v} reload={data.refetch} />
+          <Viewer
+            {...presence}
+            key={v.revision}
+            base={v}
+            reload={data.refetch}
+          />
         ) : (
           <Empty
             title="Planta indisponível"

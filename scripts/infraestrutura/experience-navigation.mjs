@@ -52,8 +52,9 @@ async function verify(key) {
   if (key === "mapa-da-infraestrutura") {
     await p.waitForFunction(
       () =>
-        !!document.querySelector("canvas[data-commercial-map-ready=true]") &&
-        !document.querySelector("[data-map-boot]"),
+        !!document.querySelector(
+          "[data-infra-park=active] canvas[data-commercial-map-ready=true]",
+        ) && !document.querySelector("[data-map-boot]"),
       null,
       { timeout: 95000 },
     );
@@ -68,7 +69,7 @@ async function verify(key) {
       () => !document.querySelector(".infra [aria-busy=true]"),
     );
     assert.equal(
-      await p.locator("canvas[data-commercial-map-ready]").count(),
+      await p.locator("canvas[data-commercial-map-ready]:visible").count(),
       0,
     );
   }

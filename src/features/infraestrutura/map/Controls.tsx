@@ -98,7 +98,7 @@ export function LayerChoice({
 }) {
   const sections: [string, Layer[]][] = [
     ["Operação", ["works", "requests", "teams", "alerts", "resources", "food"]],
-    ["Rede elétrica", ["transformers", "poles", "power", "wires"]],
+    ["Rede elétrica", ["transformers", "poles", "power", "wires", "legacy"]],
     [
       "Rede hidráulica",
       ["water", "hydrants", "wells", "irrigation", "secondary"],

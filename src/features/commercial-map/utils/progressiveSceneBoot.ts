@@ -57,6 +57,11 @@ export function createSceneHydrationQueue(host: SceneHydrationHost) {
       };
     },
     start() { enabled = true; schedule(); },
+    pause() {
+      enabled = false;
+      cancelScheduled?.();
+      cancelScheduled = null;
+    },
     dispose() {
       disposed = true;
       tasks.clear();

@@ -14,7 +14,10 @@ with esperado(arquivo,instante,assinatura) as (values
   ('0067_infra_park',1798002372417::bigint,'b099ca8e54270e9a45f2b61d8984d09e92129862500ba6b34dc8639d33e42e4e'),
   ('0068_infra_reports',1798002372418::bigint,'f1ae77fc943e1c5c576a650a95b712764562c874d14ec9395b0d51e7d7f11503'),
   ('0069_infra_gateway',1798002372419::bigint,'46ebcfbfce6e0937a65da20f14639c520e578f2c6893f2523341a327db801fb7'),
-  ('0070_infra_verify',1798002372420::bigint,'b99ae0985de898075008c5882fbd6e60b3ce903390eed7038af116f527628160')
+  ('0070_infra_verify',1798002372420::bigint,'b99ae0985de898075008c5882fbd6e60b3ce903390eed7038af116f527628160'),
+  ('0071_verify_infra_2028',1798046859053,'2e3fd90b9eb641d7e98343001e3928794e07c67665b8bc91682469545bb6e005'),
+  ('0072_infra_field_roster',1798246499570,'e94f118d82988748bf63355ce6fb0b4a80e4e0ee118f134cb78f6a57434183f1'),
+  ('0073_infra_network_sheets',1798246499571,'2dde5b78f2cf84b5ee15f03349e39cff2504fcc7385df296e4c38a02ef0c099f')
 ), registro as (
   select e.arquivo, e.instante, count(m.id) as aparicoes,
     count(m.id) filter (where m.hash=e.assinatura and m.created_at=e.instante) as corresponde,
@@ -70,6 +73,12 @@ with sheets as materialized (
 select network,drawing,(sheet->>'reference')=reference_revision as compatible,
   jsonb_array_length(sheet->'points') as points,jsonb_array_length(sheet->'routes') as water_routes,
   jsonb_array_length(sheet->'frame') as outlines from sheets order by network,drawing;
+
+-- Conferência agregada da composição da comissão, sem retornar nomes.
+select c.edition, count(r.id) as members, count(r.id) filter (where r.leadership) as leads
+from infra.contexts c left join lateral infra.commission_roster(c.id) r on true
+where c.enabled and c.edition=2028 and c.project_id='0538d132-34dd-4347-a33c-526edac7339c'
+group by c.id,c.edition;
 
 -- Igualdade de identificadores, entidades e estruturas sem expor o operador.
 -- A contagem pode variar. A diferença esperada é zero.

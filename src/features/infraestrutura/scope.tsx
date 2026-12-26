@@ -22,6 +22,7 @@ import {
 } from "./domain";
 
 export interface Session extends Scope {
+  mountRevision?: number;
   choices: Scope[];
   park: import("./map/model").MapMemory;
   reports: {
@@ -170,6 +171,7 @@ export function useOperation() {
             ![
               "park",
               "atlas",
+            "network_sheet",
               "base_revision",
               "lot_search",
               ...(returning ? ["request", "files"] : []),

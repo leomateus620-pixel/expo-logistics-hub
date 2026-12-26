@@ -1,3 +1,4 @@
+import { photoTransformer } from "./photoTransformer";
 import { address, mapPath, type Filters } from "../domain";
 
 export interface ParkOrigin {
@@ -36,6 +37,12 @@ export function parkReturn(filters: Filters, previous?: ParkOrigin): string {
   if (!origem || origem === "mapa") return address("dashboard", common);
   if (previous?.menu === origem) return previous.href;
   if (origem === "energia" || origem === "hidraulica") {
+    if (
+      origem === "energia" &&
+      tipo === "planta" &&
+      fonte === photoTransformer.id
+    )
+      return address(origem, { ...common, estado: "net" });
     if (tipo === "planta" && fonte)
       return address(origem, { ...common, estado: "net", tipo, fonte });
     if (tipo === "rede" && id)

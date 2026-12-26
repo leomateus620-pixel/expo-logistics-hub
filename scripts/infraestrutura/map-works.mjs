@@ -9,6 +9,7 @@ import {
 import assert from "node:assert/strict";
 import { writeFile } from "node:fs/promises";
 import { prepare } from "./room-data.mjs";
+import { registerSource } from "./networks.mjs";
 const app = await start(
   process.env.INFRA_NAV_INVENTORY || process.env.T + "/registered.json",
 );
@@ -77,6 +78,22 @@ const project = async (xyz) => {
 const report = {};
 try {
   const { front } = await prepare(app);
+  const equipment = await registerSource(app.admin, "transformer-ref-015");
+  const pole = await registerSource(app.admin, "pole-ref-348");
+  await app.admin.cmd("mount", {
+    node_id: equipment.id,
+    version: equipment.version,
+    pole_id: pole.id,
+    base_revision: (await app.admin.read("base_revision")).data,
+    mode: "pole",
+    height_m: 4,
+    offset_m: 0.8,
+    orientation_deg: 90,
+    support: "Suporte do cenário de ensaio",
+    precision_note: "Homologação",
+    reason: "Ensaio de montagem e seleção em 3D",
+    confirmed: true,
+  });
   const base = (await app.admin.read("park")).data;
   const facade = (await app.admin.read("layers")).data.features.find(
     (f) => f.work_id === front.id,
@@ -131,8 +148,8 @@ try {
   report.savedFocus = ["Obras", "Busca"];
   if (!mobile) {
     await profile("Elétrica");
-    await find("Transformador 015");
-    await sheet.getByText("transformer-ref-015").waitFor();
+    await find("transformer-ref-015");
+    await sheet.getByText("transformer-ref-015", { exact: true }).waitFor();
     assert.match(await sheet.innerText(), /Poste 348/);
     await shot("transformador-ficha", 1600);
     await close();
@@ -162,43 +179,50 @@ try {
     console.log(
       "bodies",
       bodies.length,
-      bodies[14],
+      bodies[0],
       report.hardware["apoios-dos-transformadores"].length,
       report.hardware["bases-transformadores"].length,
     );
-    assert.equal(bodies.length, 20);
-    const [tx, ty, tz] = bodies[14];
+    assert.equal(bodies.length, 1);
+    const [tx, ty, tz] = bodies[0];
     await aim([tx, ty - 0.1, tz], [2.1, 1.9, 3.6]);
     await shot("suporte-eletrica", 1200);
+    // Look down on the reviewed support so both icons share a screen location.
+    await aim([tx, ty, tz], [0.4, 14, 1.2]);
     // Pick the small lightning badge, not the count in the center. Derive the
     // test pointer from the actual instanced glyph and its pixel offset.
-    const badge = await p.evaluate(() => {
-      const { scene, gl, camera } = window.root();
-      const rect = gl.domElement.getBoundingClientRect(),
-        badges = [];
-      scene.traverseVisible((obj) => {
-        const tiles = obj.geometry?.attributes.tile;
-        if (!obj.isInstancedMesh || !tiles || obj.renderOrder !== 600) return;
-        for (let i = 0; i < obj.count; i++) {
-          const offset = tiles.getW(i);
-          if (offset <= 0) continue;
-          const matrix = obj.matrix.clone();
-          obj.getMatrixAt(i, matrix);
-          const ndc = obj.position
-            .clone()
-            .setFromMatrixPosition(matrix)
-            .applyMatrix4(obj.matrixWorld)
-            .project(camera);
-          if (Math.abs(ndc.x) > 1 || Math.abs(ndc.y) > 1) continue;
-          badges.push({
-            x: rect.x + ((ndc.x + 1) * rect.width) / 2 + offset,
-            y: rect.y + ((1 - ndc.y) * rect.height) / 2 - offset,
-            distance: Math.hypot(ndc.x * rect.width, ndc.y * rect.height),
-          });
-        }
-      });
-      return badges.sort((a, b) => a.distance - b.distance)[0];
-    });
+    const badgeHandle = await p.waitForFunction(
+      () => {
+        const { scene, gl, camera } = window.root();
+        const rect = gl.domElement.getBoundingClientRect(),
+          badges = [];
+        scene.traverseVisible((obj) => {
+          const tiles = obj.geometry?.attributes.tile;
+          if (!obj.isInstancedMesh || !tiles || obj.renderOrder !== 600) return;
+          for (let i = 0; i < obj.count; i++) {
+            const offset = tiles.getW(i);
+            if (offset <= 0) continue;
+            const matrix = obj.matrix.clone();
+            obj.getMatrixAt(i, matrix);
+            const ndc = obj.position
+              .clone()
+              .setFromMatrixPosition(matrix)
+              .applyMatrix4(obj.matrixWorld)
+              .project(camera);
+            if (Math.abs(ndc.x) > 1 || Math.abs(ndc.y) > 1) continue;
+            badges.push({
+              x: rect.x + ((ndc.x + 1) * rect.width) / 2 + offset,
+              y: rect.y + ((1 - ndc.y) * rect.height) / 2 - offset,
+              distance: Math.hypot(ndc.x * rect.width, ndc.y * rect.height),
+            });
+          }
+        });
+        return badges.sort((a, b) => a.distance - b.distance)[0];
+      },
+      undefined,
+      { timeout: 5000 },
+    );
+    const badge = await badgeHandle.jsonValue();
     assert(badge, "Agrupamento sem símbolo do equipamento elétrico");
     await p.mouse.click(badge.x, badge.y);
     const cluster = sheet.locator("button.if-row");
@@ -208,9 +232,11 @@ try {
       report.badge.some((item) => /Poste 348/.test(item)),
       report.badge.join(", "),
     );
-    const transformer = cluster.filter({ hasText: "Transformador 015" });
+    const transformer = cluster.filter({ hasText: "transformer-ref-015" });
     await transformer.click({ timeout: 4500 });
-    await sheet.getByText("transformer-ref-015").waitFor({ timeout: 4500 });
+    await sheet
+      .getByText("transformer-ref-015", { exact: true })
+      .waitFor({ timeout: 4500 });
     await btn("Voltar ao grupo").click();
     await transformer.waitFor({ timeout: 4500 });
     await shot("grupo-eletrico", 400);

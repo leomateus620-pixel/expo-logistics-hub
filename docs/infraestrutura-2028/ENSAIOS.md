@@ -30,7 +30,7 @@ Em um segundo terminal na raiz, inicie `bun run dev --host 127.0.0.1 --port 4562
 
 ## Percursos
 
-Execute a partir da raiz no primeiro terminal, sem editar código durante os ensaios. Cada série cria sua pasta. O processo retorna falha se qualquer caso terminar com código diferente de zero. Os arquivos `resultados.json` contêm os nomes dos scripts, tempos, códigos e hashes dos dez arquivos de migração. Uma repetição parcial grava `selecao.json`.
+Execute a partir da raiz no primeiro terminal, sem editar código durante os ensaios. Cada série cria sua pasta. O processo retorna falha se qualquer caso terminar com código diferente de zero. Os arquivos `resultados.json` contêm os nomes dos scripts, tempos, códigos e hashes das migrações da Infraestrutura. Uma repetição parcial grava `selecao.json`.
 
 ```sh
 node scripts/infraestrutura/acceptance.mjs operacao
@@ -68,6 +68,22 @@ INFRA_REFERENCE_PORT=4727 INFRA_REFERENCE_COMMIT="$(git -C "$T/parity-origin" re
 
 Em `parque/parity/Comparar.html`, selecione a comparação, o enquadramento e o modo de leitura. A imagem da Gestão com placas é capturada antes de ocultá-las. A comparação usa os três canais de cor de cada pixel. A origem tem a mesma maquete da Infraestrutura com intervenções desligadas. O teste também compara a Gestão das duas revisões sem as placas e depois com elas. As três verificações exigem zero diferenças. Sem as variáveis de referência, só se compara a base das duas rotas do checkout corrente.
 
+### Redes e equipes de campo
+
+Com o banco isolado, o pacote A0 privado e o servidor local preparados, execute os percursos específicos.
+
+```sh
+node scripts/infraestrutura/acceptance.mjs banco field-roster
+node scripts/infraestrutura/acceptance.mjs operacao field-roster-browser network-sheets
+node scripts/infraestrutura/acceptance.mjs parque map-network-highlights map-atlas-recovery
+```
+
+O último percurso começa com as migrações aplicadas e a planta ausente. Ele instala o pacote privado enquanto o mapa está aberto e confere a recuperação da mesma cena. No ambiente liberado, o bloco de projeção dos cards em [CONFERENCIA.sql](CONFERENCIA.sql) informa a revisão, os pontos, os traçados hidráulicos e os contornos efetivamente retornados em cada folha.
+
 ### Identificar os arquivos testados
 
-Cada resultado completo traz a assinatura dos dez arquivos de migração, do pacote da planta e da listagem Git dos diretórios executados. A confirmação da árvore exige que os arquivos monitorados estejam limpos antes e depois da série. A assinatura é independente do histórico de commits, da pasta local e de edições na documentação. Para recalcular em um checkout limpo, use `git ls-tree HEAD -- src drizzle/migrations scripts/infraestrutura package.json bun.lock | shasum -a 256`.
+Cada resultado completo traz a assinatura das migrações da Infraestrutura no journal, do pacote da planta e da listagem Git dos diretórios executados. A confirmação da árvore exige que os arquivos monitorados estejam limpos antes e depois da série. A assinatura é independente do histórico de commits, da pasta local e de edições na documentação. Para recalcular em um checkout limpo, use `git ls-tree HEAD -- src drizzle/migrations scripts/infraestrutura package.json bun.lock | shasum -a 256`.
+
+## Retomada do mapa e das redes
+
+Com o ambiente local acima, rode `node scripts/infraestrutura/acceptance.mjs operacao network-sheet-cache` e `node scripts/infraestrutura/acceptance.mjs parque map-isolation`. O primeiro abre o Portal, observa o primeiro quadro oculto e as três plantas e repete a navegação a partir do painel. Inclui a abertura de uma demanda, uma revisão elétrica externa, troca da base e revogação de acesso. O segundo confere identidade do canvas, câmera, controles e pausa de quadros, inclusive entre módulos. Os testes `retention.test.tsx` e `networkSheetQuery.test.ts` usam relógio simulado para verificar os 30 minutos e a liberação após inatividade.

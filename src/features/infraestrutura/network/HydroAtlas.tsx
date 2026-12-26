@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import {
   ArrowUpRight,
+  Camera,
   Expand,
   Layers3,
   MapPinned,
@@ -14,8 +15,9 @@ import { Link } from "@/lib/app-router";
 import { HYDROLOGICAL_PRESENTATION_PALETTE as palette } from "@/features/commercial-map/data/hydrologicalPresentation";
 import { mapPath, number, type Filters } from "../domain";
 import { Modal } from "../ui";
-import { useRead, useScope } from "../scope";
+import { useScope } from "../scope";
 import { type Station } from "../map/atlas";
+import { photoTransformer } from "../map/photoTransformer";
 import { type Source } from "./model";
 import {
   assetIcon,
@@ -25,7 +27,8 @@ import {
   type NetworkView,
 } from "./HydroView";
 import { PlanDrawing } from "./PlanDrawing";
-import { type NetworkSheet, placePlanStations } from "./networkSheet";
+import { placePlanStations } from "./networkSheet";
+import { useNetworkSheet } from "./networkSheetQuery";
 
 type Kind = Station["kind"] | "pipe";
 type Layer = { kind: Kind; label: string; icon?: LucideIcon };
@@ -60,10 +63,13 @@ export function HydroAtlas({
     small = !!source;
   const sheet = source?.drawing === "A2" || v?.drawing === "A2" ? "A2" : "A0";
   const [expanded, setExpanded] = useState(false);
-  const q = useRead<NetworkSheet>("network_sheet", {
-    drawing: sheet,
-    network: power ? "power" : "water",
-  });
+  const requestedHistory = power && !!(v?.historical || source?.historical);
+  const q = useNetworkSheet(
+    power
+      ? { drawing: "A0", network: "power", historical: requestedHistory }
+      : { drawing: sheet, network: "water" },
+  );
+  const historical = q.value?.historical ?? requestedHistory;
   const { points, routes } = useMemo(() => {
     if (!q.value) return { points: [], routes: [] };
     return { points: placePlanStations(q.value), routes: q.value.routes };
@@ -72,12 +78,19 @@ export function HydroAtlas({
   const focus = source
     ? [...points, ...routes].find((x) => x.code === source.code)
     : undefined;
-  const layers = power ? electric : sheet === "A2" ? secondary : main;
+  const layers = historical
+    ? []
+    : power
+      ? electric
+      : sheet === "A2"
+        ? secondary
+        : main;
   const shown = v?.plan && layers.find((l) => l.kind === v.kind);
   const visible = useMemo(
     () => (shown ? points.filter((p) => p.kind === shown.kind) : points),
     [points, shown],
   );
+  const photo = points.find((p) => p.drawing === "photo");
   const path = networkPath(power);
   const layer: Filters["camada"] = sheet === "A2" ? "secondary" : undefined;
   const target: Filters = source
@@ -94,11 +107,25 @@ export function HydroAtlas({
                   : "distribution",
               drawing: sheet,
             })
-          : layer,
+          : historical
+            ? "legacy"
+            : layer,
       };
   const open = (code: string) => {
     setExpanded(false);
     v?.returnTo("plan");
+    if (code === photoTransformer.id) {
+      s.navigate(
+        s.href(mapPath, {
+          origem: "energia",
+          tipo: "planta",
+          fonte: code,
+          camada: "transformers",
+          estado: "net",
+        }),
+      );
+      return;
+    }
     s.navigate(
       s.href(path, {
         tipo: "planta",
@@ -110,14 +137,19 @@ export function HydroAtlas({
   };
   const unavailable = !points.length && !routes.length;
   const empty = (!visible.length && !routes.length) || (!!source && !focus);
-  const current = power ? "A0 + A3" : sheet;
+  const current = historical ? "A3 · histórico" : power ? "A0 + A3" : sheet;
+  const title = historical
+    ? "Referências antigas · A3"
+    : power
+      ? "Rede elétrica"
+      : "Rede hidráulica";
   const draw = (interactive: boolean) => (
     <PlanDrawing
       key={[current, shown && shown.kind, focus?.code].join("/")}
       points={visible}
       routes={routes}
       frame={q.value?.frame}
-      powerStations={power ? points : undefined}
+      powerStations={power && !historical ? points : undefined}
       focus={focus}
       selected={active}
       open={open}
@@ -134,11 +166,7 @@ export function HydroAtlas({
         <div className="if-h-atlas-title">
           <h2>
             <Layers3 size={18} />
-            {small
-              ? "Localização"
-              : power
-                ? "Rede elétrica"
-                : "Rede hidráulica"}
+            {small ? "Localização" : title}
           </h2>
           {!power && v ? (
             <div
@@ -179,25 +207,29 @@ export function HydroAtlas({
             </div>
           ) : empty ? (
             <div className="if-h-no-drawing" role="status">
-              {unavailable
-                ? "Planta ainda não vinculada a esta referência."
-                : "Nenhum elemento nesta camada."}
+              {historical
+                ? "Nenhuma referência antiga nesta edição."
+                : unavailable
+                  ? "Planta ainda não vinculada a esta referência."
+                  : "Nenhum elemento nesta camada."}
             </div>
           ) : (
             draw(false)
           )}
-          {v && q.value && !unavailable && (
+          {v && layers.length > 0 && q.value && !unavailable && (
             <div
               className="if-h-layers"
               role="group"
               aria-label="Camadas da planta"
-              data-items={layers.length}
+              data-items={layers.length + (photo ? 1 : 0)}
             >
               {layers.map(({ kind, label, icon: Icon = assetIcon(kind) }) => {
                 const count =
                   kind === "pipe"
                     ? routes.length
-                    : points.filter((p) => p.kind === kind).length;
+                    : points.filter(
+                        (p) => p.kind === kind && p.drawing !== "photo",
+                      ).length;
                 const active = shown && shown.kind === kind;
                 return (
                   <button
@@ -226,12 +258,27 @@ export function HydroAtlas({
                   </button>
                 );
               })}
+              {photo && (
+                <button
+                  type="button"
+                  onClick={() => open(photo.code)}
+                  aria-label="Localizar transformador da Exporural no mapa 3D"
+                >
+                  <Camera size={16} />
+                  <span>Exporural · foto</span>
+                  <ArrowUpRight size={14} />
+                </button>
+              )}
             </div>
           )}
         </div>
         <footer>
           {power ? (
-            <span className="if-h-wire-note">Vãos indicativos · A3</span>
+            <span className="if-h-wire-note">
+              {historical
+                ? "Origem · camada hidráulica"
+                : "Vãos indicativos · A3"}
+            </span>
           ) : routes.length ? (
             <div className="if-h-legend">
               <span>
@@ -253,9 +300,11 @@ export function HydroAtlas({
                 open={expanded}
                 onOpenChange={setExpanded}
                 title={
-                  power
-                    ? "Planta da rede elétrica"
-                    : "Planta da rede hidráulica"
+                  historical
+                    ? title
+                    : power
+                      ? "Planta da rede elétrica"
+                      : "Planta da rede hidráulica"
                 }
                 trigger={
                   <button className="if-btn if-plan-expand" type="button">
@@ -272,7 +321,9 @@ export function HydroAtlas({
                     </span>
                     <span>
                       {power
-                        ? "Vãos indicativos por alinhamento"
+                        ? historical
+                          ? "Referências antigas · camada hidráulica"
+                          : "Vãos indicativos por alinhamento"
                         : "Abastecimento e hidrantes"}
                     </span>
                   </div>

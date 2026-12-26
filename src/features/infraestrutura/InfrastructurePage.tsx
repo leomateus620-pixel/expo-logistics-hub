@@ -24,6 +24,7 @@ import {
   stamp,
   time,
   type Scope,
+  type ResponseData,
 } from "./domain";
 import { SessionContext, identity, useNetwork, volatile } from "./scope";
 import { Empty, Failure, Loading } from "./ui";
@@ -32,9 +33,8 @@ import "./infra.css";
 
 import { mapOrigin } from "./map/return";
 
-import { parkModule } from "./map/parkModule";
+import { ParkOutlet } from "./map/retention";
 
-const Park = parkModule(() => import("./map/Park"), <Loading />);
 const Gallery = lazy(() => import("./Gallery"));
 const Dashboard = lazy(() => import("./Dashboard"));
 const Dispatch = lazy(() => import("./Dispatch"));
@@ -76,7 +76,12 @@ class ScreenBoundary extends Component<
 }
 const moduleInfo = getCommissionModule("infraestrutura")!;
 const menus = moduleInfo.menus.filter((x) => x.group);
-function route(section: string, parts: string[], tools: ReactNode) {
+function route(
+  section: string,
+  parts: string[],
+  tools: ReactNode,
+  park: ReactNode,
+) {
   const [inside, item] = parts;
   const id = parts.at(-1);
   if (
@@ -94,7 +99,7 @@ function route(section: string, parts: string[], tools: ReactNode) {
     return;
   switch (section) {
     case mapPath:
-      return <Park />;
+      return park;
     case "anexos":
       return <Gallery />;
     case "dashboard":
@@ -180,13 +185,24 @@ function Workspace({
   }, [lost, changedRights, client, verify, active, user, org]);
   useEffect(() => {
     if (rev == null) return;
-    if (previous.current !== undefined && previous.current !== rev) {
+    if (previous.current === undefined) {
+      // The park can outlive this workspace. Reconcile its overlays if the
+      // server changed during a trip through another commission.
+      void client.invalidateQueries({
+        queryKey: [...identity({ ...active, user, org }), "layers"],
+        predicate: (q) => {
+          const cached = q.state.data as ResponseData<unknown> | undefined;
+          return !!cached && cached.revision < rev;
+        },
+      });
+    } else if (previous.current !== rev) {
       void client.invalidateQueries({
         queryKey: identity({ ...active, user, org }),
         predicate: (q) =>
           ![
             "park",
             "atlas",
+            "network_sheet",
             "base_revision",
             "revision",
             "food",
@@ -239,7 +255,12 @@ function Workspace({
       clear={clear}
     />
   );
-  const element = route(section, parts, tools);
+  const element = route(
+    section,
+    parts,
+    tools,
+    <ParkOutlet scope={active.id} memory={park.current} />,
+  );
   const isMap = section === mapPath && !!element;
   const inlineHeader =
     !!element &&
@@ -257,6 +278,7 @@ function Workspace({
         reports: reports.current,
         online,
         serverAt: pulse.data.server_at,
+        mountRevision: pulse.data.mount_revision,
         tools,
         stale,
         refresh,
@@ -347,8 +369,7 @@ function Workspace({
 }
 export default function InfrastructurePage() {
   const { orgId: org } = useCurrentOrg(),
-    { user } = useAuth(),
-    client = useQueryClient();
+    { user } = useAuth();
   const { search } = useLocation(),
     filters = parseFilters(search);
   const query = useQuery({
@@ -357,13 +378,6 @@ export default function InfrastructurePage() {
     enabled: !!user && !!org,
     queryFn: ({ signal }) => contexts(org!, signal),
   });
-  const prev = user?.id;
-  useEffect(
-    () => () => {
-      client.removeQueries({ queryKey: ["infra", prev, org] });
-    },
-    [client, prev, org],
-  );
   if (!user || !org || query.isPending) return <Loading />;
   if (
     !query.data ||

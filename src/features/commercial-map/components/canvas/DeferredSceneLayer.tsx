@@ -2,14 +2,26 @@ import { Component, Suspense, useEffect, useLayoutEffect, useRef, useState, type
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { parkStoreFor } from "../../state/useCommercialMapStore";
-import { commercialMapDiagnosticsEnabled, getCommercialMapBootSnapshot, markCommercialMapStage } from '../../utils/performanceDiagnostics';
+import { commercialMapDiagnosticsEnabled, markCommercialMapStage } from '../../utils/performanceDiagnostics';
 import { createSceneHydrationQueue, qualifiesCommercialMapReady, qualifiesInteractiveFrame, type SceneHydrationTask } from '../../utils/progressiveSceneBoot';
 import { COMMERCIAL_MAP_PREPARING_EVENT, COMMERCIAL_MAP_READY_EVENT, readLatestCommercialMapRenderHealth } from '../../utils/renderingHealth';
+import { COMMERCIAL_MAP_PRESENTATION_EVENT } from '../../utils/frameActivity';
 import { isCommercialSceneCompiling, prepareCommercialSceneLayer } from '../../utils/sceneShaderWarmup';
 
 const queues = new WeakMap<HTMLCanvasElement, ReturnType<typeof createSceneHydrationQueue>>();
 const lastInteraction = new WeakMap<HTMLCanvasElement, number>();
 const revealedMaterials = new WeakSet<THREE.Material>();
+// Runtime readiness belongs to a canvas. The optional diagnostics session can
+// switch to a different workspace or be absent during a first Portal prewarm.
+const settledMilestones = new WeakMap<HTMLCanvasElement, Set<string>>();
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function settleSceneMilestone(canvas: HTMLCanvasElement, milestone: string, duration?: number, failed?: boolean) {
+  let settled = settledMilestones.get(canvas);
+  if (!settled) { settled = new Set<string>(); settledMilestones.set(canvas, settled); }
+  settled.add(milestone);
+  markCommercialMapStage(milestone, duration, failed);
+}
 
 function requestHydrationSlot(callback: () => void) {
   let idle = 0;
@@ -56,7 +68,7 @@ export function scheduleCommercialMapSceneTask(canvas: HTMLCanvasElement, task: 
 
 /** Only engine-only / opt-in layers remain deferred. All default visible
  * structures and vegetation are committed and compiled before this barrier. */
-export function CommercialMapInteractiveBoot() {
+export function CommercialMapInteractiveBoot({ pauseHydrationWhenHidden = false }: { pauseHydrationWhenHidden?: boolean }) {
   const gl = useThree((state) => state.gl);
   const invalidate = useThree((state) => state.invalidate);
   const controls = useThree((state) => state.controls);
@@ -72,6 +84,11 @@ export function CommercialMapInteractiveBoot() {
       delete canvas.dataset.commercialMapReadiness;
       invalidate();
     };
+    const syncHydration = () => {
+      if (canvas.dataset.commercialMapPresentationVisible === 'false') queues.get(canvas)?.pause();
+      else if (timing.current.ready) queueFor(canvas).start();
+    };
+    if (pauseHydrationWhenHidden) canvas.addEventListener(COMMERCIAL_MAP_PRESENTATION_EVENT, syncHydration);
     canvas.addEventListener('webglcontextlost', reset);
     canvas.addEventListener(COMMERCIAL_MAP_PREPARING_EVENT, reset);
     const onInput = () => {
@@ -88,6 +105,7 @@ export function CommercialMapInteractiveBoot() {
     markCommercialMapStage('first-frame-requested');
     invalidate();
     return () => {
+      if (pauseHydrationWhenHidden) canvas.removeEventListener(COMMERCIAL_MAP_PRESENTATION_EVENT, syncHydration);
       canvas.removeEventListener('pointerdown', onInput);
       canvas.removeEventListener('pointermove', onInput);
       canvas.removeEventListener('wheel', onInput);
@@ -95,9 +113,10 @@ export function CommercialMapInteractiveBoot() {
       canvas.removeEventListener(COMMERCIAL_MAP_PREPARING_EVENT, reset);
       queues.get(canvas)?.dispose();
       queues.delete(canvas);
+      settledMilestones.delete(canvas);
       lastInteraction.delete(canvas);
     };
-  }, [gl, invalidate]);
+  }, [gl, invalidate, pauseHydrationWhenHidden]);
   useFrame(() => {
     const frame = timing.current;
     if (frame.ready) return;
@@ -137,7 +156,9 @@ export function CommercialMapInteractiveBoot() {
       markCommercialMapStage('commercial-map-ready');
       markCommercialMapStage('first-interactive');
       gl.domElement.dispatchEvent(new Event(COMMERCIAL_MAP_READY_EVENT, { bubbles: true }));
-      queueFor(gl.domElement).start();
+      if (!pauseHydrationWhenHidden || gl.domElement.dataset.commercialMapPresentationVisible !== 'false') {
+        queueFor(gl.domElement).start();
+      }
     } else if (!gl.domElement.dataset.commercialMapPreparationError) invalidate();
   }, -0.5);
   return null;
@@ -267,7 +288,7 @@ export function PreparedSceneLayer({ id, children, complete, waitForMilestone }:
     if (!prepared.current || completed.current) return;
     blend.current.value = Math.min(1, blend.current.value + Math.min(delta, 0.05) / 0.65);
     if (blend.current.value === 1) {
-      if (waitForMilestone && getCommercialMapBootSnapshot().marks[waitForMilestone] === undefined) {
+      if (waitForMilestone && !settledMilestones.get(gl.domElement)?.has(waitForMilestone)) {
         invalidate();
         return;
       }

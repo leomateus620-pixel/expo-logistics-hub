@@ -1,6 +1,7 @@
 import { NetworkSelect } from "./HydroControls";
 import { useDeferredValue, useId } from "react";
 import {
+  Archive,
   ArrowRight,
   CalendarClock,
   Check,
@@ -22,7 +23,7 @@ import {
 } from "lucide-react";
 import { Link } from "@/lib/app-router";
 import { mapPath, number, stamp, dateKey, type Page } from "../domain";
-import { shortLot, poleName } from "../map/atlas";
+import { coLocatedHydrant, shortLot, poleName } from "../map/atlas";
 import { useRead, useScope } from "../scope";
 import { Empty, Pager, Resource } from "../ui";
 import {
@@ -163,12 +164,17 @@ function Metrics({
   );
 }
 export function SourceReference({ source: p }: { source: Source }) {
+  const hydrant = p.co_located_hydrant ?? coLocatedHydrant(p.code);
+  const legacySource =
+    p.historical ??
+    (p.drawing === "A3" && p.kind === "transformer" && !hydrant);
   return (
     <div className="if-span if-h-reference">
       <div>
-        <b>{p.label}</b>
+        <b>{legacySource ? "Símbolo de origem · " + p.code : p.label}</b>
         <small>
-          {p.drawing} · {p.code} · {networks[p.network]}
+          {p.drawing} · {p.code} ·{" "}
+          {legacySource ? "Camada hidráulica" : networks[p.network]}
         </small>
       </div>
       <dl>
@@ -182,22 +188,39 @@ export function SourceReference({ source: p }: { source: Source }) {
             {number(p.x, 5)} · {number(p.z, 5)}
           </dd>
         </div>
+        {hydrant && (
+          <div>
+            <dt>Identificação</dt>
+            <dd>
+              Transformador confirmado pela comissão · hidrante{" "}
+              {hydrant.split("-")[1]} no mesmo local
+            </dd>
+          </div>
+        )}
+        {p.drawing === "A3" && !hydrant && p.mount_reviewed && (
+          <div className="if-span">
+            <dt>Identificação</dt>
+            <dd>
+              Montagem conferida em campo · símbolo de caixa d’água na planta A3
+            </dd>
+          </div>
+        )}
         {p.lot_ref && (
           <div>
             <dt>Local</dt>
             <dd>{shortLot(p.lot_ref)}</dd>
           </div>
         )}
-        {p.original_mode && (
+        {!legacySource && !hydrant && p.original_mode && (
           <div>
             <dt>Origem</dt>
             <dd>{originalModes[p.original_mode]}</dd>
           </div>
         )}
-        {p.display_support && (
+        {p.mount_reviewed && p.display_support && (
           <div>
-            <dt>Suporte visual</dt>
-            <dd>{poleName(p.display_support)} · a conferir</dd>
+            <dt>Poste conferido</dt>
+            <dd>{poleName(p.display_support)}</dd>
           </div>
         )}
         {p.end_x != null && (
@@ -237,6 +260,10 @@ export function SourceReference({ source: p }: { source: Source }) {
   );
 }
 function ReferenceInfo({ item: p }: { item: Source }) {
+  if (p.co_located_hydrant && !p.registered)
+    return <span className="if-h-status">Identificado pela comissão</span>;
+  if (p.historical)
+    return <span className="if-h-status">Origem cartográfica</span>;
   if (p.kind === "pipe")
     return (
       <span className="if-h-status">
@@ -292,7 +319,7 @@ function EquipmentRow({
   const registered = src ? src.registered : item.id;
   const title =
     src?.kind === "connection" ? src.label + " · " + src.code : item.label;
-  const Icon = assetIcon(item.kind);
+  const Icon = src?.historical ? Archive : assetIcon(item.kind);
   const active = v.expanded === item.id;
   const id = useId();
   const reference = s.href(path, {
@@ -305,7 +332,7 @@ function EquipmentRow({
     : reference;
   const map = s.href(
     mapPath,
-    src && !registered
+    src && (!registered || src.historical)
       ? planTarget(src)
       : {
           tipo: "rede",
@@ -343,10 +370,12 @@ function EquipmentRow({
               </>
             ) : src?.lot_ref ? (
               shortLot(src.lot_ref)
+            ) : src?.historical ? (
+              "A3"
             ) : (
               networks[item.network]
             )}{" "}
-            · {kinds[item.kind]}
+            · {src?.historical ? "Camada hidráulica" : kinds[item.kind]}
           </small>
         </div>
       </header>
@@ -494,12 +523,21 @@ function Filters({ view: v, power }: { view: NetworkView; power: boolean }) {
         </button>
         <button
           type="button"
-          aria-pressed={v.plan}
+          aria-pressed={v.plan && !v.historical}
           onClick={() => v.reset(true)}
         >
           <Layers3 size={17} />
           Planta original
         </button>
+        {power && (
+          <button
+            type="button"
+            aria-pressed={!!v.historical}
+            onClick={() => v.reset(true, { historical: true })}
+          >
+            <Archive size={17} /> Referências antigas
+          </button>
+        )}
       </div>
       <div className="if-h-selects">
         {!power && (
@@ -525,7 +563,11 @@ function Filters({ view: v, power }: { view: NetworkView; power: boolean }) {
           icon={Waypoints}
           label="Tipo de equipamento"
           value={v.kind}
-          options={{ "": "Todos os tipos", ...options }}
+          options={
+            v.historical
+              ? { "": "Símbolos históricos" }
+              : { "": "Todos os tipos", ...options }
+          }
           change={(x) => v.update({ kind: x || undefined })}
         />
         <NetworkSelect
@@ -559,7 +601,9 @@ export function Catalog({
   const summary = useRead<EquipmentList>(area, all);
   const filtered = !!(q || v.kind || v.state || v.network || v.drawing);
   const result = useRead<Page<Equipment | Source>>(area, {
-    ...(v.plan ? { source: "plan", drawing: v.drawing } : s.period),
+    ...(v.plan
+      ? { source: "plan", drawing: v.drawing, historical: v.historical }
+      : s.period),
     q: q || undefined,
     network,
     kind: v.kind,
@@ -568,7 +612,7 @@ export function Catalog({
     limit,
   });
   useNetworkReturn(v, result.value?.total, limit);
-  const clear = () => v.reset(v.plan);
+  const clear = () => v.reset(v.plan, { historical: v.historical });
   return (
     <>
       <div className="if-h-overview">
@@ -581,9 +625,11 @@ export function Catalog({
       <div className="if-h-results if-stack">
         <header className="if-section">
           <h2 id="if-h-results" tabIndex={-1} aria-live="polite">
-            {v.plan
-              ? "Referências" + (v.drawing ? " · " + v.drawing : "")
-              : "Fichas técnicas"}
+            {v.historical
+              ? "Referências antigas · A3"
+              : v.plan
+                ? "Referências" + (v.drawing ? " · " + v.drawing : "")
+                : "Fichas técnicas"}
             {result.value && <b>{number(result.value.total)}</b>}
           </h2>
           {filtered ? (
@@ -591,6 +637,8 @@ export function Catalog({
               <X size={15} />
               Limpar filtros
             </button>
+          ) : v.historical ? (
+            <small>Origem · camada hidráulica</small>
           ) : power ? (
             <button
               className="if-text"

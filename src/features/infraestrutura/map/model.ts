@@ -118,6 +118,7 @@ export const layers = {
   wires: ["Vãos estimados", "#945A08", "R"],
   wells: ["Poços", "#134EAA", "P"],
   irrigation: ["Irrigação", "#00755E", "I"],
+  legacy: ["Referências antigas", "#605d76", "R"],
   secondary: ["Planta A2", "#5450a0", "A"],
 } as const;
 export type Layer = keyof typeof layers;
@@ -219,6 +220,7 @@ export interface Mark {
     kind: StationKind | "route" | "wire" | "assembly";
     drawing: Drawing | "photo";
     support?: string;
+    suggestedSupport?: string;
     mount?: Linkage["mount"];
     lot?: string;
     original?: XZ;

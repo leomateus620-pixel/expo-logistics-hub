@@ -133,6 +133,8 @@ function Support({
   );
 }
 export interface SceneProps {
+  active?: boolean;
+  warmWhenHidden?: boolean;
   grid?: ParkGrid;
   selected?: string;
   store: ParkStore;
@@ -148,6 +150,8 @@ export interface SceneProps {
   onLimited: (limited: boolean) => void;
 }
 export default memo(function Scene({
+  active = true,
+  warmWhenHidden = true,
   data,
   grid,
   selected,
@@ -172,8 +176,8 @@ export default memo(function Scene({
   );
   const useStore = store;
   const interior = useStore((s) => s.interiorEntityId);
-  const fresh = useCommercialMapBootVisit();
   const [ready, setReady] = useState(false);
+  const fresh = useCommercialMapBootVisit(active && !ready);
   if (fresh) markCommercialMapStage("essential-data:ok");
   useEffect(() => {
     const container = holder.current;
@@ -216,6 +220,7 @@ export default memo(function Scene({
   const overlay = useMemo(
     () => (
       <Objects
+        active={active}
         selected={selected}
         marks={markers}
         memory={memory}
@@ -225,9 +230,9 @@ export default memo(function Scene({
         adjust={adjust}
       />
     ),
-    [markers, selected, memory, pick, place, draft, adjust],
+    [active, markers, selected, memory, pick, place, draft, adjust],
   );
-  const loader = !ready && !lost && (
+  const loader = active && !ready && !lost && (
     <CommercialMapBootLoader
       force
       mapTitle="Mapa da Infraestrutura"
@@ -235,7 +240,12 @@ export default memo(function Scene({
     />
   );
   return (
-    <div ref={holder} className="if-park-stage">
+    <div
+      ref={holder}
+      className="if-park-stage"
+      inert={!active}
+      aria-hidden={!active}
+    >
       {limited ? (
         <>
           <Support entities={data.entities} markers={markers} />
@@ -257,6 +267,9 @@ export default memo(function Scene({
           <ParkStoreContext.Provider value={store}>
             <Suspense fallback={loader}>
               <Renderer
+                active={active}
+                // Warm the real frame buffer before suspending the hidden scene.
+                presentationVisible={active || (warmWhenHidden && !ready)}
                 entities={data.entities}
                 lots={lots}
                 calibration={data.calibration}

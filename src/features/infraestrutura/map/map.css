@@ -3,6 +3,7 @@
   padding-top: 0;
 }
 .infra.if-map-page,
+.if-park-paused,
 .if-park,
 .if-park-stage,
 .if-park-stage > div:first-child {

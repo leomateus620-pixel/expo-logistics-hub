@@ -110,6 +110,7 @@ export const filters = z.object({
       "wells",
       "irrigation",
       "secondary",
+      "legacy",
       "wires",
     ])
     .optional()
@@ -258,6 +259,7 @@ export interface Scope {
   intake: boolean;
 }
 export interface ResponseData<T> {
+  mount_revision?: number;
   server_at: string;
   revision: number;
   data: T;

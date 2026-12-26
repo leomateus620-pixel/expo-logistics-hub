@@ -41,7 +41,7 @@ try {
   await page.goto(mapHref, { waitUntil: "domcontentloaded" });
   await ready();
   await page.waitForFunction(() =>
-    window.root()?.scene.getObjectByName("apoios-dos-transformadores"),
+    window.root()?.scene.getObjectByName("exporural-r34-transformer-assembly"),
   );
   await page.waitForFunction(
     () =>
@@ -54,13 +54,16 @@ try {
   await page.waitForFunction(
     () => !!window.root().scene.getObjectByName("infra-trace-wires"),
   );
+  await page.getByRole("button", { name: "Camadas", exact: true }).click();
+  await page.getByRole("button", { name: /^Transformadores\s*14$/ }).waitFor();
+  await page.getByRole("button", { name: "Fechar ficha", exact: true }).click();
   await session.shot("mapa-rede-eletrica");
   const base = await metric();
   assert.equal(original.scene, base.scene);
   assert.equal(original.camera, base.camera);
   assert.deepEqual(original.target, base.target);
   assert.equal(base.poles, 406);
-  assert.equal(base.transformers, 20);
+  assert.equal(base.transformers, 0);
   await water.click();
   assert.equal(await electric.getAttribute("aria-pressed"), "true");
   assert.equal(await water.getAttribute("aria-pressed"), "true");
@@ -130,9 +133,50 @@ try {
     await page.locator(".if-park").getAttribute("data-profile"),
     "Somente base",
   );
+  assert.equal((await metric()).transformers, 0);
+  await named("Buscar no parque").click();
+  const search = page.getByRole("searchbox");
+  await search.fill("transformer-ref-018");
+  await page.getByText("0 resultados").waitFor();
+  await search.fill("transformer-ref-015");
+  await page.getByRole("button", { name: /Transformador 015/ }).click();
+  await page
+    .getByText(/identificado pela comissão neste ponto de hidrante/)
+    .waitFor();
+  const previousSupport = page.getByText(
+    "Poste sugerido pelo modelo anterior",
+    {
+      exact: true,
+    },
+  );
+  assert.equal(
+    await previousSupport.locator("..").locator("dd").textContent(),
+    "Poste 348",
+  );
+  const hydrantHref = await page
+    .getByRole("link", { name: "Consultar hidrante deste ponto" })
+    .getAttribute("href");
+  const destination = new URL(hydrantHref, origin);
+  assert.equal(destination.searchParams.get("fonte"), "hydrant-09");
+  await named("Fechar ficha").click();
+  await named("Camadas").click();
+  await page.getByRole("button", { name: /Referências antigas.*7/ }).click();
+  await named("Fechar ficha").click();
+  await named("Buscar no parque").click();
+  await search.fill("transformer-ref-018");
+  await page.getByRole("button", { name: /Caixa d’água · A3 018/ }).click();
+  await page
+    .getByText("A3 · caixas d’água e hidrantes", { exact: true })
+    .waitFor();
+  assert.equal(
+    await page.getByRole("link", { name: "Abrir na rede" }).count(),
+    0,
+  );
+  assert.equal((await metric()).transformers, 0);
+  await app.snapshot();
   assert.deepEqual(session.errors, []);
   console.log(
-    "PASS real canvas, 406 poles + 20 transformer models; both networks independently highlighted without changing camera, projection, scene or DPR; controls accessible at 1440, 1024, 768, 390 and 360px.",
+    "PASS real canvas, 406 poles, photographic Exporural assembly and seven archived tank symbols isolated from physical transformers; both networks independently highlighted without changing camera, projection, scene or DPR; controls accessible at 1440, 1024, 768, 390 and 360px.",
   );
 } catch (error) {
   await session.shot("mapa-redes-diagnostico");

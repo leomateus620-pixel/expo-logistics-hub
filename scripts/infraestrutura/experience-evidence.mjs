@@ -573,7 +573,7 @@ async function archive(pc, file) {
   const pictures = ["pavilhoes", "rural", "geral", "interior", "gastronomia"];
   const titles = [
     "Pavilhões · Acesso principal",
-    "ExpoRural · Portaria",
+    "Exporural · Portaria",
     "Vista do parque",
     "Interior do pavilhão",
     "Gastronomia · Ligações",

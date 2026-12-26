@@ -1,15 +1,31 @@
 import type { Coordinate } from "@/features/commercial-map/types";
-import type { Atlas, Linkage, Station, WaterRoute } from "../map/atlas";
+import {
+  confirmedMount,
+  declaredTransformer,
+  type Atlas,
+  type Linkage,
+  type Station,
+  type WaterRoute,
+} from "../map/atlas";
 
+import { hasPhotoTransformer, photoTransformer } from "../map/photoTransformer";
+
+export type PlanStation = Omit<Station, "drawing"> & {
+  drawing: Station["drawing"] | "photo";
+  historical?: boolean;
+};
 export interface PlanOutline {
   type: string;
   rings: Coordinate[][];
 }
 export interface NetworkSheet extends Atlas {
   frame: PlanOutline[];
+  historical?: boolean;
+  points: (Station & { historical?: boolean })[];
+  photo_parcel?: Coordinate[] | null;
   mounts: Pick<Linkage, "code" | "mount">[];
 }
-export type PlanFeature = Station | WaterRoute;
+export type PlanFeature = PlanStation | WaterRoute;
 export interface Viewport {
   cx: number;
   cy: number;
@@ -19,25 +35,43 @@ export interface Viewport {
 
 // A plan symbol for a pole-mounted unit sits on the support axis. The small
 // hardware offset of the 3D housing and its lead are not surveying coordinates.
-export function placePlanStations(sheet: NetworkSheet): Station[] {
+export function placePlanStations(sheet: NetworkSheet): PlanStation[] {
   const mounts = new Map(sheet.mounts.map((item) => [item.code, item.mount]));
   const originals = new Map(sheet.points.map((p) => [p.code, p]));
-  return sheet.points.map((station) => {
-    if (station.kind !== "transformer") return station;
-    const approved = mounts.get(station.code);
-    if (approved && approved.mode !== "pole") {
-      return approved.position
-        ? { ...station, xz: approved.position }
-        : station;
-    }
-    const host = originals.get(
-      (approved ? approved.pole : station.support) ?? "",
-    );
-    return host?.kind === "pole" ? { ...station, xz: host.xz } : station;
-  });
+  const stations: PlanStation[] = sheet.points
+    .filter(
+      (station) =>
+        station.kind !== "transformer" ||
+        station.historical ||
+        declaredTransformer(station.code) ||
+        confirmedMount(mounts.get(station.code)),
+    )
+    .map((station) => {
+      if (station.kind !== "transformer" || station.historical) return station;
+      const approved = mounts.get(station.code);
+      if (approved && approved.mode !== "pole") {
+        return approved.position
+          ? { ...station, xz: approved.position }
+          : station;
+      }
+      const host = originals.get(approved?.pole ?? "");
+      return host?.kind === "pole" ? { ...station, xz: host.xz } : station;
+    });
+  if (hasPhotoTransformer(sheet.photo_parcel)) {
+    stations.push({
+      code: photoTransformer.id,
+      kind: "transformer",
+      label: "Transformador da Exporural · referência fotográfica",
+      network: "power",
+      xz: photoTransformer.position,
+      drawing: "photo",
+      lot: photoTransformer.lotIdentifier,
+    });
+  }
+  return stations;
 }
 export function drawingBounds(
-  points: Station[],
+  points: PlanStation[],
   routes: WaterRoute[],
   focus?: PlanFeature,
 ): Viewport {

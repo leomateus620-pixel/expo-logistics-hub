@@ -1,8 +1,12 @@
 import { memo, useMemo } from "react";
 import { COMMERCIAL_ELECTRICAL_CONNECTIONS } from "@/features/commercial-map/data/electricalInfrastructure";
-import type { Station } from "../map/atlas";
+import type { PlanStation } from "./networkSheet";
 
-export default memo(function PlanPowerLines({ points }: { points: Station[] }) {
+export default memo(function PlanPowerLines({
+  points,
+}: {
+  points: PlanStation[];
+}) {
   const path = useMemo(() => {
     const poles = new Map(
       points
