@@ -256,6 +256,12 @@ describe('integração do portal: ecossistema direto e introdução embutida na 
     const { container } = renderPortal();
     const launchers = screen.getAllByRole('button', { name: 'Abrir Ecossistema Fenasoja' });
     const launcher = launchers[0];
+    const scrollStyles = () => ({
+      body: document.body.style.overflow,
+      html: document.documentElement.style.overflow,
+      gutter: document.documentElement.style.scrollbarGutter,
+    });
+    const initialScrollStyles = scrollStyles();
 
     expect(launchers).toHaveLength(1);
     expect(launcher).toHaveAttribute('aria-haspopup', 'dialog');
@@ -279,7 +285,7 @@ describe('integração do portal: ecossistema direto e introdução embutida na 
     expect(screen.getByTestId('alvorada-location')).toHaveTextContent('/portal');
     expect(container.querySelector('.fenasoja-portal')).toHaveAttribute('inert');
     expect(container.querySelector('.fenasoja-portal')).toHaveAttribute('aria-hidden', 'true');
-    expect(document.documentElement.style.scrollbarGutter).toBe('auto');
+    expect(scrollStyles()).toEqual({ body: 'hidden', html: 'hidden', gutter: 'auto' });
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'Fechar Ecossistema Fenasoja' })).toHaveFocus();
     });
@@ -295,7 +301,7 @@ describe('integração do portal: ecossistema direto e introdução embutida na 
     expect(screen.getByTestId('alvorada-location')).toHaveTextContent('/portal');
     expect(container.querySelector('.fenasoja-portal')).not.toHaveAttribute('inert');
     expect(container.querySelector('.fenasoja-portal')).not.toHaveAttribute('aria-hidden');
-    expect(document.documentElement.style.scrollbarGutter).not.toBe('auto');
+    expect(scrollStyles()).toEqual(initialScrollStyles);
 
     fireEvent.click(launcher);
     await screen.findByRole('dialog', { name: 'Ecossistema Fenasoja' });
@@ -305,6 +311,7 @@ describe('integração do portal: ecossistema direto e introdução embutida na 
       expect(screen.queryByRole('dialog', { name: 'Ecossistema Fenasoja' })).not.toBeInTheDocument();
     });
     await waitFor(() => expect(launcher).toHaveFocus());
+    expect(scrollStyles()).toEqual(initialScrollStyles);
   });
 
   it('mostra o estado de carregamento do ecossistema dentro do diálogo', async () => {
