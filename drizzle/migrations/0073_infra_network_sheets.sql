@@ -111,7 +111,9 @@ begin
  select revision into rev from infra.contexts where id=c;
  case
  when a='briefs' then result:=infra.brief_read(c,f,r);
- when a='networks' and f->>'source'='plan' then result:=infra.source_catalog(c,f);
+ when a='networks' and f->>'source'='plan' then
+   perform infra.require(exists(select from infra.plan(c)), 'Planta de redes indisponível para a revisão atual.');
+   result:=infra.source_catalog(c,f);
  when a='network_sheet' then result:=infra.network_sheet(c,f);
  when a='revision' then result:=to_jsonb(r);
  when a in ('crew_people','teams') then result:=infra.crew_read(c,a,f,r);

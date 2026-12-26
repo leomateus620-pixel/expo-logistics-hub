@@ -17,7 +17,7 @@ with esperado(arquivo,instante,assinatura) as (values
   ('0070_infra_verify',1798002372420::bigint,'b99ae0985de898075008c5882fbd6e60b3ce903390eed7038af116f527628160'),
   ('0071_verify_infra_2028',1798046859053,'2e3fd90b9eb641d7e98343001e3928794e07c67665b8bc91682469545bb6e005'),
   ('0072_infra_field_roster',1798246499570,'e94f118d82988748bf63355ce6fb0b4a80e4e0ee118f134cb78f6a57434183f1'),
-  ('0073_infra_network_sheets',1798246499571,'2dde5b78f2cf84b5ee15f03349e39cff2504fcc7385df296e4c38a02ef0c099f')
+  ('0073_infra_network_sheets',1798246499571,'eb7d302d348f6d59af07e1e6901ea2a55c964574213d06c05b1f4c65ae57c5c6')
 ), registro as (
   select e.arquivo, e.instante, count(m.id) as aparicoes,
     count(m.id) filter (where m.hash=e.assinatura and m.created_at=e.instante) as corresponde,
