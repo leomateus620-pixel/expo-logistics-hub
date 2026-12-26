@@ -21,7 +21,7 @@ import {
   HardHat,
   Layers3,
   MapPin,
-  Plus,
+  Images,
   RefreshCw,
   Search,
   X,
@@ -48,7 +48,18 @@ import {
   type Place,
   type Scope,
 } from "../domain";
-import { Action, Empty, Failure, Field, Loading, Pager, Resource } from "../ui";
+import {
+  Action,
+  Modal,
+  Empty,
+  Failure,
+  Field,
+  Loading,
+  Pager,
+  Resource,
+} from "../ui";
+import { NewWork } from "../works/Editor";
+import { EvidenceList } from "../Gallery";
 import { OpenRequest } from "../TicketParts";
 import {
   physicalPresentation,
@@ -88,7 +99,14 @@ import { utilities } from "./utilities";
 import type { Atlas, Linkage } from "./atlas";
 import "./map.css";
 type PanelName =
-  "works" | "layers" | "search" | "settings" | "entity" | "mark" | "group";
+  | "works"
+  | "layers"
+  | "search"
+  | "site"
+  | "settings"
+  | "entity"
+  | "mark"
+  | "group";
 const none: Located[] = [];
 const noLinks: Linkage[] = [];
 const canEnter = (e: MapEntity) =>
@@ -167,10 +185,11 @@ function Viewer({
   const neutralBase = profile === "Somente base" && !enabled.length;
   const activeProfile =
     profile === "Somente base" && !neutralBase ? undefined : profile;
+  const [archive, showArchive] = useState(false);
   const [panel, setPanel] = useState<PanelName>();
   const [entityId, setEntity] = useState<string>();
   const [parent, setParent] = useState<
-    "works" | "search" | "group" | "entity"
+    "works" | "search" | "site" | "group" | "entity"
   >();
   const selectedRow = useRef<string | undefined>(undefined);
   const restore = useRef(false);
@@ -227,11 +246,22 @@ function Viewer({
       s.can("central", "technical", "coord"),
   );
   const registered = existing.value?.find((p) => p.lot_id === lot?.id);
+  const inspectedWork =
+    panel === "mark" && !selected?.fromEdition ? selected?.work_id : undefined;
   const workContext = filters.tipo === "obra";
   const q = useRead<Layers>("layers", {
     ...period(filters),
     focus_id: filters.id,
     mode: filters.modo,
+    selected_work:
+      filters.setor ||
+      filters.modo ||
+      filters.disciplina ||
+      filters.de ||
+      filters.ate ||
+      filters.estado
+        ? inspectedWork
+        : undefined,
     discipline_id: filters.disciplina,
     ...(workContext
       ? { work_state: filters.estado }
@@ -325,13 +355,16 @@ function Viewer({
           x.outdated ||
           !x.anchor ||
           (inside ? x.interior_id !== inside : !!x.interior_id) ||
-          (x.layer === "works" && status && stage(x) !== status)
+          (x.layer === "works" &&
+            status &&
+            stage(x) !== status &&
+            !(inspectedWork && x.work_id === inspectedWork && !x.fromEdition))
         )
           return [];
         const found = inView(x, enabled);
         return found ? [found] : [];
       }),
-    [located, inside, enabled, status, outdated],
+    [located, inside, enabled, status, outdated, inspectedWork],
   );
   const kind = filters.tipo,
     id = kind === "planta" ? filters.fonte : filters.id;
@@ -563,7 +596,7 @@ function Viewer({
     if (item) {
       item.focus({ preventScroll: true });
       item.scrollIntoView({ block: "nearest" });
-    } else if (panel === "search")
+    } else if (panel === "search" || panel === "site")
       el?.querySelector("input")?.focus({ preventScroll: true });
     else el?.focus({ preventScroll: true });
     const escape = (e: KeyboardEvent) => {
@@ -574,10 +607,10 @@ function Viewer({
     return () => window.removeEventListener("keydown", escape);
   }, [active, panel, close]);
   const lookup = useMemo(() => {
-    if (panel !== "search") return [];
+    if (panel !== "search" && panel !== "site") return [];
     const needle = match(search.trim());
     const list = [
-      ...located
+      ...(panel === "site" ? none : located)
         .filter((m) => m.layer !== "legacy" || enabled.includes("legacy"))
         .map((m) => ({
           label: m.label,
@@ -625,9 +658,10 @@ function Viewer({
   }, [search, located, data, lots, panel, enabled]);
   const chosen =
     selected &&
-    located.find(
+    (located.find(
       (x) => x.id === selected.id && x.fromEdition === selected.fromEdition,
-    );
+    ) ??
+      (selected.work_id && !selected.fromEdition ? selected : undefined));
   const addToWork = (m: Located, section?: string) => {
     const name = m.work_title ?? m.label;
     setPanel(undefined);
@@ -780,6 +814,46 @@ function Viewer({
                     {q.value && <b>{works.size}</b>}
                   </button>
                 )}
+                {!draft && (
+                  <Modal
+                    title="Anexos e evidências"
+                    wide
+                    open={archive}
+                    onOpenChange={showArchive}
+                    trigger={
+                      <button
+                        type="button"
+                        className="if-map-archive"
+                        aria-label="Anexos e evidências"
+                        title="Anexos e evidências"
+                        aria-expanded={archive}
+                      >
+                        <Images size={19} />
+                        <span>Anexos</span>
+                      </button>
+                    }
+                  >
+                    <div className="if-stack if-map-archive-body">
+                      <EvidenceList
+                        onWork={(workId) => {
+                          showArchive(false);
+                          filter(undefined);
+                          openWork(
+                            works.get(workId)?.[0] ?? {
+                              id: workId,
+                              work_id: workId,
+                              layer: "works",
+                              sector: "",
+                              label: "Obra",
+                            },
+                          );
+                        }}
+                        embedded
+                        allow={s.can("central", "technical", "coord")}
+                      />
+                    </div>
+                  </Modal>
+                )}
                 {editable && !draft && (
                   <button
                     className="if-primary if-pin"
@@ -907,6 +981,7 @@ function Viewer({
                             {
                               works: "Voltar às obras",
                               search: "Voltar à busca",
+                              site: "Voltar aos locais",
                               group: "Voltar ao grupo",
                               entity: "Voltar ao local",
                             }[parent]
@@ -922,6 +997,7 @@ function Viewer({
                             layers: "Camadas",
                             settings: "Câmera e luz",
                             search: "Busca no parque",
+                            site: "Local da obra",
                             mark: chosen?.work_id
                               ? "Obra no parque"
                               : "Ficha da operação",
@@ -966,6 +1042,16 @@ function Viewer({
                             saveEnabled([...enabled, "works"]);
                         }}
                         select={openWork}
+                        create={
+                          s.can("coord") && !outdated
+                            ? () => {
+                                setSearch("");
+                                go(0);
+                                setParent("works");
+                                setPanel("site");
+                              }
+                            : undefined
+                        }
                       />
                     )}
                     {panel === "settings" && <SceneSettings store={store} />}
@@ -1000,13 +1086,21 @@ function Viewer({
                         </small>
                       </>
                     )}
-                    {panel === "search" && (
+                    {(panel === "search" || panel === "site") && (
                       <>
                         <input
-                          aria-label="Buscar por local, serviço ou patrimônio"
+                          aria-label={
+                            panel === "site"
+                              ? "Buscar local da execução"
+                              : "Buscar por local, serviço ou patrimônio"
+                          }
                           type="search"
                           value={search}
-                          placeholder="Protocolo, setor, pavilhão, lote…"
+                          placeholder={
+                            panel === "site"
+                              ? "Estrutura, pavilhão, quadra ou lote…"
+                              : "Protocolo, setor, pavilhão, lote…"
+                          }
                           onChange={(e) => {
                             go(0);
                             memo.query = e.target.value;
@@ -1023,7 +1117,7 @@ function Viewer({
                             }
                             data-park-row={x.entity?.id ?? x.mark?.id}
                             onClick={() => {
-                              remember("search", x.entity?.id ?? x.mark!.id);
+                              remember(panel, x.entity?.id ?? x.mark!.id);
                               if (x.entity) focusEntity(x.entity);
                               if (x.mark) {
                                 if (!enabled.includes(x.mark.layer))
@@ -1238,18 +1332,34 @@ function Viewer({
                               </Link>
                             </>
                           )}
-                          {s.can("coord") && (
-                            <Link
-                              className="if-btn"
-                              to={s.href("obras", {
-                                tipo: "ponto",
-                                id: current.id,
-                                estado: "new",
-                              })}
-                            >
-                              <Plus size={17} />
-                              Criar obra aqui
-                            </Link>
+                          {s.can("coord") && !outdated && (
+                            <NewWork
+                              key={current.id}
+                              mapEntity={current.id}
+                              openInitially={parent === "site"}
+                              title="Criar obra aqui"
+                              onCreated={(id) => {
+                                if (!enabled.includes("works"))
+                                  setEnabled([...enabled, "works"]);
+                                filter(undefined);
+                                remember("entity", id);
+                                // Show the real receipt immediately. The overlay refresh and
+                                // work query share this identity without moving the camera.
+                                pick([
+                                  anchor(
+                                    {
+                                      id,
+                                      work_id: id,
+                                      entity_id: current.id,
+                                      label: current.name,
+                                      sector: "",
+                                      layer: "works",
+                                    },
+                                    entities,
+                                  ),
+                                ]);
+                              }}
+                            />
                           )}
                         </div>
                         {located

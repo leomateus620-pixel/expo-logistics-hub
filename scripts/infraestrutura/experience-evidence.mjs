@@ -7,6 +7,7 @@ import {
   origin,
   start,
   browserSession,
+  withPdfViewer,
 } from "./browser-db.mjs";
 import { actor } from "./local-db.mjs";
 import { contact, secret, hash } from "./service.mjs";
@@ -144,27 +145,7 @@ try {
   const field = actor(db, 2, c),
     guest = actor(db, null, c),
     other = actor(db, 5, c);
-  // Playwright's blanket worker block reads navigator.serviceWorker inside
-  // Chrome's sandboxed PDF frame, causing a SecurityError before any app code.
-  // Keep the block on the test app. The native viewer has its own local origin.
-  const viewerBrowser = {
-    async newContext(options) {
-      const ctx = await browser.newContext({
-        ...options,
-        serviceWorkers: "allow",
-      });
-      await ctx.addInitScript((site) => {
-        if (
-          location.protocol !== "blob:" &&
-          location.origin === site &&
-          navigator.serviceWorker
-        )
-          navigator.serviceWorker.register = () => Promise.resolve();
-      }, origin);
-      return ctx;
-    },
-  };
-  const pc = await sessionFor(viewerBrowser, 1440, 920);
+  const pc = await sessionFor(withPdfViewer(browser), 1440, 920);
   const p = pc.page;
   await p.locator(".if-ev-empty").waitFor();
   await pc.shot("vazio");

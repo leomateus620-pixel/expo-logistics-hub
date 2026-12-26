@@ -18,6 +18,8 @@ import {
   endIcon,
   markerAtlas,
   markIcon,
+  phaseIcon,
+  workStem,
   pinDot,
   progressIcon,
 } from "./symbols";
@@ -123,7 +125,12 @@ export default function Objects({
     [draft],
   );
   const visible = draft ? handles : marks;
-  const max = Math.max(1, visible.length * 4);
+  // Disc, state, progress, leader and up to two route endpoints per work.
+  const max = Math.max(1, visible.length * 6);
+  const lifts = useMemo(
+    () => new THREE.InstancedBufferAttribute(new Float32Array(max), 1),
+    [max],
+  );
   const icons = useMemo(
     () => new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4),
     [max],
@@ -236,6 +243,7 @@ export default function Objects({
       return;
     }
     const projected: { x: number; y: number; i: number }[] = [];
+    const jobs: typeof projected = [];
     const small: typeof projected = [],
       fixed: typeof projected = [];
     const zoom = controls?.target
@@ -243,6 +251,8 @@ export default function Objects({
       : 100;
     const yOf = (m: Located) =>
       (m.altitude ?? 0) + (m.technical?.kind === "pole" ? 0.06 : 0.35);
+    const liftOf = (item: Located) =>
+      !draft && item.work_id ? (item.progress != null ? 54 : 37) : 0;
     visible.forEach((item, i) => {
       if (!item.anchor) return;
       if (
@@ -262,17 +272,23 @@ export default function Objects({
         return;
       const p = {
         x: ((position.x + 1) * size.width) / 2,
-        y: ((1 - position.y) * size.height) / 2,
+        y: ((1 - position.y) * size.height) / 2 - liftOf(item),
         i,
       };
       if (draft || item.id === selected) fixed.push(p);
+      else if (item.work_id) jobs.push(p);
       else if (item.layer === "poles" && zoom > 17) small.push(p);
       else projected.push(p);
     });
     const tiny = clusters(small, 9);
     const main = clusters(projected, 36);
     const pinned = fixed.map((p) => ({ ...p, ids: [p.i] }));
-    const hits = (groups.current = [...tiny, ...main, ...pinned]);
+    const hits = (groups.current = [
+      ...tiny,
+      ...main,
+      ...clusters(jobs, 48),
+      ...pinned,
+    ]);
     let used = 0;
     function draw(
       xz: XZ,
@@ -281,9 +297,11 @@ export default function Objects({
       width: number,
       progress = -1,
       dy = 0,
+      lift = 0,
     ) {
       scratch.makeTranslation(xz[0], y, xz[1]);
       mesh!.setMatrixAt(used, scratch);
+      lifts.setX(used, lift);
       icons.setXYZW(used++, glyph, width, progress, dy);
     }
     const markerCount = hits.length;
@@ -300,19 +318,26 @@ export default function Objects({
         n === 1 && item.layer === "works" && item.progress != null
           ? item.progress
           : undefined;
-      const width = below
-        ? 12
-        : current
-          ? 47
-          : draft
-            ? 33
-            : n > 1
-              ? 37
-              : item.layer === "transformers"
-                ? 36
-                : item.layer === "poles"
-                  ? 27
-                  : 38;
+      const lift = liftOf(item);
+      if (lift) draw(xz, y, workStem, lift, -1, 0, lift / 2);
+      const width =
+        lift && n === 1
+          ? current
+            ? 54
+            : 48
+          : below
+            ? 12
+            : current
+              ? 47
+              : draft
+                ? 33
+                : n > 1
+                  ? 37
+                  : item.layer === "transformers"
+                    ? 36
+                    : item.layer === "poles"
+                      ? 27
+                      : 38;
       const glyph = draft
         ? countIcon(idx + 1)
         : below
@@ -326,12 +351,18 @@ export default function Objects({
         glyph,
         width,
         progress == null ? (current ? -2 : -1) : progress / 100,
+        0,
+        lift,
       );
-      if (!below && n > 1) {
-        const badge = clusterBadge(group.ids, visible);
+      if (!below && (n > 1 || lift)) {
+        const badge = lift
+          ? n === 1
+            ? phaseIcon(item)
+            : markIcon(item)
+          : clusterBadge(group.ids, visible);
         if (badge != null) {
-          const offset = 13;
-          draw(xz, y, badge, 24, -1, offset);
+          const offset = lift ? Math.round(width * 0.35) : 13;
+          draw(xz, y, badge, 24, -1, offset, lift);
           hits.push({
             x: group.x + offset,
             y: group.y - offset,
@@ -341,7 +372,7 @@ export default function Objects({
       }
       if (progress != null) {
         const offset = width * 0.52 + 9;
-        draw(xz, y, progressIcon(progress), 43, -1, -offset);
+        draw(xz, y, progressIcon(progress), 43, -1, -offset, lift);
         hits.push({ x: group.x, y: group.y + offset, ids: group.ids });
       }
       if (
@@ -375,6 +406,7 @@ export default function Objects({
     mesh.count = used;
     mesh.instanceMatrix.needsUpdate = true;
     icons.needsUpdate = true;
+    lifts.needsUpdate = true;
   });
   const uniforms = useMemo(
     () => ({
@@ -395,6 +427,7 @@ export default function Objects({
           raycast={noHit}
         >
           <planeGeometry args={[1, 1]}>
+            <primitive object={lifts} attach="attributes-lift" />
             <primitive object={icons} attach="attributes-tile" />
           </planeGeometry>
           <shaderMaterial
@@ -404,6 +437,7 @@ export default function Objects({
             depthWrite={false}
             toneMapped={false}
             vertexShader={`
+ attribute float lift;
  attribute vec4 tile;
  varying vec2 tex;
  varying float portion;
@@ -415,7 +449,7 @@ export default function Objects({
    portion=tile.z;
    gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(0.,0.,0.,1.);
    // Percentages sit below the pin. Badges share the upper right edge.
-   gl_Position.xy+=(position.xy*tile.y+vec2(max(0.,tile.w),tile.w))*2.*gl_Position.w/viewport;
+   gl_Position.xy+=(position.xy*tile.y+vec2(max(0.,tile.w),tile.w+lift))*2.*gl_Position.w/viewport;
  }`}
             fragmentShader={`
  uniform sampler2D atlas;

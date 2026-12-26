@@ -94,7 +94,7 @@
 }
 .infra .if-park-sheet,
 .infra .if-drawing {
-  top: calc(var(--inset) + 54px);
+  top: calc(var(--inset) + 58px);
   right: var(--inset);
   width: min(405px, calc(100% - 32px));
   max-height: calc(100% - 96px);
@@ -767,6 +767,16 @@
 .if-park {
   container: infra-park / inline-size;
 }
+.infra .if-park .if-park-actions > :is(button, a):not(.if-find) {
+  flex: none;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.infra .if-park .if-park-actions .if-find span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
 .infra .if-park .if-find {
   flex-shrink: 1;
   min-width: 44px;
@@ -832,11 +842,62 @@
   }
 }
 @media (min-width: 768px) {
-  @container infra-park (max-width: 680px) {
+  @container infra-park (max-width: 810px) {
     .infra .if-park .if-park-sheet,
     .infra .if-park .if-drawing {
       top: calc(var(--inset) + 106px);
       max-height: calc(100% - 136px);
     }
+  }
+}
+
+/* Keep the archive within reach on the same 3D viewport. */
+.infra .if-map-archive-body {
+  min-width: 0;
+}
+@media (min-width: 768px) {
+  .infra.if-modal.if-wide:has(.if-map-archive-body) {
+    width: min(1150px, 96vw);
+  }
+}
+.infra .if-map-ev-find {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+@container infra-park (max-width: 1060px) {
+  .infra .if-park .if-map-archive span {
+    display: none;
+  }
+  .infra .if-park .if-park-actions .if-map-archive {
+    padding: 9px;
+  }
+}
+@container infra-park (min-width:811px) and (max-width:960px) {
+  .infra .if-park .if-park-actions :is(.if-map-works, .if-layers-btn) span {
+    display: none;
+  }
+  .infra .if-park .if-park-actions :is(.if-map-works, .if-layers-btn) {
+    padding: 9px;
+  }
+}
+@container infra-park (max-width: 810px) {
+  .infra .if-park .if-park-actions .if-map-archive {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+  }
+}
+@container infra-park (max-width: 355px) {
+  .infra .if-park .if-network-switches button {
+    padding: 0 6px;
+    gap: 3px;
+    font-size: 0.8rem;
+  }
+}
+@media (max-width: 600px) {
+  .infra .if-map-ev-find {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

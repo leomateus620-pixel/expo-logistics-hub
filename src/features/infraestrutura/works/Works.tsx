@@ -426,7 +426,7 @@ function Detail({ w }: { w: WorkDetail }) {
             <MapPinned size={17} />
             Localizar no mapa
           </Link>
-          {s.can("coord", "central", "technical") && (
+          {(w.can_check || s.can("coord", "central", "technical")) && (
             <Attach target={target} kind="work" title="Adicionar foto" />
           )}
           {s.can("coord") && w.mode === "recurring" && <Next work={w} />}
@@ -496,13 +496,13 @@ function Detail({ w }: { w: WorkDetail }) {
             </Panel>
           )}
           {s.can("cost") && <Costs target={target} />}
-          {s.can("central", "technical", "audit", "coord") && (
+          {(w.can_check || s.can("central", "technical", "audit", "coord")) && (
             <Panel title="Anexos e evidências" icon={Images}>
               <EvidenceList
                 compact
                 target={target}
                 kind="work"
-                allow={s.can("central", "technical", "coord")}
+                allow={w.can_check || s.can("central", "technical", "coord")}
               />
             </Panel>
           )}

@@ -194,6 +194,7 @@ export interface Mark {
   path?: XZ[];
   version?: number;
   work_id?: string;
+  mode?: Work["mode"];
   section_id?: string;
   request_id?: string;
   entity_id?: string;
@@ -290,6 +291,9 @@ export function anchor(m: Mark, entities: Map<string, MapEntity>): Located {
   const base = exact ? place : parent;
   return {
     ...m,
+    interior_id:
+      m.interior_id ??
+      (m.work_id && place?.metadata.pavilionModuleKey ? parent?.id : undefined),
     anchor: m.outdated ? undefined : position,
     altitude:
       (base?.geometry.elevation ?? 0) + (base?.geometry.extrusionHeight ?? 0),

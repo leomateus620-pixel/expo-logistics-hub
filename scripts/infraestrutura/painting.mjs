@@ -42,6 +42,8 @@ try {
   await p.goto(root + "/obras?edicao=2028");
   await button("Nova obra ou serviço").first().click();
   await dialog.getByRole("button", { name: /Recorrente/ }).click();
+  await input("method").selectOption("quantity");
+  await dialog.locator(".if-work-options summary").click();
   for (const [key, value] of Object.entries({
     title: work.title,
     discipline: work.discipline,

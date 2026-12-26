@@ -42,10 +42,28 @@ const countStart = keys.length + status.length;
 const percentStart = countStart + 99;
 export const countIcon = (n: number) => countStart + Math.min(n, 99) - 1;
 export const endIcon = percentStart + 101;
+// The central pictogram identifies the job even after acceptance. A second,
+// smaller badge communicates its state without relying on hue.
+const modalities = ["temporary", "permanent", "recurring"] as const;
+const paths = {
+  temporary:
+    "M2 7h20v7H2z M3 13l4-6m2 7 5-7m2 7 5-7M5 15v5m14-5v5M3 20h4m10 0h4",
+  permanent:
+    "M3 21V6l12-3v18M15 9l6 2v10H2M7 9h1m3-1h.6M7 13h1m3-1h.6M8 21v-4h3v4",
+  recurring:
+    "M3 10a9 9 0 0 1 16-4l2 3m0-6v6h-6M21 14a9 9 0 0 1-16 4l-2-3m0 6v-6h6M9 12l2 2 4-4",
+};
+export function phaseIcon(m: Located) {
+  return keys.length + status.indexOf(stage(m));
+}
 export function markIcon(m: Located) {
-  return m.layer === "works"
-    ? keys.length + status.indexOf(stage(m))
-    : keys.indexOf(m.layer);
+  if (m.layer !== "works") return keys.indexOf(m.layer);
+  if (!m.mode) return phaseIcon(m);
+  return (
+    workStart +
+    modalities.indexOf(m.mode) * status.length +
+    status.indexOf(stage(m))
+  );
 }
 // Keep the group's count readable while making the technical equipment
 // discoverable, even where multiple objects project onto the same location.
@@ -67,6 +85,8 @@ export function clusterBadge(
   if (category) return keys.indexOf(category);
 }
 export const pinDot = endIcon + 2;
+const workStart = pinDot + 1;
+export const workStem = workStart + modalities.length * status.length;
 export function markerAtlas() {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 1024;
@@ -84,12 +104,44 @@ export function markerAtlas() {
     g.font = "bold " + size + "px Arial,sans-serif";
     g.fillText(s, 0, 1);
   }
-  for (let i = 0; i <= pinDot; i++) {
+  for (let i = 0; i <= workStem; i++) {
     const layer = keys[i],
       state = status[i - keys.length];
     g.save();
     g.translate((i % 16) * 64 + 32, Math.floor(i / 16) * 64 + 32);
-    if (i === pinDot) {
+    if (i === workStem) {
+      // The tip stays on the roof; the disc and percentage float above it.
+      g.lineJoin = "round";
+      g.lineCap = "round";
+      g.strokeStyle = "#122640";
+      g.lineWidth = 6;
+      const line = new Path2D("M0 -30V25 M-5 20L0 25L5 20");
+      g.stroke(line);
+      g.strokeStyle = "#fff";
+      g.lineWidth = 2.5;
+      g.stroke(line);
+    } else if (i >= workStart) {
+      const variant = i - workStart,
+        phase = status[variant % status.length];
+      const mode = modalities[Math.floor(variant / status.length)];
+      const enamel = g.createLinearGradient(-8, -27, 10, 28);
+      enamel.addColorStop(0, stages[phase].color);
+      enamel.addColorStop(1, "#071e3d");
+      circle(32, "rgba(3,18,38,.38)");
+      circle(30, "#fff");
+      circle(27, stages[phase].color);
+      g.fillStyle = enamel;
+      g.beginPath();
+      g.arc(0, 0, 23, 0, Math.PI * 2);
+      g.fill();
+      g.scale(1.36, 1.36);
+      g.translate(-12, -12);
+      g.lineCap = "round";
+      g.lineJoin = "round";
+      g.lineWidth = 2.1;
+      g.strokeStyle = "#fff";
+      g.stroke(new Path2D(paths[mode]));
+    } else if (i === pinDot) {
       circle(28, "#622500");
       circle(23, "#fff");
       circle(18, "#F9800A");

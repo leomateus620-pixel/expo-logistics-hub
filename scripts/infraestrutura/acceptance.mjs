@@ -27,6 +27,7 @@ const plans = {
     "energy",
     "interference",
     "works",
+    "work-checklist",
     "stock-setup",
     "stock-flow",
     "stock-orders",
@@ -79,6 +80,8 @@ const plans = {
     "map-atlas-recovery",
     "map-works",
     "map-works-mobile",
+    "map-checklist",
+    "map-checklist-mobile",
     "map-isolation",
     "parity",
     "compare-map",
@@ -133,6 +136,8 @@ const needsPlan =
       "networks",
       "map-works",
       "map-works-mobile",
+      "map-checklist",
+      "map-checklist-mobile",
       "interference",
       "energy-browser",
       "experience-hydro",
@@ -192,12 +197,12 @@ for (const { tag } of journal.entries.filter(({ tag }) =>
     .update(await readFile(join(root, "drizzle/migrations", tag + ".sql")))
     .digest("hex");
 }
-assert(Object.hasOwn(migrationHashes, "0074_infra_admin_rights"));
+assert(Object.hasOwn(migrationHashes, "0076_infra_work_checklist"));
 const results = [];
 const list = selected.length ? selected : plans[plan];
 const start = new Date().toISOString();
 for (const entry of list) {
-  const name = entry === "map-works-mobile" ? "map-works" : entry;
+  const name = entry.replace(/^(map-(?:works|checklist))-mobile$/, "$1");
   const dest = join(target, entry === "compare-map" ? "parity" : entry);
   await mkdir(dest, { recursive: true, mode: 0o700 });
   const args = ["energy", "networks", "map-plan"].includes(entry)
@@ -218,7 +223,7 @@ for (const entry of list) {
     INFRA_HYDRO_AXE: "1",
     INFRA_ROOM_PEAK: "1",
     INFRA_FINDER: "1",
-    MOBILE: entry === "map-works-mobile" ? "1" : "0",
+    MOBILE: name !== entry ? "1" : "0",
   };
   for (const key of [
     "INFRA_MENUS",
