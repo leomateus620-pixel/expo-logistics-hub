@@ -1,5 +1,6 @@
 export type LunarLaunchPhase =
   | 'idle'
+  | 'countdown'
   | 'ignition'
   | 'liftoff'
   | 'camera-transition'
@@ -8,14 +9,26 @@ export type LunarLaunchPhase =
   | 'cleanup';
 
 export const LUNAR_LAUNCH_TIMELINE = Object.freeze({
-  ignitionStart: 0,
-  liftoffStart: 1.18,
-  cameraTransitionStart: 2.88,
-  cinematicAscentStart: 4.18,
-  completionStart: 6.42,
-  cleanupStart: 7.24,
-  end: 7.5,
+  // Voice marks 5 ... 1 at one-second intervals. The engine spins up under 1.
+  ignitionStart: 3.82,
+  liftoffStart: 5,
+  cameraTransitionStart: 6.7,
+  cinematicAscentStart: 8,
+  completionStart: 10.24,
+  cleanupStart: 11.06,
+  end: 11.32,
 });
+
+// Camera and model run in separate R3F callbacks. Reading the same frame
+// timestamp prevents their separation from drifting during the fast climb.
+export function lunarLaunchFrameTime() {
+  const frame = typeof document === 'undefined' ? null : document.timeline?.currentTime;
+  return typeof frame === 'number' ? frame : performance.now();
+}
+
+export function lunarCountdownAt(elapsed: number) {
+  return Math.ceil(Math.max(0, LUNAR_LAUNCH_TIMELINE.liftoffStart - Math.max(0, elapsed)));
+}
 
 export const LUNAR_LAUNCH_GESTURE = Object.freeze({
   desktopDoubleClickMaxMs: 420,
@@ -99,6 +112,7 @@ export function rangeProgress(value: number, start: number, end: number) {
 
 export function lunarLaunchPhaseAt(elapsedSeconds: number): LunarLaunchPhase {
   const elapsed = Math.max(0, Number.isFinite(elapsedSeconds) ? elapsedSeconds : 0);
+  if (elapsed < LUNAR_LAUNCH_TIMELINE.ignitionStart) return 'countdown';
   if (elapsed < LUNAR_LAUNCH_TIMELINE.liftoffStart) return 'ignition';
   if (elapsed < LUNAR_LAUNCH_TIMELINE.cameraTransitionStart) return 'liftoff';
   if (elapsed < LUNAR_LAUNCH_TIMELINE.cinematicAscentStart) return 'camera-transition';
@@ -133,21 +147,25 @@ export function lunarLaunchAltitudeAt(
     const progress = rangeProgress(elapsed, LUNAR_LAUNCH_TIMELINE.liftoffStart, firstStageEnd);
     return firstAltitude * Math.pow(progress, 2.25);
   }
+  const finalSpeed = (maximumAltitude - secondAltitude) / (finalAscentEnd - secondStageEnd);
   if (elapsed < secondStageEnd) {
-    const progress = smootherstep(rangeProgress(elapsed, firstStageEnd, secondStageEnd));
-    return firstAltitude + (secondAltitude - firstAltitude) * progress;
+    // Cubic Hermite keeps velocity continuous at both camera transitions.
+    const firstSpeed = 2.25 * firstAltitude / (firstStageEnd - LUNAR_LAUNCH_TIMELINE.liftoffStart);
+    const dt = secondStageEnd - firstStageEnd;
+    const t = rangeProgress(elapsed, firstStageEnd, secondStageEnd);
+    return firstAltitude + (secondAltitude - firstAltitude) * t * t * (3 - 2 * t)
+      + dt * t * (1 - t) * (firstSpeed * (1 - t) - finalSpeed * t);
   }
 
-  const progress = rangeProgress(elapsed, secondStageEnd, finalAscentEnd);
-  const accelerated = Math.pow(progress, 1.42);
-  return secondAltitude + (maximumAltitude - secondAltitude) * accelerated;
+  return secondAltitude + finalSpeed * Math.min(finalAscentEnd - secondStageEnd, elapsed - secondStageEnd);
 }
 
 export function lunarLaunchThrustAt(elapsedSeconds: number) {
   const elapsed = Math.max(0, Number.isFinite(elapsedSeconds) ? elapsedSeconds : 0);
-  const ignition = smootherstep(rangeProgress(elapsed, 0.18, 1.02));
+  const sinceIgnition = elapsed - LUNAR_LAUNCH_TIMELINE.ignitionStart;
+  const ignition = smootherstep(rangeProgress(sinceIgnition, 0.18, 1.02));
   const sustained = 0.9 + Math.sin(elapsed * 13.7) * 0.035 + Math.sin(elapsed * 22.3 + 0.7) * 0.018;
-  const shutdown = 1 - smootherstep(rangeProgress(elapsed, 6.46, 7.1));
+  const shutdown = 1 - smootherstep(rangeProgress(sinceIgnition, 6.46, 7.1));
   return clamp01(ignition * sustained * shutdown);
 }
 
@@ -159,9 +177,10 @@ export function sampleLunarLaunchMotion(
 ): LunarLaunchMotionSample {
   const elapsed = Math.max(0, Number.isFinite(elapsedSeconds) ? elapsedSeconds : 0);
   const thrust = lunarLaunchThrustAt(elapsed);
-  const ignitionPulse = smootherstep(rangeProgress(elapsed, 0.12, 0.88));
-  const groundFalloff = 1 - smootherstep(rangeProgress(elapsed, 1.18, 2.36));
-  const vibrationFalloff = 1 - smootherstep(rangeProgress(elapsed, 1.06, 3.2));
+  const sinceIgnition = elapsed - LUNAR_LAUNCH_TIMELINE.ignitionStart;
+  const ignitionPulse = smootherstep(rangeProgress(sinceIgnition, 0.12, 0.88));
+  const groundFalloff = 1 - smootherstep(rangeProgress(sinceIgnition, 1.18, 2.36));
+  const vibrationFalloff = 1 - smootherstep(rangeProgress(sinceIgnition, 1.06, 3.2));
 
   const result: LunarLaunchMotionSample = target ?? {
     phase: 'idle',
@@ -228,6 +247,7 @@ export function isDeliberateLunarSecondTap(
 
 export function lunarLaunchPhaseLabel(phase: LunarLaunchPhase) {
   switch (phase) {
+    case 'countdown': return 'Contagem regressiva';
     case 'ignition': return 'Ignição';
     case 'liftoff': return 'Decolagem';
     case 'camera-transition': return 'Transição orbital';

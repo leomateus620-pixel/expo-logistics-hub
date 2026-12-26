@@ -100,6 +100,9 @@ import type { CommercialMapSegmentDefinition } from '../../data/commercialMapSeg
 import type { CommercialPavilionModuleVisualState } from '../../utils/pavilionModuleCommercial';
 import { createInternalFoliageMaterial, createInternalLeafAtlas, createInternalLeafLobe } from '../../utils/internalTreeVisuals';
 import { createPilotBarkMaterial } from './vegetationPilotMaterial';
+import { administrativeShell } from './administrativeShell';
+import { AdministrativePalms } from './AdministrativePalms';
+import { BuildingShell } from './BuildingShell';
 import { AdministrativeCenterEntrance } from './AdministrativeCenterEntrance';
 import { createAdministrativeCenterEntranceLayout } from '../../utils/administrativeCenterEntrance';
 import { COMMERCIAL_MAP_GROUND_ELEVATION } from '../../constants';
@@ -222,15 +225,15 @@ type LandmarkPalette = Record<keyof LandmarkMaterialSet, string>;
 
 const LANDMARK_PALETTES: Record<StrategicLandmarkKind, LandmarkPalette> = {
   'administrative-center': {
-    wall: '#748a78',
+    wall: '#adbfad',
     accent: '#a55f45',
-    roof: '#4f5a56',
+    roof: '#c3b8aa',
     trim: '#e8ebe3',
     dark: '#293b39',
-    glass: '#4b6669',
+    glass: '#708486',
     green: '#4d7048',
     white: '#f0f1ea',
-    platform: '#797a70',
+    platform: '#aca597',
     metal: '#858985',
   },
   'fenasoja-headquarters': {
@@ -361,12 +364,12 @@ const LANDMARK_PALETTES: Record<StrategicLandmarkKind, LandmarkPalette> = {
     metal: '#5f696b',
   },
   'cooperativism-space': {
-    wall: '#a85f42',
+    wall: '#bb7857',
     accent: '#88624d',
     roof: '#aaa8a0',
     trim: '#d6d0c2',
     dark: '#303434',
-    glass: '#34585a',
+    glass: '#63858a',
     green: '#287247',
     white: '#ece9df',
     platform: '#8d877d',
@@ -1436,9 +1439,7 @@ function useArchitecturalDetail(
     invalidate();
   }, [invalidate, selected]);
 
-  useFrame(({ camera }) => {
-    if (selected) return;
-    const threshold = kind === 'sicredi-arena'
+  const threshold = kind === 'sicredi-arena'
       ? Math.max(30, bounds.width * 3.1)
       : kind === 'livestock-pavilion'
         ? Math.max(28, bounds.width * LIVESTOCK_PAVILION_RENDER_BUDGET.detailDistanceMultiplier)
@@ -1481,8 +1482,11 @@ function useArchitecturalDetail(
         : kind === 'lactalis-cultural-stage'
           ? Math.max(18, Math.max(bounds.width, bounds.depth) * 6.2)
         : Math.max(18, bounds.width * 6.2);
-    const distance = camera.position.distanceTo(center);
-    const nextNear = distance <= threshold * (nearRef.current ? 1.12 : 1);
+  const enterDistanceSq = threshold * threshold;
+  const exitDistanceSq = enterDistanceSq * 1.12 * 1.12;
+  useFrame(({ camera }) => {
+    if (selected) return;
+    const nextNear = camera.position.distanceToSquared(center) <= (nearRef.current ? exitDistanceSq : enterDistanceSq);
     if (nearRef.current === nextNear) return;
     nearRef.current = nextNear;
     setNear(nextNear);
@@ -1503,139 +1507,20 @@ function AdministrativeCenter({
   showDetail,
   showFocusDetail,
 }: LandmarkModelProps) {
-  const width = bounds.width * 0.96;
-  const depth = bounds.depth * 0.9;
-  const bodyWidth = width * 0.94;
-  const bodyDepth = depth * 0.66;
-  const bodyZ = -depth * 0.1;
-  const baseY = 0.09;
-  const wallHeight = height * 0.76;
-  const roofRise = height * 0.115;
-  const frontZ = bodyZ + bodyDepth / 2;
-  const rearZ = bodyZ - bodyDepth / 2;
-  const roofHalfDepth = Math.hypot(bodyDepth / 2 + depth * 0.055, roofRise);
-  const roofPitch = Math.atan2(roofRise, bodyDepth / 2 + depth * 0.055);
-  const lowerWindowY = baseY + wallHeight * 0.29;
-  const upperWindowY = baseY + wallHeight * 0.7;
-  const windowHeight = wallHeight * 0.23;
-  const upperWindowWidth = bodyWidth * 0.067;
-  const lowerWindowWidth = bodyWidth * 0.074;
-  const entranceX = -bodyWidth * 0.425;
-
-  const upperWindows = useMemo<InstanceTransform[]>(() => Array.from({ length: 12 }, (_, index) => ({
-    position: [(-0.445 + index / 11 * 0.89) * bodyWidth, upperWindowY, frontZ + 0.036] as Vector3Tuple,
-    scale: [upperWindowWidth, windowHeight, 0.026] as Vector3Tuple,
-  })), [bodyWidth, frontZ, upperWindowWidth, upperWindowY, windowHeight]);
-  const lowerWindows = useMemo<InstanceTransform[]>(() => Array.from({ length: 10 }, (_, index) => ({
-    position: [(-0.29 + index / 9 * 0.72) * bodyWidth, lowerWindowY, frontZ + 0.037] as Vector3Tuple,
-    scale: [lowerWindowWidth, windowHeight * 0.92, 0.026] as Vector3Tuple,
-  })), [bodyWidth, frontZ, lowerWindowWidth, lowerWindowY, windowHeight]);
-  const windowFrames = useMemo<InstanceTransform[]>(() => [...upperWindows, ...lowerWindows].flatMap((window) => {
-    const [x, y, z] = window.position;
-    const [windowWidth, frameHeight] = window.scale;
-    return [
-      { position: [x - windowWidth * 0.52, y, z + 0.014] as Vector3Tuple, scale: [0.018, frameHeight * 1.08, 0.018] as Vector3Tuple },
-      { position: [x + windowWidth * 0.52, y, z + 0.014] as Vector3Tuple, scale: [0.018, frameHeight * 1.08, 0.018] as Vector3Tuple },
-      { position: [x, y, z + 0.015] as Vector3Tuple, scale: [windowWidth * 1.06, 0.018, 0.018] as Vector3Tuple },
-    ];
-  }), [lowerWindows, upperWindows]);
-  const facadeBands = useMemo<InstanceTransform[]>(() => [
-    { position: [0, baseY + wallHeight * 0.49, frontZ + 0.032], scale: [bodyWidth * 1.015, wallHeight * 0.075, 0.05] },
-    { position: [0, baseY + wallHeight * 0.93, frontZ + 0.033], scale: [bodyWidth * 1.015, wallHeight * 0.055, 0.052] },
-    { position: [0, baseY + wallHeight * 0.49, rearZ - 0.032], scale: [bodyWidth * 1.015, wallHeight * 0.075, 0.05] },
-    { position: [0, baseY + wallHeight * 0.93, rearZ - 0.033], scale: [bodyWidth * 1.015, wallHeight * 0.055, 0.052] },
-  ], [baseY, bodyWidth, frontZ, rearZ, wallHeight]);
-  const airConditioners = useMemo<InstanceTransform[]>(() => [
-    [-0.34, 0.83], [-0.1, 0.86], [0.16, 0.82], [0.37, 0.86], [-0.2, 0.39], [0.25, 0.4],
-  ].map(([x, y]) => ({
-    position: [x * bodyWidth, baseY + y * wallHeight, frontZ + 0.078] as Vector3Tuple,
-    scale: [bodyWidth * 0.055, wallHeight * 0.09, depth * 0.075] as Vector3Tuple,
-  })), [baseY, bodyWidth, depth, frontZ, wallHeight]);
-  const acVents = useMemo<InstanceTransform[]>(() => airConditioners.map((unit) => ({
-    position: [unit.position[0], unit.position[1], unit.position[2] + depth * 0.039] as Vector3Tuple,
-    scale: [unit.scale[0] * 0.72, unit.scale[1] * 0.08, 0.01] as Vector3Tuple,
-  })), [airConditioners, depth]);
-  const acFans = useMemo<InstanceTransform[]>(() => airConditioners.map((unit) => ({
-    position: [unit.position[0], unit.position[1], unit.position[2] + depth * 0.041] as Vector3Tuple,
-    scale: [unit.scale[1] * 0.29, 0.012, unit.scale[1] * 0.29] as Vector3Tuple,
-    rotation: [Math.PI / 2, 0, 0] as Vector3Tuple,
-  })), [airConditioners, depth]);
-  const accessSteps = useMemo<InstanceTransform[]>(() => [0, 1, 2].map((index) => ({
-    position: [entranceX, 0.035 + index * 0.035, frontZ + depth * (0.165 - index * 0.03)] as Vector3Tuple,
-    scale: [bodyWidth * (0.13 + index * 0.012), 0.04, depth * 0.09] as Vector3Tuple,
-  })), [bodyWidth, depth, entranceX, frontZ]);
-  const endGableGeometry = useMemo(
-    () => createGableFacadeGeometry(bodyDepth, roofRise),
-    [bodyDepth, roofRise],
-  );
-  const entranceLayout = useMemo(() => createAdministrativeCenterEntranceLayout(bounds, height), [bounds, height]);
-
-  useEffect(() => () => endGableGeometry.dispose(), [endGableGeometry]);
-
+  const entrance = useMemo(() => createAdministrativeCenterEntranceLayout(bounds, height), [bounds, height]);
+  const parts = useMemo(() => administrativeShell(entrance, height), [entrance, height]);
+  const { body } = entrance;
   return (
-    <group dispose={null}>
-      <AdministrativeCenterEntrance layout={entranceLayout} materials={materials} showDetail={showDetail} />
-      <mesh geometry={UNIT_BOX} material={materials.platform}
-        position={[0, (COMMERCIAL_MAP_GROUND_ELEVATION + 0.0775) / 2, frontZ + depth * 0.19]}
-        scale={[width * 0.9, 0.0775 - COMMERCIAL_MAP_GROUND_ELEVATION, depth * 0.18]} receiveShadow raycast={NO_RAYCAST} dispose={null} />
-      <mesh geometry={UNIT_BOX} material={materials.accent}
-        position={[0, (COMMERCIAL_MAP_GROUND_ELEVATION + baseY + wallHeight * 0.11) / 2, bodyZ]}
-        scale={[bodyWidth, baseY + wallHeight * 0.11 - COMMERCIAL_MAP_GROUND_ELEVATION, bodyDepth]} castShadow receiveShadow raycast={NO_RAYCAST} dispose={null} />
-      <mesh geometry={UNIT_BOX} material={materials.wall} position={[0, baseY + wallHeight / 2, bodyZ]} scale={[bodyWidth, wallHeight, bodyDepth]} castShadow receiveShadow raycast={NO_RAYCAST} dispose={null} />
-      <ScaledInstances material={materials.roof} castShadow receiveShadow items={[
-        { position: [0, baseY + wallHeight + roofRise * 0.5, bodyZ + bodyDepth * 0.25], scale: [bodyWidth + width * 0.04, 0.065, roofHalfDepth], rotation: [roofPitch, 0, 0] },
-        { position: [0, baseY + wallHeight + roofRise * 0.5, bodyZ - bodyDepth * 0.25], scale: [bodyWidth + width * 0.04, 0.065, roofHalfDepth], rotation: [-roofPitch, 0, 0] },
-      ]} />
-      <ScaledInstances geometry={endGableGeometry} material={materials.wall} items={[
-        { position: [-bodyWidth / 2 - 0.002, baseY + wallHeight, bodyZ], scale: [1, 1, 1], rotation: [0, -Math.PI / 2, 0] },
-        { position: [bodyWidth / 2 + 0.002, baseY + wallHeight, bodyZ], scale: [1, 1, 1], rotation: [0, Math.PI / 2, 0] },
-      ]} />
-      <ScaledInstances material={materials.white} items={facadeBands} />
-      <ScaledInstances material={materials.glass} items={[...upperWindows, ...lowerWindows]} />
-      <ScaledInstances material={materials.trim} items={windowFrames} />
-      <mesh geometry={UNIT_BOX} material={materials.glass} position={[entranceX, baseY + wallHeight * 0.235, frontZ + 0.042]} scale={[bodyWidth * 0.115, wallHeight * 0.36, 0.028]} raycast={NO_RAYCAST} dispose={null} />
-      <ScaledInstances material={materials.trim} items={[
-        { position: [entranceX, baseY + wallHeight * 0.43, frontZ + 0.075], scale: [bodyWidth * 0.16, 0.045, depth * 0.19] },
-        { position: [-bodyWidth * 0.495, baseY + wallHeight * 0.51, bodyZ - bodyDepth * 0.455], scale: [0.045, wallHeight * 0.91, 0.045] },
-        { position: [-bodyWidth * 0.495, baseY + wallHeight * 0.51, bodyZ + bodyDepth * 0.455], scale: [0.045, wallHeight * 0.91, 0.045] },
-        { position: [-bodyWidth * 0.497, baseY + wallHeight * 0.94, bodyZ], scale: [0.045, 0.045, bodyDepth * 0.92] },
-      ]} />
-      <ScaledInstances material={materials.platform} items={accessSteps} receiveShadow />
-      <ReferenceMuralPanel
-        variant="administrative"
-        position={[bodyWidth / 2 + 0.027, baseY + wallHeight * 0.64, bodyZ - bodyDepth * 0.03]}
-        rotation={[0, Math.PI / 2, 0]}
-        size={[bodyDepth * 0.86, wallHeight * 0.60]}
-      />
-
-      {showDetail && (
-        <>
-          <ScaledInstances material={materials.metal} items={airConditioners} />
-          <ScaledInstances material={materials.dark} items={acVents} />
-          <ScaledInstances geometry={UNIT_CYLINDER} material={materials.dark} items={acFans} />
-          <ScaledInstances geometry={UNIT_SHRUB} material={materials.green} items={[-0.33, -0.18, 0.16, 0.32].map((x, index) => ({
-            position: [x * width, 0.18 + (index % 2) * 0.03, frontZ + depth * 0.25] as Vector3Tuple,
-            scale: [depth * 0.16, depth * (0.18 + (index % 2) * 0.04), depth * 0.14] as Vector3Tuple,
-          }))} />
-        </>
-      )}
-
-      {showFocusDetail && (
-        <>
-          <SignagePanel
-            title="CENTRO ADMINISTRATIVO"
-            subtitle="AUDITÓRIO FENASOJA"
-            position={[bodyWidth * 0.06, baseY + wallHeight * 0.46, frontZ + 0.072]}
-            size={[bodyWidth * 0.44, wallHeight * 0.14]}
-            background="#e9ece4"
-            foreground="#314640"
-          />
-          <ScaledInstances material={materials.metal} items={[-0.5, 0, 0.5].map((offset) => ({
-            position: [entranceX + offset * bodyWidth * 0.115, baseY + wallHeight * 0.235, frontZ + 0.061] as Vector3Tuple,
-            scale: [0.018, wallHeight * 0.36, 0.018] as Vector3Tuple,
-          }))} />
-        </>
-      )}
+    <group name="centro-administrativo:B11" dispose={null}>
+      <BuildingShell parts={parts} materials={materials} detail={showDetail} ribsAcrossX wallFinish="paint" />
+      <AdministrativeCenterEntrance layout={entrance} materials={materials} showDetail={showDetail} />
+      <AdministrativePalms palms={entrance.palms} detail={showDetail} />
+      <ReferenceMuralPanel variant="administrative"
+        position={[body.endX + .006, .09 + height * .51, body.centerZ - body.depth * .03]}
+        rotation={[0, Math.PI / 2, 0]} size={[body.depth * .86, height * .425]} />
+      {showFocusDetail && <SignagePanel title="CENTRO ADMINISTRATIVO" subtitle="AUDITÓRIO FENASOJA"
+        position={[0, .09 + height * .355, body.centerZ + body.depth / 2 + .056]}
+        size={[body.width * .43, height * .083]} background="#e9ece4" foreground="#314640" />}
     </group>
   );
 }
@@ -2416,23 +2301,42 @@ function createApolloXivAtlas() {
     context.fillStyle = bodyShade;
     context.fillRect(0, 0, bodyWidth, canvas.height);
 
-    context.strokeStyle = '#9da29f';
-    context.lineWidth = 4;
-    [168, 354, 520, 708, 866].forEach((y) => {
-      context.beginPath();
-      context.moveTo(0, y);
-      context.lineTo(bodyWidth, y);
-      context.stroke();
-    });
-    context.strokeStyle = '#d6d7d1';
-    context.lineWidth = 2;
-    [92, 260, 444, 620, 792, 944].forEach((y) => {
-      context.beginPath();
-      context.moveTo(0, y);
-      context.lineTo(bodyWidth, y);
-      context.stroke();
-    });
-
+    // Ribs and panel hardware share the existing lettering atlas. Narrow
+    // highlights on the raised side of each seam remain readable in mipmaps.
+    for (let x = 0; x < bodyWidth; x += 48) {
+      context.fillStyle = 'rgba(58,72,78,.16)';
+      context.fillRect(x, 128, 1, 824);
+      context.fillStyle = '#ffffff87';
+      context.fillRect(x + 1, 128, 1, 824);
+    }
+    for (const y of [112, 172, 245, 392, 523, 657, 748, 868, 953]) {
+      const collar = context.createLinearGradient(0, y - 5, 0, y + 5);
+      collar.addColorStop(0, '#bac2bf');
+      collar.addColorStop(0.4, '#f9faf5');
+      collar.addColorStop(0.66, '#899794');
+      collar.addColorStop(1, '#566165');
+      context.fillStyle = collar;
+      context.fillRect(0, y - 5, bodyWidth, 10);
+      context.fillStyle = '#46585b';
+      for (let x = 4; x < bodyWidth; x += 8) context.fillRect(x, y - 1, 1.6, 1.6);
+    }
+    for (const [y, depth] of [[175, 54], [751, 42], [902, 50], [958, 66]]) {
+      if (y > 950) {
+        const alloy = context.createLinearGradient(0, y, 0, 1024);
+        alloy.addColorStop(0, '#49535a');
+        alloy.addColorStop(0.4, '#1e2930');
+        alloy.addColorStop(0.92, '#5c514b');
+        alloy.addColorStop(1, '#a99580');
+        context.fillStyle = alloy;
+        context.fillRect(0, y, bodyWidth, depth);
+      }
+      for (let x = 0; x < bodyWidth; x += 6) {
+        context.fillStyle = 'rgba(21,34,41,.33)';
+        context.fillRect(x, y, 2, depth);
+        context.fillStyle = 'rgba(255,255,255,.62)';
+        context.fillRect(x + 2, y, 1, depth);
+      }
+    }
     context.textAlign = 'center';
     context.textBaseline = 'middle';
     context.fillStyle = '#1c4d91';
@@ -2451,10 +2355,10 @@ function createApolloXivAtlas() {
 
     context.fillStyle = '#202a2e';
     context.font = '700 34px Arial, sans-serif';
-    context.fillText('APOLLO XIV', 192, 430);
+    context.fillText('APOLLO XIV', 192, 430, 148);
     context.fillStyle = '#14734b';
     context.font = '700 25px Arial, sans-serif';
-    context.fillText('SANTA ROSA', 192, 488);
+    context.fillText('SANTA ROSA', 192, 488, 145);
 
     [160, 224].forEach((x) => {
       context.fillStyle = '#263337';
@@ -2505,20 +2409,21 @@ function createApolloXivAtlas() {
 }
 
 function createApolloBodyGeometry(height: number, radius: number, radialSegments: number) {
+  // Normalized height/radius. Keep the nozzle, the two-stage silhouette and
+  // the tip at distance. The close mesh adds the lips of the metal collars.
   const profile = [
-    new THREE.Vector2(radius * 0.82, 0),
-    new THREE.Vector2(radius, height * 0.035),
-    new THREE.Vector2(radius, height * 0.56),
-    new THREE.Vector2(radius * 0.9, height * 0.6),
-    new THREE.Vector2(radius * 0.9, height * 0.75),
-    new THREE.Vector2(radius * 0.68, height * 0.8),
-    new THREE.Vector2(radius * 0.55, height * 0.86),
-    new THREE.Vector2(radius * 0.22, height * 0.96),
-    new THREE.Vector2(0, height),
-  ];
-  const geometry = new THREE.LatheGeometry(profile, radialSegments);
+    [0, 0.56], [0.043, 0.36], [0.057, 0.86], [0.07, 1],
+    ...(radialSegments > 8 ? [[0.145, 1], [0.151, 1.03], [0.157, 1]] : []),
+    [0.55, 1], [0.604, 0.88], [0.756, 0.88],
+    ...(radialSegments > 8 ? [[0.76, 0.92], [0.767, 0.88], [0.827, 0.88]] : []),
+    [0.84, 0.7], [0.9, 0.52], [0.976, 0.14], [1, 0],
+  ].map(([y, r]) => new THREE.Vector2(r * radius, y * height));
+  const geometry = new THREE.LatheGeometry(profile, radialSegments, -1.05);
   const uv = geometry.getAttribute('uv');
-  for (let index = 0; index < uv.count; index += 1) uv.setX(index, uv.getX(index) * APOLLO_ATLAS_BODY_U_MAX);
+  const positions = geometry.getAttribute('position');
+  for (let index = 0; index < uv.count; index += 1) {
+    uv.setXY(index, uv.getX(index) * APOLLO_ATLAS_BODY_U_MAX, positions.getY(index) / height);
+  }
   uv.needsUpdate = true;
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
@@ -2530,16 +2435,17 @@ function createApolloFinGeometry() {
   const attachmentX = APOLLO_XIV_LAYOUT.bodyRadius * 0.78;
   shape.moveTo(attachmentX, 0);
   shape.lineTo(APOLLO_XIV_LAYOUT.finRadius, 0);
+  shape.lineTo(APOLLO_XIV_LAYOUT.finRadius - 0.02, 0.17);
   shape.lineTo(attachmentX + 0.055, APOLLO_XIV_LAYOUT.finHeight);
   shape.lineTo(attachmentX, APOLLO_XIV_LAYOUT.finHeight * 0.76);
   shape.closePath();
   const geometry = new THREE.ExtrudeGeometry(shape, {
-    depth: 0.085,
+    depth: 0.05,
     bevelEnabled: false,
     steps: 1,
     curveSegments: 1,
   });
-  geometry.translate(0, 0, -0.0425);
+  geometry.translate(0, 0, -0.025);
   geometry.computeVertexNormals();
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
@@ -2581,7 +2487,7 @@ function ApolloXIVReplica({
   }, [renderer]);
   const replicaHeight = apolloXivReplicaHeight(height);
   const bodyGeometry = useMemo(
-    () => createApolloBodyGeometry(replicaHeight, APOLLO_XIV_LAYOUT.bodyRadius, showDetail ? 12 : 8),
+    () => createApolloBodyGeometry(replicaHeight, APOLLO_XIV_LAYOUT.bodyRadius, showDetail ? 18 : 8),
     [replicaHeight, showDetail],
   );
   const finGeometry = useMemo(() => createApolloFinGeometry(), []);
@@ -2591,8 +2497,8 @@ function ApolloXIVReplica({
       // The curb owns this shared tint. The wet-surface registry must apply rain to it once.
       name: 'ApolloXIVSignArtwork',
       map: atlas,
-      roughness: 0.76,
-      metalness: 0.035,
+      roughness: 0.48,
+      metalness: 0.16,
     });
     // G owns this material set, so sharing its Color keeps filters and selection tint coherent.
     result.color = materials.white.color;

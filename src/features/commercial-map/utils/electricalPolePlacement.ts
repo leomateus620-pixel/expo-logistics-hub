@@ -2,7 +2,7 @@ import sourceLots from '../data/electricalSourceLots.json';
 import type { CommercialElectricalNode } from '../data/electricalInfrastructure';
 import { complexWorldPolygon, FENASOJA_COMPLEX_REVISION } from '../data/fenasojaComplexReconstruction';
 import type { Coordinate, MapEntity } from '../types';
-import { PARK_ACCESS_SPATIAL_PLAN } from '../data/parkAccessSpatialPlan';
+import { GATE_3_ROOF_PROJECTION, PARK_ACCESS_SPATIAL_PLAN } from '../data/parkAccessSpatialPlan';
 import { buildRearRoadCorridorFootprints, type RearRoadCorridorFootprint } from './rearRoadNetwork';
 import { closestPointOnSegment, distanceToPolygon, pointInPolygon } from './spatialSurface';
 
@@ -52,6 +52,9 @@ export function buildElectricalPoleConstraints(
     if (e.classification === 'ROAD') add(e.publicIdentifier, e.geometry.coordinates[0], true);
     else if (SOLID_CLASSES.has(e.classification) && e.geometry.extrusionHeight >= 0.3) add(e.publicIdentifier, e.geometry.coordinates[0], false);
   });
+  if (fullAccess || entities.some(e => e.publicIdentifier === 'A3')) {
+    add('A3:roof', GATE_3_ROOF_PROJECTION, false);
+  }
   if (fullAccess) {
     PARK_ACCESS_SPATIAL_PLAN.roadSurfaces.forEach(s => add(s.id, s.polygon, true));
     PARK_ACCESS_SPATIAL_PLAN.roundabouts.forEach(s => add(s.id, Array.from({ length: 28 }, (_, i) => [

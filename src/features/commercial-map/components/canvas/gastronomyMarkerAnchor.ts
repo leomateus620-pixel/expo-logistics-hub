@@ -1,12 +1,14 @@
 import type { MapEntity } from '../../types';
 import { GATE_FOUR_DISTRICT_LAYOUT, resolveCrioulosArchitectureEnvelope } from '../../data/gateFourDistrict';
 import { choppTruckRoofAnchor } from '../../utils/choppTruck';
-import { commercialPavilionModelBounds } from '../../utils/commercialPavilions';
+import { createAdministrativeCenterEntranceLayout } from '../../utils/administrativeCenterEntrance';
+import { pavilionArchitectureHeight } from '../../utils/pavilionArchitectureLayout';
+import { commercialPavilionModelBounds, createCommercialPavilionLayout, resolveCommercialPavilionDefinition } from '../../utils/commercialPavilions';
 import { eventCenterModelBounds } from '../../utils/eventCenter';
 import { eventCenterArchitectureDimensions } from '../../utils/eventCenterArchitecture';
 import { EXPORURAL_STEAKHOUSE_LAYOUT, resolveExporuralSteakhouseDimensions } from '../../utils/exporuralSteakhouse';
 import { createFenasojaRestaurantLayout } from '../../utils/fenasojaRestaurant';
-import { createGastronomicAlamedaLayout, fitRotatedStructureBounds } from '../../utils/fenasojaReferenceStructures';
+import { createCooperativismLayout, createGastronomicAlamedaLayout, fitRotatedStructureBounds } from '../../utils/fenasojaReferenceStructures';
 import { gastronomyPointPosition, isGastronomyRoofPoint } from '../../utils/gastronomyPointPlacement';
 import {
   resolveStrategicLandmarkKind,
@@ -24,9 +26,9 @@ import { MIRANTE_SITE_PROFILE } from './MirantePavilion';
 const ROOF_CLEARANCE = 0.025;
 
 /** Use the point's position or place the structure's beam above its visible roof. */
-export function resolveGastronomyMarkerAnchor(entity: MapEntity, structure?: MapEntity): [number, number, number] | null {
+export function resolveGastronomyMarkerAnchor(entity: MapEntity, structure?: MapEntity, pavilion5ExteriorLift = 0): [number, number, number] | null {
   if (isGastronomyRoofPoint(entity) && structure && structure.classification !== 'FOOD_POINT') {
-    return resolveGastronomyMarkerAnchor(structure);
+    return resolveGastronomyMarkerAnchor(structure, undefined, pavilion5ExteriorLift);
   }
   if (entity.classification === 'FOOD_POINT') return gastronomyPointPosition(entity);
   const { coordinates, elevation, extrusionHeight } = entity.geometry;
@@ -43,6 +45,21 @@ export function resolveGastronomyMarkerAnchor(entity: MapEntity, structure?: Map
   ];
 
   switch (resolveStrategicLandmarkKind(entity)) {
+    case 'administrative-center': {
+      const { body, ridgeY } = createAdministrativeCenterEntranceLayout(commercialPavilionModelBounds(bounds, yaw), height!);
+      return onRoof(0, ridgeY, body.centerZ);
+    }
+    case 'cooperativism-space': {
+      const { roof } = createCooperativismLayout(commercialPavilionModelBounds(bounds, yaw), height!);
+      return onRoof(0, roof.ridgeY + .0385, 0);
+    }
+    case 'commercial-pavilion': {
+      const definition = resolveCommercialPavilionDefinition(entity);
+      if (!definition || !height) return null;
+      const layout = createCommercialPavilionLayout(commercialPavilionModelBounds(bounds, yaw), definition, height);
+      const lift = entity.publicIdentifier === 'B8' ? pavilion5ExteriorLift : 0;
+      return onRoof(0, pavilionArchitectureHeight(layout) + .025 + lift, 0);
+    }
     case 'fenasoja-event-center': {
       const { marker } = eventCenterArchitectureDimensions(eventCenterModelBounds(bounds, yaw), height!);
       return onRoof(...marker);

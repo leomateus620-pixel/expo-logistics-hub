@@ -67,7 +67,11 @@ export function architecture(scene: Scene, light: RegionalLight,
       .applyMatrix4(matrix).addScaledVector(up, y);
     const w = width * .5, d = depth * .5;
     const canopy = depth < 1.1;
-    const back = -d - (canopy ? .008 : .108);
+    // The two longitudinal roofs already project beyond the gable wall.
+    // Anchor the folded trim on their actual rake instead of floating a
+    // second fascia and pipe outside the sides of the hall.
+    const longitudinal = !canopy && (id === 'B3' || id === 'B10');
+    const back = -d - (canopy ? .008 : longitudinal ? 0 : .108);
     const front = d + (canopy ? .035 : .018);
     // Hemmed edge and shadow gap. Avoid projecting into the neighbouring bay.
     const outer = canopy ? front : back;
@@ -90,7 +94,7 @@ export function architecture(scene: Scene, light: RegionalLight,
       }
       continue;
     }
-    span(steel, p(-w,-.01,-d-.048), p(w,-.01,-d-.048), .02, .11, dark);
+    if (!longitudinal) span(steel, p(-w,-.01,-d-.048), p(w,-.01,-d-.048), .02, .11, dark);
     // Fold joints spaced in metres, along the pitch of the existing roof.
     const pitch = Math.round(depth / .165);
     for (let i = 1; i < pitch; i++) {
@@ -100,20 +104,22 @@ export function architecture(scene: Scene, light: RegionalLight,
     if (id === 'B1') continue; // Concealed behind the parapet in the reference.
     const x = p(w,0,0).y < p(-w,0,0).y ? w : -w;
     // Cover the exposed butt end of the two rake boards, once per ridge.
-    if (x<0) {
+    if (x<0 && !longitudinal) {
       const nose = p(-x,.012,d+.057);
       span(steel,nose.clone().addScaledVector(up,-.042),nose.clone().addScaledVector(up,.013),.058,.042,dark);
       span(steel,p(-x,.024,back-.004),p(-x,.024,d+.072),.012,.06,zinc);
     }
     const edge = p(x,-.037,back);
     const opposite = p(x,-.037,d);
-    span(steel, edge, opposite, .034, .039, dark);
-    span(steel, p(x,-.02,back), p(x,-.02,d), .008, .046, zinc);
+    // Adjacent slopes share the same valley. Emit a single gutter and
+    // drop, otherwise the two flanges have exactly coincident faces.
     if (drains.some(other => other.distanceToSquared(edge) < .025)) continue;
     drains.push(edge);
+    span(steel, edge, opposite, .034, .039, dark);
+    span(steel, p(x,-.02,back), p(x,-.02,d), .008, .046, zinc);
     // Short elbow, pipe sleeve and bracket collars. These are illustrative
     // flashings, never openings or additions to commercial floor area.
-    const drop = p(.96*x,-.117,-d-.043);
+    const drop = p(.96*x,-.117,-d + (longitudinal ? .019 : -.043));
     const foot = new Vector3(drop.x, .084, drop.z);
     if (drop.y <= foot.y) continue;
     span(pipes, edge, drop, 0, .013, zinc);
@@ -191,13 +197,11 @@ export function architecture(scene: Scene, light: RegionalLight,
       span(curb,joint.clone().addScaledVector(normal,-.0378),joint.clone().addScaledVector(normal,.0378),.023,.0019,'#7c8079');
     }
   }
-  // Resolve the control booths and the slab from the same gate recipe as
-  // ParkAccessInfrastructure. In particular, bridge the visible gap between
-  // the top of each column and the underside of the roof.
+  // Frames and bearing posts are already in the common scene. Only
+  // add weather sills, roof joints and soffit battens in the Ultra pass.
   const gateParts: Piece[] = [];
   const gate = buildParkAccessArchitectureModel(PARK_ACCESS_INFRASTRUCTURE_INPUT.gates.filter(g=>g.key==='gate3'),null);
   const canopy = gate.opaque.find(part=>part.featureId==='gate3:canopy');
-  const bearing = canopy ? canopy.position[1]-canopy.scale[1]*.5 : 0;
   for (const part of [...gate.opaque,...gate.glass,...gate.metal]) {
     const {featureId:id, scale:[w,h,d]} = part;
     const matrix = new Matrix4().makeRotationFromQuaternion(new Quaternion(...part.quaternion))
@@ -207,34 +211,17 @@ export function architecture(scene: Scene, light: RegionalLight,
       gateParts.push({matrix:local.premultiply(matrix),color:new Color(tone)});
     }
     if (id.includes(':front-window')) {
-      for (const s of [-1,1]) {
-        member(s*w*.5,0,d*.5,.014,h+.018,.023,'#343d43');
-        member(0,s*h*.5,d*.5,w,.014,.018,'#495258');
+      member(0, -h * .56, d * .76, w + .032, .01, .046, zinc);
+      member(0, -h * .6, d * 2.3, w + .032, .009, .008, dark);
+    } else if (id.includes(':outer-post')) {
+      member(0, -h * .5 + .021, 0, w + .01, .04, d + .008, '#55574f');
+    } else if (part === canopy) {
+      const bays = Math.round(w / .21);
+      for (let i = 0; i < bays; i++) {
+        const x = w * ((i + .5) / bays - .5);
+        member(x, h / 2, 0, .004, .004, d, '#645e54');
+        member(x, -h / 2, 0, .011, .012, d, '#444b4d');
       }
-      member(0,0,d*.5,.01,h,.013,'#495258');
-      member(0,-h*.56,d*.76,w+.055,.013,.066,zinc);
-      member(0,-h*.625,d*1.51,w+.055,.012,.009,dark);
-    } else if (id.includes(':outer-post') || id.includes(':booth-trim')) {
-      const post = id.includes(':outer-post');
-      const gap = bearing-part.position[1]-h*.5;
-      if (gap>0) member(0,(h+gap)*.5,0,w*(post?.92:.18),gap+.002,d*.84,'#424c50');
-      member(0,h*.5+gap-.008,0,w*(post?1.11:.26),.016,d*.96,'#313f46');
-      if (post) {
-        member(0,-h*.5+.057,0,w+.033,.021,d+.03,'#495152');
-        for (const s of [-1,1]) member(s*(w*.5-.006),0,d*.5,.01,h-.007,.009,'#40484d');
-      } else member(0,-h*.5,0,w+.004,.007,d+.006,'#59605e');
-    } else if (part===canopy) {
-      member(0,h*.5,0,w+.012,.014,d+.022,'#6b777c');
-      member(0,h*.5-.011,d*.5,w+.012,.012,.012,'#3b494f');
-      const bays = Math.round(w/.17);
-      for(let i=0;i<=bays;i++) {
-        const x=w*(i/bays-.5);
-        member(x,0,d*.5,.005,h-.003,.007,'#283842');
-        member(x,-h*.5,0,.011,.012,d,'#444b4d');
-      }
-    } else if (id.includes(':booth-')) {
-      member(0,-h*.5+.062,0,w+.008,.041,d+.008,'#737a77');
-      for (const s of [-1,1]) member(s*w*.5,0,d*.5,.021,h,.021,'#b5b5ab');
     }
   }
   function batch(parts: Piece[], pipe: boolean, metal: boolean) {

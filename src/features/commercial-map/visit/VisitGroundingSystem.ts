@@ -7,6 +7,10 @@ import { TERRITORY_PATCHES } from '../data/territorialEnvironment';
 import { GENERATED_REAR_ROAD_SEGMENTS, REPLACED_OFFICIAL_ROAD_IDENTIFIERS } from '../data/rearParkRoadNetwork';
 import { buildRearRoadCorridorFootprints, rearRoadTerrainElevationAt } from '../utils/rearRoadNetwork';
 import { buildRoadNetworkGeometries, disposeRoadNetworkGeometries, roadSurfaceHeight } from '../utils/roadInfrastructure';
+import { ACCESS_JUNCTION } from '../data/accessJunctionReconstruction';
+import { QUADRA_A_WALK } from '../data/parkAccessSpatialPlan';
+import { accessCircle } from '../utils/accessJunctionGeometry';
+import { quadraAWalkHeight } from '../utils/parkAccessFinishes';
 import { resolveParkAccessEnvironmentPresentation } from '../data/parkAccessEnvironment';
 import { PARK_ACCESS_INFRASTRUCTURE_INPUT, withExporuralCadastralRoadOwnership } from '../utils/parkAccessSpatialPlanAdapter';
 import { ARENA_FRONT_LAYOUT, sourceBoundsToLocal } from '../data/parkEnvironment';
@@ -347,7 +351,22 @@ export function buildVisitGroundSurfaces(
   for (const surface of [...environment.environmentalSurfaces, ...environment.trailSurfaces]) surfaces.push(visitGroundSurface(surface.id, surface.polygon, surface.elevation, surface.holes));
   const accessInput = withExporuralCadastralRoadOwnership(PARK_ACCESS_INFRASTRUCTURE_INPUT, presentedEntities);
   for (const surface of [...accessInput.roadSurfaces, ...accessInput.sidewalkSurfaces]) {
-    surfaces.push(visitGroundSurface(surface.id, surface.polygon, surface.elevation ?? 0.04, surface.holes));
+    if (surface.id === QUADRA_A_WALK.id) {
+      surfaces.push(visitGroundSurface(surface.id, surface.polygon, quadraAWalkHeight, undefined, QUADRA_A_WALK.elevation));
+      continue;
+    }
+    const height = surface.junctionUnion ? ACCESS_JUNCTION.elevation : surface.elevation ?? 0.04;
+    surfaces.push(visitGroundSurface(surface.id, surface.polygon, height, surface.holes));
+  }
+  for (const [index, ring] of accessInput.roundabouts.entries()) {
+    const y = ring.elevation ?? ACCESS_JUNCTION.elevation;
+    const raised = y + ACCESS_JUNCTION.curbRise + ACCESS_JUNCTION.sodThickness;
+    ring.splitterIslands?.forEach((polygon, i) => {
+      surfaces.push(visitGroundSurface(`access:divider-${index}-${i}`, polygon, raised));
+    });
+    surfaces.push(visitGroundSurface(`access:ring-${index}`, accessCircle(ring.center, ring.outerRadius), y),
+      visitGroundSurface(`access:island-${index}`, accessCircle(ring.center, ring.islandRadius + ring.curbWidth),
+        raised));
   }
   buildRearRoadCorridorFootprints(GENERATED_REAR_ROAD_SEGMENTS, { includeShoulders: false, samplesPerWorldUnit: 5 }).forEach((road, index) => {
     if (ubiretamaPresentation && isUbiretamaPresentationSegment(road.segmentId)) return;

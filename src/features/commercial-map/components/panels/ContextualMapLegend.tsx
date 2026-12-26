@@ -120,7 +120,7 @@ export const ContextualMapLegend = memo(function ContextualMapLegend({
         </button>;
       })}
     </div>
-    {presentation.external && <p className="commercial-context-note">Lotes externos: gramado com borda e linhas amarelas na venda em aberto; azuis e confirmação nos vendidos. O símbolo vermelho identifica cessões a empresas ou instituições. A marca identifica o uso Fenasoja.{presentation.mixed && ' Nos módulos internos e demais espaços, a cor preenche a superfície.'}</p>}
+    {presentation.external && <p className="commercial-context-note">Lotes externos: gramado com borda e linhas amarelas na venda em aberto; azuis e confirmação nos vendidos. O símbolo vermelho identifica cessões a empresas ou instituições. A marca identifica o uso FENASOJA.{presentation.mixed && ' Nos módulos internos e demais espaços, a cor preenche a superfície.'}</p>}
     {scope.kind === 'interior' && scope.totalCount === 0 && <p className="commercial-context-note">Nenhum lote interno cadastrado neste local.</p>}
   </>;
 

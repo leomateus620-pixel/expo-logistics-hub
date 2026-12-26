@@ -102,9 +102,10 @@ function unique(values: Array<string | null | undefined>): string[] {
 }
 
 export function normalizeMapEntityMetadata(entity: MapEntity, lot?: CommercialLot): NormalizedMapMetadata {
-  const officialDisplayName = OFFICIAL_DISPLAY_NAME_CORRECTIONS[entity.publicIdentifier]
+  // Preserve the source name and search aliases for historical links.
+  const officialDisplayName = (OFFICIAL_DISPLAY_NAME_CORRECTIONS[entity.publicIdentifier]
     ?? stringMetadata(entity, 'officialDisplayName')
-    ?? entity.name;
+    ?? entity.name).replace(/\bfenasoja\b/gi, 'FENASOJA');
   const parentBlock = stringMetadata(entity, 'parentPublicIdentifier')?.replace(/^QUADRA-/, '') ?? null;
   const block = lot?.block ?? stringMetadata(entity, 'block') ?? parentBlock;
   const lotNumber = lot?.lotNumber ?? stringMetadata(entity, 'lotNumber');

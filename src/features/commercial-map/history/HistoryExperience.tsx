@@ -17,7 +17,7 @@ export function HistoryExperience({ historyId, onClose }: { historyId: string; o
   const [HistoryView] = useState(() => lazy(() => import('./HistoryView')));
   const backRef = useRef<HTMLButtonElement>(null);
   return (
-    <section className="fenasoja-history" aria-label="Histórias da Fenasoja"
+    <section className="fenasoja-history" aria-label="Histórias da FENASOJA"
       onKeyDown={(event) => {
         if (event.key === 'Escape' && !event.defaultPrevented) {
           event.preventDefault();
@@ -26,7 +26,7 @@ export function HistoryExperience({ historyId, onClose }: { historyId: string; o
         }
       }}>
       <header className="fenasoja-history-header">
-        <span><BookOpen aria-hidden="true" />Histórias da Fenasoja</span>
+        <span><BookOpen aria-hidden="true" />Histórias da FENASOJA</span>
         <button type="button" onClick={onClose} aria-label="Fechar história"><X aria-hidden="true" /></button>
         <button ref={backRef} className="fenasoja-history-back" type="button" onClick={onClose} autoFocus>
           <ArrowLeft aria-hidden="true" />Voltar às informações

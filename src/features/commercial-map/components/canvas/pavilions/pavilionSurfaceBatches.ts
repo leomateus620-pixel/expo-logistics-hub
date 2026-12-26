@@ -50,5 +50,25 @@ export function pavilionSurfaceBatches(
     geometry.computeBoundingSphere();
     return { key, geometry };
   });
-  return { boxes, surfaces };
+  // The photographic frames, folded metal and painted details use the
+  // same steel finish. Preserve each albedo with an instance colour stream
+  // rather than submitting up to three separate batches per building.
+  let frameRanges;
+  if (boxes.trim && boxes.metal) {
+    frameRanges = {
+      metalAt: boxes.trim.length,
+      accentAt: boxes.trim.length + boxes.metal.length,
+    };
+    boxes.trim = boxes.trim.concat(boxes.metal, boxes.accent ?? []);
+    delete boxes.metal;
+    delete boxes.accent;
+  }
+  // B1 and B6 already submit a concrete landing with this finish. Move
+  // their one interior slab into that mesh, retaining all four edges.
+  const hasLanding =
+    architecture.profile.id === "B1" || architecture.profile.id === "B6";
+  const floor =
+    hasLanding && boxes.platform?.length === 1 ? boxes.platform[0] : undefined;
+  if (floor) delete boxes.platform;
+  return { boxes, surfaces, frameRanges, floor };
 }

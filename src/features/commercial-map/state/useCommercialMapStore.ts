@@ -709,7 +709,7 @@ export function createParkStore(scope?: string) {
     if (state.lunarLaunchPhase !== 'idle' || state.lunarLaunchReturning || isSoyHarvestCameraOwned() || isChristmasCameraOwned()) return state;
     return {
       ...CLEARED_PARKING_INSPECTION,
-      lunarLaunchPhase: 'ignition',
+      lunarLaunchPhase: 'countdown',
       lunarLaunchSequence: state.lunarLaunchSequence + 1,
       lunarLaunchStartedAt: monotonicNow(),
       lunarLaunchSkipRequested: false,

@@ -28,9 +28,9 @@ export type CommercialPavilionPublicIdentifier =
 export type CommercialPavilionVariant =
   | 'grand-portal'
   | 'dual-craft-hall'
-  | 'sawtooth-industrial'
-  | 'monitor-industrial'
-  | 'stepped-market'
+  | 'brick-industrial'
+  | 'ventilated-industrial'
+  | 'offset-market'
   | 'triple-portal'
   | 'garden-gallery'
   | 'agroindustry-market';
@@ -38,9 +38,9 @@ export type CommercialPavilionVariant =
 export type CommercialPavilionRoofProfile =
   | 'broad-gable'
   | 'twin-offset-gables'
-  | 'northlight-sawtooth'
-  | 'raised-monitor'
-  | 'asymmetric-shed'
+  | 'longitudinal-industrial'
+  | 'ventilated-gable'
+  | 'offset-gable'
   | 'triple-gable'
   | 'clerestory-span'
   | 'longitudinal-gable';
@@ -248,8 +248,8 @@ export const COMMERCIAL_PAVILION_DEFINITIONS = {
     pavilionNumber: 12,
     officialName: 'Pavilhão 12 — Indústria, Comércio e Serviços',
     activity: 'Indústria, Comércio e Serviços',
-    variant: 'sawtooth-industrial',
-    roofProfile: 'northlight-sawtooth',
+    variant: 'brick-industrial',
+    roofProfile: 'longitudinal-industrial',
     entrancePattern: 'paired-offset',
     entranceCount: 2,
     facingRadians: Math.PI,
@@ -268,8 +268,8 @@ export const COMMERCIAL_PAVILION_DEFINITIONS = {
     pavilionNumber: 8,
     officialName: 'Pavilhão 8 — Indústria, Comércio e Serviços',
     activity: 'Indústria, Comércio e Serviços',
-    variant: 'monitor-industrial',
-    roofProfile: 'raised-monitor',
+    variant: 'ventilated-industrial',
+    roofProfile: 'ventilated-gable',
     entrancePattern: 'paired-offset',
     entranceCount: 2,
     facingRadians: Math.PI,
@@ -293,8 +293,8 @@ export const COMMERCIAL_PAVILION_DEFINITIONS = {
     pavilionNumber: 13,
     officialName: 'Pavilhão 13 — Indústria e Comércio',
     activity: 'Indústria e Comércio',
-    variant: 'stepped-market',
-    roofProfile: 'asymmetric-shed',
+    variant: 'offset-market',
+    roofProfile: 'offset-gable',
     entrancePattern: 'paired-offset',
     entranceCount: 2,
     facingRadians: Math.PI,
@@ -505,11 +505,13 @@ export function commercialPavilionVisualHeight(
   );
 }
 
+/** Schematic proportions retained for cutaway walls and the commercial module datum.
+ * The exterior silhouette is resolved by pavilionArchitectureLayout. */
 function roofRiseRatio(profile: CommercialPavilionRoofProfile): number {
   if (profile === 'twin-offset-gables') return 0.23;
-  if (profile === 'northlight-sawtooth') return 0.18;
-  if (profile === 'raised-monitor') return 0.21;
-  if (profile === 'asymmetric-shed') return 0.17;
+  if (profile === 'longitudinal-industrial') return 0.18;
+  if (profile === 'ventilated-gable') return 0.21;
+  if (profile === 'offset-gable') return 0.17;
   if (profile === 'triple-gable') return 0.25;
   if (profile === 'clerestory-span') return 0.21;
   if (profile === 'longitudinal-gable') return 0.19;
@@ -518,8 +520,6 @@ function roofRiseRatio(profile: CommercialPavilionRoofProfile): number {
 
 function roofSectionCount(profile: CommercialPavilionRoofProfile): number {
   if (profile === 'twin-offset-gables') return 2;
-  if (profile === 'northlight-sawtooth') return 4;
-  if (profile === 'raised-monitor') return 2;
   if (profile === 'triple-gable') return 3;
   if (profile === 'clerestory-span') return 2;
   return 1;

@@ -4,6 +4,7 @@ import { commercialArvoredoTreeVariation, commercialTreeSpecimenLimbColliders, c
 import { COMMERCIAL_MAP_SPATIAL_BOUNDS } from '../data/commercialMapSpatialBounds';
 import { PARK_ACCESS_SPATIAL_PLAN } from '../data/parkAccessSpatialPlan';
 import { PARK_ACCESS_INFRASTRUCTURE_INPUT } from '../utils/parkAccessSpatialPlanAdapter';
+import { TUPARENDI_LANDMARK } from '../utils/tuparendiLandmark';
 import { buildParkAccessArchitectureModel } from '../utils/parkAccessArchitecture';
 import { resolveParkAccessEnvironmentPresentation } from '../data/parkAccessEnvironment';
 import { TERRITORY_BUILDINGS, TERRITORY_TREES, TERRITORY_PATCHES } from '../data/territorialEnvironment';
@@ -278,12 +279,17 @@ export function buildVisitWorld({ entities, trees, electricalPlacements = [], si
       const base = entity.geometry.elevation, c = Math.cos(yaw), s = Math.sin(yaw);
       const point = (x: number, z: number): readonly [number, number] => [bounds.centerX + x * c + z * s, bounds.centerZ - x * s + z * c];
       const rectRing = (part: typeof access.walkway) => [[part.minX, part.minZ], [part.maxX, part.minZ], [part.maxX, part.maxZ], [part.minX, part.maxZ]].map(([x, z]) => point(x, z));
-      surfaces.push(visitGroundSurface('B11:entrance-lawn', rectRing(access.lawn), (x, z) => {
-        const localX = (x - bounds.centerX) * c - (z - bounds.centerZ) * s;
-        const localZ = (x - bounds.centerX) * s + (z - bounds.centerZ) * c;
-        return base + administrativeEntranceLawnHeight(access, localX, localZ);
-      }, [access.walkway, ...access.steps].map(rectRing), base + access.lawn.elevation));
-      for (const [index, part] of [access.walkway, ...access.steps].entries()) {
+      for (const lawn of [access.lawn, access.verge]) {
+        const cuts = [access.walkway, ...access.steps, ...access.promenade].filter(p =>
+          p.maxX > lawn.minX && p.minX < lawn.maxX && p.maxZ > lawn.minZ && p.minZ < lawn.maxZ);
+        const name = lawn === access.lawn ? 'B11:entrance-lawn' : 'B11:verge';
+        surfaces.push(visitGroundSurface(name, rectRing(lawn), (x, z) => {
+          const localX = (x - bounds.centerX) * c - (z - bounds.centerZ) * s;
+          const localZ = (x - bounds.centerX) * s + (z - bounds.centerZ) * c;
+          return base + administrativeEntranceLawnHeight(access, localX, localZ);
+        }, cuts.map(rectRing), base + lawn.elevation));
+      }
+      for (const [index, part] of [access.walkway, ...access.steps, ...access.promenade].entries()) {
         surfaces.push(visitGroundSurface(`B11:entrance-pavement:${index}`,
           [[part.minX, part.minZ], [part.maxX, part.minZ], [part.maxX, part.maxZ], [part.minX, part.maxZ]].map(([x, z]) => point(x, z)),
           base + part.elevation));
@@ -300,6 +306,11 @@ export function buildVisitWorld({ entities, trees, electricalPlacements = [], si
       access.hedgeRows.forEach((hedge, index) => {
         const p = point((hedge.minX + hedge.maxX) / 2, (hedge.minZ + hedge.maxZ) / 2);
         box(`${entity.id}:entrance-hedge:${index}`, p[0], base + hedge.elevation + hedge.height / 2, p[1], hedge.maxX - hedge.minX, hedge.height, hedge.maxZ - hedge.minZ, yaw);
+      });
+      access.palms.forEach(({x,z,scale},index) => {
+        const [px,pz] = point(x,z);
+        trunk(`${entity.id}:palm:${index}`,px,pz,.058*scale,base,2.16*scale);
+        crown(`${entity.id}:palm:${index}`,px,pz,.68*scale,base+1.6*scale,base+2.69*scale);
       });
       const entranceTree = point(access.tree.x, access.tree.z);
       trunk(`${entity.id}:entrance-tree`, entranceTree[0], entranceTree[1], access.tree.trunkRadius,
@@ -404,6 +415,11 @@ export function buildVisitWorld({ entities, trees, electricalPlacements = [], si
 
   if (includeContext) {
     const input = PARK_ACCESS_INFRASTRUCTURE_INPUT;
+    const marker = TUPARENDI_LANDMARK;
+    const lettersHeight = marker.height + marker.railHeight;
+    box('tuparendi:letters', marker.rail[0], marker.ground + lettersHeight / 2, marker.rail[1],
+      marker.length, lettersHeight, marker.depth, marker.yaw);
+    trunk('tuparendi:obelisk', ...marker.obelisk, marker.obeliskWidth / 2, marker.ground, marker.obeliskHeight);
     const gates = buildParkAccessArchitectureModel(input.gates, null);
     for (const part of [...gates.opaque, ...gates.glass, ...gates.metal]) {
       const q = part.quaternion;

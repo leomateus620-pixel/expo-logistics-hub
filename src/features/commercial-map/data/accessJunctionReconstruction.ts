@@ -26,6 +26,8 @@ export const ACCESS_JUNCTION = Object.freeze({
   classification: 'PROTECTED_INFRASTRUCTURE' as const,
   evidence: 'IMG_0956.jpeg and registered OSM ring; widths and circle fit remain visual estimates, not survey',
   elevation: 0.034,
+  curbRise: 0.043,
+  sodThickness: 0.005,
   center,
   centerlineRadius,
   outerRadius: centerlineRadius + 0.76,

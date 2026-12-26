@@ -56,7 +56,7 @@ export function pavilionEntranceSlab(layout: CommercialPavilionLayout) {
   return result;
 }
 
-// Fronts with a plan but no calibrated photograph (P7 and P14). Keep a
+// Schematic fallback for P14. P7 now shares only its approach slab. Keep a
 // clear opening over the full projected span, including in front of it.
 // Gauges are illustrative. No changes to access metadata or interior plans.
 export function pavilionEntranceTrim(layout: CommercialPavilionLayout) {

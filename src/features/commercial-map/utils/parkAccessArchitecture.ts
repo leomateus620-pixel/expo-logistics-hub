@@ -1,6 +1,8 @@
 import { ruralBuildingRecipe, buildRuralGeometry } from './ruralArchitecture';
 import { RURAL_PAVILIONS } from '../data/ruralPavilionReconstruction';
 import * as THREE from 'three';
+import { mergeBufferGeometries } from 'three-stdlib';
+import { tuparendiLandmarkGeometry } from './tuparendiLandmark';
 
 export type ParkAccessPoint = readonly [number, number];
 export type ParkAccessVector3 = readonly [number, number, number];
@@ -34,6 +36,7 @@ export interface ParkAccessArchitectureInstance {
 }
 
 export interface ParkAccessArchitectureModel {
+  /** Non-box infill and sculpture share one vertex-colour material and buffer. */
   gables: THREE.BufferGeometry | null;
   opaque: readonly ParkAccessArchitectureInstance[];
   glass: readonly ParkAccessArchitectureInstance[];
@@ -73,7 +76,7 @@ export const PARK_ACCESS_ARCHITECTURE_VERTICAL_PROFILE = {
   mapUnitsPerMeter: 0.15,
   gate1HeightMeters: 4.4,
   gate2HeightMeters: 4.5,
-  gate3HeightMeters: 4.7,
+  gate3HeightMeters: 3.5,
   costeirosEaveHeightMeters: 3.2,
   costeirosRidgeRiseMeters: 1.4,
   confidence: 'DIMENSIONALLY_INFERRED',
@@ -333,96 +336,89 @@ function buildGate2(
   target.opaque.push(parkAccessGate2IdentityPlacement(placement));
 }
 
+/**
+ * Montagens, 2H5A2651 and 2658. The three window centres are measured
+ * against the full width of the overhang. The truck exits BESIDE the last
+ * booth. Both passages remain open, including the pedestrian collision mesh.
+ */
 function buildGate3(
   placement: ParkAccessGatePlacement,
   target: Record<ArchitectureBatch, ParkAccessArchitectureInstance[]>,
   reducedGraphics: boolean,
 ) {
-  const width = Math.max(MIN_GATE_WIDTH, finitePositive(placement.width, 3.65));
-  const depth = Math.max(MIN_GATE_DEPTH, finitePositive(placement.depth, 1.05));
-  const height = verticalMetersToLocal(PARK_ACCESS_ARCHITECTURE_VERTICAL_PROFILE.gate3HeightMeters);
-  const boothWidth = width * 0.15;
-  const boothDepth = depth * 0.78;
-  const canopyDepth = depth * 0.84;
+  const w = Math.max(MIN_GATE_WIDTH, finitePositive(placement.width, 2.43));
+  const d = Math.max(MIN_GATE_DEPTH, finitePositive(placement.depth, .75));
+  const h = verticalMetersToLocal(PARK_ACCESS_ARCHITECTURE_VERTICAL_PROFILE.gate3HeightMeters);
+  const bearing = h * .78;
+  const face = d * .312;
+  const charcoal = '#37403f', ivory = '#e6e3d6', zinc = '#707570';
+  const box = (batch: ArchitectureBatch, id: string, position: ParkAccessVector3,
+    scale: ParkAccessVector3, color: string, rotation?: ParkAccessVector3) =>
+    pushBox(target, batch, 'gate3:' + id, placement, { position, scale, color, rotation });
 
-  pushBox(target, 'opaque', 'gate3:vehicle-apron', placement, {
-    position: [0, 0.024, depth * 0.07],
-    scale: [width * 1.14, 0.048, depth * 1.74],
-    color: PARK_ACCESS_ARCHITECTURE_PALETTE.concrete,
-  });
-  pushBox(target, 'opaque', 'gate3:canopy', placement, {
-    position: [0, height * 0.92, 0],
-    scale: [width * 1.06, height * 0.18, canopyDepth],
-    color: PARK_ACCESS_ARCHITECTURE_PALETTE.navy,
-  });
-  pushBox(target, 'opaque', 'gate3:amber-band', placement, {
-    position: [0, height * 0.805, canopyDepth * 0.525],
-    scale: [width * 1.075, Math.max(0.036, height * 0.035), Math.max(0.027, depth * 0.05)],
-    color: PARK_ACCESS_ARCHITECTURE_PALETTE.amber,
-  });
-  [-width * 0.18, width * 0.18].forEach((x, boothIndex) => {
-    pushBox(target, 'opaque', `gate3:booth-${boothIndex + 1}`, placement, {
-      position: [x, height * 0.34, 0],
-      scale: [boothWidth, height * 0.68, boothDepth],
-      color: PARK_ACCESS_ARCHITECTURE_PALETTE.masonry,
-    });
-    pushBox(target, 'opaque', `gate3:booth-trim-${boothIndex + 1}`, placement, {
-      position: [x, height * 0.69, 0],
-      scale: [boothWidth * 1.08, height * 0.055, boothDepth * 1.03],
-      color: PARK_ACCESS_ARCHITECTURE_PALETTE.navy,
-    });
-    pushBox(target, 'glass', `gate3:front-window-${boothIndex + 1}`, placement, {
-      position: [x, height * 0.43, boothDepth * 0.515],
-      scale: [boothWidth * 0.7, height * 0.25, Math.max(0.024, depth * 0.04)],
-      color: PARK_ACCESS_ARCHITECTURE_PALETTE.glass,
-    });
-  });
-
-  [-width * 0.48, width * 0.48].forEach((x, index) => {
-    pushBox(target, 'metal', `gate3:outer-post-${index + 1}`, placement, {
-      position: [x, height * 0.39, 0],
-      scale: [Math.max(0.09, width * 0.035), height * 0.78, depth * 0.24],
-      color: PARK_ACCESS_ARCHITECTURE_PALETTE.metal,
-    });
-  });
-
-  // Short fence returns make the checkpoint meet the park boundary without
-  // inventing a complete perimeter that is not legible in the annexes.
-  const fenceHeight = height * 0.44;
-  const fenceSpan = width * 0.22;
-  const fencePostWidth = Math.max(0.028, width * 0.009);
-  const fenceDepth = Math.max(0.025, depth * 0.045);
-  ([-1, 1] as const).forEach((direction) => {
-    const side = direction < 0 ? 'left' : 'right';
-    const fenceCenterX = direction * (width * 0.48 + fenceSpan * 0.5);
-    [0.23, 0.77].forEach((heightRatio, railIndex) => {
-      pushBox(target, 'metal', `gate3:fence-${side}-rail-${railIndex + 1}`, placement, {
-        position: [fenceCenterX, fenceHeight * heightRatio, 0],
-        scale: [fenceSpan, fencePostWidth, fenceDepth],
-        color: PARK_ACCESS_ARCHITECTURE_PALETTE.metal,
-      });
-    });
-    [0.5, 1].forEach((spanRatio, postIndex) => {
-      pushBox(target, 'metal', `gate3:fence-${side}-post-${postIndex + 1}`, placement, {
-        position: [direction * (width * 0.48 + fenceSpan * spanRatio), fenceHeight * 0.5, 0],
-        scale: [fencePostWidth, fenceHeight, fenceDepth],
-        color: PARK_ACCESS_ARCHITECTURE_PALETTE.metal,
-      });
-    });
-  });
-
-  if (!reducedGraphics) {
-    const gateCenters = [-width * 0.35, 0, width * 0.35];
-    gateCenters.forEach((center, gateIndex) => {
-      const bayWidth = width * 0.22;
-      Array.from({ length: 4 }, (_, index) => index).forEach((index) => {
-        pushBox(target, 'metal', `gate3:bay-${gateIndex + 1}-bar-${index + 1}`, placement, {
-          position: [center - bayWidth * 0.38 + (bayWidth * 0.76 * index) / 3, height * 0.28, -depth * 0.29],
-          scale: [Math.max(0.018, width * 0.006), height * 0.48, Math.max(0.02, depth * 0.03)],
-          color: PARK_ACCESS_ARCHITECTURE_PALETTE.metal,
-        });
-      });
-    });
+  // A shallow slab and two folded, sloping edges. The exposed back of the
+  // flat deck appears in DJI_0503. The large advertising board is seasonal.
+  box('opaque', 'canopy', [0, bearing + .018, 0], [w, .036, d * .76], '#817c70');
+  for (const side of [-1, 1]) {
+    const rise = h - bearing, run = d * .112;
+    box('metal', 'eave-' + side, [0, bearing + rise / 2, side * (d * .38 + run / 2)],
+      [w, .012, Math.hypot(rise, run)], '#67726e', [side * Math.atan2(rise, run), 0, 0]);
+    box('metal', 'roof-edge-' + side, [0, bearing + rise / 2, side * d * .378],
+      [w, rise, .012], charcoal);
+    box('metal', 'coping-' + side, [w * .495 * side, bearing + .058, 0],
+      [w * .01, .058, d * .76], zinc);
+  }
+  box('opaque', 'office', [-w * .301, bearing / 2, 0], [w * .254, bearing, face * 2], '#3c484a');
+  box('metal', 'service-reveal', [-w * .257, bearing * .605, face + .005],
+    [w * .15, bearing * .357, .013], ivory);
+  box('glass', 'service-window', [-w * .257, bearing * .605, face + .015],
+    [w * .145, bearing * .332, .012], '#15282c');
+  const bay = .098 * w;
+  for (const [i, ratio] of [-.125, .124, .374].entries()) {
+    const x = ratio * w;
+    const id = i + 1;
+    const top = reducedGraphics ? bearing : bearing - .026;
+    box('opaque', 'booth-' + id, [x, top / 2, 0], [bay, top, face * 2], '#c4c3b6');
+    if (!reducedGraphics) box('opaque', 'booth-trim-' + id, [x, top + .013, 0], [bay, .026, face * 2], charcoal);
+    if (!reducedGraphics) box('metal', 'sill-course-' + id, [x, .024, 0], [bay + .003, .048, face * 2 + .004], '#8b8d80');
+    for (const side of [-1, 1]) {
+      const y = bearing * .584;
+      const length = bay * .72;
+      const z = side * (face + .014);
+      if (!reducedGraphics || side > 0) box('metal', 'frame-' + id + '-' + side, [x, y, z - side * .01],
+        [length + .02, bearing * .51, .012], ivory);
+      box('glass', (side === 1 ? 'front-window-' : 'rear-window-') + id, [x, y, z],
+        [length, bearing * .458, .012], '#294247');
+      if (!reducedGraphics || side > 0) box('metal', 'rail-' + id + '-' + side, [x, y, z + side * .008],
+        [length, .008, .009], ivory);
+      const divisions = reducedGraphics ? (side === 1 ? 2 : 1) : (side === 1 ? 4 : 2);
+      for (let j = 1; j < divisions; j++) {
+        box('metal', `mullion-${id}-${side}-${j}`, [x + length * (j / divisions - .5), y, z + side * .008],
+          [.007, bearing * .46, .009], ivory);
+      }
+      // The first unit abuts the office on the left. The other corners
+      // carry the dark upright frames visible between the light brick walls.
+      if (side < 0 && i === 0) continue;
+      const edge = x + side * bay / 2;
+      if (!reducedGraphics) box('metal', `outer-post-${id}-${side}`, [edge, bearing / 2, face - .009],
+        [.022, bearing, .025], charcoal);
+      if (side === (i === 0 ? 1 : -1)) {
+        box('metal', 'door-' + id, [edge + side * .005, .162, -.09],
+          [.015, .324, .147], '#727d74');
+      }
+      if (!reducedGraphics) box('glass', `side-light-${id}-${side}`, [edge + side * .006, y, .095],
+        [.013, .16, .144], '#354f53');
+    }
+  }
+  // The left return meets the office wall. Leave the right-hand bypass free.
+  const fenceLength = .092 * w;
+  for (const y of [.045, .225]) {
+    box('metal', 'fence-left-rail-' + y, [-.428 * w - fenceLength / 2, y, 0],
+      [fenceLength, .012, .013], charcoal);
+  }
+  for (let i = reducedGraphics ? 4 : 1; i <= 4; i++) {
+    box('metal', 'fence-left-post-' + i, [-.428 * w - fenceLength * i / 4, .118, 0],
+      [.01, .236, .011], charcoal);
   }
 }
 
@@ -454,7 +450,7 @@ function buildCosteiros(
 export function buildParkAccessArchitectureModel(
   gates: readonly ParkAccessGatePlacement[],
   costeiros: CosteirosBuildingPlacement | null,
-  options: { reducedGraphics?: boolean } = {},
+  options: { reducedGraphics?: boolean; junctionGround?: number } = {},
 ): ParkAccessArchitectureModel {
   const target: Record<ArchitectureBatch, ParkAccessArchitectureInstance[]> = {
     opaque: [],
@@ -470,7 +466,19 @@ export function buildParkAccessArchitectureModel(
     if (gate.key === 'gate2') buildGate2(gate, target, reducedGraphics);
     if (gate.key === 'gate3') buildGate3(gate, target, reducedGraphics);
   });
-  const gables=costeiros ? buildCosteiros(costeiros, target, reducedGraphics) : null;
+  let gables = costeiros ? buildCosteiros(costeiros, target, reducedGraphics) : null;
+  if (options.junctionGround !== undefined) {
+    const sign = tuparendiLandmarkGeometry(options.junctionGround, reducedGraphics);
+    if (gables) {
+      // The shared, untextured material reads only vertex colours and normals.
+      gables.deleteAttribute('ruralSurface');
+      gables.deleteAttribute('uv');
+      const joined = mergeBufferGeometries([gables, sign], false);
+      gables.dispose();
+      sign.dispose();
+      gables = joined;
+    } else gables = sign;
+  }
 
   return {
     gables,

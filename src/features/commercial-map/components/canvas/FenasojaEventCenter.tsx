@@ -1,5 +1,6 @@
 import { useNightMotion } from './useNightMotion';
-import { useEffect, useMemo, useRef } from 'react';
+import { acquirePavilionArchitectureTextures, releasePavilionArchitectureTextures } from './pavilions/PavilionArchitectureMaterials';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { FENASOJA_EVENT_CENTER_REVISION, type EventCenterFootprint } from '../../utils/eventCenter';
@@ -30,7 +31,17 @@ export function FenasojaEventCenter({
 }: Props) {
   const layout = useMemo(() => createEventCenterArchitecture(bounds, height), [bounds, height]);
   const detail = showFocusDetail ? 'focus' : showDetail ? 'detail' : 'base';
-  const geometry = useMemo(() => buildEventCenterGeometry(layout.parts, detail), [layout, detail]);
+  const geometry = useMemo(() => buildEventCenterGeometry(layout.parts, 'focus'), [layout]);
+  useLayoutEffect(() => geometry.setDetail(detail), [geometry, detail]);
+  const {roof} = materials;
+  useLayoutEffect(() => {
+    const textures = acquirePavilionArchitectureTextures();
+    roof.map = roof.bumpMap = textures.zinc;
+    roof.side = THREE.DoubleSide;
+    roof.bumpScale = .00064;
+    roof.needsUpdate = true;
+    return () => { roof.map = roof.bumpMap = null; releasePavilionArchitectureTextures(); };
+  }, [roof]);
   const night = useCommercialMapStore((state) => state.nightModeActive);
   const invalidate = useThree((state) => state.invalidate);
   const motion = useNightMotion(night);

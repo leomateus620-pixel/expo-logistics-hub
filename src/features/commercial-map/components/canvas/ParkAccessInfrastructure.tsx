@@ -197,9 +197,14 @@ const InstanceBatch = memo(function InstanceBatch({
   const { gl, invalidate } = useThree();
   const geometry = useMemo(() => {
     const next = new THREE.BoxGeometry(1, 1, 1);
+    // Only front and back faces of each pane are visible inside its frame.
+    if (materialKind === 'glass') {
+      next.setIndex(Array.from(next.index!.array.slice(-12)));
+      next.clearGroups();
+    }
     next.setAttribute('ruralSurface', new THREE.InstancedBufferAttribute(new Float32Array(instances.length), 1));
     return next;
-  }, [instances.length]);
+  }, [instances.length, materialKind]);
   const bindInstance = useCallback((mesh: THREE.InstancedMesh | null) => {
     // R3F reconstructs the instance when args/material/count change. Release
     // the outgoing mesh, never whichever replacement ref.current later holds.
@@ -233,6 +238,7 @@ const InstanceBatch = memo(function InstanceBatch({
     const matrix = new THREE.Matrix4();
     const position = new THREE.Vector3();
     const quaternion = new THREE.Quaternion();
+    const quarterTurn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2);
     const scale = new THREE.Vector3();
     const color = new THREE.Color();
     const surface = geometry.getAttribute('ruralSurface') as THREE.InstancedBufferAttribute;
@@ -240,11 +246,16 @@ const InstanceBatch = memo(function InstanceBatch({
       position.fromArray(instance.position);
       quaternion.fromArray(instance.quaternion);
       scale.fromArray(instance.scale);
+      if (materialKind === 'glass' && scale.x < scale.z) {
+        quaternion.multiply(quarterTurn);
+        scale.set(scale.z, scale.y, scale.x);
+      }
       matrix.compose(position, quaternion, scale);
       mesh.setMatrixAt(index, matrix);
       mesh.setColorAt(index, color.set(instance.color));
       surface.setX(index, instance.featureId.startsWith('costeiros:')
-        ? ruralSurfaceKind(instance.featureId.slice(10), instance.color) : 0);
+        ? ruralSurfaceKind(instance.featureId.slice(10), instance.color)
+        : instance.featureId === 'gate3:canopy' ? 2 : /^gate3:booth-\d+$/.test(instance.featureId) ? 1 : 0);
     });
     surface.needsUpdate = true;
     mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
@@ -458,6 +469,7 @@ function SurfaceMaterial({
   if (kind === 'curbs' || kind === 'roundaboutCurb') return (
     <meshStandardMaterial
       color={kind === 'roundaboutCurb' ? '#dad6cb' : ROAD_MATERIAL_COLORS.curb}
+      vertexColors
       roughness={0.92}
       metalness={0}
       transparent={transparent}
@@ -471,6 +483,7 @@ function SurfaceMaterial({
     <meshStandardMaterial
       ref={ownMaterial}
       color="#668351"
+      vertexColors
       roughness={1}
       metalness={0}
       transparent={transparent}
@@ -592,7 +605,7 @@ export const ParkAccessInfrastructure = memo(function ParkAccessInfrastructure({
       {resolvedArchitectureVisible && (
         <>
           {gate2 && <Gate2Identity placement={gate2} opacity={normalizedArchitectureOpacity} />}
-          {model.architecture.gables && <mesh name="costeiros-gable-infill" geometry={model.architecture.gables}
+          {model.architecture.gables && <mesh name="park-access-architectural-infill" geometry={model.architecture.gables}
             material={gableMaterial} castShadow={!reducedGraphics} receiveShadow raycast={NO_RAYCAST} dispose={null}/>}
           <InstanceBatch
             name="park-access-architecture-opaque"

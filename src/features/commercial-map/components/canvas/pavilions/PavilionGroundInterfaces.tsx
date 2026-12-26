@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { CommercialPavilionMaterials } from '../CommercialPavilion';
 import type { CommercialPavilionLayout } from '../../../utils/commercialPavilions';
+import type { PavilionArchitectureInstance } from '../../../utils/pavilionArchitectureLayout';
 import { COMMERCIAL_MAP_GROUND_ELEVATION } from '../../../constants';
 import { createPavilionGroundInterfaces, type PavilionGroundRect } from '../../../utils/pavilionGroundInterfaces';
 
@@ -26,15 +27,21 @@ function railGeometry(from: THREE.Vector3, to: THREE.Vector3, size: number) {
 }
 
 /** Two merged batches. There is no collider or React object per railing bar. */
-export const PavilionGroundInterfaces = memo(function PavilionGroundInterfaces({ layout, materials, cutaway = false }: {
+export const PavilionGroundInterfaces = memo(function PavilionGroundInterfaces({ layout, materials, cutaway = false, floor }: {
   layout: CommercialPavilionLayout;
   materials: CommercialPavilionMaterials;
+  floor?: PavilionArchitectureInstance;
   showDetail?: boolean;
   cutaway?: boolean;
 }) {
+  // Detail can change at every distance crossing. The ground mesh depends
+  // solely on the slab dimensions, which stay stable until a cutaway.
+  const [floorWidth, floorHeight, floorDepth] = floor?.scale ?? [];
+  const [floorX, floorY, floorZ] = floor?.position ?? [0, 0, 0];
   const geometry = useMemo(() => {
     const plan = createPavilionGroundInterfaces(layout);
     const slabs = [...plan.landings, ...plan.steps].map(rectGeometry);
+    if (floorWidth && floorHeight && floorDepth) slabs.push(new THREE.BoxGeometry(floorWidth, floorHeight, floorDepth).translate(floorX, floorY, floorZ));
     for (const ramp of plan.ramps) {
       const part = new THREE.BoxGeometry(ramp.maxX - ramp.minX, 1, ramp.maxZ - ramp.minZ);
       const positions = part.getAttribute('position');
@@ -64,7 +71,7 @@ export const PavilionGroundInterfaces = memo(function PavilionGroundInterfaces({
       }
     }
     return { slabs: merged(slabs), rails: merged(rails) };
-  }, [layout]);
+  }, [layout, floorWidth, floorHeight, floorDepth, floorX, floorY, floorZ]);
   useEffect(() => () => { geometry.slabs?.dispose(); geometry.rails?.dispose(); }, [geometry]);
   return <group name="pavilion-ground-interfaces" raycast={NO_RAYCAST} dispose={null}>
     {geometry.slabs && <mesh name="pavilion-finish:threshold" geometry={geometry.slabs} material={materials.platform} receiveShadow raycast={NO_RAYCAST} />}

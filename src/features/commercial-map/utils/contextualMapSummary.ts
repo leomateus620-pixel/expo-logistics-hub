@@ -99,7 +99,7 @@ export function resolveContextualMapScope({
   const hasFixedPackage = scopeLots.some((lot) => lot.commercialUnit === 'FIXED_PACKAGE');
   return {
     kind: interiorEntity ? 'interior' : activeSegmentId ? 'segment' : 'park',
-    title: interiorEntity?.name ?? getCommercialMapSegment(activeSegmentId)?.name ?? scopeTitle ?? 'Parque Fenasoja',
+    title: interiorEntity?.name ?? getCommercialMapSegment(activeSegmentId)?.name ?? scopeTitle ?? 'Parque FENASOJA',
     entityIds,
     entities: scopeEntities,
     lots: scopeLots,

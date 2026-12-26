@@ -19,18 +19,20 @@ type Point = [number, number, number];
 
 /** One graded lawn surface, cut exactly around the shared concrete footprints. */
 export function createAdministrativeEntranceLawnGeometry(layout: AdministrativeCenterEntranceLayout) {
-  const { lawn } = layout, floors = [layout.walkway, ...layout.steps];
-  const xs = [...new Set([lawn.minX, lawn.maxX, ...floors.flatMap(rect => [rect.minX, rect.maxX])])]
-    .filter(x => x >= lawn.minX && x <= lawn.maxX).sort((a, b) => a - b);
-  const zs = [...new Set([lawn.minZ, lawn.minZ + .14, lawn.maxZ - .14, lawn.maxZ, ...floors.flatMap(rect => [rect.minZ, rect.maxZ])])]
-    .filter(z => z >= lawn.minZ && z <= lawn.maxZ).sort((a, b) => a - b);
+  const floors = [layout.walkway, ...layout.steps, ...layout.promenade];
   const positions: number[] = [], uvs: number[] = [];
-  for (let xi = 0; xi < xs.length - 1; xi++) for (let zi = 0; zi < zs.length - 1; zi++) {
-    const x0 = xs[xi], x1 = xs[xi + 1], z0 = zs[zi], z1 = zs[zi + 1];
-    const x = (x0 + x1) / 2, z = (z0 + z1) / 2;
-    if (floors.some(rect => x >= rect.minX && x <= rect.maxX && z >= rect.minZ && z <= rect.maxZ)) continue;
-    for (const [px, pz] of [[x0, z0], [x0, z1], [x1, z1], [x0, z0], [x1, z1], [x1, z0]]) {
-      positions.push(px, administrativeEntranceLawnHeight(layout, px, pz), pz); uvs.push(px, pz);
+  for (const lawn of [layout.lawn, layout.verge]) {
+    const xs = [...new Set([lawn.minX, lawn.minX + .14, lawn.maxX - .14, lawn.maxX, ...floors.flatMap(rect => [rect.minX, rect.maxX])])]
+      .filter(x => x >= lawn.minX && x <= lawn.maxX).sort((a, b) => a - b);
+    const zs = [...new Set([lawn.minZ, lawn.minZ + .14, lawn.maxZ - .14, lawn.maxZ, ...floors.flatMap(rect => [rect.minZ, rect.maxZ])])]
+      .filter(z => z >= lawn.minZ && z <= lawn.maxZ).sort((a, b) => a - b);
+    for (let xi = 0; xi < xs.length - 1; xi++) for (let zi = 0; zi < zs.length - 1; zi++) {
+      const x0 = xs[xi], x1 = xs[xi + 1], z0 = zs[zi], z1 = zs[zi + 1];
+      const x = (x0 + x1) / 2, z = (z0 + z1) / 2;
+      if (floors.some(rect => x >= rect.minX && x <= rect.maxX && z >= rect.minZ && z <= rect.maxZ)) continue;
+      for (const [px, pz] of [[x0, z0], [x0, z1], [x1, z1], [x0, z0], [x1, z1], [x1, z0]]) {
+        positions.push(px, administrativeEntranceLawnHeight(layout, px, pz), pz); uvs.push(px, pz);
+      }
     }
   }
   const geometry = new THREE.BufferGeometry();

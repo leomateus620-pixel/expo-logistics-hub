@@ -252,7 +252,7 @@ export function CreateCession({
           <section className="cession-document">
             <h3>{name}</h3>
             <p>{purpose}</p>
-            <small>{fair ? 'Uso FenaSoja' : 'Espaço cedido a empresa ou instituição'}</small>
+            <small>{fair ? 'Uso FENASOJA' : 'Espaço cedido a empresa ou instituição'}</small>
           </section>
         )}
         <section>
@@ -382,12 +382,12 @@ export function CreateCession({
               <label>
                 <input type="radio" name="destination" checked={fair} onChange={() => setFair(true)} />
                 <Sprout />
-                Uso FenaSoja
+                Uso FENASOJA
               </label>
             </fieldset>
             {fair ? (
               <p>
-                Beneficiário · <strong>Fenasoja</strong>
+                Beneficiário · <strong>FENASOJA</strong>
               </p>
             ) : (
               <>

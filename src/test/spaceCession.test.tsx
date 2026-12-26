@@ -81,7 +81,7 @@ it('starts from the sidebar UUID and only removes confirmed lots from an unrelat
   fireEvent.click(screen.getByText('Ceder espaço'));
   fireEvent.click(screen.getByText('Adicionar lotes'));
   fireEvent.click(screen.getByText('Lot-b'));
-  fireEvent.click(screen.getByText('Uso FenaSoja'));
+  fireEvent.click(screen.getByText('Uso FENASOJA'));
   fireEvent.change(screen.getByLabelText('Finalidade'), { target: { value: 'Palco' } });
   fireEvent.click(screen.getByText(/Revisar cessão · 2/));
   expect(screen.getByText(/2 lotes · 900/)).toBeVisible();

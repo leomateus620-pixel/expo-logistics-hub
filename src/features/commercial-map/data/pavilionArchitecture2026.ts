@@ -3,7 +3,7 @@
  * continue to belong to commercialPavilionReference and commercialPavilions.
  * Ratios below are perspective estimates, not a measured architectural survey.
  */
-export const PHOTOGRAPHED_PAVILION_IDS = ['B1', 'B3', 'B4', 'B5', 'B6', 'B8'] as const;
+export const PHOTOGRAPHED_PAVILION_IDS = ['B1', 'B3', 'B4', 'B5', 'B6', 'B8', 'B10'] as const;
 export type PhotographedPavilionId = typeof PHOTOGRAPHED_PAVILION_IDS[number];
 export type PavilionArchitectureConfidence = 'high' | 'medium' | 'low';
 export const PAVILION_ARCHITECTURE_RENDER_BUDGET = {
@@ -14,12 +14,12 @@ export const PAVILION_ARCHITECTURE_RENDER_BUDGET = {
 
 export interface PavilionArchitectureProfile {
   id: PhotographedPavilionId;
-  pavilionNumber: 1 | 12 | 8 | 13 | 3 | 5;
-  revision: 'photographs-2026-10-30' | 'photographs-2026-11-19';
+  pavilionNumber: 1 | 12 | 8 | 13 | 3 | 5 | 7;
+  revision: 'photographs-2026-10-30' | 'photographs-2026-11-19' | 'park-photos-2026';
   photos: readonly string[];
   /** Public facade is model-local +Z; the persisted placement is never rotated. */
   documentedFaces: readonly ('front' | 'left' | 'right')[];
-  roof: 'concealed-low-gable' | 'retained-sawtooth' | 'gable' | 'retained-three-span' | 'longitudinal-low-gable';
+  roof: 'concealed-low-gable' | 'longitudinal-gable' | 'gable' | 'three-span' | 'longitudinal-low-gable';
   confirmed: readonly string[];
   estimated: readonly string[];
   occluded: readonly string[];
@@ -44,48 +44,59 @@ export const PAVILION_ARCHITECTURE_2026: Record<PhotographedPavilionId, Pavilion
     gates: [{ x: -0.19, width: 0.25, height: 0.30 }, { x: 0.17, width: 0.22, height: 0.44 }],
   },
   B3: {
-    id: 'B3', pavilionNumber: 12, revision: 'photographs-2026-10-30',
-    photos: ['WhatsApp Image 2026-10-30 at 10.39.51.jpeg', 'WhatsApp Image 2026-10-30 at 10.39.50 (4).jpeg'],
-    documentedFaces: ['front'], roof: 'retained-sawtooth',
-    confirmed: ['earth red exposed brick', 'large high windows', 'dark green columns', 'ochre band', 'deep continuous eave', 'pale entry bay and grey gate'],
+    id: 'B3', pavilionNumber: 12, revision: 'park-photos-2026',
+    photos: ['DJI_0027.jpg', 'DJI_0487.jpg', 'DJI_0712.jpg', 'WhatsApp Image 2026-10-30 at 10.39.51.jpeg', 'WhatsApp Image 2026-10-30 at 10.39.50 (4).jpeg'],
+    documentedFaces: ['front', 'left'], roof: 'longitudinal-gable',
+    confirmed: ['earth red exposed brick', 'large high windows', 'dark green columns', 'ochre band', 'deep continuous eave', 'one continuous ridge parallel to Argentina', 'pale entry bay and grey gate'],
     estimated: ['window bays and recess depth', 'eave projection and steel support dimensions'],
-    occluded: ['facade behind palms and trees', 'entire upper roof and rear elevations'],
-    conservativeDecision: 'Retain the existing four roof sections as an explicitly unverified inherited assumption; the photographs prove the facade and eave, not the complete roof. No additional rooflights.',
-    confidence: 'medium', facadeHeightToWidth: 0.22,
+    occluded: ['facade behind palms and trees', 'rear openings'],
+    conservativeDecision: 'Use the uninterrupted longitudinal gable and brick end wall visible above P8. Keep the lower front eave and the setback between the two buildings.',
+    confidence: 'high', facadeHeightToWidth: 0.201,
     gates: [{ x: 0.22, width: 0.19, height: 0.59 }],
   },
   B4: {
-    id: 'B4', pavilionNumber: 8, revision: 'photographs-2026-10-30',
-    photos: ['WhatsApp Image 2026-10-30 at 10.39.50 (3).jpeg', 'WhatsApp Image 2026-10-30 at 10.39.50 (2).jpeg'],
+    id: 'B4', pavilionNumber: 8, revision: 'park-photos-2026',
+    photos: ['DJI_0027.jpg', 'DJI_0712.jpg', 'DJI_0010.jpg', 'WhatsApp Image 2026-10-30 at 10.39.50 (3).jpeg', 'WhatsApp Image 2026-10-30 at 10.39.50 (2).jpeg'],
     documentedFaces: ['front'], roof: 'gable',
-    confirmed: ['front gable', 'pale horizontal upper siding', 'high old window ribbon', 'pale masonry and graphite frame', 'two gates', 'broad triangulated steel canopy'],
-    estimated: ['ridge, pitch and open truss proportions from F07 and F08', 'gate height, canopy depth and window rhythm', 'small visible roof vents'],
+    confirmed: ['front gable', 'pale horizontal upper siding', 'high old window ribbon', 'pale masonry and graphite frame', 'two gates', 'broad triangulated steel canopy', 'seven alternating ridge ventilators'],
+    estimated: ['ridge, pitch and open truss proportions from F07 and F08', 'gate height, canopy depth and window rhythm', 'ventilator size and offsets from ridge'],
     occluded: ['rear roof extent', 'left extremity and neighboring joint', 'tree-covered right elevation'],
     conservativeDecision: 'Use one moderate gable matching the photographed front; remove the unsupported continuous raised monitor. The upper siding is pale cladding, not assumed timber.',
-    confidence: 'high', facadeHeightToWidth: 0.40,
+    confidence: 'high', facadeHeightToWidth: 0.467,
     gates: [{ x: -0.23, width: 0.20, height: 0.44 }, { x: 0.24, width: 0.17, height: 0.44 }],
   },
   B5: {
-    id: 'B5', pavilionNumber: 13, revision: 'photographs-2026-10-30',
-    photos: ['WhatsApp Image 2026-10-30 at 10.39.50 (1).jpeg', 'WhatsApp Image 2026-10-30 at 10.39.50.jpeg'],
+    id: 'B5', pavilionNumber: 13, revision: 'park-photos-2026',
+    photos: ['DJI_0010.jpg', 'DJI_0712.jpg', 'DJI_0782.jpg', 'WhatsApp Image 2026-10-30 at 10.39.50 (1).jpeg', 'WhatsApp Image 2026-10-30 at 10.39.50.jpeg'],
     documentedFaces: ['front'], roof: 'gable',
-    confirmed: ['moderate front gable', 'grey upper metal cladding', 'pale masonry', 'two large gates', 'triangulated steel canopy'],
+    confirmed: ['offset front gable', 'grey upper metal cladding and ochre vertical panels', 'pale masonry', 'two large gates', 'triangulated steel canopy'],
     estimated: ['ridge height and metal panel divisions', 'paired gate reveals and truss axis from F11', 'canopy projection and joints with neighbors'],
     occluded: ['gate behind utility pole', 'rear and side roof junctions'],
     conservativeDecision: 'Replace the one-slope shed with a moderate gable; preserve B5 and all module identities. The stacked 1/3 on the sign means pavilion 13.',
-    confidence: 'high', facadeHeightToWidth: 0.394,
+    confidence: 'high', facadeHeightToWidth: 0.379,
     gates: [{ x: -0.184, width: 0.244, height: 0.50 }, { x: 0.136, width: 0.238, height: 0.50 }],
   },
   B6: {
-    id: 'B6', pavilionNumber: 3, revision: 'photographs-2026-10-30',
-    photos: ['WhatsApp Image 2026-10-30 at 10.39.49 (1).jpeg', 'WhatsApp Image 2026-10-30 at 10.39.49.jpeg'],
-    documentedFaces: ['front'], roof: 'retained-three-span',
-    confirmed: ['continuous broad front', 'projected corrugated fascia with varying silhouette', 'large dark multi-pane windows', 'two central gates', 'raised landings, steps, ramp and handrails', 'exposed platform supports'],
+    id: 'B6', pavilionNumber: 3, revision: 'park-photos-2026',
+    photos: ['DJI_0487.jpg', 'DJI_0010.jpg', 'DJI_0712.jpg', 'DJI_0782.jpg', 'WhatsApp Image 2026-10-30 at 10.39.49 (1).jpeg', 'WhatsApp Image 2026-10-30 at 10.39.49.jpeg'],
+    documentedFaces: ['front'], roof: 'three-span',
+    confirmed: ['continuous broad front', 'projected corrugated fascia with varying silhouette', 'large dark multi-pane windows', 'two central gates', 'raised landings, steps, ramp and handrails', 'exposed platform supports', 'three shallow ridges and two weathered spans'],
     estimated: ['relative facade segment widths', 'fascia contour and canopy projection', 'access levels within existing floor datum'],
-    occluded: ['complete main roof behind fascia', 'outer limits and rear elevation'],
-    conservativeDecision: 'Keep inherited three roof spans behind one continuous front and variable fascia, without interpreting the front photograph as a roof survey. Institutional banners remain temporary communication and do not change commercial use.',
-    confidence: 'medium', facadeHeightToWidth: 0.28,
+    occluded: ['roof vents behind trees', 'outer limits and rear elevation'],
+    conservativeDecision: 'Match three low spans, two valleys and patched sheets towards B19. Keep the single folded fascia continuous with the independently selectable wing.',
+    confidence: 'high', facadeHeightToWidth: 0.222,
     gates: [{ x: 0.04, width: 0.19, height: 0.66 }, { x: 0.27, width: 0.17, height: 0.66 }],
+  },
+  B10: {
+    id: 'B10', pavilionNumber: 7, revision: 'park-photos-2026',
+    photos: ['IMG_4147.JPG', 'IMG_4173.JPG', 'IMG_4235.JPG', 'IMG_4270.JPG'],
+    documentedFaces: ['front'], roof: 'longitudinal-gable',
+    confirmed: ['painted brick', 'graphite entrance frame', 'top-hung steel windows', 'corrugated roof and steel truss'],
+    estimated: ['eave height', 'longitudinal gable pitch', 'window rhythm around the central access'],
+    occluded: ['rear and end elevations'],
+    conservativeDecision: 'The projected plan supplies the four door positions. Do not copy the temporary fair stands.',
+    confidence: 'medium', facadeHeightToWidth: 0.132,
+    gates: [], // Use wallAccesses rather than a second set of estimated gate coordinates.
   },
   B8: {
     id: 'B8', pavilionNumber: 5, revision: 'photographs-2026-11-19',

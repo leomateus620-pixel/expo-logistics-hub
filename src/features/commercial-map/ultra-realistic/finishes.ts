@@ -8,7 +8,6 @@ import { pavilionColorScale, PAVILION_SURFACE_TILE_SIZE } from '../components/ca
 import { PARK_SURFACE_PROGRAM_CACHE_KEY } from '../components/canvas/parkSurfaceMaterial';
 import { BARK_PROGRAM_CACHE_KEY } from '../components/canvas/vegetationPilotMaterial';
 import { duskRoof } from "../components/canvas/duskRoof";
-import { paintAtGrade } from './avenue';
 import { closeMouth } from './junction';
 import { joinStreets, seatCurb } from './approaches';
 import { PARK_ACCESS_SPATIAL_PLAN } from '../data/parkAccessSpatialPlan';
@@ -161,7 +160,7 @@ const sample = /* glsl */`
     vec3 tint = textureGrad(finishColor,tap,gradientX,gradientY).rgb;
     pbr = textureGrad(finishPbr,tap,gradientX,gradientY).rgb;
     contrast = clamp(tint/finishMean,.18,3.5);
-    // Preserve the pale ceramic on the Casa FenaSoja roof.
+    // Preserve the pale ceramic on the Casa FENASOJA roof.
     if (finishType == 5.) contrast = vec3(clamp(dot(contrast,vec3(.31,.59,.10)),.62,1.47));
   }
   diffuseColor.rgb *= mix(vec3(1.),contrast,weight);
@@ -807,10 +806,6 @@ export function parkFinishes(scene: Scene, textures: Surfaces, light: RegionalLi
     if (node.name === 'park-access-asphalt') {
       const detail = closeMouth(node.geometry);
       if (detail) overlays.set(node,{ original:node.geometry,detail });
-    }
-    if (kind === 11) {
-      const detail = paintAtGrade(node.geometry);
-      overlays.set(node,{ original:node.geometry,detail });
     }
     const wood = node.name === 'solos-transicoes-acessos' || node.name === 'caminho-do-bosque';
     const groundShadow = wood || kind===11 || node.name==='pavilion-finish:handrail' || node.name.startsWith('restaurant-frontage:');
