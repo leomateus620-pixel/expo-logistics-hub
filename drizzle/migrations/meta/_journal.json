@@ -526,6 +526,13 @@
       "when": 1798249234000,
       "tag": "0074_infra_admin_rights",
       "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1798249909826,
+      "tag": "0075_verify_infra_access",
+      "breakpoints": true
     }
   ]
 }
