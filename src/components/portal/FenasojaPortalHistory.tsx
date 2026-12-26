@@ -3,7 +3,7 @@ import { FenasojaBrand } from '@/components/brand/FenasojaBrand';
 import officialSymbol from '@/assets/brand/fenasoja-symbol-144.webp';
 import { FENASOJA_HISTORY_ARTS } from './history/artCatalog';
 import { getGalleryLayout } from './history/galleryLayout';
-import { getGalleryCopies, getGalleryTrackKeyframes, reverseChronologicalGroup } from './history/galleryAnimation';
+import { getGalleryPassageFrames, getGalleryStrip, getGalleryTrackKeyframes } from './history/galleryAnimation';
 import { createGalleryAssetPreparer, getGalleryAssetWindow, type GalleryAssetPreparer, type GalleryAssetsSnapshot } from './history/prepareGalleryAssets';
 import { createGalleryTimeline, readGallerySession, type GallerySnapshot, type GalleryTimeline } from './history/galleryTimeline';
 import '@/styles/portal-history.css';
@@ -40,7 +40,7 @@ export function FenasojaPortalHistory({ released, paused = false, userPaused, on
   const [revealed, setRevealed] = useState(false);
   const enabled = supported && !reduced && !saveData;
   const layout = getGalleryLayout(geometry.width, undefined, compact || geometry.width < 600);
-  const height = Math.max(layout.headerHeight, geometry.brandHeight + 32);
+  const height = Math.max(layout.headerHeight, geometry.brandHeight + (layout.mobile ? 14 : 32));
   const sizes = `${layout.slotWidth}px`;
   const readyIds = useMemo(() => new Set(assets.ready), [assets.ready]);
   const failedIds = useMemo(() => new Set(assets.failed), [assets.failed]);
@@ -55,8 +55,8 @@ export function FenasojaPortalHistory({ released, paused = false, userPaused, on
   const windowIds = getGalleryAssetWindow(ids, position, geometry.width, step, 3);
   const windowKey = windowIds.join(',');
   const buffered = ids.length > 0 && required.every((id) => readyIds.has(id));
-  const group = reverseChronologicalGroup(arts);
-  const copies = getGalleryCopies(geometry.width, groupLength || ids.length * layout.stepPx, step);
+  const { cycle, repeat } = getGalleryStrip(arts, geometry.width, step);
+  const clearance = geometry.width < 600 ? 7 : 18;
 
   useLayoutEffect(() => {
     const host = hostRef.current;
@@ -152,12 +152,20 @@ export function FenasojaPortalHistory({ released, paused = false, userPaused, on
     const track = trackRef.current;
     const controller = clock.current;
     if (!enabled || !track || !controller || !groupLength || !snapshot?.durationMs) return;
-    const animation = track.animate(getGalleryTrackKeyframes(groupLength, step), {
+    const timing: KeyframeAnimationOptions = {
       duration: groupLength / layout.speedPxPerSecond * 1000, easing: 'linear', iterations: Infinity, fill: 'both',
+    };
+    const animations = [track.animate(getGalleryTrackKeyframes(groupLength), timing)];
+    track.querySelectorAll('[data-art]').forEach((poster, index) => {
+      const frames = getGalleryPassageFrames(index, {
+        width: geometry.width, brandWidth: geometry.brandWidth, step, slotWidth: layout.slotWidth, groupLength, clearance,
+      });
+      if (frames.length) animations.push(poster.animate(frames, timing));
     });
-    controller.attachAnimation(animation);
-    return () => controller.attachAnimation(null);
-  }, [enabled, groupLength, step, key, layout.speedPxPerSecond, snapshot?.durationMs]);
+    controller.attachAnimations(animations);
+    return () => controller.attachAnimations([]);
+  }, [enabled, groupLength, step, key, layout.speedPxPerSecond, snapshot?.durationMs,
+    geometry.width, geometry.brandWidth, layout.slotWidth, clearance]);
 
   useEffect(() => {
     const controller = clock.current;
@@ -180,26 +188,28 @@ export function FenasojaPortalHistory({ released, paused = false, userPaused, on
 
   const style = {
     '--history-height': `${height}px`, '--history-brand-width': `${geometry.brandWidth}px`,
+    '--history-clearance': `${clearance}px`,
     '--history-slot': `${layout.slotWidth}px`, '--history-art-height': `${layout.artHeight}px`, '--history-gap': `${layout.gap}px`,
   } as CSSProperties;
   return (
-    <span ref={hostRef} className="fenasoja-history" style={style} data-testid="portal-history"
+    <span ref={hostRef} className="fenasoja-portal-history" style={style} data-compact={layout.mobile} data-testid="portal-history"
       data-layout="continuous" data-mode={enabled ? 'loop' : 'static'} data-phase={enabled ? snapshot?.phase ?? 'waiting' : 'static'}
       data-ready={released && visible && pageVisible} data-buffered={buffered} data-released={released} data-visible={visible} data-page-visible={pageVisible}
       data-running={enabled && snapshot?.running} data-art-count={enabled ? arts.length : 0}
       data-speed={layout.speedPxPerSecond} data-group-length={groupLength} data-duration={groupLength / layout.speedPxPerSecond * 1000}
       data-position={snapshot?.positionUnits ?? position} data-revealed={enabled && revealed}>
+      <span className="fenasoja-history__ribbon" aria-hidden="true" />
+      <span className="fenasoja-history__ribbon fenasoja-history__ribbon--out" aria-hidden="true" />
       {enabled && <span className="fenasoja-history__viewport" aria-hidden="true">
         <span ref={trackRef} className="fenasoja-history__track">
-          {Array.from({ length: copies }, (_, copy) => <span ref={copy === 0 ? groupRef : undefined} className="fenasoja-history__group" data-clone={copy > 0} key={copy}>
-            {group.map((art) => <span className="fenasoja-history__art" key={art.id} data-art={art.year} data-edition={art.editionNumber}>
+          {[cycle, repeat].map((group, copy) => <span ref={copy === 0 ? groupRef : undefined} className="fenasoja-history__group" data-clone={copy > 0} key={copy}>
+            {group.map((art, index) => <span className="fenasoja-history__art" key={`${index}-${art.id}`} data-art={art.year} data-edition={art.editionNumber}>
               {readyIds.has(art.id) && <img src={art.src} srcSet={art.srcSet} sizes={sizes} width={art.width} height={art.height}
                 alt={art.alt} decoding="async" draggable={false} onError={() => preparer.current?.fail(art.id)} />}
             </span>)}
           </span>)}
         </span>
       </span>}
-      <span className="fenasoja-history__shield" aria-hidden="true" />
       <span ref={brandRef} className="fenasoja-history__brand">
         <FenasojaBrand markSrc={officialSymbol} tone="dark" editionLabel={false} />
       </span>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 112" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="sun" x2="1" y2="0">
+      <stop stop-color="#bb8c42" stop-opacity="0"/>
+      <stop offset=".52" stop-color="#edb355" stop-opacity=".34"/>
+      <stop offset=".88" stop-color="#ffe496" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#fff8d9"/>
+    </linearGradient>
+    <linearGradient id="sky" x2="1" y2="0">
+      <stop stop-color="#2f98c7" stop-opacity="0"/>
+      <stop offset=".76" stop-color="#42c4ea" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#e5ffff"/>
+    </linearGradient>
+    <g id="arc">
+      <path d="M0 2 C264 2 266 0 400 56" stroke="url(#sky)" stroke-width=".8"/>
+      <path d="M0 7 C259 7 265 2 400 56" stroke="url(#sky)" opacity=".42"/>
+      <path d="M0 14 C265 14 276 2 400 56" stroke="url(#sun)" stroke-width="1.1"/>
+      <path d="M0 21 C271 21 274 6 400 56" stroke="url(#sun)" stroke-width=".6" opacity=".65"/>
+      <path d="M0 40 C243 40 308 11 400 56" stroke="url(#sky)" opacity=".28"/>
+    </g>
+  </defs>
+  <use href="#arc"/>
+  <use href="#arc" transform="translate(0 112) scale(1 -1)"/>
+</svg>

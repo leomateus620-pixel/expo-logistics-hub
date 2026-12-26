@@ -53,7 +53,7 @@ describe('continuous portal history clock', () => {
     const { timeline, advance, snapshots, timers } = fixture();
     expect(getGalleryDuration(6, 116, 16)).toBe(43_500);
     timeline.start();
-    expect(timeline.getSnapshot()).toMatchObject({ phase: 'running', anchorId: '1998', positionUnits: 0, offsetPx: -1_276 });
+    expect(timeline.getSnapshot()).toMatchObject({ phase: 'running', anchorId: '1998', positionUnits: 0, offsetPx: -696 });
     const arrivals = ['1998'];
     for (let index = 1; index <= 12; index += 1) {
       advance(STRIDE_MS - 1);
@@ -80,7 +80,7 @@ describe('continuous portal history clock', () => {
   it('pauses and resumes exactly the remaining fraction without elapsed background time', () => {
     const { timeline, advance, storage, timers } = fixture();
     const track = animation();
-    timeline.attachAnimation(track);
+    timeline.attachAnimations([track]);
     timeline.resume();
     advance(STRIDE_MS * 1.25);
     timeline.pause();
@@ -207,13 +207,20 @@ describe('continuous portal history clock', () => {
   it('aligns replacement track animations and cancels all resources on dispose', () => {
     const { timeline, advance, timers } = fixture();
     const first = animation();
-    timeline.attachAnimation(first);
+    const poster = animation();
+    timeline.attachAnimations([first, poster]);
     expect(first.pause).toHaveBeenCalled();
     timeline.resume();
     advance(STRIDE_MS * .75);
+    timeline.pause();
+    expect(poster.currentTime).toBe(STRIDE_MS * .75);
+    expect(poster.currentTime).toBe(first.currentTime);
+    expect(poster.pause).toHaveBeenCalledTimes(2);
+    timeline.resume();
     const second = animation();
-    timeline.attachAnimation(second);
+    timeline.attachAnimations([second]);
     expect(first.cancel).toHaveBeenCalledOnce();
+    expect(poster.cancel).toHaveBeenCalledOnce();
     expect(second.currentTime).toBe(STRIDE_MS * .75);
     expect(second.play).toHaveBeenCalledOnce();
     timeline.dispose();
@@ -223,7 +230,7 @@ describe('continuous portal history clock', () => {
     timeline.reconfigure({ ...DESKTOP, stepPx: 150 });
     expect(timers.size).toBe(0);
     const late = animation();
-    timeline.attachAnimation(late);
+    timeline.attachAnimations([late]);
     expect(late.cancel).toHaveBeenCalledOnce();
   });
 

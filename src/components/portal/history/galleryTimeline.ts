@@ -51,7 +51,7 @@ export interface GalleryTimeline {
   resume: () => void;
   setUserPaused: (paused: boolean) => void;
   reconfigure: (configuration: GalleryConfiguration) => void;
-  attachAnimation: (animation: Animation | null) => void;
+  attachAnimations: (animations: readonly Animation[]) => void;
   dispose: () => void;
 }
 
@@ -111,7 +111,7 @@ function mapPosition(oldIds: readonly string[], units: number, nextIds: readonly
 
 /**
  * Continuous phase clock, one boundary timer per stride, no React updates per
- * frame. Root owns visibility/release gates and one infinite WAAPI track.
+ * frame. Root owns visibility/release gates and one shared WAAPI playback position.
  * resize changes pixels and speed while preserving the anchor and fraction.
  */
 export function createGalleryTimeline(options: GalleryTimelineOptions): GalleryTimeline {
@@ -134,7 +134,7 @@ export function createGalleryTimeline(options: GalleryTimelineOptions): GalleryT
   let disposed = false;
   let resumedAt = 0;
   let timer: number | null = null;
-  let animation: Animation | null = null;
+  let animations: readonly Animation[] = [];
 
   const currentUnits = () => normalizeUnits(
     units + (running ? Math.max(0, now() - resumedAt) * speedPxPerSecond / stepPx / 1_000 : 0),
@@ -149,7 +149,7 @@ export function createGalleryTimeline(options: GalleryTimelineOptions): GalleryT
       phase: !artIds.length ? 'empty' : !started ? 'waiting' : running ? 'running' : 'paused',
       artIds, anchorIndex, anchorId: artIds[anchorIndex] ?? null, positionUnits,
       anchorLeftPx: (positionUnits % 1) * stepPx,
-      offsetPx: artIds.length ? -2 * groupLengthPx + stepPx + positionUnits * stepPx : 0,
+      offsetPx: -groupLengthPx + positionUnits * stepPx,
       durationMs: getGalleryDuration(artIds.length, stepPx, speedPxPerSecond),
       currentTimeMs: artIds.length ? positionUnits * stepPx / speedPxPerSecond * 1_000 : 0,
       stepPx, groupLengthPx, running, userPaused,
@@ -173,9 +173,11 @@ export function createGalleryTimeline(options: GalleryTimelineOptions): GalleryT
   };
 
   const syncAnimation = () => {
-    if (!animation) return;
-    animation.currentTime = getSnapshot().currentTimeMs;
-    if (running) animation.play(); else animation.pause();
+    const { currentTimeMs } = getSnapshot();
+    for (const animation of animations) {
+      animation.currentTime = currentTimeMs;
+      if (running) animation.play(); else animation.pause();
+    }
   };
 
   const scheduleBoundary = () => {
@@ -247,12 +249,12 @@ export function createGalleryTimeline(options: GalleryTimelineOptions): GalleryT
     scheduleBoundary();
   };
 
-  const attachAnimation = (next: Animation | null) => {
-    if (next === animation) return;
-    animation?.cancel();
-    animation = disposed ? null : next;
-    if (disposed) next?.cancel();
-    else syncAnimation();
+  const attachAnimations = (next: readonly Animation[]) => {
+    for (const animation of animations) animation.cancel();
+    animations = disposed ? [] : next;
+    if (disposed) {
+      for (const animation of next) animation.cancel();
+    } else syncAnimation();
   };
 
   const dispose = () => {
@@ -262,9 +264,8 @@ export function createGalleryTimeline(options: GalleryTimelineOptions): GalleryT
     disposed = true;
     clearBoundary();
     persist();
-    animation?.cancel();
-    animation = null;
+    attachAnimations([]);
   };
 
-  return { getSnapshot, start: resume, resume, pause, setUserPaused, reconfigure, attachAnimation, dispose };
+  return { getSnapshot, start: resume, resume, pause, setUserPaused, reconfigure, attachAnimations, dispose };
 }
